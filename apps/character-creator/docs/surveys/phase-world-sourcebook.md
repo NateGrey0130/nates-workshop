@@ -1,8 +1,8 @@
 # Rifts Dimension Book 3: Phase World Sourcebook — survey
 
-**Status:** `importing` — gear is in; vehicles, classes and NPCs remain. Plan approved 2026-11-30. (2026-11-30)
+**Status:** `importing` — gear and vehicles are in; classes and NPCs remain. Plan approved 2026-11-30. (2026-12-01)
 
-**Rows citing this book:** gear 30
+**Rows citing this book:** gear 30, vehicles 23
 
 Slug `phase-world-sourcebook`. Cached 2026-11-30 from
 `Rifts- Dimension Book 3 Phase World Sourcebook.pdf`, 113 PDF pages, **scan**
@@ -155,10 +155,12 @@ rules (104-109).
 |---|---|---|
 | 2026-11-30 | `pal/docs/phase-world-sourcebook-survey` | cache built (113 pp), `phase-world-sourcebook` registered, survey written, offset 0 verified. No D1 change. |
 | 2026-11-30 | `pal/data/phase-world-sourcebook-gear` | 30 gear rows from printed 52-63; independent reconcile found no wrong figures, and its citation and wording points were fixed. Applied `--remote` before the merge (production gear 5082 to 5112). |
+| 2026-12-01 | `pal/data/phase-world-sourcebook-vehicles` | 23 vehicles from printed 13-14 and 65-104 in three scripts (armor and robots 10, fighters and frigates 7, cruisers and capital ships 6), with 171 locations and 102 weapon entries, figures off renders. Applied `--remote` before the merge (production vehicles 770 to 793). |
 
 ### What remains
 
-Vehicles (13-14, 65-103), the 12 classes and the 3 NPCs. The K-HEX missiles
-(58) are left on purpose, as planned. The 28 gear headings counted at survey
+The 12 classes and the 3 NPCs. The K-HEX missiles
+(58) are left on purpose, as planned. The 20 vehicle headings plus 3
+exoskeletons counted at survey became 23 rows. The 28 gear headings counted at survey
 became 30 rows: NE-10G, NE-20G and the micro-missile are each two rows, and the
 missile guidance system was added.
