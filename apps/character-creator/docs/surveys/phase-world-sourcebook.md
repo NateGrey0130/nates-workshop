@@ -1,8 +1,8 @@
 # Rifts Dimension Book 3: Phase World Sourcebook — survey
 
-**Status:** `importing` — gear, vehicles, the 13 classes and the Oni Ninja Techniques are in; the NPCs remain. Plan approved 2026-11-30. (2026-12-01)
+**Status:** `imported` — the plan is done: gear, vehicles, the 13 classes, the Oni Ninja Techniques and the 3 notable NPCs. What was left out on purpose is under *Extraction plan* and *What remains*. (2026-12-01)
 
-**Rows citing this book:** classes 13, gear 32, vehicles 23, skills 1, psionic_powers 16
+**Rows citing this book:** classes 13, gear 32, vehicles 23, skills 1, psionic_powers 16, notable_npcs 3
 
 Slug `phase-world-sourcebook`. Cached 2026-11-30 from
 `Rifts- Dimension Book 3 Phase World Sourcebook.pdf`, 113 PDF pages, **scan**
@@ -105,7 +105,8 @@ recorded.
 
 The Dweller Beneath (29-30, an Alien Intelligence villain), the Kreeghor Witch
 (31, NPC by the book's own note on 110) and Inglix the Mad (36-37, patron or
-villain). Production holds none of them.
+villain). Production held none of them on 2026-12-01, by slug and by name,
+before their script was applied.
 
 ## Catalog diff
 
@@ -161,12 +162,17 @@ rules (104-109).
 | 2026-11-30 | `pal/docs/phase-world-sourcebook-survey` | cache built (113 pp), `phase-world-sourcebook` registered, survey written, offset 0 verified. No D1 change. |
 | 2026-11-30 | `pal/data/phase-world-sourcebook-gear` | 30 gear rows from printed 52-63; independent reconcile found no wrong figures, and its citation and wording points were fixed. Applied `--remote` before the merge (production gear 5082 to 5112). |
 | 2026-12-01 | `pal/data/phase-world-sourcebook-vehicles` | 23 vehicles from printed 13-14 and 65-104 in three scripts (armor and robots 10, fighters and frigates 7, cruisers and capital ships 6), with 171 locations and 102 weapon entries, figures off renders. Applied `--remote` before the merge (production vehicles 770 to 793). |
+| 2026-12-01 | `pal/data/phase-world-sourcebook-classes` | the 13 classes (the Oni race added on Nate's ruling), the 16 Oni Ninja Techniques as `psionic_powers`, and the Intruder Ships skill; the techniques' prerequisites and permanent I.S.P. costs filed as `BOOK-INGEST-AUDIT` F148. |
+| 2026-12-01 | `pal/data/phase-world-sourcebook-npcs` | the 3 notable NPCs from printed 29-31 and 36-37 (The Dweller, the Kreeghor Witch as a template, Inglix the Mad), with the Dweller's 8 attacks in `stat_attacks`. Production held none of them; applied `--remote` before the merge. |
 
 ### What remains
 
-The 3 NPCs. The Oni Ninja Techniques' prerequisites and permanent I.S.P.
-costs are carried as prose, filed as `BOOK-INGEST-AUDIT` F148. The K-HEX missiles
-(58) are left on purpose, as planned. The 20 vehicle headings plus 3
+Nothing from the plan. The Oni Ninja Techniques' prerequisites and permanent
+I.S.P. costs are carried as prose, filed as `BOOK-INGEST-AUDIT` F148. Left on
+purpose, as planned (Nate's ruling of 2026-11-30): the K-HEX missiles (58), a
+damage table for existing missile types, not new rows; the setting, law and
+organization text; the Aliens Unlimited and Atorian options (50-51); and the
+optional space-combat, missile and damage-table rules (104-109). The 20 vehicle headings plus 3
 exoskeletons counted at survey became 23 rows. The 28 gear headings counted at survey
 became 30 rows: NE-10G, NE-20G and the micro-missile are each two rows, and the
 missile guidance system was added.
