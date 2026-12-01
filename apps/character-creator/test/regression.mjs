@@ -5504,7 +5504,11 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Rifts World Book 21: Splynn Dimensional Market printed 85-87 tells the
   // Pythonan to use the dragon's experience table "regardless of the chosen
   // O.C.C. or R.C.C.". Added 2026-11-19.
-  const wantKeepers = ['baalizad', 'draconid', 'pythonan'];
+  // Rifts Dimension Book 3: Phase World Sourcebook printed 110 prints an
+  // In'Valian Robo-Jockeys ladder for a race that takes an O.C.C., and its
+  // note sends only the Monro and the T'Zee to the O.C.C.'s ladder. The
+  // importer's reading, as for the Baalizad. Added 2026-12-01.
+  const wantKeepers = ['baalizad', 'draconid', 'phase-world-sourcebook-invalian', 'pythonan'];
   check('the races declaring keeps_xp_table are the pinned ones',
     JSON.stringify(keepers) === JSON.stringify(wantKeepers), `got ${JSON.stringify(keepers)}`);
   check('and each keeps its own ladder beside an occupation that states one',
