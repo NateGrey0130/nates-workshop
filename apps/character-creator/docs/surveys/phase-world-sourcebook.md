@@ -2,7 +2,7 @@
 
 **Status:** `surveyed` — nothing imported yet; Nate approved the plan below as recommended on 2026-11-30. (2026-11-30)
 
-**Rows citing this book:** none yet
+**Rows citing this book:** none
 
 Slug `phase-world-sourcebook`. Cached 2026-11-30 from
 `Rifts- Dimension Book 3 Phase World Sourcebook.pdf`, 113 PDF pages, **scan**
