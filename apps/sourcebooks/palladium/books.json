@@ -397,6 +397,40 @@
    "total": 164
   },
   {
+   "slug": "phase-world-sourcebook",
+   "title": "Rifts Dimension Book 3: Phase World Sourcebook",
+   "code": "phase-world-sourcebook",
+   "status": "imported",
+   "date": "2026-12-01",
+   "added": [
+    [
+     "Classes",
+     13
+    ],
+    [
+     "Gear",
+     32
+    ],
+    [
+     "Notable NPCs",
+     3
+    ],
+    [
+     "Psionic powers",
+     16
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Vehicles",
+     23
+    ]
+   ],
+   "total": 88
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",
