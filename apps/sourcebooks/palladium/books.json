@@ -32,6 +32,10 @@
      4
     ],
     [
+     "Psionic system costs",
+     2
+    ],
+    [
      "Skill system bases",
      3
     ],
@@ -52,7 +56,7 @@
      35
     ]
    ],
-   "total": 993
+   "total": 995
   },
   {
    "slug": "dag",

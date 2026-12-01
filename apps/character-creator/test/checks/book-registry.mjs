@@ -55,6 +55,9 @@ export function run() {
       normalizeBookTitle('Palladium Fantasy Core p.72-73, 123-124') === 'palladium fantasy core'
       && normalizeBookTitle('Palladium Fantasy Core p.149, 152') === 'palladium fantasy core'
       && normalizeBookTitle('Palladium Fantasy Core p.9; 12-14 & 20') === 'palladium fantasy core');
+    check('a repeated p. marker, "and", a slash, pp. and a long dash fall out too',
+      ['p.77, p.84', 'p.94 and 99', 'p.196 and p.200', 'p.149/152', 'pp.72-74, 78', 'p.72–73, 123–124']
+        .every((c) => normalizeBookTitle(`Palladium Fantasy Core ${c}`) === 'palladium fantasy core'));
     check('the canonical title names its book',
       registryBookSlug('Palladium Fantasy RPG Main Book p.288-289', fixture) === 'pf');
     check('and so does every alias',
