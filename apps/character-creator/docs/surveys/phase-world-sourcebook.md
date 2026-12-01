@@ -2,7 +2,7 @@
 
 **Status:** `importing` — gear, vehicles, the 13 classes and the Oni Ninja Techniques are in; the NPCs remain. Plan approved 2026-11-30. (2026-12-01)
 
-**Rows citing this book:** gear 30, vehicles 23
+**Rows citing this book:** classes 13, gear 32, vehicles 23, skills 1, psionic_powers 16
 
 Slug `phase-world-sourcebook`. Cached 2026-11-30 from
 `Rifts- Dimension Book 3 Phase World Sourcebook.pdf`, 113 PDF pages, **scan**
