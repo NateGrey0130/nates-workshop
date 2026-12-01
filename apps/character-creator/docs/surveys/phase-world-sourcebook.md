@@ -154,7 +154,7 @@ rules (104-109).
 | date | branch | what went in |
 |---|---|---|
 | 2026-11-30 | `pal/docs/phase-world-sourcebook-survey` | cache built (113 pp), `phase-world-sourcebook` registered, survey written, offset 0 verified. No D1 change. |
-| 2026-11-30 | `pal/data/phase-world-sourcebook-gear` | 30 gear rows from printed 52-63; independent reconcile found no wrong figures, and its citation and wording points were fixed. `--remote` apply comes before the merge. |
+| 2026-11-30 | `pal/data/phase-world-sourcebook-gear` | 30 gear rows from printed 52-63; independent reconcile found no wrong figures, and its citation and wording points were fixed. Applied `--remote` before the merge (production gear 5082 to 5112). |
 
 ### What remains
 
