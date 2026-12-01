@@ -14,7 +14,7 @@
 -- Stub rows for anything the class references that the catalog lacks.
 -- The "STUB" marker is load-bearing: it is how the gear importer later
 -- recognises a row as still needing stats.
-INSERT OR IGNORE INTO skills (name, category, base, per_level, systems, source, source_book) VALUES ('Pilot: Intruder Ships', 'Pilot', 0, 0, '["rifts"]', 'import', 'Rifts Dimension Book 3: Phase World Sourcebook p.49-50');
+INSERT OR IGNORE INTO skills (name, category, base, per_level, systems, source, source_book) VALUES ('Pilot: Intruder Ships', 'Pilot', 0, 0, '["rifts"]', 'import', 'Rifts Dimension Book 3: Phase World Sourcebook p.47-49');
 
 
 -- The class itself. INSERT ... WHERE NOT EXISTS rather than INSERT OR IGNORE,
