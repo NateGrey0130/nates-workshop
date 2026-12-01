@@ -311,7 +311,10 @@ export function parseSourcePages(sourceBook) {
  * the first range left the rest on the title, so an exact registry match failed
  * and the word-overlap route took over and could tie.
  */
-const PAGE_CITATION = /\bp\.?\s*\d+(?:\s*-\s*\d+)?(?:\s*[,;&]\s*\d+(?:\s*-\s*\d+)?)*/i;
+const PAGE_CITATION = new RegExp(
+  String.raw`\bpp?\.?\s*\d+(?:\s*[-–—]\s*\d+)?`
+  + String.raw`(?:\s*(?:[,;&/]|\band\b)\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—]\s*\d+)?)*`,
+  'i');
 
 /**
  * A `source_book` string reduced to something comparable: page range gone,
