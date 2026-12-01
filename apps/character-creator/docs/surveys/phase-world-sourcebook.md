@@ -1,6 +1,6 @@
 # Rifts Dimension Book 3: Phase World Sourcebook — survey
 
-**Status:** `surveyed` — nothing imported yet; the plan below waits for Nate. (2026-11-30)
+**Status:** `surveyed` — nothing imported yet; Nate approved the plan below as recommended on 2026-11-30. (2026-11-30)
 
 **Rows citing this book:** none yet
 
@@ -123,7 +123,7 @@ headings.
 
 ## Extraction plan
 
-Proposed, not agreed.
+Agreed: Nate approved it as recommended on 2026-11-30.
 
 1. **Gear**, 52-63: the Naruni weapons, K-HEX explosives and grenades, missiles
    and launchers, then the other makers' arms.
@@ -134,17 +134,16 @@ Proposed, not agreed.
    ship first, so class equipment names real rows.
 4. **NPCs**, 29-31 and 36-37.
 
-Open for Nate:
+Decided, same day:
 
 - **The two Intruder R.C.C.s** (47-49): the book calls them optional and leaves
-  part of what they are to the Game Master. Recommended: import both, marked
-  optional.
-- **Oni Ninja Techniques** (21-23): recommended as `psionic_powers` rows, which
+  part of what they are to the Game Master. Import both, marked optional.
+- **Oni Ninja Techniques** (21-23): store as `psionic_powers` rows, which
   is how China 2's martial art powers are stored. Some cost I.S.P. permanently
   and several have prerequisites; check what the catalog can express before
   extraction, and file the gap in `BOOK-INGEST-AUDIT.md` if it cannot.
 - **K-HEX missiles** (58) are a damage table for existing missile types at
-  double cost. Recommended: a note, not new rows.
+  double cost. A note, not new rows.
 
 Left on purpose: setting, law and organization text; the Aliens Unlimited and
 Atorian options (50-51); the optional space-combat, missile and damage-table
