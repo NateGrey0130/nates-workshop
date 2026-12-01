@@ -498,6 +498,16 @@
       "note": "Cached 2026-08-28 from a SCAN - --probe medians 0 chars/page, OCR medians 4,119. The FOURTH zero-offset book here, after potm, ww and triax: printed N is cache pNNN, and read-columns.py N (verified 2026-08-30 by render - printed 150 is doc[149]; this note said N+1 and was wrong by one. Moot for this book, which has no text layer for read-columns.py to read, but the triax note carries the same sentence and it is wrong there too). Verified by folio and decisive - 166 pages agree at +0 against 3, one region from p010 to p208 with no split. printed_pages is 208, the last page of content; p209 is a Palladium house ad the book does not number. Printed 184-208 are blank character record sheets - three generic (184-186) and twenty-two per class (187-208); this note recorded 203-208 and the range was re-measured 2026-08-30. They name twenty-two of the book's forty-two classes without defining them - a mention is not a definition, so survey from the stat blocks rather than from those sheets. THIS NOTE USED TO END with a standing claim that no production row cited the book, and that stopped being true on 2026-08-30: measured --remote on 2026-09-09 it is 50 gear rows and 35 published classes, plus one vessel as of BOOK-INGEST-AUDIT F41's Phase World session. THIS SENTENCE USED TO CONTINUE that four other notes here carried the same claim and at least one was stale. The sweep was BOOK-INGEST-AUDIT F45, the same day: six notes, four of them false, all six rewritten to a dated form. BOOK-INGEST-AUDIT F104 re-measured on 2026-09-22 the two that were true - mystic-russia and heroes-unlimited-core - and appended what production holds now."
     },
 
+    "phase-world-sourcebook": {
+      "title": "Rifts Dimension Book 3: Phase World Sourcebook",
+      "published": 1995,
+      "aliases": [],
+      "source_pdf": "Rifts- Dimension Book 3 Phase World Sourcebook.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 111,
+      "page_offset": 0,
+      "note": "Cached 2026-11-30 from a SCAN (--probe median 0 chars/page). 113 PDF pages. Printed N is cache pNNN: the OCR run detected +0 and a render of printed 65 (PDF index 64) confirmed it. printed_pages is 111, the last folio the PDF prints, on a Palladium advertisement page; the last content page is 110 (experience tables). Published 1995 is the copyright line OCR read on cache p111 and p112."
+    },
     "potm": {
       "title": "Rifts Conversion Book Two: Pantheons of the Megaverse",
       "published": 1994,
