@@ -7266,3 +7266,50 @@ re-read against the cache; low on whether anything should be built, which is
 a product decision. **Ongoing cost:** none while declined; a random-table
 feature would be a new table, a roller and a G.M. page kept for tables most
 books do not print.
+
+### F148 - low - `psionic_powers` cannot express a prerequisite or a permanent I.S.P. cost
+
+Rifts Dimension Book 3: Phase World Sourcebook prints 16 Oni Ninja Techniques
+(printed 21-23), stored as `psionic_powers` rows in category `Special` by
+`apps/character-creator/db/add-phase-world-sourcebook-ninja-techniques.sql`
+(branch `pal/data/phase-world-sourcebook-classes`). Two things the book prints
+have no column:
+
+1. **Prerequisites.** Eleven of the 16 name one or two other techniques (or
+   the Prowl skill) that must be learned first: Aura of Defense needs Inner
+   Strength, Combat: Death Strike needs Combat: Dragon Leap Kick and Aura of
+   Defense, and so on down a chain. The `psionic_powers` `CREATE` in
+   `db/schema.sql` (lines 1072-1100, read 2026-12-01) carries name, category,
+   `isp`, `isp_note`, `variant_note`, provenance, range, duration, saving
+   throw, description and `min_tier`; nothing names another power. Each
+   prerequisite is stored as a `Prerequisite:` sentence at the end of the row's
+   description, so the wizard offers a technique whose prerequisite the
+   character lacks.
+2. **Permanent I.S.P. costs.** Automatic Dodge (5) and Body Hardening (15) cost
+   I.S.P. lost for good when learned and nothing to use; Aura of Defense costs
+   10 lost for good plus 10 per minute. `isp` is the per-use cost the sheet's
+   use button spends (the column comment at line 1077-1079), so the two
+   no-use-cost techniques store 0, Aura of Defense stores 10, and the permanent
+   loss is carried in `isp_note` only. Nothing subtracts it from the
+   character's I.S.P. pool.
+
+Combat: Death Strike spends all I.S.P. and needs 30 held; it stores 30, the
+minimum, which the existing `isp_note` convention already covers.
+
+**Proposal:** none to build now; Nate ruled on 2026-11-30 to file the gap and
+not to build the columns in the importing PR. If it is built, the shape would
+be a `prerequisites` JSON list of power names and an `isp_permanent` integer on
+`psionic_powers` (`schema-change`: five places), with the wizard refusing a pick
+whose prerequisites are not held and the pool reduced by the permanent cost at
+pick time. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** the 16 rows and their descriptions, read off the
+script above and its renders of printed 21-23 on 2026-12-01; the column list
+read from `db/schema.sql` the same day. How many other books' psionic or
+martial-art powers print prerequisites (China 2's Chi-Gung is the likeliest)
+is **not measured**.
+
+**Confidence:** high that the two values have no column (read from the
+schema); medium on whether other books would use them until someone greps
+the held descriptions for `Prerequisite`. **Ongoing cost:** while declined,
+none; built, two columns every psionic import fills and a pick-time check in
+the wizard and in `validate-character.js`.

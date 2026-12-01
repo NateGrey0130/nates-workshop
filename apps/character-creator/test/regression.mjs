@@ -5504,7 +5504,11 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Rifts World Book 21: Splynn Dimensional Market printed 85-87 tells the
   // Pythonan to use the dragon's experience table "regardless of the chosen
   // O.C.C. or R.C.C.". Added 2026-11-19.
-  const wantKeepers = ['baalizad', 'draconid', 'pythonan'];
+  // Rifts Dimension Book 3: Phase World Sourcebook printed 110 prints an
+  // In'Valian Robo-Jockeys ladder for a race that takes an O.C.C., and its
+  // note sends only the Monro and the T'Zee to the O.C.C.'s ladder. The
+  // importer's reading, as for the Baalizad. Added 2026-12-01.
+  const wantKeepers = ['baalizad', 'draconid', 'phase-world-sourcebook-invalian', 'pythonan'];
   check('the races declaring keeps_xp_table are the pinned ones',
     JSON.stringify(keepers) === JSON.stringify(wantKeepers), `got ${JSON.stringify(keepers)}`);
   check('and each keeps its own ladder beside an occupation that states one',
@@ -6099,7 +6103,9 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Octoman "P.P.E. Base: 4D6, unless a magic O.C.C. is selected". 2026-11-19.
   // Printed 85-87 gives the Pythonan 3D6+10, or the usual for a magic O.C.C. if
   // one is selected. 2026-11-19.
-  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'pythonan'];
+  // Rifts Dimension Book 3: Phase World Sourcebook printed 15-16 gives the Oni
+  // a P.P.E. that a magic O.C.C. replaces. 2026-12-01.
+  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan'];
   const got = yielders.map((c) => c.id).sort();
   check('the races declaring yields_to_occupation are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6879,7 +6885,10 @@ const POOL_TWINS_READ = {
     // Palladium Fantasy Book 9: The Baalgor Wastelands, each printed inside
     // its race's entry: printed 45, 53, 57, 143 and 144.
     'gosai-assassin', 'quillback-scavenger', 'quorian-oneiromancer',
-    'crusader-of-light', 'soldier-of-darkness'];
+    'crusader-of-light', 'soldier-of-darkness',
+    // Rifts Dimension Book 3: Phase World Sourcebook printed 16-19: the
+    // Cyberai is an oni warrior rebuilt, so it pairs only with the oni R.C.C.
+    'phase-world-sourcebook-cyberai'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),

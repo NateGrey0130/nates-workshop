@@ -1,8 +1,8 @@
 # Rifts Dimension Book 3: Phase World Sourcebook — survey
 
-**Status:** `importing` — gear and vehicles are in; classes and NPCs remain. Plan approved 2026-11-30. (2026-12-01)
+**Status:** `importing` — gear, vehicles, the 13 classes and the Oni Ninja Techniques are in; the NPCs remain. Plan approved 2026-11-30. (2026-12-01)
 
-**Rows citing this book:** gear 30, vehicles 23
+**Rows citing this book:** classes 13, gear 32, vehicles 23, skills 1, psionic_powers 16
 
 Slug `phase-world-sourcebook`. Cached 2026-11-30 from
 `Rifts- Dimension Book 3 Phase World Sourcebook.pdf`, 113 PDF pages, **scan**
@@ -56,7 +56,7 @@ headings found, **not rows**; extraction settles the row count.
 | section | printed pages | what is there |
 |---|---|---|
 | Setting: Three Galaxies, Consortium, law, Defense Force | 6-11 | no rows |
-| Consortium classes and In'Valian exoskeletons | 12-26 | 5 classes, 3 exoskeletons (13-14) |
+| Consortium classes and In'Valian exoskeletons | 12-26 | 6 classes, 3 exoskeletons (13-14) |
 | Oni Ninja Techniques | 21-23 | 16 listed powers |
 | Transgalactic Empire | 27-34 | 2 classes, 2 NPCs (29-31) |
 | United Worlds of Warlock | 35-41 | 3 classes, 1 NPC (36) |
@@ -76,25 +76,30 @@ psionic powers** outside the Oni techniques.
 
 ## Classes
 
-### Candidates (12)
+### Candidates (13)
 
 | class | kind as listed | pages |
 |---|---|---|
-| In'Valian Robo-Jockey | R.C.C. | 12-15 |
-| Cyberai (cyborg) | O.C.C. | 16-18 |
-| Oni Ninja | R.C.C. | 19-23 |
-| T'Zee | R.C.C., takes an O.C.C. | 24 |
+| In'Valian Robo-Jockey | R.C.C. | 12-13 |
+| Oni | race, takes an O.C.C. | 15-16 |
+| Cyberai (cyborg) | O.C.C., oni only | 16-19 |
+| Oni Ninja | R.C.C. | 16, 19-23 |
+| T'Zee | R.C.C., takes an O.C.C. | 24-25 |
 | Gun Brother | O.C.C. | 25-26 |
-| Invincible Guardsman | O.C.C. | 32-33 |
+| Invincible Guardsman | O.C.C. | 32-34 |
 | Monro | R.C.C., takes an O.C.C. | 34 |
-| Warlock Marine | O.C.C. | 37-38 |
+| Warlock Marine | O.C.C. | 37-39 |
 | Warlock Marine Magic Specialist | O.C.C. | 39-40 |
-| Turbo-Jockey | O.C.C. | 41 |
-| "The Beast" Intruder | optional R.C.C. | 47-48 |
-| "The Mind Creatures" Intruder | optional R.C.C. | 49 |
+| Turbo-Jockey | O.C.C. | 41-42 |
+| "The Beast" Intruder | optional R.C.C. | 47-49 |
+| "The Mind Creatures" Intruder | optional R.C.C. | 49-50 |
 
-Page ends are provisional. None of the 12 is held: a production search of
-`imported_classes` by name found only unrelated classes.
+Pages are each class's `source_book` line. The survey first counted 12; the
+Oni race (15-16) was added on Nate's ruling of 2026-12-01, because the Cyberai
+is restricted to it. None of the 13 was held: a production search of
+`imported_classes` by name found only unrelated classes, and
+`d1-apply.mjs --check --remote` on 2026-12-01 found none of the 14 scripts
+recorded.
 
 ### NPCs (3)
 
@@ -159,7 +164,8 @@ rules (104-109).
 
 ### What remains
 
-The 12 classes and the 3 NPCs. The K-HEX missiles
+The 3 NPCs. The Oni Ninja Techniques' prerequisites and permanent I.S.P.
+costs are carried as prose, filed as `BOOK-INGEST-AUDIT` F148. The K-HEX missiles
 (58) are left on purpose, as planned. The 20 vehicle headings plus 3
 exoskeletons counted at survey became 23 rows. The 28 gear headings counted at survey
 became 30 rows: NE-10G, NE-20G and the micro-missile are each two rows, and the
