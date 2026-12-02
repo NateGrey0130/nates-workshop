@@ -1,8 +1,8 @@
 # Rifts Dimension Book 4: Skraypers — survey
 
-**Status:** `importing` — the super abilities (printed 136-158) are in; classes, Notable NPCs and vehicles remain. (2026-12-02)
+**Status:** `importing` — the super abilities (printed 136-158), the two skills (19, 21) and the weapons and vehicles (117-126) are in; classes and Notable NPCs remain. (2026-12-02)
 
-**Rows citing this book:** super_abilities 22
+**Rows citing this book:** gear 20, vehicles 5, skills 2, super_abilities 22
 
 Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`, 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3.
 
@@ -118,7 +118,8 @@ Deliberately left, pending the decision:
 |---|---|---|
 | 2026-12-01 | `pal/data/skraypers-survey` | cache built (161 pp, SCAN, OCR 300 dpi), `skraypers` registered in `books.json` at offset 0, survey written (pass 1). No data applied. |
 | 2026-12-02 | `pal/data/skraypers-supers` | `~406-skraypers-super-abilities.sql`: Super Abilities for Rifts, printed 136-158. 78 described abilities read; `catalog-diff --remote --table super_abilities` matched 53 and missed 25, of which three were false gaps (Underwater Abilities, Energy Weapon Extensions, Shapechange). 22 new rows inserted (5 minor, 17 major, system NULL); this book's Rifts values written to `variant_note` on 33 existing rows, no existing value overwritten. Every low-confidence digit line on 137-158 rendered and read (126 lines). Horror Factor (minor list) has no description and is not imported; the 21 asterisked major abilities point at Heroes Unlimited and are not described here. |
+| 2026-12-02 | `pal/data/skraypers-gear-vehicles` | `~407-skraypers-skills-and-weapons.sql`: 2 skills (Tarlok History p.19, Genetic Engineering p.21) and 20 weapons (Tarlok melee and energy weapons 117-120, Seeronian guns 121-122). `~408-skraypers-vehicles.sql`: 5 machines (Loksuit power armor 121, Seeron urban assault car 123, aerial road slider 124, Tarlok Annihilator and Killship 124-126) with 40 locations and 10 weapon entries. Every slug and skill name was absent from production before the apply. Tarlok Martial Arts (printed 16) is left with the Tarlok classes; W.P. Axe was already in the catalog. |
 
 ### What remains
 
-Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here yet. Everything in the book but the super abilities (printed 136-158) remains.
+Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here yet. The classes (with Tarlok Martial Arts, printed 16) and the Notable NPCs (84-116) remain.
