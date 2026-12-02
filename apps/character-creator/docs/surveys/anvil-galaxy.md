@@ -164,10 +164,15 @@ to 4 and 5 were chosen when the ruling was recorded.
    rows; no new rows are expected. The extraction checks each name and files
    any power the catalog lacks.
 4. **Experience ladders.** A race that takes an O.C.C. advances on that
-   O.C.C.'s ladder. Where an entry says it is fundamentally another class (the
-   Qidian Seer and the Mystic, 41-42), it copies that class's ladder. Any other
-   class omits `xp_table`, takes the default, and says so in its
+   O.C.C.'s ladder. The Qidian Seer copies the Mystic's ladder (Nate, asked
+   again about this class on 2026-12-02). That is a ruling, not the book's rule:
+   pp.41-42 liken the Seer's powers and training to a Mind Melter's, and what
+   they call fundamentally a Mystic is the minority of Qidians who are Mystics.
+   Any other class omits `xp_table`, takes the default, and says so in its
    `extraction_notes`.
+
+**Correction, 2026-12-02:** ruling 4 as first recorded said the book calls the
+Qidian Seer fundamentally a Mystic. It does not.
 5. **Lurgess armor** (61). One `vehicles` row with its locations.
 
 ## Extraction plan
