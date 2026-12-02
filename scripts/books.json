@@ -111,6 +111,16 @@
       "note": "Cached 2026-09-25 from its TEXT LAYER, --probe median 4,968 chars/page and 35.1% stop words (not the F73 glyph-dropped kind). Offset verified by folio at six points - cache p010 reads 9, p030 reads 29, p060 reads 59, p090 reads 89, p150 reads 149, p161 reads 160 - one region, no split. printed_pages is 160, the last numbered folio at cache p161; cache p162 is the back cover. ocr-book.py measured 158 and that is a max-folio misread (p160/p161 print their folios split as '1 59' and '1 60'); the registry outranks the manifest. welded_pages 2 (5, 6 - front matter), corrupt_pages 7 pages at one or two hits each, substituted_digits 19 pages. See apps/character-creator/docs/surveys/africa.md."
     },
 
+    "anvil-galaxy": {
+      "title": "Rifts Dimension Book 5: The Anvil Galaxy",
+      "published": 2002,
+      "aliases": ["The Anvil Galaxy", "Anvil Galaxy"],
+      "source_pdf": "Rifts- Dimension Book 5 The Anvil Galaxy.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 0,
+      "note": "Cached 2026-12-01 from a SCAN (--probe median 0 chars/page). 161 PDF pages. Printed N is cache pNNN: the OCR run detected +0, the contents fix Faustian R.C.C. at printed 36 and Naruni Enterprises at 94 (both found on cache p036 and p094), and the last page prints its folio 160 on cache p160. Published 2002 is the Siembieda credit on cache p003 and the Summer 2002 release line on p161."
+    },
     "arzno": {
       "title": "Rifts World Book 28: Arzno - Vampire Incursion",
       "published": 2006,
