@@ -606,6 +606,18 @@
       "page_offset": 3
     },
 
+    "skraypers": {
+      "title": "Rifts Dimension Book 4: Skraypers",
+      "published": 1998,
+      "published_basis": "read from the copyright line on printed 159 (the last page)",
+      "aliases": ["Skraypers", "Rifts Skraypers", "Dimension Book 4"],
+      "source_pdf": "Rifts- Dimension Book 4 Skraypers.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 159,
+      "page_offset": 0,
+      "note": "Cached 2026-12-01 from a SCAN (--probe median 0 chars/page on all 20 samples), OCR 300 dpi psm 3. ocr-book.py measured +0 and the printed contents agree: printed 12 (Tarlok Warrior R.C.C.) is p012 and printed 159 is p159. Cache holds p001-p161; p160-p161 are the back matter after the last folio. See apps/character-creator/docs/surveys/skraypers.md."
+    },
+
     "south-america": {
       "title": "Rifts World Book 6: South America",
       "published": 1994,
