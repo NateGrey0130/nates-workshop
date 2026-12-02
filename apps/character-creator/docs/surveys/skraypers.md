@@ -1,6 +1,6 @@
 # Rifts Dimension Book 4: Skraypers — survey
 
-**Status:** `surveyed` — pass 1, from the printed contents and a structural scan; no extraction run, nothing applied to D1. (2026-12-01)
+**Status:** `importing` — the super abilities (printed 136-158) are in; classes, Notable NPCs and vehicles remain. (2026-12-02)
 
 **Rows citing this book:** super_abilities 22
 
@@ -121,4 +121,4 @@ Deliberately left, pending the decision:
 
 ### What remains
 
-Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here because the book has no imported rows. Everything in the book remains.
+Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here yet. Everything in the book but the super abilities (printed 136-158) remains.
