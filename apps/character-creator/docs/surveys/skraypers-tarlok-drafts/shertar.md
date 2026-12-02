@@ -12,10 +12,11 @@ mdc_from_hp_sdc: true
 ppe_base: "5d6"
 horror_factor: 14
 psionics_allowed: false
+xp_table: [0, 2301, 4601, 9201, 18401, 26801, 36901, 51101, 71201, 100301, 140401, 196501, 250601, 300701, 350801]
 bonuses:
   attributes: { IQ: 2, MA: "1d6", ME: "1d4", PS: "-2d4", PE: "-1d4" }
-  combat: { attacks_base: 2, pull_punch: 2, initiative: 0, strike: 0, parry: 0, dodge: 0, disarm: 0, roll: 0, attacks: 0 }
-  saves: { coma_death_pct: 5, possession: 0, horror_factor: 0 }
+  combat: { attacks_base: 2, pull_punch: 2 }
+  saves: { coma_death_pct: 5 }
   pools: { sdc: "2d6+20" }
   at_level:
     - { level: 2, combat: { strike: 1, pull_punch: 1, roll: 1, attacks: 1 } }
@@ -87,7 +88,7 @@ restrictions:
   - "Civilian Shertar replace half the military skills (especially W.P., Physical and Espionage) with engineering, computer, science and technical skills; not modelled, by hand."
   - "Player characters start at first or second level, aged 20+2D6. A Tarlok player character who stands against his own people is a traitor to his race: if captured he is branded by having the king finger cut off, enslaved, beaten and, if he remains trouble, tortured and executed. Known traitors working with freedom fighters are hunted as Public Enemies Number One."
   - "Standard equipment: the usual soldier gear plus tools for their MOS and access to Military computers and laboratories. Money: the Military provides for every need. Maximum rank: UnderChief (DreadChief or TekChief), though few rise above Warlor Gar."
-extraction_notes: "Rifts Dimension Book 4: Skraypers printed 20-21 (cache p020-p021, page_offset 0, OCR of a scan); render of printed 21 left column read. Rolled as the average male Tarlok with the printed modifiers: +2 I.Q., +1D6 M.A., +1D4 M.E., -2D4 P.S., -1D4 P.E., +2 pull punch; A.R. 11 and one S.D.C. per year of age, stored for the starting age 20+2D6 as an S.D.C. pool bonus of 2d6+20. 'Reduce all Tarlok Martial Arts combat bonuses by half and attacks per melee by two': the male ladder is halved cumulatively, rounded down at each level (including its saves), and attacks_base is 2 with the male's +1 at even levels. The three MOS groups carry one bonus each; where a group's two categories print different bonuses the lower is stored and the note says to add the difference. Secondary skills 1D4+2 stored as 4. Average NPC level 1D4+5. No experience table is printed for the Shertar."
+extraction_notes: "Rifts Dimension Book 4: Skraypers printed 20-21 (cache p020-p021, page_offset 0, OCR of a scan); every number checked against renders of printed 12-16, 20-21 and 160, which agreed. Rolled as the average male Tarlok with the printed modifiers: +2 I.Q., +1D6 M.A., +1D4 M.E., -2D4 P.S., -1D4 P.E., +2 pull punch; A.R. 11 and one S.D.C. per year of age, stored for the starting age 20+2D6 as an S.D.C. pool bonus of 2d6+20. 'Reduce all Tarlok Martial Arts combat bonuses by half and attacks per melee by two': the male ladder is halved cumulatively, rounded down at each level (including its saves), and attacks_base is 2 with the male's +1 at even levels. The three MOS groups carry one bonus each; where a group's two categories print different bonuses the lower is stored and the note says to add the difference. Secondary skills 1D4+2 stored as 4. Average NPC level 1D4+5. Experience: the printed 160 'Shertar & Tarbull' table, stored as each band's lower bound. Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it."
 ---
 
 ## Lore
@@ -96,4 +97,4 @@ The Shertar are the Tarlok intelligentsia, a movement some seven and a half cent
 
 ## GM Notes
 
-Average NPC level: 1D4+5.
+Average NPC level: 1D4+5. Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it.

@@ -80,6 +80,9 @@ function bonusesYaml(ind, parts, extra = {}) {
     for (const [k, v] of Object.entries(g[name] || {})) {
       merged[k] = typeof merged[k] === 'number' ? merged[k] + v : (merged[k] ?? v);
     }
+    // A ladder key that starts above level 1 (or halves to nothing) totals 0
+    // here; class-check warns on a zero bonus, so it is left out.
+    for (const [k, v] of Object.entries(merged)) if (v === 0) delete merged[k];
     if (Object.keys(merged).length) groups[name] = merged;
   }
   let s = `${ind}bonuses:\n`;
@@ -102,7 +105,12 @@ const sk = (name, base, per, note) => `    - { name: ${JSON.stringify(name)}, ba
 const ch = (n, body, note) => `    - { choose: ${n}, ${body}${note ? `, note: ${JSON.stringify(note)}` : ''} }\n`;
 const ind = (s, by) => s.split('\n').map((l) => (l ? by + l : l)).join('\n');
 
-const ATTR_MALE = 'attribute_dice: { IQ: "3d6", ME: "2d6+8", MA: "2d6", PS: "3d6+18", PP: "2d6+10", PE: "2d6+10", PB: "1d4", Spd: "2d6+10" }\n';
+// Printed 160, Experience Tables, read off a render: each band's lower bound.
+const XP_TARLOK = 'xp_table: [0, 2121, 4241, 8481, 16961, 24961, 34961, 49961, 69961, 94961, 129961, 179961, 229961, 279961, 329961]\n';
+const XP_SHERTAR_TARBULL = 'xp_table: [0, 2301, 4601, 9201, 18401, 26801, 36901, 51101, 71201, 100301, 140401, 196501, 250601, 300701, 350801]\n';
+const HF_AGE = 'Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it.';
+
+const ATTR_MALE ='attribute_dice: { IQ: "3d6", ME: "2d6+8", MA: "2d6", PS: "3d6+18", PP: "2d6+10", PE: "2d6+10", PB: "1d4", Spd: "2d6+10" }\n';
 
 const EQUIP_SOLDIER = `equipment_starting:
   - { item_id: "byomer-axe", qty: 1 }
@@ -161,13 +169,15 @@ mdc_from_hp_sdc: true
 ppe_base: "5d6"
 horror_factor: 14
 psionics_allowed: false
-${bonusesYaml('', [{ specs: MALE }, { specs: MALE_ATTACKS }], { combat: { attacks_base: 4 }, pools: { sdc: '2d6x2+40' } })}skills:
+${XP_TARLOK}${bonusesYaml('', [{ specs: MALE }, { specs: MALE_ATTACKS }], { combat: { attacks_base: 4 }, pools: { sdc: '2d6x2+40' } })}skills:
   occ_skills:
-${sk('Mathematics: Basic', 45, 5, 'Females take Mathematics: Basic with no bonus.')}  secondary_skills:
+${sk('Mathematics: Basic', 45, 5, 'Females take Mathematics: Basic with no bonus; the male variant restates it at +10%.')}  secondary_skills:
     count: 3
 ${EQUIP_SOLDIER}variants:
   - id: male
     name: "Tarlok Warrior (Male)"
+    skill_overrides:
+      - { name: "Mathematics: Basic", base: 55, per_level: 5, note: "Math: Basic (+10%), Tarlok Infantry Training." }
     skills_additional:
       occ_skills:
 ${ind(sk('Literacy: Native Language', 60, 5, 'Literacy: Tarlok (+20%).') + sk('Radio: Basic', 65, 5, '+20%') + sk('Jet Packs', 62, 4, 'Pilot: Jet Pack (+20%).') + sk('Hover Craft (ground)', 60, 5, 'Pilot: Hover Craft (+10%).') + sk('Military Etiquette', 55, 5, '+20%') + sk('Climbing', 50, 5, '+10%') + ch(2, 'categories: ["Physical"]', 'Physical: two skills of choice.') + sk('W.P. Axe', 0, 0) + sk('W.P. Energy Pistol', 0, 0) + sk('W.P. Energy Rifle', 0, 0) + ch(2, 'categories: ["Weapon Proficiencies"]', 'W.P.: two ancient weapons of choice. The catalog does not separate ancient from modern.') + ch(2, 'categories: ["Weapon Proficiencies"]', 'W.P.: two modern weapons of choice.') + ch(4, 'categories: ["Communications", "Electrical", "Espionage", "Mechanical", "Medical", "Military", "Physical", "Pilot", "Rogue", "Wilderness", "Weapon Proficiencies"]', 'Male MOS (Military Operations Specialty): four skills from ONE of these categories (or one Heroes Unlimited skill program); Pilot may draw on Basic and Advanced and also gives two Pilot Related skills. At age 100 or 6th level, whichever comes first, a second MOS or four more skills in the same MOS, starting at level one proficiency. In Rifts the Tarlok may instead take a military or Men at Arms O.C.C. other than Juicers, Crazies and Cyber-Knights.'), '    ')}
@@ -187,7 +197,7 @@ restrictions:
   - "In Rifts a female may take most Scholar or Adventurer O.C.C.s, except the Wilderness Scout. About 33% of females over 200 join the military in non-combat roles: two MOS from Communications, Electrical, Mechanical, Medical, Rogue, Science and Technical, at level two proficiency."
   - "Player characters start at first or second level, aged 20+2D6. ${TRAITOR}"
   - "Also issued: Loksuit environmental combat armor (A.R. 18, 230 S.D.C. or 115 M.D.C.; the tarlok-loksuit vehicle row), an energy pistol and an energy rifle of choice, and a large S.D.C. sword (3D6) and/or dagger (2D6). Money: the Military provides for every need in a Spartan way."
-extraction_notes: "${SRC} printed 11-17 (cache p011-p017, page_offset 0, OCR of a scan). Numbers read from the OCR text and checked against a render of printed 16 (right column, the combat tables), which agreed. The male and the female are variants because the book prints one R.C.C. with sex-split attacks, combat bonuses, skills and body armor; the parent block is the male, the female variant restates its own bonuses ladder. Hit Points (P.E. +1 per year of age) and S.D.C. (two per year, 1.5 for a female) depend on age, which the app does not roll: they are stored for the player-character starting age of 20+2D6 as P.E. + 2d6+20 and an S.D.C. pool bonus of 2d6x2+40, rolled independently of each other, and the female keeps the male S.D.C. figure (her 1.5 per year is prose). In Rifts H.P. and S.D.C. combine into M.D.C. (mdc_from_hp_sdc). A.R., age increases and old-age decline are prose. Tarlok Martial Arts is modelled in the class bonuses (attacks_base 4, +1 at 2-14 even levels; the printed per-level combat ladder), not as a catalog Hand to Hand row, because the style's bonuses differ by sex and are halved for the Shertar. The book prints no experience table in printed 9-27; Tarbull printed 19 points at the Random Age and Experience table, not an XP ladder, so no xp_table is stored. Secondary skills 1D4+1 stored as 3 (the count must be a number). The MOS rule 'four from ONE category' is not enforced; the choice group offers the union and says so. Literacy: Tarlok is Literacy: Native Language; Pilot: Jet Pack is Jet Packs; Pilot: Hover Craft is Hover Craft (ground). Female Tarlok skills carry no stated bonuses and her equipment is not stated separately, so the soldier's kit is shared."
+extraction_notes: "${SRC} printed 11-17 (cache p011-p017, page_offset 0, OCR of a scan). Every number checked against renders of printed 11-17 and 160; the one disagreement with the earlier draft, the male's Math: Basic (+10%), is restated on the male variant through skill_overrides at 55. Experience: the printed 160 'Average & Tarlok/Lokdog' table, stored as each band's lower bound (the 15th band's printed upper bound, 389,961, is not stored). The male and the female are variants because the book prints one R.C.C. with sex-split attacks, combat bonuses, skills and body armor; the parent block is the male, the female variant restates its own bonuses ladder. Hit Points (P.E. +1 per year of age) and S.D.C. (two per year, 1.5 for a female) depend on age, which the app does not roll: they are stored for the player-character starting age of 20+2D6 as P.E. + 2d6+20 and an S.D.C. pool bonus of 2d6x2+40, rolled independently of each other, and the female keeps the male S.D.C. figure (her 1.5 per year is prose). In Rifts H.P. and S.D.C. combine into M.D.C. (mdc_from_hp_sdc). A.R., age increases and old-age decline are prose. Tarlok Martial Arts is modelled in the class bonuses (attacks_base 4, +1 at 2-14 even levels; the printed per-level combat ladder), not as a catalog Hand to Hand row, because the style's bonuses differ by sex and are halved for the Shertar. ${HF_AGE} Secondary skills 1D4+1 stored as 3 (the count must be a number). The MOS rule 'four from ONE category' is not enforced; the choice group offers the union and says so. Literacy: Tarlok is Literacy: Native Language; Pilot: Jet Pack is Jet Packs; Pilot: Hover Craft is Hover Craft (ground). Female Tarlok skills carry no stated bonuses and her equipment is not stated separately, so the soldier's kit is shared."
 ---
 
 ## Lore
@@ -197,7 +207,7 @@ The Tarlok are a race bred by eons of war: huge, armored, long-lived humanoids f
 ${RANDOM_AGE}
 ## GM Notes
 
-The Random Age table is for quick NPC soldiers; a G.M. may assign the level that fits the character's rank. ${TRAITOR}
+The Random Age table is for quick NPC soldiers; a G.M. may assign the level that fits the character's rank. ${HF_AGE} ${TRAITOR}
 `;
 }
 
@@ -217,7 +227,7 @@ ${ATTR_MALE}hit_points_base: "P.E. + 2d6+20"
 mdc_from_hp_sdc: true
 ppe_base: "5d6"
 horror_factor: 14
-${bonusesYaml('', [{ specs: MALE }, { specs: MALE_ATTACKS }, { specs: TARBULL_ATTACKS }], { attributes: { ME: '1d4', PS: '2d6', PE: '1d4' }, combat: { attacks_base: 4, initiative: 1, pull_punch: 2 }, pools: { sdc: '2d6x2+40', hp: '2d6' } })}psionics:
+${XP_SHERTAR_TARBULL}${bonusesYaml('', [{ specs: MALE }, { specs: MALE_ATTACKS }, { specs: TARBULL_ATTACKS }], { attributes: { ME: '1d4', PS: '2d6', PE: '1d4' }, combat: { attacks_base: 4, initiative: 1, pull_punch: 2 }, pools: { sdc: '2d6x2+40', hp: '2d6' } })}psionics:
   type: "major"
   isp_base: "M.E. x3, +2d4 per level"
   powers_schedule:
@@ -237,7 +247,7 @@ restrictions:
   - "Magic: none. Cybernetics: none except for extreme medical reasons; the most fanatical would rather be crippled or die."
   - "Player characters start at first or second level, aged 20+2D6. ${TRAITOR}"
   - "Standard equipment: the usual soldier gear plus heavy weapons and equipment for their MOS, and access to Military facilities. Money: the Military provides for every need in a Spartan way. Maximum rank: unlimited."
-extraction_notes: "${SRC} printed 17-19 (cache p017-p019, page_offset 0, OCR of a scan). The page says to roll a Tarbull as the average male Tarlok, so this class carries the Tarlok Warrior male's attributes, pools, natural abilities and Tarlok Martial Arts ladder (see tarlok-warrior's notes for how age-based H.P. and S.D.C. are stored) plus the Tarbull bonuses: +1D4 M.E., +2D6 P.S., +1D4 P.E., +1 initiative, +2 pull punch, +2D6 H.P. one time, +1 attack at levels 3, 8 and 15. Its own skill list replaces the Tarlok Infantry Training. Secondary skills 1D4+2 stored as 4. Psionics: the four powers are granted through a level-3 schedule entry from a list of exactly four; the I.S.P. pool exists from level one although the book says the powers manifest at 3rd level. The Tarbull Psi-Shield and Psi-Sword/Axe differ from the catalog Psi-Shield and Psi-Sword (costs, durations, damage); the catalog rows are granted by name and the Tarbull figures are in special abilities. The book's equipment line is 'the usual soldier gear', taken as the Tarlok Warrior kit. Interrogation is the Espionage row Interrogation. The book prints no experience table for the Tarbull; printed 19 sends the NPC level to the Random Age and Experience table."
+extraction_notes: "${SRC} printed 17-19 (cache p017-p019, page_offset 0, OCR of a scan); every number checked against renders of printed 12-19 and 160, which agreed. The page says to roll a Tarbull as the average male Tarlok, so this class carries the Tarlok Warrior male's attributes, pools, natural abilities and Tarlok Martial Arts ladder (see tarlok-warrior's notes for how age-based H.P. and S.D.C. are stored) plus the Tarbull bonuses: +1D4 M.E., +2D6 P.S., +1D4 P.E., +1 initiative, +2 pull punch, +2D6 H.P. one time, +1 attack at levels 3, 8 and 15. Its own skill list replaces the Tarlok Infantry Training. Secondary skills 1D4+2 stored as 4. Psionics: the four powers are granted through a level-3 schedule entry from a list of exactly four; the I.S.P. pool exists from level one although the book says the powers manifest at 3rd level. The Tarbull Psi-Shield and Psi-Sword/Axe differ from the catalog Psi-Shield and Psi-Sword (costs, durations, damage); the catalog rows are granted by name and the Tarbull figures are in special abilities. The book's equipment line is 'the usual soldier gear', taken as the Tarlok Warrior kit. Interrogation is the Espionage row Interrogation. Experience: the printed 160 'Shertar & Tarbull' table, stored as each band's lower bound; printed 19 sends the NPC level to the Random Age and Experience table. ${HF_AGE}"
 ---
 
 ## Lore
@@ -246,7 +256,7 @@ Tarbulls are the biggest, strongest and most ruthless Tarlok warriors, the elite
 
 ## GM Notes
 
-Average NPC level: roll or select from the Random Age and Experience table under the Tarlok Warrior R.C.C.
+Average NPC level: roll or select from the Random Age and Experience table under the Tarlok Warrior R.C.C. ${HF_AGE}
 `;
 }
 
@@ -266,7 +276,7 @@ mdc_from_hp_sdc: true
 ppe_base: "5d6"
 horror_factor: 14
 psionics_allowed: false
-${bonusesYaml('', [{ specs: MALE, half: true }, { specs: MALE_ATTACKS }], { attributes: { IQ: 2, MA: '1d6', ME: '1d4', PS: '-2d4', PE: '-1d4' }, combat: { attacks_base: 2, pull_punch: 2 }, pools: { sdc: '2d6+20' } })}skills:
+${XP_SHERTAR_TARBULL}${bonusesYaml('', [{ specs: MALE, half: true }, { specs: MALE_ATTACKS }], { attributes: { IQ: 2, MA: '1d6', ME: '1d4', PS: '-2d4', PE: '-1d4' }, combat: { attacks_base: 2, pull_punch: 2 }, pools: { sdc: '2d6+20' } })}skills:
   occ_skills:
 ${sk('Mathematics: Basic', 75, 5, '+30%') + sk('Mathematics: Advanced', 75, 5, '+30%') + sk('Radio: Basic', 75, 5, '+30%') + sk('Literacy: Native Language', 70, 5, 'Literacy: Tarlok (+30%).') + sk('Language: Native Tongue', 98, 0, 'Tarlok at 98%.') + ch(3, 'from: ["Language: Other"], bonus: 20', 'Three languages of choice (+20%).') + sk('Tarlok History', 40, 5, '+20%') + sk('Military Etiquette', 45, 5, '+10%') + sk('Interrogation', 45, 5, '+15%') + ch(2, 'categories: ["Pilot"], bonus: 10', 'Pilot: two of choice (+10%).') + sk('Computer Operation', 70, 5, '+30%') + sk('Computer Programming', 50, 5, '+20%') + sk('Computer Hacking', 30, 5, '+15%') + sk('Climbing', 45, 5, '+5%') + sk('W.P. Axe', 0, 0) + sk('W.P. Energy Rifle', 0, 0) + ch(1, 'categories: ["Weapon Proficiencies"]', 'W.P. of choice (any).') + ch(4, 'categories: ["Communications", "Military"], bonus: 10', 'MOS one: four skills from Communications (+15%) or Military (+10%). The group adds 10%; add the other 5% by hand on a Communications pick.') + ch(4, 'categories: ["Electrical", "Mechanical", "Pilot", "Pilot Related"], bonus: 15', 'MOS two: four skills from Engineering, Electrical and/or Mechanical (+20%), or Piloting/Pilot Related (+15%). The group adds 15%; add the other 5% by hand on an engineering pick.') + ch(4, 'categories: ["Science", "Medical"], bonus: 20', 'MOS three: four skills from Science or Medical (+20%). Genetic Engineering may be taken as a Science or Medical skill; Shertar take it at +20% (requires Biology, Chemistry and Pathology).')}  secondary_skills:
     count: 4
@@ -281,7 +291,7 @@ restrictions:
   - "Civilian Shertar replace half the military skills (especially W.P., Physical and Espionage) with engineering, computer, science and technical skills; not modelled, by hand."
   - "Player characters start at first or second level, aged 20+2D6. ${TRAITOR}"
   - "Standard equipment: the usual soldier gear plus tools for their MOS and access to Military computers and laboratories. Money: the Military provides for every need. Maximum rank: UnderChief (DreadChief or TekChief), though few rise above Warlor Gar."
-extraction_notes: "${SRC} printed 20-21 (cache p020-p021, page_offset 0, OCR of a scan); render of printed 21 left column read. Rolled as the average male Tarlok with the printed modifiers: +2 I.Q., +1D6 M.A., +1D4 M.E., -2D4 P.S., -1D4 P.E., +2 pull punch; A.R. 11 and one S.D.C. per year of age, stored for the starting age 20+2D6 as an S.D.C. pool bonus of 2d6+20. 'Reduce all Tarlok Martial Arts combat bonuses by half and attacks per melee by two': the male ladder is halved cumulatively, rounded down at each level (including its saves), and attacks_base is 2 with the male's +1 at even levels. The three MOS groups carry one bonus each; where a group's two categories print different bonuses the lower is stored and the note says to add the difference. Secondary skills 1D4+2 stored as 4. Average NPC level 1D4+5. No experience table is printed for the Shertar."
+extraction_notes: "${SRC} printed 20-21 (cache p020-p021, page_offset 0, OCR of a scan); every number checked against renders of printed 12-16, 20-21 and 160, which agreed. Rolled as the average male Tarlok with the printed modifiers: +2 I.Q., +1D6 M.A., +1D4 M.E., -2D4 P.S., -1D4 P.E., +2 pull punch; A.R. 11 and one S.D.C. per year of age, stored for the starting age 20+2D6 as an S.D.C. pool bonus of 2d6+20. 'Reduce all Tarlok Martial Arts combat bonuses by half and attacks per melee by two': the male ladder is halved cumulatively, rounded down at each level (including its saves), and attacks_base is 2 with the male's +1 at even levels. The three MOS groups carry one bonus each; where a group's two categories print different bonuses the lower is stored and the note says to add the difference. Secondary skills 1D4+2 stored as 4. Average NPC level 1D4+5. Experience: the printed 160 'Shertar & Tarbull' table, stored as each band's lower bound. ${HF_AGE}"
 ---
 
 ## Lore
@@ -290,7 +300,7 @@ The Shertar are the Tarlok intelligentsia, a movement some seven and a half cent
 
 ## GM Notes
 
-Average NPC level: 1D4+5.
+Average NPC level: 1D4+5. ${HF_AGE}
 `;
 }
 

@@ -12,9 +12,10 @@ mdc_from_hp_sdc: true
 ppe_base: "5d6"
 horror_factor: 14
 psionics_allowed: false
+xp_table: [0, 2121, 4241, 8481, 16961, 24961, 34961, 49961, 69961, 94961, 129961, 179961, 229961, 279961, 329961]
 bonuses:
-  combat: { attacks_base: 4, initiative: 1, strike: 1, parry: 1, dodge: 1, disarm: 0, pull_punch: 1, roll: 0, attacks: 0 }
-  saves: { coma_death_pct: 10, possession: 1, horror_factor: 0 }
+  combat: { attacks_base: 4, initiative: 1, strike: 1, parry: 1, dodge: 1, pull_punch: 1 }
+  saves: { coma_death_pct: 10, possession: 1 }
   pools: { sdc: "2d6x2+40" }
   at_level:
     - { level: 2, combat: { strike: 1, disarm: 1, pull_punch: 1, roll: 2, attacks: 1 }, saves: { horror_factor: 1 } }
@@ -33,7 +34,7 @@ bonuses:
     - { level: 15, combat: { initiative: 1, strike: 1, disarm: 1 }, saves: { coma_death_pct: 5, possession: 1, horror_factor: 1 } }
 skills:
   occ_skills:
-    - { name: "Mathematics: Basic", base: 45, per_level: 5, note: "Females take Mathematics: Basic with no bonus." }
+    - { name: "Mathematics: Basic", base: 45, per_level: 5, note: "Females take Mathematics: Basic with no bonus; the male variant restates it at +10%." }
   secondary_skills:
     count: 3
 equipment_starting:
@@ -49,6 +50,8 @@ equipment_starting:
 variants:
   - id: male
     name: "Tarlok Warrior (Male)"
+    skill_overrides:
+      - { name: "Mathematics: Basic", base: 55, per_level: 5, note: "Math: Basic (+10%), Tarlok Infantry Training." }
     skills_additional:
       occ_skills:
         - { name: "Literacy: Native Language", base: 60, per_level: 5, note: "Literacy: Tarlok (+20%)." }
@@ -69,8 +72,8 @@ variants:
     name: "Tarlok Warrior (Female)"
     hit_points_base: "P.E. + 2d6+20"
     bonuses:
-      combat: { attacks_base: 2, initiative: 0, strike: 1, parry: 1, dodge: 1, disarm: 1, pull_punch: 2, roll: 3, attacks: 0 }
-      saves: { coma_death_pct: 10, possession: 1, horror_factor: 0 }
+      combat: { attacks_base: 2, strike: 1, parry: 1, dodge: 1, disarm: 1, pull_punch: 2, roll: 3 }
+      saves: { coma_death_pct: 10, possession: 1 }
       at_level:
         - { level: 2, saves: { horror_factor: 1 } }
         - { level: 3, combat: { initiative: 1, strike: 1, parry: 1, dodge: 1, attacks: 1 } }
@@ -112,7 +115,7 @@ restrictions:
   - "In Rifts a female may take most Scholar or Adventurer O.C.C.s, except the Wilderness Scout. About 33% of females over 200 join the military in non-combat roles: two MOS from Communications, Electrical, Mechanical, Medical, Rogue, Science and Technical, at level two proficiency."
   - "Player characters start at first or second level, aged 20+2D6. A Tarlok player character who stands against his own people is a traitor to his race: if captured he is branded by having the king finger cut off, enslaved, beaten and, if he remains trouble, tortured and executed. Known traitors working with freedom fighters are hunted as Public Enemies Number One."
   - "Also issued: Loksuit environmental combat armor (A.R. 18, 230 S.D.C. or 115 M.D.C.; the tarlok-loksuit vehicle row), an energy pistol and an energy rifle of choice, and a large S.D.C. sword (3D6) and/or dagger (2D6). Money: the Military provides for every need in a Spartan way."
-extraction_notes: "Rifts Dimension Book 4: Skraypers printed 11-17 (cache p011-p017, page_offset 0, OCR of a scan). Numbers read from the OCR text and checked against a render of printed 16 (right column, the combat tables), which agreed. The male and the female are variants because the book prints one R.C.C. with sex-split attacks, combat bonuses, skills and body armor; the parent block is the male, the female variant restates its own bonuses ladder. Hit Points (P.E. +1 per year of age) and S.D.C. (two per year, 1.5 for a female) depend on age, which the app does not roll: they are stored for the player-character starting age of 20+2D6 as P.E. + 2d6+20 and an S.D.C. pool bonus of 2d6x2+40, rolled independently of each other, and the female keeps the male S.D.C. figure (her 1.5 per year is prose). In Rifts H.P. and S.D.C. combine into M.D.C. (mdc_from_hp_sdc). A.R., age increases and old-age decline are prose. Tarlok Martial Arts is modelled in the class bonuses (attacks_base 4, +1 at 2-14 even levels; the printed per-level combat ladder), not as a catalog Hand to Hand row, because the style's bonuses differ by sex and are halved for the Shertar. The book prints no experience table in printed 9-27; Tarbull printed 19 points at the Random Age and Experience table, not an XP ladder, so no xp_table is stored. Secondary skills 1D4+1 stored as 3 (the count must be a number). The MOS rule 'four from ONE category' is not enforced; the choice group offers the union and says so. Literacy: Tarlok is Literacy: Native Language; Pilot: Jet Pack is Jet Packs; Pilot: Hover Craft is Hover Craft (ground). Female Tarlok skills carry no stated bonuses and her equipment is not stated separately, so the soldier's kit is shared."
+extraction_notes: "Rifts Dimension Book 4: Skraypers printed 11-17 (cache p011-p017, page_offset 0, OCR of a scan). Every number checked against renders of printed 11-17 and 160; the one disagreement with the earlier draft, the male's Math: Basic (+10%), is restated on the male variant through skill_overrides at 55. Experience: the printed 160 'Average & Tarlok/Lokdog' table, stored as each band's lower bound (the 15th band's printed upper bound, 389,961, is not stored). The male and the female are variants because the book prints one R.C.C. with sex-split attacks, combat bonuses, skills and body armor; the parent block is the male, the female variant restates its own bonuses ladder. Hit Points (P.E. +1 per year of age) and S.D.C. (two per year, 1.5 for a female) depend on age, which the app does not roll: they are stored for the player-character starting age of 20+2D6 as P.E. + 2d6+20 and an S.D.C. pool bonus of 2d6x2+40, rolled independently of each other, and the female keeps the male S.D.C. figure (her 1.5 per year is prose). In Rifts H.P. and S.D.C. combine into M.D.C. (mdc_from_hp_sdc). A.R., age increases and old-age decline are prose. Tarlok Martial Arts is modelled in the class bonuses (attacks_base 4, +1 at 2-14 even levels; the printed per-level combat ladder), not as a catalog Hand to Hand row, because the style's bonuses differ by sex and are halved for the Shertar. Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it. Secondary skills 1D4+1 stored as 3 (the count must be a number). The MOS rule 'four from ONE category' is not enforced; the choice group offers the union and says so. Literacy: Tarlok is Literacy: Native Language; Pilot: Jet Pack is Jet Packs; Pilot: Hover Craft is Hover Craft (ground). Female Tarlok skills carry no stated bonuses and her equipment is not stated separately, so the soldier's kit is shared."
 ---
 
 ## Lore
@@ -129,4 +132,4 @@ Most Tarlok over 70 are 4th to 10th level; rank is usually won on merit in comba
 
 ## GM Notes
 
-The Random Age table is for quick NPC soldiers; a G.M. may assign the level that fits the character's rank. A Tarlok player character who stands against his own people is a traitor to his race: if captured he is branded by having the king finger cut off, enslaved, beaten and, if he remains trouble, tortured and executed. Known traitors working with freedom fighters are hunted as Public Enemies Number One.
+The Random Age table is for quick NPC soldiers; a G.M. may assign the level that fits the character's rank. Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it. A Tarlok player character who stands against his own people is a traitor to his race: if captured he is branded by having the king finger cut off, enslaved, beaten and, if he remains trouble, tortured and executed. Known traitors working with freedom fighters are hunted as Public Enemies Number One.

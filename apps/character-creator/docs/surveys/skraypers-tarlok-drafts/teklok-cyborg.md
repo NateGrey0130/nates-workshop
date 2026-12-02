@@ -11,7 +11,7 @@ ppe_base: "1d6"
 horror_factor: 14
 psionics_allowed: false
 bonuses:
-  combat: { attacks_base: 4, initiative: 2, pull_punch: 4, strike: 1, parry: 1, dodge: 1, disarm: 0, roll: 0, attacks: 0 }
+  combat: { attacks_base: 4, initiative: 2, pull_punch: 4, strike: 1, parry: 1, dodge: 1 }
   saves: { possession: 4, horror_factor: 1, coma_death_pct: 10 }
   at_level:
     - { level: 2, combat: { strike: 1, disarm: 1, pull_punch: 1, roll: 2, attacks: 1 }, saves: { horror_factor: 1 } }

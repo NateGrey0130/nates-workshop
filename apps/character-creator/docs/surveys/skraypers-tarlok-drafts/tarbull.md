@@ -11,10 +11,11 @@ hit_points_base: "P.E. + 2d6+20"
 mdc_from_hp_sdc: true
 ppe_base: "5d6"
 horror_factor: 14
+xp_table: [0, 2301, 4601, 9201, 18401, 26801, 36901, 51101, 71201, 100301, 140401, 196501, 250601, 300701, 350801]
 bonuses:
   attributes: { ME: "1d4", PS: "2d6", PE: "1d4" }
-  combat: { attacks_base: 4, initiative: 2, pull_punch: 3, strike: 1, parry: 1, dodge: 1, disarm: 0, roll: 0, attacks: 0 }
-  saves: { coma_death_pct: 10, possession: 1, horror_factor: 0 }
+  combat: { attacks_base: 4, initiative: 2, pull_punch: 3, strike: 1, parry: 1, dodge: 1 }
+  saves: { coma_death_pct: 10, possession: 1 }
   pools: { sdc: "2d6x2+40", hp: "2d6" }
   at_level:
     - { level: 2, combat: { strike: 1, disarm: 1, pull_punch: 1, roll: 2, attacks: 1 }, saves: { horror_factor: 1 } }
@@ -93,7 +94,7 @@ restrictions:
   - "Magic: none. Cybernetics: none except for extreme medical reasons; the most fanatical would rather be crippled or die."
   - "Player characters start at first or second level, aged 20+2D6. A Tarlok player character who stands against his own people is a traitor to his race: if captured he is branded by having the king finger cut off, enslaved, beaten and, if he remains trouble, tortured and executed. Known traitors working with freedom fighters are hunted as Public Enemies Number One."
   - "Standard equipment: the usual soldier gear plus heavy weapons and equipment for their MOS, and access to Military facilities. Money: the Military provides for every need in a Spartan way. Maximum rank: unlimited."
-extraction_notes: "Rifts Dimension Book 4: Skraypers printed 17-19 (cache p017-p019, page_offset 0, OCR of a scan). The page says to roll a Tarbull as the average male Tarlok, so this class carries the Tarlok Warrior male's attributes, pools, natural abilities and Tarlok Martial Arts ladder (see tarlok-warrior's notes for how age-based H.P. and S.D.C. are stored) plus the Tarbull bonuses: +1D4 M.E., +2D6 P.S., +1D4 P.E., +1 initiative, +2 pull punch, +2D6 H.P. one time, +1 attack at levels 3, 8 and 15. Its own skill list replaces the Tarlok Infantry Training. Secondary skills 1D4+2 stored as 4. Psionics: the four powers are granted through a level-3 schedule entry from a list of exactly four; the I.S.P. pool exists from level one although the book says the powers manifest at 3rd level. The Tarbull Psi-Shield and Psi-Sword/Axe differ from the catalog Psi-Shield and Psi-Sword (costs, durations, damage); the catalog rows are granted by name and the Tarbull figures are in special abilities. The book's equipment line is 'the usual soldier gear', taken as the Tarlok Warrior kit. Interrogation is the Espionage row Interrogation. The book prints no experience table for the Tarbull; printed 19 sends the NPC level to the Random Age and Experience table."
+extraction_notes: "Rifts Dimension Book 4: Skraypers printed 17-19 (cache p017-p019, page_offset 0, OCR of a scan); every number checked against renders of printed 12-19 and 160, which agreed. The page says to roll a Tarbull as the average male Tarlok, so this class carries the Tarlok Warrior male's attributes, pools, natural abilities and Tarlok Martial Arts ladder (see tarlok-warrior's notes for how age-based H.P. and S.D.C. are stored) plus the Tarbull bonuses: +1D4 M.E., +2D6 P.S., +1D4 P.E., +1 initiative, +2 pull punch, +2D6 H.P. one time, +1 attack at levels 3, 8 and 15. Its own skill list replaces the Tarlok Infantry Training. Secondary skills 1D4+2 stored as 4. Psionics: the four powers are granted through a level-3 schedule entry from a list of exactly four; the I.S.P. pool exists from level one although the book says the powers manifest at 3rd level. The Tarbull Psi-Shield and Psi-Sword/Axe differ from the catalog Psi-Shield and Psi-Sword (costs, durations, damage); the catalog rows are granted by name and the Tarbull figures are in special abilities. The book's equipment line is 'the usual soldier gear', taken as the Tarlok Warrior kit. Interrogation is the Espionage row Interrogation. Experience: the printed 160 'Shertar & Tarbull' table, stored as each band's lower bound; printed 19 sends the NPC level to the Random Age and Experience table. Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it."
 ---
 
 ## Lore
@@ -102,4 +103,4 @@ Tarbulls are the biggest, strongest and most ruthless Tarlok warriors, the elite
 
 ## GM Notes
 
-Average NPC level: roll or select from the Random Age and Experience table under the Tarlok Warrior R.C.C.
+Average NPC level: roll or select from the Random Age and Experience table under the Tarlok Warrior R.C.C. Horror Factor 14, +1 at ages 150, 200 and 250 (printed 16); the sheet does not add it.

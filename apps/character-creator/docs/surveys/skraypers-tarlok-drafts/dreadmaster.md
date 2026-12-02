@@ -13,7 +13,7 @@ ppe_base: "3d6"
 horror_factor: 15
 bonuses:
   attributes: { IQ: 1, ME: "1d6", MA: "1d4" }
-  combat: { attacks_base: 4, initiative: 3, pull_punch: 4, strike: 1, parry: 1, dodge: 1, disarm: 0, roll: 0, attacks: 0 }
+  combat: { attacks_base: 4, initiative: 3, pull_punch: 4, strike: 1, parry: 1, dodge: 1 }
   saves: { possession: 6, coma_death_pct: 10, horror_factor: 2, other: [ { label: "vs illusions", bonus: 2 } ] }
   pools: { sdc: "2d6x2+40" }
   at_level:
