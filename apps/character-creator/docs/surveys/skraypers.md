@@ -2,6 +2,8 @@
 
 **Status:** `surveyed` — pass 1, from the printed contents and a structural scan; no extraction run, nothing applied to D1. (2026-12-01)
 
+**Rows citing this book:** none
+
 Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`, 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3.
 
 *Facts about this book, not prose from it — see `book-survey` §7. Keep this line.*
