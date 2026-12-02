@@ -2,7 +2,7 @@
 
 **Status:** `importing` — the super abilities (printed 136-158), the two skills (19, 21) and the weapons and vehicles (117-126) are in; classes and Notable NPCs remain. (2026-12-02)
 
-**Rows citing this book:** gear 20, vehicles 5, skills 2, super_abilities 22
+**Rows citing this book:** classes 6, gear 20, vehicles 5, skills 2, super_abilities 22
 
 Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`, 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3.
 
