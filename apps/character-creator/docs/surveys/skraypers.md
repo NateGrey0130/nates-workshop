@@ -1,0 +1,121 @@
+# Rifts Dimension Book 4: Skraypers — survey
+
+**Status:** `surveyed` — pass 1, from the printed contents and a structural scan; no extraction run, nothing applied to D1. (2026-12-01)
+
+Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`, 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this line.*
+
+## Page offset
+
+`page_offset: 0` in `scripts/books.json` — cache page = printed folio, so printed folio F is `pF.txt` and `read-columns.py F F`. Three independent readings agree: `ocr-book.py` measured +0, the printed contents place the Tarlok Warrior R.C.C. on printed 12 and it is `p012`, and the last folio (159) is `p159`. The cache holds p001-p161; p160-p161 are back matter after the last folio. The copyright line on printed 159 gives 1998.
+
+The probe read 0 characters on all 20 sampled pages (SCAN). Page numbering in the contents is OCR-mangled in places (a "20" for 30, a "4]" for 41, `516`-style folios): read folios off the page, not off the contents' digits. Contents line spacing is noisy; names in it are fuzzy (see *Classes*).
+
+Not yet done: no render-and-read of any page, no `welded_pages` / `corrupt_pages` / `substituted_digits` review of the manifest, and no check of the `--force-ocr` fault `powers-unlimited-3` had (BOOK-INGEST-QUEUE F79). A scan is OCR'd by Tesseract, so the fourth damage kind (glyph-dropped text layer) does not apply, but the first extraction session must still render a class page and read its numbers.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| **4-5** | Contents | every section and its first page. The only index: the book has none of the spell/power master indexes other books carry |
+| **100-115** | Experience tables inside each villain's / hero's entry | per-entry XP ladders; several entries print their own |
+| **19** | the Tarbull's note pointing at the Tarlok Warrior table | Tarbull shares the Tarlok Warrior XP ladder |
+| **133-136** | *More Powers & Options*, *General Conversion Notes* | how Heroes Unlimited powers and S.D.C. convert to Rifts M.D.C.; the rules the super-ability rows depend on |
+| **137-149+** | Super Abilities: Descriptions for Rifts | the book's own power list, minor then major, by category |
+
+There is no second index to cross-check against, so the contents is the only authority for *which entries exist*, and the stat blocks themselves are the only authority for numbers. Printed once means transcribed, not reconciled.
+
+## Inventory
+
+Counted by structure over the 161 cached pages. Stat-block label scan (`Attribute Requirements`, `Standard Equipment`, `O.C.C./R.C.C. Skills`, `Skills:`) hits 84 times across 44 pages: p016-p063 (the Charizolon and Tarlok races), p076-p090, p092-p109 (the Scythe, Power Brigade and Control), p114-p115. That is a scan of labels, not of rows.
+
+| section | printed pages | what is there |
+|---|---|---|
+| Front matter, introduction | 1-8 | credits, contents (4-5), the author's foreword |
+| The Tarlok Invaders | 9-27 | Tarlok history, the military hierarchy, and five R.C.C.s (Tarlok Warrior, Tarbull, Shertar, Teklok Cyborg, Dreadlor/Dreadmaster) |
+| The Charizolon Planetary System | 28-54 | the sun, planets, and the planet races: Glinerach, Nazeer, Cyden, Seleniak, Lashreg, Ghrilt, Klied, Nikari and others listed without an R.C.C. heading in the contents |
+| Beyond Charizolon | 55-64 | Bihaze, Rithe, Tandori and the Tandori Assassin (printed again at the back, see below) |
+| The Story of Seeron | 65-68 | the world's history and the cities; no playable entry |
+| Skraypers, the Seeron people | 69-77 | the people and the survival sections; young heroes, norms, bio-freaks, ruffnecks, the indigenous people |
+| Bio-Freak R.C.C. | 78-83 | one R.C.C. (heading at 80) |
+| Bad guys | 84-107 | the Scythe Organization, Three Eyes Klynt, Pytr Piper, Booma, the Dark Quorn, Fightstik, Chakes, the Power Brigade (Hammerjack, Nightwitch, Skullknocker, Six-Barrel), Control Agent O.C.C. (106) |
+| Good guys | 108-116 | Freedom Fighter O.C.C. (108), Elite Freedom Fighter O.C.C. (109), Skraypers of Note (Victor, Nebular, Dragon Eye, Spike Tail, Truk), 110-116 |
+| Weapons & Technology | 117-126 | guns (120), the Loksuit power armor (121), the Seeron urban assault car (123), the aerial road slider and the Tarlok Annihilator (124), the Tarlok Kill Ship (125) |
+| The Rifts Connection | 127-135 | Phase World, the Three Galaxies, True Atlanteans, the Splugorth, the Heroes Unlimited connection, the Earth connection |
+| Super Abilities for Rifts | 136-149+ | conversion notes, minor and major ability lists, ending at the back of the book; the contents' page numbers for the later entries are lost to OCR and need a look |
+
+Not checked yet, and each needs the stat-block scan before it is called "zero": spells (`P.P.E. Cost:` scan), psionic powers (`I.S.P.:` scan), skills the book adds, creatures proper (several races are creature-shaped NPC entries), and vehicles. The vehicle count above is from the contents only.
+
+## Classes
+
+### Candidate playable entries (pass 1, from headings read in the cache) — pages as shown
+
+| entry | heading found at | notes |
+|---|---|---|
+| Tarlok Warrior R.C.C. | 12 | XP ladder printed here; Tarbull cites it (19) |
+| Tarbull R.C.C. | 17-18 | "Infantry Elite" |
+| Shertar R.C.C. | 20 | |
+| Teklok Cyborg R.C.C. | 21 | |
+| Dreadlor R.C.C. | 23 | contents also lists a Dreadmaster R.C.C. (26) with no heading found |
+| Nazeer R.C.C. | 33 | |
+| Klied R.C.C. | 50 | the contents name for this one is fuzzy; read it off the page |
+| Nikari R.C.C. | 52 | the contents' "Wiar" line may be this entry; resolve by render |
+| Bihaze R.C.C. | 58 | contents spell it Blhaze |
+| Tandori R.C.C. | 62 | an assassin variant is headed at p160 (back matter), outside the folio range |
+| Bio-Freak R.C.C. | 80 | |
+| Control Agent O.C.C. | 106 | the heading reads "Agent O.C.C."; the contents say Typical Control Agent |
+| Freedom Fighter O.C.C. | 108 | |
+| Elite Freedom Fighter O.C.C. | 109 | |
+
+Also named in the contents with R.C.C. headings not yet found by the scan: Glinerach (30), Cyden (38), Seleniak (41), Lashreg (43), Ghrilt (46), Rithe (59), Dreadmaster (26). The scan's miss is more likely OCR-mangled headings than missing classes. **Resolve every one of these by rendering the page**, because the contents is not authoritative about which entries are *playable* (the book may mark villain and NPC entries as non-player).
+
+### Collisions
+
+- `freedom-fighter` already exists, published, from Rifts Dimension Book 2: Phase World p.83-84. The Skraypers Freedom Fighter O.C.C. is a different class and needs a different id (for example `freedom-fighter-skraypers`).
+- Names that sit next to unrelated catalog rows (Tandori vs Ranger, Cyden vs Coyle) were checked: the distances are not matches.
+
+### NPC-only / not yet decided
+
+The villains and the "of Note" characters (the Scythe, the Power Brigade, Victor, Nebular, Dragon Eye, Spike Tail, Truk and the like) are named NPCs. They go to the Codex's Notable NPCs through `node scripts/bestiary-sql.mjs`, not to `imported_classes`. The book's own statement of which entries are player characters must be read before any is dropped.
+
+## Catalog diff
+
+Run against **production** (`--remote`), `imported_classes`, 839 rows, 22 pass-1 names: `node scripts/catalog-diff.mjs --remote --table imported_classes --entries .cache/books/skraypers/classes-pass1.json` returns **matched 1, missing 21**.
+
+- The one match is `Freedom Fighter`, and it is a **false match**: it is Phase World's row (see *Collisions*), not this book's.
+- Of the 21 missing, every nearest-neighbour suggestion was checked by eye and none is the same class. These are all genuinely absent. "Tandori" vs "Ranger", "Klied" vs "Alien (Phase World race builder)" and the rest are vocabulary coincidences at distance 2-6, not merges.
+- The names themselves are not final: they come from OCR'd headings (`Bihaze` or `Blhaze`, `Klied`, `Nikari`). The diff entries file is a pass-1 list in `.cache/books/skraypers/classes-pass1.json`, which is gitignored.
+
+Not run yet: skills, spells, psionics, gear and creatures (no stat-block scans or entries exist yet).
+
+## Extraction plan (proposed; nothing is spent until this is agreed)
+
+Phase 4 costs money; everything above was free.
+
+1. **Classes** from printed 12-27 (Tarlok), 30-64 (Charizolon, Beyond), 78-83 (Bio-Freak), 106-109 (Control, Freedom Fighters) — one `book-extract-worker` slice per section, each carrying the page range and one page past each edge. Render each class's page to read the numbers.
+2. **Super abilities, printed 136-149+.** This is the open schema question: Heroes Unlimited reached the catalog on the plan in `BOOK-INGEST-QUEUE.md` (D3, a `super_abilities` table with a minor/major tier). If that table has shipped, these rows are data; if it has not, they are findings for `BOOK-INGEST-AUDIT.md`, not a reason to stop.
+3. **Notable NPCs** from 84-116 through `bestiary-sql.mjs`.
+4. **Vehicles and weapons** from 117-126 through `vessel-sql.mjs` and `rows-sql.mjs`: the Loksuit, the urban assault car, the road slider, the Annihilator and the Kill Ship.
+5. **Reconcile** every batch with `book-reconcile` before a data script is written.
+
+Deliberately left, pending the decision:
+
+- The Rifts Connection (127-135) and the world history (65-68, 9-10) — lore with no rows, unless a stat block turns up in the scan.
+- Anything outside the schema: record the drop in `extraction_notes` and file it in `BOOK-INGEST-AUDIT.md`.
+
+## Open questions for Nate
+
+1. Which entries should be playable R.C.C.s versus NPC-only? The contents lists about twenty races; the classes above are the ones with a heading found by scan.
+2. Does the Heroes Unlimited super-ability list go in (see plan item 2), or wait for the `super_abilities` table?
+3. Do the Tarlok ships and the Loksuit go in as vehicles?
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-01 | `pal/data/skraypers-survey` | cache built (161 pp, SCAN, OCR 300 dpi), `skraypers` registered in `books.json` at offset 0, survey written (pass 1). No data applied. |
+
+### What remains
+
+Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here because the book has no imported rows. Everything in the book remains.
