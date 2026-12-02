@@ -2,7 +2,7 @@
 
 **Status:** `surveyed` — pass 1, from the printed contents and a structural scan; no extraction run, nothing applied to D1. (2026-12-01)
 
-**Rows citing this book:** none
+**Rows citing this book:** super_abilities 22
 
 Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`, 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3.
 
@@ -117,6 +117,7 @@ Deliberately left, pending the decision:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-01 | `pal/data/skraypers-survey` | cache built (161 pp, SCAN, OCR 300 dpi), `skraypers` registered in `books.json` at offset 0, survey written (pass 1). No data applied. |
+| 2026-12-02 | `pal/data/skraypers-supers` | `~406-skraypers-super-abilities.sql`: Super Abilities for Rifts, printed 136-158. 78 described abilities read; `catalog-diff --remote --table super_abilities` matched 53 and missed 25, of which three were false gaps (Underwater Abilities, Energy Weapon Extensions, Shapechange). 22 new rows inserted (5 minor, 17 major, system NULL); this book's Rifts values written to `variant_note` on 33 existing rows, no existing value overwritten. Every low-confidence digit line on 137-158 rendered and read (126 lines). Horror Factor (minor list) has no description and is not imported; the 21 asterisked major abilities point at Heroes Unlimited and are not described here. |
 
 ### What remains
 
