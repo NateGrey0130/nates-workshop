@@ -10,6 +10,7 @@ mdc_base: 200
 ppe_base: "1d6"
 horror_factor: 14
 psionics_allowed: false
+xp_table: [0, 2121, 4241, 8481, 16961, 24961, 34961, 49961, 69961, 94961, 129961, 179961, 229961, 279961, 329961]
 bonuses:
   combat: { attacks_base: 4, initiative: 2, pull_punch: 4, strike: 1, parry: 1, dodge: 1 }
   saves: { possession: 4, horror_factor: 1, coma_death_pct: 10 }
@@ -31,7 +32,7 @@ bonuses:
 skills:
   occ_skills: []
   secondary_skills:
-    count: 2
+    count: 3
 equipment_starting:
   - { item_id: "e-clip", qty: 8, note: "Four E-clips each for the energy pistol sidearm and the energy rifle." }
   - { item_id: "jet-pack", qty: 1 }
@@ -44,6 +45,7 @@ equipment_starting:
 variants:
   - id: lokdog
     name: "Teklok Cyborg (from Tarlok Lokdog)"
+    xp_table: [0, 2121, 4241, 8481, 16961, 24961, 34961, 49961, 69961, 94961, 129961, 179961, 229961, 279961, 329961]
     skills_additional:
       occ_skills:
         - { name: "Mathematics: Basic", base: 55, per_level: 5, note: "+10%" }
@@ -63,6 +65,7 @@ variants:
 
   - id: tarbull
     name: "Teklok Cyborg (from Tarbull)"
+    xp_table: [0, 2301, 4601, 9201, 18401, 26801, 36901, 51101, 71201, 100301, 140401, 196501, 250601, 300701, 350801]
     skills_additional:
       occ_skills:
         - { name: "Mathematics: Basic", base: 70, per_level: 5, note: "+25%" }
@@ -89,6 +92,7 @@ variants:
 
   - id: shertar
     name: "Teklok Cyborg (from Shertar)"
+    xp_table: [0, 2301, 4601, 9201, 18401, 26801, 36901, 51101, 71201, 100301, 140401, 196501, 250601, 300701, 350801]
     skills_additional:
       occ_skills:
         - { name: "Mathematics: Basic", base: 75, per_level: 5, note: "+30%" }
@@ -128,7 +132,7 @@ restrictions:
   - "Magic: none. Psionics: none. P.P.E. 1D6; bionics destroys most innate P.P.E."
   - "Teklok are second-class citizens and career soldiers, never respected as Prime Elders; maximum rank Warlor Gar. Deactivation means volunteering to be shut off and die."
   - "Also issued: an energy pistol sidearm, an energy rifle of choice and a large dagger (2D6). Money: the Military provides for every need."
-extraction_notes: "Rifts Dimension Book 4: Skraypers printed 21-23 (cache p021-p023, page_offset 0, OCR of a scan); render of printed 22 right column read and agreed (P.S. 2D6+24, P.P. 1D6+20, Spd 2D6+140, the location table). P.E. is n/a in the book and no die is stored for it. The bionic body is mdc_base 200, the book's Mega-Damage reading of 200 S.D.C. Attacks and Tarlok Martial Arts are the average Tarlok warrior's, per the page, plus the bionic bonuses (+1 initiative, +3 save vs possession, +1 save vs Horror Factor, +3 pull punch). Skills come from the originating class, so each origin is a variant whose skills_additional copies that class's skill list as stored for tarlok-warrior (male), tarbull and shertar; the Shertar origin drops its Science/Medical MOS as the one non-military MOS removed (the page does not say which; that one was chosen as the least military). Secondary skills are limited to 1D4+1, stored as 2 (rounded down from the 3.5 average; the count must be a number). Weapon appendage and bionic hand weapons are open choices recorded as special abilities, not gear rows. Horror Factor 14, +1 at levels 5, 10 and 15 (the increments are prose). Average NPC level 1D4+4. No experience table printed."
+extraction_notes: "Rifts Dimension Book 4: Skraypers printed 21-23 (cache p021-p023, page_offset 0, OCR of a scan); every number checked against renders of printed 21-23 and 160, which agreed. P.E. is n/a in the book and no die is stored for it. The bionic body is mdc_base 200, the book's Mega-Damage reading of 200 S.D.C. Attacks and Tarlok Martial Arts are the average Tarlok warrior's, per the page, plus the bionic bonuses (+1 initiative, +3 save vs possession, +1 save vs Horror Factor, +3 pull punch). Skills come from the originating class, so each origin is a variant whose skills_additional copies that class's skill list as stored for tarlok-warrior (male), tarbull and shertar; the Shertar origin drops its Science/Medical MOS as the one non-military MOS removed (the page does not say which; that one was chosen as the least military). Secondary skills are limited to 1D4+1, stored as 3. Weapon appendage and bionic hand weapons are open choices recorded as special abilities, not gear rows. Horror Factor 14, +1 at levels 5, 10 and 15 (the increments are prose). Average NPC level 1D4+4. Experience: printed 160 gives no Teklok table, so each origin variant takes its origin's ladder, stored as each band's lower bound: the Lokdog the 'Average & Tarlok/Lokdog' table (also the class's own), the Tarbull and the Shertar the 'Shertar & Tarbull' table. Printed 160 also places Teklok in the Heroes Unlimited Bionic power category, which is not modelled."
 ---
 
 ## Lore
