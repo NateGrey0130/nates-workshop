@@ -1,6 +1,6 @@
 # Rifts Dimension Book 4: Skraypers — survey
 
-**Status:** `importing` — the super abilities (printed 136-158), the two skills (19, 21) and the weapons and vehicles (117-126) are in; classes and Notable NPCs remain. (2026-12-02)
+**Status:** `importing` — the super abilities (printed 136-158), the two skills (19, 21) and the weapons and vehicles (117-126) and the six Tarlok R.C.C.s (printed 9-27) are in; the other classes and the Notable NPCs remain. (2026-12-02)
 
 **Rows citing this book:** classes 6, gear 20, vehicles 5, skills 2, super_abilities 22
 
@@ -21,7 +21,7 @@ Not yet done: no render-and-read of any page, no `welded_pages` / `corrupt_pages
 | page | table | states |
 |---|---|---|
 | **4-5** | Contents | every section and its first page. The only index: the book has none of the spell/power master indexes other books carry |
-| **100-115** | Experience tables inside each villain's / hero's entry | per-entry XP ladders; several entries print their own |
+| **160** | Experience tables (back matter, after the last folio) | the XP ladders the classes use, the Tarlok classes' among them; not printed 12, and not only per villain. Read off renders of 160 by the Tarlok import |
 | **19** | the Tarbull's note pointing at the Tarlok Warrior table | Tarbull shares the Tarlok Warrior XP ladder |
 | **133-136** | *More Powers & Options*, *General Conversion Notes* | how Heroes Unlimited powers and S.D.C. convert to Rifts M.D.C.; the rules the super-ability rows depend on |
 | **137-149+** | Super Abilities: Descriptions for Rifts | the book's own power list, minor then major, by category |
@@ -55,11 +55,12 @@ Not checked yet, and each needs the stat-block scan before it is called "zero": 
 
 | entry | heading found at | notes |
 |---|---|---|
-| Tarlok Warrior R.C.C. | 12 | XP ladder printed here; Tarbull cites it (19) |
+| Tarlok Warrior R.C.C. | 12 | XP ladder printed on 160, not here; Tarbull cites it (19). Imported 2026-12-02 |
 | Tarbull R.C.C. | 17-18 | "Infantry Elite" |
 | Shertar R.C.C. | 20 | |
 | Teklok Cyborg R.C.C. | 21 | |
-| Dreadlor R.C.C. | 23 | contents also lists a Dreadmaster R.C.C. (26) with no heading found |
+| Dreadlor R.C.C. | 23 | imported 2026-12-02 |
+| Dreadmaster R.C.C. | 26 | headed on printed 26 (the pass-1 scan missed the heading); imported 2026-12-02 |
 | Nazeer R.C.C. | 33 | |
 | Klied R.C.C. | 50 | the contents name for this one is fuzzy; read it off the page |
 | Nikari R.C.C. | 52 | the contents' "Wiar" line may be this entry; resolve by render |
@@ -70,7 +71,7 @@ Not checked yet, and each needs the stat-block scan before it is called "zero": 
 | Freedom Fighter O.C.C. | 108 | |
 | Elite Freedom Fighter O.C.C. | 109 | |
 
-Also named in the contents with R.C.C. headings not yet found by the scan: Glinerach (30), Cyden (38), Seleniak (41), Lashreg (43), Ghrilt (46), Rithe (59), Dreadmaster (26). The scan's miss is more likely OCR-mangled headings than missing classes. **Resolve every one of these by rendering the page**, because the contents is not authoritative about which entries are *playable* (the book may mark villain and NPC entries as non-player).
+Also named in the contents with R.C.C. headings not yet found by the scan: Glinerach (30), Cyden (38), Seleniak (41), Lashreg (43), Ghrilt (46), Rithe (59). The scan's miss is more likely OCR-mangled headings than missing classes. **Resolve every one of these by rendering the page**, because the contents is not authoritative about which entries are *playable* (the book may mark villain and NPC entries as non-player).
 
 ### Collisions
 
@@ -119,7 +120,8 @@ Deliberately left, pending the decision:
 | 2026-12-01 | `pal/data/skraypers-survey` | cache built (161 pp, SCAN, OCR 300 dpi), `skraypers` registered in `books.json` at offset 0, survey written (pass 1). No data applied. |
 | 2026-12-02 | `pal/data/skraypers-supers` | `~406-skraypers-super-abilities.sql`: Super Abilities for Rifts, printed 136-158. 78 described abilities read; `catalog-diff --remote --table super_abilities` matched 53 and missed 25, of which three were false gaps (Underwater Abilities, Energy Weapon Extensions, Shapechange). 22 new rows inserted (5 minor, 17 major, system NULL); this book's Rifts values written to `variant_note` on 33 existing rows, no existing value overwritten. Every low-confidence digit line on 137-158 rendered and read (126 lines). Horror Factor (minor list) has no description and is not imported; the 21 asterisked major abilities point at Heroes Unlimited and are not described here. |
 | 2026-12-02 | `pal/data/skraypers-gear-vehicles` | `~407-skraypers-skills-and-weapons.sql`: 2 skills (Tarlok History p.19, Genetic Engineering p.21) and 20 weapons (Tarlok melee and energy weapons 117-120, Seeronian guns 121-122). `~408-skraypers-vehicles.sql`: 5 machines (Loksuit power armor 121, Seeron urban assault car 123, aerial road slider 124, Tarlok Annihilator and Killship 124-126) with 40 locations and 10 weapon entries. Every slug and skill name was absent from production before the apply. Tarlok Martial Arts (printed 16) is left with the Tarlok classes; W.P. Axe was already in the catalog. |
+| 2026-12-02 | `pal/data/skraypers-tarlok` | six class scripts, printed 9-27: `tarlok-warrior` (11-17, with Tarlok Martial Arts from 16), `tarbull`, `shertar`, `teklok-cyborg`, `dreadlor` and `dreadmaster` (headed on 26). Numbers checked against renders of their pages and of the XP tables on printed 160. The five Tarlok classes that convert S.D.C. to M.D.C. join regression's `mdc_from_hp_sdc` pin (F62). |
 
 ### What remains
 
-Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here yet. The classes (with Tarlok Martial Arts, printed 16) and the Notable NPCs (84-116) remain.
+Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here yet. The classes outside the Tarlok section (Charizolon and Beyond 28-64, Bio-Freak 78-83, Control Agent and Freedom Fighters 106-109) and the Notable NPCs (84-116) remain.
