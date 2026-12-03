@@ -7,7 +7,7 @@ category: rcc
 tags: [aquatic, combat]
 attribute_dice: { IQ: "2d6+12", ME: "3d6", MA: "3d6", PS: "3d6+20", PP: "3d6+6", PE: "3d6+6", PB: "2d6", Spd: "3d6" }
 hit_points_base: "P.E. + 2d6 per level"
-sdc_base: "5d6x3 + P.E."
+men_of_arms: false
 mdc_from_hp_sdc: true
 ppe_base: "3d6"
 horror_factor: 12
@@ -19,6 +19,7 @@ occ_restrictions:
   note: "Technically any O.C.C.; most are Wilderness Scouts, Warrior/Hunters or Nomadic Tribesmen. In Rifts, a Cyden not serving the Tarlok may take any Military O.C.C., Tribal O.C.C. (not Shaman or Spirit Warrior) and most Men at Arms O.C.C.s, but no Juicer of any kind, Crazy or Cyber-Knight, and no combat R.C.C. At least half its O.C.C. Related Skills must be Underwater skills (Rifts Underseas or Coalition Navy)."
 bonuses:
   combat: { initiative: 3 }
+  pools: { sdc: "5d6x3" }
   saves: { toxins_poisons: 3, horror_factor: 4 }
   at_level:
     - { level: 3, saves: { horror_factor: 1 } }
@@ -56,7 +57,7 @@ restrictions:
   - "-10% to skills needing human hands and fine dexterity (pick locks, pick pockets, forgery, surgery, mechanics, electronics): a small thumb and two webbed fingers. Not applied by the sheet."
   - "Magic: none, though a Cyden on Rifts Earth could in theory learn Whale Singer Spellsongs or Dolphin Magic after 1D4+1 years. Psionics: none. Cybernetics: none by choice, but accepted to survive or overcome an injury."
   - "Money: ordinary needs; those serving the Tarlok are provided for, Breen pools included."
-extraction_notes: "Rifts Dimension Book 4: Skraypers printed 37-39 (cache p037-p039, page_offset 0, OCR of a scan; an illustration on printed 38 reads as noise). The printed R.C.C. skills are the Tarlok henchman's, with 1D4+1 secondary skills stored as 3 and the Heroes Unlimited MOS stored as one choice of four. Tracking and Land Navigation carry the underwater and land bonuses the book splits; the higher-on-land figure is stored for Land Navigation (+10%) and the underwater figure for Tracking (+10%), each note giving the other. Literacy: Tarlok is stored as Literacy: Other. The Rifts O.C.C. list is stored as men-of-arms with the exceptions in the note. Experience table: the Cyden, Klied, Nikari and Lashreg column on printed 160."
+extraction_notes: "Rifts Dimension Book 4: Skraypers printed 37-39 (cache p037-p039, page_offset 0, OCR of a scan; an illustration on printed 38 reads as noise). The printed R.C.C. skills are the Tarlok henchman's, with 1D4+1 secondary skills stored as 3 and the Heroes Unlimited MOS stored as one choice of four. Tracking and Land Navigation carry the underwater and land bonuses the book splits; the higher-on-land figure is stored for Land Navigation (+10%) and the underwater figure for Tracking (+10%), each note giving the other. S.D.C. 5D6x3 plus the P.E. attribute number is a racial pool bonus of 5d6x3; a pool bonus takes dice only, so the P.E. number is added by hand. Literacy: Tarlok is stored as Literacy: Other. The Rifts O.C.C. list is stored as men-of-arms with the exceptions in the note. Experience table: the Cyden, Klied, Nikari and Lashreg column on printed 160."
 ---
 
 ## Lore
