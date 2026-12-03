@@ -261,6 +261,18 @@
       "note": "Same appended catalogue as cb1: 240 PDF pages, 232 numbered."
     },
 
+    "dimensional-outbreak": {
+      "title": "Rifts Dimension Book 12: Dimensional Outbreak",
+      "published": 2010,
+      "aliases": [
+        "Dimensional Outbreak"
+      ],
+      "source_pdf": "Rifts- Dimension Book 12 Dimensional Outbreak.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 192,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from its text layer, 194 PDF pages. Offset +1, folios agree at 8, 45, 99, 149, 189. First printing March 2010. See apps/character-creator/docs/surveys/dimensional-outbreak.md."
+    },
     "dinosaur-swamp": {
       "title": "Rifts World Book 26: Dinosaur Swamp",
       "published": 2004,
@@ -275,6 +287,20 @@
       "note": "Cached 2026-10-05 by OCR (a SCAN, no text layer; 300 dpi, psm 3), median 5,646 chars/page. Offset verified by folio at ten points - cache p014 reads 13, p030 reads 29, p050 reads 49, p075 reads 74, p100 reads 99, p120 reads 119, p140 reads 139, p150 reads 149, p153 reads 152, p161 reads 160 - one region. printed_pages is 160, the last folio, at cache p161; ocr-book.py measured 152 (the folio is not read on the last eight pages) and the registry outranks the manifest. p162 is an unnumbered catalogue page. See apps/character-creator/docs/surveys/dinosaur-swamp.md."
     },
 
+    "dyval": {
+      "title": "Rifts Dimension Book 11: Dyval - Hell Unleashed",
+      "published": 2009,
+      "aliases": [
+        "Dyval",
+        "Dyval: Hell Unleashed",
+        "Rifts Dyval"
+      ],
+      "source_pdf": "Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 224,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from its text layer, 226 PDF pages. Offset +1, folios checked at printed 6, 49, 99, 149, 199, 224. First printing March 2009. See apps/character-creator/docs/surveys/dyval.md."
+    },
     "england": {
       "title": "Rifts World Book 3: England",
       "published": 1993,
@@ -291,6 +317,18 @@
       "note": "Cached 2026-11-12 from its TEXT LAYER (--probe median 5,301 chars/page), 154 PDF pages. Offset +1 read off the folios at cache p027 (26), p050 (49), p075 (74), p100 (99), p130 (129), p148 (147) and p152 (151); one region. printed_pages is 152 and NOT the 151 ocr-book.py measured: printed 152 is the O.C.C. & R.C.C. Experience Tables (cache p153, folio read off a render), the authority for every class ladder, and its folio does not surface in the text layer. Cache p154 is blank. published is the copyright year on cache p003 (1993; the copy is the fourth printing, August 1997). See apps/character-creator/docs/surveys/england.md."
     },
 
+    "fleets-of-the-three-galaxies": {
+      "title": "Rifts Dimension Book 13: Fleets of the Three Galaxies",
+      "published": 2009,
+      "aliases": [
+        "Fleets of the Three Galaxies"
+      ],
+      "source_pdf": "Rifts- Dimension Book 13 Phaseworld Fleets of the Three Galaxies.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 128,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from its text layer, 130 PDF pages. Offset +1; last folio 128 on cache p129. First printing July 2009. See apps/character-creator/docs/surveys/fleets-of-the-three-galaxies.md."
+    },
     "fom": {
       "title": "Rifts World Book 16: Federation of Magic",
       "published": 1997,
@@ -313,6 +351,31 @@
       "note": "Cached 2026-08-28 from its TEXT LAYER, median 4,801 chars/page. Offset verified by folio, 165 pages agreeing against 4; two of those are contents pages and two (p86, p181) are stray numbers in prose on pages whose folio did not survive as a bare line. As of 2026-09-09 production held 17 gear rows, 22 vessels and 13 published classes citing this book."
     },
 
+    "hades": {
+      "title": "Rifts Dimension Book 10: Hades - Pits of Hell",
+      "published": 2007,
+      "aliases": [
+        "Hades",
+        "Hades: Pits of Hell"
+      ],
+      "source_pdf": "Rifts- Dimension Book 10 Hades- Pits of Hell.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 224,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from its text layer, 226 PDF pages. Offset +1. Printed August 2007, copyright 2007. Substituted digits are common. See apps/character-creator/docs/surveys/hades.md."
+    },
+    "heroes-of-the-megaverse": {
+      "title": "Rifts Dimension Book 15: Heroes of the Megaverse",
+      "published": 2010,
+      "aliases": [
+        "Heroes of the Megaverse"
+      ],
+      "source_pdf": "Rifts- Dimension Book 15 Heroes of the Megaverse.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 112,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from its text layer, 114 PDF pages. Offset +1; folios run to 112 (the manifest's 95 is wrong). First printing September 2010. See apps/character-creator/docs/surveys/heroes-of-the-megaverse.md."
+    },
     "heroes-unlimited-core": {
       "title": "Revised Heroes Unlimited",
       "published": 1987,
@@ -381,6 +444,19 @@
       "note": "Cached 2026-09-24 from its TEXT LAYER, --probe median 4,786 chars/page and 36.8% stop words, so the words survive (not the F73 glyph-dropped kind). Offset verified by folio at four points rather than taken from the vote - cache p024 reads 23, p078 reads 77, p100 reads 99, p129 reads 128 - one region, no split. printed_pages is 128, the last numbered folio at cache p129; cache p130-p135 are Palladium house ads and an order form and p136 is the back cover. ocr-book.py measured printed_pages 99 and that is a max-folio misread; the registry outranks the manifest, as it does for bom and heroes-unlimited-core. welded_pages 4 (113, 130, 132, 133 - only 113 is content, the Beautiful/Harmful Ghost page), corrupt_pages 4 pages at one hit each, substituted_digits 26 pages. See apps/character-creator/docs/surveys/madhaven.md."
     },
 
+    "megaverse-builder": {
+      "title": "Rifts Dimension Book 7: Megaverse Builder",
+      "published": 2004,
+      "aliases": [
+        "Megaverse Builder",
+        "Rifts Megaverse Builder"
+      ],
+      "source_pdf": "Rifts - Dimension Book 07 - Megaverse Builder - PAL859P.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 96,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from its text layer, 104 PDF pages. Offset +1, folios read at cache p007, p033, p062, p094, p097. Copyright 2004; PDF edition 2017. The text layer often reads die-letter D as zero; read numbers off renders. See apps/character-creator/docs/surveys/megaverse-builder.md."
+    },
     "megaverse-in-flames": {
       "title": "Rifts World Book 35: Megaverse in Flames",
       "published": 2014,
@@ -407,6 +483,19 @@
       "note": "Cached 2026-08-28 from its TEXT LAYER, median 5,102 chars/page. The cleanest offset measurement in the batch - 157 pages agree at +1 and NONE disagree. The last three cache pages are Palladium house ads for The Rifter, which the book does not number. No production row cited this book as of 2026-09-09, and that is no longer the state: measured --remote on 2026-09-22 production holds 240 catalog rows - 146 spells, 53 gear, 26 creatures, 7 vehicles, 7 skills and 1 notable NPC - plus 23 published classes. The dated sentence was correct on its date and is kept for that reason (BOOK-INGEST-AUDIT F45); what follows it is BOOK-INGEST-AUDIT F104."
     },
 
+    "naruni-wave-two": {
+      "title": "Rifts Dimension Book 8: Naruni Wave Two",
+      "published": 2004,
+      "aliases": [
+        "Naruni Wave Two",
+        "Naruni Wave 2"
+      ],
+      "source_pdf": "Rifts- Dimension Book 8 Naruni Wave Two.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 96,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 by OCR (a scan), 98 PDF pages. Offset +1. Folio 96 is an advertisement; p098 is the back cover; the manifest says 95. See apps/character-creator/docs/surveys/naruni-wave-two.md."
+    },
     "new-west": {
       "title": "Rifts World Book 14: New West",
       "published": 1997,
@@ -691,6 +780,31 @@
       "note": "Cached 2026-11-18 from its TEXT LAYER (--probe median 3,349 chars/page, 38.3% stop words), 194 PDF pages. Offset +1 read off the folios at cache p072 (71), p163 (162) and p192 (191), and off the Contents (the market opens on printed 7 at cache p008); one region. printed_pages is 191, the last numbered folio, at cache p192; cache p193 is an advertisement and p194 the back cover. welded_pages is empty. corrupt_pages is cache 103 (one glyph; printed 102, the first page of the new magic tattoos, read off a render). substituted_digits lists 63 cache pages: a figure there is read as the dice expression it can only be, and confirmed on a render. published is the first-printing year on cache p003. See apps/character-creator/docs/surveys/splynn.md."
     },
 
+    "three-galaxies": {
+      "title": "Rifts Dimension Book 6: The Three Galaxies",
+      "published": 2003,
+      "aliases": [
+        "The Three Galaxies"
+      ],
+      "source_pdf": "Rifts- Dimension Book 6 The Three Galaxies.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 by OCR (a scan), 162 PDF pages. Offset +1; last folio 160 on cache p161. See apps/character-creator/docs/surveys/three-galaxies.md."
+    },
+    "thundercloud-galaxy": {
+      "title": "Rifts Dimension Book 14: The Thundercloud Galaxy",
+      "published": 2011,
+      "aliases": [
+        "The Thundercloud Galaxy",
+        "Thundercloud Galaxy"
+      ],
+      "source_pdf": "Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 1,
+      "note": "Cached 2026-12-03 from an invisible OCR layer over a scan, 162 PDF pages. Offset +1; last folio 160 on cache p161 (the manifest says 159). First printing April 2011. Take figures from renders. See apps/character-creator/docs/surveys/thundercloud-galaxy.md."
+    },
     "triax": {
       "title": "Rifts World Book 5: Triax and the NGR",
       "published": 1994,

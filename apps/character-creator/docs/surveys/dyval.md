@@ -1,0 +1,148 @@
+# Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
+
+**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+
+**Rows citing this book:** none
+
+Slug `dyval`. Cached 2026-12-03 from
+`Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
+**text layer**. First printing March 2009 (copyright page, cache p003).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+**Read from `scripts/books.json`**: `page_offset: 1`, printed folio F is cache
+`p<F+1>`. Checked by folio at printed 6, 49, 99, 149, 199 and 224; p226 is the
+back cover. Welded: cache p005 and p176. Letters in digit slots are widespread
+(105 pages): read numbers off renders.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents | sections and entries |
+| 79 | experience tables | three ladders: Host, Lesser, Greater |
+
+## Inventory
+
+81 `Alignment` labels give 34 creature blocks and 47 NPCs; Pandemonium (73) has
+a damaged label, making 35 creatures. Page spans come from headings; verify on
+renders. Only printed 4-5 and 201-203 were rendered.
+
+| category | rows | notes |
+|---|---|---|
+| creatures | 35 stat blocks: 22 new names, 13 held names | below |
+| notable NPCs | 47, plus Tower Grim (213-215) | below |
+| spells | 8 | Ice Wraith, 58-59 |
+| gear | about 41 (about 30 if grouped) | below |
+| vehicles | 1 | Screaming Fire Chariot, 202 |
+| classes | 0 defined; 3-6 conditionally playable races | no O.C.C. |
+| skills, psionics, super abilities | 0 | label scan; psionic names appear inside stat blocks; no new-skill section seen, not exhaustively read |
+
+### Creatures
+
+- Host: Cryxon 33-35, Stalkers 35-37, Harpies 37-39, Shock Dragons 39-42.
+- Lesser: Bonelings 42-44, Deevils 44-46, Devilkins 47-48, Dire Harpies 48-50,
+  Fenry 50-52, Fiends 52-54, Gorgons 54-56, Ice Wraith 56-59, Imps 59-61, Naga
+  Deevil 61-62, Nexus Deevil 62-64.
+- Greater: Deevil Dragon 65-67, Arch Fiend 67-69, Beast 69-71, Horror 71-73,
+  Pandemonium 73-74, Serpents 74-77, Wraith 77-79.
+- Steeds: Flying Horror 80-82, Infernal Sprite 82-83, Tri-Tops 83-84, Lava
+  Serpent 84-86, Mimic 86-88, Shock Beast 88-90, Tiger Beast 90-92.
+- Monsters: Devil Worm 92-93, Fire Scorpion 93-94, Ice Worm 94-95, Ice Golem
+  155, Winter Storm Ice Demon 160-162, Magma Golem 165.
+
+Playability: the Lesser and Greater entries checked are not available to players.
+Cryxon, Stalker and Shock Dragon are not generally, but an outcast of selfish or
+good alignment may be played, on the Psi-Stalker, Wilderness Scout and Dragon
+ladders. Shock Beast (89) and Tiger Beast (90) are allowed and not recommended.
+Harpies are not recommended. No statement seen for Flying Horror, Infernal
+Sprite, Tri-Tops or Mimic.
+
+### Notable NPCs (printed page)
+
+Regent Boz 24, Sub-Regent Bal'thus 25, Hollowshade 26, Spar 27, Bloodbath
+Lightpaw 28, Bloodletter 28, Regent Tuellywa 107, Sovereign Cryx 108, Sovereign
+Gile 109, Sovereign Aka'Lon 118, Sub-Regent Oberon 119, Majordomo O'tho'leron
+123, Regent Infinity Eyes 126, Blue Nimbus 127, Sethrith 128, Regent Gret'cha
+139, Regent Bir'cha 143, Regent Felstus 145, Triad A'Ron 146, Triad Sanio 146,
+Triad Rimzo 147, Regent Arc'cus 157, Sub-Regent Ike'avis 160, Regent Ferringer
+164, Krask 178, Sub-Regent Sooth Fire 181, Sub-Regent Dark Mist 183, Fast Finger
+Lenny 184, Chase 185, Cosmo-Knight Luke Kingsford 185, Prince Agonizer Fury 186,
+Flick 186, In-Kev 187, Regent Bone Wraith 189, Wahs Darb 190, King Spuntz 196,
+Regent Pourmore 199, Sub-Regent Temptor 200, Regent Attavar 204, Regent Red
+Shade 206, Warlord Bloodfeast 216, Regent Mind Fiend 218, Regent Dragonsin 219,
+Regent Silent Death 221, Regent Bloodshade 222, Regent Infinite Chaos 223,
+Regent Infinite Mayhem 224.
+
+### Spells (level)
+
+Encase Object in Ice 3, Ride Ice and Snow 4, Ice Sword 5, Meld with Ice or Snow
+5, Frozen Blast 6, Melt Snow or Ice 7, Travel through Snow and Ice 7, River of
+Ice 9.
+
+### Gear
+
+Fruit 101-102 (7), Sand Apples 135, Devil's Tears 135, Golden Apples 180, vault
+items 187-189 (Staff of Time, Eagle Eye Map, Alchemist's Chest, two bracers),
+Chrysteel weapons 200-201 (up to 9), Chrysteel armor 201 (4), patchwork armor
+201 (4), dragon hide and demon hide armor 201-202, soul gems 203 (5), Halo
+Stones and Chrysteel Blue Diamonds 204. The Dark Genesis Tome (215) is not in
+the count.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-03.
+
+- creatures (823 rows): 13 matched, 22 missing. The matches are Harpies
+  (Conversion Book One p.156-157, system rifts) and 12 Palladium Fantasy main
+  book rows (p.326-333, system palladium-fantasy, hit points rather than
+  M.D.C.; Fenry by alias). The 12 need new Rifts rows under new slugs.
+- notable_npcs (802 rows): 0 of 48. spells (1422): 0 of 8. vehicles (800): 0 of
+  1. gear (5135): 0 of 41.
+- classes: no class cites this book; class names were not diffed.
+- The seven Deevil Lords are already held from Dragons & Gods p.192-202; this
+  book gives them no stat block by the alignment scan.
+- Megaverse in Flames holds different Dyval arms, artifacts (p.130-139) and
+  overlords.
+
+**Shared with Hades (DB 10)**, by 8-word shingle match, Dyval page / Hades page:
+death and rebirth 16/19, squads 29/24, conversion notes 32/31-32, fire terrain
+hazards 174-176/113-119, encounter table 192/192-193, front matter. No creature
+stat block reprint was detected. Harpies (38) shares text with Conversion Book
+One.
+
+## Extraction plan
+
+1. Spells, 8, pp.58-59.
+2. Gear, about 41, and the chariot, pp.101-215.
+3. Creatures, about 34 (22 new, the held PF names as Rifts rows), pp.33-165, via
+   `bestiary-sql.mjs`.
+4. Notable NPCs, 47-48, pp.24-224, via `bestiary-sql.mjs`.
+5. Playable races, if wanted.
+
+Left on purpose: lore, layers, maps, encounter, weather and anomaly tables.
+
+## Schema gaps
+
+Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
+(103-105) or creature experience ladders.
+
+## Open for Nate
+
+1. Do the conditionally playable races become R.C.C.s, or creature rows only?
+2. Do the 12 held PF Deevils get separate Rifts rows (recommended: yes), and
+   does Harpies update the Conversion Book One row or add one?
+3. Is Tower Grim an NPC row?
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `dyval` registered; no rows |
+
+### What remains
+
+Everything under *Extraction plan*. Nothing in this survey has been reconciled.

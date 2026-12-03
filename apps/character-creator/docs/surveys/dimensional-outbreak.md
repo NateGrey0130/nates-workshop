@@ -1,0 +1,250 @@
+# Rifts Dimension Book 12: Dimensional Outbreak — survey
+
+**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+
+**Rows citing this book:** none
+
+Slug `dimensional-outbreak`. Cache built from
+`Rifts- Dimension Book 12 Dimensional Outbreak.pdf`, 194 PDF pages, **text
+layer**. First printing March 2010, copyright 2010 (cache p004).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+`page_offset: 1` (for `scripts/books.json`): printed folio F is cache `p(F+1)`,
+`pymupdf` index F, `read-columns.py F+1`. Folios agree at cache p009 (8), p046
+(45), p100 (99), p150 (149) and p190 (189), and renders of cache p006-p008 and
+p179-p180 print 5-7 and 178-179. No second offset region was seen.
+`printed_pages: 192`: cache p193 carries folio 192 (advertising), p194 is the
+back cover. Rules content ends on printed 191.
+
+Text-layer damage, from the manifest (cache pages):
+
+- `welded_pages`: 53 (printed 52) and 126 (125, a Demon Fleet stat page).
+- `corrupt_pages`: 42, 53, 126, 128, 132, 134, 139, 178, 179, 188, 190, 192.
+  Several are vehicle and spell pages.
+- `substituted_digits`: widespread on the stat pages, printed 91-191. Dice
+  print as letter-and-digit mixes (for example `ID4xlOO`). Take every figure
+  from a render or read it as the only dice expression it can be.
+
+## The book's authority tables
+
+| printed page | table | states |
+|---|---|---|
+| **4-6** | Table of Contents | every section with its page (4 not rendered in this survey) |
+| **6-7** | Quick Find Table | people, places and a few items |
+| **7** | Alphabetical List of Demon Magic | 62 spell names, P.P.E. in parentheses, description page |
+| **177** | Alphabetical Listing of Space Magic | 64 names and P.P.E.; descriptions are in Dimension Book 13, with that book's page numbers |
+| **178-179** | Demon Magic By Level | the 62 spells under Level One to Fourteen and Spells of Legend, with P.P.E. |
+| **179-191** | Demon Magic descriptions | 62 `P.P.E.:` fields |
+
+The by-level list is the level authority. All three demon-magic readings hold
+62 entries. Their P.P.E. does not always agree: the alphabetical list on p.7
+differs from the by-level list on at least Baal-Rog's Fire Whip (13 against 10,
+first figure), Blood Blade (6+ against 6, 12 or 18), Blood Bolt (30 against 20)
+and Cloak of Fire (11 against 15 or 45). The descriptions agree with the
+by-level list on Baal-Rog's, Blood Bolt and Cloak of Fire. Use the description,
+check it against pp.178-179, and treat p.7 as the weakest. Summon Demon Planet
+(191) opens its P.P.E. field with a 2,000 initial ritual while both lists print
+42,000; read the whole entry before choosing the column value. Fire and
+Brimstone is 700 with a sacrifice and 2,800 without.
+
+**No experience table.** A pattern search for level ladders over the cache found
+no ladder on the class pages (its only hits, cache p055, p056 and p061, are in
+the Center setting section and were not read as ladders). Demon Knights use the
+Cosmo-Knight table (113); Mercurials use the dragon's (169); a Greater Demonic
+Mortal keeps his O.C.C. table with 10,000 extra points a level (123).
+
+## Inventory
+
+Counts come from the Contents, a per-page scan of stat-block labels over all 194
+cache pages, a font-size heading scan of printed 100-175, and spot reads. Page
+counts are not row counts.
+
+| section | printed pages | what is there |
+|---|---|---|
+| Front matter, Contents, Quick Find, map | 1-8 | no rows |
+| Center (Phase World): rooftop, defenses, levels 1-20, shops | 9-69 | setting; 3 defense emplacements (9-11); 1 train (33); Phase Transceiver (34); 9 notable NPCs; service prices only in the shops |
+| Modern history, Forge War, Battle for Center, aftermath | 70-97 | setting; 2 notable NPCs (89-93) |
+| Demonic Forces: space rules, bases, Cormal | 98-109 | bases and station-building point lists; Cormal (103-106); 3 planet defender creatures (107-108); Castle Halthhag |
+| Unique demon forces | 110-123 | 6 stat blocks: Demon Knight, Star Slayer, Phase Demon, Plasma Demon, Demonic Mortal, Greater Demonic Mortal |
+| Demon Fleet | 124-135 | 6 craft: Bone Scout, Demon Fighter, Hell Bringer, Soul Barge, Demon Fury Frigate, Bone Maw Carrier |
+| Demon Stars | 136 | no stat block; refers to Dimension Book 6 |
+| Techno-Wizard armaments | 136-140 | Hell Fury Missiles, Elemental Fury Missiles, Blood Rifle, Ripper Vibro-Axe, Blood Bane Power Armor |
+| Deevil Forces: response, Corbin Decker, Free World Council | 141-144 | 1 notable NPC (142-144) |
+| Deevil bases, Avalon System | 145-154 | asteroid station (146-148); 2 drone satellites (150-151); Avalon Defense Stations 1-3 (152-154) |
+| Deevil Fleet | 155-163 | Corrupted Power Armor in two models (156-157); Rapier fighter, Espandon frigate, Conquistador cruiser |
+| Minions of the Three Galaxies | 164-165 | which existing races serve which side; no rows |
+| New alien beings | 166-176 | Mercurials, Sparklits, Star Hunters, Zangerines |
+| Space Magic list | 177 | 64 names, defined elsewhere |
+| Demon Magic | 177-191 | 62 spells |
+
+**Zero, and how it was checked.** No skill section, no psionic-power section and
+no super abilities: the Contents and Quick Find list none, and the label scan
+found `I.S.P.:` only on creature and NPC stat blocks. Phase powers are cited to
+Dimension Book 2 (117). No experience table (above). No equipment price list
+with weapon stats was found in the shop pages; the scan found no `Range:` fields
+on pp.14-69. The shop pages were not read in full.
+
+## Classes
+
+### Optional player R.C.C.s (4)
+
+| class | pages | note |
+|---|---|---|
+| Demon Knight | 110-113 | the book advises against players except in an evil campaign (113); Cosmo-Knight XP |
+| Mercurial | 166-169 | allowed at the G.M.'s say; takes an O.C.C. with skills and bonuses halved; dragon XP |
+| Star Hunter | 172-174 | allowed optionally; takes a science, engineering or equivalent officer O.C.C. |
+| Zangerine | 175-176 | allowed optionally; takes a warrior O.C.C. |
+
+A section note on p.165 states the four new aliens are meant as NPCs. Three of
+their own entries then give terms for playing one. That conflict is question 1.
+
+### Not player characters
+
+- **Demonic Mortal** (120-121) and **Greater Demonic Mortal** (122-123): the
+  book excludes both from player use. The Greater one is a transformation laid
+  over a former O.C.C.
+- **Sparklit** (169-171): a possessing crystal; no player allowance was found.
+- **Star Slayer** (114-115), **Phase Demon** (116-117), **Plasma Demon**
+  (118-119): no player allowance was found by search.
+
+Dimension Book 13's spells and Dimension Book 6's Demon Stars are named here and
+defined there.
+
+## Creatures and notable NPCs
+
+**Creatures (13 stat blocks; 9 rows if the four optional races become classes
+only):** the six demon forces entries; Surface Crawler, Floating Horror and Gut
+Crawler (107-108); the four new aliens. Spell-summoned beings inside Demon Magic
+(the Battlefield Blood Beast, pp.188-189, carries attributes) stay in the spell
+text. The Netherbeasts and sub-demons that the book cites are in Dimension Book
+10.
+
+**Notable NPCs (13):**
+
+| name | printed pages |
+|---|---|
+| Gloria "Cookie" Vandemeut | 18-19 |
+| Rick Nova | 20 |
+| Akimoto Kenichi | 21 |
+| Londo Modarie | 22 |
+| The Singing One | 30-31 |
+| Collin Darrins | 40-41 |
+| Vicarious-D | 52-53 |
+| Commander Maxwell | 62-63 |
+| Lord Andros | 65 |
+| Star General Halthhag | 89-91 |
+| Zanith Ving | 92-93 |
+| Cormal, Destroyer of Worlds | 103-106 |
+| Corbin Decker | 142-144 |
+
+Found by searching for alignment, attribute and level lines. Page starts are
+from the Contents, Quick Find or the stat-block page and want confirming at
+extraction. Lord Thraxus and Lord Klynncryth are discussed (87-88) with no stat
+block found; production holds Thraxus (Dimension Book 2) and Splynncryth
+(World Book 2).
+
+## Catalog diff
+
+Run against **production** (`--remote`) on 2026-12-03. No `spells`, `gear`,
+`vehicles`, `notable_npcs` or `creatures` row has a `source_book` naming this
+book.
+
+| table | book entries tried | matched | missing | note |
+|---|---|---|---|---|
+| `imported_classes` | 10 | 0 | 10 | nearest names are all different classes |
+| `creatures` | 13 | 0 | 13 | nearest names are all different |
+| `notable_npcs` | 15 (13 plus Thraxus and Klynncryth by title) | 0 | 15 | the two lords are held under other names or not statted here |
+| `vehicles` | 20 | 0 | 20 | includes bases and emplacements |
+| `gear` | 7 | 0 | 7 | `BEW Blood Rifle` (World Book 35 pp.114-115) is a different weapon: 5D6 M.D., 7 lbs, against this one's 55 lbs and 2D6x10 |
+| `spells` (demon magic) | 62 | 10 plus 4 differing | 48 | see below |
+| `spells` (space magic) | 64 | 0 | 64 | matched by normalised name; defined in Dimension Book 13 |
+
+### The 14 demon spells the catalog already holds
+
+| book spell | catalog row | difference |
+|---|---|---|
+| Death Trance | `Death Trance` (RUE p.198) and `Soulmancy: Death Trance` (World Book 35 p.92) | none |
+| See the Invisible | `See the Invisible` (RUE p.199) | none |
+| Impervious to Poison | `Impervious to Poison` (RUE p.202) | level 3 held, 2 here; P.P.E. 5 both |
+| Acid Blood Spit, Blood Splatter, Blood Armor, Blood Blade, Blood Mist, Blood Bolt, Demon Blade, Blood Lust | `Soulmancy:` rows (World Book 35 pp.92-100) | level and first P.P.E. figure agree |
+| Blood Bath | `Soulmancy: Blood Bath (Super-Healing)` | the diff reported catalog level 2 against 5 here |
+| Consume Soul | `Soulmancy: Consume Soul` | level 8 and 50 P.P.E. held, 9 and 60 here |
+| Summon Demon Planet | `Soulmancy: Summon Demon Planet` | 2,000 held, 42,000 in this book's lists |
+
+These are matches of name, not of text. The extraction compares each entry
+before deciding between a `same_spell_as` link and nothing. The other 48 had no
+near match that is the same spell (for example Sense Good against Sense Evil,
+and Hellfire Bolt against Fire Bolt, are different).
+
+## Extraction plan
+
+Nothing is extracted yet. Estimated rows:
+
+1. **Demon Magic**, pp.178-191: 48 new spells, plus up to 14 twins or none
+   (question 2). Names and levels from pp.178-179, fields from descriptions.
+2. **Gear**, pp.34 and 136-139: about 8 rows — Phase Transceiver, Hell Fury
+   long-range and cruise, Elemental Fury medium, long-range and cruise, Blood
+   Rifle, Ripper Vibro-Axe.
+3. **Vehicles**, pp.33 and 124-163: 15 rows — the bullet train, six Demon Fleet
+   craft, Blood Bane armor, two satellites, two Corrupted Power Armor models,
+   Rapier, Espandon, Conquistador. The Rapier entry names two model codes (158);
+   the second may be a further row. `vessel-sql.mjs`; figures off renders.
+4. **Classes**, pp.110-176: 4, if question 1 is yes. Gear rows go first.
+5. **Creatures**, pp.107-123 and 166-176: 9 to 13 rows via `bestiary-sql.mjs`.
+6. **Notable NPCs**: 13 rows.
+
+Left deliberately:
+
+- Space Magic (177): names and costs only; the spells belong to Dimension
+  Book 13's import.
+- Demon Stars (136): stats are in Dimension Book 6.
+- Center's defense emplacements (9-11), the asteroid station (146-148), Avalon
+  Defense Stations (152-154), the demon bases and Castle Halthhag (100-109), and
+  the station-building point lists: installations (question 3).
+- Center, history, Forge War and faction text; shop service prices.
+
+## Schema gaps
+
+- A demon spell with a sacrifice price and a higher price without one: the
+  numeric `ppe` holds one figure and `ppe_note` the rest.
+- A race that halves another class's skills (Mercurial) or a transformation over
+  an existing character (Greater Demonic Mortal) is likely prose only; neither
+  was checked against the class format.
+- Cormal is a planet-sized being with location M.D.C.; how well `notable_npcs`
+  holds that was not checked.
+
+## Open questions for Nate
+
+1. Import Demon Knight, Mercurial, Star Hunter and Zangerine as playable, marked
+   as needing the G.M.'s approval? Recommended: yes, matching the Anvil Galaxy
+   ruling on entries a player can play.
+2. Demon Magic: its own spell tradition, or plain invocations? And for the 11
+   spells held as Soulmancy, add linked demon-magic rows or leave them?
+   Recommended: own tradition, with linked rows.
+3. Installations (defense emplacements and stations): skip, or take as vehicle
+   rows? Recommended: skip.
+
+## Not verified in this survey
+
+- Printed 4 was not rendered; shop pages 14-69 and setting text 70-97 were not
+  read in full.
+- Description P.P.E. was read for all 62 only as the field's opening words;
+  levels were not rechecked against description headings.
+- The R.C.C. skill names of the four optional races were not diffed against
+  `skills`.
+- The creature and NPC counts rest on stat-label searches and spot reads.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-03 | `pal/docs/dimension-books-surveys` | survey written from the 194-page text-layer cache, offset 1 verified. No D1 change. |
+
+### What remains
+
+Everything under *Extraction plan*. `source-coverage.mjs` was not run: no
+production row cites this book.
