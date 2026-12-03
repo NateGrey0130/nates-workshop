@@ -179,7 +179,7 @@ About 87 rows, plus vehicle weapon and location rows.
 |---|---|---|
 | 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
 | 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
-| 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; applied `--local` only, not yet checked against renders a second time |
+| 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; checked against renders a second time; applied `--local` only |
 
 ### Calls taken in step 1
 
@@ -232,3 +232,16 @@ recommendation or the simplest faithful option).
   gives three attacks in its bonuses and four in its laser's rate of fire.
 - The walking mine is printed AP/ATM-5 on p.94, not AP/ATM-S5 as the
   inventory first read it, and NE-MAT-3 keeps its hyphen.
+
+### Steps 2 and 3: the independent check
+
+All 27 rows of `~417` and the three price updates of `~418` compared with
+110 dpi renders of printed 21-22, 35-44, 66-67 and 88-95 (2026-12-03). Every
+name, model number, M.D.C. figure, weight, damage, range, payload and price
+matched, as did the back-stock prices of printed 21-22 named in the drone and
+K-HEX cost notes and the held Phase World Sourcebook prices the `~418` guards
+read. Corrected: the NE-BA-30 cites the Thermo-Kinetic properties as p.35-36
+(they end on 36), adds their exception for Bionic, Robotic and Supernatural
+punches, and adds the camouflage coating's -10% to others' Detect Ambush and
+Detect Concealment; the NE-CS1 row names the introduction's 30 M.D.C. beside
+the stat block's stored 28.
