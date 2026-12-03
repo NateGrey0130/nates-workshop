@@ -1,6 +1,6 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `surveyed` — import under way: step 1 of the plan drafted, nothing applied to production yet. (2026-12-03)
+**Status:** `importing` — step 1 of the plan (39 weapon, ammunition and power supply rows) is in production; steps 2-6 are planned. (2026-12-03)
 
 **Rows citing this book:** gear 39
 
@@ -176,7 +176,7 @@ About 87 rows, plus vehicle weapon and location rows.
 | date | branch | what |
 |---|---|---|
 | 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
-| 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; applied `--local` only |
+| 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
 
 ### Calls taken in step 1
 
