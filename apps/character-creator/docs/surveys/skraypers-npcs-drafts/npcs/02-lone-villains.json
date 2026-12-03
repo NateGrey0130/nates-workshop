@@ -217,6 +217,62 @@
         { "name": "Fighting Sticks (energy)", "damage": "4D6", "is_mega_damage": 0, "range": "Melee", "note": "Energy setting, S.D.C. as printed for the home setting; in Rifts 2D6 M.D. per strike." },
         { "name": "Power punch", "damage": "2D6+16", "is_mega_damage": 0, "range": "Melee", "note": "From Natural Combat Ability and his attributes." }
       ]
+    },
+    {
+      "slug": "shok",
+      "name": "Shok",
+      "real_name": "Syrena Ely",
+      "title": "Control agent of the Bureau of Control and Registration; former super model",
+      "system": "rifts",
+      "race": "Human",
+      "occ": "5th level ex-fashion model, now a special Control Operative (as printed)",
+      "level": 5,
+      "alignment": "Miscreant",
+      "age": "20",
+      "height": "6 feet (1.8 m)",
+      "weight": "140 pounds (63 kg)",
+      "attributes": { "IQ": 12, "ME": 10, "MA": 14, "PS": 22, "PP": 14, "PE": 16, "PB": 24, "Spd": 19 },
+      "hp": 71,
+      "sdc": 204,
+      "mdc": 275,
+      "ppe": 3,
+      "ar": null,
+      "combat": { "attacks": 5, "initiative": 2, "strike": 2, "parry": 2, "dodge": 2, "damage": 30, "disarm": 2, "pull": 2, "roll": 2 },
+      "bonuses_note": "Five attacks, by hand or by energy blast. Parry and dodge +6 when flying. Kick 1D6; critical strike on an unmodified 19-20; +20% to save vs coma/death; 40% to charm/impress. W.P. Energy Pistol: +3 to strike on an aimed shot, +1 on a burst. W.P. Blunt: +2 to strike and parry. Her combat bonus line is printed word for word as Dark Quorn's (+30 to damage with P.S. 22), kept as printed. M.D.C. 275 is her printed Hit Points plus S.D.C., which the book says combine into the main body's M.D.C. in Rifts.",
+      "skills": [
+        { "name": "Mathematics: Basic", "pct": 75 },
+        { "name": "Radio: Basic", "pct": 75 },
+        { "name": "Computer Operation", "pct": 75 },
+        { "name": "Pilot Hover Vehicle", "pct": 75 },
+        { "name": "Cook", "pct": 75 },
+        { "name": "Dance", "pct": 75 },
+        { "name": "Sing", "pct": 75 },
+        { "name": "Seduction", "pct": 59 },
+        { "name": "Find Contraband", "pct": 49 },
+        { "name": "General Athletics", "pct": null },
+        { "name": "Running", "pct": null },
+        { "name": "Climbing", "pct": 80 },
+        { "name": "Swimming", "pct": 85 }
+      ],
+      "skills_note": "Hand to Hand: Expert. Education: high school. Climbing is printed 80%/70%. Names as printed.",
+      "natural_abilities": "None as such.",
+      "magic": "None.",
+      "psionics": "None.",
+      "super_powers": "Extraordinary Endurance and Alter Physical Structure: Electricity. Every energy blast is M.D. in Mega-Damage settings. Fire Electric Ray, Mini-Lightning Bolt and Lightning Bolt (each +3 to strike); an electrical field that does 2D6 to anyone touching her; Electric Flight as a bolt of living energy at 300 mph (482 km) for at most one mile (1.6 km). Fire and energy do her half damage, and she is impervious to electricity.",
+      "cybernetics": "None.",
+      "weapons_and_equipment": "Much of the BCR's weaponry, armor, vehicles, money and manpower is hers to call on, but she wants little beyond a flashy vehicle, a fine apartment and spending money, and relies on her powers.",
+      "money": "The BCR covers her needs, a flashy apartment and a sports hovercar, and pays her 150,000 Seeronian Credits a year, which she thinks wonderful.",
+      "disposition": "Cold, petty, spiteful, arrogant and vindictive. She sees herself as a law officer of the new government, neither freak nor villain, and takes special aim at Skraypers and anyone who calls her a traitor.",
+      "allies": "The Tarlok and their minions in the BCR; she no longer mixes with ordinary people. She and Fightstik have worked together and feel a mutual attraction, but each finds the other too arrogant.",
+      "enemies": "Whoever her Tarlok masters name: Skraypers, so-called heroes, rogue Bio-Freaks, rebels and dissidents.",
+      "description": "A super model from age 15 whose electric powers surfaced on the runway at seventeen; she carried on with the show as if it were planned, and the next day the Bureau of Control and Registration came for her. Shertar interrogators judged her ideal Control material, and she trained into a loyal minion who loves the power and the lavish life. She cares little for the Tarlok or their Bio-Freak and supervillain recruits; the job keeps her in the limelight and lets her do as she pleases.",
+      "source_book": "Rifts Dimension Book 4: Skraypers p.97-98",
+      "attacks": [
+        { "name": "Fire Electric Ray", "damage": "1D6x10+10", "is_mega_damage": 1, "range": "200 ft (61 m)", "note": "At maximum strength; +3 to strike; M.D. in Mega-Damage settings." },
+        { "name": "Mini-Lightning Bolt", "damage": "5D6", "is_mega_damage": 1, "range": "200 ft (61 m)", "note": "At maximum strength; +3 to strike; M.D. in Mega-Damage settings." },
+        { "name": "Lightning Bolt", "damage": "5D6+10", "is_mega_damage": 1, "range": "450 ft (137 m)", "note": "At maximum strength; +3 to strike; M.D. in Mega-Damage settings." },
+        { "name": "Electrical field", "damage": "2D6", "is_mega_damage": 1, "range": "Touch", "note": "Anyone who touches her; M.D. in Mega-Damage settings." }
+      ]
     }
   ]
 }
