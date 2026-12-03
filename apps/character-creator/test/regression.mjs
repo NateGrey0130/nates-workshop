@@ -4895,9 +4895,14 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // points and S.D.C. combine into one M.D.C. total, and nothing reverts it.
   // The Klied, Seleniak and Shrilt are printed as not Mega-Damage creatures,
   // and the Lashreg Warrior is an occupation, so none carries the flag.
+  // Two Seeron races of the same book (Blhaze, Rithe) are the same case again:
+  // in Rifts their skin or S.D.C. and hit points are M.D.C., and nothing
+  // reverts it. The Tandori is printed as not a Mega-Damage creature, the
+  // Tandori Agent is an occupation, and the Seeronian Human, Seerman, Talus
+  // and Bio-Freak drafts print no whole-body conversion, so none carries it.
   const converting = classes.filter((c) => c.mdc_from_hp_sdc === true).map((c) => c.id).sort();
-  check('only the Totem Warrior, the Spirit Host, the Blood Warrior, the five Tarlok classes and five Charizolon races turn S.D.C. and hit points into M.D.C.',
-    converting.join() === 'blood-warrior,cyden,dreadlor,dreadmaster,glinerach,lashreg,nazeer,nikari,shertar,spirit-host,tarbull,tarlok-warrior,totem-warrior',
+  check('only the Totem Warrior, the Spirit Host, the Blood Warrior, the five Tarlok classes, five Charizolon races and two Seeron races turn S.D.C. and hit points into M.D.C.',
+    converting.join() === 'blhaze,blood-warrior,cyden,dreadlor,dreadmaster,glinerach,lashreg,nazeer,nikari,rithe,shertar,spirit-host,tarbull,tarlok-warrior,totem-warrior',
     'classes with the flag: ' + converting.join(', '));
   // F64: the Spirit Warrior's rides on its Earth and Plant realms instead, and
   // arrives only when one is chosen. Asked of the real composer.
@@ -6312,7 +6317,9 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Rulian Translator's for any scholar or adventurer O.C.C. Added 2026-11-19.
   // Rifts World Book 36: Sovietski printed 66-68 cuts the Shu-Shuum's O.C.C.
   // Related and Secondary skills to zero with any O.C.C. Added 2026-11-22.
-  const want = ['nmbyr-gorilla-man', 'noli-bushman', 'pythonan', 'rulian-translator', 'sovietski-shu-shuum'];
+  // Rifts Dimension Book 4: Skraypers printed 61 halves the Rithe's O.C.C.
+  // Related and Secondary skills with virtually any O.C.C. Added 2026-12-03.
+  const want = ['nmbyr-gorilla-man', 'noli-bushman', 'pythonan', 'rithe', 'rulian-translator', 'sovietski-shu-shuum'];
   const got = trimmers.map((c) => c.id).sort();
   check('the races declaring pairing_counts are the pinned ones',
     races.length > 0 && JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6914,7 +6921,11 @@ const POOL_TWINS_READ = {
     // Rifts Dimension Book 4: Skraypers printed 45: the Lashreg Warrior is
     // printed under the Lashreg R.C.C. as the male Lashreg's training, so it
     // pairs only with the lashreg R.C.C.
-    'lashreg-warrior'];
+    'lashreg-warrior',
+    // Rifts Dimension Book 4: Skraypers printed 63: the Tandori Agent is
+    // printed under the Tandori R.C.C. as most Tandori's training, so it
+    // pairs only with the tandori R.C.C.
+    'tandori-agent'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),

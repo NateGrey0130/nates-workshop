@@ -2,7 +2,7 @@
 
 **Status:** `importing` — the super abilities (printed 136-158), the two skills (19, 21) and the weapons and vehicles (117-126) and the six Tarlok R.C.C.s (printed 9-27) are in, and so are the nine Charizolon races and occupations with the Chyknz Worm and the Belangial (printed 28-54); the other classes and the Notable NPCs remain. (2026-12-03)
 
-**Rows citing this book:** classes 15, gear 20, vehicles 5, skills 2, super_abilities 22, creatures 2
+**Rows citing this book:** classes 23, gear 21, vehicles 6, skills 2, super_abilities 22, creatures 2
 
 Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`, 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3.
 
