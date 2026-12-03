@@ -127,7 +127,7 @@ late. Anything else goes in the pull request's *What this left*.
 ## Starting the driver
 
 **The driver is a run of the scheduled task `plan-driver`**, whose whole
-prompt is `Load plan-rows and run one tick.` It fires every 30 minutes, and
+prompt is `Load plan-rows and run one tick.` It fires every 15 minutes, and
 each run is one tick (*Driving the chain*). A session where Nate types that
 line is a driver too, under the same lock. No session starts another
 session: the app refuses that call in any session another session started,
@@ -150,8 +150,9 @@ said to Nate in the planning session's closing message, since no tick comes
 until the task is enabled. The last tick of a plan disables it again (`DONE`
 under *Driving the chain*).
 
-The first tick comes within 30 minutes (taken on the recommendation,
-2026-11-21: a 30-minute tick; not taken: 45 or 15). To start at once, the
+The first tick comes within 15 minutes (Nate, 2026-12-03: a 15-minute tick,
+for the idle time between drivers; the option he did not take was keeping
+30). To start at once, the
 planning session may call `mcp__scheduled-tasks__run_scheduled_task` on
 `plan-driver`; a refusal there is not a stop, since the next tick comes
 anyway. It is not a reason to type the tick's prompt into a session by hand
@@ -194,7 +195,7 @@ row pays for. **One tick:**
    - `STOP`: stop 7 of *The stops*, written to that plan's `state.md` as a
      `BLOCKED` line first; see *Any other disagreement* below.
    - `UNKNOWN`: a reading failed, and the next tick reads again. On the
-     fourth consecutive tick it prints `STOP UNKNOWN on 4 consecutive ticks`
+     eighth consecutive tick it prints `STOP UNKNOWN on 8 consecutive ticks`
      instead, the count kept in `unknown.count` beside `armed`, and that
      `STOP` is written like any other.
    - nothing armed (`plan-tick: no plan is armed`).
@@ -428,7 +429,7 @@ his ruling of 2026-10-12, no row cap, still holds):
    both);
 7. `plan-tick.mjs` printing `STOP`: readings that disagree with no verdict
    to settle them, a `state.md` it cannot parse, a missing brief, or
-   `UNKNOWN` on four consecutive ticks (*Any other disagreement* below).
+   `UNKNOWN` on eight consecutive ticks (*Any other disagreement* below).
 
 The list is closed. Two other ends are not stops and write no `BLOCKED`
 line: `DONE`, the end of the chain, and the driver's own budget line (below),

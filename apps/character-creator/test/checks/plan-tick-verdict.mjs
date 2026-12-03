@@ -350,20 +350,20 @@ export function run() {
       badStopped.verdict === 'RESUME' && /does not parse/.test(badStopped.detail), `${badStopped.verdict} ${badStopped.detail}`);
     function tick2(input) { return decide({ now, pulls: [], merged: [], ...input }); }
 
-    check('four UNKNOWN ticks become STOP (taken 2026-11-21; not two or eight)', UNKNOWN_TICKS === 4);
+    check('eight UNKNOWN ticks become STOP (2026-12-03, with the 15-minute tick; not four)', UNKNOWN_TICKS === 8);
     let text = null;
     const seen = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 9; i++) {
       const { count, result } = countUnknown(text, r('UNKNOWN', 'gh pr list failed'));
       seen.push(result.verdict);
       text = `${count}\n`;
     }
-    check('an UNKNOWN on four consecutive ticks prints STOP, and stays STOP while it repeats',
-      seen.join() === 'UNKNOWN,UNKNOWN,UNKNOWN,STOP,STOP', seen.join());
-    const stopped = countUnknown('3\n', r('UNKNOWN', 'gh pr list failed'));
+    check('an UNKNOWN on eight consecutive ticks prints STOP, and stays STOP while it repeats',
+      seen.join() === 'UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,STOP,STOP', seen.join());
+    const stopped = countUnknown('7\n', r('UNKNOWN', 'gh pr list failed'));
     check('the STOP names the count and the last reading',
-      stopped.result.detail === 'UNKNOWN on 4 consecutive ticks, the last: gh pr list failed', stopped.result.detail);
-    const cleared = countUnknown('3\n', r('DRIVE', 'row 4'));
+      stopped.result.detail === 'UNKNOWN on 8 consecutive ticks, the last: gh pr list failed', stopped.result.detail);
+    const cleared = countUnknown('7\n', r('DRIVE', 'row 4'));
     check('any verdict clears the count', cleared.count === 0 && cleared.result.verdict === 'DRIVE');
     check('an unreadable count starts again at one', countUnknown('garbage', r('UNKNOWN')).count === 1);
 
@@ -385,15 +385,15 @@ export function run() {
       plan('c', stop, 'garbage\n');
       plan('d', null, null);
       const runTick = (...extra) => spawnSync(process.execPath, [script, '--root', root, ...extra], { encoding: 'utf8' });
-      const ticks = [1, 2, 3, 4].map(() => runTick());
+      const ticks = [1, 2, 3, 4, 5, 6, 7, 8].map(() => runTick());
       const out = (t, p) => t.stdout.split('\n').find((l) => l.startsWith(`${p}: `)) ?? '';
       check('the script: a LIVE plan makes another plan\'s RESUME print WAIT',
         /^b: WAIT a is live \(held back: RESUME row 4/.test(out(ticks[0], 'b')), ticks[0].stdout + ticks[0].stderr);
       check('the script: a corrupt lock is stale, named, and the plan waits like any other',
         /^c: WAIT a is live \(held back: RESUME row 4 .*driver\.lock does not parse/.test(out(ticks[0], 'c')), out(ticks[0], 'c'));
-      check('the script: UNKNOWN on three ticks exits 2, the fourth prints STOP and exits 0',
-        ticks.slice(0, 3).every((t) => t.status === 2 && out(t, 'd') === 'd: UNKNOWN no state.md')
-          && ticks[3].status === 0 && out(ticks[3], 'd') === 'd: STOP UNKNOWN on 4 consecutive ticks, the last: no state.md',
+      check('the script: UNKNOWN on seven ticks exits 2, the eighth prints STOP and exits 0',
+        ticks.slice(0, 7).every((t) => t.status === 2 && out(t, 'd') === 'd: UNKNOWN no state.md')
+          && ticks[7].status === 0 && out(ticks[7], 'd') === 'd: STOP UNKNOWN on 8 consecutive ticks, the last: no state.md',
         ticks.map((t) => `${t.status} ${out(t, 'd')}`).join(' | '));
       const claim = runTick('--claim', 'b');
       check('the script: --claim on a plan that waits exits 1 and writes no lock',
