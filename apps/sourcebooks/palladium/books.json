@@ -491,6 +491,28 @@
    "total": 25
   },
   {
+   "slug": "megaverse-builder",
+   "title": "Rifts Dimension Book 7: Megaverse Builder",
+   "code": "megaverse-builder",
+   "status": "imported",
+   "date": "2026-12-03",
+   "added": [
+    [
+     "Classes",
+     2
+    ],
+    [
+     "Creatures",
+     11
+    ],
+    [
+     "Spells",
+     1
+    ]
+   ],
+   "total": 14
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",

@@ -1,6 +1,6 @@
 # Rifts Dimension Book 7: Megaverse Builder — survey
 
-**Status:** `importing` — the 11 creatures and the spell are in production; the two O.C.C.s are drafted on `pal/data/megaverse-builder-classes`, not yet applied `--remote`. (2026-12-03)
+**Status:** `imported` — the extraction plan is in production: the 11 creatures, the spell and the two O.C.C.s. Lore, adventures and G.M. random generators are left by ruling. (2026-12-03)
 
 **Rows citing this book:** classes 2, spells 1, creatures 11
 
@@ -135,6 +135,8 @@ One data PR would hold all of it.
 
 ## Open questions for Nate
 
+Both answered by the batch rulings of 2026-12-03 (see *Calls taken during extraction*): the Shifter ladder, marked inference; the revised Shifter is not imported, so Teleport Self is a catalog row only.
+
 1. The Artifact Hunter prints no experience table. Proposed: use the published Shifter ladder, noted on the row as an inference.
 2. Teleport Self: p.47 offers both new-here spells to the Shifter and Temporal Magic classes. Proposed: add the catalog row, and add it to the Shifter's per-level spell list only if Nate wants a 2004 addition on the Ultimate Edition class.
 
@@ -144,7 +146,7 @@ One data PR would hold all of it.
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built (104 pp), survey written, offset +1 verified; nothing imported |
 | 2026-12-03 | `pal/data/megaverse-builder-creatures` | the 11 creatures (39 attacks) and the Teleport Self spell, every figure read off a page render; re-diffed against production first, none held; catalog moves by creatures +11, stat_attacks +39, spells +1; applied `--remote` before the merge (2026-12-03, read-backs hold, drift-check `NO DRIFT`) |
-| 2026-12-03 | `pal/data/megaverse-builder-classes` | the 2 O.C.C.s, `tolkeen-artifact-hunter` (printed 48-49) and `scavenger-garbage-pit` (printed 93-94), every figure read off a page render; re-diffed against production first, neither held; catalog moves by imported_classes +2; applied `--local` only, the `--remote` apply is the shipping row's |
+| 2026-12-03 | `pal/data/megaverse-builder-classes` | the 2 O.C.C.s, `tolkeen-artifact-hunter` (printed 48-49) and `scavenger-garbage-pit` (printed 93-94), every figure read off a page render; re-diffed against production first, neither held; catalog moves by imported_classes +2; applied `--remote` before the merge (2026-12-03, both read-backs hold); survey `imported` |
 
 ## Calls taken during extraction
 
