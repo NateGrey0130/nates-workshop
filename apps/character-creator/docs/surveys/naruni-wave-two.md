@@ -1,8 +1,8 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `importing` — step 1 of the plan (39 weapon, ammunition and power supply rows) is in production; steps 2-6 are planned. (2026-12-03)
+**Status:** `importing` — step 1 of the plan (39 weapon, ammunition and power supply rows) is in production; steps 2 and 3 (27 armor, pack, drone and mine rows) are written and applied locally; steps 4-6 are planned. (2026-12-03)
 
-**Rows citing this book:** gear 39
+**Rows citing this book:** gear 66
 
 Slug `naruni-wave-two`. Cached 2026-12-03 from
 `Rifts- Dimension Book 8 Naruni Wave Two.pdf`, 98 PDF pages, **scan (no text
@@ -78,7 +78,7 @@ average level. Lore on printed 6-13 was not read in full.
 | body armor | 7 | 36-41 | NE-CS1, BA-20, BA-26, BA-30, BA-40, BA-50, BA-55 |
 | accessory packs | 7 | 41-44 | NE-01BP, 02S, 03DP, 05GP, 07JP, 09SP, OXWP |
 | drones sized as equipment | 4 | 66-67, 88-89 | NE-040, 010, 020, 030 |
-| mines and mobile mines | 8 | 90-94 | AIM-1, NE-MAT-3, APM, TA03, TH05, TT07, TU09, AP/ATM-S5 |
+| mines and mobile mines | 8 | 90-94 | AIM-1, NE-MAT-3, APM, TA03, TH05, TT07, TU09, AP/ATM-5 |
 
 NE-BA-26 is a modular suit with two base prices (ordinary and Thermo-Kinetic)
 and 17 priced upgrades on printed 38-39; the count holds it as one row.
@@ -167,7 +167,9 @@ About 87 rows, plus vehicle weapon and location rows.
 ## Open questions for Nate
 
 1. Does this 2004 book change the held K-HEX cube and NE-10G grenade prices, or
-   do the Phase World Sourcebook values stay with these noted?
+   do the Phase World Sourcebook values stay with these noted? **Answered
+   2026-12-03** by the batch choice recorded under *Calls taken in steps 2 and
+   3*: this book's p.95 prices, the older figures noted on each row.
 2. The Molock prints no experience ladder, equipment or money. Import it as a
    playable R.C.C. on a borrowed ladder (which one), or as a creature only?
 
@@ -177,6 +179,7 @@ About 87 rows, plus vehicle weapon and location rows.
 |---|---|---|
 | 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
 | 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
+| 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; applied `--local` only, not yet checked against renders a second time |
 
 ### Calls taken in step 1
 
@@ -202,3 +205,30 @@ description is printed on 23); the five cartridge rows name every weapon in
 24-34 that fires them (the NE-102, NE-101, NE-700, NE-78GL and the Classic
 Earth Series were missing); the NE-RV0X row says what the book prints rather
 than guessing why.
+
+### Calls taken in steps 2 and 3
+
+Taken 2026-12-03 under the standing rulings (the newest book wins in the same
+system, old figures noted on the row; smaller calls take the survey's
+recommendation or the simplest faithful option).
+
+- K-HEX plastique cube 250 credits (was 1000), NE-10G fragmentation 500 (was
+  400), high explosive 600 (was 500), the old figures in each row's cost
+  note (not taken: keep the Phase World Sourcebook values). The three rows
+  keep their Phase World Sourcebook citation (not taken: cite this book), so
+  neither survey's row count moves. This answers open question 1.
+- NE-BA-26 is one row: both base prices in the cost note and its 17 priced
+  upgrades in the description (not taken: a row per upgrade).
+- Mobile mines and equipment drones are gear rows (not taken: vehicles).
+  Drones and packs are category `gear`, mines are `weapon`.
+- NE-MAT-3 is two rows, Type One (light) and Type Two (heavy), each with its
+  own weight, damage and price (not taken: one row at the low end). The mines
+  group is therefore nine rows, not the eight in the inventory.
+- NE-010, 020 and 030 store the prices restated on printed 89-90; the
+  back-stock prices of printed 21-22 (250,000, 4 million, 8 million) are in
+  the cost note (not taken: the back-stock prices).
+- Printed slips are kept as printed and named in the row: NE-BA-26 upgrade 16
+  is printed `140,00` credits; the NE-BA-55 prints two bonus lines; the NE-040
+  gives three attacks in its bonuses and four in its laser's rate of fire.
+- The walking mine is printed AP/ATM-5 on p.94, not AP/ATM-S5 as the
+  inventory first read it, and NE-MAT-3 keeps its hyphen.
