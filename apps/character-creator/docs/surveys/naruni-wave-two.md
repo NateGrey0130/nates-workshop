@@ -2,7 +2,7 @@
 
 **Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) are in production; steps 4-6 are planned. (2026-12-03)
 
-**Rows citing this book:** gear 66
+**Rows citing this book:** gear 66, vehicles 9
 
 Slug `naruni-wave-two`. Cached 2026-12-03 from
 `Rifts- Dimension Book 8 Naruni Wave Two.pdf`, 98 PDF pages, **scan (no text
@@ -21,7 +21,7 @@ records printed_pages 95 because the OCR missed the last folio.
 
 No welded, corrupt or substituted-digit pages are listed. The OCR misreads
 model numbers (letter O for zero, I or l for one): read names, numbers and
-prices off renders. Full-page art with no text: printed 20, 45, 58, 61, 64.
+prices off renders. Full-page art with no text: printed 20, 45, 48, 58, 61, 64.
 
 ## The book's authority tables
 
@@ -87,14 +87,16 @@ and 17 priced upgrades on printed 38-39; the count holds it as one row.
 
 | group | rows | pages | names |
 |---|---|---|---|
-| power armor | 7 | 44-60 | NE-EA35 Earth Angel, AA30 Space Angel, SA40 Stealth, IA-TWPA Tech-Warrior, DXL-07 Razor, PA003 Drudge, X4-LH Sun Chariot |
+| power armor | 7 | 44-60 | NE-EA35 Earth Angel, AA30 Space Angel, SA40 Stealth, 1A-TWPA Tech-Warrior, DXZ-07 Razor, PA003 Drudge, X4-LH Sun Chariot |
 | robots | 2 | 60-65 | NE-DXZ-09 Hammer, NE-R2000 Reaper |
 | drone fighters | 2 | 67-69 | NE-A420, NE-A400 |
 | cycles and ground | 6 | 70-79 | NE-RB-660 Spitfire, HC-120 Shadow, HC-109 Combat Bike Nine, DD6 Rover, ATRV3 Pathfinder, Aggressor Mark II |
 | aircraft and capital | 4 | 79-88 | NE-J-TA15 Javelin, NS74 Quad-Wing, SDSR-2000 Star Dragon, MD1000 Wrath of God |
 
-The model codes IA-TWPA, J-TA15 and OXWP are read from damaged OCR and need a
-render.
+The Tech-Warrior and Razor model codes were first read from damaged OCR as
+IA-TWPA and DXL-07; 300 dpi renders read in step 4 give NE-1A-TWPA, with a
+digit one, and NE-DXZ-07, the Hammer's prefix. J-TA15 and OXWP are
+read from damaged OCR and need a render.
 
 ## Catalog diff
 
@@ -180,6 +182,7 @@ About 87 rows, plus vehicle weapon and location rows.
 | 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
 | 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; checked against renders a second time; applied `--remote` before the merge |
+| 2026-12-03 | pal/data/naruni-wave-two-vehicles-1 | extraction plan step 4, first part: 9 vehicle rows (7 power armors, 2 robots) with 79 locations and 33 weapon entries in `~419-naruni-wave-two-power-armor-robots.sql`, read off renders of printed 44-65; the nine names were absent from production; drafted, not yet applied `--remote` |
 
 ### Calls taken in step 1
 
@@ -245,3 +248,19 @@ read. Corrected: the NE-BA-30 cites the Thermo-Kinetic properties as p.35-36
 punches, and adds the camouflage coating's -10% to others' Detect Ambush and
 Detect Concealment; the NE-CS1 row names the introduction's 30 M.D.C. beside
 the stat block's stored 28.
+
+### Calls taken in step 4, power armor and robots (vehicles-1)
+
+Taken 2026-12-03 under the same standing rulings.
+
+- Hand to hand is its own weapon row on each suit and robot that states it,
+  as the Phase World vehicles do (not taken: hand to hand in the description).
+- Numbered sensors, camouflage and jammers are described in the vehicle row,
+  not stored as weapons, so the weapon ordinals keep the book's numbers and
+  skip: the Tech-Warrior goes 1-5, then 8, its systems 6 and 7 in the row.
+- Printed slips are stored as printed and named in the row: the Tech-Warrior's
+  1,200 lbs printed with 5440 kg; the Razor's six-launcher payload placed in
+  both the shoulders (location list) and the upper arms (weapon text), and its
+  320 round arm magazine called 120 bursts; the Sun Chariot's weapon 4 headed
+  Plasma Swords while its text and location list call them Vibro-Swords.
+- Printed 48 is full-page art, as are 45, 58, 61 and 64.
