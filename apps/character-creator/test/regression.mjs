@@ -4884,9 +4884,16 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // demonic link makes him a minor supernatural being whose hit points and
   // S.D.C. become M.D.C., with no form or duration that reverts it. Losing his
   // master halves that M.D.C.; it does not undo the conversion.
+  // The five flesh-and-blood Tarlok classes of Skraypers (Tarlok Warrior,
+  // Tarbull, Shertar, Dreadlor, Dreadmaster) are the rest: the book makes the
+  // Tarlok a Mega-Damage creature in a Mega-Damage setting like Rifts, its hit
+  // points and S.D.C. combining into one M.D.C. total, with no form or
+  // duration that reverts it. The Teklok Cyborg is left out: its body is
+  // bionic, and its M.D.C. is armor's, not a conversion.
   const converting = classes.filter((c) => c.mdc_from_hp_sdc === true).map((c) => c.id).sort();
-  check('only the Totem Warrior, the Spirit Host and the Blood Warrior turn S.D.C. and hit points into M.D.C.',
-    converting.join() === 'blood-warrior,spirit-host,totem-warrior', 'classes with the flag: ' + converting.join(', '));
+  check('only the Totem Warrior, the Spirit Host, the Blood Warrior and the five Tarlok classes turn S.D.C. and hit points into M.D.C.',
+    converting.join() === 'blood-warrior,dreadlor,dreadmaster,shertar,spirit-host,tarbull,tarlok-warrior,totem-warrior',
+    'classes with the flag: ' + converting.join(', '));
   // F64: the Spirit Warrior's rides on its Earth and Plant realms instead, and
   // arrives only when one is chosen. Asked of the real composer.
   {
