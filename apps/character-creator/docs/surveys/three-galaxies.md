@@ -1,0 +1,224 @@
+# Rifts Dimension Book 6: The Three Galaxies — survey
+
+**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+
+**Rows citing this book:** none
+
+Slug `three-galaxies`. Cached from
+`Rifts- Dimension Book 6 The Three Galaxies.pdf`, 162 PDF pages, **scan (no
+text layer)**, OCR at 300 dpi, psm 3. First printing March 2003, copyright 2003
+(cache p003).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+`page_offset: 1` (for `scripts/books.json`): printed folio F is cache `p(F+1)`.
+Folios agree on cache p002 (1), p077 (76), p096 (95) and p127 (126), and on
+renders of cache p005-p007, p095, p096 and p161. The last folio, 160, is cache
+p161; p162 is advertising. `printed_pages: 160`. No second offset region was
+seen.
+
+The manifest reports no welded, corrupt or substituted-digit pages (those
+checks are for text layers). OCR quality: prose and field labels survived; the
+Contents pages OCR badly (read them from renders); curly apostrophes inside
+alien names come through damaged. Take stat figures from renders.
+
+## The book's authority tables
+
+| printed page | table | states |
+|---|---|---|
+| 4-5 | Contents and Quick Find | sections and entries with pages |
+| 94-95 | Experience Tables | 8 ladders covering 11 occupations |
+
+There is no spell list, gear price list or vehicle index. The Contents omits the
+FWC Technical Specialist, which has a full block (77-78) and its own ladder.
+
+## Inventory
+
+Counted by field labels and headings over the cache. Not read as prose. Page
+ends are from the Contents and headings; confirm them on renders.
+
+| section | printed pages | what is there |
+|---|---|---|
+| space station creation rules | 7-14 | a build system; no rows |
+| Thundercloud, Corkscrew and Anvil Galaxy gazetteer | 15-75 | setting; 3 NPC blocks, 1 doomsday weapon, station blocks |
+| classes | 76-94 | 15 (below) |
+| experience tables | 94-95 | 8 ladders |
+| monsters | 96-98 | 4 creatures |
+| Demon Planet and its defences | 99-103 | the planet plus 4 defence creatures |
+| scanners and medical equipment | 104-111 | gear |
+| galactic weapons and armour (Draygon, Strata, Necron) | 111-122 | gear |
+| Necron power armour, fighter, destroyer | 120-126 | 3 vehicles |
+| spaceship weapons, missiles, drives | 127-132 | gear and one drive table |
+| new spacecraft, fighters, accessories, magic ships, Demon Stars | 133-151 | 12 vehicles, accessories |
+| containers and cargo | 151-160 | random cargo tables; containers with M.D.C. on 159-160 |
+
+| category | count | how reached |
+|---|---|---|
+| classes | 15 | attribute, skill and R.C.C. headings against the ladders |
+| creatures | 8, or 9 with the Demon Planet | Horror Factor label scan on 96-104 plus Contents |
+| notable NPCs | 3 | `Alignment` and `Level of Experience` scan outside 76-94 |
+| vehicles | 16, plus the Artifact | `Model Type` labels |
+| vehicle weapons | about 62 | `Primary Purpose` lines: 56 on 120-150, 6 on 41-42 |
+| gear | about 55-65 | headings and cost lines; not an exact count |
+| spells | 0 | no spell P.P.E.-cost blocks; the only hits are creature and vessel stats |
+| psionic powers | 0 | I.S.P. hits are all creature, race or equipment figures |
+| super abilities | 0 | the only text hit is the advertising page |
+| skills | 0 new | no new-skill section; `Base Skill` hits on 84-85 are Techno-Smithy class abilities |
+
+## Classes
+
+### Playable (15) — printed pages 76-94
+
+| class | kind | page | XP ladder |
+|---|---|---|---|
+| FWC Ground Trooper | O.C.C. | 76 | Ground Trooper and Necron Warrior |
+| FWC Technical Specialist | O.C.C. | 77 | Technical Specialist |
+| FWC Insurrectionist | O.C.C. | 78 | Insurrectionist |
+| FWC Field Medic | O.C.C. | 79 | Medic and Necron Worker |
+| FWC Air/Space Corps | O.C.C. | 80 | Air/Space Corps |
+| Obsidian Spell Thief | O.C.C. | 81-83 | Spell Thief |
+| Space Warlock | O.C.C. | 83-84 | Space Warlock and Necron Witch |
+| Techno-Smithy | O.C.C. | 84-85 | Techno-Smithy |
+| Necron | R.C.C. base (race) | 86-87 | by occupation |
+| Necron Warrior | O.C.C., Necron only | 87-88 | Ground Trooper and Necron Warrior |
+| Necron Witch | O.C.C., Necron only | 88-90 | Space Warlock and Necron Witch |
+| Necron Worker | O.C.C., Necron only | 90 | Medic and Necron Worker |
+| Nixie | R.C.C. | 90-91 | none printed |
+| Paratee | R.C.C. | 91-92 | none printed |
+| Skaa | R.C.C. | 92-93 | none printed |
+| Strata | R.C.C. (takes an O.C.C.) | 93-94 | none printed |
+
+The table has 16 lines because the Necron race line is shared by its three
+occupations; whether it is a row of its own is a modelling choice, so the
+importable count is 15 (or 16 with a standalone Necron race).
+
+M.O.S. skill packages (77 onward) are class content. The Spell Thief learns
+existing spells up to a level cap. The Space Warlock block points at The Rifter
+#23 and the publisher's site for space spells; DB 13 prints space magic.
+
+NPC-only exclusions: the book states no list of non-playable entries.
+
+### Notable NPCs (3)
+
+Slither (60-61), Master Fesh, real name Marock Fond (69), Red Lotus, real name
+Asao Sasaki (70-71). Other people named in adventure hooks have no block.
+
+### Creatures (8, or 9)
+
+Sapphire Cobra (96), Solar Leech (96-97), Space Coral Creature (97), Void Zombie
+(98), Demon Planet (99-101), Crater Tentacles (101), Surface Crawler (102), Gut
+Crawler (102), Floating Horrors (103-104). The Sapphire Cobra also appears on 59.
+
+### Vehicles (16, plus 1)
+
+| vessel | printed pages |
+|---|---|
+| Gona'grek organic power armour (OPA-101) | 120-122 |
+| Necron Posh star fighter (OSF-Delta) | 123-124 |
+| Necron Behemoth destroyer (OCC-3000) | 124-126 |
+| Argon class gas mining ship | 133-134 |
+| gas collector (GC-45) | 134 |
+| Goliath class asteroid miner (AMX-3000) | 134-135 |
+| Explorer class CCW cruiser (LC-45) | 135-138 |
+| Oni shadow ship / stealth shuttle | 138-139 |
+| Stargazer Starfish yacht (PY-SF003) | 139 |
+| Star Streaker luxury liner (LX-0524) | 139-140 |
+| Draygon Star Hawk (DI-SH50) | 140-141 |
+| Draygon Dragon Fang (DI-DF2000) | 141-142 |
+| Draygon Nova fighter (DI-N500 and N501/CG, one entry) | 142-143 |
+| Arcane Mark X Nexus battleship (ARC-X) | 144-146 |
+| Arcane Shuttle Mark XV (Mystic Breacher) | 146-148 |
+| Demon Star | 148-151 |
+
+Plus 1: the Artifact (41-42), a planet-killer with a vessel-shaped block.
+
+### Gear (about 55-65)
+
+- Scanners (104-109): PSE-7000, 7500, 8000 and the UWW ARS-500, with add-ons,
+  software chips and extra magic features that may be notes or rows.
+- Medical (109-111): Auto-Medic, bio-regenerator, jump-start stimulant,
+  anti-toxin, spray skin, about 5.
+- Draygon (111-115): 3 variable lasers, 3 Storm series weapons, 3 Draygon Hide
+  armours. The grenade heading refers to Phase World grenades: no row.
+- Strata crystal (115-117): throwing stars and spikes, mace, dagger, blades,
+  disrupter pistol and rifle, about 6.
+- Necron (117-120): Sha'wrek body armour, Scorpa and Sapcree pistols, Vasher
+  rifle, Hygra bugs, Super Hygra-Eaters, Lykra pike.
+- Ship weapons (127-129): about 14 lines of point defence, laser, particle beam
+  and gravity cannon families.
+- Missiles (130-131): heavy, antimatter and singularity cruise missiles,
+  AMM-Mark 12 anti-magic, hull breachers, NM-20 negate-mechanics mini-missile.
+- Drives (131-132): rift jump, fold, experimental and worm-hole drives, with a
+  system table.
+- Fighter accessories (143-144): about 3. Cargo containers (159-160): about 4.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-03.
+
+- gear: `catalog-diff.mjs --remote --table gear` on 47 names read from headings
+  against 5135 rows returned matched 0, missing 47. The near names were checked
+  and are other items (Phase World's crystal weapons are not the Strata ones;
+  the Lightning Staff is not Lightning Storm). The 47 omit the variable lasers
+  and a few others in the section list above.
+- classes: a `--remote` id search for FWC, Necron, Spell Thief, Space Warlock,
+  Smithy, Nixie, Paratee, Skaa, Strata and related words returned no class.
+- vehicles: a name search found none of these. Near names that are other craft:
+  Arcane Mark II Patrol Ship (DB 3), Shadow Bolt Strike Ship (DB 2), the
+  Behemoths and Explorers of World Books.
+- creatures and notable NPCs: name searches found none.
+- skills: Space: Zero Gravity Movement & Combat is held (DB 2). The Air/Space
+  Corps grants Star Fighter Elite and Robot Combat Elite picks; a search on
+  `star fighter` found no skill, and how elite training is held was not checked.
+
+## Overlap with sibling surveys
+
+- `fleets-of-the-three-galaxies` (DB 13) cites this book for the Dragon Fang,
+  Nova, Star Hawk, Arcane Mark XV, Shadow Ship and Explorer, which it only
+  summarises, and for the Nexus. Their full blocks are here; this book owns
+  those rows. Hull breachers (130), the NM-20 (131) and the scanners (104-109)
+  are likewise here. Its space spells are not.
+- Its three Techno-Wizard missiles (about printed 91) should be compared with
+  the AMM-Mark 12 and NM-20 before either imports; they were not compared here.
+- `dimensional-outbreak` (DB 12) names the Demon Stars and refers here for them
+  (148-151). Its Summon Demon Planet spell relates to the Demon Planet entry
+  (99-103); the spell stays with that book.
+
+## Extraction plan
+
+1. Classes, 15, pp.76-95, in three batches: FWC (5), UWW (3), Necron and other
+   races (7). Skill lists and ladders from renders.
+2. Gear, about 55-65, pp.104-132, 143-144 and 159-160.
+3. Vehicles, 16, with locations and about 56 weapons, pp.120-151, via
+   `vessel-sql.mjs`. Do this before the DB 13 vessels.
+4. Creatures, 8-9, pp.96-104, and notable NPCs, 3, pp.60-71, via
+   `bestiary-sql.mjs`.
+
+Left on purpose: the gazetteer and adventure hooks, station creation rules
+(7-14) and individual station blocks, random cargo tables (151-158), the
+Phase World grenade cross-reference.
+
+## Schema gaps
+
+Vehicles have no FTL speed column and no link from a carrier to its craft.
+Drive systems fit no table except gear. The living Necron equipment carries
+creature-like attributes that a gear row holds only as text.
+
+## Open questions for Nate
+
+1. Do the ship-mounted weapon families and star drives become gear rows?
+2. Does the Demon Planet get a creature row, a vehicle row, or neither?
+3. Does the Artifact (41-42) get a vehicle row?
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, offset +1 verified; no rows |
+
+### What remains
+
+Everything under *Extraction plan*.

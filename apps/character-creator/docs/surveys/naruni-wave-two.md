@@ -1,0 +1,178 @@
+# Rifts Dimension Book 8: Naruni Wave Two — survey
+
+**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+
+**Rows citing this book:** none
+
+Slug `naruni-wave-two`. Cached 2026-12-03 from
+`Rifts- Dimension Book 8 Naruni Wave Two.pdf`, 98 PDF pages, **scan (no text
+layer)**, OCR at 300 dpi, psm 3. First printing April 2004 (copyright page,
+cache p003).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+**Read from `scripts/books.json`**: `page_offset: 1`, printed folio F is cache
+`p<F+1>`. Checked by folio at printed 1, 20, 45, 58, 64, 95 and 96. The last
+folio is 96 (an advertisement, cache p097); p098 is the back cover. The manifest
+records printed_pages 95 because the OCR missed the last folio.
+
+No welded, corrupt or substituted-digit pages are listed. The OCR misreads
+model numbers (letter O for zero, I or l for one): read names, numbers and
+prices off renders. Full-page art with no text: printed 20, 45, 58, 61, 64.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents and Quick Find | every item by model number with its page |
+| 21-23 | back-stock list | older Naruni items: a retail price and a pointer to another book |
+| 24 | plasma cartridge types | five rounds, damage and cost |
+
+There is no experience table and no index of prices for the new items.
+
+## Inventory
+
+Gear and vehicle names come from the Contents, checked against model-number
+headings and `Cost:` lines in the cache. Item page ranges are from cache
+headings and may be off by one. Printed 20, 45, 58, 61, 64, 96 and the back
+cover were rendered (at thumbnail size); text pages were spot-read from the
+cache.
+
+| category | rows | pages |
+|---|---|---|
+| playable classes | 1: Molock R.C.C. | 14-18 |
+| notable NPCs | 1: Shulkh Tvarnik Quornall, True Naruni | 18-20 |
+| creatures | 0, or 1 if the Molock is also wanted as a stat block | 14-18 |
+| gear | 64 new, 5 already held | 23-44, 66-67, 88-95 |
+| vehicles (power armor, robots, drone craft, ground, air) | 21 new | 44-88 |
+| spells, psionic powers, super abilities, skills | 0 | |
+| experience tables | 0 | |
+
+Zeroes: a scan for spell and P.P.E. labels finds only front and back matter, the
+Molock and Shulkh blocks and lore; the Contents lists no spell, psionic or skill
+section; a scan for experience-table wording on printed 13-20 finds only an
+average level. Lore on printed 6-13 was not read in full.
+
+### Classes and people
+
+- Molock R.C.C. (14-18): attributes, M.D.C., natural abilities, a battlecharge
+  from level 3, R.C.C. skills, 8 related picks plus 2 at levels 4, 8 and 12, 5
+  secondary. Enforcer or labourer differ in hand to hand and attacks. No
+  experience ladder, starting equipment or money was seen.
+- Shulkh (18-20): 8th level True Naruni with a full stat block. Trader Joe is a
+  pointer to Rifts Mercenaries, with no block here.
+
+### Gear (new)
+
+| group | rows | pages | names |
+|---|---|---|---|
+| Ripper Vibro-Blades | 10 | 23-24 | NE-RV01 to RV10 (knife, bayonet, saber, sword, robot sword, spear, axe, pole arm, claws, armor spines) |
+| plasma cartridges | 5 | 24 | NE-001PC to 005PC |
+| Slim-Line firearms | 9 | 24-27 | NE-3, 6SL, 8SL, 202, 9DB, 11, 80, 295, 350 |
+| Classic Earth Series | 2 | 28 | one revolver row and one pistol row; 13 cosmetic models, some revolvers firing the medium round |
+| other weapons | 10 | 28-34 | NE-77H, 78GL, 99, 97, 101, 102, 103, 104, 105, 700 |
+| power supplies | 2 | 29-30, 42 | NE-EB battery, NE-EBG-X hip generator (priced inside weapon entries) |
+| body armor | 7 | 36-41 | NE-CS1, BA-20, BA-26, BA-30, BA-40, BA-50, BA-55 |
+| accessory packs | 7 | 41-44 | NE-01BP, 02S, 03DP, 05GP, 07JP, 09SP, OXWP |
+| drones sized as equipment | 4 | 66-67, 88-89 | NE-040, 010, 020, 030 |
+| mines and mobile mines | 8 | 90-94 | AIM-1, NE-MAT-3, APM, TA03, TH05, TT07, TU09, AP/ATM-S5 |
+
+NE-BA-26 is a modular suit with two base prices (ordinary and Thermo-Kinetic)
+and 17 priced upgrades on printed 38-39; the count holds it as one row.
+
+### Vehicles (new)
+
+| group | rows | pages | names |
+|---|---|---|---|
+| power armor | 7 | 44-60 | NE-EA35 Earth Angel, AA30 Space Angel, SA40 Stealth, IA-TWPA Tech-Warrior, DXL-07 Razor, PA003 Drudge, X4-LH Sun Chariot |
+| robots | 2 | 60-65 | NE-DXZ-09 Hammer, NE-R2000 Reaper |
+| drone fighters | 2 | 67-69 | NE-A420, NE-A400 |
+| cycles and ground | 6 | 70-79 | NE-RB-660 Spitfire, HC-120 Shadow, HC-109 Combat Bike Nine, DD6 Rover, ATRV3 Pathfinder, Aggressor Mark II |
+| aircraft and capital | 4 | 79-88 | NE-J-TA15 Javelin, NS74 Quad-Wing, SDSR-2000 Star Dragon, MD1000 Wrath of God |
+
+The model codes IA-TWPA, J-TA15 and OXWP are read from damaged OCR and need a
+render.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-03.
+
+- gear (5135 rows): 67 entries (the 64 new less the two power supplies, plus the
+  K-HEX cube and four grenades): 5 matched, 62 missing. Near names are not
+  renames: the generic Vibro-Knife, Vibro-Robot Sword, Vibro-Polearm, Light
+  Combat Armor, Backpack, Grav Pack and AT-1200 Super Rail Gun belong to other
+  entries. Price and damage were not passed to the diff.
+- vehicles (800 rows): 21 entries, 0 matched, 21 missing.
+- classes: no Molock and no Shulkh in imported_classes, creatures or
+  notable_npcs. True Naruni (class and creature), Uteni and Naruni Repo-Bot are
+  already held.
+
+### Already held, from the back-stock list (printed 21-23)
+
+- From Phase World (DB 2): NE-4, NE-10, NE-50, NE-200, Broadsword fighter, and
+  the four force fields (named `N-...` in the catalog, `NE-...` here).
+- From the Phase World Sourcebook (DB 3): NE-H10, 2L, 6, 28R, 74GL, 75H, 95,
+  195, 300, 600, 800R, the grenades, the K-HEX cube, both micro-missiles,
+  Enforcer power armor, Ovoid robot, Fire-Eater.
+- The list prices compared by eye against held NE rows agree; force field,
+  Broadsword damage fields and magazines were not compared field by field.
+- Not held, and pointing at Rifts Mercenaries (not imported): NE-1000, NE-120B,
+  NE-300V, NE-B-AA14, NE-CM-DW1000, NE-DK-AR500, NE-J2, NE-MK-PA12, NE-NSR20,
+  NE-C10, NE-C20. This book gives them a price only. NE-010, 020 and 030 are
+  from the same book but are restated in full here (88-89).
+
+### Conflicts with held rows (printed 95)
+
+| item | held (DB 3 p.56) | this book p.95 |
+|---|---|---|
+| K-HEX plastique cube | 1000 credits, 1D6x10 M.D. | 250 credits, 1D6x10 M.D. |
+| NE-10G frag / HE grenade | 400 / 500 | 500 / 600 |
+| NE-20G frag / HE micro-grenade | 300 / 350 | 300 / 350 |
+
+Grenade damage and areas agree. The back-stock list on printed 22-23 repeats
+1000 credits for the cube and lists NE-GF10/GHE10 grenades at the older prices,
+so the book carries both.
+
+## Extraction plan
+
+1. Gear weapons and ammunition, 36 rows plus 2 power supplies, pp.23-34.
+2. Armor and packs, 14 rows, pp.36-44.
+3. Drones and mines, 12 rows, pp.66-67 and 88-94.
+4. Vehicles with their weapon systems, 21 rows, pp.44-88; two or three PRs.
+5. Molock R.C.C., 1, pp.14-18.
+6. Shulkh, 1 notable NPC, pp.18-20.
+
+About 87 rows, plus vehicle weapon and location rows.
+
+## Deliberately left
+
+- Naruni history, society, naming and sales lore (6-13).
+- The back-stock pointer list (21-23): no stats; items held or belonging to
+  Rifts Mercenaries.
+- Cosmetic Classic Earth model names as separate rows.
+
+## Schema gaps
+
+- One row cannot state two base prices (BA-26, ordinary and Thermo-Kinetic) or
+  Black Market prices beside list prices except in the cost note.
+- Priced armor upgrades have no structure of their own; they go in prose or
+  become separate gear rows.
+- Armor with M.D.C. by location has one `mdc` column on gear.
+- Mobile mines and combat drones have movement and weapons but sit between gear
+  and vehicles.
+
+## Open questions for Nate
+
+1. Does this 2004 book change the held K-HEX cube and NE-10G grenade prices, or
+   do the Phase World Sourcebook values stay with these noted?
+2. The Molock prints no experience ladder, equipment or money. Import it as a
+   playable R.C.C. on a borrowed ladder (which one), or as a creature only?
+
+## Ledger
+
+| date | branch | what |
+|---|---|---|
+| 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
