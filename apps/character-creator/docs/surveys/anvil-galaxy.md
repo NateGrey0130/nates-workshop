@@ -203,7 +203,7 @@ a class, the gene-splicing procedure, and the world-building rules (139-160).
 |---|---|---|
 | 2026-12-01 | `pal/data/anvil-galaxy-survey` | cache built (161 pp), `anvil-galaxy` registered, survey written, offset 0 verified. No D1 change. |
 | 2026-12-02 | `pal/data/anvil-galaxy-rulings` | the five rulings recorded; Ultrovian corrected to a class. No D1 change. |
-| 2026-12-02 | `pal/data/anvil-galaxy-ccw-golgan-zebuloid` | 15 classes (CCW 8, Golgan Republik 5, Zebuloid 2) and the Lurgess armor (`vehicles` 1). Two `skills` rows the classes name, Space: Contacts and Ship to Ship Combat, cited to China 2 pp.11-12 and counted in `china-2.md` (skills 39). Applied `--remote` first, skills and armor before the classes. |
+| 2026-12-02 | `pal/data/anvil-galaxy-ccw-golgan-zebuloid` | 15 classes (CCW 8, Golgan Republik 5, Zebuloid 2) and the Lurgess armor (`vehicles` 1). Two `skills` rows the classes name, Space: Contacts and Ship to Ship Combat, cited to China 2 pp.11-12 and counted in `china-2.md` (skills 39). Applied `--remote` first, skills and armor before the classes. `~409` then gave the Golgan Administrator the standard light-armor choice, as the repo rebuilds it. |
 
 ### What remains
 
