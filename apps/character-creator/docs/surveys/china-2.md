@@ -2,7 +2,7 @@
 
 **Status:** `imported` — all seven steps shipped: skills, Chi-Gung powers, gear, vehicles and all 25 classes; what was left out on purpose is under Extraction plan. (2026-10-02)
 
-**Rows citing this book:** classes 25, gear 97, vehicles 9, skills 37, psionic_powers 29
+**Rows citing this book:** classes 25, gear 97, vehicles 9, skills 39, psionic_powers 29
 
 **MOS:** geofront-lightning-warrior 8, geofront-shadow-warrior 8, geofront-technical-officer 7, geofront-whack-job-scientist 7
 
