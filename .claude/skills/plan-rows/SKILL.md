@@ -286,7 +286,10 @@ one that did would skip the steps below. Four steps, each call on its own:
    `--delete-branch` while a worker's worktree still holds the branch, which
    is true of every plan row. When no worktree holds it, `ship-pr` → *The loop*, **Merge**,
    applies.
-2. `node .claude/scripts/pr-landed.mjs <n> --wait`, which must exit 0.
+2. `node .claude/scripts/pr-landed.mjs <n> --wait`, which must exit 0. Landed
+   is the merge's own Pages run succeeding, or a later commit on `main` that
+   contains it having deployed: `carried by <sha>` on an exit 0 is a pass, not
+   a stop, whatever the merge's own run says.
 3. `git pull --ff-only origin main` in the driver's checkout, then
    `node scripts/drift-check.mjs --remote`, which must print `NO DRIFT`.
    Drift-check reads the checkout's data scripts, so after a data row an
