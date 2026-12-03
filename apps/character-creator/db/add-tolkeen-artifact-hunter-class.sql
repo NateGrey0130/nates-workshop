@@ -98,7 +98,7 @@ skills:
       - { name: "Mechanical", only: ["Basic Mechanics"] }
       - { name: "Medical", only: ["First Aid", "Paramedic"], bonus: 5 }
       - "Physical"
-      - { name: "Pilot", except: ["Robots & Power Armor", "Robot Combat: Basic", "Military: Tanks & APCs", "Military: Combat Helicopter", "Military: Jet Fighters", "Military: Submersibles", "Military: Warships & Patrol Boats"], except_prefix: ["Robot Combat Elite"] }
+      - { name: "Pilot", except: ["Robots & Power Armor", "Robot Combat: Basic", "Air Assault Armor", "Combat Pod", "Fighter Combat: Basic", "Fighter Combat: Elite", "Space: Space Fighter", "Military: Tanks & APCs", "Military: Combat Helicopter", "Military: Jet Fighters", "Military: Submersibles", "Military: Warships & Patrol Boats"], except_prefix: ["Robot Combat Elite"] }
       - { name: "Pilot Related", bonus: 10 }
       - { name: "Rogue", bonus: 4 }
       - { name: "Science", bonus: 5 }
@@ -137,7 +137,7 @@ equipment_starting:
   - { item_id: "hand-held-computer", qty: 1, note: "Only if proficient." }
 natural_abilities:
   - name: "Dimension Sense"
-    description: "Same as the Shifter. After 1D6+2 minutes of concentration, reads a connecting Rift or dimensional portal, or the new world shortly after arriving: type of dimension (Infinite, Parallel, Pocket), fabric density, whether it supports human life, magic richness, artificial origin, unusual characteristics. Base Skill: 35% +5% per level."
+    description: "Same as the Shifter. After 1D6+2 minutes of concentration, reads a connecting Rift or dimensional portal: type of dimension (Infinite, Parallel, Pocket), fabric density, habitability, magic richness, artificial origin, unusual characteristics. Base Skill: 35% +5% per level."
   - name: "Open Rifts (Dimensional Travel)"
     description: "Same as the Shifter. Opens a one-way dimensional portal for himself and his familiar at a base cost of 125 P.P.E.; each additional person +25 P.P.E. Can also Rift on the same world for half the usual cost to a place visited before, and along ley lines. See the Shifter for the full rule."
   - name: "Communication Rift"
@@ -147,7 +147,7 @@ natural_abilities:
   - name: "Sense Rifts"
     description: "Same as the Shifter, except the sensing range grows by +50 miles (80 km) per level of experience, not 20 miles (32 km): feels a Rift opening within 50 miles (80 km) +50 miles (80 km) per additional level. Senses Teleports and dimensional anomalies at half that range."
   - name: "Familiar Link"
-    description: "Same as the Shifter: links mentally and physically with one animal (not insects, mutant animals or supernatural creatures), which obeys every command and shares its senses. Both gain the Shifter''s familiar bonuses; the Hunter suffers the Shifter''s penalties if it dies. See the Dimensional Familiars section of the same book for exotic familiars."
+    description: "Same as the Shifter: links mentally and physically with one animal (not insects, intelligent mutants or supernatural creatures), which obeys every command and shares its senses. Both gain the Shifter''s familiar bonuses; the Hunter suffers the Shifter''s penalties if it dies. See the Dimensional Familiars section of the same book for exotic familiars."
   - name: "Summoning"
     description: "Same as the Shifter, except the Artifact Hunter seldom enlists more than two demonic servants at a time, and some avoid using them entirely."
   - name: "Learning New Spells"
@@ -180,6 +180,10 @@ extraction_notes: |
   - Money: 2D6x1000 credits plus 4D6x1000 in Black Market or minor magic
     items, not stored; a Hunter in service typically receives 1000-2000
     credits a month plus room and board.
+  - Pilot exclusions: Robot and Power Armor read as the robot rows, Air
+    Assault Armor and Combat Pod (as the Apok row reads them); any military
+    vehicle as the Military: rows, the space-fighter pilot skill and Fighter
+    Combat.
   - Equipment not stored as rows: a weapon for each Weapon Proficiency and
     1D4+1 clips each; magic gear and Techno-Wizard items are left to the G.M.
 ---
