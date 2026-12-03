@@ -4884,9 +4884,16 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // demonic link makes him a minor supernatural being whose hit points and
   // S.D.C. become M.D.C., with no form or duration that reverts it. Losing his
   // master halves that M.D.C.; it does not undo the conversion.
+  // The five flesh-and-blood Tarlok classes of Skraypers (Tarlok Warrior,
+  // Tarbull, Shertar, Dreadlor, Dreadmaster) are the rest: the book makes the
+  // Tarlok a Mega-Damage creature in a Mega-Damage setting like Rifts, its hit
+  // points and S.D.C. combining into one M.D.C. total, with no form or
+  // duration that reverts it. The Teklok Cyborg is left out: its body is
+  // bionic, and its M.D.C. is armor's, not a conversion.
   const converting = classes.filter((c) => c.mdc_from_hp_sdc === true).map((c) => c.id).sort();
-  check('only the Totem Warrior, the Spirit Host and the Blood Warrior turn S.D.C. and hit points into M.D.C.',
-    converting.join() === 'blood-warrior,spirit-host,totem-warrior', 'classes with the flag: ' + converting.join(', '));
+  check('only the Totem Warrior, the Spirit Host, the Blood Warrior and the five Tarlok classes turn S.D.C. and hit points into M.D.C.',
+    converting.join() === 'blood-warrior,dreadlor,dreadmaster,shertar,spirit-host,tarbull,tarlok-warrior,totem-warrior',
+    'classes with the flag: ' + converting.join(', '));
   // F64: the Spirit Warrior's rides on its Earth and Plant realms instead, and
   // arrives only when one is chosen. Asked of the real composer.
   {
@@ -6105,9 +6112,12 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // one is selected. 2026-11-19.
   // Rifts Dimension Book 3: Phase World Sourcebook printed 15-16 gives the Oni
   // a P.P.E. that a magic O.C.C. replaces. 2026-12-01.
-  // Rifts Dimension Book 5: The Anvil Galaxy printed 44-45 gives the Star Elf
-  // "5D6 or by magic O.C.C.". 2026-12-02.
-  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan', 'star-elf'];
+  // Rifts Dimension Book 5: The Anvil Galaxy: the Iborian Healer's racial
+  // character who takes another O.C.C. has that occupation's money (printed 39),
+  // and the Ultrovian's P.P.E. gives way to a magic O.C.C.'s (printed 61-62).
+  // The same book printed 44-45 gives the Star Elf "5D6 or by magic O.C.C.".
+  // 2026-12-02.
+  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'iborian-healer', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan', 'star-elf', 'ultrovian'];
   const got = yielders.map((c) => c.id).sort();
   check('the races declaring yields_to_occupation are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6181,10 +6191,12 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // found only South America 2 printed 186 keeping a subset of a full R.C.C.
   // list; every other "in addition to O.C.C. skills" race ADDS its list. A
   // race added here should be a decision someone reads the book for.
-  // Rifts Dimension Book 5: The Anvil Galaxy printed 48-51, read 2026-12-02:
-  // the True Naruni's and Uteni's R.C.C. lists drop in a pairing, and only the
+  // Rifts Dimension Book 5: The Anvil Galaxy, read 2026-12-02: the Iborian
+  // Healer, Kelesh Collector and Sinestrian Mechanic rows each print an R.C.C.
+  // list that a character taking another O.C.C. does not keep (printed 39-43),
+  // and so do the True Naruni's and Uteni's (printed 48-51), so only the
   // book-wide native language lines (printed 34) survive.
-  const want = ['larhold-barbarian', 'true-naruni', 'uteni'];
+  const want = ['iborian-healer', 'kelesh-collector', 'larhold-barbarian', 'sinestrian-mechanic', 'true-naruni', 'uteni'];
   const got = keepers.map((c) => c.id).sort();
   check('the races declaring pairing_skills are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);

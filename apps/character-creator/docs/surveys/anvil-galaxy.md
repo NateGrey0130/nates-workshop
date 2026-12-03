@@ -1,8 +1,8 @@
 # Rifts Dimension Book 5: The Anvil Galaxy — survey
 
-**Status:** `importing` — the UWW, Naruni, Monster-X and Altess classes are in; the CCW, Golgan Republik and Zebuloid classes and the Lurgess armor are in a companion PR. (2026-12-02)
+**Status:** `imported` — the plan is done: all 24 classes and the Lurgess armor. What was left out on purpose is under *Extraction plan*; the follow-ups are under *What remains*. (2026-12-03)
 
-**Rows citing this book:** classes 9
+**Rows citing this book:** classes 24, vehicles 1
 
 Slug `anvil-galaxy`. Cached 2026-12-01 from
 `Rifts- Dimension Book 5 The Anvil Galaxy.pdf`, 161 PDF pages, **scan** (no
@@ -114,6 +114,13 @@ page; the extraction fixes each class's own `source_book` pages off a render,
 and settles the row count (a base race with no stat block of its own is not a
 row).
 
+**Settled by the extraction, 2026-12-02: 24 classes, not 25.** The base
+Iborian (37) and base Kelesh (39) have no stat block of their own, so each is
+only its occupation class. The Altess race (64-65) has one and is a row the
+table above lacks (`altess`, beside Altess Noble). Qidian prints one block, on
+the Adventurer, which the Seer repeats. Golgan, Lurgess and Zebuloid have both
+a race row and an occupation row.
+
 **Id collisions: none.** A production search of `imported_classes` by id for
 every race name (`elf`, `dwarf`, `minotaur`, `zebul`, `golgan`, `naruni`,
 `altess`, `gene-tech`, `lurgess`, `kelesh`, `iborian`, `ratan`, `uteni`,
@@ -196,6 +203,7 @@ a class, the gene-splicing procedure, and the world-building rules (139-160).
 |---|---|---|
 | 2026-12-01 | `pal/data/anvil-galaxy-survey` | cache built (161 pp), `anvil-galaxy` registered, survey written, offset 0 verified. No D1 change. |
 | 2026-12-02 | `pal/data/anvil-galaxy-rulings` | the five rulings recorded; Ultrovian corrected to a class. No D1 change. |
+| 2026-12-02 | `pal/data/anvil-galaxy-ccw-golgan-zebuloid` | 15 classes (CCW 8, Golgan Republik 5, Zebuloid 2) and the Lurgess armor (`vehicles` 1). Two `skills` rows the classes name, Space: Contacts and Ship to Ship Combat, cited to China 2 pp.11-12 and counted in `china-2.md` (skills 39). Applied `--remote` first, skills and armor before the classes. `~409` then gave the Golgan Administrator the standard light-armor choice, as the repo rebuilds it. |
 | 2026-12-02 | `pal/data/anvil-galaxy-uww-naruni-altess` | 9 classes (UWW 4, Naruni 2, Gene-Tech Monster-X, Altess and Altess Noble). Applied `--remote` first. |
 
 ### What remains
@@ -213,4 +221,9 @@ this book yet, as no row cites it. The global backlog, none of it this book's:
     psionic text missing   0   nothing for the codex to show
 ```
 
-The whole book remains: 25 classes and the one armor row.
+All 24 classes and the Lurgess armor are in.
+
+Left for a follow-up: pp.36-37 let a Faustian be a Psi-Slayer or a Mind
+Bleeder, but those two rows allow no race, so the pairing cannot be picked.
+Space Depressurization Training and Space: Drive Repair, named by classes
+here, have no `skills` row and are left off.
