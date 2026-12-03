@@ -1,6 +1,6 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) are in production; steps 4-6 are planned. (2026-12-03)
+**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and the first part of step 4 (7 power armors and 2 robots) are in production; the rest of step 4 and steps 5-6 are planned. (2026-12-03)
 
 **Rows citing this book:** gear 66, vehicles 9
 
@@ -182,7 +182,7 @@ About 87 rows, plus vehicle weapon and location rows.
 | 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
 | 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; checked against renders a second time; applied `--remote` before the merge |
-| 2026-12-03 | pal/data/naruni-wave-two-vehicles-1 | extraction plan step 4, first part: 9 vehicle rows (7 power armors, 2 robots) with 79 locations and 33 weapon entries in `~419-naruni-wave-two-power-armor-robots.sql`, read off renders of printed 44-65; the nine names were absent from production; checked against renders a second time (every figure, name, page citation and list agreed; NE-1A-TWPA and NE-DXZ-07 confirmed at 300 dpi; printed 45, 48, 58, 61 and 64 confirmed full-page art); not yet applied `--remote` |
+| 2026-12-03 | pal/data/naruni-wave-two-vehicles-1 | extraction plan step 4, first part: 9 vehicle rows (7 power armors, 2 robots) with 79 locations and 33 weapon entries in `~419-naruni-wave-two-power-armor-robots.sql`, read off renders of printed 44-65; the nine names were absent from production; checked against renders a second time (every figure, name, page citation and list agreed; NE-1A-TWPA and NE-DXZ-07 confirmed at 300 dpi; printed 45, 48, 58, 61 and 64 confirmed full-page art); vehicles catalog +9; applied `--remote` before the merge |
 
 ### Calls taken in step 1
 
