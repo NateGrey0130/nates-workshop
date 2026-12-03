@@ -1,6 +1,6 @@
 # Rifts Dimension Book 7: Megaverse Builder — survey
 
-**Status:** `importing` — the 11 creatures and the spell are drafted; the two O.C.C.s remain. (2026-12-03)
+**Status:** `importing` — the 11 creatures and the spell are in production; the two O.C.C.s remain. (2026-12-03)
 
 **Rows citing this book:** spells 1, creatures 11
 
@@ -143,7 +143,7 @@ One data PR would hold all of it.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built (104 pp), survey written, offset +1 verified; nothing imported |
-| 2026-12-03 | `pal/data/megaverse-builder-creatures` | the 11 creatures (39 attacks) and the Teleport Self spell, every figure read off a page render; re-diffed against production first, none held; applied `--local` only, not yet `--remote` |
+| 2026-12-03 | `pal/data/megaverse-builder-creatures` | the 11 creatures (39 attacks) and the Teleport Self spell, every figure read off a page render; re-diffed against production first, none held; catalog moves by creatures +11, stat_attacks +39, spells +1; applied `--remote` before the merge (2026-12-03, read-backs hold, drift-check `NO DRIFT`) |
 
 ## Calls taken during extraction
 
