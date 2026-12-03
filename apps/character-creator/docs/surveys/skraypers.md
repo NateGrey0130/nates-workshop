@@ -1,6 +1,6 @@
 # Rifts Dimension Book 4: Skraypers — survey
 
-**Status:** `importing` — the super abilities (printed 136-158), the two skills (19, 21) and the weapons and vehicles (117-126) and the six Tarlok R.C.C.s (printed 9-27) are in, and so are the nine Charizolon races and occupations with the Chyknz Worm and the Belangial (printed 28-54), and so are the Blhaze, Rithe, Tandori and Tandori Agent with the Tandori armors (printed 55-65) and the Seeronian human, Seerman, Talus and Bio-Freak (printed 75-84), and so are the Control Agent, Freedom Fighter/Rebel and Elite Freedom Fighter O.C.C.s and the 18 Notable NPCs (printed 84-116). (2026-12-03)
+**Status:** `imported` — the plan is done: 26 classes, 22 super abilities, 2 skills, 21 gear rows, 6 vehicles, 18 Notable NPCs and 2 creatures, for players and the GM. The Rifts Connection (printed 127-135) was read and holds no stat block. What was left out on purpose is under *Deliberate omissions*. (2026-12-03)
 
 **Rows citing this book:** classes 26, gear 21, vehicles 6, skills 2, super_abilities 22, notable_npcs 18, creatures 2
 
@@ -14,7 +14,7 @@ Slug `skraypers`. Cached 2026-12-01 from `Rifts- Dimension Book 4 Skraypers.pdf`
 
 The probe read 0 characters on all 20 sampled pages (SCAN). Page numbering in the contents is OCR-mangled in places (a "20" for 30, a "4]" for 41, `516`-style folios): read folios off the page, not off the contents' digits. Contents line spacing is noisy; names in it are fuzzy (see *Classes*).
 
-Not yet done: no render-and-read of any page, no `welded_pages` / `corrupt_pages` / `substituted_digits` review of the manifest, and no check of the `--force-ocr` fault `powers-unlimited-3` had (BOOK-INGEST-QUEUE F79). A scan is OCR'd by Tesseract, so the fourth damage kind (glyph-dropped text layer) does not apply, but the first extraction session must still render a class page and read its numbers.
+Written at the survey (2026-12-01): no page had been rendered yet. Every import since read its numbers off renders of its own pages (see the *Ledger*), so the scan's OCR damage was met page by page rather than through the manifest's `welded_pages` / `corrupt_pages` / `substituted_digits` keys. A scan is OCR'd by Tesseract, so the glyph-dropped text-layer fault (BOOK-INGEST-QUEUE F79) does not apply.
 
 ## The book's authority tables
 
@@ -47,7 +47,7 @@ Counted by structure over the 161 cached pages. Stat-block label scan (`Attribut
 | The Rifts Connection | 127-135 | Phase World, the Three Galaxies, True Atlanteans, the Splugorth, the Heroes Unlimited connection, the Earth connection |
 | Super Abilities for Rifts | 136-149+ | conversion notes, minor and major ability lists, ending at the back of the book; the contents' page numbers for the later entries are lost to OCR and need a look |
 
-Not checked yet, and each needs the stat-block scan before it is called "zero": spells (`P.P.E. Cost:` scan), psionic powers (`I.S.P.:` scan), skills the book adds, creatures proper (several races are creature-shaped NPC entries), and vehicles. The vehicle count above is from the contents only.
+Checked at the close-out (2026-12-03), by scanning all 161 cached pages: **spells 0 and psionic powers 0**. Every `P.P.E.` and `I.S.P.` label sits inside a class or NPC stat block (printed 19-115), and every `Range:` / `Duration:` / `Saving Throw:` label outside 137-158 sits inside a class, NPC or vehicle entry; printed 133 states the Charizolon System knows no magic. Skills (2), creatures (2) and vehicles (6) were counted by their imports (see the *Ledger*).
 
 ## Classes
 
@@ -102,16 +102,20 @@ Phase 4 costs money; everything above was free.
 4. **Vehicles and weapons** from 117-126 through `vessel-sql.mjs` and `rows-sql.mjs`: the Loksuit, the urban assault car, the road slider, the Annihilator and the Kill Ship.
 5. **Reconcile** every batch with `book-reconcile` before a data script is written.
 
-Deliberately left, pending the decision:
+Agreed: Nate, 2026-12-02, a full import for players and the GM (the options not taken were player content only, and classes only); lore and adventure material is out of scope. That answered the three open questions the survey carried: every race and occupation with a stat block went in as a class, the super abilities went in (the `super_abilities` table had shipped), and the Tarlok ships, the Loksuit and the Seeron vehicles went in as vehicles.
 
-- The Rifts Connection (127-135) and the world history (65-68, 9-10) — lore with no rows, unless a stat block turns up in the scan.
-- Anything outside the schema: record the drop in `extraction_notes` and file it in `BOOK-INGEST-AUDIT.md`.
+## Deliberate omissions
 
-## Open questions for Nate
+Every row the book prints that the catalog does not hold, and why:
 
-1. Which entries should be playable R.C.C.s versus NPC-only? The contents lists about twenty races; the classes above are the ones with a heading found by scan.
-2. Does the Heroes Unlimited super-ability list go in (see plan item 2), or wait for the `super_abilities` table?
-3. Do the Tarlok ships and the Loksuit go in as vehicles?
+- **Lore and adventure material**, by Nate's ruling: Tarlok history (printed 9-10), the Story of Seeron (65-68), the survival and people sections (69-77) where they carry no stat block, and the Rifts Connection (127-135).
+- **The Rifts Connection, printed 127-135**: read off the cache and off renders of all nine pages on 2026-12-03. It is setting prose and art (Phase World, the Three Galaxies, True Atlanteans, the Splugorth, the Heroes Unlimited and Earth connections, the conversion advice on 133, the Megaversal Perspective essay on 133-135). No stat block, so nothing to import under the row's rule.
+- **Horror Factor** (minor super-ability list): printed without a description.
+- **The 21 asterisked major super abilities**: the book points them at Heroes Unlimited and does not describe them, so there is nothing of this book's to import for them.
+- **W.P. Axe**: the catalog already held it when the weapons went in (`pal/data/skraypers-gear-vehicles`).
+- **The Tandori Assassin R.C.C. column on printed 160** is not a separate class: it is the XP ladder the `tandori-agent` takes.
+
+Nothing outside the schema was dropped, so no `BOOK-INGEST-AUDIT.md` finding was filed for this book.
 
 ## Ledger
 
@@ -125,6 +129,15 @@ Deliberately left, pending the decision:
 | 2026-12-03 | `pal/data/skraypers-seeron` | eight class scripts, printed 55-84: `blhaze`, `rithe` (its O.C.C. Related and Secondary skills halved, so it joins regression's `pairing_counts` pin), `tandori`, `tandori-agent` (printed 63, the Tandori's own training, so it joins the race-own-training list), `seeron-human`, `seerman`, `talus` and `bio-freak`, each from `class-check --remote --emit-script` with no stubs. `~411-skraypers-tandori-body-armor.sql`: the Serpent's Tongue EVA body armor (63-64) through `rows-sql`; `~412-skraypers-tandori-power-armor.sql`: the Serpent power armor (64-65) with 5 locations and 2 weapons through `vessel-sql`, both checked against a render. The Blhaze and Rithe join the F62 pin; the Tandori is printed as not a Mega-Damage creature. |
 | 2026-12-03 | `pal/data/skraypers-npcs` | three class scripts, printed 106-110: `control-agent`, `freedom-fighter-skraypers` (Phase World holds `freedom-fighter`) and `elite-freedom-fighter`, each from `class-check --remote --emit-script` with no stubs and on the Average XP ladder, since printed 160 has no column for them. `~413-skraypers-npcs.sql`: 18 Notable NPCs through `bestiary-sql`, printed 84-116 (the Burning Scythe, Three Eyes Klynt, Pytr Piper, Booma, DangerDespair, Dark Quorn, Fightstik, Shok, the Slinger, Hammerjack, Nightwitch, Skullknocker, Six-Barrel, Victor, Nebular, Dragon Eye, Spike Tail, Truk), every number read off a render; M.D.C. is printed Hit Points plus S.D.C. where the book makes the being M.D.C. The contents' OCR read Shok (printed 97) as "Chakes"; a render of printed 4 says Shok. |
 
+| 2026-12-03 | `pal/docs/skraypers-closeout` | close-out: printed 127-135 read off the cache and off renders, no stat block found; a spell and psionic-power scan of all 161 pages found none outside class and NPC stat blocks; *Deliberate omissions* written; Status `imported`. No data applied. |
+
 ### What remains
 
-Not run: `node scripts/source-coverage.mjs --remote`, and the `BACKLOG` block, are not pasted here yet.
+From `node scripts/source-coverage.mjs --remote`, 2026-12-03:
+
+```
+caches:       53 of 55 registered books present
+  skraypers           97 / 0
+```
+
+97 traceable rows and none untraceable, matching the *Rows citing this book* line. The `BACKLOG` block counts stubs across the whole catalog, not per book (13 gear, 6 skill, 57 spell, 3 psionic); none of the 13 gear stubs cites this book (`q.mjs --remote`, `source_book LIKE '%Skraypers%' AND description LIKE '%STUB%'` returns no row). Nothing is left to import from this book.

@@ -435,6 +435,44 @@
    "total": 88
   },
   {
+   "slug": "skraypers",
+   "title": "Rifts Dimension Book 4: Skraypers",
+   "code": "skraypers",
+   "status": "imported",
+   "date": "2026-12-03",
+   "added": [
+    [
+     "Classes",
+     26
+    ],
+    [
+     "Creatures",
+     2
+    ],
+    [
+     "Gear",
+     21
+    ],
+    [
+     "Notable NPCs",
+     18
+    ],
+    [
+     "Skills",
+     2
+    ],
+    [
+     "Super abilities",
+     22
+    ],
+    [
+     "Vehicles",
+     6
+    ]
+   ],
+   "total": 97
+  },
+  {
    "slug": "anvil-galaxy",
    "title": "Rifts Dimension Book 5: The Anvil Galaxy",
    "code": "anvil-galaxy",
