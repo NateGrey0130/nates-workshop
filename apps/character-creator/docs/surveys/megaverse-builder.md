@@ -1,8 +1,8 @@
 # Rifts Dimension Book 7: Megaverse Builder — survey
 
-**Status:** `importing` — the 11 creatures and the spell are in production; the two O.C.C.s remain. (2026-12-03)
+**Status:** `importing` — the 11 creatures and the spell are in production; the two O.C.C.s are drafted on `pal/data/megaverse-builder-classes`, not yet applied `--remote`. (2026-12-03)
 
-**Rows citing this book:** spells 1, creatures 11
+**Rows citing this book:** classes 2, spells 1, creatures 11
 
 Slug `megaverse-builder`. Cached 2026-12-03 from `Rifts - Dimension Book 07 - Megaverse Builder - PAL859P.pdf`, 104 PDF pages, **text layer**.
 
@@ -144,6 +144,7 @@ One data PR would hold all of it.
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built (104 pp), survey written, offset +1 verified; nothing imported |
 | 2026-12-03 | `pal/data/megaverse-builder-creatures` | the 11 creatures (39 attacks) and the Teleport Self spell, every figure read off a page render; re-diffed against production first, none held; catalog moves by creatures +11, stat_attacks +39, spells +1; applied `--remote` before the merge (2026-12-03, read-backs hold, drift-check `NO DRIFT`) |
+| 2026-12-03 | `pal/data/megaverse-builder-classes` | the 2 O.C.C.s, `tolkeen-artifact-hunter` (printed 48-49) and `scavenger-garbage-pit` (printed 93-94), every figure read off a page render; re-diffed against production first, neither held; catalog moves by imported_classes +2; applied `--local` only, the `--remote` apply is the shipping row's |
 
 ## Calls taken during extraction
 
@@ -154,4 +155,6 @@ One data PR would hold all of it.
 - Giant Amazon Spider: the leg swat prints *es1D6* in the ink; read as 1D6, noted on the attack. Fishing is printed twice (70% and 65%); both kept.
 - Nexus Maw: its block ends on printed 39 (allies, enemies, appearance), so the row cites p.37-39.
 - An S.D.C.-world A.R. is kept in `pools_note`, not `ar`: these are Mega-Damage beings on Rifts.
+- Tolkeen Artifact Hunter: every "Same as the Shifter" ability, the magic block and the saves are copied from the held `shifter` row (Rifts Ultimate Edition), the current text by the batch ruling; the 2004 Shifter's differing save figures and wider learning list are recorded in the row's `extraction_notes`. Its `xp_table` is the Shifter's, marked inference. Native Tongue at 98% is added, since the page grants "two additional languages". The Lore: Geomancy and Ley Lines ruling did not apply: neither O.C.C. lists the skill (it is on the revised Shifter's p.46 only).
+- Scavenger: its `xp_table` is the published `vagabond` row's, as printed 94 directs (the Experience line is on printed 94, not 95). occ_group `optional`, as the Vagabond. "Technical: Any (+5%, and +10% on Languages)" is read as +10% on the Language: rows in place of the +5%. Save vs magic is stored on spell and ritual magic, as the `shifter` row stores the same words. The 50 M.D.C. piecemeal armor, the weapons and the E-Clips are prose, not gear rows.
 - Splynn Lizard: p.56 says the lizard pictured in World Book 21 is the familiar of "the Shifter called Skippy", so Skippy is the Shifter, not the lizard (corrected in the independent check against renders, 2026-12-03; every other figure, name, citation and list of the 11 creatures and the spell matched printed 31-39, 47, 50-57 and 91-92).
