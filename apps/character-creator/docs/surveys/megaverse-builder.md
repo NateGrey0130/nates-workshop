@@ -154,3 +154,4 @@ One data PR would hold all of it.
 - Giant Amazon Spider: the leg swat prints *es1D6* in the ink; read as 1D6, noted on the attack. Fishing is printed twice (70% and 65%); both kept.
 - Nexus Maw: its block ends on printed 39 (allies, enemies, appearance), so the row cites p.37-39.
 - An S.D.C.-world A.R. is kept in `pools_note`, not `ar`: these are Mega-Damage beings on Rifts.
+- Splynn Lizard: p.56 says the lizard pictured in World Book 21 is the familiar of "the Shifter called Skippy", so Skippy is the Shifter, not the lizard (corrected in the independent check against renders, 2026-12-03; every other figure, name, citation and list of the 11 creatures and the spell matched printed 31-39, 47, 50-57 and 91-92).
