@@ -1,8 +1,8 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — step 1 of the plan (39 weapon, ammunition and power supply rows) is in production; steps 2-6 are planned. (2026-12-03)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 39
 
 Slug `naruni-wave-two`. Cached 2026-12-03 from
 `Rifts- Dimension Book 8 Naruni Wave Two.pdf`, 98 PDF pages, **scan (no text
@@ -176,3 +176,29 @@ About 87 rows, plus vehicle weapon and location rows.
 | date | branch | what |
 |---|---|---|
 | 2026-12-03 | pal/docs/dimension-books-surveys | survey written; nothing extracted or applied |
+| 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
+
+### Calls taken in step 1
+
+- Three power supplies, not two: the NE-EB-XX backpack generator (750,000
+  credits, printed 29 and 31-32) is priced beside the NE-EBG-X hip generator
+  in the same entries, so it is a row too.
+- Printed slips are kept as printed and named in the row: the NE-11 leaves
+  the standard cartridge's price blank (30 credits on printed 24), the NE-103
+  gives 368 laser shots for a long clip, the NE-104's rate of fire describes a
+  plasma rifle and particle beam it does not carry, and the NE-105's short
+  burst has no damage unit. The NE-700 states both P.S. 25 and 26.
+- The tenth Ripper blade is printed NE-RV0X; the slug keeps the X.
+- The diff against production on 2026-12-03 found all 39 missing; Vibro-Knife,
+  Vibro-Robot Sword, Vibro-Polearm, AT-1200 Super Rail Gun and NG Electric
+  Battery are other items.
+
+### Step 2: the independent check
+
+All 39 rows compared with 150 dpi renders of printed 23-34 and 41-42
+(2026-12-03). Every name, model number, damage, range, payload, weight and
+price matched. Corrected: the ten Ripper rows cite p.23-24 (their shared
+description is printed on 23); the five cartridge rows name every weapon in
+24-34 that fires them (the NE-102, NE-101, NE-700, NE-78GL and the Classic
+Earth Series were missing); the NE-RV0X row says what the book prints rather
+than guessing why.
