@@ -4890,9 +4890,14 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // points and S.D.C. combining into one M.D.C. total, with no form or
   // duration that reverts it. The Teklok Cyborg is left out: its body is
   // bionic, and its M.D.C. is armor's, not a conversion.
+  // Five Charizolon races of the same book (Glinerach, Nazeer, Cyden, Lashreg,
+  // Nikari) are the same case as the Tarlok: in a Mega-Damage setting their hit
+  // points and S.D.C. combine into one M.D.C. total, and nothing reverts it.
+  // The Klied, Seleniak and Shrilt are printed as not Mega-Damage creatures,
+  // and the Lashreg Warrior is an occupation, so none carries the flag.
   const converting = classes.filter((c) => c.mdc_from_hp_sdc === true).map((c) => c.id).sort();
-  check('only the Totem Warrior, the Spirit Host, the Blood Warrior and the five Tarlok classes turn S.D.C. and hit points into M.D.C.',
-    converting.join() === 'blood-warrior,dreadlor,dreadmaster,shertar,spirit-host,tarbull,tarlok-warrior,totem-warrior',
+  check('only the Totem Warrior, the Spirit Host, the Blood Warrior, the five Tarlok classes and five Charizolon races turn S.D.C. and hit points into M.D.C.',
+    converting.join() === 'blood-warrior,cyden,dreadlor,dreadmaster,glinerach,lashreg,nazeer,nikari,shertar,spirit-host,tarbull,tarlok-warrior,totem-warrior',
     'classes with the flag: ' + converting.join(', '));
   // F64: the Spirit Warrior's rides on its Earth and Plant realms instead, and
   // arrives only when one is chosen. Asked of the real composer.
@@ -6905,7 +6910,11 @@ const POOL_TWINS_READ = {
     'crusader-of-light', 'soldier-of-darkness',
     // Rifts Dimension Book 3: Phase World Sourcebook printed 16-19: the
     // Cyberai is an oni warrior rebuilt, so it pairs only with the oni R.C.C.
-    'phase-world-sourcebook-cyberai'];
+    'phase-world-sourcebook-cyberai',
+    // Rifts Dimension Book 4: Skraypers printed 45: the Lashreg Warrior is
+    // printed under the Lashreg R.C.C. as the male Lashreg's training, so it
+    // pairs only with the lashreg R.C.C.
+    'lashreg-warrior'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
