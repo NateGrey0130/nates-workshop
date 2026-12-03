@@ -192,3 +192,13 @@ About 87 rows, plus vehicle weapon and location rows.
 - The diff against production on 2026-12-03 found all 39 missing; Vibro-Knife,
   Vibro-Robot Sword, Vibro-Polearm, AT-1200 Super Rail Gun and NG Electric
   Battery are other items.
+
+### Step 2: the independent check
+
+All 39 rows compared with 150 dpi renders of printed 23-34 and 41-42
+(2026-12-03). Every name, model number, damage, range, payload, weight and
+price matched. Corrected: the ten Ripper rows cite p.23-24 (their shared
+description is printed on 23); the five cartridge rows name every weapon in
+24-34 that fires them (the NE-102, NE-101, NE-700, NE-78GL and the Classic
+Earth Series were missing); the NE-RV0X row says what the book prints rather
+than guessing why.
