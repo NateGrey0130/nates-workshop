@@ -1,8 +1,8 @@
 # Rifts Dimension Book 7: Megaverse Builder — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — the 11 creatures and the spell are in production; the two O.C.C.s remain. (2026-12-03)
 
-**Rows citing this book:** none
+**Rows citing this book:** spells 1, creatures 11
 
 Slug `megaverse-builder`. Cached 2026-12-03 from `Rifts - Dimension Book 07 - Megaverse Builder - PAL859P.pdf`, 104 PDF pages, **text layer**.
 
@@ -143,3 +143,15 @@ One data PR would hold all of it.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built (104 pp), survey written, offset +1 verified; nothing imported |
+| 2026-12-03 | `pal/data/megaverse-builder-creatures` | the 11 creatures (39 attacks) and the Teleport Self spell, every figure read off a page render; re-diffed against production first, none held; catalog moves by creatures +11, stat_attacks +39, spells +1; applied `--remote` before the merge (2026-12-03, read-backs hold, drift-check `NO DRIFT`) |
+
+## Calls taken during extraction
+
+- Familiars are non-playable creatures; the Drake is one row, its six species' differences in its text (batch ruling, 2026-12-03). The link rules for each familiar sit in `occ_note`.
+- Teleport Self is a new spell row with no tradition and is not added to the Shifter's list; Expel Demons or Deevils stays the held Expel Demons (batch ruling, 2026-12-03).
+- Names follow the headings: *Nexus Spiders* keeps its plural; the *Cytoplasmic Blob Familiar* and *Drake Familiars* headings drop the word Familiar(s).
+- Cytoplasmic Blob: the book labels its main figure S.D.C. (P.E.+3D6) yet prints separate S.D.C.-world figures, as it does for its Mega-Damage familiars, so the figure is stored as M.D.C. and the row says so.
+- Giant Amazon Spider: the leg swat prints *es1D6* in the ink; read as 1D6, noted on the attack. Fishing is printed twice (70% and 65%); both kept.
+- Nexus Maw: its block ends on printed 39 (allies, enemies, appearance), so the row cites p.37-39.
+- An S.D.C.-world A.R. is kept in `pools_note`, not `ar`: these are Mega-Damage beings on Rifts.
+- Splynn Lizard: p.56 says the lizard pictured in World Book 21 is the familiar of "the Shifter called Skippy", so Skippy is the Shifter, not the lizard (corrected in the independent check against renders, 2026-12-03; every other figure, name, citation and list of the 11 creatures and the spell matched printed 31-39, 47, 50-57 and 91-92).
