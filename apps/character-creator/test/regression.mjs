@@ -6105,7 +6105,9 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // one is selected. 2026-11-19.
   // Rifts Dimension Book 3: Phase World Sourcebook printed 15-16 gives the Oni
   // a P.P.E. that a magic O.C.C. replaces. 2026-12-01.
-  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan'];
+  // Rifts Dimension Book 5: The Anvil Galaxy printed 44-45 gives the Star Elf
+  // "5D6 or by magic O.C.C.". 2026-12-02.
+  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan', 'star-elf'];
   const got = yielders.map((c) => c.id).sort();
   check('the races declaring yields_to_occupation are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6179,7 +6181,10 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // found only South America 2 printed 186 keeping a subset of a full R.C.C.
   // list; every other "in addition to O.C.C. skills" race ADDS its list. A
   // race added here should be a decision someone reads the book for.
-  const want = ['larhold-barbarian'];
+  // Rifts Dimension Book 5: The Anvil Galaxy printed 48-51, read 2026-12-02:
+  // the True Naruni's and Uteni's R.C.C. lists drop in a pairing, and only the
+  // book-wide native language lines (printed 34) survive.
+  const want = ['larhold-barbarian', 'true-naruni', 'uteni'];
   const got = keepers.map((c) => c.id).sort();
   check('the races declaring pairing_skills are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);

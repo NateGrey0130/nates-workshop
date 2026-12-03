@@ -1,8 +1,8 @@
 # Rifts Dimension Book 5: The Anvil Galaxy — survey
 
-**Status:** `surveyed` — the book is cached, registered and diffed; Nate ruled on the five open questions; nothing is extracted yet. (2026-12-02)
+**Status:** `importing` — the UWW, Naruni, Monster-X and Altess classes are in; the CCW, Golgan Republik and Zebuloid classes and the Lurgess armor are in a companion PR. (2026-12-02)
 
-**Rows citing this book:** none
+**Rows citing this book:** classes 9
 
 Slug `anvil-galaxy`. Cached 2026-12-01 from
 `Rifts- Dimension Book 5 The Anvil Galaxy.pdf`, 161 PDF pages, **scan** (no
@@ -196,6 +196,7 @@ a class, the gene-splicing procedure, and the world-building rules (139-160).
 |---|---|---|
 | 2026-12-01 | `pal/data/anvil-galaxy-survey` | cache built (161 pp), `anvil-galaxy` registered, survey written, offset 0 verified. No D1 change. |
 | 2026-12-02 | `pal/data/anvil-galaxy-rulings` | the five rulings recorded; Ultrovian corrected to a class. No D1 change. |
+| 2026-12-02 | `pal/data/anvil-galaxy-uww-naruni-altess` | 9 classes (UWW 4, Naruni 2, Gene-Tech Monster-X, Altess and Altess Noble). Applied `--remote` first. |
 
 ### What remains
 
