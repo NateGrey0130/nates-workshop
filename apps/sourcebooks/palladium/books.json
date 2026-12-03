@@ -435,6 +435,24 @@
    "total": 88
   },
   {
+   "slug": "anvil-galaxy",
+   "title": "Rifts Dimension Book 5: The Anvil Galaxy",
+   "code": "anvil-galaxy",
+   "status": "imported",
+   "date": "2026-12-03",
+   "added": [
+    [
+     "Classes",
+     24
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 25
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",

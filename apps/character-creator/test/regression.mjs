@@ -6115,8 +6115,9 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Rifts Dimension Book 5: The Anvil Galaxy: the Iborian Healer's racial
   // character who takes another O.C.C. has that occupation's money (printed 39),
   // and the Ultrovian's P.P.E. gives way to a magic O.C.C.'s (printed 61-62).
+  // The same book printed 44-45 gives the Star Elf "5D6 or by magic O.C.C.".
   // 2026-12-02.
-  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'iborian-healer', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan', 'ultrovian'];
+  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'iborian-healer', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan', 'star-elf', 'ultrovian'];
   const got = yielders.map((c) => c.id).sort();
   check('the races declaring yields_to_occupation are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6193,8 +6194,9 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Rifts Dimension Book 5: The Anvil Galaxy, read 2026-12-02: the Iborian
   // Healer, Kelesh Collector and Sinestrian Mechanic rows each print an R.C.C.
   // list that a character taking another O.C.C. does not keep (printed 39-43),
-  // so only the book-wide native language lines (printed 34) survive.
-  const want = ['iborian-healer', 'kelesh-collector', 'larhold-barbarian', 'sinestrian-mechanic'];
+  // and so do the True Naruni's and Uteni's (printed 48-51), so only the
+  // book-wide native language lines (printed 34) survive.
+  const want = ['iborian-healer', 'kelesh-collector', 'larhold-barbarian', 'sinestrian-mechanic', 'true-naruni', 'uteni'];
   const got = keepers.map((c) => c.id).sort();
   check('the races declaring pairing_skills are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);

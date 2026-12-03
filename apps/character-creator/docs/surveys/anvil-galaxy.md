@@ -1,8 +1,8 @@
 # Rifts Dimension Book 5: The Anvil Galaxy — survey
 
-**Status:** `importing` — the Lurgess armor and the CCW, Golgan Republik and Zebuloid classes are in; the UWW, Naruni, Monster-X and Altess classes are drafted and go in a second PR. (2026-12-02)
+**Status:** `imported` — the plan is done: all 24 classes and the Lurgess armor. What was left out on purpose is under *Extraction plan*; the follow-ups are under *What remains*. (2026-12-03)
 
-**Rows citing this book:** classes 15, vehicles 1
+**Rows citing this book:** classes 24, vehicles 1
 
 Slug `anvil-galaxy`. Cached 2026-12-01 from
 `Rifts- Dimension Book 5 The Anvil Galaxy.pdf`, 161 PDF pages, **scan** (no
@@ -204,6 +204,7 @@ a class, the gene-splicing procedure, and the world-building rules (139-160).
 | 2026-12-01 | `pal/data/anvil-galaxy-survey` | cache built (161 pp), `anvil-galaxy` registered, survey written, offset 0 verified. No D1 change. |
 | 2026-12-02 | `pal/data/anvil-galaxy-rulings` | the five rulings recorded; Ultrovian corrected to a class. No D1 change. |
 | 2026-12-02 | `pal/data/anvil-galaxy-ccw-golgan-zebuloid` | 15 classes (CCW 8, Golgan Republik 5, Zebuloid 2) and the Lurgess armor (`vehicles` 1). Two `skills` rows the classes name, Space: Contacts and Ship to Ship Combat, cited to China 2 pp.11-12 and counted in `china-2.md` (skills 39). Applied `--remote` first, skills and armor before the classes. `~409` then gave the Golgan Administrator the standard light-armor choice, as the repo rebuilds it. |
+| 2026-12-02 | `pal/data/anvil-galaxy-uww-naruni-altess` | 9 classes (UWW 4, Naruni 2, Gene-Tech Monster-X, Altess and Altess Noble). Applied `--remote` first. |
 
 ### What remains
 
@@ -220,8 +221,7 @@ this book yet, as no row cites it. The global backlog, none of it this book's:
     psionic text missing   0   nothing for the codex to show
 ```
 
-Nine of the 24 classes remain: Star Elf, Dwarven Guildmaster, Space Minotaur,
-Ratanoid, True Naruni, Uteni, Gene-Tech Monster-X, Altess and Altess Noble.
+All 24 classes and the Lurgess armor are in.
 
 Left for a follow-up: pp.36-37 let a Faustian be a Psi-Slayer or a Mind
 Bleeder, but those two rows allow no race, so the pairing cannot be picked.
