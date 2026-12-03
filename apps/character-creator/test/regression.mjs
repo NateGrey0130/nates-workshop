@@ -6112,7 +6112,11 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // one is selected. 2026-11-19.
   // Rifts Dimension Book 3: Phase World Sourcebook printed 15-16 gives the Oni
   // a P.P.E. that a magic O.C.C. replaces. 2026-12-01.
-  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan'];
+  // Rifts Dimension Book 5: The Anvil Galaxy: the Iborian Healer's racial
+  // character who takes another O.C.C. has that occupation's money (printed 39),
+  // and the Ultrovian's P.P.E. gives way to a magic O.C.C.'s (printed 61-62).
+  // 2026-12-02.
+  const want = ['aardan-tek', 'amphib', 'arac', 'cyclops', 'draconid', 'elf', 'human', 'iborian-healer', 'ichthylean', 'larhold-barbarian', 'lemurian', 'nimro', 'octoman', 'phase-world-sourcebook-oni', 'pythonan', 'ultrovian'];
   const got = yielders.map((c) => c.id).sort();
   check('the races declaring yields_to_occupation are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6186,7 +6190,11 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // found only South America 2 printed 186 keeping a subset of a full R.C.C.
   // list; every other "in addition to O.C.C. skills" race ADDS its list. A
   // race added here should be a decision someone reads the book for.
-  const want = ['larhold-barbarian'];
+  // Rifts Dimension Book 5: The Anvil Galaxy, read 2026-12-02: the Iborian
+  // Healer, Kelesh Collector and Sinestrian Mechanic rows each print an R.C.C.
+  // list that a character taking another O.C.C. does not keep (printed 39-43),
+  // so only the book-wide native language lines (printed 34) survive.
+  const want = ['iborian-healer', 'kelesh-collector', 'larhold-barbarian', 'sinestrian-mechanic'];
   const got = keepers.map((c) => c.id).sort();
   check('the races declaring pairing_skills are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
