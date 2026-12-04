@@ -1,4 +1,4 @@
--- The Zangerine R.C.C., Rifts Dimension Book 12: Dimensional Outbreak p.175-176.
+-- The Zangerine R.C.C., Rifts Dimension Book 12: Dimensional Outbreak p.175-177.
 --
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
@@ -18,7 +18,7 @@ SELECT 'zangerine', 'Zangerine', 'rifts', '---
 id: zangerine
 name: Zangerine
 system: rifts
-source_book: Rifts Dimension Book 12: Dimensional Outbreak p.175-176
+source_book: Rifts Dimension Book 12: Dimensional Outbreak p.175-177
 category: rcc
 tags: [combat, high-power]
 men_of_arms: false
@@ -63,7 +63,7 @@ restrictions:
   - "Magic: they dislike and cannot use it; the few who become Witches lose the ability to call upon their Supernatural Strength."
   - "Standard equipment: any armor, weapons and gear suited to their large size and bulk."
 side_effects: "Understand science and technology only as it applies to combat and war; easily goaded to violence and anger, with a limited, mostly combat range of skills. Not savages or dull-witted brutes: once an advanced civilization, brainwashed for war over the millennia."
-extraction_notes: "Rifts Dimension Book 12: Dimensional Outbreak printed 175-176 (cache p176-p177, page_offset 1). The Zangerines section opens on printed 175 after the Star Hunters; the Zangerine Warriors block is on printed 176, the last page before the Space Magic list. Figures read off a render of printed 176 on 2026-12-04. || NAME: the block is headed Zangerine Warriors; stored as the race, Zangerine, with the warrior figures. || PLAYER USE: an optional R.C.C. needing the G.M.''s approval (ruling of 2026-12-03); tagged high-power for that reason. || ATTRIBUTES: as printed; P.S. is Robot (prose). || POOLS: M.D.C. P.E. x10 +2D6 per level. The S.D.C.-world figures (4D6x10 S.D.C., P.E. x2 +2D6 per level Hit Points) are prose here. P.P.E. 2D6. Horror Factor 11. men_of_arms false: a race. || XP: the entry prints no ladder and the race takes an O.C.C., so none is stored. Level 1D8 for NPCs is prose. || OCCUPATIONS: halving the O.C.C. Related and Secondary Skills is pairing_counts factor 0.5 on both (BOOK-INGEST-AUDIT.md F129). occ_restrictions takes only the men-of-arms group, for the warrior block this is; the non-warrior 10% (any O.C.C. but Magic and Psionic) is in its note, for the G.M. || SKILLS: most have Hand to Hand: Expert plus two Ancient W.P. in addition to the O.C.C. skills; both are granted, the W.P.s as a two-pick Weapon Proficiencies group with a note, as W.P. Ancient has no category of its own. The upgrade prices, Martial Arts for two O.C.C. Related Skills and Assassin for three, are the hand_to_hand block. || COMBAT: +1 attack per melee, +2 perception, +1 initiative, +5 pull punch, +1 vs disease, +4 vs Horror Factor and +4 vs possession, as printed. Bone blade bonuses are conditional and prose; the large or small blade is a pick-one group on the printed 90/10 split. || PSIONICS: none (psionics_allowed false). || NOT STORED: size 9-10 feet, weight 400-600 pounds, life span up to 300 years, history and allies are in the body."
+extraction_notes: "Rifts Dimension Book 12: Dimensional Outbreak printed 175-177 (cache p176-p178, page_offset 1). The Zangerines section opens on printed 175 after the Star Hunters; the Zangerine Warriors block is on printed 176 and its Enemies line ends at the top of 177, before the Space Magic list. Figures read off a render of printed 176 on 2026-12-04, and the Enemies line off the page text of printed 177. || NAME: the block is headed Zangerine Warriors; stored as the race, Zangerine, with the warrior figures. || PLAYER USE: an optional R.C.C. needing the G.M.''s approval (ruling of 2026-12-03); tagged high-power for that reason. || ATTRIBUTES: as printed; P.S. is Robot (prose). || POOLS: M.D.C. P.E. x10 +2D6 per level. The S.D.C.-world figures (4D6x10 S.D.C., P.E. x2 +2D6 per level Hit Points) are prose here. P.P.E. 2D6. Horror Factor 11. men_of_arms false: a race. || XP: the entry prints no ladder and the race takes an O.C.C., so none is stored. Level 1D8 for NPCs is prose. || OCCUPATIONS: halving the O.C.C. Related and Secondary Skills is pairing_counts factor 0.5 on both (BOOK-INGEST-AUDIT.md F129). occ_restrictions takes only the men-of-arms group, for the warrior block this is; the non-warrior 10% (any O.C.C. but Magic and Psionic) is in its note, for the G.M. || SKILLS: most have Hand to Hand: Expert plus two Ancient W.P. in addition to the O.C.C. skills; both are granted, the W.P.s as a two-pick Weapon Proficiencies group with a note, as W.P. Ancient has no category of its own. The upgrade prices, Martial Arts for two O.C.C. Related Skills and Assassin for three, are the hand_to_hand block. || COMBAT: +1 attack per melee, +2 perception, +1 initiative, +5 pull punch, +1 vs disease, +4 vs Horror Factor and +4 vs possession, as printed. Bone blade bonuses are conditional and prose; the large or small blade is a pick-one group on the printed 90/10 split. || PSIONICS: none (psionics_allowed false). || NOT STORED: size 9-10 feet, weight 400-600 pounds, life span up to 300 years, history and allies are in the body."
 ---
 
 ## Lore
@@ -78,7 +78,7 @@ Some 210 years ago, with the help of an unknown ally, they destroyed the Dominat
 
 ## GM Notes
 
-NPCs are level 1D8 or as the G.M. sets. Most people in the Three Galaxies had never heard of Zangerines until they appeared on the Deevils'' side.
+NPCs are level 1D8 or as the G.M. sets. Most people in the Three Galaxies had never heard of Zangerines until they appeared on the Deevils'' side. Enemies: as minions of the Deevils, the Deevils'' enemies; with a mercenary outlook, they bear no grudge against the people they fight.
 ', 'published', 'data-script'
 WHERE NOT EXISTS (SELECT 1 FROM imported_classes WHERE class_id = 'zangerine');
 
