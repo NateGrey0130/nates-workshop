@@ -2,7 +2,7 @@
 
 **Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races), nine of the sixteen vehicles and the Artifact drafted (vehicles-1); seven vehicles, creatures and NPCs remain. (2026-12-04)
 
-**Rows citing this book:** classes 15, gear 88
+**Rows citing this book:** classes 15, gear 88, vehicles 10
 
 **MOS:** fwc-technical-specialist 9 choose 2, fwc-insurrectionist 5 choose 1
 
