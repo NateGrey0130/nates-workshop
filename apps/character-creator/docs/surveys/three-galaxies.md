@@ -1,8 +1,8 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `importing` — gear part 1 (printed 104-120, 57 rows) is in; ship weapons, missiles, drives, accessories, containers, vehicles, creatures, NPCs and classes remain. (2026-12-03)
+**Status:** `importing` — gear is in (parts 1 and 2, 88 rows); vehicles, creatures, NPCs and classes remain. (2026-12-04)
 
-**Rows citing this book:** gear 57
+**Rows citing this book:** gear 88
 
 Slug `three-galaxies`. Cached from
 `Rifts- Dimension Book 6 The Three Galaxies.pdf`, 162 PDF pages, **scan (no
@@ -173,6 +173,21 @@ these modelling calls; its header records them too:
   the text;
 - living Necron equipment is gear with its creature attributes in the text.
 
+Gear part 2 (`~428-three-galaxies-gear-2.sql`, printed 127-132, 143-144 and
+159-160, 31 rows) took these; its header records them too:
+
+- a ship weapon family printed in sizes is one row, its smallest size and price
+  in the columns and the other sizes in `cost_note` and the text (not taken: a
+  row per size);
+- the AMM-Mark 12 is one row for its three missile types; the C.G. Sled is one
+  row for its three models;
+- the Phase Drive and the Contra-Gravity Drive are one row each for classes A
+  to G, every class's price in `cost_note` (not taken: fourteen rows);
+- the fold drive and the worm hole drive are rows with no price; Experimental
+  Drives is a paragraph, not a row;
+- a ton is stored as 2,000 pounds; `mdc` holds the location whose loss ends
+  the item, the other locations in the text.
+
 ## Catalog diff
 
 Run against **production** (`--remote`), 2026-12-03.
@@ -237,9 +252,9 @@ creature-like attributes that a gear row holds only as text.
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, offset +1 verified; no rows |
 | 2026-12-03 | `pal/data/three-galaxies-gear-1` | `~421`: 57 gear rows, printed 104-120 (scanners and add-ons, medical, Draygon, Strata and Necron weapons and armour) |
+| 2026-12-04 | `pal/data/three-galaxies-gear-2` | `~428`: 31 gear rows, printed 127-132, 143-144, 159-160 (14 ship weapon families, 5 missiles, 5 star drives, 3 Draygon fighter accessories, 4 cargo containers); applied `--local` only, `--remote` with the shipping row |
 
 ### What remains
 
-Everything under *Extraction plan* except gear part 1: the gear of printed
-127-132, 143-144 and 159-160, then vehicles, creatures, notable NPCs and
-classes.
+Everything under *Extraction plan* except gear: vehicles, creatures, notable
+NPCs and classes.
