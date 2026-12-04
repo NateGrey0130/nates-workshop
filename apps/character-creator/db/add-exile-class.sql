@@ -65,7 +65,7 @@ Big green or amber eyes, round features and thin bodies; 5-6 feet (1.5 to 1.8 m)
 
 ## GM Notes
 
-NPCs are level 2D4 or as the G.M. sets; player characters start at level one. Disposition: they appear non-threatening, innocent, cheerful and kind, but are backstabbing cheats always ready to exploit another''s kindness. Habitat unknown; many suspect they come from another galaxy or dimension. Allies: only fellow Exiles, though a true friendship is real. Enemies: everyone; disliked by the Company, Naruni Enterprises and most authorities, hated by the TGE, Trensik Mercenaries, the Golgans and demons, and grudgingly respected as rivals by the Kingdom of Desslyth and the Deevils.
+NPCs are level 2D4 or as the G.M. sets; player characters start at level one. Disposition: they appear non-threatening, innocent, cheerful and kind, but are backstabbing cheats always ready to exploit another''s kindness. Habitat unknown; many suspect they come from another galaxy or dimension. Allies: only fellow Exiles, though a true friendship is real. Enemies: everyone; disliked by the Company, Naruni Enterprises, most authorities and other heroes, hated by the TGE, Trensik Mercenaries, the Golgans and demons, and grudgingly admired and respected by the Splugorth Kingdom of Desslyth and the Deevils, who still count them rivals and troublemakers to be dealt with severely.
 ', 'published', 'data-script'
 WHERE NOT EXISTS (SELECT 1 FROM imported_classes WHERE class_id = 'exile');
 
