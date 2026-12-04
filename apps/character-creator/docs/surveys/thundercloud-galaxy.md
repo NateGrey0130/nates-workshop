@@ -1,8 +1,8 @@
 # Rifts Dimension Book 14: The Thundercloud Galaxy — survey
 
-**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and the first fifteen classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman, Rompo, Shakdan, the Shakdan Doctor/Interrogator, Shing, Trensik and Tsongkuba, 49-82); three classes and the creatures remain. (2026-12-04)
+**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and all eighteen classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman, Rompo, Shakdan, the Shakdan Doctor/Interrogator, Shing, Trensik, Tsongkuba, Whetu, Zuwadza and Abatwa, 49-90); the creatures remain. (2026-12-04)
 
-**Rows citing this book:** classes 15, gear 45, vehicles 9, spells 1
+**Rows citing this book:** classes 18, gear 45, vehicles 9, spells 1
 
 Slug `thundercloud-galaxy`. Cached from
 `Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf`, 162 PDF pages.
@@ -249,6 +249,7 @@ What is deliberately left, with the reason for each:
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-1` | Five classes, one `add-<id>-class.sql` each: `denlech-settler` (49-51), `denlech-keeper-of-the-forbidden` (51-52), `denlech-avenger` (52-54), `bultungin` (54-57, R.C.C. only), `chedive` (57-59). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-2` | Five classes, one `add-<id>-class.sql` each: `exile` (59-63), `kasaro` (63-66), `kujamoya` (66-68), `mariman` (68-70), `rompo` (70-72, G.M. approval, 71). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-3` | Five classes, one `add-<id>-class.sql` each: `shakdan` (72-74, runaway only), `shakdan-doctor-interrogator` (74-75, Shakdan only, `overrides_race: [ppe_base]`), `shing` (75-78), `trensik` (79-81), `tsongkuba` (81-82). The Shing's script adds one `spells` stub, `Open Rift`, which its Dimension Magic names and no catalog row matches. Figures off renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
+| 2026-12-04 | `pal/data/thundercloud-galaxy-classes-4` | Three classes, one `add-<id>-class.sql` each: `whetu` (82-84, O.C.C. limits on 83), `zuwadza` (84-86, the race with its Shausa-raheem weaponsmith R.C.C.), `abatwa` (89-90, optional player character). Figures off 150 dpi renders, checked by an independent row. Published classes 3 more. Applied `--remote` before the merge. |
 
 Choices in the gear-1 batch: Molecular Blades are six rows (one per blade type, each
 with the entry's single printed price range); the Physical Booster is one row
@@ -320,10 +321,22 @@ note. The Trensik and the Tsongkuba take a men-of-arms O.C.C. or the Galactic
 Tracer, use the O.C.C.'s ladder, and carry their Horror Factor saves per level
 in `at_level`.
 
+Choices in the classes-4 batch: the Whetu takes any O.C.C. but the men-of-arms
+and magic groups (83) and uses its O.C.C.'s ladder; its Excavation and
+Spelunking print (20%) with no sign and are read as +20%; its environmental
+suits and armor are prose, with no catalog rows. The Zuwadza is one row for the
+race and its Shausa-raheem R.C.C., excepts every occupation group, copies
+production's `noro-mystic-warrior` ladder as its page directs, and grants its
+sixteen spells by name with the half-cost rule in prose; the weapon-enchantment
+powers are abilities, not spell rows. The Abatwa is an optional player character
+with equivalent skills only, so every occupation group is excepted; it names no
+ladder, so none is stored; its Horror/Awe Factor stores 7 (one Abatwa) with the
+group figures in prose, and its I.S.P. 2D6 beside "psionics none" stays prose.
+
 ### What remains
 
-- Classes 3 of the 18 (Whetu to Abatwa, 82-90) and creatures (9), per the
-  extraction plan.
+- Creatures (9), per the extraction plan. The Abatwa's creature row is
+  separate from its class row.
 - The Shing's alternative O.C.C.s replace its R.C.C. skills and magic (77),
   which nothing enforces: a pairing still offers both, said in its
   `extraction_notes`. No finding was filed, as for the Exile's replacing half
