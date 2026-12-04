@@ -1,8 +1,8 @@
 # Rifts Dimension Book 14: The Thundercloud Galaxy — survey
 
-**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in; classes and creatures remain. (2026-12-04)
+**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and the first five classes (the three Denlech O.C.C.s, Bultungin and CheDive, 49-59); thirteen classes and the creatures remain. (2026-12-04)
 
-**Rows citing this book:** gear 45, vehicles 9
+**Rows citing this book:** classes 5, gear 45, vehicles 9
 
 Slug `thundercloud-galaxy`. Cached from
 `Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf`, 162 PDF pages.
@@ -246,6 +246,7 @@ What is deliberately left, with the reason for each:
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built (162 pp), survey written, offset 1 verified. No D1 change. |
 | 2026-12-03 | `pal/data/thundercloud-galaxy-gear-1` | `~424-thundercloud-galaxy-gear-1.sql`: 32 `gear` rows from printed 27-38 (6 Dominator guns, 6 Molecular Blades, Sensor Spoofers, Time Dilation Disc, 9 Gene-Tech chemicals, 9 Gene-Tech devices). Figures off 130 dpi renders, checked by an independent row. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-gear-2` | `~446-thundercloud-galaxy-gear-2.sql`: 13 `gear` rows from printed 112-114 (three Throwing Irons, two Patchwork Armors, Denlech Long Rifle, Tranquilizer Capture Gun, Trensik Rail Gun, Desslyth Variable Blast Rifle, four contra-gravity rifle accessories). `~447-thundercloud-galaxy-vehicles.sql`: 9 `vehicles` rows with 48 locations and 8 weapon entries from printed 29-31 and 115-121. Figures off 150 dpi renders. Applied `--remote` before the merge. |
+| 2026-12-04 | `pal/data/thundercloud-galaxy-classes-1` | Five classes, one `add-<id>-class.sql` each: `denlech-settler` (49-51), `denlech-keeper-of-the-forbidden` (51-52), `denlech-avenger` (52-54), `bultungin` (54-57, R.C.C. only), `chedive` (57-59). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 
 Choices in the gear-1 batch: Molecular Blades are six rows (one per blade type, each
 with the entry's single printed price range); the Physical Booster is one row
@@ -268,9 +269,28 @@ Homesteader and the Conestoga print no main body (hull thirds only), so
 the Exile machines print no price; numbered weapon entries that are not
 weapons go in the description or passengers.
 
+Choices in the classes-1 batch: the three Denlech O.C.C.s name no ladder, so
+none stores an `xp_table` and the default applies; each random special-ability
+table is one pick-one band-named group (the Avenger carries the Settler's
+table, as its page directs), and an ability that replaces the Secondary Skills
+lists them in its description for the level-one picks; the Keeper's and
+Avenger's related lists, headed R.C.C. Related Skills on the page, are stored
+as `occ_related_skills`; the Keeper's psionic sets are type major, inferred
+from the Super powers they grant, and its "1D4+5 powers" is stored as 6 with
+the roll in the note. Bultungin is an R.C.C. that excepts every occupation
+group, copies production's `galactic-tracer` ladder as its page directs,
+stores S.D.C. 0 (not applicable to werebeasts) and no `mdc_base`. CheDive's
+Main Body is its `mdc_base` and the other locations a natural ability, its
+per-sex extra attacks and psionics ride a pick-one sex group, and its psionics
+are type minor, inferred.
+
 ### What remains
 
-- Classes (18) and creatures (9), per the extraction plan.
+- Classes 13 (Exile to Abatwa, 59-90) and creatures (9), per the extraction plan.
+- The Keeper's 61-70 picks must come from one psionic category, which the
+  picker does not enforce; it is said in the option. No finding was filed: the
+  same rule on a Minor's two powers is recorded as not enforced under
+  `BOOK-INGEST-AUDIT` `F140`. The random tables are picks, not rolls (`F145`).
 - The schema gap for random-dice armor M.D.C. (Patchwork Armor) stands; the
   dice are in the description.
 - `source-coverage.mjs` was not run for this book.
