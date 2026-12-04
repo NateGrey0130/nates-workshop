@@ -1,8 +1,8 @@
 # Rifts Dimension Book 13: Fleets of the Three Galaxies — survey
 
-**Status:** `importing` — all 72 spells, 17 gear rows (printed 99-107), the 6 notable NPCs and 17 vessels (printed 33-60 and 64-87) are in; the rest of the vehicles remain. (2026-12-04)
+**Status:** `imported` — all 72 spells, 17 gear rows (printed 99-107), the 6 notable NPCs and all 26 vehicles (printed 33-112, the Altess Advocate robot among them) are in; lore, fleet organisation, ship-building rules and the brief summaries were left on purpose, as *What remains* records. (2026-12-04)
 
-**Rows citing this book:** gear 17, vehicles 17, spells 72, notable_npcs 6
+**Rows citing this book:** gear 17, vehicles 26, spells 72, notable_npcs 6
 
 Slug `fleets-of-the-three-galaxies`. Cached 2026-12-03 from
 `Rifts- Dimension Book 13 Phaseworld Fleets of the Three Galaxies.pdf`, 130 PDF
@@ -124,6 +124,7 @@ off a render in the two spells batches (Meteor Swarm in Space is level 12).
 | 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-gear-npcs` | 17 gear rows (printed 99-107: boarding tools, two cruise missiles, the hull patcher, the three environmental armor grades, two EVA packs, the survival pack, the multi-tool, the Altess Officer Jump Suit, two Golgan armors, the G-44 and G-88) and the 6 notable NPCs (33, 40, 53, 71, 82, 94); the held AMM-Mark 12 and NM-Mark 20 brought to p.91 with the old figures noted; every figure read off a render; re-diffed against production first, none held; catalog moves by gear +17, notable NPCs +6; applied `--remote` before the merge |
 | 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-vehicles-1` | 9 vessels of printed 33-60 (Altess Yannar and Zhokil, CAF Araneae and Emancipation, the Dominator Star Fortress, Golgan Jesstra, Haelra, Bindas and Sylnor) with 96 locations and 32 weapon entries, via `vessel-sql.mjs`; every figure read off a render and re-checked by an independent pass; re-diffed against production first, none held; catalog moves by vehicles +9; applied `--remote` before the merge |
 | 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-vehicles-2` | 8 vessels of printed 64-87 (the Naruni NCD-02 Fire-Spitter, Audit ship and Commodity-class super cruiser; the Splugorth Raider, Servitude and Taskmaster; the TGE Etherium prototype and Executioner) with 78 locations and 26 weapon entries, via `vessel-sql.mjs`; every figure read off a render and re-checked by an independent pass; re-diffed against production first, none held; catalog moves by vehicles +8; applied `--remote` before the merge |
+| 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-vehicles-3` | 9 vehicles of printed 94-112 (the UWW Brightwander capital ship, Tangent space station and Sentinel Mk. 6 platform; the Altess Advocate AD-88 robot; the Bullock tug, EVR-150 cargo runabout, Dray tender, Artisan mobile dry dock and lifeboat/escape capsule) with 61 locations and 11 weapon entries, via `vessel-sql.mjs`; every figure read off a render and re-checked by an independent pass; re-diffed against production first, none held; catalog moves by vehicles +9; applied `--remote` before the merge |
 
 Choices in the spells-1 batch: the printed P.P.E. is stored and the optional
 double cost for casters not native to the Three Galaxies (p.112) is a sentence
@@ -176,9 +177,28 @@ are described in the row; book slips (the Servitude's troop and slicer-cannon
 counts, the Raider's missile range, the Taskmaster's mass-driver figures, the
 Executioner's crew sum) are stored as printed and named in the row.
 
+Choices in the vehicles-3 batch: the same storage as vehicles-1 and -2 (FTL in
+`speed_air`, carried craft and troops in `passengers`, force fields as
+locations, hull sections as locations where no main body is printed, which is
+the Brightwander, Dray and Artisan); the Altess Advocate robot is a vehicle row
+of class `robot`, its standard-issue NE-1000 rifle its one weapon row and its
+combat bonuses, sensors and skill program described in the row; the Tangent's
+fighters and additional features, the Bullock's magnetic grapples and the
+capsule's standard features are described in the row, not weapon rows; the
+EVR-150's speed says only what printed 109 gives (no FTL is printed); book
+slips (the Dray's printed beam of 1025. m, the Bullock's height with no unit,
+its engine sections with no count) are stored as printed and named in the row.
+
 ### What remains
 
-Under *Extraction plan*: step 3 (vehicles, with the Altess Advocate robot),
-less the 17 vessels of printed 33-60 and 64-87 now in.
-Steps 1, 2 and 4 are done: 17 gear rows rather than the about 23 estimated,
-because the three TW missiles were already held and the counts were headings.
+Nothing under *Extraction plan*: all four steps are done. 26 vehicles went in
+as planned, with 235 locations and 69 weapon entries; 17 gear rows rather than
+the about 23 estimated, because the three TW missiles were already held and the
+counts were headings.
+
+Left on purpose, by the rulings of 2026-12-03: lore, fleet organisation,
+ship-building rules, the brief summaries, adventures and GM random generators.
+Left as the schema stands: the vehicle tables have no FTL column and no link
+from a carrier to its craft (see *Schema gaps*); FTL is prose in `speed_air`
+and the carried craft are prose in `passengers`. No finding was filed for
+either. Nothing is blocked.
