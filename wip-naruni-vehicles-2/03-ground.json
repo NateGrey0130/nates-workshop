@@ -1,0 +1,72 @@
+{ "vehicles": [
+{
+  "slug": "ne-atrv3-pathfinder-all-terrain-rv",
+  "name": "NE-ATRV3 Pathfinder All-Terrain RV",
+  "system": "rifts",
+  "vehicle_class": "vehicle",
+  "crew": "Three: a pilot, a copilot and a communications or science officer; the pilot's compartment seats six.",
+  "passengers": "24 in comfort, 48 cramped, in twelve sleeping quarters, beside the crew and standard cargo; more can crowd into the observation lounge.",
+  "speed_ground": "Hovers stationary and cruises over the surface, typically 3-6 feet (0.9 to 1.8 m) up, though it can hold greater heights; VTOL, going up and over most obstacles; retractable landing gear in the underbelly.",
+  "speed_air": "200 mph (320 km) maximum, cruising 40 to 80 mph (64 to 128 km). Maximum altitude 80 feet (24.4 m). Used continuously for 96 hours without overheating; shuts down from heat build-up after 120 hours. Nuclear, decades of life.",
+  "speed_water": "Skims the surface at 110 mph (176 km); underwater 40 mph (64 km/34 knots). Maximum depth 4000 feet (1219 m).",
+  "dimensions": "Height 18 feet (5.5 m). Width 20 feet (6.1 m). Length 82 feet (25 m).",
+  "weight_tons": "23 tons (20,700 kg) with an empty cargo bay",
+  "mdc_main_body": 360,
+  "is_mega_damage": 1,
+  "ar": null,
+  "cost": 12000000,
+  "cost_note": "12 million credits for the basic exploration version sold on Earth. Added weapon systems are extra.",
+  "description": "A huge hover RV from the Three Galaxies, sold there by the millions, many converted into roomy mobile homes (the ATRV3-C, with half the quarters turned into kitchen, dining, living rooms, bathrooms and studies, for a family of 4-8 and up to a dozen friends). Earth gets the basic exploration model: an airtight environmental enclosure with full hover capability on any world with an atmosphere, usable for expeditions, transport, as an APC, long-range reconnaissance vehicle, platoon mobile base, mobile lab, field hospital or power armor transport. Twelve military-style sleeping quarters, a communal dining, lounge and observation area under the glass enclosure on top, and four storage bays each holding a small vehicle (motorcycle, hovercycle, rocket bike or jet pack), a man-sized power armor, or cargo. The pilot compartment is in the nose; it rides on two sets of quad super hover jets, fore and aft, like the NE-J2 Juggernaught hover tank's; exit doors and heavy cargo loading platforms sit amidships, one of each per side. Model type: NE-ATRV3 Pathfinder All-Terrain Recreational Vehicle. Class: Heavy All-Terrain Personnel Hover Carrier. Cargo: a 30 foot (9.1 m) storage area, 18 ton (16200 kg) limit. Nuclear, average energy life 25 years. Small targets (searchlights, headlights, infrared searchlights, hover jets) need a called shot at -1. Each hover jet destroyed cuts speed 10%, cumulative; losing more than five crashes it (1D4x10 M.D.) and it cannot fly. Depleting the main body destroys it. Unarmed as standard: most basic weapon systems, turrets and sensor clusters can be added to the hull (rail guns, mini-missile launchers, energy weapons), no more than four recommended; heavy ammunition loads and drag from large guns may cut speed 30% and take living and cargo space.",
+  "source_book": "Rifts Dimension Book 8: Naruni Wave Two p.76-77",
+  "locations": [
+    { "location": "Rear Personnel Hatches (2, one each side)", "mdc": 100, "mdc_note": "Each." },
+    { "location": "Cargo Bay Doors and Ramp (2 forward, one each side)", "mdc": 180, "mdc_note": "Printed without each." },
+    { "location": "Top Mounted Large Searchlights (2 pair)", "mdc": 50, "mdc_note": "Each. Small target: called shot at -1." },
+    { "location": "Forward Headlights (2)", "mdc": 12, "mdc_note": "Each. Small target: called shot at -1." },
+    { "location": "Forward Bank of Infrared Searchlights (nose)", "mdc": 60, "mdc_note": "Small target: called shot at -1." },
+    { "location": "Observation Deck (top, middle)", "mdc": 200, "mdc_note": null },
+    { "location": "Reinforced Pilot's Compartment", "mdc": 120, "mdc_note": null },
+    { "location": "Reinforced Passengers' Sleeping Compartments (12)", "mdc": 80, "mdc_note": "Each." },
+    { "location": "Hover Jets (4 fore and 4 aft)", "mdc": 100, "mdc_note": "Each. Small target: called shot at -1. Each lost: -10% speed, cumulative; more than five lost: it crashes (1D4x10 M.D.) and cannot fly." },
+    { "location": "Main Body", "mdc": 360, "mdc_note": "Depleting it destroys the vehicle." }
+  ],
+  "weapons": []
+},
+{
+  "slug": "aggressor-mark-ii-hover-assault-ifv",
+  "name": "Aggressor Mark II Hover Assault IFV",
+  "system": "rifts",
+  "vehicle_class": "vehicle",
+  "crew": "Five: a driver, two gunners, a communications officer and a crew commander.",
+  "passengers": "10 fully equipped troops in regular body armor, or 5-6 in light power armor (the NE Earth or Space Angel and Tech-Warrior, or the Flying Titan, Samson, T-21 Terrain Hopper, NG Gladius or SAMAS, excluding the Super-SAMAS).",
+  "speed_ground": "180 mph (288 km) maximum; hovers over ground and water, but cannot lift itself above 15 feet (4.6 m) off the surface. Crosses obstacles and broken terrain that stop wheeled vehicles.",
+  "speed_air": null,
+  "speed_water": "Hovers over water at the same speed.",
+  "dimensions": "Height 14 feet (4.3 m). Width 11 feet, 6 inches (3.5 m). Length 40 feet, 6 inches (12.3 m).",
+  "weight_tons": "27 tons fully loaded",
+  "mdc_main_body": 550,
+  "is_mega_damage": 1,
+  "ar": null,
+  "cost": 45000000,
+  "cost_note": "45 million credits.",
+  "description": "A heavily armored hover infantry fighting vehicle on a lengthened Carnivore Mark I chassis, with similar speed, mobility and a similar big gun on a heavy turret, plus a rear troop compartment for a squad of ten and heavier armor. Fast enough to keep pace with slow aircraft, power armor, winged monsters and most commercial vehicles; aimed at mercenary companies, independent kingdoms and wealthy adventurers. Model type: N-IFV1. Class: Infantry Fighting Vehicle. Cargo: a 6x6 foot (1.8 x 1.8 m) compartment and a small weapons locker holding three rifles, five pistols, a rocket launcher and signal flares. Nuclear, average energy life 20 years. Small targets (sensor rod, headlights, coaxial machine-gun) need a called shot at -3. Each underbelly hover jet destroyed cuts speed 15%, cumulative; each side hover jet 20%. Depleting the main body destroys it; knocking out the main turret silences all its weapons except the coaxial plasma machine-gun.",
+  "source_book": "Rifts Dimension Book 8: Naruni Wave Two p.77-79",
+  "locations": [
+    { "location": "Particle Beam Cannon (main turret)", "mdc": 90, "mdc_note": null },
+    { "location": "Mini-Missile Launcher (main turret, rear)", "mdc": 60, "mdc_note": null },
+    { "location": "Sensor Rod (main turret)", "mdc": 20, "mdc_note": "Small target: called shot at -3." },
+    { "location": "Headlights (2, front)", "mdc": 5, "mdc_note": "Each. Small target: called shot at -3." },
+    { "location": "Main Turret", "mdc": 200, "mdc_note": "Knocked out: none of its weapons can be used; the coaxial machine-gun still works." },
+    { "location": "Hover Jets (5, underbelly)", "mdc": 50, "mdc_note": "Each. Each lost: -15% speed, cumulative." },
+    { "location": "Side Hover Jets (2)", "mdc": 150, "mdc_note": "Each. Each lost: -20% speed." },
+    { "location": "Plasma Cartridge Coaxial Machine-Gun (front, fixed forward)", "mdc": 75, "mdc_note": "Small target: called shot at -3." },
+    { "location": "Main Body", "mdc": 550, "mdc_note": "Depleting it destroys the vehicle." },
+    { "location": "Reinforced Pilot and Crew Compartment", "mdc": 140, "mdc_note": null }
+  ],
+  "weapons": [
+    { "name": "Particle Beam Cannon", "damage": "1D6x10 M.D. per single blast, or 3D6x10 M.D. per multiple pulse burst (three simultaneous shots)", "is_mega_damage": 1, "range": "4000 feet (1219 m)", "rate_of_fire": "Each shot counts as one of the gunner's attacks per melee round", "payload": "30 shots before the capacitor must be recharged; the power supply recharges one shot per melee round, during which it cannot fire, so in sustained combat it fires once every other melee round.", "bonus": null, "note": "A heavy artillery piece in the main turret, which rotates 360 degrees; the cannon raises and lowers through a 90 degree arc. Weighs 1.2 tons. Operated by the gunner or the crew commander. Primary purpose anti-armor, robot and dragon; secondary defense." },
+    { "name": "Mini-Missile Launcher", "damage": "Varies with missile type; any mini-missile. Naruni encourages K-HEX high explosive (1D4x10 M.D.), armor piercing (1D4x10 M.D.) or plasma (1D6x10 M.D.)", "is_mega_damage": 1, "range": "One mile (1.6 km)", "rate_of_fire": "One at a time or volleys of 2, 4, 6 or 8", "payload": "24 missiles total", "bonus": null, "note": "A multi-tube launcher in the rear of the main turret, operated by the primary gunner with the secondary gunner as backup. Primary purpose anti-vehicle and anti-personnel; secondary defense and assault." },
+    { "name": "NE-200 Plasma Cartridge Coaxial Machine-Gun", "damage": "5D6 M.D. per single shot, or 2D4x10 M.D. per six round burst", "is_mega_damage": 1, "range": "4000 feet (1219 m)", "rate_of_fire": "Each shot or burst counts as one of the gunner's melee attacks", "payload": "1000 rounds, 166 bursts, of medium plasma cartridges in disintegrating link belts fed from an internal drum", "bonus": null, "note": "In the nose, pointing forward with a 30 degree arc up, down and side to side. Usually the secondary gunner's; the first gunner or the driver can take it. Primary purpose anti-personnel; secondary defense." }
+  ]
+}
+]}
