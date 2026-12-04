@@ -1,8 +1,8 @@
 # Rifts Dimension Book 13: Fleets of the Three Galaxies — survey
 
-**Status:** `importing` — all 72 spells are in: space spells of levels one to fifteen (printed 113-126, 64 rows) and the 8 New Temporal Magic spells (126-128); gear, vehicles and NPCs remain. (2026-12-04)
+**Status:** `importing` — all 72 spells, 17 gear rows (printed 99-107) and the 6 notable NPCs are in; the vehicles remain. (2026-12-04)
 
-**Rows citing this book:** spells 72
+**Rows citing this book:** gear 17, spells 72, notable_npcs 6
 
 Slug `fleets-of-the-three-galaxies`. Cached 2026-12-03 from
 `Rifts- Dimension Book 13 Phaseworld Fleets of the Three Galaxies.pdf`, 130 PDF
@@ -121,6 +121,7 @@ off a render in the two spells batches (Meteor Swarm in Space is level 12).
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `fleets-of-the-three-galaxies` registered; no rows |
 | 2026-12-03 | `pal/data/fleets-of-the-three-galaxies-spells-1` | the 32 space spells of levels one to seven (printed 113-119), each named `Space: <name>` in tradition `space` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +32; applied `--remote` before the merge |
 | 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-spells-2` | the 32 space spells of levels eight to fifteen (printed 119-126) as `Space: <name>` in tradition `space`, and the 8 New Temporal Magic spells (126-128) as `Temporal: <name>` in tradition `temporal` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +40; applied `--remote` before the merge |
+| 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-gear-npcs` | 17 gear rows (printed 99-107: boarding tools, two cruise missiles, the hull patcher, the three environmental armor grades, two EVA packs, the survival pack, the multi-tool, the Altess Officer Jump Suit, two Golgan armors, the G-44 and G-88) and the 6 notable NPCs (33, 40, 53, 71, 82, 94); the held AMM-Mark 12 and NM-Mark 20 brought to p.91 with the old figures noted; every figure read off a render; re-diffed against production first, none held; catalog moves by gear +17, notable NPCs +6; applied `--remote` before the merge |
 
 Choices in the spells-1 batch: the printed P.P.E. is stored and the optional
 double cost for casters not native to the Three Galaxies (p.112) is a sentence
@@ -136,7 +137,22 @@ spell" line; Nova Blast stores 30, the render's figure, over the mis-set text
 layer; two misprints are read as meant (Micrometeorites' "+5 M.D. per to
 level" as per level, Summon Ion Storm's "1 mile (1.6 m)" as 1.6 km).
 
+Choices in the gear-npcs batch: the three environmental armor grades are three
+rows (ruling 2026-12-03) and each stores the book's shared low price, 35,000,
+with the 35,000 to 300,000 range in `cost_note`, and the low end of its
+main-body M.D.C. range; the G-44 and G-88 store cost NULL with the price they
+might fetch in `cost_note` (not taken: 17,000 and 42,000 as the cost); the
+Officer Jump Suit and both Golgan armors are off the market, cost NULL. Gaus
+Binjo's `real_name` is Elia (p.53); Kern Haze Pennington's race is NULL, his
+page not giving it; Yarrl Adan keeps the quick-stat name Yarrl, with Rylcus in
+the description. Of the Techno-Wizard missiles of p.91, all three were already
+held from Dimension Book 6: the AMM-Mark 12's prices and the NM-Mark 20's size
+limit take this book's figures with the old ones noted, and both rows keep
+their Dimension Book 6 citation, so neither survey's row count moves. The
+Altess Advocate robot (104-105) is left for the vehicles rows.
+
 ### What remains
 
-Under *Extraction plan*: steps 2-4 (gear, vehicles, notable NPCs). Step 1 is
-done.
+Under *Extraction plan*: step 3 (vehicles, with the Altess Advocate robot).
+Steps 1, 2 and 4 are done: 17 gear rows rather than the about 23 estimated,
+because the three TW missiles were already held and the counts were headings.
