@@ -1,8 +1,8 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and step 4 (7 power armors and 2 robots; 12 drone fighters, cycles, ground vehicles, aircraft and the Wrath of God, checked against the renders) are in production; steps 5-6 are planned. (2026-12-03)
+**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and step 4 (7 power armors and 2 robots; 12 drone fighters, cycles, ground vehicles, aircraft and the Wrath of God, checked against the renders) are in production; steps 5-6 (the Molock R.C.C. and Shulkh) are written and applied `--local`. (2026-12-04)
 
-**Rows citing this book:** gear 66, vehicles 21
+**Rows citing this book:** classes 1, gear 66, vehicles 21, notable_npcs 1
 
 Slug `naruni-wave-two`. Cached 2026-12-03 from
 `Rifts- Dimension Book 8 Naruni Wave Two.pdf`, 98 PDF pages, **scan (no text
@@ -175,6 +175,9 @@ About 87 rows, plus vehicle weapon and location rows.
    3*: this book's p.95 prices, the older figures noted on each row.
 2. The Molock prints no experience ladder, equipment or money. Import it as a
    playable R.C.C. on a borrowed ladder (which one), or as a creature only?
+   **Answered 2026-12-03** by the batch choice: a playable R.C.C. on the
+   `merc-soldier` ladder, marked as inference (see *Calls taken in steps 5
+   and 6*).
 
 ## Ledger
 
@@ -185,6 +188,32 @@ About 87 rows, plus vehicle weapon and location rows.
 | 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; checked against renders a second time; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-vehicles-1 | extraction plan step 4, first part: 9 vehicle rows (7 power armors, 2 robots) with 79 locations and 33 weapon entries in `~419-naruni-wave-two-power-armor-robots.sql`, read off renders of printed 44-65; the nine names were absent from production; checked against renders a second time (every figure, name, page citation and list agreed; NE-1A-TWPA and NE-DXZ-07 confirmed at 300 dpi; printed 45, 48, 58, 61 and 64 confirmed full-page art); vehicles catalog +9; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-vehicles-2 | extraction plan step 4, second part: 12 vehicle rows (2 drone fighters, 3 cycles, 3 ground vehicles, 3 aircraft and the Wrath of God Destroyer) with 108 locations and 28 weapon entries in `~420-naruni-wave-two-vehicles.sql`, from the OCR cache and renders of printed 67-88 (the Wrath of God's every figure off 300 dpi renders of printed 86-88); the four names checked were absent from production; vehicles catalog +12; checked against renders of printed 67-88 a second time (every figure, name, page citation and list agreed but two: the Javelin's wing launchers now carry their small-target mark, and a missing space in the Wrath of God's row); applied `--remote` before the merge, its four read-backs holding (12 machines, 108 locations, 28 weapon entries, main bodies equal to `mdc_main_body`) |
+| 2026-12-04 | pal/data/naruni-wave-two-beings | extraction plan steps 5 and 6: the Molock R.C.C. in `add-molock-class.sql` (printed 14-18) and Shulkh Tvarnik Quornall, True Naruni, as one notable NPC with 3 attacks in `~427-naruni-wave-two-shulkh.sql` (printed 18-19), every figure read off 150 dpi renders of printed 16-19; neither name was in production's imported_classes, creatures or notable_npcs on 2026-12-04; classes +1, notable NPCs +1; applied `--local` only so far |
+
+### Calls taken in steps 5 and 6 (beings)
+
+Taken 2026-12-04 under the standing rulings and the batch choice for the
+Molock (a playable R.C.C. on the borrowed `merc-soldier` ladder, marked as
+inference, no invented gear or money).
+
+- Enforcer and Laborer are a pick-one group banded 01-80 and 81-00 from the
+  O.C.C.s line's 80/20 split: Enforcer +3 attacks, Laborer +1 (not taken: two
+  variants, or prose only). Hand to Hand: Expert is granted, Martial Arts or
+  Assassin for one related skill, the Enforcer condition shown and not
+  enforced.
+- The battlecharge is a one-option pick at level 3 with the whole rule in
+  prose; its +1D6x10+18 M.D.C., extra attack and save bonuses are not added
+  by the sheet (they hold only during the charge).
+- No `occ_restrictions`: the page names no O.C.C. limit and says a Molock
+  without a combat O.C.C. still gets Expert, so it is pairable as printed.
+- Gambling is stored as Gambling (Standard) (not taken: both Gambling rows).
+  Printed slips kept as printed: the 1200 feet given as 720 m for tracking by
+  smell (printed 16).
+- Shulkh's Speak Trade Tongues One through Six are six skill rows at 98%;
+  his kick and body flip print 1D6 with no unit and are stored with
+  `is_mega_damage` 0 and that said in their notes.
+- The Shulkh block ends on printed 19; printed 20 is full-page art, so the
+  NPC cites p.18-19, not the inventory's 18-20.
 
 ### Calls taken in step 1
 
