@@ -32,7 +32,7 @@ skills:
   occ_skills:
     - { name: "Language: Native Tongue", base: 98, per_level: 0, note: "The speaking half of Speak and Read Native Language 98%." }
     - { name: "Literacy: Native Language", base: 98, per_level: 0, note: "The literacy half of Speak and Read Native Language 98%." }
-    - { name: "Language: Other", base: 80, per_level: 5, note: "Speak one additional Language (+30%); speaking only, no literacy." }
+    - { choose: 1, from: ["Language: Other"], bonus: 30, note: "Speak one additional Language (+30%); speaking only, no literacy." }
     - { name: "Mathematics: Basic", base: 75, per_level: 5, note: "Printed as Basic Math (+30%)." }
     - { name: "Mathematics: Advanced", base: 60, per_level: 5, note: "Printed as Advanced Math (+15%)." }
     - { name: "Medical Doctor", base: 80, per_level: 5, note: "+20%" }
@@ -64,6 +64,9 @@ skills:
       - { name: "Weapon Proficiencies", except: ["W.P. Heavy M.D. Weapons", "W.P. Heavy Military Weapons"] }
       - { name: "Wilderness", only: ["Identify Plants & Fruit", "Land Navigation", "Preserve Food"] }
     schedule: [{ level: 3, count: 2 }, { level: 6, count: 2 }, { level: 9, count: 2 }]
+    minimums:
+      - { count: 2, category: "Technical" }
+      - { count: 2, category: "Science" }
     note: "Select eight skills at level one, of which two must be from Technical and two from Science, plus two more at levels three, six and nine. Communications is Radio skills only. Electrical is Basic Electronics only unless M.D. in Cybernetics is taken, and this O.C.C. grants M.D. in Cybernetics, so all Electrical skills are open. Espionage is Wilderness Survival only, which the catalog files under Wilderness. Military is Protocol only; the catalog holds protocol as Military Etiquette. W.P. is any except Heavy Energy Weapons and Heavy, which the catalog holds as W.P. Heavy M.D. Weapons and W.P. Heavy Military Weapons. Rogue is None, so it is absent."
   secondary_skills:
     count: 4

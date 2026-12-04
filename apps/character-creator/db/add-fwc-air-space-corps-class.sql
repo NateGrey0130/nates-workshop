@@ -31,7 +31,7 @@ special_abilities:
 skills:
   hand_to_hand: { costs: { expert: 1, martial_arts: 2 } }
   occ_skills:
-    - { name: "Language: Other", base: 65, per_level: 5, note: "Speak one additional language (+15%); speaking only, no literacy." }
+    - { choose: 1, from: ["Language: Other"], bonus: 15, note: "Speak one additional language (+15%); speaking only, no literacy." }
     - { name: "Mathematics: Basic", base: 75, per_level: 5, note: "Printed as Math: Basic (+30%)." }
     - { name: "Radio: Basic", base: 65, per_level: 5, note: "+20%" }
     - { name: "Space: Radio: Deep Space", base: 55, per_level: 5, note: "Printed as Radio: Deep Space (+10%)." }

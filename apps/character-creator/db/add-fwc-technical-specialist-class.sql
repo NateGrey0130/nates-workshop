@@ -32,7 +32,7 @@ skills:
   occ_skills:
     - { name: "Language: Native Tongue", base: 98, per_level: 0, note: "The speaking half of Speak and Read Native Language 98%." }
     - { name: "Literacy: Native Language", base: 98, per_level: 0, note: "The literacy half of Speak and Read Native Language 98%." }
-    - { name: "Language: Other", base: 70, per_level: 5, note: "The speaking half of Speak and Read one additional Language (+20%)." }
+    - { choose: 1, from: ["Language: Other"], bonus: 20, note: "The speaking half of Speak and Read one additional Language (+20%)." }
     - { choose: 1, from: ["Literacy: Other"], base: 50, per_level: 5, note: "The literacy half of Speak and Read one additional Language (+20%)." }
     - { name: "Mathematics: Basic", base: 75, per_level: 5, note: "Printed as Basic Math (+30%)." }
     - { name: "Radio: Basic", base: 60, per_level: 5, note: "+15%" }
