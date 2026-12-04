@@ -64,7 +64,7 @@ extraction_notes: "Rifts Dimension Book 6: The Three Galaxies (scan, page_offset
 
 ## Lore
 
-The Skaa are a serpentine race of the Veripin system, in Kreeghor space. They had pre-FTL technology and were on the verge of breaking the light barrier when the Kreeghor arrived, and a single Doombringer dreadnaught destroyed their sub-light fleet in under three hours.
+The Skaa are a serpentine race of the Veripin system, in Kreeghor space. They had pre-FTL technology and were on the verge of breaking the light barrier when the Kreeghor arrived, and a single Doombringer dreadnaught defeated their sub-light fleet in under three hours.
 
 Reasoning that further resistance meant extinction, the Skaa offered to serve: millions of volunteers for the Kreeghor''s armed forces and a base and shipyards for the Empire, in exchange for advanced technology, and a share of their recruits for experiments to find candidates for the elite Invincible Guardsmen. That was three hundred years ago. The Skaa make excellent Invincible Guardsmen, and the Veripin shipyards are the most efficient in the Empire.
 
