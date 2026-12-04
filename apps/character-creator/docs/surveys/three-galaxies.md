@@ -1,8 +1,8 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — gear part 1 (printed 104-120, 57 rows) is in; ship weapons, missiles, drives, accessories, containers, vehicles, creatures, NPCs and classes remain. (2026-12-03)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 57
 
 Slug `three-galaxies`. Cached from
 `Rifts- Dimension Book 6 The Three Galaxies.pdf`, 162 PDF pages, **scan (no
@@ -155,6 +155,24 @@ Plus 1: the Artifact (41-42), a planet-killer with a vessel-shaped block.
   system table.
 - Fighter accessories (143-144): about 3. Cargo containers (159-160): about 4.
 
+Gear part 1 (`~421-three-galaxies-gear-1.sql`, printed 104-120, 57 rows) took
+these modelling calls; its header records them too:
+
+- the three Strata crystal swords are one row each (each has its own damage
+  and price), not one row;
+- the Lykra Pike and the Master Lykra Pike are two rows (their stats and
+  prices differ), not one;
+- the Strata crystal throwing stars and spikes are one row;
+- the PSE add-ons, PSE software chips and ARS-500 magic features are rows of
+  their own, not notes on the scanner rows;
+- scanner spare batteries (5,000 credits) are named in `cost_note`, not rows;
+- a weight printed as a range is stored by its low end, the range in
+  `cost_note`;
+- Draygon Hide `mdc` is the main body; the other locations are in the text;
+- the Necron Sha'wrek's `mdc` is empty: its rolled 1D6x10+44 (low end 54) is in
+  the text;
+- living Necron equipment is gear with its creature attributes in the text.
+
 ## Catalog diff
 
 Run against **production** (`--remote`), 2026-12-03.
@@ -218,7 +236,10 @@ creature-like attributes that a gear row holds only as text.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, offset +1 verified; no rows |
+| 2026-12-03 | `pal/data/three-galaxies-gear-1` | `~421`: 57 gear rows, printed 104-120 (scanners and add-ons, medical, Draygon, Strata and Necron weapons and armour) |
 
 ### What remains
 
-Everything under *Extraction plan*.
+Everything under *Extraction plan* except gear part 1: the gear of printed
+127-132, 143-144 and 159-160, then vehicles, creatures, notable NPCs and
+classes.
