@@ -34,7 +34,7 @@
 // One driver across every plan: while any armed plan is LIVE, another plan's
 // DRIVE, MERGE-FIRST, ADVANCE or RESUME prints as `WAIT <plan> is live`, and
 // --claim on it exits 1. A driver.lock that does not parse is a stale lock,
-// named in the detail. An UNKNOWN on the same plan on 4 consecutive bare ticks
+// named in the detail. An UNKNOWN on the same plan on 8 consecutive bare ticks
 // prints STOP, so the driver writes a BLOCKED line: the run is counted in an
 // `unknown.count` file beside `armed`, which any verdict deletes. --claim
 // neither reads nor writes that count.

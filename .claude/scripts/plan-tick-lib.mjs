@@ -347,9 +347,10 @@ export function oneDriver(results) {
 
 // An UNKNOWN that repeats becomes a STOP, so the driver writes a BLOCKED line
 // instead of ticking on it forever with nothing written anywhere. Counted per
-// plan in an `unknown.count` file beside `armed`; any verdict clears it. Four
-// ticks taken on the recommendation, 2026-11-21 (not taken: two or eight).
-export const UNKNOWN_TICKS = 4;
+// plan in an `unknown.count` file beside `armed`; any verdict clears it. Eight
+// ticks since 2026-12-03, when the tick went from 30 minutes to 15, so a failed
+// reading still has about two hours (Nate; not taken: keeping four).
+export const UNKNOWN_TICKS = 8;
 
 // countText: the plan's unknown.count as read, or null. Returns the count to
 // write (0: delete the file) and the result to print.

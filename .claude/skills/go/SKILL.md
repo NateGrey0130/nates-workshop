@@ -72,7 +72,7 @@ file owns the interview, the routing, the stop in step 4, and resume.
       tool is one line in the closing message, telling Nate to enable the
       task in its edit form; it is never a stop for this session.
 
-   Then tell him the first tick comes within 30 minutes (`plan-rows` →
+   Then tell him the first tick comes within 15 minutes (`plan-rows` →
    *Starting the driver*, which also has the one way to start it sooner).
    This session starts no session and drives nothing. On "go, but …", apply
    the change first, and show the plan again only if a row was added or
