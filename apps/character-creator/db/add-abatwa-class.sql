@@ -82,7 +82,7 @@ extraction_notes: "Rifts Dimension Book 14: The Thundercloud Galaxy printed 89-9
 
 The Abatwa are Faerie Folk of the Thundercloud: minute, wingless, dark-skinned humanoids, bald with glowing blue eyes, wearing little but bracelets and necklaces of colorful seeds. The smallest of all their fey kin, they carry an inferiority complex, shun other Faerie Folk and seldom show themselves to the big folk. Ask an Abatwa when you first saw him, and the answer had better be from a distance; one who feels overlooked or stepped on turns spiteful, gathers more of his tribe and makes trouble, while flattery about his stealth can smooth things over.
 
-They are vain and touchy rather than evil, and help the lost and helpless. They live in nomadic tribes of a few dozen, gathering nuts, berries and dew, riding mice and goliath beetles, singing and dancing only among their own at night. They take a dim view of those who raze the wilderness, and favor people who live in harmony with nature.
+They are vain and touchy rather than evil, and help the lost and helpless. They live in nomadic tribes of several dozen, gathering nuts, berries and dew, riding mice and goliath beetles, singing and dancing only among their own at night. They take a dim view of those who raze the wilderness, and favor people who live in harmony with nature.
 
 ## Body
 
