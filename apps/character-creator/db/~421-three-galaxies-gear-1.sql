@@ -14,9 +14,9 @@
 -- PSE-7500 and PSE-8000, eight PSE software chips, the UWW ARS-500 and its
 -- four magic features, the Auto-Medic and its four enhancements, five other
 -- medical items, the Draygon Industries variable lasers, Storm series and three
--- Draygon Hide suits, seven Strata crystal weapons (the three swords one row
--- each, since each has its own damage and price) and nine Necron living
--- weapons (the Lykra Pike and the Master Lykra Pike apart, since their stats
+-- Draygon Hide suits, eight Strata crystal weapons (the three swords one row
+-- each, since each has its own damage and price) and eight Necron living
+-- weapons and armor (the Lykra Pike and the Master Lykra Pike apart, since their stats
 -- and prices differ). Every figure was read off a 110 dpi render of its page,
 -- not the OCR alone; the OCR's "/2" on the Lightning Storm is a 12.
 -- A RANGE OR A CHOICE IS STORED BY ITS LOW END; cost_note gives the rest. A
