@@ -1,8 +1,8 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and the five FWC classes; vehicles, creatures, NPCs and the other ten classes remain. (2026-12-04)
+**Status:** `importing` — gear is in (parts 1 and 2, 88 rows), the five FWC classes and the three UWW classes; vehicles, creatures, NPCs and the other seven classes remain. (2026-12-04)
 
-**Rows citing this book:** classes 5, gear 88
+**Rows citing this book:** classes 8, gear 88
 
 **MOS:** fwc-technical-specialist 9 choose 2, fwc-insurrectionist 5 choose 1
 
@@ -100,6 +100,18 @@ importable count is 15 (or 16 with a standalone Necron race).
 M.O.S. skill packages (77 onward) are class content. The Spell Thief learns
 existing spells up to a level cap. The Space Warlock block points at The Rifter
 #23 and the publisher's site for space spells; DB 13 prints space magic.
+Taken 2026-12-04 (`pal/data/three-galaxies-classes-2`): DB 13's space spells
+levels 1-7 were already in production (32 rows, tradition `space`, `~422`), so
+the Space Warlock's four starting Space spells are a named list of those 32;
+a later DB 13 spell batch does not reach that list by itself. The Spell
+Thief's 1D6+3 and 1D4 starting picks are stored as their averages (6 and 2),
+the roll in each pick's note. The Spell Thief's Dark Tongue and the
+Techno-Smithy's Metallurgy (+15%, no base printed) have no catalog skill row
+and are special abilities. So is the Spell Thief's Recognize Magic Items
+(35% +3%): the catalog's Recognize Magic is a Palladium Fantasy row at 20% +5%. The Space Warlock's traditional
+and Air Warlock routes and the Techno-Smithy's 1D4+1 spells per level are
+prose; the Techno-Smithy's three focuses are a choose-one ability, each
+carrying its spells.
 
 NPC-only exclusions: the book states no list of non-playable entries.
 
@@ -266,8 +278,9 @@ creature-like attributes that a gear row holds only as text.
 | 2026-12-03 | `pal/data/three-galaxies-gear-1` | `~421`: 57 gear rows, printed 104-120 (scanners and add-ons, medical, Draygon, Strata and Necron weapons and armour) |
 | 2026-12-04 | `pal/data/three-galaxies-gear-2` | `~428`: 31 gear rows, printed 127-132, 143-144, 159-160 (14 ship weapon families, 5 missiles, 5 star drives, 3 Draygon fighter accessories, 4 cargo containers); applied `--remote` before the merge. Checked independently against 170 dpi renders of all ten pages: every figure agreed; four text fixes (the Nexus Battle Cruiser's name, the fold drive's unprinted "not on the market", the rocket booster's "all its fuel", the Giant Can's 22,000 cubic feet) |
 | 2026-12-04 | `pal/data/three-galaxies-classes-1` | five FWC O.C.C.s, printed 76-80, ladders 95: Ground Trooper, Technical Specialist (with its nine M.O.S. packages), Insurrectionist, Medic and Air/Space Corps, one `add-<id>-class.sql` each, every figure off renders; no catalog stubs. Armour, vehicles and power armour the pages name no catalog model for are in prose. Applied `--remote` before the merge (2026-12-04, read back: five published rows). Checked independently against renders of printed 76-80 and 95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; one fix (the Technical Specialist's printed duffel bag, now the Duffle Bag row); `BOOK-INGEST-AUDIT` F149 filed for the fighter elites |
+| 2026-12-04 | `pal/data/three-galaxies-classes-2` | three UWW O.C.C.s, printed 81-85, ladders 94-95: Obsidian Spell Thief, Space Warlock and Techno-Smithy, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Applied `--remote` before the merge (2026-12-04, read back: three published rows). Checked independently against 170 dpi renders of printed 81-85 and 94-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Space Warlock's Ley Line Walker abilities no longer cite Rifts Ultimate Edition, which the page does not name; Recognize Magic Items no longer claims the catalog has no row) |
 
 ### What remains
 
-Everything under *Extraction plan* except gear and the five FWC classes:
-vehicles, creatures, notable NPCs and the other ten classes.
+Everything under *Extraction plan* except gear and the eight FWC and UWW
+classes: vehicles, creatures, notable NPCs and the other seven classes.
