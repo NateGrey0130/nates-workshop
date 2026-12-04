@@ -1,8 +1,8 @@
 # Rifts Dimension Book 12: Dimensional Outbreak — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — Demon Magic of levels one to three (printed 178-183, 23 rows) is in; demon magic of level four up, gear, vehicles, classes, creatures and NPCs remain. (2026-12-03)
 
-**Rows citing this book:** none
+**Rows citing this book:** spells 23
 
 Slug `dimensional-outbreak`. Cache built from
 `Rifts- Dimension Book 12 Dimensional Outbreak.pdf`, 194 PDF pages, **text
@@ -182,7 +182,7 @@ and Hellfire Bolt against Fire Bolt, are different).
 
 ## Extraction plan
 
-Nothing is extracted yet. Estimated rows:
+Step 1's levels one to three are in (see *Ledger*). Estimated rows:
 
 1. **Demon Magic**, pp.178-191: 48 new spells, plus up to 14 twins or none
    (question 2). Names and levels from pp.178-179, fields from descriptions.
@@ -243,8 +243,10 @@ Left deliberately:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | survey written from the 194-page text-layer cache, offset 1 verified. No D1 change. |
+| 2026-12-03 | `pal/data/dimensional-outbreak-spells-1` | `~423`: Demon Magic of levels one to three (printed 178-183), 23 `spells` rows in the tradition `demon-magic`, each named `Demon Magic: <name>`. Seven are linked rows (`same_spell_as`) carrying this book's figures: Death Trance (to `Soulmancy: Death Trance`), See the Invisible and Impervious to Poison (RUE rows, RUE's differing figures in `variant_note`), and Soulmancy Acid Blood Spit, Blood Splatter, Blood Armor and Blood Blade; the held rows are untouched. A variable cost keeps its minimum in `ppe` and its schedule in `ppe_note`; a spell with a killing sacrifice carries the two-action cast (p.178) in `casting_time`. Every figure read off renders (cache p179 is corrupt) and independently re-checked against 150 dpi renders. Applied `--remote` before the merge. |
 
 ### What remains
 
-Everything under *Extraction plan*. `source-coverage.mjs` was not run: no
-production row cites this book.
+Demon Magic of level four up (the Level Four heading on printed 183 to 191;
+the seven remaining held twins among them), then extraction plan steps 2-6.
+`source-coverage.mjs` was not run.

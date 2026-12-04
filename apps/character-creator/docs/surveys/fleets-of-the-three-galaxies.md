@@ -1,8 +1,8 @@
 # Rifts Dimension Book 13: Fleets of the Three Galaxies — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — space spells of levels one to seven (printed 113-119, 32 rows) are in; spells of level eight up, gear, vehicles and NPCs remain. (2026-12-03)
 
-**Rows citing this book:** none
+**Rows citing this book:** spells 32
 
 Slug `fleets-of-the-three-galaxies`. Cached 2026-12-03 from
 `Rifts- Dimension Book 13 Phaseworld Fleets of the Three Galaxies.pdf`, 130 PDF
@@ -119,7 +119,16 @@ checked on renders. One known correction: Meteor Swarm in Space is level 12.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `fleets-of-the-three-galaxies` registered; no rows |
+| 2026-12-03 | `pal/data/fleets-of-the-three-galaxies-spells-1` | the 32 space spells of levels one to seven (printed 113-119), each named `Space: <name>` in tradition `space` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +32; applied `--remote` before the merge |
+
+Choices in the spells-1 batch: the printed P.P.E. is stored and the optional
+double cost for casters not native to the Three Galaxies (p.112) is a sentence
+in each description; a variable cost keeps its minimum in `ppe` and the
+schedule in `ppe_note`; Distress Call keeps both of the durations its stat block
+and description give; Locate Life Signs keeps the printed 100 miles over the
+metric misprint.
 
 ### What remains
 
-Everything under *Extraction plan*.
+Under *Extraction plan*: spells of level eight up (from printed 119, Meteor
+Swarm in Space at level 12), then steps 2-4.
