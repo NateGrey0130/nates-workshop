@@ -5525,7 +5525,10 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // In'Valian Robo-Jockeys ladder for a race that takes an O.C.C., and its
   // note sends only the Monro and the T'Zee to the O.C.C.'s ladder. The
   // importer's reading, as for the Baalizad. Added 2026-12-01.
-  const wantKeepers = ['baalizad', 'draconid', 'phase-world-sourcebook-invalian', 'pythonan'];
+  // Rifts Dimension Book 12: Dimensional Outbreak printed 169 gives the
+  // Mercurial, a race that takes an O.C.C., the dragons' experience table with
+  // no O.C.C. exception. Added 2026-12-04.
+  const wantKeepers = ['baalizad', 'draconid', 'mercurial', 'phase-world-sourcebook-invalian', 'pythonan'];
   check('the races declaring keeps_xp_table are the pinned ones',
     JSON.stringify(keepers) === JSON.stringify(wantKeepers), `got ${JSON.stringify(keepers)}`);
   check('and each keeps its own ladder beside an occupation that states one',
@@ -6319,7 +6322,10 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Related and Secondary skills to zero with any O.C.C. Added 2026-11-22.
   // Rifts Dimension Book 4: Skraypers printed 61 halves the Rithe's O.C.C.
   // Related and Secondary skills with virtually any O.C.C. Added 2026-12-03.
-  const want = ['nmbyr-gorilla-man', 'noli-bushman', 'pythonan', 'rithe', 'rulian-translator', 'sovietski-shu-shuum'];
+  // Rifts Dimension Book 12: Dimensional Outbreak halves the O.C.C. Related
+  // and Secondary skills of the Mercurial (printed 167-169) and of the Zangerine
+  // warrior (printed 176). Added 2026-12-04.
+  const want = ['mercurial', 'nmbyr-gorilla-man', 'noli-bushman', 'pythonan', 'rithe', 'rulian-translator', 'sovietski-shu-shuum', 'zangerine'];
   const got = trimmers.map((c) => c.id).sort();
   check('the races declaring pairing_counts are the pinned ones',
     races.length > 0 && JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6460,10 +6466,24 @@ const POOL_TWINS_READ = {
   const norm = (x) => String((typeof x === 'string' ? x : x?.name) ?? '').trim().toLowerCase();
 
   const lostSpells = [], lostLevels = [], weakened = [], wrongType = [];
+  // A superseding occupation is a transformation that takes every former
+  // ability, so its pairs carry its own magic alone (combine.js hands back
+  // `occ.magic || rcc.magic`) and the add-up below does not apply to them.
+  // Rifts Dimension Book 12: Dimensional Outbreak's Demon Knight (printed
+  // 113) is the first superseding occupation to state magic. Added 2026-12-04.
+  const supersededWrong = [];
+  let superseded = 0;
   let pairs = 0;
   for (const r of races) {
     for (const o of occs) {
       pairs++;
+      if (o.supersedes_race === true) {
+        superseded++;
+        if (JSON.stringify(combineClasses(r, o).magic) !== JSON.stringify(o.magic)) {
+          supersededWrong.push(`${r.id}+${o.id}`);
+        }
+        continue;
+      }
       const c = combineClasses(r, o).magic || {};
       const held = new Set((c.spells || []).map(norm));
       for (const x of [...(r.magic.spells || []), ...(o.magic.spells || [])]) {
@@ -6496,6 +6516,8 @@ const POOL_TWINS_READ = {
     weakened.length === 0, weakened.slice(0, 5).join('; '));
   check('and the magic TYPE is the occupation\'s wherever it states one',
     wrongType.length === 0, wrongType.slice(0, 5).join('; '));
+  check('and a superseding occupation\'s pairs carry its own magic alone',
+    superseded > 0 && supersededWrong.length === 0, `${supersededWrong.length} of ${superseded}: ${supersededWrong.slice(0, 5).join('; ')}`);
 }
 
 // ---------- psionics composition ----------
