@@ -6044,7 +6044,10 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // Oneiromancer is the Psi-Mystic in all respects (printed 57), P.P.E.
   // included, and the Soldier of Darkness prints its own P.E. x2 +2D6 per
   // level (printed 144). Each pairs with one race only. Added 2026-10-10.
-  const want = ['arkhon-esp-specialist', 'arkhon-spectral-hunter', 'kwarla-mystic', 'quorian-oneiromancer', 'serpent-hunter', 'soldier-of-darkness'];
+  // Rifts Dimension Book 14: The Thundercloud Galaxy: the Shakdan
+  // Doctor/Interrogator prints its own P.P.E. (printed 74) over the Shakdan
+  // race's 6D6 (printed 73), and pairs with the Shakdan only. Added 2026-12-04.
+  const want = ['arkhon-esp-specialist', 'arkhon-spectral-hunter', 'kwarla-mystic', 'quorian-oneiromancer', 'serpent-hunter', 'shakdan-doctor-interrogator', 'soldier-of-darkness'];
   const got = takers.map((c) => c.id).sort();
   check('the occupations declaring overrides_race are the pinned ones',
     JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
@@ -6947,7 +6950,11 @@ const POOL_TWINS_READ = {
     // Rifts Dimension Book 4: Skraypers printed 63: the Tandori Agent is
     // printed under the Tandori R.C.C. as most Tandori's training, so it
     // pairs only with the tandori R.C.C.
-    'tandori-agent'];
+    'tandori-agent',
+    // Rifts Dimension Book 14: The Thundercloud Galaxy printed 74: the
+    // Shakdan Doctor/Interrogator is the training of a race "dedicated to
+    // medicine and science", so it pairs only with the shakdan R.C.C.
+    'shakdan-doctor-interrogator'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),

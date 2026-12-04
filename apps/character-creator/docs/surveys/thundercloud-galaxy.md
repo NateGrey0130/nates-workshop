@@ -1,8 +1,8 @@
 # Rifts Dimension Book 14: The Thundercloud Galaxy — survey
 
-**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and the first ten classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman and Rompo, 49-72); eight classes and the creatures remain. (2026-12-04)
+**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and the first fifteen classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman, Rompo, Shakdan, the Shakdan Doctor/Interrogator, Shing, Trensik and Tsongkuba, 49-82); three classes and the creatures remain. (2026-12-04)
 
-**Rows citing this book:** classes 10, gear 45, vehicles 9
+**Rows citing this book:** classes 15, gear 45, vehicles 9, spells 1
 
 Slug `thundercloud-galaxy`. Cached from
 `Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf`, 162 PDF pages.
@@ -248,6 +248,7 @@ What is deliberately left, with the reason for each:
 | 2026-12-04 | `pal/data/thundercloud-galaxy-gear-2` | `~446-thundercloud-galaxy-gear-2.sql`: 13 `gear` rows from printed 112-114 (three Throwing Irons, two Patchwork Armors, Denlech Long Rifle, Tranquilizer Capture Gun, Trensik Rail Gun, Desslyth Variable Blast Rifle, four contra-gravity rifle accessories). `~447-thundercloud-galaxy-vehicles.sql`: 9 `vehicles` rows with 48 locations and 8 weapon entries from printed 29-31 and 115-121. Figures off 150 dpi renders. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-1` | Five classes, one `add-<id>-class.sql` each: `denlech-settler` (49-51), `denlech-keeper-of-the-forbidden` (51-52), `denlech-avenger` (52-54), `bultungin` (54-57, R.C.C. only), `chedive` (57-59). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-2` | Five classes, one `add-<id>-class.sql` each: `exile` (59-63), `kasaro` (63-66), `kujamoya` (66-68), `mariman` (68-70), `rompo` (70-72, G.M. approval, 71). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
+| 2026-12-04 | `pal/data/thundercloud-galaxy-classes-3` | Five classes, one `add-<id>-class.sql` each: `shakdan` (72-74, runaway only), `shakdan-doctor-interrogator` (74-75, Shakdan only, `overrides_race: [ppe_base]`), `shing` (75-78), `trensik` (79-81), `tsongkuba` (81-82). The Shing's script adds one `spells` stub, `Open Rift`, which its Dimension Magic names and no catalog row matches. Figures off renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 
 Choices in the gear-1 batch: Molecular Blades are six rows (one per blade type, each
 with the entry's single printed price range); the Physical Booster is one row
@@ -302,9 +303,31 @@ inferred, and its quills' M.D.C. is armor in prose, not `mdc_base`. Rolled
 skill counts are stored at their maximum with the roll in the note; conditional
 bonuses are prose.
 
+Choices in the classes-3 batch: the Shakdan is a race playable only as a
+runaway (72-73), said in a restriction; its 01-60/61-00 magic split is a band
+group whose 01-60 option carries the Doctor's runaway spell rules. The Shakdan
+Doctor/Interrogator is Shakdan only and stores the runaway's figures (P.P.E.
+3D6x10 +1D6+2 per level, the nine spells under 6 P.P.E. granted and 13 picked
+from the other 18), the trained Doctor's in its descriptions and GM notes; it
+names no ladder, so none is stored; its four special skills with no catalog row
+are abilities carrying both base figures. It declares `overrides_race:
+[ppe_base]` (taken on the recommendation 2026-12-04; not taken: leaving the
+race's 6D6, printed 73, to win), pinned by name in `regression.mjs`. The Shing
+is one row with male and female variants for its per-sex attributes, bonuses
+and skills (77), takes the Ley Line Walker ladder, the first of the two named,
+and its R.C.C. Magic is a band pick group of six whose sex limits are in the
+note. The Trensik and the Tsongkuba take a men-of-arms O.C.C. or the Galactic
+Tracer, use the O.C.C.'s ladder, and carry their Horror Factor saves per level
+in `at_level`.
+
 ### What remains
 
-- Classes 8 (Shakdan to Abatwa, 72-90) and creatures (9), per the extraction plan.
+- Classes 3 of the 18 (Whetu to Abatwa, 82-90) and creatures (9), per the
+  extraction plan.
+- The Shing's alternative O.C.C.s replace its R.C.C. skills and magic (77),
+  which nothing enforces: a pairing still offers both, said in its
+  `extraction_notes`. No finding was filed, as for the Exile's replacing half
+  above.
 - The Exile's Alternative O.C.C. replaces an occupation's related picks with a
   skill set, which no key can carry; `BOOK-INGEST-AUDIT` `F131` (an ability
   option cannot grant a skill) is the nearest finding and covers only the adding
