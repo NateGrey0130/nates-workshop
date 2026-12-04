@@ -1,6 +1,6 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and the first part of step 4 (7 power armors and 2 robots) are in production; the rest of step 4 (12 drones, cycles, ground vehicles, aircraft and the Wrath of God) is drafted in `~420-naruni-wave-two-vehicles.sql` and applied `--local`, awaiting its check against the renders and its `--remote` apply; steps 5-6 are planned. (2026-12-03)
+**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and the first part of step 4 (7 power armors and 2 robots) are in production; the rest of step 4 (12 drones, cycles, ground vehicles, aircraft and the Wrath of God) is drafted in `~420-naruni-wave-two-vehicles.sql` applied `--local` and checked against the renders, awaiting its `--remote` apply; steps 5-6 are planned. (2026-12-03)
 
 **Rows citing this book:** gear 66, vehicles 21
 
@@ -184,7 +184,7 @@ About 87 rows, plus vehicle weapon and location rows.
 | 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; checked against renders a second time; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-vehicles-1 | extraction plan step 4, first part: 9 vehicle rows (7 power armors, 2 robots) with 79 locations and 33 weapon entries in `~419-naruni-wave-two-power-armor-robots.sql`, read off renders of printed 44-65; the nine names were absent from production; checked against renders a second time (every figure, name, page citation and list agreed; NE-1A-TWPA and NE-DXZ-07 confirmed at 300 dpi; printed 45, 48, 58, 61 and 64 confirmed full-page art); vehicles catalog +9; applied `--remote` before the merge |
-| 2026-12-03 | pal/data/naruni-wave-two-vehicles-2 | extraction plan step 4, second part: 12 vehicle rows (2 drone fighters, 3 cycles, 3 ground vehicles, 3 aircraft and the Wrath of God Destroyer) with 108 locations and 28 weapon entries in `~420-naruni-wave-two-vehicles.sql`, from the OCR cache and renders of printed 67-88 (the Wrath of God's every figure off 300 dpi renders of printed 86-88); the four names checked were absent from production; vehicles catalog +12; applied `--local` only so far: the check against the renders and the `--remote` apply come before the merge |
+| 2026-12-03 | pal/data/naruni-wave-two-vehicles-2 | extraction plan step 4, second part: 12 vehicle rows (2 drone fighters, 3 cycles, 3 ground vehicles, 3 aircraft and the Wrath of God Destroyer) with 108 locations and 28 weapon entries in `~420-naruni-wave-two-vehicles.sql`, from the OCR cache and renders of printed 67-88 (the Wrath of God's every figure off 300 dpi renders of printed 86-88); the four names checked were absent from production; vehicles catalog +12; checked against renders of printed 67-88 a second time (every figure, name, page citation and list agreed but two: the Javelin's wing launchers now carry their small-target mark, and a missing space in the Wrath of God's row); applied `--local` only so far: the `--remote` apply comes before the merge |
 
 ### Calls taken in step 1
 
@@ -292,3 +292,7 @@ Taken 2026-12-03 under the same standing rulings.
   long-range missile range of 500 to
   1000 given as 880 to 1600 km, its ram damage to targets stuck (struck), and a
   secondary force field its note names and its M.D.C. table does not.
+- The Javelin marks its wing launchers and propulsion systems with a single
+  asterisk and prints no footnote for it; the propulsion systems' note gives
+  -3, and the launchers' row says the mark is printed with no figure (not
+  taken: assuming -3 for them).
