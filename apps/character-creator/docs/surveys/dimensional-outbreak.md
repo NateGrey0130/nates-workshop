@@ -1,8 +1,8 @@
 # Rifts Dimension Book 12: Dimensional Outbreak — survey
 
-**Status:** `importing` — all of Demon Magic is in (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend), all 8 gear rows (printed 34-35 and 136-138), all 15 vehicles (printed 33, 124-140 and 150-164), the 4 optional classes (printed 110-114 and 166-177) and 6 creatures (printed 114-124 and 169-172; the 3 planet defenders of 107-108 are held from Dimension Book 6) and the first 7 notable NPCs (printed 18-54); 6 notable NPCs remain. (2026-12-04)
+**Status:** `imported` — every step of the extraction plan is in: all of Demon Magic (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend), all 8 gear rows (printed 34-35 and 136-138), all 15 vehicles (printed 33, 124-140 and 150-164), the 4 optional classes (printed 110-114 and 166-177), 6 creatures (printed 114-124 and 169-172; the 3 planet defenders of 107-108 are held from Dimension Book 6) and all 13 notable NPCs (printed 18-144). What was left out, and why, is under *Extraction plan* and *What remains*. (2026-12-04)
 
-**Rows citing this book:** classes 4, gear 8, vehicles 15, spells 62, notable_npcs 7, creatures 6
+**Rows citing this book:** classes 4, gear 8, vehicles 15, spells 62, notable_npcs 13, creatures 6
 
 Slug `dimensional-outbreak`. Cache built from
 `Rifts- Dimension Book 12 Dimensional Outbreak.pdf`, 194 PDF pages, **text
@@ -134,9 +134,9 @@ text. The Netherbeasts and sub-demons that the book cites are in Dimension Book
 | The Singing One | 30-31 |
 | Collin Darrins | 41 |
 | Vicarious-D | 53-54 |
-| Commander Maxwell | 62-63 |
+| William James Maxwell (Commander Maxwell) | 63 |
 | Lord Andros | 65 |
-| Star General Halthhag | 89-91 |
+| Star General Halthhag | 89-92 |
 | Zanith Ving | 92-93 |
 | Cormal, Destroyer of Worlds | 103-106 |
 | Corbin Decker | 142-144 |
@@ -191,8 +191,8 @@ and Hellfire Bolt against Fire Bolt, are different).
 
 Step 1 is in, all 62 demon spells; step 2 is in, all 8 gear rows; step 3 is in, all
 15 vehicles; step 4 is in, all 4 classes; step 5 is in, 6 new creatures with
-3 held from Dimension Book 6 (see *Ledger*); step 6 is part in, the first 7
-notable NPCs (printed 18-54). Estimated rows:
+3 held from Dimension Book 6 (see *Ledger*); step 6 is in, all 13 notable
+NPCs in two batches (printed 18-54 and 63-144). Estimated rows:
 
 1. **Demon Magic**, pp.178-191: 48 new spells, plus up to 14 twins or none
    (question 2). Names and levels from pp.178-179, fields from descriptions.
@@ -224,8 +224,10 @@ Left deliberately:
 - A race that halves another class's skills (Mercurial) or a transformation over
   an existing character (Greater Demonic Mortal) is likely prose only; neither
   was checked against the class format.
-- Cormal is a planet-sized being with location M.D.C.; how well `notable_npcs`
-  holds that was not checked.
+- Cormal is a planet-sized being with location M.D.C.: `notable_npcs` has one
+  `mdc` column, so it holds the main body's 100 million and `bonuses_note` the
+  rest (npcs-2 batch). No finding was filed: the note keeps every printed
+  figure.
 
 ## Open questions for Nate
 
@@ -260,6 +262,7 @@ Left deliberately:
 | 2026-12-04 | `pal/data/dimensional-outbreak-classes` | 4 `imported_classes` rows, the whole of extraction step 4, each an optional class needing the G.M.'s approval: `add-demon-knight-class.sql` (printed 110-114, an O.C.C. superseding its race), `add-mercurial-class.sql` (166-169), `add-star-hunter-class.sql` (172-175) and `add-zangerine-class.sql` (175-177), the last three R.C.C.s. No catalog rows were needed (`class-check --remote` ready, 0 warnings, on all four). Figures read off renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 | 2026-12-04 | `pal/data/dimensional-outbreak-creatures` | `~443`: 6 `creatures` rows with 15 `stat_attacks`, extraction step 5: the Star Slayer Demon (printed 114-116), Phase Demon (116-118), Plasma Demon (118-120), Demonic Mortal (120-122), Greater Demonic Mortal (122-124) and Sparklit (169-172), none playable. The Surface Crawler, Floating Horror and Gut Crawler (107-108) are already held from Dimension Book 6 with the same figures, so are not rows. Written by `bestiary-sql.mjs`, every figure read off renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 | 2026-12-04 | `pal/data/dimensional-outbreak-npcs-1` | `~444`: 7 `notable_npcs` rows, the first half of extraction step 6: Gloria "Cookie" Vanderneut (printed 18-19), Rick Nova (19-20), Akimoto Kenichi (20-21), Londo Modarie (21-22), the Singing One (30-31), Collin Darrins (41) and Vicarious-D (53-54), no `stat_attacks`. None was held in production by name or slug (re-checked `--remote` 2026-12-04). Written by `bestiary-sql.mjs`, every figure read off 110 dpi renders (one line at 250 dpi). Applied `--remote` before the merge; read-backs hold. |
+| 2026-12-04 | `pal/data/dimensional-outbreak-npcs-2` | `~445`: 6 `notable_npcs` rows with 10 `stat_attacks`, the rest of extraction step 6: William James Maxwell (printed 63), Lord Andros (65), Star General Halthhag (89-92), Zanith Ving (92-93), Cormal, Destroyer of Worlds (103-106) and Corbin Decker (142-144); the book's notable NPCs now total 13 and every step of the plan is in. None was held in production by name or slug (re-checked `--remote` 2026-12-04). Written by `bestiary-sql.mjs`, every figure read off 110 dpi renders. Applied `--remote` before the merge; read-backs hold. |
 
 The choices the spells-2 batch took (2026-12-04), each the simplest faithful
 option:
@@ -361,8 +364,29 @@ option:
   the survey's table now uses the printed name, and its page spans now match
   each row's citation.
 
+The choices the npcs-2 batch took (2026-12-04), each the simplest faithful
+option:
+
+- **Commander Maxwell** is stored as William James Maxwell, his heading on
+  p.63; the stat block's "Commander Maxwell" is in `title` and the description.
+  His entry is all on p.63, not 62-63.
+- **Quick stats** (Maxwell, Andros, Ving) print no combat figures, so `combat`
+  is NULL and the note says so.
+- **Mega-Damage beings** (Andros, Halthhag, Decker): `mdc` holds the M.D.C.;
+  `hp`, `sdc` and `ar` hold the book's figures for S.D.C. worlds.
+- **Cormal** is a notable NPC, not a creature: `mdc` holds the main body's 100
+  million, `bonuses_note` the M.D.C. by location, and `attributes` the six
+  numeric attributes (P.S. is Supernatural, speed is prose).
+- **Attacks**: Halthhag (the Blade of Cormal and the Sphere of Destruction) and
+  Cormal carry their printed attacks in `stat_attacks`; the others print none.
+- **Page spans** in the NPC table now match each row's citation: Maxwell 63,
+  Halthhag to the top of p.92.
+
 ### What remains
 
-Extraction plan step 6, its other 6 notable NPCs: Commander Maxwell, Lord
-Andros, Star General Halthhag, Zanith Ving, Cormal and Corbin Decker.
+Nothing from the extraction plan: every step is in. Left on purpose, as
+recorded under *Extraction plan*: Space Magic (Dimension Book 13's), the Demon
+Stars (Dimension Book 6's), installations (question 3), and Center's lore,
+history and shop prices. Lords Thraxus and Klynncryth print no stat block. The
+items under *Not verified in this survey* were not revisited.
 `source-coverage.mjs` was not run.

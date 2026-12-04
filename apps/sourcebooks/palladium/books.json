@@ -569,6 +569,40 @@
    "total": 89
   },
   {
+   "slug": "dimensional-outbreak",
+   "title": "Rifts Dimension Book 12: Dimensional Outbreak",
+   "code": "dimensional-outbreak",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     4
+    ],
+    [
+     "Creatures",
+     6
+    ],
+    [
+     "Gear",
+     8
+    ],
+    [
+     "Notable NPCs",
+     13
+    ],
+    [
+     "Spells",
+     62
+    ],
+    [
+     "Vehicles",
+     15
+    ]
+   ],
+   "total": 108
+  },
+  {
    "slug": "fleets-of-the-three-galaxies",
    "title": "Rifts Dimension Book 13: Fleets of the Three Galaxies",
    "code": "fleets-of-the-three-galaxies",
