@@ -1,8 +1,8 @@
 # Rifts Dimension Book 12: Dimensional Outbreak — survey
 
-**Status:** `importing` — all of Demon Magic is in (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend), all 8 gear rows (printed 34-35 and 136-138) and all 15 vehicles (printed 33, 124-140 and 150-164); classes, creatures and NPCs remain. (2026-12-04)
+**Status:** `importing` — all of Demon Magic is in (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend), all 8 gear rows (printed 34-35 and 136-138), all 15 vehicles (printed 33, 124-140 and 150-164) and the 4 optional classes (printed 110-114 and 166-177); creatures and NPCs remain. (2026-12-04)
 
-**Rows citing this book:** gear 8, vehicles 15, spells 62
+**Rows citing this book:** classes 4, gear 8, vehicles 15, spells 62
 
 Slug `dimensional-outbreak`. Cache built from
 `Rifts- Dimension Book 12 Dimensional Outbreak.pdf`, 194 PDF pages, **text
@@ -94,10 +94,10 @@ on pp.14-69. The shop pages were not read in full.
 
 | class | pages | note |
 |---|---|---|
-| Demon Knight | 110-113 | the book advises against players except in an evil campaign (113); Cosmo-Knight XP |
+| Demon Knight | 110-114 | the book advises against players except in an evil campaign (113); Cosmo-Knight XP |
 | Mercurial | 166-169 | allowed at the G.M.'s say; takes an O.C.C. with skills and bonuses halved; dragon XP |
-| Star Hunter | 172-174 | allowed optionally; takes a science, engineering or equivalent officer O.C.C. |
-| Zangerine | 175-176 | allowed optionally; takes a warrior O.C.C. |
+| Star Hunter | 172-175 | allowed optionally; takes a science, engineering or equivalent officer O.C.C. |
+| Zangerine | 175-177 | allowed optionally; takes a warrior O.C.C. |
 
 A section note on p.165 states the four new aliens are meant as NPCs. Three of
 their own entries then give terms for playing one. That conflict is question 1.
@@ -190,7 +190,7 @@ and Hellfire Bolt against Fire Bolt, are different).
 ## Extraction plan
 
 Step 1 is in, all 62 demon spells; step 2 is in, all 8 gear rows; step 3 is in, all
-15 vehicles (see *Ledger*). Estimated rows:
+15 vehicles; step 4 is in, all 4 classes (see *Ledger*). Estimated rows:
 
 1. **Demon Magic**, pp.178-191: 48 new spells, plus up to 14 twins or none
    (question 2). Names and levels from pp.178-179, fields from descriptions.
@@ -255,6 +255,7 @@ Left deliberately:
 | 2026-12-04 | `pal/data/dimensional-outbreak-spells-2` | `~439`: Demon Magic of levels four to fourteen and the two Spells of Legend (printed 183-191), 39 `spells` rows in the tradition `demon-magic`, each named `Demon Magic: <name>`; the book's demon magic now totals 62 rows. Seven are linked rows (`same_spell_as`) to the held Soulmancy rows, which are untouched; Consume Soul is not linked (see *Catalog diff*). Every name, level, cost and stat line read off 130 dpi renders (cache p188, p190 and p192 are corrupt), one line of Curse: Corrupted Blood off a 300 dpi render, and independently re-checked against renders. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/dimensional-outbreak-vehicles-1` | `~440`: 8 `gear` rows, the whole of extraction step 2 (printed 34-35 and 136-138): the UPT Phase Transceiver, the Hell Fury long-range and cruise missiles, the Elemental Fury medium-range, long-range and cruise missiles, the Blood Rifle (Demon Fleet) and the Ripper Vibro-Axe. `~441`: 8 `vehicles` rows with 63 locations and 24 weapon entries (printed 33 and 124-140): the PT-5500 monorail bullet train, the Bone Scout, Demon Fighter, Hell Bringer dropship, Soul Barge, Demon Fury frigate and Bone Maw carrier, and the Blood Bane power armor. Every figure read off 130 dpi renders (cache p126 is welded) and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 | 2026-12-04 | `pal/data/dimensional-outbreak-vehicles-2` | `~442`: 7 `vehicles` rows with 63 locations and 26 weapon entries (printed 150-152 and 156-164), the rest of extraction step 3: the SNS-450 Star Fire Drone and DCN-4500 Def-Com Nova Drone satellites, the W-D1 and W-FD1 Corrupted Warlock Power Armor, the NSF-119 Rapier stealth fighter, the NSF-1003 Espandon gun frigate and the NSC-10003 Conquistador assault cruiser; the book's vehicles now total 15 rows. Every figure read off 130 dpi renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
+| 2026-12-04 | `pal/data/dimensional-outbreak-classes` | 4 `imported_classes` rows, the whole of extraction step 4, each an optional class needing the G.M.'s approval: `add-demon-knight-class.sql` (printed 110-114, an O.C.C. superseding its race), `add-mercurial-class.sql` (166-169), `add-star-hunter-class.sql` (172-175) and `add-zangerine-class.sql` (175-177), the last three R.C.C.s. No catalog rows were needed (`class-check --remote` ready, 0 warnings, on all four). Figures read off renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 
 The choices the spells-2 batch took (2026-12-04), each the simplest faithful
 option:
@@ -302,6 +303,31 @@ option:
 - **Not rows**: the asteroid station and the Avalon Defense Stations 1-3,
   installations (question 3).
 
+The choices the classes batch took (2026-12-04), each the simplest faithful
+option or a recorded ruling:
+
+- **Player use**: all four are classes marked as needing the G.M.'s approval
+  and tagged high-power (ruling of 2026-12-03); the Demon Knight is also tagged
+  evil, as the book advises it for an evil campaign only.
+- **Demon Knight**: an O.C.C. with `supersedes_race`, as the Cosmo-Knight is,
+  because anyone becomes one by a transformation that takes all former
+  abilities; the Cosmo-Knight ladder, copied from production. Demon Blade is
+  `Demon Magic: Demon Blade`; Disintegration Beam has no row anywhere and is not
+  granted. `regression` now pins that a superseding occupation's pairs carry its
+  own magic alone.
+- **Mercurial**: the dragon ladder with `keeps_xp_table`; its halved O.C.C.
+  Related and Secondary skills are `pairing_counts` 0.5 (F129); halving all skill
+  bonuses has no key and is a restriction line.
+- **Star Hunter**: no ladder printed, so the O.C.C.'s applies; the psionics copy
+  production's Mind Melter block. Its armor, plasma rifle and laser pistol have
+  no catalog rows and are a restriction line.
+- **Zangerine**: stored as the race with the Warriors block's figures; skills
+  halved by `pairing_counts` 0.5, men-of-arms O.C.C.s only, the non-warrior
+  10% in the note.
+- **Page spans** in the classes table now match each script's citation (Demon
+  Knight 110-114, Star Hunter 172-175, Zangerine 175-177), each block ending at
+  the top of the next page.
+
 ### What remains
 
-Extraction plan steps 4-6 (classes, creatures, NPCs). `source-coverage.mjs` was not run.
+Extraction plan steps 5-6 (creatures, NPCs). `source-coverage.mjs` was not run.
