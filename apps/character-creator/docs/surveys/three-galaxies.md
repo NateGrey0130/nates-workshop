@@ -4,7 +4,7 @@
 
 **Rows citing this book:** classes 5, gear 88
 
-**MOS:** fwc-technical-specialist 8 choose 2, fwc-insurrectionist 5 choose 1
+**MOS:** fwc-technical-specialist 9 choose 2, fwc-insurrectionist 5 choose 1
 
 Slug `three-galaxies`. Cached from
 `Rifts- Dimension Book 6 The Three Galaxies.pdf`, 162 PDF pages, **scan (no
