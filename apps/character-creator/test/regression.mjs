@@ -6950,7 +6950,11 @@ const POOL_TWINS_READ = {
     // Rifts Dimension Book 4: Skraypers printed 63: the Tandori Agent is
     // printed under the Tandori R.C.C. as most Tandori's training, so it
     // pairs only with the tandori R.C.C.
-    'tandori-agent'];
+    'tandori-agent',
+    // Rifts Dimension Book 14: The Thundercloud Galaxy printed 74: the
+    // Shakdan Doctor/Interrogator is the training of a race "dedicated to
+    // medicine and science", so it pairs only with the shakdan R.C.C.
+    'shakdan-doctor-interrogator'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
