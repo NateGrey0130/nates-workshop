@@ -1,8 +1,8 @@
 # Rifts Dimension Book 13: Fleets of the Three Galaxies — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — all 72 spells are in: space spells of levels one to fifteen (printed 113-126, 64 rows) and the 8 New Temporal Magic spells (126-128); gear, vehicles and NPCs remain. (2026-12-04)
 
-**Rows citing this book:** none
+**Rows citing this book:** spells 72
 
 Slug `fleets-of-the-three-galaxies`. Cached 2026-12-03 from
 `Rifts- Dimension Book 13 Phaseworld Fleets of the Three Galaxies.pdf`, 130 PDF
@@ -104,8 +104,8 @@ import used `speed_air`) and no link from a carrier to its craft.
 
 The Three Galaxies (DB 6) is cited here for hull breachers, a mini-missile, a
 shadow ship, fighters and a scanner. Diff the Techno-Wizard missiles and gear
-against it before either imports them. Spell levels and P.P.E. have not all been
-checked on renders. One known correction: Meteor Swarm in Space is level 12.
+against it before either imports them. Every spell's level and P.P.E. was read
+off a render in the two spells batches (Meteor Swarm in Space is level 12).
 
 ## Open for Nate
 
@@ -119,7 +119,24 @@ checked on renders. One known correction: Meteor Swarm in Space is level 12.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `fleets-of-the-three-galaxies` registered; no rows |
+| 2026-12-03 | `pal/data/fleets-of-the-three-galaxies-spells-1` | the 32 space spells of levels one to seven (printed 113-119), each named `Space: <name>` in tradition `space` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +32; applied `--remote` before the merge |
+| 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-spells-2` | the 32 space spells of levels eight to fifteen (printed 119-126) as `Space: <name>` in tradition `space`, and the 8 New Temporal Magic spells (126-128) as `Temporal: <name>` in tradition `temporal` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +40; applied `--remote` before the merge |
+
+Choices in the spells-1 batch: the printed P.P.E. is stored and the optional
+double cost for casters not native to the Three Galaxies (p.112) is a sentence
+in each description; a variable cost keeps its minimum in `ppe` and the
+schedule in `ppe_note`; Distress Call keeps both of the durations its stat block
+and description give; Locate Life Signs keeps the printed 100 miles over the
+metric misprint.
+
+Choices in the spells-2 batch: the same P.P.E. handling as spells-1; each
+space level comes from its section heading (Meteor Swarm in Space under Level
+Twelve, p.123) and each temporal spell from its own "Considered an Nth level
+spell" line; Nova Blast stores 30, the render's figure, over the mis-set text
+layer; two misprints are read as meant (Micrometeorites' "+5 M.D. per to
+level" as per level, Summon Ion Storm's "1 mile (1.6 m)" as 1.6 km).
 
 ### What remains
 
-Everything under *Extraction plan*.
+Under *Extraction plan*: steps 2-4 (gear, vehicles, notable NPCs). Step 1 is
+done.

@@ -491,6 +491,36 @@
    "total": 25
   },
   {
+   "slug": "three-galaxies",
+   "title": "Rifts Dimension Book 6: The Three Galaxies",
+   "code": "three-galaxies",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     15
+    ],
+    [
+     "Creatures",
+     9
+    ],
+    [
+     "Gear",
+     88
+    ],
+    [
+     "Notable NPCs",
+     3
+    ],
+    [
+     "Vehicles",
+     17
+    ]
+   ],
+   "total": 132
+  },
+  {
    "slug": "megaverse-builder",
    "title": "Rifts Dimension Book 7: Megaverse Builder",
    "code": "megaverse-builder",
@@ -511,6 +541,32 @@
     ]
    ],
    "total": 14
+  },
+  {
+   "slug": "naruni-wave-two",
+   "title": "Rifts Dimension Book 8: Naruni Wave Two",
+   "code": "naruni-wave-two",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Gear",
+     66
+    ],
+    [
+     "Notable NPCs",
+     1
+    ],
+    [
+     "Vehicles",
+     21
+    ]
+   ],
+   "total": 89
   },
   {
    "slug": "rue",

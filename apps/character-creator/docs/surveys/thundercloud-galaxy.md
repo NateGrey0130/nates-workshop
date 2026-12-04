@@ -1,8 +1,8 @@
 # Rifts Dimension Book 14: The Thundercloud Galaxy — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — gear part 1 (Dominator weapons and devices and the Gene-Tech chemicals and devices, printed 27-38, 32 rows) is in; the exotic weapons (112-114), vehicles, classes and creatures remain. (2026-12-03)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 32
 
 Slug `thundercloud-galaxy`. Cached from
 `Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf`, 162 PDF pages.
@@ -244,8 +244,20 @@ What is deliberately left, with the reason for each:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built (162 pp), survey written, offset 1 verified. No D1 change. |
+| 2026-12-03 | `pal/data/thundercloud-galaxy-gear-1` | `~424-thundercloud-galaxy-gear-1.sql`: 32 `gear` rows from printed 27-38 (6 Dominator guns, 6 Molecular Blades, Sensor Spoofers, Time Dilation Disc, 9 Gene-Tech chemicals, 9 Gene-Tech devices). Figures off 130 dpi renders, checked by an independent row. Applied `--remote` before the merge. |
+
+Choices in this batch: Molecular Blades are six rows (one per blade type, each
+with the entry's single printed price range); the Physical Booster is one row
+for its five types; a price range is stored by its low end with the whole range
+in `cost_note`; the Time Dilation Disc has no printed price and stores NULL;
+the chemicals keep their printed names, their slugs carry `gene-tech-`; the
+Restoration Machine's alteration table is summarised in its description; an
+item's own M.D.C. is in its text, and the `mdc` column holds only the Flight
+Vest's 30 points of upper-body armor.
 
 ### What remains
 
-Everything in the extraction plan. No row cites this book, so
-`source-coverage.mjs` was not run for it.
+- Gear: the exotic weapons and equipment (112-114).
+- Vehicles: the two Dominator Auto-Armors (29-31) and the seven on 115-121.
+- Classes (18) and creatures (9), per the extraction plan.
+- `source-coverage.mjs` was not run for this book.
