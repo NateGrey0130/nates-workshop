@@ -1,8 +1,8 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races), and nine of the sixteen vehicles plus the Artifact (vehicles-1); seven vehicles, creatures and NPCs remain. (2026-12-04)
+**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races), and all sixteen vehicles plus the Artifact (vehicles-1 and vehicles-2); creatures and NPCs remain. (2026-12-04)
 
-**Rows citing this book:** classes 15, gear 88, vehicles 10
+**Rows citing this book:** classes 15, gear 88, vehicles 17
 
 **MOS:** fwc-technical-specialist 9 choose 2, fwc-insurrectionist 5 choose 1
 
@@ -144,8 +144,8 @@ Crawler (102), Floating Horrors (103-104). The Sapphire Cobra also appears on 59
 | Draygon Dragon Fang (DI-DF2000) | 141-142 |
 | Draygon Nova fighter (DI-N500 and N501/CG, one entry) | 142-143 |
 | Arcane Mark X Nexus battleship (ARC-X) | 144-146 |
-| Arcane Shuttle Mark XV (Mystic Breacher) | 146-148 |
-| Demon Star | 148-151 |
+| Arcane Shuttle Mark XV (Mystic Breacher) | 146-147 |
+| Demon Star | 148-150 |
 
 Plus 1: the Artifact (41-42), a planet-killer with a vessel-shaped block.
 
@@ -281,12 +281,27 @@ creature-like attributes that a gear row holds only as text.
 | 2026-12-04 | `pal/data/three-galaxies-classes-2` | three UWW O.C.C.s, printed 81-85, ladders 94-95: Obsidian Spell Thief, Space Warlock and Techno-Smithy, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Applied `--remote` before the merge (2026-12-04, read back: three published rows). Checked independently against 170 dpi renders of printed 81-85 and 94-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Space Warlock's Ley Line Walker abilities no longer cite Rifts Ultimate Edition, which the page does not name; Recognize Magic Items no longer claims the catalog has no row) |
 | 2026-12-04 | `pal/data/three-galaxies-classes-3` | seven classes, printed 86-95: Necron Warrior, Necron Witch and Necron Worker (each carrying the Necron race text of 86-87, no standalone race row), Nixie, Paratee, Skaa and Strata, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Nixie, Paratee, Skaa and Strata borrow the Ground Trooper & Necron Warrior ladder as inference. Applied `--remote` before the merge (2026-12-04, read back: seven published rows). Checked independently against 130 dpi renders of printed 86-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Strata's I.S.P. comes from a psychic P.C.C., as printed, not an O.C.C.; the Kreeghor dreadnaught defeated the Skaa fleet rather than destroying it) |
 | 2026-12-04 | `pal/data/three-galaxies-vehicles-1` | `~429`: 10 vehicles with 85 locations and 32 weapon entries, printed 41-42, 120-126, 133-139 (the Artifact; the Necron Gona'grek OPA-101, Posh OSF-Delta and Behemoth OCC-3000; the Argon gas miner, GC-45 gas collector, Goliath AMX-3000, Explorer LC-45, Oni Shadow Ship and Stargazer Starfish), every figure off 110 dpi renders; re-diffed `--remote` by name, 0 of 10 held. Applied `--remote` before the merge (2026-12-04, read back: 10 vehicles, 85 locations, 32 weapon entries). Checked independently against 110 dpi renders of printed 41-42, 120-126 and 133-139: every figure, name, page citation and location and weapon list agreed with the page; one text fix (the Pentarken belts hold the debris of at least a thousand ships, not perhaps a thousand) |
+| 2026-12-04 | `pal/data/three-galaxies-vehicles-2` | `~430`: 7 vehicles with 51 locations and 28 weapon entries, printed 139-150 (the Star Streaker LX-0524; the Draygon Star Hawk DI-SH50, Dragon Fang DI-DF2000 and Nova DI-N500/N501; the Arcane Mark X Nexus Battleship and Arcane Shuttle Mark XV; the Demon Star), every figure off 110 dpi renders; re-diffed `--remote` by name, 0 of 7 held. Applied `--remote` before the merge (2026-12-04, read back: 7 vehicles, 51 locations, 28 weapon entries). Checked independently against 130 dpi renders of printed 139-150: every figure, name, page citation and location and weapon list agreed with the page; two text fixes (the Cosmo-Knights hunted the Demon Stars with a ragtag fleet of then-unaligned races from the UWW, not an allied UWW fleet; the Meteor Cannons are the first weapons shut down when the mystic generator is damaged) |
 
 ### What remains
 
 Everything under *Extraction plan* except gear, the fifteen classes and the
-ten rows of vehicles-1: the seven vehicles of printed 139-151 (Star Streaker
-to Demon Star), creatures and notable NPCs.
+seventeen vehicle rows: creatures and notable NPCs.
+
+### Calls taken in vehicles-2
+
+- The page ranges are 146-147 for the Arcane Shuttle and 148-150 for the
+  Demon Star (renders); printed 151 starts the cargo tables.
+- A numbered entry listing carried craft or crew (Star Streaker 2, Arcane
+  Mark X 7) is text, not a weapon row, as in vehicles-1.
+- The Nova's two models are one row, as printed; `cost` is the DI-N500's 90
+  million, the DI-N501/CG's 100 million in `cost_note`.
+- The Mark X's 25 billion is a manufacturing cost (not sold outside the UWW);
+  the Demon Star's `cost` is the low end of a hypothetical 70-100 billion.
+- The Demon Star's magic abilities (entry 5) are a weapon row with no damage,
+  the five spells in its note (not taken: prose in the description only).
+- The Dragon Fang's heading is Dragon Fang; it is named Draygon Dragon Fang.
+  The Mark X's printed Hanger Bay is stored as Hangar Bay.
 
 ### Calls taken in vehicles-1
 
