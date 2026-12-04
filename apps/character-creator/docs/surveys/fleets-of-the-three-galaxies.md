@@ -1,8 +1,8 @@
 # Rifts Dimension Book 13: Fleets of the Three Galaxies — survey
 
-**Status:** `importing` — all 72 spells, 17 gear rows (printed 99-107) and the 6 notable NPCs are in; the vehicles remain. (2026-12-04)
+**Status:** `importing` — all 72 spells, 17 gear rows (printed 99-107), the 6 notable NPCs and the first 9 vessels (printed 33-60) are in; the rest of the vehicles remain. (2026-12-04)
 
-**Rows citing this book:** gear 17, spells 72, notable_npcs 6
+**Rows citing this book:** gear 17, vehicles 9, spells 72, notable_npcs 6
 
 Slug `fleets-of-the-three-galaxies`. Cached 2026-12-03 from
 `Rifts- Dimension Book 13 Phaseworld Fleets of the Three Galaxies.pdf`, 130 PDF
@@ -122,6 +122,7 @@ off a render in the two spells batches (Meteor Swarm in Space is level 12).
 | 2026-12-03 | `pal/data/fleets-of-the-three-galaxies-spells-1` | the 32 space spells of levels one to seven (printed 113-119), each named `Space: <name>` in tradition `space` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +32; applied `--remote` before the merge |
 | 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-spells-2` | the 32 space spells of levels eight to fifteen (printed 119-126) as `Space: <name>` in tradition `space`, and the 8 New Temporal Magic spells (126-128) as `Temporal: <name>` in tradition `temporal` (ruling 2026-12-03); every name, level, cost and stat line read off a render; re-diffed against production first, none held; catalog moves by spells +40; applied `--remote` before the merge |
 | 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-gear-npcs` | 17 gear rows (printed 99-107: boarding tools, two cruise missiles, the hull patcher, the three environmental armor grades, two EVA packs, the survival pack, the multi-tool, the Altess Officer Jump Suit, two Golgan armors, the G-44 and G-88) and the 6 notable NPCs (33, 40, 53, 71, 82, 94); the held AMM-Mark 12 and NM-Mark 20 brought to p.91 with the old figures noted; every figure read off a render; re-diffed against production first, none held; catalog moves by gear +17, notable NPCs +6; applied `--remote` before the merge |
+| 2026-12-04 | `pal/data/fleets-of-the-three-galaxies-vehicles-1` | 9 vessels of printed 33-60 (Altess Yannar and Zhokil, CAF Araneae and Emancipation, the Dominator Star Fortress, Golgan Jesstra, Haelra, Bindas and Sylnor) with 96 locations and 32 weapon entries, via `vessel-sql.mjs`; every figure read off a render and re-checked by an independent pass; re-diffed against production first, none held; catalog moves by vehicles +9; applied `--remote` before the merge |
 
 Choices in the spells-1 batch: the printed P.P.E. is stored and the optional
 double cost for casters not native to the Three Galaxies (p.112) is a sentence
@@ -151,8 +152,21 @@ limit take this book's figures with the old ones noted, and both rows keep
 their Dimension Book 6 citation, so neither survey's row count moves. The
 Altess Advocate robot (104-105) is left for the vehicles rows.
 
+Choices in the vehicles-1 batch: the Dominator Star Fortress is a vehicle row
+(ruling 2026-12-03), its Dominator technology of p.48 in its description and
+its temporal shielding a numbered weapon as the book numbers it; seven ships
+print no main body, so `mdc_main_body` is NULL and the forward, midships and
+aft hull sections are locations with what losing each does in `mdc_note`; FTL
+goes in `speed_air` as the Sourcebook import stored it, carried craft and
+troops in `passengers`, force fields as locations; numbered entries that are
+not weapons (systems of note, the Jesstra's bonuses, the Sylnor's ECM field)
+are described in the row; book slips (the Araneae's force field total, the
+Dominator's shield diameter, the Jesstra's missile payload) are stored as
+printed and named in the row.
+
 ### What remains
 
-Under *Extraction plan*: step 3 (vehicles, with the Altess Advocate robot).
+Under *Extraction plan*: step 3 (vehicles, with the Altess Advocate robot),
+less the 9 vessels of printed 33-60 now in.
 Steps 1, 2 and 4 are done: 17 gear rows rather than the about 23 estimated,
 because the three TW missiles were already held and the counts were headings.
