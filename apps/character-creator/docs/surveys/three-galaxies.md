@@ -213,7 +213,11 @@ Run against **production** (`--remote`), 2026-12-03.
   World 151) and `Robot Combat Elite`, beside per-model `Robot Combat Elite: X`
   rows. Ruling taken: the Air/Space Corps' "select two Star Fighter Elites" is
   one `Fighter Combat: Elite` grant whose note names two, and its "select one
-  Robot Combat Elite" is the generic row. No finding: the rows exist.
+  Robot Combat Elite" is the generic row. Checked again by row 8 the same
+  day: the rows exist, but robot elite training also has per-model rows and
+  fighter elite training has none, so the two fighter elites the page grants
+  are held as one row whose bonuses apply in any fighter. Filed as
+  `BOOK-INGEST-AUDIT` F149.
 
 ## Overlap with sibling surveys
 
@@ -261,7 +265,7 @@ creature-like attributes that a gear row holds only as text.
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, offset +1 verified; no rows |
 | 2026-12-03 | `pal/data/three-galaxies-gear-1` | `~421`: 57 gear rows, printed 104-120 (scanners and add-ons, medical, Draygon, Strata and Necron weapons and armour) |
 | 2026-12-04 | `pal/data/three-galaxies-gear-2` | `~428`: 31 gear rows, printed 127-132, 143-144, 159-160 (14 ship weapon families, 5 missiles, 5 star drives, 3 Draygon fighter accessories, 4 cargo containers); applied `--remote` before the merge. Checked independently against 170 dpi renders of all ten pages: every figure agreed; four text fixes (the Nexus Battle Cruiser's name, the fold drive's unprinted "not on the market", the rocket booster's "all its fuel", the Giant Can's 22,000 cubic feet) |
-| 2026-12-04 | `pal/data/three-galaxies-classes-1` | five FWC O.C.C.s, printed 76-80, ladders 95: Ground Trooper, Technical Specialist (with its nine M.O.S. packages), Insurrectionist, Medic and Air/Space Corps, one `add-<id>-class.sql` each, every figure off renders; no catalog stubs. Armour, vehicles and power armour the pages name no catalog model for are in prose. Applied `--local`; the `--remote` apply is the shipping row's |
+| 2026-12-04 | `pal/data/three-galaxies-classes-1` | five FWC O.C.C.s, printed 76-80, ladders 95: Ground Trooper, Technical Specialist (with its nine M.O.S. packages), Insurrectionist, Medic and Air/Space Corps, one `add-<id>-class.sql` each, every figure off renders; no catalog stubs. Armour, vehicles and power armour the pages name no catalog model for are in prose. Applied `--local`; the `--remote` apply is the shipping row's. Checked independently against renders of printed 76-80 and 95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; one fix (the Technical Specialist's printed duffel bag, now the Duffle Bag row); `BOOK-INGEST-AUDIT` F149 filed for the fighter elites |
 
 ### What remains
 
