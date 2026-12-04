@@ -89,7 +89,7 @@ skills:
 special_abilities:
   - { name: "Magic and Hormone Treatments", description: "+1D4 P.E. and +1D4x5 physical S.D.C.; a member of an M.D.C. race gets +2D6 M.D.C. instead of the S.D.C. The treatments also raise P.P.E., which the base P.P.E. already includes, and cost -2 P.B. Less extensive than the Warlock Marines'' treatments." }
   - { name: "Combat and Resistance Training", description: "+1 to initiative, +2 instead when spell casting. Potions and training give +2 to save vs magic at level one and +1 at levels 3, 6, 9 and 12, and +3 to save vs psionics and mind-controlling drugs. All in addition to attribute and skill bonuses." }
-  - { name: "Ley Line Walker Abilities", description: "Has all the abilities of the Ley Line Walker numbered 1 to 7 (Rifts Ultimate Edition)." }
+  - { name: "Ley Line Walker Abilities", description: "Has all the abilities of the Ley Line Walker numbered 1 to 7. The page names no edition of the Ley Line Walker." }
   - { name: "Spell Knowledge as a Traditional or Air Warlock", description: "A Space Warlock aligned to the Elements is rolled up as a traditional Warlock instead (Rifts Conversion Book One, Revised), limited as that O.C.C. is, plus one Space oriented spell at levels 2, 4, 6, 8, 10, 12 and 14. An Air Warlock may instead select one Space spell every level from level two. The sixteen starting picks and two spells per level on this sheet are the wizard-like caster''s." }
   - { name: "UWW Military Spells", description: "While still in the UWW military, a Space Warlock can learn an additional two spells of any level up to 12th, at the G.M.''s discretion: spells are given as rewards for service and for acts of bravery beyond the call of duty." }
 restrictions:
