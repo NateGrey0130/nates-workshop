@@ -315,6 +315,12 @@ is left is what that section leaves on purpose.
   (500-100 credits an ounce).
 - Climbing printed as two figures (92/82%, 40%/30%) stores the first.
 - No NPC attack rows: the three blocks print no attack damage of their own.
+- Independent check, 2026-12-04: every figure, name, list and page citation of
+  the 12 rows compared with renders of cache p060-p062, p070-p071 and
+  p097-p105. Every figure matched; two prose glosses were corrected: Master
+  Fesh's race (the page says he is a Splugorth genetic experiment, not
+  possibly one) and the Solar Leech's size (it starts at 3 feet; the page
+  does not say it hatches).
 
 ### Calls taken in vehicles-2
 
