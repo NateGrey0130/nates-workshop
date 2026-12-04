@@ -1,8 +1,8 @@
 # Rifts Dimension Book 8: Naruni Wave Two — survey
 
-**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and the first part of step 4 (7 power armors and 2 robots) are in production; the rest of step 4 and steps 5-6 are planned. (2026-12-03)
+**Status:** `importing` — steps 1-3 of the plan (39 weapon, ammunition and power supply rows; 27 armor, pack, drone and mine rows; the three held K-HEX rows at the p.95 prices) and step 4 (7 power armors and 2 robots; 12 drone fighters, cycles, ground vehicles, aircraft and the Wrath of God, checked against the renders) are in production; steps 5-6 are planned. (2026-12-03)
 
-**Rows citing this book:** gear 66, vehicles 9
+**Rows citing this book:** gear 66, vehicles 21
 
 Slug `naruni-wave-two`. Cached 2026-12-03 from
 `Rifts- Dimension Book 8 Naruni Wave Two.pdf`, 98 PDF pages, **scan (no text
@@ -95,8 +95,9 @@ and 17 priced upgrades on printed 38-39; the count holds it as one row.
 
 The Tech-Warrior and Razor model codes were first read from damaged OCR as
 IA-TWPA and DXL-07; 300 dpi renders read in step 4 give NE-1A-TWPA, with a
-digit one, and NE-DXZ-07, the Hammer's prefix. J-TA15 and OXWP are
-read from damaged OCR and need a render.
+digit one, and NE-DXZ-07, the Hammer's prefix. A 300 dpi render in step 4
+reads the Javelin's heading as NE-J-TA15, a digit one. OXWP is read from
+damaged OCR and needs a render.
 
 ## Catalog diff
 
@@ -183,6 +184,7 @@ About 87 rows, plus vehicle weapon and location rows.
 | 2026-12-03 | pal/data/naruni-wave-two-weapons | extraction plan step 1: 39 gear rows in `~416-naruni-wave-two-weapons.sql` (10 Ripper Vibro-Blades, 5 plasma cartridges, 9 Slim-Line firearms, 2 Classic Earth rows, 10 other weapons, 3 power supplies), read off renders of printed 23-34, 41-42; checked against renders a second time; gear catalog +39; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-armor | extraction plan steps 2 and 3: 27 gear rows in `~417-naruni-wave-two-armor-drones-mines.sql` (7 body armors, 7 accessory packs, 4 equipment drones, 9 mines), read off renders of printed 36-44, 66-67, 88-95; the three held K-HEX rows brought to the p.95 prices by `~418-naruni-wave-two-held-price-fixes.sql`; gear catalog +27; checked against renders a second time; applied `--remote` before the merge |
 | 2026-12-03 | pal/data/naruni-wave-two-vehicles-1 | extraction plan step 4, first part: 9 vehicle rows (7 power armors, 2 robots) with 79 locations and 33 weapon entries in `~419-naruni-wave-two-power-armor-robots.sql`, read off renders of printed 44-65; the nine names were absent from production; checked against renders a second time (every figure, name, page citation and list agreed; NE-1A-TWPA and NE-DXZ-07 confirmed at 300 dpi; printed 45, 48, 58, 61 and 64 confirmed full-page art); vehicles catalog +9; applied `--remote` before the merge |
+| 2026-12-03 | pal/data/naruni-wave-two-vehicles-2 | extraction plan step 4, second part: 12 vehicle rows (2 drone fighters, 3 cycles, 3 ground vehicles, 3 aircraft and the Wrath of God Destroyer) with 108 locations and 28 weapon entries in `~420-naruni-wave-two-vehicles.sql`, from the OCR cache and renders of printed 67-88 (the Wrath of God's every figure off 300 dpi renders of printed 86-88); the four names checked were absent from production; vehicles catalog +12; checked against renders of printed 67-88 a second time (every figure, name, page citation and list agreed but two: the Javelin's wing launchers now carry their small-target mark, and a missing space in the Wrath of God's row); applied `--remote` before the merge, its four read-backs holding (12 machines, 108 locations, 28 weapon entries, main bodies equal to `mdc_main_body`) |
 
 ### Calls taken in step 1
 
@@ -264,3 +266,33 @@ Taken 2026-12-03 under the same standing rulings.
   320 round arm magazine called 120 bursts; the Sun Chariot's weapon 4 headed
   Plasma Swords while its text and location list call them Vibro-Swords.
 - Printed 48 is full-page art, as are 45, 58, 61 and 64.
+
+### Calls taken in step 4, the other vehicles (vehicles-2)
+
+Taken 2026-12-03 under the same standing rulings.
+
+- Robot combat programming, sensors, elite-pilot bonuses and camouflage are
+  described in each vehicle row, not stored as weapons, so the weapon ordinals
+  keep the book's numbers (not taken: a weapon row each). The Wrath of God's
+  drones (7), nano-regeneration (8), sensors (9), bonuses (10),
+  invulnerabilities (11) and skills (12) are in its row the same way.
+- The Spitfire, Rover and Pathfinder have no weapon rows: the book prints none.
+- The Quad-Wing's pilot location has mdc NULL, its 110 M.D.C. force field in
+  the note (not taken: a force field location).
+- The Wrath of God has three main bodies, one per section (forward 10,000,
+  primary 15,000, rear 7,000), each a `Main Body: <section>` location as the
+  Thundersword's are; `mdc_main_body` holds the primary section's 15,000, the
+  one whose loss shuts the vessel down (not taken: the 32,000 sum). Its class
+  is `vehicle`, as the other eleven are (not taken: `ship`).
+- The drones printed on 66-67 and 88-89 are gear, in step 3, not vehicle rows.
+- Printed slips are stored as printed and named in the row: the Rover's power
+  system; the Star Dragon's crew and energy life, and its heading NE-SDSR-2000
+  beside NE-SDSF-2000 in its stat block; Combat Bike Nine's light/medium gun;
+  the Javelin's 30 ton cargo beside a 13 ton weight; the Wrath of God's
+  long-range missile range of 500 to
+  1000 given as 880 to 1600 km, its ram damage to targets stuck (struck), and a
+  secondary force field its note names and its M.D.C. table does not.
+- The Javelin marks its wing launchers and propulsion systems with a single
+  asterisk and prints no footnote for it; the propulsion systems' note gives
+  -3, and the launchers' row says the mark is printed with no figure (not
+  taken: assuming -3 for them).
