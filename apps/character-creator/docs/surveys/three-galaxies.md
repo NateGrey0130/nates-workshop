@@ -1,6 +1,6 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races), and all sixteen vehicles plus the Artifact (vehicles-1 and vehicles-2); creatures and NPCs remain. (2026-12-04)
+**Status:** `imported` — all four steps of the extraction plan (branches in the Ledger): 88 gear, 15 classes, 17 vehicles, 9 creatures, 3 notable NPCs. What was left out on purpose is under *Extraction plan*. (2026-12-04)
 
 **Rows citing this book:** classes 15, gear 88, vehicles 17
 
@@ -118,13 +118,16 @@ NPC-only exclusions: the book states no list of non-playable entries.
 ### Notable NPCs (3)
 
 Slither (60-61), Master Fesh, real name Marock Fond (69), Red Lotus, real name
-Asao Sasaki (70-71). Other people named in adventure hooks have no block.
+Asao Sasaki (69-70; renders of cache p070-p071, corrected from 70-71). Other
+people named in adventure hooks have no block.
 
 ### Creatures (8, or 9)
 
-Sapphire Cobra (96), Solar Leech (96-97), Space Coral Creature (97), Void Zombie
-(98), Demon Planet (99-101), Crater Tentacles (101), Surface Crawler (102), Gut
-Crawler (102), Floating Horrors (103-104). The Sapphire Cobra also appears on 59.
+Sapphire Cobra (96), Solar Leech (96-97), Space Coral Creature (97-98), Void
+Zombie (98-99), Demon Planet (99-101), Crater Tentacles (101-102), Surface
+Crawler (102), Gut Crawler (102-103), Floating Horrors (103-104); ranges read
+off renders by `pal/data/three-galaxies-beings`. The Sapphire Cobra also has
+quick stats on 59, matching its full block.
 
 ### Vehicles (16, plus 1)
 
@@ -282,11 +285,34 @@ creature-like attributes that a gear row holds only as text.
 | 2026-12-04 | `pal/data/three-galaxies-classes-3` | seven classes, printed 86-95: Necron Warrior, Necron Witch and Necron Worker (each carrying the Necron race text of 86-87, no standalone race row), Nixie, Paratee, Skaa and Strata, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Nixie, Paratee, Skaa and Strata borrow the Ground Trooper & Necron Warrior ladder as inference. Applied `--remote` before the merge (2026-12-04, read back: seven published rows). Checked independently against 130 dpi renders of printed 86-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Strata's I.S.P. comes from a psychic P.C.C., as printed, not an O.C.C.; the Kreeghor dreadnaught defeated the Skaa fleet rather than destroying it) |
 | 2026-12-04 | `pal/data/three-galaxies-vehicles-1` | `~429`: 10 vehicles with 85 locations and 32 weapon entries, printed 41-42, 120-126, 133-139 (the Artifact; the Necron Gona'grek OPA-101, Posh OSF-Delta and Behemoth OCC-3000; the Argon gas miner, GC-45 gas collector, Goliath AMX-3000, Explorer LC-45, Oni Shadow Ship and Stargazer Starfish), every figure off 110 dpi renders; re-diffed `--remote` by name, 0 of 10 held. Applied `--remote` before the merge (2026-12-04, read back: 10 vehicles, 85 locations, 32 weapon entries). Checked independently against 110 dpi renders of printed 41-42, 120-126 and 133-139: every figure, name, page citation and location and weapon list agreed with the page; one text fix (the Pentarken belts hold the debris of at least a thousand ships, not perhaps a thousand) |
 | 2026-12-04 | `pal/data/three-galaxies-vehicles-2` | `~430`: 7 vehicles with 51 locations and 28 weapon entries, printed 139-150 (the Star Streaker LX-0524; the Draygon Star Hawk DI-SH50, Dragon Fang DI-DF2000 and Nova DI-N500/N501; the Arcane Mark X Nexus Battleship and Arcane Shuttle Mark XV; the Demon Star), every figure off 110 dpi renders; re-diffed `--remote` by name, 0 of 7 held. Applied `--remote` before the merge (2026-12-04, read back: 7 vehicles, 51 locations, 28 weapon entries). Checked independently against 130 dpi renders of printed 139-150: every figure, name, page citation and location and weapon list agreed with the page; two text fixes (the Cosmo-Knights hunted the Demon Stars with a ragtag fleet of then-unaligned races from the UWW, not an allied UWW fleet; the Meteor Cannons are the first weapons shut down when the mystic generator is damaged) |
+| 2026-12-04 | `pal/data/three-galaxies-beings` | `~431`: 9 creatures with 28 attacks, printed 96-104 (Sapphire Cobra, Solar Leech, Space Coral Creature, Void Zombie, the Demon Planet and its Crater Tentacles, Surface Crawler, Gut Crawler and Floating Horrors), and 3 notable NPCs, printed 60-61 and 69-70 (Slither, Master Fesh, Red Lotus), through `bestiary-sql.mjs`, every figure off 110 dpi renders; re-diffed `--remote` by name and slug, 0 of 12 held. Applied `--local`; not yet `--remote` (the shipping row applies it before the merge) |
 
 ### What remains
 
-Everything under *Extraction plan* except gear, the fifteen classes and the
-seventeen vehicle rows: creatures and notable NPCs.
+Nothing under *Extraction plan*: gear, the fifteen classes, the seventeen
+vehicle rows and the nine creatures and three notable NPCs are all in. What
+is left is what that section leaves on purpose.
+
+### Calls taken in beings
+
+- The Demon Planet is a creature row (batch ruling, 2026-12-03). Its P.S.
+  (supernatural, see its attacks), P.P. (varies) and Spd (Mach 10 or FTL) are
+  not stored; `mdc` is the main body, every other location in `pools_note`.
+- Its four defenders are rows of their own, slugs prefixed `demon-planet-`;
+  the Crater Tentacles print no attributes, so theirs is NULL, and `mdc` is per
+  tentacle.
+- The Solar Leech's Spd (Mach 1 or higher, by size) is not stored, as no
+  formula holds it; its size-scaled beam is one attack at the smallest size,
+  the scaling in the note. The Void Zombie's P.P.E. is none, so NULL; its
+  printed "kick 4D6, or 1D4 M.D." is kept as printed in the note.
+- Each M.D.C. creature's S.D.C.-world Hit Points, S.D.C. and A.R. go in
+  `pools_note`, `hp`/`sdc`/`ar` NULL, as in the Megaverse Builder bestiary.
+- Master Fesh's page prints only "10th" for his level; his O.C.C. is stored
+  as Galactic Tracer from the heading he sits under. Red Lotus's race is not
+  printed, so NULL. The Sapphire Cobra's venom price is kept as printed
+  (500-100 credits an ounce).
+- Climbing printed as two figures (92/82%, 40%/30%) stores the first.
+- No NPC attack rows: the three blocks print no attack damage of their own.
 
 ### Calls taken in vehicles-2
 
