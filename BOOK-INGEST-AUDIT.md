@@ -7313,3 +7313,39 @@ schema); medium on whether other books would use them until someone greps
 the held descriptions for `Prerequisite`. **Ongoing cost:** while declined,
 none; built, two columns every psionic import fills and a pick-time check in
 the wizard and in `validate-character.js`.
+
+### F149 - low - star fighter elite training is one generic row, so a class granting it in two fighter types holds one
+
+Rifts Dimension Book 6: The Three Galaxies prints for the FWC Air/Space Corps
+(printed 80) "Select two Star Fighter Elites" beside "Select one Robot Combat
+Elite". Elite training in Rifts is learned for one machine at a time. The
+catalog holds robot elite training both ways, a generic `Robot Combat Elite`
+and per-model `Robot Combat Elite: <model>` rows (eleven, from the Glitter Boy
+to the X-500 Forager), but fighter elite training only as the generic
+`Fighter Combat: Elite` (Phase World p.151). A `--remote` query on 2026-12-04,
+`SELECT name FROM skills WHERE name LIKE '%Elite%'`, returned no
+`Fighter Combat: Elite: <fighter>` row. So
+`apps/character-creator/db/add-fwc-air-space-corps-class.sql` (branch
+`pal/data/three-galaxies-classes-1`) grants the generic row once, with a note
+asking the player to name the two fighter types on the sheet. The row's
+`level_bonuses` apply while flying any space fighter (its note, read the same
+day), so the character gets the elite bonuses in every fighter rather than in
+the two the book trains, and the sheet does not say which two were chosen.
+
+**Proposal:** add per-fighter elite rows only when a book names the fighter
+types an elite is for, in the shape of the per-model robot rows
+(`Fighter Combat: Elite: <fighter>`, each copying the generic row's
+`level_bonuses`), and let a class that grants "two of choice" grant a pick of
+two from them. The Three Galaxies names three Draygon fighters (Star Hawk,
+Dragon's Fang, Nova Bomber, printed 80) that would be the first rows.
+**Posture:** documentation only until taken; no schema, no code, no gate.
+**Evidence:** the query above and the render of printed 80, 2026-12-04;
+whether any other held class grants fighter elite in more than one type is
+**not measured** (four other classes grant the generic row, by a grep of
+`apps/character-creator/db/` for `name: "Fighter Combat: Elite"` the same day).
+
+**Confidence:** high that no per-fighter row exists (the query); medium that
+the generic row's scope matters at the table, since a pilot flies one fighter
+at a time. **Ongoing cost:** while declined, none; taken, three or more catalog
+rows per book that names fighter types, and a pick group on each class that
+grants elite training by type.
