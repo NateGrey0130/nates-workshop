@@ -569,6 +569,32 @@
    "total": 89
   },
   {
+   "slug": "fleets-of-the-three-galaxies",
+   "title": "Rifts Dimension Book 13: Fleets of the Three Galaxies",
+   "code": "fleets-of-the-three-galaxies",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Gear",
+     17
+    ],
+    [
+     "Notable NPCs",
+     6
+    ],
+    [
+     "Spells",
+     72
+    ],
+    [
+     "Vehicles",
+     26
+    ]
+   ],
+   "total": 121
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",
