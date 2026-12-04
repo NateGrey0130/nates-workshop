@@ -1,6 +1,6 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races); vehicles, creatures and NPCs remain. (2026-12-04)
+**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races), nine of the sixteen vehicles and the Artifact drafted (vehicles-1); seven vehicles, creatures and NPCs remain. (2026-12-04)
 
 **Rows citing this book:** classes 15, gear 88
 
@@ -280,11 +280,30 @@ creature-like attributes that a gear row holds only as text.
 | 2026-12-04 | `pal/data/three-galaxies-classes-1` | five FWC O.C.C.s, printed 76-80, ladders 95: Ground Trooper, Technical Specialist (with its nine M.O.S. packages), Insurrectionist, Medic and Air/Space Corps, one `add-<id>-class.sql` each, every figure off renders; no catalog stubs. Armour, vehicles and power armour the pages name no catalog model for are in prose. Applied `--remote` before the merge (2026-12-04, read back: five published rows). Checked independently against renders of printed 76-80 and 95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; one fix (the Technical Specialist's printed duffel bag, now the Duffle Bag row); `BOOK-INGEST-AUDIT` F149 filed for the fighter elites |
 | 2026-12-04 | `pal/data/three-galaxies-classes-2` | three UWW O.C.C.s, printed 81-85, ladders 94-95: Obsidian Spell Thief, Space Warlock and Techno-Smithy, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Applied `--remote` before the merge (2026-12-04, read back: three published rows). Checked independently against 170 dpi renders of printed 81-85 and 94-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Space Warlock's Ley Line Walker abilities no longer cite Rifts Ultimate Edition, which the page does not name; Recognize Magic Items no longer claims the catalog has no row) |
 | 2026-12-04 | `pal/data/three-galaxies-classes-3` | seven classes, printed 86-95: Necron Warrior, Necron Witch and Necron Worker (each carrying the Necron race text of 86-87, no standalone race row), Nixie, Paratee, Skaa and Strata, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Nixie, Paratee, Skaa and Strata borrow the Ground Trooper & Necron Warrior ladder as inference. Applied `--remote` before the merge (2026-12-04, read back: seven published rows). Checked independently against 130 dpi renders of printed 86-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Strata's I.S.P. comes from a psychic P.C.C., as printed, not an O.C.C.; the Kreeghor dreadnaught defeated the Skaa fleet rather than destroying it) |
+| 2026-12-04 | `pal/data/three-galaxies-vehicles-1` | `~429`: 10 vehicles with 85 locations and 32 weapon entries, printed 41-42, 120-126, 133-139 (the Artifact; the Necron Gona'grek OPA-101, Posh OSF-Delta and Behemoth OCC-3000; the Argon gas miner, GC-45 gas collector, Goliath AMX-3000, Explorer LC-45, Oni Shadow Ship and Stargazer Starfish), every figure off 110 dpi renders; re-diffed `--remote` by name, 0 of 10 held. Drafted by row 16, applied `--local` only; the independent render check and the `--remote` apply are later rows |
 
 ### What remains
 
-Everything under *Extraction plan* except gear and the fifteen classes:
-vehicles, creatures and notable NPCs.
+Everything under *Extraction plan* except gear, the fifteen classes and the
+ten rows of vehicles-1: the seven vehicles of printed 139-151 (Star Streaker
+to Demon Star), creatures and notable NPCs.
+
+### Calls taken in vehicles-1
+
+- The Artifact is a vehicle row (batch ruling, 2026-12-03) whose main body is
+  NULL: the page gives its M.D.C. only as billions. Its fighter drones are its
+  weapon entry 4, their M.D.C., size and three weapons in that entry's note
+  (not taken: a drone row of its own, outside the batch's ten).
+- A main body printed as a dice formula (Gona'grek, Posh, Behemoth) leaves
+  `mdc_main_body` NULL, the formula on the Main Body location. The Argon and
+  Goliath print hull thirds and halves and no main body, so theirs is NULL.
+- A numbered entry that lists carried craft or optional gear (Gona'grek 5,
+  Behemoth 6, Argon 4, Goliath 4, Explorer 7) is text, not a weapon row, under
+  the no-carrier-column ruling; FTL speeds are text in `speed_air`.
+- The Behemoth prints 10 Mini-Pseudo Appendages among its locations and 8 in
+  its weapon entry: both kept as printed. The Oni Shadow Ship prints no model
+  type. The GC-45 is named `GC-45 Gas Collector` (page heading: Gas Collector)
+  and the yacht `Stargazer Starfish` (heading: Starfish).
 
 ### Calls taken in classes-3
 
