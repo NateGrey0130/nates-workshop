@@ -2,7 +2,7 @@
 
 **Status:** `imported` — all four steps of the extraction plan (branches in the Ledger): 88 gear, 15 classes, 17 vehicles, 9 creatures, 3 notable NPCs. What was left out on purpose is under *Extraction plan*. (2026-12-04)
 
-**Rows citing this book:** classes 15, gear 88, vehicles 17
+**Rows citing this book:** classes 15, gear 88, vehicles 17, notable_npcs 3, creatures 9
 
 **MOS:** fwc-technical-specialist 9 choose 2, fwc-insurrectionist 5 choose 1
 
@@ -127,7 +127,9 @@ Sapphire Cobra (96), Solar Leech (96-97), Space Coral Creature (97-98), Void
 Zombie (98-99), Demon Planet (99-101), Crater Tentacles (101-102), Surface
 Crawler (102), Gut Crawler (102-103), Floating Horrors (103-104); ranges read
 off renders by `pal/data/three-galaxies-beings`. The Sapphire Cobra also has
-quick stats on 59, matching its full block.
+quick stats on 59-60 (cache p060-p061), matching its full block: attributes,
+M.D.C., five attacks, venom and skill percentages read off a render of cache
+p060-p061 on 2026-12-04.
 
 ### Vehicles (16, plus 1)
 
