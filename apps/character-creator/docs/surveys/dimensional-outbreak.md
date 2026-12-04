@@ -1,8 +1,8 @@
 # Rifts Dimension Book 12: Dimensional Outbreak — survey
 
-**Status:** `importing` — all of Demon Magic is in (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend), all 8 gear rows (printed 34-35 and 136-138), all 15 vehicles (printed 33, 124-140 and 150-164) and the 4 optional classes (printed 110-114 and 166-177); creatures and NPCs remain. (2026-12-04)
+**Status:** `importing` — all of Demon Magic is in (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend), all 8 gear rows (printed 34-35 and 136-138), all 15 vehicles (printed 33, 124-140 and 150-164), the 4 optional classes (printed 110-114 and 166-177) and 6 creatures (printed 114-124 and 169-172; the 3 planet defenders of 107-108 are held from Dimension Book 6); notable NPCs remain. (2026-12-04)
 
-**Rows citing this book:** classes 4, gear 8, vehicles 15, spells 62
+**Rows citing this book:** classes 4, gear 8, vehicles 15, spells 62, creatures 6
 
 Slug `dimensional-outbreak`. Cache built from
 `Rifts- Dimension Book 12 Dimensional Outbreak.pdf`, 194 PDF pages, **text
@@ -190,7 +190,8 @@ and Hellfire Bolt against Fire Bolt, are different).
 ## Extraction plan
 
 Step 1 is in, all 62 demon spells; step 2 is in, all 8 gear rows; step 3 is in, all
-15 vehicles; step 4 is in, all 4 classes (see *Ledger*). Estimated rows:
+15 vehicles; step 4 is in, all 4 classes; step 5 is in, 6 new creatures with
+3 held from Dimension Book 6 (see *Ledger*). Estimated rows:
 
 1. **Demon Magic**, pp.178-191: 48 new spells, plus up to 14 twins or none
    (question 2). Names and levels from pp.178-179, fields from descriptions.
@@ -256,6 +257,7 @@ Left deliberately:
 | 2026-12-04 | `pal/data/dimensional-outbreak-vehicles-1` | `~440`: 8 `gear` rows, the whole of extraction step 2 (printed 34-35 and 136-138): the UPT Phase Transceiver, the Hell Fury long-range and cruise missiles, the Elemental Fury medium-range, long-range and cruise missiles, the Blood Rifle (Demon Fleet) and the Ripper Vibro-Axe. `~441`: 8 `vehicles` rows with 63 locations and 24 weapon entries (printed 33 and 124-140): the PT-5500 monorail bullet train, the Bone Scout, Demon Fighter, Hell Bringer dropship, Soul Barge, Demon Fury frigate and Bone Maw carrier, and the Blood Bane power armor. Every figure read off 130 dpi renders (cache p126 is welded) and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 | 2026-12-04 | `pal/data/dimensional-outbreak-vehicles-2` | `~442`: 7 `vehicles` rows with 63 locations and 26 weapon entries (printed 150-152 and 156-164), the rest of extraction step 3: the SNS-450 Star Fire Drone and DCN-4500 Def-Com Nova Drone satellites, the W-D1 and W-FD1 Corrupted Warlock Power Armor, the NSF-119 Rapier stealth fighter, the NSF-1003 Espandon gun frigate and the NSC-10003 Conquistador assault cruiser; the book's vehicles now total 15 rows. Every figure read off 130 dpi renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 | 2026-12-04 | `pal/data/dimensional-outbreak-classes` | 4 `imported_classes` rows, the whole of extraction step 4, each an optional class needing the G.M.'s approval: `add-demon-knight-class.sql` (printed 110-114, an O.C.C. superseding its race), `add-mercurial-class.sql` (166-169), `add-star-hunter-class.sql` (172-175) and `add-zangerine-class.sql` (175-177), the last three R.C.C.s. No catalog rows were needed (`class-check --remote` ready, 0 warnings, on all four). Figures read off renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
+| 2026-12-04 | `pal/data/dimensional-outbreak-creatures` | `~443`: 6 `creatures` rows with 15 `stat_attacks`, extraction step 5: the Star Slayer Demon (printed 114-116), Phase Demon (116-118), Plasma Demon (118-120), Demonic Mortal (120-122), Greater Demonic Mortal (122-124) and Sparklit (169-172), none playable. The Surface Crawler, Floating Horror and Gut Crawler (107-108) are already held from Dimension Book 6 with the same figures, so are not rows. Written by `bestiary-sql.mjs`, every figure read off renders and independently re-checked against renders. Applied `--remote` before the merge; read-backs hold. |
 
 The choices the spells-2 batch took (2026-12-04), each the simplest faithful
 option:
@@ -328,6 +330,23 @@ option or a recorded ruling:
   Knight 110-114, Star Hunter 172-175, Zangerine 175-177), each block ending at
   the top of the next page.
 
+The choices the creatures batch took (2026-12-04), each the simplest faithful
+option or a recorded ruling:
+
+- **Surface Crawler, Floating Horror and Gut Crawler** (107-108) are not new
+  rows: production holds them from Dimension Book 6
+  (`demon-planet-surface-crawler`, `demon-planet-floating-horrors`,
+  `demon-planet-gut-crawler`), and this book reprints the same figures, so there
+  was nothing newer to take. Step 5 is 6 rows, not 9.
+- **The four optional races** are classes only (ruling of 2026-12-03), so the
+  Mercurial, Star Hunter and Zangerine have no creature rows; the Sparklit, a
+  possessing crystal with no player allowance, is a creature (`parasite`).
+- **Phase Demon** is filed `mutant`: the book calls it a mortal changed by an
+  FTL accident, not a true demon. **Demonic Mortal** and **Greater Demonic
+  Mortal** are `humanoid`, offered as villains as the book offers them.
+- **Greater Demonic Mortal** has no attributes of its own: the race modifiers,
+  M.D.C. and P.P.E. rules are in `pools_note`, with `attributes` NULL.
+
 ### What remains
 
-Extraction plan steps 5-6 (creatures, NPCs). `source-coverage.mjs` was not run.
+Extraction plan step 6 (notable NPCs). `source-coverage.mjs` was not run.
