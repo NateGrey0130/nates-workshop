@@ -1,8 +1,8 @@
 # Rifts Dimension Book 14: The Thundercloud Galaxy — survey
 
-**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and the first five classes (the three Denlech O.C.C.s, Bultungin and CheDive, 49-59); thirteen classes and the creatures remain. (2026-12-04)
+**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and the first ten classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman and Rompo, 49-72); eight classes and the creatures remain. (2026-12-04)
 
-**Rows citing this book:** classes 5, gear 45, vehicles 9
+**Rows citing this book:** classes 10, gear 45, vehicles 9
 
 Slug `thundercloud-galaxy`. Cached from
 `Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf`, 162 PDF pages.
@@ -247,6 +247,7 @@ What is deliberately left, with the reason for each:
 | 2026-12-03 | `pal/data/thundercloud-galaxy-gear-1` | `~424-thundercloud-galaxy-gear-1.sql`: 32 `gear` rows from printed 27-38 (6 Dominator guns, 6 Molecular Blades, Sensor Spoofers, Time Dilation Disc, 9 Gene-Tech chemicals, 9 Gene-Tech devices). Figures off 130 dpi renders, checked by an independent row. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-gear-2` | `~446-thundercloud-galaxy-gear-2.sql`: 13 `gear` rows from printed 112-114 (three Throwing Irons, two Patchwork Armors, Denlech Long Rifle, Tranquilizer Capture Gun, Trensik Rail Gun, Desslyth Variable Blast Rifle, four contra-gravity rifle accessories). `~447-thundercloud-galaxy-vehicles.sql`: 9 `vehicles` rows with 48 locations and 8 weapon entries from printed 29-31 and 115-121. Figures off 150 dpi renders. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-1` | Five classes, one `add-<id>-class.sql` each: `denlech-settler` (49-51), `denlech-keeper-of-the-forbidden` (51-52), `denlech-avenger` (52-54), `bultungin` (54-57, R.C.C. only), `chedive` (57-59). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
+| 2026-12-04 | `pal/data/thundercloud-galaxy-classes-2` | Five classes, one `add-<id>-class.sql` each: `exile` (59-63), `kasaro` (63-66), `kujamoya` (66-68), `mariman` (68-70), `rompo` (70-72, G.M. approval, 71). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 
 Choices in the gear-1 batch: Molecular Blades are six rows (one per blade type, each
 with the entry's single printed price range); the Physical Booster is one row
@@ -284,9 +285,31 @@ Main Body is its `mdc_base` and the other locations a natural ability, its
 per-sex extra attacks and psionics ride a pick-one sex group, and its psionics
 are type minor, inferred.
 
+Choices in the classes-2 batch: all five are R.C.C.s in one row each. The
+Exile and the Mariman name no ladder, so the occupation's applies; Kasaro,
+Kujamoya and Rompo print "Wilderness Scout or Spacer" and take the first named,
+copying production's `wilderness-scout` ladder. The Exile's Alternative O.C.C.
+(the Spacer plus one of nine MOS-style skill sets in place of the level-one
+O.C.C. Related Skills) is a restriction in prose with all nine sets transcribed.
+Kasaro and Kujamoya each print one stat block for a tribal R.C.C. and an
+optional O.C.C., so each is one row whose `occ_restrictions` name the allowed
+occupations, after the True Naruni. The Mariman's occupations are the
+men-of-arms group plus the Wilderness Scout and the Vagabond by id. Rompo is
+playable only with the G.M.'s approval (printed 71): tagged high-power, said in
+a restriction, every occupation group excepted as for the Bultungin, and its
+Hand to Hand: Expert priced at 2 as printed. Kujamoya's psionics are type minor,
+inferred, and its quills' M.D.C. is armor in prose, not `mdc_base`. Rolled
+skill counts are stored at their maximum with the roll in the note; conditional
+bonuses are prose.
+
 ### What remains
 
-- Classes 13 (Exile to Abatwa, 59-90) and creatures (9), per the extraction plan.
+- Classes 8 (Shakdan to Abatwa, 72-90) and creatures (9), per the extraction plan.
+- The Exile's Alternative O.C.C. replaces an occupation's related picks with a
+  skill set, which no key can carry; `BOOK-INGEST-AUDIT` `F131` (an ability
+  option cannot grant a skill) is the nearest finding and covers only the adding
+  half. No finding was filed for the replacing half, nor for Kasaro's and
+  Kujamoya's R.C.C. skills that a pairing should drop (said in a restriction).
 - The Keeper's 61-70 picks must come from one psionic category, which the
   picker does not enforce; it is said in the option. No finding was filed: the
   same rule on a Minor's two powers is recorded as not enforced under
