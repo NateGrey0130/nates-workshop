@@ -1,8 +1,8 @@
 # Rifts Dimension Book 12: Dimensional Outbreak — survey
 
-**Status:** `importing` — Demon Magic of levels one to three (printed 178-183, 23 rows) is in; demon magic of level four up, gear, vehicles, classes, creatures and NPCs remain. (2026-12-03)
+**Status:** `importing` — all of Demon Magic is in (printed 178-191, 62 rows: levels one to fourteen and the two Spells of Legend); gear, vehicles, classes, creatures and NPCs remain. (2026-12-04)
 
-**Rows citing this book:** spells 23
+**Rows citing this book:** spells 62
 
 Slug `dimensional-outbreak`. Cache built from
 `Rifts- Dimension Book 12 Dimensional Outbreak.pdf`, 194 PDF pages, **text
@@ -175,6 +175,13 @@ book.
 | Consume Soul | `Soulmancy: Consume Soul` | level 8 and 50 P.P.E. held, 9 and 60 here |
 | Summon Demon Planet | `Soulmancy: Summon Demon Planet` | 2,000 held, 42,000 in this book's lists |
 
+The Soulmancy line above lists seven names at levels four up and misses an
+eighth: Death by 1,000 Cuts, held as `Soulmancy: Death by 1,000 Cuts
+(Ritual)`. Of those eight, seven went in as linked rows (Blood Bath, Blood Mist,
+Blood Bolt, Demon Blade, Blood Lust, Death by 1,000 Cuts, Summon Demon Planet);
+Consume Soul shares only the name with `Soulmancy: Consume Soul` (World Book 35
+p.99, a captured life essence turned into P.P.E. or I.S.P.) and is not linked.
+
 These are matches of name, not of text. The extraction compares each entry
 before deciding between a `same_spell_as` link and nothing. The other 48 had no
 near match that is the same spell (for example Sense Good against Sense Evil,
@@ -182,7 +189,7 @@ and Hellfire Bolt against Fire Bolt, are different).
 
 ## Extraction plan
 
-Step 1's levels one to three are in (see *Ledger*). Estimated rows:
+Step 1 is in, all 62 demon spells (see *Ledger*). Estimated rows:
 
 1. **Demon Magic**, pp.178-191: 48 new spells, plus up to 14 twins or none
    (question 2). Names and levels from pp.178-179, fields from descriptions.
@@ -244,9 +251,25 @@ Left deliberately:
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | survey written from the 194-page text-layer cache, offset 1 verified. No D1 change. |
 | 2026-12-03 | `pal/data/dimensional-outbreak-spells-1` | `~423`: Demon Magic of levels one to three (printed 178-183), 23 `spells` rows in the tradition `demon-magic`, each named `Demon Magic: <name>`. Seven are linked rows (`same_spell_as`) carrying this book's figures: Death Trance (to `Soulmancy: Death Trance`), See the Invisible and Impervious to Poison (RUE rows, RUE's differing figures in `variant_note`), and Soulmancy Acid Blood Spit, Blood Splatter, Blood Armor and Blood Blade; the held rows are untouched. A variable cost keeps its minimum in `ppe` and its schedule in `ppe_note`; a spell with a killing sacrifice carries the two-action cast (p.178) in `casting_time`. Every figure read off renders (cache p179 is corrupt) and independently re-checked against 150 dpi renders. Applied `--remote` before the merge. |
+| 2026-12-04 | `pal/data/dimensional-outbreak-spells-2` | `~439`: Demon Magic of levels four to fourteen and the two Spells of Legend (printed 183-191), 39 `spells` rows in the tradition `demon-magic`, each named `Demon Magic: <name>`; the book's demon magic now totals 62 rows. Seven are linked rows (`same_spell_as`) to the held Soulmancy rows, which are untouched; Consume Soul is not linked (see *Catalog diff*). Every name, level, cost and stat line read off 130 dpi renders (cache p188, p190 and p192 are corrupt), one line of Curse: Corrupted Blood off a 300 dpi render, and independently re-checked against renders. Applied `--remote` before the merge. |
+
+The choices this batch took (2026-12-04), each the simplest faithful option:
+
+- **Names** come from the by-level list (p.178-179), except Demon Claws of Hate,
+  which the alphabetical list and the description heading both print so; the
+  by-level list's Demon Claw of Hate, and the alphabetical list's Summon Bat's
+  Disgrace and Summon Bat's Fool, are in `variant_note`.
+- **Summon Demon Planet** takes 42,000 in `ppe`, as both lists print it; the
+  description's itemized stages are in `ppe_note`, and the held Soulmancy row
+  keeps its 2,000.
+- **The two Spells of Legend** (Fire and Brimstone, Summon Demon Planet) take
+  level 15, as the held Soulmancy row does.
+- **Streaming Energy Snakes** keeps 20 in `ppe`; the 20% discount for killing a
+  live snake is in `ppe_note`.
+- **`casting_time`**: a spell whose sacrifice is a kill, and which states no
+  other casting time, carries the two-action cast of p.178.
 
 ### What remains
 
-Demon Magic of level four up (the Level Four heading on printed 183 to 191;
-the seven remaining held twins among them), then extraction plan steps 2-6.
+Extraction plan steps 2-6 (gear, vehicles, classes, creatures, NPCs).
 `source-coverage.mjs` was not run.
