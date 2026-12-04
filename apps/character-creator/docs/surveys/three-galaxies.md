@@ -1,8 +1,8 @@
 # Rifts Dimension Book 6: The Three Galaxies — survey
 
-**Status:** `importing` — gear is in (parts 1 and 2, 88 rows), the five FWC classes and the three UWW classes; vehicles, creatures, NPCs and the other seven classes remain. (2026-12-04)
+**Status:** `importing` — gear is in (parts 1 and 2, 88 rows) and all fifteen classes (FWC, UWW, Necron and other races); vehicles, creatures and NPCs remain. (2026-12-04)
 
-**Rows citing this book:** classes 8, gear 88
+**Rows citing this book:** classes 15, gear 88
 
 **MOS:** fwc-technical-specialist 9 choose 2, fwc-insurrectionist 5 choose 1
 
@@ -279,8 +279,25 @@ creature-like attributes that a gear row holds only as text.
 | 2026-12-04 | `pal/data/three-galaxies-gear-2` | `~428`: 31 gear rows, printed 127-132, 143-144, 159-160 (14 ship weapon families, 5 missiles, 5 star drives, 3 Draygon fighter accessories, 4 cargo containers); applied `--remote` before the merge. Checked independently against 170 dpi renders of all ten pages: every figure agreed; four text fixes (the Nexus Battle Cruiser's name, the fold drive's unprinted "not on the market", the rocket booster's "all its fuel", the Giant Can's 22,000 cubic feet) |
 | 2026-12-04 | `pal/data/three-galaxies-classes-1` | five FWC O.C.C.s, printed 76-80, ladders 95: Ground Trooper, Technical Specialist (with its nine M.O.S. packages), Insurrectionist, Medic and Air/Space Corps, one `add-<id>-class.sql` each, every figure off renders; no catalog stubs. Armour, vehicles and power armour the pages name no catalog model for are in prose. Applied `--remote` before the merge (2026-12-04, read back: five published rows). Checked independently against renders of printed 76-80 and 95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; one fix (the Technical Specialist's printed duffel bag, now the Duffle Bag row); `BOOK-INGEST-AUDIT` F149 filed for the fighter elites |
 | 2026-12-04 | `pal/data/three-galaxies-classes-2` | three UWW O.C.C.s, printed 81-85, ladders 94-95: Obsidian Spell Thief, Space Warlock and Techno-Smithy, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Applied `--remote` before the merge (2026-12-04, read back: three published rows). Checked independently against 170 dpi renders of printed 81-85 and 94-95: every figure, bonus, list and ladder agreed with the page and every skill base with the catalog base plus the printed bonus; two text fixes (the Space Warlock's Ley Line Walker abilities no longer cite Rifts Ultimate Edition, which the page does not name; Recognize Magic Items no longer claims the catalog has no row) |
+| 2026-12-04 | `pal/data/three-galaxies-classes-3` | seven classes, printed 86-95: Necron Warrior, Necron Witch and Necron Worker (each carrying the Necron race text of 86-87, no standalone race row), Nixie, Paratee, Skaa and Strata, one `add-<id>-class.sql` each, every figure off renders; `class-check --remote` ready on each, no catalog stubs. Nixie, Paratee, Skaa and Strata borrow the Ground Trooper & Necron Warrior ladder as inference. Applied `--local` only; the `--remote` apply is the shipping row's |
 
 ### What remains
 
-Everything under *Extraction plan* except gear and the eight FWC and UWW
-classes: vehicles, creatures, notable NPCs and the other seven classes.
+Everything under *Extraction plan* except gear and the fifteen classes:
+vehicles, creatures and notable NPCs.
+
+### Calls taken in classes-3
+
+- Nixie and Skaa take an O.C.C. too, not only Strata (their pages read "O.C.C.s:
+  No O.C.C.s with magic or psionics" and "Any that does not have psionics");
+  the class table above says otherwise. The Paratee takes none ("O.C.C.s: None
+  for the Paratee").
+- Nixie: male and female are two variants, from the page's parenthesised
+  female attributes and separate M.D.C.
+- Strata: the bar on O.C.C.s with cybernetics or bionics matches no O.C.C.
+  group, so it is prose; the picker does not enforce it.
+- Paratee: the page gives no psionic rank for its five powers; `minor` is an
+  inference. Underwater Navigation (88%) and the Skaa's scent tracking are
+  natural abilities, the catalog having no such rows.
+- Necron Witch: its one additional language is a `Language: Other` pick
+  (+20%), not a fixed grant; `regression` refused the fixed shape.
