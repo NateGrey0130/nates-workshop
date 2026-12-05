@@ -2,7 +2,7 @@
 
 **Status:** `importing` — all 101 super abilities shipped (batches 1-4); all nine notable NPCs with their gear, the Book of Heroes and the Paradise Ghoul (pp.11-13, 71-96); the class remains. (2026-12-05)
 
-**Rows citing this book:** gear 19, super_abilities 101, notable_npcs 9, creatures 1
+**Rows citing this book:** classes 1, gear 19, super_abilities 101, notable_npcs 9, creatures 1
 
 Slug `heroes-of-the-megaverse`. Cached 2026-12-03 from
 `Rifts- Dimension Book 15 Heroes of the Megaverse.pdf`, 114 PDF pages,
