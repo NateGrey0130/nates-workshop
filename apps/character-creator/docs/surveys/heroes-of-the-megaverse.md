@@ -1,6 +1,6 @@
 # Rifts Dimension Book 15: Heroes of the Megaverse — survey
 
-**Status:** `importing` — all 101 super abilities shipped (batches 1-4). (2026-12-05)
+**Status:** `importing` — all 101 super abilities shipped (batches 1-4); the Book of Heroes, the first four NPCs' gear, the NPCs and the Paradise Ghoul (pp.11-13, 71-83). (2026-12-05)
 
 **Rows citing this book:** gear 7, super_abilities 101, notable_npcs 4, creatures 1
 
@@ -215,6 +215,7 @@ templates), conversion advice, the names list, Hell Curse (nothing to store).
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-2` | `~477`: 18 super abilities, printed 44-52 (Control of Elementals runs onto 53), Heart of Darkness through Magic: Control of Elementals (all major, system NULL); `super_abilities` 414 -> 432 in production; no name collided, Insect Powers: Wingless is a new row beside the held Flight: Wingless; applied `--remote` before the merge; no new app gap, the granted skills, bonuses and M.D.C. are the shape `BOOK-INGEST-AUDIT.md` F153 already records |
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-3` | `~478`: 35 super abilities, printed 53-60 (Regenerative Healing runs onto 61), Magic: Death through Regenerative Healing (all major, system NULL); `super_abilities` 432 -> 467 in production; no name collided, Magic: Earth and Magic: Water are new rows beside the held Control Elemental Force: Earth and Water; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F154 (granted spells, psionics and P.P.E./I.S.P. pools are prose) |
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-4` | `~479`: the last 24 super abilities, printed 61-70, Shape Shifter: Dragon through Universal Being (all major, system NULL); `super_abilities` 467 -> 491 in production; no name collided, Teleporter and the four Shape Shifter entries are new rows beside the held Teleport and Shape Change; printed 70's right column is GM guidance and left out; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F155 (Raw Power and Multiple Powers grant further picks from the table, as prose) |
+| 2026-12-05 | `pal/data/heroes-of-the-megaverse-gear-npcs-1` | `~480`: 7 gear rows, printed 11-13 and 73-79 (the Book of Heroes, the Rune Saxophone, Skull Slasher, Little Becky, two armors and the Flo's Laser Staff); `~481`: 4 notable NPCs (Devil Sax Man, Dual-Mirrored Gridwork, the Flo, the Ghoul Queen), 1 creature (Paradise Ghoul, not playable) and 15 stat attacks, printed 71-83; no name collided; each NPC stored as its Hero Avatar with the living hero's figures in `bonuses_note`; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F156 (an NPC printed in two states keeps one) |
 
 ### What remains
 
