@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update, then the six playable races as classes; the notable NPCs to come. (2026-12-05)
+**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update, then the six playable races as classes, then the first 15 notable NPCs (pp.24-28 and 107-128); the rest of the notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, creatures 34
+**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, notable_npcs 15, creatures 34
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -147,6 +147,15 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 | 2026-12-05 | `pal/data/dyval-creatures-2` | `~464-dyval-creatures-2.sql`: 9 new creatures from pp.65-92 (Deevil Dragon, Pandemonium, Flying Horror, Infernal Sprite, Infernal Tri-Tops, Lava Serpent, Mimic, Shock Beast, Tiger Beast; Shock Beast and Tiger Beast `playable`) with 36 attacks; `~465-dyval-creatures-3.sql`: Devil Worm, Fire Scorpion and Ice Worm (92-95) with 14 attacks; `~466-dyval-creatures-4.sql`: Ice Golem, Winter Storm Ice Demon and Magma Golem (155-166) with 13 attacks. Creatures 897 to 912 `--remote`. None of the 15 slugs or names held `--remote` 2026-12-05. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-creatures-3` | `~467-dyval-deevils-1.sql`, `~468-dyval-deevils-2.sql`, `~470-dyval-deevils-3.sql` and `~471-dyval-deevils-4.sql`: Rifts rows for the 12 Deevils held from the Palladium Fantasy main book (Deevils, Devilkins, Dire Harpies, Fenry, Fiends, Gorgons, Imps, Arch-Fiends, Beasts, Horrors, Serpents, Wraiths), none `playable`, with 68 attacks; `~469-dyval-harpies-fix.sql`: the held Rifts `harpies` row brought to Dyval's figures (37-39) in place, `playable` 1, its three attacks untouched. Creatures 912 to 924 `--remote`. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-classes` | Six R.C.C.s per DB11, each with its limit as the first restriction line: `add-cryxon-class.sql` (33-35), `add-dyval-stalker-class.sql` (35-37), `add-harpy-class.sql` (37-39), `add-shock-dragon-class.sql` (39-42), `add-shock-beast-class.sql` (88-90) and `add-tiger-beast-class.sql` (90-92); classes citing this book 0 to 6. None of the six ids or names held `--remote` 2026-12-05. Every figure checked against renders by a second pass. App gap filed as `BOOK-INGEST-AUDIT.md` `F152` (rolled pick counts). Applied `--remote` before the merge. |
+| 2026-12-05 | `pal/data/dyval-npcs-1` | `~472-dyval-npcs-1.sql`: the first 15 notable NPCs, the Name Seekers' Squad Prime (24-28), Lady Hel's Regent Tuellywa, Sovereigns Cryx and Gile (107-109), Lord Diabolus's Aka'Lon, Oberon and O'tho'leron (118-124) and the Infinity Hunters (126-128), with 7 attacks. None of the 15 names or slugs held `--remote` 2026-12-05. No new app gap: saving throw bonuses go to `bonuses_note`, as every notable NPC's do. Applied `--remote` before the merge. |
+
+### Choices in the NPC batches
+
+- Each NPC's `hp`, `sdc` and `ar` hold the book's S.D.C.-world figures beside
+  its M.D.C., as its `bonuses_note` says; a true name the book prints is in
+  `real_name`, marked as such.
+- Sovereign Casteel (106) has no stat block here and is held from Hades; the
+  Infinity Hunter henchmen (128) get one line each and no row.
 
 ### Choices in the creatures batches
 
