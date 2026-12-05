@@ -7510,3 +7510,33 @@ measured**.
 **Confidence:** high that no column holds the numbers and derive reads none;
 low on whether it is worth building. **Ongoing cost:** while declined, the
 player adds an ability's numbers by hand from its text.
+
+### F154 - low - a super ability's granted spells, psionics and P.P.E. or I.S.P. pool are prose, so a character who takes one can cast none of them
+
+Rifts Dimension Book 15: Heroes of the Megaverse, printed 53-60, has the
+Magic and Psychic super abilities each grant a list of named spells or
+psionic powers with their costs, and a P.P.E. or I.S.P. base (the Psychic
+entries print `I.S.P.: M.E. attribute number x8` and the like; Magic: Death
+lists every Metamorphosis spell invocation plus named spells with P.P.E.).
+
+`super_abilities` has text columns only (`F153`), so
+`apps/character-creator/db/~478-heroes-of-the-megaverse-abilities-3.sql`
+(branch `pal/data/heroes-of-the-megaverse-abilities-3`) stores each list and
+pool in `description`, and its header says so. The spells and psionics are
+rows the catalogs already hold, but nothing links a held super ability to
+them, so a character holding Psychic Healer shows the list as text, gets none
+of the powers in its psionics and no I.S.P. `F153` is the same gap for skills,
+bonuses and M.D.C.; this one is separate because the app does carry spells,
+psionics and the two pools for a class, so the shape to copy exists.
+
+**Proposal:** none to build now. If wanted, decide it with `F153`: the same
+JSON column could carry a spell and psionic grant list and a pool formula,
+read where a class's grants are read. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the script above, its
+header's *STAT COLUMNS* paragraph; `F153`'s reading of the schema and
+`js/derive.js`, not re-run. How many of the batch's 35 rows grant spells or
+psionics is **not counted**.
+
+**Confidence:** high that the rows hold the grants as text only; low on
+whether it is worth building. **Ongoing cost:** while declined, the player
+adds the powers and the pool by hand from the ability's text.
