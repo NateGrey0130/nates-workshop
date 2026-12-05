@@ -44,6 +44,14 @@
 -- rules preamble on printed 34 (M.D.C. conversion, recovering P.E.) is not an
 -- ability and is not stored.
 --
+-- CHECKED. Independently, 2026-12-05, against 150-dpi renders of printed
+-- 34-43: every name (against the Listing on printed 5), tier, page citation,
+-- range value, figure and list in the 24 rows, and the order of each row's
+-- paragraphs. No disagreement found; nothing changed. Nothing printed on
+-- these pages for this batch is missing: besides the preamble above, printed
+-- 34 carries three cross-references (Alter Physical Structure, Shape
+-- Shifter: Animal, Shape Shifter: Demon) that are pointers, not abilities.
+--
 -- Keyed on name (UNIQUE), so a re-run is a no-op.
 
 INSERT INTO super_abilities
