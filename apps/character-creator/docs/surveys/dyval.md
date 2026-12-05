@@ -2,7 +2,7 @@
 
 **Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update; the playable races and the notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** gear 41, vehicles 1, spells 8, creatures 34
+**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, creatures 34
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
