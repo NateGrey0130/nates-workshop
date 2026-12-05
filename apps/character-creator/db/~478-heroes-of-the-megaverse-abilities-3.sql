@@ -53,6 +53,20 @@
 -- Psychic Telekinetic Master). The percentile roll before each heading is
 -- not part of the name.
 --
+-- CHECKED, 2026-12-05, independently of the draft: every description
+-- compared word for word with the column-ordered text layer of printed 53-61
+-- (read-columns.py), every difference then read off a 200-dpi render of the
+-- page. Every difference was a text-layer misread (lthan, tum, poisonffoxin,
+-- ID6xl0, JD4, 183m, spaced digits, column joins) or the line-end hyphen of
+-- bio-regenerates; Deathword is printed Deathword (the text layer reads
+-- Deathward). No figure, name or sentence of the draft disagreed with the
+-- page, and nothing was changed. Each P.P.E. multiplier and per-level figure
+-- matches its own ability. Names checked against the Alphabetical Listing,
+-- printed 5; every first page and span against the pages the text is found
+-- on. Nothing printed for this batch was skipped: the abilities numbered 43%
+-- to 77% are these thirty-five, and 78% Shape Shifter: Dragon opens on
+-- printed 61, the next batch's.
+--
 -- Keyed on name (UNIQUE), so a re-run is a no-op.
 
 INSERT INTO super_abilities
