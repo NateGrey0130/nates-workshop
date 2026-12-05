@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update, then the six playable races as classes, then the first 15 notable NPCs (pp.24-28 and 107-128), then the next 11 (pp.139-182); the rest of the notable NPCs to come. (2026-12-05)
+**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update, then the six playable races as classes, then the first 15 notable NPCs (pp.24-28 and 107-128), then the next 11 (pp.139-182), then 12 more (pp.183-200); the rest of the notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, notable_npcs 26, creatures 34
+**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, notable_npcs 38, creatures 34
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -149,6 +149,7 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 | 2026-12-05 | `pal/data/dyval-classes` | Six R.C.C.s per DB11, each with its limit as the first restriction line: `add-cryxon-class.sql` (33-35), `add-dyval-stalker-class.sql` (35-37), `add-harpy-class.sql` (37-39), `add-shock-dragon-class.sql` (39-42), `add-shock-beast-class.sql` (88-90) and `add-tiger-beast-class.sql` (90-92); classes citing this book 0 to 6. None of the six ids or names held `--remote` 2026-12-05. Every figure checked against renders by a second pass. App gap filed as `BOOK-INGEST-AUDIT.md` `F152` (rolled pick counts). Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-npcs-1` | `~472-dyval-npcs-1.sql`: the first 15 notable NPCs, the Name Seekers' Squad Prime (24-28), Lady Hel's Regent Tuellywa, Sovereigns Cryx and Gile (107-109), Lord Diabolus's Aka'Lon, Oberon and O'tho'leron (118-124) and the Infinity Hunters (126-128), with 7 attacks. None of the 15 names or slugs held `--remote` 2026-12-05. No new app gap: saving throw bonuses go to `bonuses_note`, as every notable NPC's do. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-npcs-2` | `~473-dyval-npcs-2.sql`: the next 11 notable NPCs, Lady Leviathan's Regents Gret'Cha and Bir'cha (139-144), Regent Felstus and his Supreme Triad A'Ron, Sanio and Renzo (144-147; the survey's "Rimzo" is the text layer's misread of Renzo), Lady Rhada's Regent Arc'cus, Sub-Regent Ike'avis and Regent Ferringer (157-164), Krask the Great Lava Serpent (178-179) and Sub-Regent Sooth Fire (181), with 12 attacks. None of the 11 names or slugs held `--remote` 2026-12-05. No new app gap. Applied `--remote` before the merge. |
+| 2026-12-05 | `pal/data/dyval-npcs-3` | `~474-dyval-npcs-3.sql`: 12 more notable NPCs, Mephisto's Sub-Regent Dark Mist and the prisoners of his dungeon, Fast Finger Lenny, Chase, Cosmo-Knight Luke Kingsford, Prince Agonizer Fury, Flick and In-Kev (183-187), his Regent Bone Wraith (189) and Wahs Darb (190-191), King Spuntz of the Imps (196-198), and Lord Nickodeamis's Regent Pourmore and Sub-Regent Temptor (199-200), with 4 attacks. Goodfellow and the vault's Deevil Wraith (198) get one line and no row. None of the 12 names or slugs held `--remote` 2026-12-05. No new app gap. Applied `--remote` before the merge. |
 
 ### Choices in the NPC batches
 
@@ -157,6 +158,10 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
   `real_name`, marked as such.
 - Sovereign Casteel (106) has no stat block here and is held from Hades; the
   Infinity Hunter henchmen (128) get one line each and no row.
+- Goodfellow, the Aberrant Horror in Nickodeamis's study, and the unnamed
+  Deevil Wraith in the fake citadel's vault (198) get one line and no stat
+  block, so no row; the vault's Fire Scorpion Guardians (187) are a creature
+  variant.
 
 ### Choices in the creatures batches
 
