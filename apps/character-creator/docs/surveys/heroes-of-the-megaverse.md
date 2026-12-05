@@ -1,8 +1,8 @@
 # Rifts Dimension Book 15: Heroes of the Megaverse — survey
 
-**Status:** `importing` — super abilities batch 1 of the 101 shipped. (2026-12-05)
+**Status:** `importing` — super abilities batches 1-2 of the 101 shipped. (2026-12-05)
 
-**Rows citing this book:** super_abilities 24
+**Rows citing this book:** super_abilities 42
 
 Slug `heroes-of-the-megaverse`. Cached 2026-12-03 from
 `Rifts- Dimension Book 15 Heroes of the Megaverse.pdf`, 114 PDF pages,
@@ -212,8 +212,9 @@ templates), conversion advice, the names list, Hell Curse (nothing to store).
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `heroes-of-the-megaverse` registered; no rows |
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-1` | `~476`: 24 super abilities, printed 34-43, Animal Powers through Giant-Size Growth (23 major, 1 minor, system NULL); `super_abilities` 390 -> 414 in production; Animal Metamorphosis held from Revised Heroes Unlimited untouched, this book's suffixed; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F153 |
+| 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-2` | `~477`: 18 super abilities, printed 44-52 (Control of Elementals runs onto 53), Heart of Darkness through Magic: Control of Elementals (all major, system NULL); `super_abilities` 414 -> 432 in production; no name collided, Insect Powers: Wingless is a new row beside the held Flight: Wingless; applied `--remote` before the merge; no new app gap, the granted skills, bonuses and M.D.C. are the shape `BOOK-INGEST-AUDIT.md` F153 already records |
 
 ### What remains
 
-Super abilities printed 44-70 (the other 77), then the rest of *Extraction
+Super abilities printed 53-70 (the other 59), then the rest of *Extraction
 plan*.
