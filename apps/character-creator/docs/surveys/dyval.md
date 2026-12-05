@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows and the Screaming Fire Chariot shipped; creatures and notable NPCs to come. (2026-12-05)
+**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the first 7 new creatures (pp.33-64) shipped; the rest of the creatures, the held Deevils' Rifts rows, the playable races and the notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** gear 41, vehicles 1, spells 8
+**Rows citing this book:** gear 41, vehicles 1, spells 8, creatures 7
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -143,6 +143,7 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `dyval` registered; no rows |
 | 2026-12-05 | `pal/data/dyval-spells-gear` | `~461-dyval-spells-gear.sql`: the 8 Ice Wraith spells (58-59) and 41 gear rows (101-204); `~462-dyval-vehicles.sql`: the Screaming Fire Chariot (202) with 3 locations and 1 weapon. Re-diffed `--remote` 2026-12-05: none held. Applied `--remote` before the merge. |
+| 2026-12-05 | `pal/data/dyval-creatures-1` | `~463-dyval-creatures-1.sql`: 7 new creatures from pp.33-64 (Cryxon, Dyval Stalker, Shock Dragon, Boneling, Ice Wraith, Naga Deevil, Nexus Deevil; the first three `playable`, their class rows to follow per DB11) with 31 attacks; creatures 890 to 897 `--remote`. None of the 7 slugs or names held `--remote` 2026-12-05. Applied `--remote` before the merge. |
 
 ### Choices in the spells and gear batch
 
