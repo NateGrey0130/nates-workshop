@@ -7437,7 +7437,7 @@ creature rows is **not measured**.
 row per kind with fixed figures); low on whether it is worth building.
 **Ongoing cost:** while declined, none.
 
-### F152 - low - a skill or psionic pick group whose size is a die roll has no shape, and a variant cannot change how many times a table is rolled
+### F152 - low - a skill or psionic pick group whose size is a die roll has no shape, and the Shock Dragon's troop types roll its mutation table a different number of times
 
 Rifts Dimension Book 11: Dyval - Hell Unleashed prints the Shock Dragon
 (printed 39-42) with three counts the class keys cannot hold:
@@ -7454,16 +7454,17 @@ Rifts Dimension Book 11: Dyval - Hell Unleashed prints the Shock Dragon
   cannot enforce the roll. One group offers the floor and the other the
   ceiling, so neither direction is safe by default.
 - **Mutations rolled twice, once or three times by troop type.** The table is
-  a `rolls: 2` group (`F120`'s shape); a variant cannot change that count, so
-  the Magic Wielder's one and the Elite's three are a note.
+  a `rolls: 2` group (`F120`'s shape) stated once for the class, so the Magic
+  Wielder's one and the Elite's three are a note. Whether a variant could
+  override the group's `rolls` was **not checked**.
 
 `F120` gave ability groups a dice count (`rolls` with `abilityRollLimit` and
 `abilityGroupOwed`); skill groups and `powers_starting_groups` did not get it.
 
 **Proposal:** none to build now. If wanted, the same `rolls`-style dice count
 on a skill group and on a `powers_starting_groups` entry, read by the picker
-the way `abilityGroupOwed` reads an ability group, and a variant override for
-an ability group's `rolls`. **Posture:** documentation only; no schema, no
+the way `abilityGroupOwed` reads an ability group, and a per-variant `rolls`
+if a variant cannot already override one. **Posture:** documentation only; no schema, no
 data, no code, no new gate. **Evidence:** the Shock Dragon script above,
 2026-12-05; the number checks read off `js/parser.js` and `js/leveling.js`
 the same day. How many
