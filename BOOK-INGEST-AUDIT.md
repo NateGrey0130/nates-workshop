@@ -7573,3 +7573,34 @@ is **not measured**.
 **Confidence:** high that the picks come from the class only; low on whether
 it is worth building. **Ongoing cost:** while declined, the player adds the
 named abilities and the extra pick by hand from the ability's text.
+
+### F156 - low - a notable NPC the book stats twice, as a Hero Avatar and as the living hero, keeps one set and the other is prose
+
+Rifts Dimension Book 15: Heroes of the Megaverse, printed 71-83, stats each
+of its Heroes of the Megaverse as a Hero Avatar of the Book of Heroes, at a
+lower level, and gives the living hero's level, M.D.C., P.P.E. and attacks
+beside it (the Devil Sax Man is a 7th level Avatar and a 10th level Devilkin
+with 155 M.D.C. in life; the Ghoul Queen a 10th level Avatar with 1,890
+M.D.C. and a 20th level goddess with 5,732).
+
+`notable_npcs` holds one person's fixed numbers once (migration 072), so
+`apps/character-creator/db/~481-heroes-of-the-megaverse-npcs-1.sql` (branch
+`pal/data/heroes-of-the-megaverse-gear-npcs-1`) stores the Avatar, the form
+the book's stat block is written for, and puts the living hero's figures in
+`bonuses_note`, as its header says. A G.M. who copies the Ghoul Queen into a
+campaign (`campaigns/:id/npcs/from-notable`) gets the Avatar's sheet; the
+living goddess has to be typed in by hand. Characters carry a second body
+(`characters.second_form`, migration 069, `F74`), but that is a class's
+second form, not a second stat block for a catalog row.
+
+**Proposal:** none to build now. If more books print two states of one NPC,
+a second row per state (`-avatar` and `-living` slugs) needs no schema and is
+the cheaper shape; decide it before the book's later NPC batches if wanted.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script above and `db/schema.sql`'s `notable_npcs` block,
+read 2026-12-05. How many held NPCs from other books print two states is
+**not measured**.
+
+**Confidence:** high that the second set is prose only; low on whether it is
+worth building. **Ongoing cost:** while declined, a G.M. wanting the living
+hero edits the copied character by hand from `bonuses_note`.
