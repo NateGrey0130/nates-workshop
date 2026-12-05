@@ -59,7 +59,19 @@
 -- every difference was read off the render. Each was a text-layer misread
 -- (tum for turn, inion for in/on, WP. for W.P., snow board for snowboard),
 -- spacing inside a figure (+ 1, 2D6+ 12, ( + 30% )) or a column join, and
--- none changed the draft. The independent check is the next row's.
+-- none changed the draft.
+--
+-- INDEPENDENTLY CHECKED, 2026-12-05: every description read against
+-- 125-dpi column renders of printed 61-70, and compared three words at a
+-- time, in any order, with the column-ordered text layer of the same pages
+-- (the layer stops partway down printed 69's right column, so the end of
+-- Wind Rider and all of printed 70 were checked off the render alone).
+-- Every figure, name, page citation and list agrees with the page; no
+-- description changed. The slips listed above are the book's, confirmed in
+-- the text layer. Names match the Alphabetical Listing on printed 5.
+-- Nothing printed for this batch was skipped: the table's 78% to 101% are
+-- these twenty-four, and printed 70's right column is the GM guidance
+-- above.
 --
 -- Keyed on name (UNIQUE), so a re-run is a no-op.
 
