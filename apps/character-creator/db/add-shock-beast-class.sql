@@ -112,7 +112,7 @@ Huge, dark-furred panthers with small segmented devil horns and electricity danc
 
 ## GM Notes
 
-NPCs are level 1D6+1 on average. They resent Harpies, Stalkers and Tiger Beasts, who treat them as dumb animals, are indifferent to the Cryxon and value Shock Dragon riders. They hate Lady Leviathan above all, and hunt Worms of Taut, Gargoyles and demons. Prefer mountain and forest settings.
+NPCs are level 1D6+1 on average. They resent Harpies, Stalkers and Tiger Beasts, who treat them as dumb animals, are indifferent to the Cryxon and value Shock Dragon riders. They hate Harpies, Dire Harpies and Lady Leviathan above all, see the Fenry as rivals, dislike Gorgons and Imps, and hunt Worms of Taut, Gargoyles and demons. Prefer mountain and forest settings.
 ', 'published', 'data-script'
 WHERE NOT EXISTS (SELECT 1 FROM imported_classes WHERE class_id = 'shock-beast');
 
