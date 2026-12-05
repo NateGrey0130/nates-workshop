@@ -1,8 +1,8 @@
 # Rifts Dimension Book 10: Hades, Pits of Hell — survey
 
-**Status:** `importing` — gear and vehicles shipped; creatures and notable NPCs to come. (2026-12-03)
+**Status:** `importing` — gear, vehicles and the eight new demons shipped; the monsters and Netherbeasts and the notable NPCs to come. (2026-12-04)
 
-**Rows citing this book:** gear 20, vehicles 5
+**Rows citing this book:** gear 20, vehicles 5, creatures 8
 
 Slug `hades`. Cached from `Rifts- Dimension Book 10 Hades- Pits of Hell.pdf`,
 226 PDF pages, **text layer**. First printing August 2007, copyright 2007
@@ -188,3 +188,4 @@ Worms of Taut overlap Conversion Book One.
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | survey written, offset 1 verified. No D1 change. |
 | 2026-12-03 | `pal/data/hades-gear` | `~425-hades-gear.sql`: 20 gear rows (the thirteen Notable Demon Bone Weapons, Demon War Drums, Lord Koth, Blood Rifle, Mage Power Potion, Fire Wine, Thorn Tree Wood, Weeper's Blood); `~426-hades-vehicles.sql`: 5 vehicles (Hell Cannon, Soul Cannon, Soul Eater Demon Transport, Modeus and Andras statues) with 22 locations and 14 weapon entries. Every figure read off a page render. Applied `--remote` before the merge. Calls: Demon Bone Knife is a new row beside the held estimate-row Bone Knife; the vehicle slug is `hades-hell-cannon` (gear holds World Book 35's `hell-cannon`); `blood-rifle` is new, not World Book 35's BEW Blood Rifle; bone weapons store 100,000 credits, the low end of p.131's range; the statues are two rows because only Andras flies. Not extracted: Yellow Cactus, Water Fruit and Sand Melon (printed 127-128, Allvice orchards). No app gap found, so no finding. |
+| 2026-12-04 | `pal/data/hades-creatures-1` | `~449-hades-creatures-1.sql`: 8 creature rows (Demon Bat, Demon Fly, Taursis, Ghouls and Nasu, Succubus and Incubus, Brek-Shall, Death Demon, Soul Catcher) with 32 `stat_attacks`; creatures citing the book 0 to 8. Production held none of them. Every figure read off page renders of printed 41-47, 53-54 and 59-67, then checked independently against them (one fix: the Taursis fish-head bite). Applied `--remote` before the merge. Calls: all eight are barred from players, so creature rows (DB10 ruling); each paired entry (Ghouls and Nasu, Succubus and Incubus) is one row, as the book prints one stat block; the Taursis random body, feet, head and power tables are summarised in its description. App gap: the Taursis parts tables have no shape, filed as `BOOK-INGEST-AUDIT.md` F150. |
