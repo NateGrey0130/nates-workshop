@@ -1,8 +1,8 @@
 # Rifts Dimension Book 14: The Thundercloud Galaxy — survey
 
-**Status:** `importing` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114) and all nine vehicles (29-31, 115-121) are in, and all eighteen classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman, Rompo, Shakdan, the Shakdan Doctor/Interrogator, Shing, Trensik, Tsongkuba, Whetu, Zuwadza and Abatwa, 49-90); the creatures remain. (2026-12-04)
+**Status:** `imported` — all gear (45 rows: printed 27-38 and the exotic weapons and equipment, 112-114), all nine vehicles (29-31, 115-121), all eighteen classes (the three Denlech O.C.C.s, Bultungin, CheDive, Exile, Kasaro, Kujamoya, Mariman, Rompo, Shakdan, the Shakdan Doctor/Interrogator, Shing, Trensik, Tsongkuba, Whetu, Zuwadza and Abatwa, 49-90) and all nine creatures (87-107) are in; what was left out, and why, is under *Extraction plan* and *What remains*. (2026-12-04)
 
-**Rows citing this book:** classes 18, gear 45, vehicles 9, spells 1
+**Rows citing this book:** classes 18, gear 45, vehicles 9, spells 1, creatures 9
 
 Slug `thundercloud-galaxy`. Cached from
 `Rifts- Dimension Book 14 The Thundercloud Galaxy.pdf`, 162 PDF pages.
@@ -228,16 +228,22 @@ What is deliberately left, with the reason for each:
 
 1. **Which races become classes.** Recommended: all 18, following the Anvil
    Galaxy rulings, with Rompo (G.M. approval), Shakdan (runaway only) and Abatwa
-   (optional) marked as such.
+   (optional) marked as such. Taken on the recommendation, 2026-12-03.
 2. **Pyashche Probe:** a `creatures` row (recommended, as the book files it) or
-   a `vehicles` row.
+   a `vehicles` row. Taken on the recommendation, 2026-12-03: a creature row.
 3. **Ladders where the book names none** (three Denlech O.C.C.s, Shakdan Doctor,
    Abatwa): recommended, take the default and say so in `extraction_notes`.
    Entries naming two ladders (Kasaro, Kujamoya, Rompo, Shing) need one chosen;
-   recommended, the first named.
+   recommended, the first named. Taken on the recommendation, 2026-12-03.
 4. **Splitting** Molecular Blades into six sizes and Physical Booster into five
    types: recommended, split the blades (different damage), keep the booster as
-   one row.
+   one row. Taken on the recommendation, 2026-12-03.
+
+Nate's rulings for the whole import, 2026-12-03: the purpose is players and GM
+(not taken: players first); data only, with app gaps filed as findings (not
+taken: small code or schema fixes); an independent check row per batch (not
+taken: the extractor's self-check); lore, adventures and GM random generators
+are out.
 
 ## Ledger
 
@@ -250,6 +256,7 @@ What is deliberately left, with the reason for each:
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-2` | Five classes, one `add-<id>-class.sql` each: `exile` (59-63), `kasaro` (63-66), `kujamoya` (66-68), `mariman` (68-70), `rompo` (70-72, G.M. approval, 71). Figures off 130 dpi renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-3` | Five classes, one `add-<id>-class.sql` each: `shakdan` (72-74, runaway only), `shakdan-doctor-interrogator` (74-75, Shakdan only, `overrides_race: [ppe_base]`), `shing` (75-78), `trensik` (79-81), `tsongkuba` (81-82). The Shing's script adds one `spells` stub, `Open Rift`, which its Dimension Magic names and no catalog row matches. Figures off renders, checked by an independent row. Published classes 5 more. Applied `--remote` before the merge. |
 | 2026-12-04 | `pal/data/thundercloud-galaxy-classes-4` | Three classes, one `add-<id>-class.sql` each: `whetu` (82-84, O.C.C. limits on 83), `zuwadza` (84-86, the race with its Shausa-raheem weaponsmith R.C.C.), `abatwa` (89-90, optional player character). Figures off 150 dpi renders, checked by an independent row. Published classes 3 more. Applied `--remote` before the merge. |
+| 2026-12-04 | `pal/data/thundercloud-galaxy-creatures` | `~448-thundercloud-galaxy-creatures.sql`: 9 `creatures` rows with 26 `stat_attacks` from printed 87-107 (Abada, Abatwa, Adze, Batamzinga, Lurduuk, Nkoli, Pyashche Probe, Umdhlebi Tree, Yboor), through `bestiary-sql.mjs`. Figures off 130 dpi renders. Creatures 9 more. Applied `--remote` before the merge. The book is `imported`. |
 
 Choices in the gear-1 batch: Molecular Blades are six rows (one per blade type, each
 with the entry's single printed price range); the Physical Booster is one row
@@ -333,10 +340,24 @@ with equivalent skills only, so every occupation group is excepted; it names no
 ladder, so none is stored; its Horror/Awe Factor stores 7 (one Abatwa) with the
 group figures in prose, and its I.S.P. 2D6 beside "psionics none" stays prose.
 
+Choices in the creatures batch: the Pyashche Probe is a creature row, as the
+book presents it, though printed in vessel form (ruling of 2026-12-03); its
+M.D.C. by location is in `pools_note`. The Abatwa's creature row is separate
+from its class row and marked playable. A row whose page prints figures by
+age, form or size stores one and gives the rest in `pools_note`: the Nkoli
+stores the adult, the Adze its insect form, the Probe the small probe. The
+Abada's Awe Factor is stored as its Horror Factor. The Adze Beetle Witch
+(92-93) and the Yboor Zombie (106) are carried inside their creature rows, not
+rows of their own. Where the page contradicts itself (the Abatwa's spell level,
+the Umdhlebi's save damage, the Yboor's kinetic resistance) the row keeps one
+reading and quotes the other. The Monster Creation tables (107-112) give no
+rows.
+
 ### What remains
 
-- Creatures (9), per the extraction plan. The Abatwa's creature row is
-  separate from its class row.
+- Every catalog row the extraction plan listed is in. Nothing was blocked.
+- Creature figures printed by age, form or size live in prose (`pools_note`),
+  not in rows of their own; no finding was filed for this shape.
 - The Shing's alternative O.C.C.s replace its R.C.C. skills and magic (77),
   which nothing enforces: a pairing still offers both, said in its
   `extraction_notes`. No finding was filed, as for the Exile's replacing half

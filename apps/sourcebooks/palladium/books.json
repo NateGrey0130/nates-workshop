@@ -629,6 +629,36 @@
    "total": 121
   },
   {
+   "slug": "thundercloud-galaxy",
+   "title": "Rifts Dimension Book 14: The Thundercloud Galaxy",
+   "code": "thundercloud-galaxy",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     18
+    ],
+    [
+     "Creatures",
+     9
+    ],
+    [
+     "Gear",
+     45
+    ],
+    [
+     "Spells",
+     1
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 82
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",
