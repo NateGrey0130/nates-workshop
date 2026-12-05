@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the first 7 new creatures (pp.33-64) shipped; the rest of the creatures, the held Deevils' Rifts rows, the playable races and the notable NPCs to come. (2026-12-05)
+**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped; the held Deevils' Rifts rows, the Harpies update, the playable races and the notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** gear 41, vehicles 1, spells 8, creatures 7
+**Rows citing this book:** gear 41, vehicles 1, spells 8, creatures 22
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -144,6 +144,23 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `dyval` registered; no rows |
 | 2026-12-05 | `pal/data/dyval-spells-gear` | `~461-dyval-spells-gear.sql`: the 8 Ice Wraith spells (58-59) and 41 gear rows (101-204); `~462-dyval-vehicles.sql`: the Screaming Fire Chariot (202) with 3 locations and 1 weapon. Re-diffed `--remote` 2026-12-05: none held. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-creatures-1` | `~463-dyval-creatures-1.sql`: 7 new creatures from pp.33-64 (Cryxon, Dyval Stalker, Shock Dragon, Boneling, Ice Wraith, Naga Deevil, Nexus Deevil; the first three `playable`, their class rows to follow per DB11) with 31 attacks; creatures 890 to 897 `--remote`. None of the 7 slugs or names held `--remote` 2026-12-05. Applied `--remote` before the merge. |
+| 2026-12-05 | `pal/data/dyval-creatures-2` | `~464-dyval-creatures-2.sql`: 9 new creatures from pp.65-92 (Deevil Dragon, Pandemonium, Flying Horror, Infernal Sprite, Infernal Tri-Tops, Lava Serpent, Mimic, Shock Beast, Tiger Beast; Shock Beast and Tiger Beast `playable`) with 36 attacks; `~465-dyval-creatures-3.sql`: Devil Worm, Fire Scorpion and Ice Worm (92-95) with 14 attacks; `~466-dyval-creatures-4.sql`: Ice Golem, Winter Storm Ice Demon and Magma Golem (155-166) with 13 attacks. Creatures 897 to 912 `--remote`. None of the 15 slugs or names held `--remote` 2026-12-05. Applied `--remote` before the merge. |
+
+### Choices in the creatures batches
+
+Smaller calls (standing ruling, 2026-12-05):
+
+- Infernal Tri-Tops is its own row `infernal-tri-tops`; the held `tri-tops`
+  is untouched (not taken: update it).
+- Pandemonium is a new Rifts row `pandemonium` beside the held Palladium
+  Fantasy one.
+- Flying Horror stores the adult figures; the juvenile's are in `pools_note`.
+- Category: Deevil Dragon and Pandemonium `deevil`, Tiger Beast
+  `deevil host`, the steeds and monsters `monster`.
+- Shock Beast and Tiger Beast are `playable` (allowed, not recommended);
+  their class rows follow per DB11.
+- The Mimic's slug is `dyval-mimic`.
+- Conditional bonuses are prose, not stored figures.
 
 ### Choices in the spells and gear batch
 
@@ -168,7 +185,9 @@ Entity Domination Staff and other NPC kit (named, not described).
 
 ### What remains
 
-Extraction plan steps 3-5: creatures, notable NPCs and the playable races.
+Extraction plan steps 3-5: of the creatures, the 12 held Palladium Fantasy
+Deevils' Rifts rows and the Harpies update (the 22 new names are in); the
+notable NPCs; and the playable races.
 Nate's ruling DB11 (2026-12-03) answers *Open for Nate*: Cryxon, Stalker,
 Shock Dragon, Shock Beast, Tiger Beast and (if the text allows play) Harpies
 become classes with their limits; Flying Horror, Infernal Sprite, Tri-Tops and
