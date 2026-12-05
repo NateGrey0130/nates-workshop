@@ -7540,3 +7540,36 @@ psionics is **not counted**.
 **Confidence:** high that the rows hold the grants as text only; low on
 whether it is worth building. **Ongoing cost:** while declined, the player
 adds the powers and the pool by hand from the ability's text.
+
+### F155 - low - a super ability that grants more super abilities is prose, so a character who takes one gets no extra pick
+
+Rifts Dimension Book 15: Heroes of the Megaverse, printed 70, ends its 101
+Random Super Abilities with three results built on the rest of the table:
+Raw Power (99%) gives Energy Expulsion plus one more power of choice from the
+table and the abilities of Number 101; Multiple Powers (100%) gives a Flight
+power plus one more of choice and Number 101; Universal Being (101%) is a
+bundle added to either.
+
+`apps/character-creator/db/~479-heroes-of-the-megaverse-abilities-4.sql`
+(branch `pal/data/heroes-of-the-megaverse-abilities-4`) stores each as its
+own row with the grants in `description`, as the book prints them. How many
+super abilities a character picks comes from the class alone
+(`super_abilities.abilities_starting`, read by `js/leveling.js`); nothing reads
+a held ability row for more picks or for a named companion ability, so a
+character who takes Raw Power is offered no Energy Expulsion, no extra pick
+and no Universal Being. `F153` and `F154` are the same text-only gap for
+numbers and for spells and psionics; this one is separate because what is
+granted is a pick from the same table, the shape a class's
+`super_abilities` block already has.
+
+**Proposal:** none to build now. If wanted, decide it with `F153`: the same
+JSON column could carry a named ability list and an added pick count, read
+where a class's `super_abilities` block is read. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the script
+above; `js/leveling.js` and `js/combine.js` grepped for `super_abilities`,
+2026-12-05. Whether any held row outside this book grants further abilities
+is **not measured**.
+
+**Confidence:** high that the picks come from the class only; low on whether
+it is worth building. **Ongoing cost:** while declined, the player adds the
+named abilities and the extra pick by hand from the ability's text.
