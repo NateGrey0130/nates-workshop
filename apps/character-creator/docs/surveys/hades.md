@@ -1,8 +1,8 @@
 # Rifts Dimension Book 10: Hades, Pits of Hell — survey
 
-**Status:** `importing` — gear, vehicles, the eight new demons, the eight monsters and Netherbeasts, the Rifts printings of the fifteen held demons, and the held worms and gargoyles brought to this printing shipped, with the Demon High Priest, the Demon Priest and the first twenty-two notable NPCs (two batches); the rest of the notable NPCs to come. (2026-12-05)
+**Status:** `imported` — gear, vehicles, the eight new demons, the eight monsters and Netherbeasts, the Rifts printings of the fifteen held demons, the held worms and gargoyles brought to this printing, the Demon High Priest and the Demon Priest as creature rows, and all forty-one notable NPCs (three batches) shipped; no class, by the DB10 ruling. What was left, and why, is under *Deliberately left*; the rulings are under *Open questions for Nate*. (2026-12-05)
 
-**Rows citing this book:** gear 20, vehicles 5, notable_npcs 22, creatures 32
+**Rows citing this book:** gear 20, vehicles 5, notable_npcs 41, creatures 32
 
 Slug `hades`. Cached from `Rifts- Dimension Book 10 Hades- Pits of Hell.pdf`,
 226 PDF pages, **text layer**. First printing August 2007, copyright 2007
@@ -154,6 +154,18 @@ Estimated 75-85 rows.
 - Terrain, weather and encounter tables (112-224).
 - Brass Guard II training package and Netherbeast customizing: no table for
   a template applied to another row.
+- Succor-Bemoth's Bio-Wizard augmentation (about pp.220-221) as a template: the
+  three augmented demons are NPC rows (Bygone, Rubiz, Zipit), each describing
+  its own augments; the general process, its level loss and its insanity rule
+  are named in those rows and not stored apart. The same template gap as the
+  Netherbeasts, under *Schema gaps*.
+- Notable NPCs not stored: none. All 39 names in the list above shipped, plus
+  Cinder (197), a block the list missed, and Mox (218), who has no block of
+  his own and carries Scab's figures, as Scab's entry says. Lord Karnack's
+  second class (5th level Diabolist) is in his `occ` text; `level` holds his
+  Wizard level, 12.
+- Yellow Cactus, Water Fruit and Sand Melon (127-128), as the gear row of
+  the ledger says.
 
 ## Schema gaps
 
@@ -183,6 +195,23 @@ Worms of Taut overlap Conversion Book One.
    rows only, or add this book's Mega-Damage versions (as separate rows, or as
    corrections to class rows if comparison shows this book is the newer text)?
 
+**Answered (Nate, 2026-12-03, ruling DB10, and the standing rulings for the
+dimension books):**
+
+1. Both priests are barred from players, so they are creature rows, not
+   classes (not taken: NPC-villain classes). Shipped in `pal/data/hades-npcs-1`.
+2. The held Palladium Fantasy (S.D.C.) demons get separate Rifts rows; the
+   held same-system worms, gargoyles and the Rifts Jinn are updated in place
+   where this book differs, the old figure noted (not taken: keep the held
+   rows only). Shipped in `pal/data/hades-creatures-3` and
+   `pal/data/hades-updates`.
+3. Standing: the purpose is players and GM (not taken: players first); data
+   only, an app gap becomes a finding in `BOOK-INGEST-AUDIT.md` (not taken:
+   small code or schema fixes); newest wins in the same system, a different
+   system gets its own Rifts row; barred races stay creatures; smaller calls
+   take the survey's recommendation or the simplest faithful option, recorded
+   in the ledger. Out: lore, adventures, GM random generators.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -195,3 +224,4 @@ Worms of Taut overlap Conversion Book One.
 | 2026-12-04 | `pal/data/hades-updates` | `~454-hades-taut-worms-fix.sql`: the six held Worms of Taut (Blow Worm, Fire Worm, Nippers, Serpent Beast, Tri-Fang, Tomb Worm; Conversion Book One) brought to this book's printing (printed 106-112). `~455-hades-gargoyle-creatures-fix.sql`: the five held Rifts gargoyle creature rows (World Book 5). `~456-hades-gargoyle-classes-fix.sql` and `~457-hades-gargoyle-mage-lord-classes-fix.sql`: the five published gargoyle R.C.C.s (gargoylite, gargoyle, gurgoyle, gargoyle-mage, gargoyle-lord; World Book 5 p.197-202) rewritten whole by `class-fix-sql.mjs` (printed 32-40). Every row updated in place, keeping its source_book and naming Hades and the page beside each changed figure with the old one noted, so no row count moves. Every figure read off page renders, then checked against them (fixes: the gargoyle lord creature's magic-weapon damage, the gargoyle class's page citations). Applied `--remote` before the merge. Calls: same system, so in place (DB10); where Hades omits a held figure (the Mage's invisibility, teleport and four psionic powers; darkness sight; psychic level) it is kept and the omission recorded; the Mage's two S.D.C.-world pools, both printed on p.37, are both kept; the experience ladders already matched the tables Hades names. Not carried: the Worms' summoning introduction and Rifts Earth range (p.106), the Blow Worm's clean-up times (p.108), the Mage's life span line (p.37). No app gap found beyond the two-settings gap under *Schema gaps*, so no finding. |
 | 2026-12-04 | `pal/data/hades-npcs-1` | `~458-hades-npcs-1.sql`: the Demon High Priest O.C.C. (printed 27-30) and the Demon Priest (30-31) as 2 creature rows with 1 `stat_attacks` (Retributive Punishment), and the first 8 notable NPCs (Drexsala, Ankhkus, Waylard, Drake, Duke Diso, Graxon, Dogma, Duke Ezkel; printed 128-136) with 2 `stat_attacks`; creatures citing the book 30 to 32, notable NPCs 0 to 8. Production held none of the ten (`catalog-diff.mjs --remote`, 2026-12-04). Every figure read off 110 dpi page renders, then checked against them. Applied `--remote` before the merge. Calls: both priests are barred from players, so creature rows, not classes (DB10); being O.C.C. templates with no attribute dice, their pool columns are empty and `pools_note` carries the requirements, bonuses and P.P.E. rule, and the High Priest's `skills_note` the p.30 experience table; each NPC's hp, sdc and ar hold the book's S.D.C.-world figures beside its M.D.C. (Duke Diso's line is printed as his Hades figures, and stored as printed); the quick stats print no combat figures, so combat is NULL; the book spells the Alu captain Ankhkus. No app gap found beyond the two-settings gap under *Schema gaps*, so no finding. |
 | 2026-12-05 | `pal/data/hades-npcs-2` | `~459-hades-npcs-2.sql`: the second batch of 14 notable NPCs (Demon High Priest Maliki, printed 138; the Hades War Council, General Zukel, Prince Zorba, Prince Pollux, Princess Raja, Prince Whisp and Prince Ma'Kal, 140-143; Duke Namlack, 166-167; Rags, 173; the Bridge Princes Bal'Bes and Bes'Bal, 175-176; Sekloc, 184; King Lokar, 185; Prince Ba'Zal, 187-189) with 6 `stat_attacks`; notable NPCs citing the book 8 to 22. Production held none of the fourteen (`catalog-diff.mjs --remote`, 2026-12-05). Every figure read off 110 dpi page renders, then checked against them. Applied `--remote` before the merge. Calls: the twins share one printed stat line, so two rows carrying the same figures, and the pair's alignment, printed as Diabolic and Miscreant without saying whose, is stored as both on each; Rune weapon damage printed with no unit is stored as M.D. and each such attack says so; only the twins and Ba'Zal print combat figures, so the rest have combat NULL; Maliki is a mortal, so his row holds S.D.C. figures only. No app gap found beyond the two-settings gap under *Schema gaps*, so no finding. |
+| 2026-12-05 | `pal/data/hades-npcs-3` | `~460-hades-npcs-3.sql`: the third and last batch of 19 notable NPCs (Anadax, 196-197; Cinder, 197; the Elemental Witch Clan's Aeroes, Forge, Gran and Nautic, 197-198; Prince Black, 202; Getrix, 202-203; Skar, 203-204; Youngpuss, 207; Sovereign Casteel, 212; Lord Karnack, 214-215; Lomak, Scab, Mox and Nax, 218; the augmented demons Bygone, Rubiz and Zipit, 220-221) with 14 `stat_attacks`; notable NPCs citing the book 22 to 41. Production held none of the nineteen (`catalog-diff.mjs --remote`, 2026-12-05); the one name match, Gran, is the Dinosaur Swamp NPC, so this one is `gran-gurgoyle`. Every figure read off 120 dpi page renders. Applied `--remote` before the merge. Calls: Cinder, a Fire Dragon hatchling missing from the NPC list, was found by a search of pp.196-224 and added; Mox has no block, so his row repeats Scab's figures and says so; weapon damage printed with no unit is stored as M.D. and each such attack says so; only Lord Karnack prints combat figures; his Diabolist levels are in `occ`, his Wizard level in `level`. The book is now `imported`. No app gap found beyond the two gaps under *Schema gaps* (two settings, and a template applied to another row, which the Bio-Wizard augmentation is), so no finding. |

@@ -569,6 +569,32 @@
    "total": 89
   },
   {
+   "slug": "hades",
+   "title": "Rifts Dimension Book 10: Hades - Pits of Hell",
+   "code": "hades",
+   "status": "imported",
+   "date": "2026-12-05",
+   "added": [
+    [
+     "Creatures",
+     32
+    ],
+    [
+     "Gear",
+     20
+    ],
+    [
+     "Notable NPCs",
+     41
+    ],
+    [
+     "Vehicles",
+     5
+    ]
+   ],
+   "total": 98
+  },
+  {
    "slug": "dimensional-outbreak",
    "title": "Rifts Dimension Book 12: Dimensional Outbreak",
    "code": "dimensional-outbreak",
