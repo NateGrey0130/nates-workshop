@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update; the playable races and the notable NPCs to come. (2026-12-05)
+**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update, then the six playable races as classes; the notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** gear 41, vehicles 1, spells 8, creatures 34
+**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, creatures 34
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -146,6 +146,7 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 | 2026-12-05 | `pal/data/dyval-creatures-1` | `~463-dyval-creatures-1.sql`: 7 new creatures from pp.33-64 (Cryxon, Dyval Stalker, Shock Dragon, Boneling, Ice Wraith, Naga Deevil, Nexus Deevil; the first three `playable`, their class rows to follow per DB11) with 31 attacks; creatures 890 to 897 `--remote`. None of the 7 slugs or names held `--remote` 2026-12-05. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-creatures-2` | `~464-dyval-creatures-2.sql`: 9 new creatures from pp.65-92 (Deevil Dragon, Pandemonium, Flying Horror, Infernal Sprite, Infernal Tri-Tops, Lava Serpent, Mimic, Shock Beast, Tiger Beast; Shock Beast and Tiger Beast `playable`) with 36 attacks; `~465-dyval-creatures-3.sql`: Devil Worm, Fire Scorpion and Ice Worm (92-95) with 14 attacks; `~466-dyval-creatures-4.sql`: Ice Golem, Winter Storm Ice Demon and Magma Golem (155-166) with 13 attacks. Creatures 897 to 912 `--remote`. None of the 15 slugs or names held `--remote` 2026-12-05. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-creatures-3` | `~467-dyval-deevils-1.sql`, `~468-dyval-deevils-2.sql`, `~470-dyval-deevils-3.sql` and `~471-dyval-deevils-4.sql`: Rifts rows for the 12 Deevils held from the Palladium Fantasy main book (Deevils, Devilkins, Dire Harpies, Fenry, Fiends, Gorgons, Imps, Arch-Fiends, Beasts, Horrors, Serpents, Wraiths), none `playable`, with 68 attacks; `~469-dyval-harpies-fix.sql`: the held Rifts `harpies` row brought to Dyval's figures (37-39) in place, `playable` 1, its three attacks untouched. Creatures 912 to 924 `--remote`. Applied `--remote` before the merge. |
+| 2026-12-05 | `pal/data/dyval-classes` | Six R.C.C.s per DB11, each with its limit as the first restriction line: `add-cryxon-class.sql` (33-35), `add-dyval-stalker-class.sql` (35-37), `add-harpy-class.sql` (37-39), `add-shock-dragon-class.sql` (39-42), `add-shock-beast-class.sql` (88-90) and `add-tiger-beast-class.sql` (90-92); classes citing this book 0 to 6. None of the six ids or names held `--remote` 2026-12-05. Every figure checked against renders by a second pass. App gap filed as `BOOK-INGEST-AUDIT.md` `F152` (rolled pick counts). Applied `--remote` before the merge. |
 
 ### Choices in the creatures batches
 
@@ -168,6 +169,20 @@ Smaller calls (standing ruling, 2026-12-05):
   (not taken: moving it to Dyval), so neither survey's count moves; it becomes
   `playable` 1, since Dyval calls it not recommended rather than unavailable
   (not taken: leaving it 0).
+
+### Choices in the classes batch
+
+- Each of the six is an R.C.C. (`men_of_arms` false) whose limit (outcast,
+  G.M.'s approval, not recommended) is its first restriction line.
+- A race naming a ladder uses it (Cryxon: Psi-Stalker; Stalker: Wilderness
+  Scout); the Harpy, Shock Beast and Tiger Beast name none and borrow the Host
+  ladder printed 79, marked inference.
+- The Harpy rolls its own percentile psionics table in place of the standard
+  one (`F118`).
+- The Shock Dragon's four troop types are variants; the Magic Wielder's spell
+  casting is a chosen ability, since a variant cannot carry magic. Its rolled
+  skill and psionic counts are a fixed number with the roll in a note
+  (`F152`).
 
 ### Choices in the spells and gear batch
 
@@ -192,9 +207,9 @@ Entity Domination Staff and other NPC kit (named, not described).
 
 ### What remains
 
-Extraction plan steps 4-5: the notable NPCs, and the playable races (step 3,
-the creatures, is done: the 22 new names, the 12 Deevils' Rifts rows and the
-Harpies update are in).
+Extraction plan step 4: the notable NPCs (step 3, the creatures, is done: the
+22 new names, the 12 Deevils' Rifts rows and the Harpies update are in; step
+5, the playable races, is done as six classes).
 Nate's ruling DB11 (2026-12-03) answers *Open for Nate*: Cryxon, Stalker,
 Shock Dragon, Shock Beast, Tiger Beast and (if the text allows play) Harpies
 become classes with their limits; Flying Horror, Infernal Sprite, Tri-Tops and
