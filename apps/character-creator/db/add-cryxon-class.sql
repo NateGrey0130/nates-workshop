@@ -31,7 +31,7 @@ attribute_dice:
   PE: "2d6+12"
   PB: "1d4"
   Spd: "4d6"
-mdc_base: "P.E. attribute number x10"
+mdc_base: "P.E. x10"
 ppe_base: "2d6"
 horror_factor: 16
 xp_table: [0, 2051, 4101, 8251, 16501, 24601, 34701, 49801, 69901, 95001, 130101, 180201, 230301, 280401, 340501]
