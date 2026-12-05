@@ -2,7 +2,7 @@
 
 **Status:** `importing` — all 101 super abilities shipped (batches 1-4). (2026-12-05)
 
-**Rows citing this book:** super_abilities 101
+**Rows citing this book:** gear 7, super_abilities 101, notable_npcs 4, creatures 1
 
 Slug `heroes-of-the-megaverse`. Cached 2026-12-03 from
 `Rifts- Dimension Book 15 Heroes of the Megaverse.pdf`, 114 PDF pages,
