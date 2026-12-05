@@ -7394,3 +7394,45 @@ measured**.
 per kind, read off the script's column list); low on whether it is worth
 building, a product decision. **Ongoing cost:** while declined, none; built,
 a new catalog table and a bestiary roller kept for a handful of creatures.
+
+### F151 - low - customized Netherbeasts are a pick-by-budget template on two creature rows, and no table holds it
+
+Rifts Dimension Book 10: Hades - Pits of Hell prints, on printed 99-101, the
+rules a Demon Lord uses to reshape a Desert Howler or a Serpent Lion into a
+war mount: two picks from an *Attributes and Physical Augmentation* list (a
+Demon Lord's own mount gets three), four from a *Combat Advantage* list (six
+for a Demon Lord's own), and, for Demon Lords only, a new head and body from a
+list of thirteen animal looks. Several options cost two or three picks, and
+each may be taken once. Most options are fixed adds to a row's own columns
+(+11 Supernatural P.S., +1D6x10+55 M.D.C., +1 to +3 attacks, +2 to strike);
+the rest are new attacks (claws, horns, tails) or a natural ability (wings,
+tentacles, imperviousness to fire). The Pit Viper and Infernal Mastodon cannot
+take it.
+
+`apps/character-creator/db/~450-hades-creatures-2.sql` (branch
+`pal/data/hades-creatures-2`) stores both animals as the wild, unmodified
+beast the book says is met in the wild, says in each row's `pools_note` that
+a customized mount adds to its figures, and names the tables and their pages
+in its `description` without storing them. A G.M. building a Duke's mount
+reads the book for the options.
+
+It differs from `F150`'s Taursis in two ways that matter to any shape built
+for either: the choices are a budget of picks with costs rather than one roll
+per table, and the same template applies to two rows rather than belonging to
+one. A `creature_parts` catalog as `F150` sketches would need an owner list
+(or a template id two creatures point at) and a cost per option to hold this.
+
+**Related decision, named so it is not re-proposed by accident:** `F150`
+records Nate's standing ruling of 2026-12-03 that G.M. random generators are
+out and `F78`'s decline of 2026-09-16; this template is not random, but it is
+a G.M. build tool of the same family.
+
+**Proposal:** none to build now; read with `F150` if either is ever taken.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** printed 99-101 read off renders, 2026-12-04; the two rows in the
+script above. How many other books print a template applied to several
+creature rows is **not measured**.
+
+**Confidence:** high that no table holds it (the `creatures` columns are one
+row per kind with fixed figures); low on whether it is worth building.
+**Ongoing cost:** while declined, none.
