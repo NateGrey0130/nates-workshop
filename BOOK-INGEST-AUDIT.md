@@ -7473,3 +7473,40 @@ other held classes print a rolled pick count is **not measured**.
 **Confidence:** high that both keys take a fixed number only; low on whether it
 is worth building. **Ongoing cost:** while declined, a note per class that the
 player reads.
+
+### F153 - low - a super ability's granted skills, bonuses and M.D.C. are prose, so a character who takes one gets none of them on the sheet
+
+Rifts Dimension Book 15: Heroes of the Megaverse prints most of its 101 Random
+Super Abilities as packages of numbers: Animal Powers (printed 34) gives each
+animal type attribute adds, combat bonuses, an S.D.C. or M.D.C. add and
+skills at a set percentage (Predatory Felines: Climbing, Gymnastics and Prowl
+at 84% +1% per level); others on printed 34-43 add M.D.C., attacks per melee
+or saving throws the same way.
+
+`super_abilities` (`db/schema.sql`) has text columns only: `range`,
+`duration`, `damage`, `saving_throw`, `description` and `variant_note`. So
+`apps/character-creator/db/~476-heroes-of-the-megaverse-abilities-1.sql`
+(branch `pal/data/heroes-of-the-megaverse-abilities-1`) stores each package
+in `description`, and its header says so. `js/derive.js` reads nothing from a
+super ability row (no match for `super_abilit` there, 2026-12-05), so a
+character holding one shows its text and adds none of its numbers. A class
+that wants an ability's numbers applied carries them itself, as an ability
+option's `bonuses` (`F131` records that an ability option cannot grant a
+skill either).
+
+Many held rows from Heroes Unlimited share the shape; the survey records the
+same gap (`apps/character-creator/docs/surveys/heroes-of-the-megaverse.md` ->
+*Schema gaps*).
+
+**Proposal:** none to build now. If wanted, a JSON column on
+`super_abilities` in the `bonuses` shape the class keys already use, read by
+`js/derive.js` for each held ability, with a per-option form for an entry
+like Animal Powers whose figures depend on a choice. **Posture:**
+documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the schema and `js/derive.js` read 2026-12-05; the script
+above. How many held rows print numbers the sheet would add is **not
+measured**.
+
+**Confidence:** high that no column holds the numbers and derive reads none;
+low on whether it is worth building. **Ongoing cost:** while declined, the
+player adds an ability's numbers by hand from its text.
