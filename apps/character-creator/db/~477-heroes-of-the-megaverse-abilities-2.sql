@@ -46,8 +46,16 @@
 -- Impervious to Magic). The percentile roll before each heading is not part
 -- of the name.
 --
--- CHECKED. Not yet: an independent check against the renders is the next
--- row's work.
+-- CHECKED, 2026-12-05, independently of the draft: every description
+-- compared word for word with the column-ordered text layer of printed 44-53
+-- (read-columns.py), every difference then read off a 60-dpi render of the
+-- page. Every difference was a text-layer misread (bums, tum, modem, lOx,
+-- haljl, W arks, joined words); no figure, name or sentence of the draft
+-- disagreed with the page, and nothing was changed. Names checked against
+-- the Alphabetical Listing, printed 5; first pages against its page column
+-- and every span against the renders. Nothing printed for this batch was
+-- skipped: the abilities numbered 25% to 42% are these eighteen, 24% Giant-
+-- Size Growth is batch 1 and 43% Magic: Death opens printed 53.
 --
 -- Keyed on name (UNIQUE), so a re-run is a no-op.
 
