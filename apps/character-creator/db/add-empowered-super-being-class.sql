@@ -113,7 +113,7 @@ special_abilities:
   - name: "Quick Roll Skill Specialty"
     description: "Printed 28-29, Option Two. The hero has no traditional O.C.C.: roll percentile on the Skill Specialty table, or take the one the Game Master allows, and take the matching specialty above. The main set of skills in each specialty gets +20%, the rest +10%. The S.D.C. bonus the specialty gives becomes M.D.C. if the character is a Mega-Damage being to begin with, or was made one by the Book of Heroes or by a super ability. Any civilian occupation that fits the skills will do, which suits a secret identity."
   - name: "Option One: Full Character and O.C.C."
-    description: "Printed 28. Instead of a specialty, the player may roll the character up as usual through the choice of an O.C.C. and its skills, taking only half the usual O.C.C. Related and Secondary Skills, since he is super. That character, and a Hero Reborn, use the experience table below but must earn an additional 5% experience points for each level. This class stores Option Two."
+    description: "Printed 28. Instead of a specialty, the player may roll the character up as usual through the choice of an O.C.C. and its skills, taking only half the usual O.C.C. Related and Secondary Skills, since he is super. That character, and a Hero Reborn, use this class''s experience table but must earn an additional 5% experience points for each level (printed 32). This class stores Option Two."
   - name: "Heroic Symbolism"
     description: "Printed 29-31, Step Eight. One virtue or aspect of the hero stands out above the rest; roll percentile on the Heroic Symbolism table (GM Notes). Its bonus goes to those under the hero''s protection or in his presence who are inspired by him or share his sensibilities, never to villains or his opponents."
   - name: "Hero Vulnerability"
@@ -152,13 +152,13 @@ protection or in his presence who are inspired by him.
 - 21-23 Duty/Protector: +1 to parry, dodge and save vs Horror Factor.
 - 24-26 Elemental: Air: run 20% faster, leap 20% farther, resistant to cold (half damage).
 - 27-29 Elemental: Earth: 20% stronger, lift and carry 30% more, +1 to save vs disease, fatigue at half the rate.
-- 30-32 Elemental: Fire: +1 on initiative, resistant to fire (half damage).
+- 30-32 Elemental: Fire/Rage and Unbridled Emotion and Passion: +1 on initiative, resistant to fire (half damage).
 - 33-35 Elemental: Water: +1 to save vs illusions and mind control, +2 to roll with impact, cannot drown.
 - 36-38 Enlightenment: +2 to save vs illusion and possession, +2 to save vs attacks by Entities.
 - 39-41 Fortitude: torture, physical punishment and interrogation against them are -50%; endure 10% more damage beyond Hit Points/S.D.C. (or M.D.C.), fatigue at half the rate, half the penalties from hunger and thirst.
 - 42-44 Generosity: +1 on initiative to help or rescue someone, +2 to parry an attack aimed at someone else or to dodge in front of it (taking half damage).
 - 45-47 Honesty/Integrity: those trying to deceive them are -50%.
-- 48-50 Humility: +1 to save vs magic and psionics of Charm, Domination and mind control.
+- 48-50 Humility: +1 to save vs magic and psionics that involve Charm, Domination, wealth, power and mind control.
 - 51-53 Indomitable: impervious to possession, +2 to save vs mind control and Horror Factor.
 - 54-56 Intelligence/Knowledge/Learning: +1 on Perception Rolls, +10% on skill performance.
 - 57-59 Joy: +2 to save vs insanity and despair, +2 to save vs magic and psionics that impose negative emotions and mind control.
