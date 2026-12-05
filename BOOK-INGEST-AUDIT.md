@@ -7349,3 +7349,48 @@ the generic row's scope matters at the table, since a pilot flies one fighter
 at a time. **Ongoing cost:** while declined, none; taken, three or more catalog
 rows per book that names fighter types, and a pick group on each class that
 grants elite training by type.
+
+### F150 - low - a creature built from random body, feet, head and power tables has no shape, so the Taursis is one row with its tables as prose
+
+Rifts Dimension Book 10: Hades - Pits of Hell prints the Taursis (printed
+44-47) as a base stat block plus four tables rolled or picked per individual:
+BODY (eight animal bodies, each adding Spd, P.S. and most adding M.D.C. and
+attacks), FEET (ten options, most a damage or kick bonus), HEAD (twelve
+options, most a bite and a sense) and POWERS (two rolls on a twenty-entry
+list, from fire breath to Master Psionic). The `creatures` table holds one
+row per kind with fixed attribute dice, M.D.C., attacks and Horror Factor;
+nothing composes a base row with chosen parts. So
+`apps/character-creator/db/~449-hades-creatures-1.sql` (branch
+`pal/data/hades-creatures-1`) stores the base figures in their columns, says
+in `pools_note` that the tables add to them, and summarises all four tables
+in the row's `description`. A G.M. reading the bestiary gets the base demon
+and has to apply the parts by hand; the row's `combat`, `mdc` and
+`stat_attacks` describe a Taursis with no body, feet, head or powers.
+
+The same book prints two more add-on templates the survey's *Schema gaps*
+names (`apps/character-creator/docs/surveys/hades.md`): customized
+Netherbeasts and the Brass Guard II training package (both left out, survey
+*Deliberately left*).
+
+**Related decision, named so it is not re-proposed by accident:** the plan
+importing this book carries Nate's standing ruling of 2026-12-03 that G.M.
+random generators are out, and `F78` (creation-time roll tables) was
+declined on 2026-09-16 (see `F147`'s account of it). A per-individual creature
+template sits between the two: it is a G.M. tool, but its results are stat
+changes to a catalog row, not setting colour.
+
+**Proposal:** none to build now. If wanted, the shape would be a
+`creature_parts` catalog (owner creature slug, table name, option name, and
+the adds as a JSON bonus block in the shape `validateBonuses()` already reads)
+with the bestiary page offering a roll or a pick per table; `schema-change`
+counts a new table at nine places. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the Taursis row in the
+script above, read 2026-12-04; the table contents come from the row-5 drafts
+checked against renders of printed 44-47 (the branch's commit `129596e9`).
+How many other held books print a creature built from parts is **not
+measured**.
+
+**Confidence:** high that the catalog has no place for the parts (one row
+per kind, read off the script's column list); low on whether it is worth
+building, a product decision. **Ongoing cost:** while declined, none; built,
+a new catalog table and a bestiary roller kept for a handful of creatures.
