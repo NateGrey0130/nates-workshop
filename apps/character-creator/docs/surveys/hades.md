@@ -1,6 +1,6 @@
 # Rifts Dimension Book 10: Hades, Pits of Hell — survey
 
-**Status:** `importing` — gear, vehicles, the eight new demons, the eight monsters and Netherbeasts, and the Rifts printings of the fifteen held demons shipped; the held worms and gargoyles and the notable NPCs to come. (2026-12-04)
+**Status:** `importing` — gear, vehicles, the eight new demons, the eight monsters and Netherbeasts, the Rifts printings of the fifteen held demons, and the held worms and gargoyles brought to this printing shipped; the notable NPCs to come. (2026-12-04)
 
 **Rows citing this book:** gear 20, vehicles 5, creatures 30
 
@@ -147,9 +147,10 @@ Estimated 75-85 rows.
 
 - Setting, demon society, names, rebirth tables, war narrative (8-26).
 - Demon Lord overviews (82-88): the stat rows are held from Dragons and Gods.
-- The 6 held worms and 5 held gargoyles (see question 2). The 15 held demons
-  are no longer left: fourteen have Rifts rows and the Rifts Jinn was updated
-  in place (ledger, `pal/data/hades-creatures-3`).
+- No held entry is left. The 15 held demons: fourteen have Rifts rows and the
+  Rifts Jinn was updated in place (ledger, `pal/data/hades-creatures-3`). The
+  6 held worms and the 5 held Rifts gargoyles (creature rows and classes) were
+  updated in place (ledger, `pal/data/hades-updates`).
 - Terrain, weather and encounter tables (112-224).
 - Brass Guard II training package and Netherbeast customizing: no table for
   a template applied to another row.
@@ -163,12 +164,9 @@ Estimated 75-85 rows.
 
 ## Not verified
 
-- Whether the held worms and gargoyles differ from this book's printings (no
-  stats compared; the held demons were compared in `pal/data/hades-creatures-3`).
 - Whether Taursis or Succubus exist under another name.
 - The p.24 hierarchy list, pp.94-95 other technology, pp.129-132 and gazetteer
   item prices, and the exact pages of the statues and several NPC blocks.
-- The source books of the five published gargoyle classes.
 
 ## Likely overlap with other books
 
@@ -194,3 +192,4 @@ Worms of Taut overlap Conversion Book One.
 | 2026-12-04 | `pal/data/hades-creatures-1` | `~449-hades-creatures-1.sql`: 8 creature rows (Demon Bat, Demon Fly, Taursis, Ghouls and Nasu, Succubus and Incubus, Brek-Shall, Death Demon, Soul Catcher) with 32 `stat_attacks`; creatures citing the book 0 to 8. Production held none of them. Every figure read off page renders of printed 41-47, 53-54 and 59-67, then checked independently against them (one fix: the Taursis fish-head bite). Applied `--remote` before the merge. Calls: all eight are barred from players, so creature rows (DB10 ruling); each paired entry (Ghouls and Nasu, Succubus and Incubus) is one row, as the book prints one stat block; the Taursis random body, feet, head and power tables are summarised in its description. App gap: the Taursis parts tables have no shape, filed as `BOOK-INGEST-AUDIT.md` F150. |
 | 2026-12-04 | `pal/data/hades-creatures-2` | `~450-hades-creatures-2.sql`: 8 creature rows (Ant Lion, Murmur's Black Vulture, Psi-Hawk, Sand Worm, and the Netherbeasts Desert Howler, Serpent Lion, Infernal Mastodon and Pit Viper) with 33 `stat_attacks`; creatures citing the book 8 to 16. Production held none of them. Every figure read off page renders of printed 95-106, then checked against them. Applied `--remote` before the merge. Calls: all eight are animals, not player races, so creature rows; the Desert Howler and Serpent Lion are stored as the wild beast, with the Customized Netherbeasts tables (printed 99-101) named in their descriptions and not stored. App gap: that pick-by-budget template has no shape, filed as `BOOK-INGEST-AUDIT.md` F151. |
 | 2026-12-04 | `pal/data/hades-creatures-3` | `~451-hades-creatures-3.sql` and `~452-hades-creatures-3b.sql`: 14 creature rows, the Mega-Damage printings of the held Palladium Fantasy demons (Alu Demon Hound, Aquatics, Banshee, Couril, Labassu, Lasae, Mares, Shedim, Baal-Rog, Demon Locusts, Gallu, Magot, Night Owl, Raksasha) as `<slug>-hades`, with 44 `stat_attacks`; creatures citing the book 16 to 30. `~453-hades-jinn-africa-fix.sql`: the held Rifts row `jinn-africa` brought to this book's printing (printed 73-75) in ten fields and one attack, each naming Hades and noting the World Book 4 figure. Production held none of the fourteen, and every `~453` guard matched production before the apply. Every figure read off page renders of printed 47-58 and 67-80, then checked independently against them (fixes: Demon Locusts habitat, three missing Perception bonuses, one Baal-Rog sentence). Applied `--remote` before the merge. Calls: a different system gets its own Rifts row and the Palladium Fantasy rows are untouched (DB10); `jinn-africa` is the same system, so it is updated in place and keeps its World Book 4 `source_book`, so neither survey's row count moves; each row stores the M.D.C. figures with the S.D.C.-setting ones in `pools_note`; the book's own contradictions (Couril size, Night Owl P.P.E., Labassu P.P.E. on an n/a P.E.) are kept as printed and named. No app gap found beyond the two-settings gap already under *Schema gaps*, so no finding. |
+| 2026-12-04 | `pal/data/hades-updates` | `~454-hades-taut-worms-fix.sql`: the six held Worms of Taut (Blow Worm, Fire Worm, Nippers, Serpent Beast, Tri-Fang, Tomb Worm; Conversion Book One) brought to this book's printing (printed 106-112). `~455-hades-gargoyle-creatures-fix.sql`: the five held Rifts gargoyle creature rows (World Book 5). `~456-hades-gargoyle-classes-fix.sql` and `~457-hades-gargoyle-mage-lord-classes-fix.sql`: the five published gargoyle R.C.C.s (gargoylite, gargoyle, gurgoyle, gargoyle-mage, gargoyle-lord; World Book 5 p.197-202) rewritten whole by `class-fix-sql.mjs` (printed 32-40). Every row updated in place, keeping its source_book and naming Hades and the page beside each changed figure with the old one noted, so no row count moves. Every figure read off page renders, then checked against them (fixes: the gargoyle lord creature's magic-weapon damage, the gargoyle class's page citations). Applied `--remote` before the merge. Calls: same system, so in place (DB10); where Hades omits a held figure (the Mage's invisibility, teleport and four psionic powers; darkness sight; psychic level) it is kept and the omission recorded; the Mage's two S.D.C.-world pools, both printed on p.37, are both kept; the experience ladders already matched the tables Hades names. Not carried: the Worms' summoning introduction and Rifts Earth range (p.106), the Blow Worm's clean-up times (p.108), the Mage's life span line (p.37). No app gap found beyond the two-settings gap under *Schema gaps*, so no finding. |
