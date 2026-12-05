@@ -149,8 +149,9 @@ extraction_notes: |
     Pistol is W.P. Handguns in S.D.C. settings. Hades prints the same
     experience ladder, the Dog Boy''s, so xp_table did not move.
   - WHERE HADES OMITS A HELD FIGURE IT IS KEPT (row 13 ruling, 2026-12-04):
-    Hades prints no secondary-skill exclusion, no owl-like vision and no
-    reason for the absence of magic; all three are World Book 5''s and stay.
+    Hades prints no secondary-skill exclusion, no owl-like vision, no sight
+    in total darkness, no psychic level and no reason for the absence of
+    magic; all five are World Book 5''s and stay.
   - Triax and the NGR, printed 201-202. The smallest of the five gargoyle
     R.C.C.s and the only one that is not a warrior: the average gargoylite is a
     spy, thief and scavenger, and its skill list is a rogue''s rather than a
@@ -214,7 +215,7 @@ Gargoylites are one of the gargoyle mage''s favourite minions, used for reconnai
 
 Their short, stubby little wings appear useless but can carry the gargoylite and up to 500 pounds with ease. They cannot sustain long flights - thirty minutes at most - and must take frequent rests or hitch a ride.
 
-Habitat (Hades printed 33): Hades, Rifts Earth, other Earth dimensions, the Three Galaxies, the Palladium World and other places across the Megaverse. Allies: besides serving gargoyle mages and lords, they serve other masters and sometimes join mortal adventurers for a share of the spoils, then cheat, steal from and betray them; their loyalty can be bought, and sold again. Enemies: as denizens of Hades they count every minion of Dyval a sworn enemy, above all imps, deevils and devilkins; they are jealous of the succubus and incubus, and envious of anyone rich in gems or magic items.
+Habitat (Hades printed 33-34): Hades, Rifts Earth, other Earth dimensions, the Three Galaxies, the Palladium World and other places across the Megaverse. Allies: besides serving gargoyle mages and lords, they serve other masters and sometimes join mortal adventurers for a share of the spoils, then cheat, steal from and betray them; their loyalty can be bought, and sold again. Enemies: as denizens of Hades they count every minion of Dyval a sworn enemy, above all imps, deevils and devilkins; they are jealous of the succubus and incubus, and envious of anyone rich in gems or magic items.
 
 Everything else about how Europeans treat these creatures is the common Gargoyle''s; see that class.
 ',
@@ -259,34 +260,34 @@ psionics:
   powers_starting: 0
 skills:
   occ_skills:
-    - { name: "Language: Demongogian", base: 98, per_level: 0, note: "Native tongue (Hades printed 34). No percentage is printed; stored at 98%, the figure the held native tongue carried." }
-    - { name: "Language: Dragonese", base: 70, per_level: 5, note: "+20% (Hades printed 34; World Book 5: 98%). The book prints it as Dragonese/Elven." }
-    - { name: "Language: Gobblely", base: 70, per_level: 5, note: "+20% (Hades printed 34; World Book 5: 98%)." }
+    - { name: "Language: Demongogian", base: 98, per_level: 0, note: "Native tongue (Hades printed 35). No percentage is printed; stored at 98%, the figure the held native tongue carried." }
+    - { name: "Language: Dragonese", base: 70, per_level: 5, note: "+20% (Hades printed 35; World Book 5: 98%). The book prints it as Dragonese/Elven." }
+    - { name: "Language: Gobblely", base: 70, per_level: 5, note: "+20% (Hades printed 35; World Book 5: 98%)." }
     - { choose: 2, from: ["Language: Other"], bonus: 10, note: "Two other languages of choice (+10%). Taken once per language - the picker asks which." }
-    - { name: "Language: Gargoyle", base: 98, per_level: 0, note: "At 98%. World Book 5 only: Hades printed 34 omits it, and the row 13 ruling keeps an omitted held figure." }
-    - { name: "Barter", base: 42, per_level: 4, note: "+12% (Hades printed 34)." }
-    - { name: "Climbing", base: 95, per_level: 5, note: "95/90% (Hades printed 34; World Book 5: +10%)." }
+    - { name: "Language: Gargoyle", base: 98, per_level: 0, note: "At 98%. World Book 5 only: Hades printed 35 omits it, and the row 13 ruling keeps an omitted held figure." }
+    - { name: "Barter", base: 42, per_level: 4, note: "+12% (Hades printed 35)." }
+    - { name: "Climbing", base: 95, per_level: 5, note: "95/90% (Hades printed 35; World Book 5: +10%)." }
     - { name: "Detect Ambush", base: 40, per_level: 5, note: "+10%" }
     - { name: "Detect Concealment", base: 35, per_level: 5, note: "+10%" }
     - { name: "First Aid", base: 50, per_level: 5, note: "+5%" }
-    - { name: "Horsemanship: Exotic Animals", base: 60, per_level: 5, note: "60/50% (Hades printed 34)." }
-    - { name: "Hunting", base: 0, per_level: 0, note: "Hades printed 34." }
-    - { name: "Intelligence", base: 40, per_level: 4, note: "+8%. World Book 5 only: Hades printed 34 omits it, and the row 13 ruling keeps an omitted held figure." }
-    - { name: "Land Navigation", base: 66, per_level: 4, note: "+30% (Hades printed 34)." }
+    - { name: "Horsemanship: Exotic Animals", base: 60, per_level: 5, note: "60/50% (Hades printed 35)." }
+    - { name: "Hunting", base: 0, per_level: 0, note: "Hades printed 35." }
+    - { name: "Intelligence", base: 40, per_level: 4, note: "+8%. World Book 5 only: Hades printed 35 omits it, and the row 13 ruling keeps an omitted held figure." }
+    - { name: "Land Navigation", base: 66, per_level: 4, note: "+30% (Hades printed 35)." }
     - { name: "Prowl", base: 35, per_level: 5, note: "+10%" }
-    - { name: "Recognize Weapon Quality", base: 45, per_level: 5, note: "+20% (Hades printed 34)." }
+    - { name: "Recognize Weapon Quality", base: 45, per_level: 5, note: "+20% (Hades printed 35)." }
     - { name: "Swimming", base: 40, per_level: 5, note: "MINUS 10%. Gargoyles swim badly; the gurgoyle takes the same skill at +10%." }
     - { name: "Tracking (people)", base: 35, per_level: 5, note: "Track people (+10%); the catalog files this row as Tracking (people)." }
     - { name: "Wilderness Survival", base: 45, per_level: 5, note: "+15%" }
-    - { name: "W.P. Pole Arm", base: 0, per_level: 0, note: "Hades printed 34." }
-    - { name: "W.P. Spear", base: 0, per_level: 0, note: "Hades printed 34." }
+    - { name: "W.P. Pole Arm", base: 0, per_level: 0, note: "Hades printed 35." }
+    - { name: "W.P. Spear", base: 0, per_level: 0, note: "Hades printed 35." }
     - { name: "W.P. Sword", base: 0, per_level: 0 }
-    - { name: "W.P. Chain", base: 0, per_level: 0, note: "Hades printed 34." }
+    - { name: "W.P. Chain", base: 0, per_level: 0, note: "Hades printed 35." }
     - { choose: 1, categories: ["Weapon Proficiencies"], note: "W.P. energy weapon of choice." }
     - { choose: 2, categories: ["Weapon Proficiencies"], note: "Two additional W.P.s of choice (any)." }
   secondary_skills:
     count: 6
-    note: "Six additional secondary skills. World Book 5 excludes electrical, mechanical, medical and science and allows no skill bonuses; Hades printed 34 prints no exclusion. The exclusion is kept and not enforced - see extraction_notes."
+    note: "Six additional secondary skills. World Book 5 excludes electrical, mechanical, medical and science and allows no skill bonuses; Hades printed 35 prints no exclusion. The exclusion is kept and not enforced - see extraction_notes."
 restrictions:
   - "Horror Factor: 16."
   - "Alignment: any, but Anarchist (30%), Miscreant (20%), Diabolic (15%) and Aberrant (25%) are typical (Hades printed 35; World Book 5: typically anarchist or evil)."
@@ -294,32 +295,32 @@ restrictions:
   - "Average life span: 300 to 500 years, and some have lived a thousand."
   - "Only gargoyle mages can learn magic. A gargoyle has P.P.E. and no spells."
   - "Speed flying is 2D4x10+14 (23-65 mph) (Hades printed 35; World Book 5: 2D4x10+10); the stored Spd is the running speed of 5D6. A flying speed is one number the app holds per character."
-  - "Cybernetics and bionics: not possible (Hades printed 34)."
-  - "Vulnerability: obedient soldiers who lack resourcefulness and military expertise; without a strong leader they break rank and are easily divided or defeated (Hades printed 34)."
+  - "Cybernetics and bionics: not possible (Hades printed 35)."
+  - "Vulnerability: obedient soldiers who lack resourcefulness and military expertise; without a strong leader they break rank and are easily divided or defeated (Hades printed 35)."
   - "R.C.C.s open to a gargoyle: the average gargoyle is a warrior. See also the Gargoyle Lord, Gargoyle Mage and Gargoylite, which are separate R.C.C.s rather than options on this one."
 natural_abilities:
   - name: "Flight"
-    description: "Flies on massive bat wings at a flying speed of 2D4x10+14, to a maximum altitude of 15,000 feet (4572 m). It can hover, glide silently (+10% to Prowl), and leap 100 feet (30.5 m) assisted by its wings. A power dive counts as three melee attacks, is +3 to strike and does Power Punch damage +10 M.D. (Hades printed 34)."
+    description: "Flies on massive bat wings at a flying speed of 2D4x10+14, to a maximum altitude of 15,000 feet (4572 m). It can hover, glide silently (+10% to Prowl), and leap 100 feet (30.5 m) assisted by its wings. A power dive counts as three melee attacks, is +3 to strike and does Power Punch damage +10 M.D. (Hades printed 35)."
   - name: "Nightvision"
-    description: "3000 feet (914 m) (Hades printed 34). World Book 5: can see in one-tenth the light a human needs."
+    description: "3000 feet (914 m) (Hades printed 35). World Book 5: can see in one-tenth the light a human needs."
   - name: "Hawk-Like Day Vision"
     description: "Can see a football-sized target (0.3 m) up to two miles (3.2 km) away."
   - name: "Prehensile-Strength Tail"
-    description: "The tail is not prehensile, but is agile and strong enough to strike or trip an opponent. A tail strike does the same damage as a punch and counts as one melee attack (Hades printed 34; World Book 5: 2D6 M.D.)."
+    description: "The tail is not prehensile, but is agile and strong enough to strike or trip an opponent. A tail strike does the same damage as a punch and counts as one melee attack (Hades printed 35; World Book 5: 2D6 M.D.)."
   - name: "Climbing"
-    description: "Climbs rocks and mountainous terrain of no more than a 75 degree angle at half running Spd, runs across ledges and beams a few inches wide at two-thirds Spd, and scales sheer vertical cliffs and walls at half speed (Hades printed 34)."
+    description: "Climbs rocks and mountainous terrain of no more than a 75 degree angle at half running Spd, runs across ledges and beams a few inches wide at two-thirds Spd, and scales sheer vertical cliffs and walls at half speed (Hades printed 35)."
   - name: "Bio-Regeneration"
-    description: "Regenerates 4D6 M.D. every hour, and completely regrows a lost ear, horn, tail, finger, hand or foot in 48 hours, and an arm, leg, eye, tongue or jaw in 96 hours (Hades printed 34)."
+    description: "Regenerates 4D6 M.D. every hour, and completely regrows a lost ear, horn, tail, finger, hand or foot in 48 hours, and an arm, leg, eye, tongue or jaw in 96 hours (Hades printed 35)."
   - name: "Resistances"
-    description: "Impervious to fire and heat, though magic fire does full damage; resistant to cold (half damage); impervious to disease, toxic gases and most poisons and toxins that are not magical (Hades printed 34)."
+    description: "Impervious to fire and heat, though magic fire does full damage; resistant to cold (half damage); impervious to disease, toxic gases and most poisons and toxins that are not magical (Hades printed 35)."
   - name: "Mega-Damage Being"
     description: "Hit points and natural armour rating are the M.D.C.; gargoyles become mega-damage beings on Rifts Earth. In S.D.C. settings a gargoyle has 1D6x10 + P.E. Hit Points, 2D4x10 S.D.C. and an A.R. of 14 (Hades printed 35)."
   - name: "Natural Combat"
-    description: "Five attacks per melee, +1 at levels 2, 5, 8, 12 and 15 (Hades printed 34; World Book 5 prints no increase). Damage is per Supernatural P.S. plus: +1D6+4 M.D. for a claw strike; a tail strike is the same as a punch; a bite does 3D6 M.D.; or by weapon (Hades printed 34). World Book 5 printed: restrained claw 4D6 S.D.C. plus P.S. bonus, full strength claw, punch or kick 3D6 M.D. (4D6 at P.S. 31 or higher), power punch 6D6 M.D., tail 2D6 M.D., bite 2D6 M.D. World Book 5 also gives a flying tackle - 2D6 M.D., a 75% chance of knocking the target down, costing them one attack and initiative, and counting as two attacks - which Hades omits; it is kept."
+    description: "Five attacks per melee, +1 at levels 2, 5, 8, 12 and 15 (Hades printed 35; World Book 5 prints no increase). Damage is per Supernatural P.S. plus: +1D6+4 M.D. for a claw strike; a tail strike is the same as a punch; a bite does 3D6 M.D.; or by weapon (Hades printed 35). World Book 5 printed: restrained claw 4D6 S.D.C. plus P.S. bonus, full strength claw, punch or kick 3D6 M.D. (4D6 at P.S. 31 or higher), power punch 6D6 M.D., tail 2D6 M.D., bite 2D6 M.D. World Book 5 also gives a flying tackle - 2D6 M.D., a 75% chance of knocking the target down, costing them one attack and initiative, and counting as two attacks - which Hades omits; it is kept."
   - name: "Flight Bonuses"
-    description: "+4 to dodge while in flight (World Book 5; Hades printed 34 omits it, and it is kept). Conditional, so it is prose rather than a stored bonus; the +2 dodge that applies always is stored."
+    description: "+4 to dodge while in flight (World Book 5; Hades printed 35 omits it, and it is kept). Conditional, so it is prose rather than a stored bonus; the +2 dodge that applies always is stored."
   - name: "Psionics"
-    description: "I.S.P. 1D4x10 + the M.E. attribute number (Hades printed 34; World Book 5: 1D4x10), with meditation, mind block, presence sense, sense magic, telepathy, resist hunger, resist fatigue and resist thirst. Equal to a 6th level psychic."
+    description: "I.S.P. 1D4x10 + the M.E. attribute number (Hades printed 35; World Book 5: 1D4x10), with meditation, mind block, presence sense, sense magic, telepathy, resist hunger, resist fatigue and resist thirst. Equal to a 6th level psychic."
 extraction_notes: |
   - UPDATED TO RIFTS DIMENSION BOOK 10: HADES, printed 34-35, on 2026-12-04
     (pal/data/hades-updates). Standing ruling of 2026-12-03: the newest book
@@ -340,7 +341,8 @@ extraction_notes: |
   - WHERE HADES OMITS A HELD FIGURE IT IS KEPT (row 13 ruling, 2026-12-04):
     Language: Gargoyle 98%, Intelligence +8%, the flying tackle, the +4 dodge
     in flight and the secondary-skill exclusion are World Book 5''s alone, and
-    each says so where it is stored.
+    each says so where it is stored. So are the one-tenth-light vision and
+    "equal to a 6th level psychic", which Hades printed 35 does not print.
   - DEMONGOGIAN HAS NO PRINTED PERCENTAGE. Hades names it as the native tongue
     and gives no figure; it is stored at 98%, the figure the held native
     tongue (Language: Gargoyle) carried.
@@ -416,7 +418,7 @@ They do not get along with most true supernatural beings: they hate vampires, an
 
 Hades printed 34-35: habitat is Hades, Rifts Earth, other Earth dimensions, the Three Galaxies, the Palladium World and elsewhere, preferring mountains, canyons and forests. They serve their own kind, gargoyle lords and mages and the Lords of Hades, and also other supernatural beings, dark gods, Shifters and Summoners; the Splugorth command a few million, and gargoyles fought for Tolkeen in the Coalition War. They see Brodkil as rivals, detest the minions of Dyval - especially devilkins, Dire Harpies and Beasts - and dislike those who use magic and words rather than fists and weapons.
 
-In most cases a gargoyle could never create, build or repair a device as simple as a flashlight - but they know how to use and maintain one, and they understand its function, value and danger well enough to respond appropriately. The Gargoyle Empire has added mega-damage weapons and armour to its arsenal: rail guns, laser rifles, vibro-blades, Kittani plasma weapons, explosives, the occasional vehicle, cybernetic implants, bionic limbs and weapons, M.O.M. conversions, power armour and robot vehicles. Hades printed 34 says cybernetics and bionics are not possible for a gargoyle; World Book 5''s account of the Empire''s implants is kept as written.
+In most cases a gargoyle could never create, build or repair a device as simple as a flashlight - but they know how to use and maintain one, and they understand its function, value and danger well enough to respond appropriately. The Gargoyle Empire has added mega-damage weapons and armour to its arsenal: rail guns, laser rifles, vibro-blades, Kittani plasma weapons, explosives, the occasional vehicle, cybernetic implants, bionic limbs and weapons, M.O.M. conversions, power armour and robot vehicles. Hades printed 35 says cybernetics and bionics are not possible for a gargoyle; World Book 5''s account of the Empire''s implants is kept as written.
 
 As a slave in the gladiatorial arena a gargoyle commands 75,000 to 150,000 credits.
 ',
@@ -541,7 +543,8 @@ extraction_notes: |
   - WHERE HADES OMITS A HELD FIGURE IT IS KEPT (row 13 ruling, 2026-12-04):
     Language: Gargoyle 98%, Escape Artist +10%, Intelligence +8% and the
     secondary-skill exclusion are World Book 5''s alone, and each says so
-    where it is stored.
+    where it is stored. So are the one-tenth-light vision and "equal to a
+    6th level psychic", which Hades printed 36 does not print.
   - DEMONGOGIAN HAS NO PRINTED PERCENTAGE. Hades names it as the native tongue
     and gives no figure; it is stored at 98%, the figure the held native
     tongue (Language: Gargoyle) carried.

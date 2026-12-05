@@ -267,7 +267,7 @@ UPDATE creatures
  WHERE slug = 'gargoyle-lord-triax' AND instr(skills_note, 'Rifts Dimension Book 10') = 0;
 
 UPDATE creatures
-   SET natural_abilities = natural_abilities || ' Hades (Rifts Dimension Book 10 p.38-40): flies to 25,000 feet (7620 m), glides silently (+10% to Prowl), hovers, and power dives (three melee attacks, +4 to strike, Power Punch damage +10 M.D.); nightvision 4,000 feet (1219 m); understands every language by magic at 60%; the teleport is 100% accurate within line of sight; regrows an ear, horn, tail, finger, hand or foot in 18 hours and an arm, leg, eye, tongue or jaw in 36. Magic holy weapons do double damage, rune and other magic weapons do their S.D.C. damage as M.D., and stone weapons do their S.D.C. damage as M.D. (double in S.D.C. settings). Cybernetics and bionics are not possible.'
+   SET natural_abilities = natural_abilities || ' Hades (Rifts Dimension Book 10 p.38-40): flies to 25,000 feet (7620 m), glides silently (+10% to Prowl), hovers, and power dives (three melee attacks, +4 to strike, Power Punch damage +10 M.D.); nightvision 4,000 feet (1219 m); understands every language by magic at 60%; the teleport is 100% accurate within line of sight; regrows an ear, horn, tail, finger, hand or foot in 18 hours and an arm, leg, eye, tongue or jaw in 36. Magic holy weapons do double damage, rune and other magic weapons inflict their usual damage, and S.D.C. weapons made of stone do their S.D.C. damage as M.D. (double in S.D.C. settings). Cybernetics and bionics are not possible.'
  WHERE slug = 'gargoyle-lord-triax' AND instr(natural_abilities, 'Rifts Dimension Book 10') = 0;
 
 UPDATE creatures
