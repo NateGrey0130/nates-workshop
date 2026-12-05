@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-03)
+**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows and the Screaming Fire Chariot shipped; creatures and notable NPCs to come. (2026-12-05)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 41, vehicles 1, spells 8
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -142,7 +142,34 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-03 | `pal/docs/dimension-books-surveys` | cache built, survey written, `dyval` registered; no rows |
+| 2026-12-05 | `pal/data/dyval-spells-gear` | `~461-dyval-spells-gear.sql`: the 8 Ice Wraith spells (58-59) and 41 gear rows (101-204); `~462-dyval-vehicles.sql`: the Screaming Fire Chariot (202) with 3 locations and 1 weapon. Re-diffed `--remote` 2026-12-05: none held. Applied `--remote` before the merge. |
+
+### Choices in the spells and gear batch
+
+- The spells are named `Ice Wraith: <name>` in the tradition `ice-wraith`,
+  after the book's heading; each level is the one its entry says it is
+  considered. Ice Sword stores its entry's 12 P.P.E.; the Ice Wraith's magic
+  list (p.57) prints 10, noted in its description.
+- A price range is stored by its low end, with the whole range in `cost_note`:
+  Chrysteel armor 40,000 and patchwork armor 15,000 credits (one range per
+  family), the Golden Apple 40 million (4D4x10 million). Fruit, Chrysteel
+  Weapons, the Staff of Time, the Soul Gems, Halo Stones and the blue diamonds
+  print no price and store none.
+- Hide armor prints M.D.C. by location as dice: the `mdc` column is empty and
+  the figures are in its description.
+- Every figure was read off a render; the text layer substitutes digits.
+
+### Left out on purpose (not rows)
+
+The Dark Genesis Tome (p.215, a plot artifact with no stats), the Dyval
+gardens' vegetables (102), the Ruby Mount megalith rubies (203), and the
+Entity Domination Staff and other NPC kit (named, not described).
 
 ### What remains
 
-Everything under *Extraction plan*. Nothing in this survey has been reconciled.
+Extraction plan steps 3-5: creatures, notable NPCs and the playable races.
+Nate's ruling DB11 (2026-12-03) answers *Open for Nate*: Cryxon, Stalker,
+Shock Dragon, Shock Beast, Tiger Beast and (if the text allows play) Harpies
+become classes with their limits; Flying Horror, Infernal Sprite, Tri-Tops and
+Mimic stay creatures; Tower Grim is an NPC row; the 12 Palladium Fantasy
+Deevils get Rifts rows; the held Rifts Harpies row updates in place.
