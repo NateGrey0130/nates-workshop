@@ -1,8 +1,8 @@
 # Rifts Dimension Book 11: Dyval - Hell Unleashed — survey
 
-**Status:** `importing` — the eight Ice Wraith spells, the book's 41 gear rows, the Screaming Fire Chariot and the 22 new creatures (pp.33-95 and 155-165) shipped, then the 12 held Deevils' Rifts rows and the Harpies update, then the six playable races as classes, then the first 15 notable NPCs (pp.24-28 and 107-128), then the next 11 (pp.139-182), then 12 more (pp.183-200); the rest of the notable NPCs to come. (2026-12-05)
+**Status:** `imported` — the plan is done: the eight Ice Wraith spells, 41 gear rows, the Screaming Fire Chariot, the 22 new creatures, the 12 held Deevils' Rifts rows and the Harpies update, the six playable races as classes, and all 48 notable NPCs with Tower Grim. What was left out on purpose is under *Left out on purpose*; the rulings are under *Rulings*. (2026-12-05)
 
-**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, notable_npcs 38, creatures 34
+**Rows citing this book:** classes 6, gear 41, vehicles 1, spells 8, notable_npcs 48, creatures 34
 
 Slug `dyval`. Cached 2026-12-03 from
 `Rifts- Dimension Book 11 Dyval- Hell Unleashed.pdf`, 226 PDF pages,
@@ -150,6 +150,7 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
 | 2026-12-05 | `pal/data/dyval-npcs-1` | `~472-dyval-npcs-1.sql`: the first 15 notable NPCs, the Name Seekers' Squad Prime (24-28), Lady Hel's Regent Tuellywa, Sovereigns Cryx and Gile (107-109), Lord Diabolus's Aka'Lon, Oberon and O'tho'leron (118-124) and the Infinity Hunters (126-128), with 7 attacks. None of the 15 names or slugs held `--remote` 2026-12-05. No new app gap: saving throw bonuses go to `bonuses_note`, as every notable NPC's do. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-npcs-2` | `~473-dyval-npcs-2.sql`: the next 11 notable NPCs, Lady Leviathan's Regents Gret'Cha and Bir'cha (139-144), Regent Felstus and his Supreme Triad A'Ron, Sanio and Renzo (144-147; the survey's "Rimzo" is the text layer's misread of Renzo), Lady Rhada's Regent Arc'cus, Sub-Regent Ike'avis and Regent Ferringer (157-164), Krask the Great Lava Serpent (178-179) and Sub-Regent Sooth Fire (181), with 12 attacks. None of the 11 names or slugs held `--remote` 2026-12-05. No new app gap. Applied `--remote` before the merge. |
 | 2026-12-05 | `pal/data/dyval-npcs-3` | `~474-dyval-npcs-3.sql`: 12 more notable NPCs, Mephisto's Sub-Regent Dark Mist and the prisoners of his dungeon, Fast Finger Lenny, Chase, Cosmo-Knight Luke Kingsford, Prince Agonizer Fury, Flick and In-Kev (183-187), his Regent Bone Wraith (189) and Wahs Darb (190-191), King Spuntz of the Imps (196-198), and Lord Nickodeamis's Regent Pourmore and Sub-Regent Temptor (199-200), with 4 attacks. Goodfellow and the vault's Deevil Wraith (198) get one line and no row. None of the 12 names or slugs held `--remote` 2026-12-05. No new app gap. Applied `--remote` before the merge. |
+| 2026-12-05 | `pal/data/dyval-npcs-4` | `~475-dyval-npcs-4.sql`: the last 10 notable NPCs, Lord Nickodeamis's Regents Attavar and Red Shade (204-206), Tower Grim (213-215, an NPC row by DB11), and Lord Sahtalus's Warlord Bloodfeast and Regents Mind Fiend, Dragonsin, Silent Death, Bloodshade, Infinite Chaos and Infinite Mayhem (216-224), with 8 attacks; notable NPCs citing this book 38 to 48. None of the 10 names held `--remote` 2026-12-05. No new app gap: Regent powers are prose in `natural_abilities`, as in the earlier batches, and stay a *Schema gap* below. Applied `--remote` before the merge. Book `imported`. |
 
 ### Choices in the NPC batches
 
@@ -162,6 +163,15 @@ Deevil Lord and Regent powers (13-15) have no table; neither do citadel traits
   Deevil Wraith in the fake citadel's vault (198) get one line and no stat
   block, so no row; the vault's Fire Scorpion Guardians (187) are a creature
   variant.
+- Tower Grim (213-215) is an NPC row by DB11 (not taken: a creature row). Its
+  P.P.E. changes hour by hour, so `ppe` is empty and `magic` gives the dice;
+  it prints I.Q., M.E. and M.A. only, so those are its only attributes. The
+  Soul Chamber's 30,000 M.D.C. is the stat block's figure; the prose's 35,000
+  is in `bonuses_note`.
+- The Shadow Devils (205) are a team with generic stats and no named member,
+  and the Phantom Raiders' members (206) get one line each, so neither gets a
+  row; Red Shade's quick stats print no combat figures, so his `combat` is
+  empty.
 
 ### Choices in the creatures batches
 
@@ -218,15 +228,28 @@ Smaller calls (standing ruling, 2026-12-05):
 
 The Dark Genesis Tome (p.215, a plot artifact with no stats), the Dyval
 gardens' vegetables (102), the Ruby Mount megalith rubies (203), and the
-Entity Domination Staff and other NPC kit (named, not described).
+Entity Domination Staff and other NPC kit (named, not described). The Mines of
+Dyval and Grim Mortis encounter tables (207-212) and the random encounter on
+p.207, by the standing ruling that GM random generators are out.
 
-### What remains
+### Rulings
 
-Extraction plan step 4: the notable NPCs (step 3, the creatures, is done: the
-22 new names, the 12 Deevils' Rifts rows and the Harpies update are in; step
-5, the playable races, is done as six classes).
+All five extraction steps are done; nothing in the plan remains.
 Nate's ruling DB11 (2026-12-03) answers *Open for Nate*: Cryxon, Stalker,
 Shock Dragon, Shock Beast, Tiger Beast and (if the text allows play) Harpies
 become classes with their limits; Flying Horror, Infernal Sprite, Tri-Tops and
 Mimic stay creatures; Tower Grim is an NPC row; the 12 Palladium Fantasy
 Deevils get Rifts rows; the held Rifts Harpies row updates in place.
+
+The standing ruling (2026-12-03): the import serves players and the GM (not
+taken: players first); it is data only, and an app gap becomes a finding in
+`BOOK-INGEST-AUDIT.md` (not taken: small code or schema fixes); a held entry
+is replaced by the newest in the same system with the old figures noted, and a
+different system gets a separate Rifts row; a limited or conditional race
+becomes a class with the limit noted, a missing experience ladder is borrowed
+and marked inference, and a barred race stays a creature; smaller calls take
+the survey's recommendation or the simplest faithful option, recorded above.
+Lore, adventures and GM random generators are out.
+
+The *Schema gaps* above (Regent powers, citadel traits, creature experience
+ladders) are carried as prose and were not filed as findings.

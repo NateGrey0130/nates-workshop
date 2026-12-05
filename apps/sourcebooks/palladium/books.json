@@ -595,6 +595,40 @@
    "total": 98
   },
   {
+   "slug": "dyval",
+   "title": "Rifts Dimension Book 11: Dyval - Hell Unleashed",
+   "code": "dyval",
+   "status": "imported",
+   "date": "2026-12-05",
+   "added": [
+    [
+     "Classes",
+     6
+    ],
+    [
+     "Creatures",
+     34
+    ],
+    [
+     "Gear",
+     41
+    ],
+    [
+     "Notable NPCs",
+     48
+    ],
+    [
+     "Spells",
+     8
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 138
+  },
+  {
    "slug": "dimensional-outbreak",
    "title": "Rifts Dimension Book 12: Dimensional Outbreak",
    "code": "dimensional-outbreak",
