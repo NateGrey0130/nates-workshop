@@ -1,8 +1,8 @@
 # Rifts Dimension Book 15: Heroes of the Megaverse — survey
 
-**Status:** `importing` — all 101 super abilities shipped (batches 1-4); all nine notable NPCs with their gear, the Book of Heroes and the Paradise Ghoul (pp.11-13, 71-96); the class remains. (2026-12-05)
+**Status:** `imported` — all 101 super abilities (batches 1-4); all nine notable NPCs with their gear, the Book of Heroes and the Paradise Ghoul (pp.11-13, 71-96); the Empowered Super Being class (pp.25-33). What was left out is under *What was not imported*. (2026-12-05)
 
-**Rows citing this book:** gear 19, super_abilities 101, notable_npcs 9, creatures 1
+**Rows citing this book:** classes 1, gear 19, super_abilities 101, notable_npcs 9, creatures 1
 
 Slug `heroes-of-the-megaverse`. Cached 2026-12-03 from
 `Rifts- Dimension Book 15 Heroes of the Megaverse.pdf`, 114 PDF pages,
@@ -218,7 +218,31 @@ templates), conversion advice, the names list, Hell Curse (nothing to store).
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-gear-npcs-1` | `~480`: 7 gear rows, printed 11-13 and 73-79 (the Book of Heroes, the Rune Saxophone, Skull Slasher, Little Becky, two armors and the Flo's Laser Staff); `~481`: 4 notable NPCs (Devil Sax Man, Dual-Mirrored Gridwork, the Flo, the Ghoul Queen), 1 creature (Paradise Ghoul, not playable) and 15 stat attacks, printed 71-83; no name collided; each NPC stored as its Hero Avatar with the living hero's figures in `bonuses_note`; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F156 (an NPC printed in two states keeps one) |
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-npcs-2` | `~482`: 12 gear rows, printed 86-96 (the Machine's costume, Open Fist's armour and Rune Sword Moorcroft Side-Splitter, the Smith's six Techno-Wizard items, the Martian's two pistols, the Wuj's armour); `~483`: the last 5 notable NPCs (the Machine, the Martian, Open Fist, the Smith, the Wuj) and 15 stat attacks, printed 84-96; no name collided; stored as Hero Avatars like the first batch; applied `--remote` before the merge; no new app gap, the two-state shape is `BOOK-INGEST-AUDIT.md` F156 |
 
-### What remains
+| 2026-12-05 | `pal/data/heroes-of-the-megaverse-class` | `add-empowered-super-being-class.sql`: the Empowered Super Being O.C.C., printed 25-33, with its ten skill specialties as variants, the printed 32 XP ladder and 2 starting super abilities from this book's 101; `imported_classes` +1 in production; applied `--remote` before the merge; app gap recorded by widening `BOOK-INGEST-AUDIT.md` F152 (the 2-4 super ability roll and the rolled specialty counts are fixed numbers) |
 
-The super abilities, the nine NPCs, the Paradise Ghoul and their gear are
-done; the class (*Extraction plan* step 4) remains.
+## Rulings taken
+
+- **DB15 (Nate, 2026-12-03):** the 101 enter the shared `super_abilities`
+  pool, a name that collides is suffixed with the book; every ability is
+  major tier except the two headed Minor; `system` is NULL; a name analogue of
+  a held row (Fly against Flight, Teleporter against Teleport) is a new row.
+  The class takes 2 starting abilities with the 2-4 roll in its text and a
+  finding (the option not taken: 3 or 4).
+- **Standing (Nate, 2026-12-03):** imported for players and the G.M. alike
+  (not taken: players first); data only, app gaps become findings
+  (F153-F156, and F152 widened; not taken: small code or schema fixes); each
+  NPC is stored as its Hero Avatar with the living hero's figures in
+  `bonuses_note` (F156).
+- **Smaller calls**, each the survey's recommendation or the simplest faithful
+  option: Animal Metamorphosis held from Heroes Unlimited Revised is left
+  untouched and this book's is a suffixed row; each rolled specialty count
+  offers the lowest roll, with the roll in the group's note (F152).
+
+## What was not imported
+
+Left on purpose: the lore and the Book of Heroes' story (6-15, the artifact
+itself is a gear row), the Hero Mentor, Avatar and Hero Reborn rules (15-28,
+overlays and templates on another character), the conversion advice (70-71),
+printed 70's right column of G.M. guidance, the Hell Curse (96, no stat
+block) and the names list (97-112). The NPCs' second, living-hero stat sets
+are prose in `bonuses_note` (F156).

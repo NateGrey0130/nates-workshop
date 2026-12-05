@@ -719,6 +719,36 @@
    "total": 82
   },
   {
+   "slug": "heroes-of-the-megaverse",
+   "title": "Rifts Dimension Book 15: Heroes of the Megaverse",
+   "code": "heroes-of-the-megaverse",
+   "status": "imported",
+   "date": "2026-12-05",
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Creatures",
+     1
+    ],
+    [
+     "Gear",
+     19
+    ],
+    [
+     "Notable NPCs",
+     9
+    ],
+    [
+     "Super abilities",
+     101
+    ]
+   ],
+   "total": 131
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",

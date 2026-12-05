@@ -7461,6 +7461,22 @@ Rifts Dimension Book 11: Dyval - Hell Unleashed prints the Shock Dragon
 `F120` gave ability groups a dice count (`rolls` with `abilityRollLimit` and
 `abilityGroupOwed`); skill groups and `powers_starting_groups` did not get it.
 
+**Widened 2026-12-05 to a class's super ability count.** Rifts Dimension Book
+15: Heroes of the Megaverse prints the Empowered Super Being (printed 25-33)
+with two more rolled counts:
+
+- **2, 3 or 4 super abilities**, rolled on percentile (printed 31: 01-30 two,
+  31-70 three, 71-00 four). `super_abilities.abilities_starting` takes one
+  number, so `apps/character-creator/db/add-empowered-super-being-class.sql`
+  (branch `pal/data/heroes-of-the-megaverse-class`) offers 2, the lowest, and
+  its `abilities_starting_groups` note tells the player to roll and add the
+  rest by hand (ruling DB15, 2026-12-03; the option not taken was 3 or 4).
+- **Every skill specialty count is a die roll** (1D4, 1D4+1 to 1D4+4), the
+  same shape as the Shock Dragon's skills above; each group offers the lowest
+  roll with the roll in its note.
+
+The same `rolls`-style count would cover `abilities_starting` if built.
+
 **Proposal:** none to build now. If wanted, the same `rolls`-style dice count
 on a skill group and on a `powers_starting_groups` entry, read by the picker
 the way `abilityGroupOwed` reads an ability group, and a per-variant `rolls`
