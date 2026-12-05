@@ -1,8 +1,8 @@
 # Rifts Dimension Book 15: Heroes of the Megaverse — survey
 
-**Status:** `importing` — super abilities batches 1-3 of the 101 shipped. (2026-12-05)
+**Status:** `importing` — all 101 super abilities shipped (batches 1-4). (2026-12-05)
 
-**Rows citing this book:** super_abilities 77
+**Rows citing this book:** super_abilities 101
 
 Slug `heroes-of-the-megaverse`. Cached 2026-12-03 from
 `Rifts- Dimension Book 15 Heroes of the Megaverse.pdf`, 114 PDF pages,
@@ -214,8 +214,8 @@ templates), conversion advice, the names list, Hell Curse (nothing to store).
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-1` | `~476`: 24 super abilities, printed 34-43, Animal Powers through Giant-Size Growth (23 major, 1 minor, system NULL); `super_abilities` 390 -> 414 in production; Animal Metamorphosis held from Revised Heroes Unlimited untouched, this book's suffixed; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F153 |
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-2` | `~477`: 18 super abilities, printed 44-52 (Control of Elementals runs onto 53), Heart of Darkness through Magic: Control of Elementals (all major, system NULL); `super_abilities` 414 -> 432 in production; no name collided, Insect Powers: Wingless is a new row beside the held Flight: Wingless; applied `--remote` before the merge; no new app gap, the granted skills, bonuses and M.D.C. are the shape `BOOK-INGEST-AUDIT.md` F153 already records |
 | 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-3` | `~478`: 35 super abilities, printed 53-60 (Regenerative Healing runs onto 61), Magic: Death through Regenerative Healing (all major, system NULL); `super_abilities` 432 -> 467 in production; no name collided, Magic: Earth and Magic: Water are new rows beside the held Control Elemental Force: Earth and Water; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F154 (granted spells, psionics and P.P.E./I.S.P. pools are prose) |
+| 2026-12-05 | `pal/data/heroes-of-the-megaverse-abilities-4` | `~479`: the last 24 super abilities, printed 61-70, Shape Shifter: Dragon through Universal Being (all major, system NULL); `super_abilities` 467 -> 491 in production; no name collided, Teleporter and the four Shape Shifter entries are new rows beside the held Teleport and Shape Change; printed 70's right column is GM guidance and left out; applied `--remote` before the merge; app gap filed as `BOOK-INGEST-AUDIT.md` F155 (Raw Power and Multiple Powers grant further picks from the table, as prose) |
 
 ### What remains
 
-Super abilities printed 61-70 (the other 24), then the rest of *Extraction
-plan*.
+The super abilities are done; the rest of *Extraction plan*.
