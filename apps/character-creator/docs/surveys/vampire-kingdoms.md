@@ -1,0 +1,217 @@
+# Rifts World Book 1: Vampire Kingdoms — survey
+
+**Status:** `surveyed` — nothing from the plan has shipped. (2026-12-06)
+
+**Rows citing this book:** none
+
+Slug `vampire-kingdoms`. Cached 2026-12-06 from
+`Rifts - World Book 1 - Vampire Kingdoms.pdf`, 177 PDF pages, **text layer**
+(`--probe` median 6,216 characters a page, 35.3% stop words). No scan, no OCR.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+**Read from `scripts/books.json`**: `page_offset: 0`, printed folio F is cache
+`p<F>`. It was checked by folio at five points: the contents page is cache p004
+and prints 4, and p103, p171 and p176 print their own numbers. The contents'
+page numbers (Doc Reid 103, Cihuacoalt/Vernulian 171) land on those pages. One
+region, no exception. Printed pages run to 176; cache p177 is the back cover.
+
+Cache health, from the manifest:
+
+- **Welded columns** (read these from a render): p002, p003, p005, p029, p050,
+  p056, p078, p117, p118, p153, p159. p029 is the gear page just before the
+  squirt guns; p117-118 open the Traveling Shows chapter; p153 and p159 open
+  the Yucatan chapter.
+- **Corrupt glyphs**: twelve pages. Worst are p159 (8), p168 (6), p170 (4),
+  p134 (3), p164 (3). p134 is the Shaper R.C.C. skills page and p170 holds
+  Camazotz, so those two are read off a render.
+- **Letters in digit slots**: p027 and p115, one each.
+- **The contents pages p004-p005 extract as a scrambled column mess.** The
+  table below was read off a render of them, not from the cache.
+- The cache carries no copyright line, so `published: 1991` in the registry is
+  recorded as not read from the book. A render of the real copyright page
+  settles it.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents | the chapter and subchapter roster with printed pages |
+| 5 | Quick Find Table | which entries are optional R.C.C.s, which are monsters, which are Reid's Rangers, where each gang and vampire stat block sits |
+| 18 | Experience Table for Vampire R.C.C.s | the one ladder for both vampire R.C.C.s, with its bonus list |
+
+The Quick Find Table is the authority, and it is clean: every entry resolved to
+a real page on the five folios checked. Two readings differ and are recorded
+under *Classes*: Quick Find lists **Mutant Cats (p.61)** and **Mii-Tar (p.112)**
+as optional R.C.C.s, but the text on those pages is a gang write-up and an
+NPC's stat block, not a class. Quick Find wins for the roster; the pages win
+for whether a class block exists.
+
+The contents prints "Vampire Societies" at p.24 where its neighbours run
+40-47. The Quick Find Table puts the societies material at 45. It is a typo in
+the contents; use 45.
+
+## Inventory
+
+Counted by structure over all 177 cached pages. `Alignment:` stat lines sit on
+40 pages, `P.P.E.:` on 32, `I.S.P.:` on 30, `R.C.C. Skills` on 5 (p134, 146,
+147, 150, 152), `Level of Experience` on 4 (p076, 077, 174, 176).
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter, contents, Quick Find | 1-5 | no rows |
+| Vampires | 8-26 | Vampire Intelligence (8-12), Demon Familiar (11), Master Vampire (14), Secondary Vampire (14-15), Wild Vampire (15-16), vampire powers and psionics (18-26) |
+| To Kill a Vampire / Combat Notes | 26-37 | weaknesses, silver bullet, garlic, cross, water, sunlight; damage table; **gear 29-33**: silver plating and bow prices (30), anti-vampire rail-gun rounds (30), cross spotlight (30), conventional and Techno-Wizard squirt guns (30-31), TW flares, TW wood rail gun and TW water field (31-32), and **TW water vehicles on 32-33** (underwater scooter, water sled, sailboat, hover yacht, ley line flyer); no creatures |
+| Vampires & Technology | 34-36 | Knock-Down Impact Table, Victim Insanity Table, Blood Loss Table; rules, no rows |
+| Vampire Kingdoms, Civilization, Societies | 40-57 | the Kingdoms of Ixzotz, Mexico Empire, Muluc, Milta; the Sheriff (48) and Kryntoc (49) |
+| Beyond the Threshold of Humankind | 58-98 | El Paso (58-65): police, four gangs, King Wyatt Halloway. Ciudad Juarez (66-98): police, five gangs, Guild of the Gifted, Old North Town shops and NPCs (80-91) |
+| Vampire Hunters of Mexico: Reid's Rangers | 99-116 | Fort Reid and ten ranger NPCs (103-116) |
+| Traveling Shows | 117-152 | show-design rules (118-127); Mr. Drak's Travelling Circus (128-138); Night Arcade & Freak Show (139-149); Bonecruncher (150) |
+| The Mysterious Yucatan | 153-170 | Palenque, Yaxchilan, Xibalba (160-165) with its lords, the Demon Cities Tikal, Uaxactun, Xultun, minor sites |
+| Other Monsters | 171-176 | Children of Cihuacoatl (171), Jaguar People (172), Spider Demon (173), Dybbuk (174), Incubus and Succubus (175), Agenor River Serpent (176), Camazotz (170) |
+
+**Zero in this book:** no new spells and no new skills. No page has a `Level:`
+line; `Range:` opens a line on two pages only (p032, a Techno-Wizard device, and
+p145, a monster's power), and `Duration:` on p024 and p138. Spells named in
+the text are printed in the Rifts RPG. No new psionic power list either: the vampire psionics (22-24) is a
+class-bound list, not a catalog table. **The book ships no O.C.C.** It ships
+R.C.C.s, monsters, NPCs and a handful of anti-vampire gear.
+
+## Classes
+
+### Playable R.C.C.s named by Quick Find (12 + 1) — pages by Quick Find
+
+| class | page | in production today |
+|---|---|---|
+| Secondary Vampire | 14-15 | **a different class**: Nightbane's (id 349). This is the Rifts version. |
+| Wild Vampire | 15-16 | **a different class**: Nightbane's (id 351). This is the Rifts version. |
+| Ti-Xibalban (People of Wood) | 162 | missing |
+| Jaguar People (werebeast) | 172 | missing; `Werejaguar / Werepanther` (id 394) is another book's |
+| Krpt (D-Bee monster) | 150 | missing |
+| Dragon Slayer (D-Bee) | 150 | missing; `Pogtalian Dragon Slayer` (id 385) is a different race |
+| Mutant Cats | 61 | no class block on the page; the page is the Wild Cats gang |
+| Flooper | 132 | in (id 714), from another book |
+| Shaper | 133 | in (id 738), from another book |
+| Lyvorrk Lizard Man | 145 | in (id 725), from another book |
+| Bruutasaur | 147 | in (id 702), from another book |
+| Cihuacoalt / Vernulian | 171 | in as `Vernulian` (id 744), from another book |
+
+The five that are in were first printed here. The D-Bee books reprinted them
+as their own classes. **An import that rewrites them is a correction, not an
+addition**, and production wins on a value difference (`repo-vs-live.mjs`).
+
+**The vampire pair collides by name with Nightbane's.** The rows `Secondary
+Vampire` and `Wild Vampire` already belong to Nightbane
+(`db/add-nb-secondary-vampire-class.sql`, `add-nb-wild-vampire-class.sql`).
+The Rifts versions have different attributes, damage and skill rules (Rifts
+secondary: I.Q. 2+3D6, ten skills; Rifts wild: I.Q. 1+2D6, three languages and
+three weapon proficiencies). They need ids of their own, and the picker has to
+tell the two apart by game. This is the one real design question in the book
+and goes to Nate as a ruling before the row is written (see *Rulings needed*).
+
+The vampire R.C.C.s take the book's one experience table (p.18), not a
+per-class ladder. Their skills do not advance; the book adds a few bonuses
+per level instead.
+
+### Named but not playable
+
+- **Master Vampire (p.14)** — the book says masters are always evil and not
+  recommended; it prints no player rules. Creature row only.
+- **Mii-Tar (p.112)** — a seventh-level Headhunter in Reid's Rangers. Quick Find
+  lists him with the R.C.C.s but the page is an NPC. NPC row only.
+- **Vampire Intelligence (8-12) and Demon Familiar (11)** — monsters, creature
+  rows.
+
+## Catalog diff
+
+Run against **production** on 2026-12-06 with `catalog-diff.mjs --remote`.
+
+### creatures: 5 matched, 25 missing
+
+Matched: Bruutasaur, Flooper, Lyvorrk, Shaper, and Wild Vampire (the catalog
+holds `Wild Vampires`, an alias match). Hand-checked:
+
+| book prints | nearest in catalog | verdict |
+|---|---|---|
+| Master Vampire, Secondary Vampire | `The Master Vampire` (301), `The Secondary Vampire` (302) | **Nightbane's rows**, from `db/add-creatures-nightbane.sql` (so is `Wild Vampires`, 303). Same names, other game and other numbers: **not false gaps**, new rows under ids of their own. |
+| Mutant Cat | `Mutant Rat` | different animal, new row if the book has a block |
+| Krpt | `Krak` | different creature, new |
+| Mindolar | none | Mindolar the mind slug exists in other books' classes, so check whether the creature row is under another name |
+| Dragon Slayer | `Dragon Ray` | different, new |
+| the rest | no plausible near-match | new |
+
+The unmatched names are Agenor River Serpent, Camazotz, Children of Cihuacoatl,
+Speedy and Grunt (small theropods), Panoplosaurus, Dr. Grey Matter, Dybbuk,
+Incubus, Succubus, Jaguar People, Kryntoc, Mii-Tar, Psionic Mutant, Spider
+Demon, Vampire Intelligence, Demon Familiar, Ti-Xibalban, Xibalban Demon. Some
+of these (Incubus, Succubus, Dybbuk, Spider Demon, Camazotz) have a row or a
+mention under a different name in other books, so each gets a subject grep
+before it is written.
+
+### notable_npcs: 0 matched, 21 missing, no false gaps
+
+Every one of the 21 names probed is absent and no near-match is the same
+person. The probe list is the Quick Find roster plus the circus and Xibalba
+principals; it is not the full cast. The full cast needs the page-by-page
+stat-block count in the extraction step.
+
+### gear: 3 missing of 3 probed
+
+Conventional squirt gun, Techno-Wizard squirt gun, wood flechette rail-gun
+rounds. The probe list was short: the gear pages (29-33) hold more than these
+three (flares, TW rail gun, water field, the vehicles above), and the book's
+shops (81-84) add more. The full list is a step-1 job, with its own diff
+right before the data script. Silver plating and the bow price list (p.30)
+are price notes on existing weapons, not new items; they are left out.
+
+## Extraction plan
+
+Phase 4 costs money; everything above was free. In this order:
+
+1. **Gear, pp.29-33 and 81-84** — the squirt guns, the anti-vampire rail-gun
+   rounds, the cross spotlight, the TW devices, and the Steve's Gags & Gifts
+   shop items. Roughly two dozen rows, to be counted by the extraction. p.29 is
+   welded: read it off a render. The TW water vehicles (32-33) go through
+   `vessel-sql.mjs` if the catalog treats them as vehicles; settle that by
+   reading what `Techno-Wizard` boats already are in `gear`. Two batches.
+2. **The two Rifts vampire R.C.C.s, pp.14-19** — with their psionic and power
+   lists as class prose, the p.18 ladder, and the Master Vampire as a creature.
+   Blocked on the id ruling.
+3. **The five other new R.C.C.s** — Ti-Xibalban (162), Jaguar People (172),
+   Krpt and Dragon Slayer (150), and a render of p.61 to settle Mutant Cats.
+   One PR per two or three classes.
+4. **Creatures** — the monsters of 171-176, the vampire family (8-12), Kryntoc
+   (49), Camazotz (170), the small theropods, Xibalban demons. Batches of 10 or
+   fewer.
+5. **Notable NPCs** — Reid's Rangers (ten, pp.103-116), the circus cast
+   (128-150), the Xibalba lords (160-165), the El Paso and Ciudad Juarez
+   leaders. Batches of 8 to 10, in book order.
+6. **Corrections to the five classes already in** — a read-only comparison of
+   each against its page here; a PR only if a value differs.
+
+Left out on purpose:
+
+- **Gangs, shops and city lists** (pp.58-98) as places: no table holds them.
+  The people inside them are NPCs and are taken in step 5.
+- **Show-design rules and the Vampire Kingdoms society pages** (pp.40-57,
+  118-127) — rules prose with no row shape.
+- **Combat tables** (p.35-36) — the Impact, Insanity and Blood Loss tables have
+  no table to land in.
+- **Per-level vampire bonuses** — carried as class prose on the two vampire
+  classes, not as separate rows.
+
+## Rulings needed
+
+1. **How the Rifts vampires coexist with Nightbane's.** The recommendation is
+   ids `rifts-secondary-vampire` and `rifts-wild-vampire`, names kept as
+   printed, and the picker's game tag telling them apart. The alternative is a
+   suffix in the name. This blocks step 2 only.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-06 | `pal/data/vampire-kingdoms-survey` | cache built, survey written, `vampire-kingdoms` registered; no rows |

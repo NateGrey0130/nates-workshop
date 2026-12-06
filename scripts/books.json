@@ -843,6 +843,22 @@
       "note": "Cached 2026-08-28 from a SCAN - --probe medians 0 chars/page, OCR medians 5,668. THE SECOND BOOK HERE WITH A SPLIT OFFSET, after pf, and the first with a NEGATIVE one: printed 1-130 sit at +0 and printed 132-216 at -1, 101 pages against 74. A single number cannot describe it and a majority vote picks +0, which sends every lookup past 130 one page early. ocr-book.py measured -1 for the whole book, which is the same error from the other side. THE CAUSE IS A MISSING PAGE: printed 131 is absent from the PDF. File p130 carries folio 130 and ends mid weapons stat block; p131 carries folio 132 and opens mid-sentence. Printed 131 falls through to the -1 rule and lands on p130, which is printed 130 - wrong, but it is the nearest page that exists and nothing can cite a page the scan does not hold. printed_pages is 214, the last page of book content (the Experience Tables); printed 215-216 are numbered Palladium house ads. As of 2026-09-09 production held 87 gear rows, 74 spells, 50 vessels, 15 skills and 30 published classes citing this book."
     },
 
+    "vampire-kingdoms": {
+      "title": "Rifts World Book 1: Vampire Kingdoms",
+      "published": 1991,
+      "published_basis": "not read from the book: the cached text carries no copyright line; 1991 is the first-printing year of ISBN 0-916211-52-5 as Palladium lists it, to be confirmed against the PDF's own copyright page when a render is read",
+      "aliases": [
+        "Vampire Kingdoms",
+        "Rifts Vampire Kingdoms",
+        "Rifts World Book One: Vampire Kingdom"
+      ],
+      "source_pdf": "Rifts - World Book 1 - Vampire Kingdoms.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 176,
+      "page_offset": 0,
+      "note": "Cached 2026-12-06 from its TEXT LAYER, --probe median 6,216 chars/page and 35.3% stop words, 0.0% private-use glyphs. 177 PDF pages. Offset +0 verified by folio at five points - cache p004 is the contents page (printed 4), p103 reads 103, p171 reads 171, p176 reads 176, and the contents' own page numbers (Doc Reid 103, Cihuacoalt/Vernulian 171) land on those cache pages - one region, no split. printed_pages is 176, the last folio; cache p177 is the back cover. welded_pages 11 (2, 3, 5, 29, 50, 56, 78, 117, 118, 153, 159), corrupt_pages 12 pages (worst: p159 8, p168 6, p170 4), substituted_digits 2 (p27, p115). The contents pages p004-p005 extract as a scrambled column mess: read them from a render. See apps/character-creator/docs/surveys/vampire-kingdoms.md."
+    },
+
     "warlords-of-russia": {
       "title": "Rifts World Book 17: Warlords of Russia",
       "published": 1998,
