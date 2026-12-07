@@ -1,6 +1,6 @@
 # Rifts World Book 1: Vampire Kingdoms — survey
 
-**Status:** `importing` — step 1's gear has shipped: 21 rows; the TW devices and water vehicles were already held from Rifts Book of Magic. Step 2 has shipped: the two Rifts vampire R.C.C.s and the Master Vampire. The other classes, creatures and NPCs are to come. (2026-12-06)
+**Status:** `importing` — step 1's gear has shipped: 21 rows; the TW devices and water vehicles were already held from Rifts Book of Magic. Step 2 has shipped: the two Rifts vampire R.C.C.s and the Master Vampire. Step 3 has shipped: the Krpt and the Ti-Xibalban; the Dragon Slayer and the Jaguar People are already held as other books' reprints, and Mutant Cats has no class block. The creatures and NPCs are to come. (2026-12-06)
 
 **Rows citing this book:** classes 4, gear 21, creatures 1
 
@@ -88,10 +88,10 @@ R.C.C.s, monsters, NPCs and a handful of anti-vampire gear.
 |---|---|---|
 | Secondary Vampire | 14-15 | **a different class**: Nightbane's (id 349). This is the Rifts version. |
 | Wild Vampire | 15-16 | **a different class**: Nightbane's (id 351). This is the Rifts version. |
-| Ti-Xibalban (People of Wood) | 162 | missing |
-| Jaguar People (werebeast) | 172 | missing; `Werejaguar / Werepanther` (id 394) is another book's |
-| Krpt (D-Bee monster) | 150 | missing |
-| Dragon Slayer (D-Bee) | 150 | missing; `Pogtalian Dragon Slayer` (id 385) is a different race |
+| Ti-Xibalban (People of Wood) | 162 | missing; imported 2026-12-06 as `ti-xibalban` |
+| Jaguar People (werebeast) | 172 | `Werejaguar / Werepanther` (id 394) is another book's. **Corrected 2026-12-06:** it is the same werejaguar, its notes pointing back here; a reprint already held |
+| Krpt (D-Bee monster) | 150 | missing; imported 2026-12-06 as `krpt` |
+| Dragon Slayer (D-Bee) | 150 | `Pogtalian Dragon Slayer` (id 385). **Corrected 2026-12-06:** the page names the species Pogtal, so it is the same race, its notes naming this book's Bonecruncher; a reprint already held |
 | Mutant Cats | 61 | no class block on the page; the page is the Wild Cats gang |
 | Flooper | 132 | in (id 714), from another book |
 | Shaper | 133 | in (id 738), from another book |
@@ -217,3 +217,4 @@ Left out on purpose:
 | 2026-12-06 | `pal/data/vampire-kingdoms-survey` | cache built, survey written, `vampire-kingdoms` registered; no rows |
 | 2026-12-06 | `pal/data/vampire-kingdoms-gear` | 21 gear rows (`~484`), written through `scripts/rows-sql.mjs`: the anti-vampire rail-gun rounds, cross spotlights, conventional water weapons and tanks (30-31), the TW Vampire Cross (31), the Mayan luck stone (81) and the Mega-Damage coffin (83). The TW water blasters, flares, wood rail gun, water field and the five TW water vehicles are Rifts Book of Magic rows already held and are not duplicated. Applied `--remote` first. Status to `importing`. |
 | 2026-12-06 | `pal/data/vampire-kingdoms-vampire-classes` | 2 classes, `rifts-secondary-vampire` and `rifts-wild-vampire` (`add-*-class.sql`, printed 14-19, ids by Nate's ruling), and 1 creature, `rifts-master-vampire` (`~485`, printed 14, through `scripts/bestiary-sql.mjs`). The Wild Vampire's three languages rise with level where the book freezes them: `BOOK-INGEST-AUDIT.md` F157. Applied `--remote` first. |
+| 2026-12-06 | `pal/data/vampire-kingdoms-new-classes` | 2 classes, `krpt` (printed 150, from Oltec's stat block, on the dragon-hatchling ladder the page names) and `ti-xibalban` (printed 162, no ladder). The Ti-Xibalban's four languages, held at 70% by the book, rise with level: the second instance under `BOOK-INGEST-AUDIT.md` F157. Not imported: the Dragon Slayer (150) is production's `pogtalian-dragon-slayer` and the Jaguar People (172-173) its `werejaguar`, both reprints already held; Mutant Cats (61) renders as a gang and a modifier table, no class block. Applied `--remote` first. |
