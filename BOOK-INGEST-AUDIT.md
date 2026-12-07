@@ -7650,3 +7650,11 @@ level above first is **not measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player holds the three languages at the
 second-level figure by hand.
+
+**A second instance, 2026-12-06** (branch `pal/data/vampire-kingdoms-new-classes`):
+the Ti-Xibalban, printed 162 of the same book, holds four human languages at
+70% and says a duplicate's skills never increase.
+`apps/character-creator/db/add-ti-xibalban-class.sql` stores them as
+`{ choose: 4, from: ["Language: Other"], bonus: 20 }`: right at first level,
+then rising with level against the book. Its other skills carry
+`per_level: 0` as printed; only the language pick cannot.
