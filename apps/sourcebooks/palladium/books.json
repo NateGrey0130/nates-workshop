@@ -783,6 +783,32 @@
    "total": 668
   },
   {
+   "slug": "vampire-kingdoms",
+   "title": "Rifts World Book 1: Vampire Kingdoms",
+   "code": "vampire-kingdoms",
+   "status": "imported",
+   "date": "2026-12-07",
+   "added": [
+    [
+     "Classes",
+     4
+    ],
+    [
+     "Creatures",
+     12
+    ],
+    [
+     "Gear",
+     21
+    ],
+    [
+     "Notable NPCs",
+     52
+    ]
+   ],
+   "total": 89
+  },
+  {
    "slug": "atlantis",
    "title": "Rifts World Book 2: Atlantis",
    "code": "atlantis",

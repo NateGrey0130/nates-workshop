@@ -1,8 +1,8 @@
 # Rifts World Book 1: Vampire Kingdoms — survey
 
-**Status:** `importing` — step 1's gear has shipped: 21 rows; the TW devices and water vehicles were already held from Rifts Book of Magic. Step 2 has shipped: the two Rifts vampire R.C.C.s and the Master Vampire. Step 3 has shipped: the Krpt and the Ti-Xibalban; the Dragon Slayer and the Jaguar People are already held as other books' reprints, and Mutant Cats has no class block. Step 4 has begun: the vampire intelligence and its demon familiar, the Kryntoc and the Xibalban demon as creatures, and Camazotz as a notable NPC; then the two small theropods and the Panoplosaurus, the Spider Demon, Dybbuk, Incubus and Succubus, Mindolar and Agenor River Serpent, with Doctor Gray Matter and the Psi-Fi twins as notable NPCs. Step 5 has begun: Reid's Rangers, from Doc Reid to Colonel Wilding and two of his officers; then Mr. Drak's circus, Mr. Drak, Captain Daring, Hans and Franz; then the Night Arcade & Freak Show, from Mr. Morricco to Mad Melody and Oltec, and Bonecruncher; then the three lords of Xibalba, Cuchumaquiq, Vukub-Came and Hun-Came; then the leaders of El Paso and Ciudad Juarez, from King Wyatt Halloway to Rasputin the Grey. The rest of the NPCs are to come. (2026-12-07)
+**Status:** `imported` — 21 gear rows (the TW devices and water vehicles were already held from Rifts Book of Magic); four classes, the two Rifts vampire R.C.C.s, the Krpt and the Ti-Xibalban (the Dragon Slayer and the Jaguar People are other books' reprints already held, and Mutant Cats has no class block); 12 creatures; and 52 notable NPCs, from Reid's Rangers, the two traveling shows, the lords of Xibalba and the people of El Paso and Ciudad Juarez. The rulings taken and what was left out (the Sheriff of Ixzotz, the El Paso gang leaders, the unrun comparison of the five held classes, the unverified `published: 1991`) are under *Rulings* and *Not imported*. (2026-12-07)
 
-**Rows citing this book:** classes 4, gear 21, notable_npcs 41, creatures 12
+**Rows citing this book:** classes 4, gear 21, notable_npcs 52, creatures 12
 
 Slug `vampire-kingdoms`. Cached 2026-12-06 from
 `Rifts - World Book 1 - Vampire Kingdoms.pdf`, 177 PDF pages, **text layer**
@@ -203,12 +203,44 @@ Left out on purpose:
 - **Per-level vampire bonuses** — carried as class prose on the two vampire
   classes, not as separate rows.
 
-## Rulings needed
+## Rulings
 
-1. **How the Rifts vampires coexist with Nightbane's.** The recommendation is
-   ids `rifts-secondary-vampire` and `rifts-wild-vampire`, names kept as
-   printed, and the picker's game tag telling them apart. The alternative is a
-   suffix in the name. This blocks step 2 only.
+Nate, 2026-12-06:
+
+1. **The Rifts vampires coexist with Nightbane's under ids of their own**,
+   `rifts-secondary-vampire` and `rifts-wild-vampire`, names kept as printed.
+   Not taken: a suffix in the name; skipping the playable classes.
+2. **Scope is everything with a stat block.** Not taken: skipping the NPCs;
+   classes and gear only.
+3. **The five held classes** (Flooper 714, Shaper 738, Lyvorrk 725, Bruutasaur
+   702, Vernulian 744) are corrected only on a real difference, and production
+   wins otherwise.
+
+Taken on the recommendation, 2026-12-06:
+
+4. Mutant Cats (p.61) is imported only if a render shows a class block. Not
+   taken: import it unseen. The render showed none.
+5. The TW water vehicles (32-33) stay in `gear` if the existing Techno-Wizard
+   boats are there. Not taken: `vessel-sql`. They were already held.
+6. Mii-Tar is an NPC only. Not taken: a class.
+7. Each gear batch redoes the full catalog diff before its script.
+8. `published: 1991` stays unverified until a copyright page is rendered.
+
+## Not imported
+
+- **Prevv, the Sheriff of Ixzotz (p.48)**, a 5th level Brodkil warrior with
+  partial bionics, prints a stat block and is not imported; nor are his
+  deputies, a typed group. Held for a later NPC row.
+- **The El Paso gang leaders (p.60)**, among them Zeus and his second Eric of
+  the Dog Pack gang, carry partial stat lines inside the gang write-ups and are
+  not imported. Held for a later NPC row.
+- **Step 6, the comparison of the five held classes against their pages here,
+  is not recorded as run.** No correction shipped, so production's rows stand
+  (ruling 3).
+- `published: 1991` in `scripts/books.json` is still not read from the book
+  (ruling 8).
+- Gangs, shops, city lists, show-design and society rules, and the combat
+  tables, as planned under *Extraction plan*.
 
 ## Ledger
 
@@ -225,3 +257,4 @@ Left out on purpose:
 | 2026-12-07 | `pal/data/vampire-kingdoms-npcs-arcade` | 10 notable NPCs (`~490`, through `scripts/bestiary-sql.mjs`), with 47 attacks: the Night Arcade & Freak Show, printed 139-152 - Mr. Esteban Morricco (140-142), the vampire clowns, carnival thieves and vampire henchmen as one row each for their types (142-143), the living D-Bee and human henchmen as one row (144), Mr. Lizzaro (145-147), Benito the Bruutasaur (147), Mad Melody (148-150), her familiar Oltec (150), and Bonecruncher (150-152). The Psi-Fi twins shipped with `~487`. Printing slips are kept as the book has them and noted in the row (the secondary vampires' I.S.P. printed twice with different values, Oltec's nightvision in feet and meters). No app gap found. Applied `--remote` first. |
 | 2026-12-07 | `pal/data/vampire-kingdoms-npcs-xibalba` | 3 notable NPCs (`~491`, through `scripts/bestiary-sql.mjs`), with 18 attacks: the lords of Xibalba, printed 160-167 - Cuchumaquiq, Lord of Darkness and ruler of Tikal (163-164), Vukub-Came, Lord of Uaxactun (164-165), and Hun-Came, ruler of Xultun (165, 167). Cuchumaquiq's printed block gives no attacks per melee and no combat skill, which the row notes rather than supplies. No app gap found. Applied `--remote` first. |
 | 2026-12-07 | `pal/data/vampire-kingdoms-npcs-elpaso-juarez` | 8 notable NPCs (`~492`, through `scripts/bestiary-sql.mjs`), with 11 attacks: the leaders of El Paso and Ciudad Juarez, printed 63-78 - King Wyatt Halloway (63-64), Zalfeel of the El Paso Magic Shop (64), Vlad the Invincible of the Subs (69-70), The Eye of the Psykes (70-71), Julia the Night Mother of the Night Masters (75), and the Guild for the Gifted's Fineous Clydesworth, Devon Drilfraun and Rasputin the Grey (76-78). Attributes the book leaves unprinted are left out, not supplied, and Vlad's extra attack beside his six is noted as printed. Mutant Cats (61) prints a breed-modifier table, not a stat block, and is not imported. No app gap found. Applied `--remote` first. |
+| 2026-12-07 | `pal/data/vampire-kingdoms-npcs-north-town` | 11 notable NPCs (`~493`, through `scripts/bestiary-sql.mjs`), with 1 attack: the people of Old North Town and the East Side, printed 78-97 - Maliki of Maliki's Curio Shop (78-79; slug `maliki-of-juarez`, because Hades' demon holds `maliki`), Tomas (82), Lydia (82), Josh Remmington and Victorio Truman of the Remmington Detective Agency (84), The Night Hawk of The Fighting Cock (85), Madame Dolores of The Third Eye (86), Big Gus (94), Cyril Lombardi and Anna Le Broch of Mind Games (94), and Mama Lopez of the Lopez Flophouse (95-97). Attributes the book leaves unprinted are left out, not supplied. No app gap found. Applied `--remote` first. Status to `imported`. |
