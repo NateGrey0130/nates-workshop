@@ -2,7 +2,7 @@
 
 **Status:** `importing` — step 1's gear has shipped: 21 rows; the TW devices and water vehicles were already held from Rifts Book of Magic. Classes, creatures and NPCs are to come. (2026-12-06)
 
-**Rows citing this book:** gear 21
+**Rows citing this book:** classes 2, gear 21, creatures 1
 
 Slug `vampire-kingdoms`. Cached 2026-12-06 from
 `Rifts - World Book 1 - Vampire Kingdoms.pdf`, 177 PDF pages, **text layer**
