@@ -7620,3 +7620,33 @@ read 2026-12-05. How many held NPCs from other books print two states is
 **Confidence:** high that the second set is prose only; low on whether it is
 worth building. **Ongoing cost:** while declined, a G.M. wanting the living
 hero edits the copied character by hand from `bonuses_note`.
+
+### F157 - low - a language pick cannot be frozen, so the Rifts Wild Vampire's three languages rise with level where the book holds them at second level
+
+Rifts World Book 1: Vampire Kingdoms, printed 16, limits the Wild Vampire's
+retained skills to two ancient W.P.s, one modern W.P., one piloting skill and
+three languages (not literacy), all frozen at second level proficiency with no
+skill bonuses, ever.
+
+`regression.mjs` refuses any `Language: Other` group carrying `base` or
+`per_level: 0` (*"and none is frozen at a flat percentage"*, written for the
+Cyber-Doc's misread `+20%`), so
+`apps/character-creator/db/add-rifts-wild-vampire-class.sql` (branch
+`pal/data/vampire-kingdoms-vampire-classes`) stores the languages as
+`{ choose: 3, from: ["Language: Other"], bonus: 5 }`: right at second level,
+then rising +5% a level against the book. The W.P. and piloting groups do
+carry `per_level: 0`, but nothing can say *at second level*, so their
+second-level proficiency is a note and they sit at first level. The class's
+`extraction_notes` record both.
+
+**Proposal:** none to build now. If wanted, a group key naming the level a
+pick is frozen at (`frozen_at: 2`) would serve both shapes, and the regression
+check would then accept a language frozen by that key while still refusing a
+flat `base`. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** the script above and `test/regression.mjs`'s language
+check, read 2026-12-06. Whether other held classes print a skill frozen at a
+level above first is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player holds the three languages at the
+second-level figure by hand.
