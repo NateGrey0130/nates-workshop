@@ -6390,6 +6390,10 @@ const POOL_TWINS_READ = {
   // P.P.E." and the same for I.S.P., each with its own all-four bonus; the
   // stat summary on printed 144 repeats both. Read 2026-11-12.
   ogeeyin: '4d6x10',
+  // Vampire Kingdoms printed 162 (cache p162): "P.P.E.: 1D6x10, I.S.P.:
+  // 1D6x10" on one line of the Ti-Xibalban stat block, read off a render
+  // whose folio prints 162. Read 2026-12-06.
+  'ti-xibalban': '1d6x10',
 };
 {
   const classes = (await api('GET', '/classes?limit=200')).body.classes || [];
