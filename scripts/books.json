@@ -387,6 +387,17 @@
       "note": "NOT Heroes Unlimited 2nd Edition. This is the 1987 REVISED first edition, 9th printing January 1993, and the three Powers Unlimited books registered below are all written for 2nd Edition - see their notes. A SEPARATE GAME from Rifts and Palladium Fantasy: no O.C.C., no R.C.C. A character is a Power Category (ten of them, printed 12 and 162) crossed with an Educational Level (eleven rows, printed 27), and six of the ten categories carry sub-types. Cached 2026-09-12 from a SCAN - --probe medians 0 chars/page across all twenty samples, OCR medians 4,593. THE CLEANEST OFFSET MEASUREMENT IN THE REGISTRY: 160 pages carry a folio, ALL 160 agree at +0, none disagree, one region p010-p237 with no split. So printed N is cache pNNN and read-columns.py N. Corroborated four more ways by section ranges landing exactly where the printed Contents says they do - magic 96-105, psionics 128-134, super abilities 164-191, equipment 213-221. ocr-book.py measured printed_pages 248 and that is WRONG: cache p239 is a comic panel whose sound effect OCR'd as a folio. The registry outranks the manifest, as it does for bom. printed_pages is 238, which the printed Contents gives for the character sheets; the last folio that actually surfaces is 237, and p238-p239 carry comic art rather than the sheets the Contents names. p240 is the back cover. No production row cited this book as of 2026-09-12, and that is no longer the state: measured --remote on 2026-09-22 production holds 950 catalog rows - 708 gear, 88 skill system bases, 69 super abilities, 49 vehicles, 16 spells, 10 skills, 5 notable NPCs, 4 psionic powers and 1 psionic system cost - plus 30 published classes. The dated sentence was correct on its date and is kept for that reason (BOOK-INGEST-AUDIT F45); what follows it is BOOK-INGEST-AUDIT F104."
     },
 
+    "index-adventures-2": {
+      "title": "Rifts Adventure Sourcebook: Rifts Index & Adventures, Volume Two",
+      "published": 1997,
+      "aliases": ["Rifts Index & Adventures Volume Two", "Rifts Index Volume Two", "Rifts Index and Adventures Vol. 2", "Rifts Index Volume II"],
+      "source_pdf": "Rifts- Adventure Sourcebook- Rifts Index & Adventures- Volume Two.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 128,
+      "page_offset": 1,
+      "note": "Cached from its TEXT LAYER, 130 PDF pages. Offset +1 verified by folio at seven points: cache p002 reads 1, p005 reads 4, p015 reads 14, p053 reads 52, p071 reads 70, p089 reads 88, p111 reads 110. One region, no split. printed_pages is 128, the last folio; cache p001 is the front cover and p130 the back cover. Published 1997: the copyright page (printed 2, cache p003) reads First Printing, December 1997, copyright 1997. Pages p015, p053, p071, p079, p089 and p111 are full-page art with no text; p130 is the back cover. The multi-book index runs printed 4-77, and its text layer carries scanning noise on the contents page (cache p005), so read that page from a render. Index entries cite a book abbreviation and page (SPR/25); the legend is on printed 4. See apps/character-creator/docs/surveys/index-adventures-2.md."
+    },
+
     "japan": {
       "title": "Rifts World Book 8: Japan",
       "published": 1995,
