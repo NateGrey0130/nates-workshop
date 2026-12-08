@@ -472,6 +472,22 @@
       "note": "Cached 2026-11-17 from its TEXT LAYER (--probe median 5,557 chars/page, 37.7% stop words), 194 PDF pages. Offset +1 read off the folios at cache p005 (4), p008 (7), p092 (91), p186 (185) and p193 (192); one region. printed_pages is 192, the last numbered folio, at cache p193; cache p194 is the back cover. welded_pages is 77 and 194: printed 76 (the Canadian Tundra Hell Pit and the Terror Army's troop table) is read off a render if anything on it is needed; 194 is the back cover. corrupt_pages and substituted_digits are both empty. published is the copyright year on cache p003. See apps/character-creator/docs/surveys/megaverse-in-flames.md."
     },
 
+    "mindwerks": {
+      "title": "Rifts Sourcebook Three: Mindwerks",
+      "published": 1994,
+      "aliases": [
+        "Mindwerks",
+        "Rifts Mindwerks",
+        "Rifts Sourcebook 3: Mindwerks",
+        "Rifts Sourcebook Three Mindwerks"
+      ],
+      "source_pdf": "Rifts- Sourcebook 3- Mindwerks.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 111,
+      "page_offset": 1,
+      "note": "Cached from its TEXT LAYER (114 PDF pages). Offset +1 verified by folio at six points on 2026-12-07 - cache p003 prints 2, p004 prints 3, p006 (the Quick Find Table) prints 5, p011 opens the Angel of Death at printed 10, p019 prints 18 and p109 prints 108 (Experience Tables) - one region, no split. printed_pages is 111, the last folio, at cache p112 (the Black Forest map); p113 is an unnumbered ley line map and p114 is blank. The copyright page (cache p003) reads Copyright 1994 with a Third Printing of March 1998, so published is 1994, read off the book. welded_pages p006 (the Quick Find Table, read off a render) and p110 (a map); corrupt_pages p019 (read off a render: an illustration caption only) and p110-p113 (map lettering); substituted_digits p038, p050, p051, p084. See apps/character-creator/docs/surveys/mindwerks.md."
+    },
+
     "mystic-russia": {
       "title": "Rifts World Book 18: Mystic Russia",
       "published": 1998,
