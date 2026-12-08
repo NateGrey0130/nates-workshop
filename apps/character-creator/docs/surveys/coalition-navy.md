@@ -2,7 +2,7 @@
 
 **Status:** `surveyed` — inventory, authority tables, offset and the production catalog diff are done and nothing has been extracted; the plan below waits on Nate's rulings. (2026-12-07)
 
-**Rows citing this book:** classes 0, gear 0, notable_npcs 0, creatures 0
+**Rows citing this book:** none
 
 Slug `coalition-navy`. Cached 2026-12-07 from
 `Rifts- Sourcebook 4- Coalition Navy.pdf`, 130 PDF pages, **text layer**
