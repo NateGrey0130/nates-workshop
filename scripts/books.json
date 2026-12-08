@@ -228,6 +228,17 @@
       "note": "Cached 2026-10-01 from a SCAN (--probe median 0 chars/page on all 20 samples), OCR 300 dpi psm 3; the page images are 150 dpi natively. Not World Book 24 (China 1, The Yama Kings), which is not registered. Offset +1 read off renders at printed 3, 4, 5, 13 and 160 (cache p004, p005, p006, p014, p161) and off the OCR folio at 15, 25, 102 and 152 - one region, no split. printed_pages is 160, the Experience Tables at cache p161; the manifest says 158 because the OCR lost the last folios. Cache p162 is the back cover. Nine cache pages are empty or near-empty and every one is a full-page art plate (p007, p043, p050, p079, p088, p116, p123, p134, p153), checked on a contact sheet. See apps/character-creator/docs/surveys/china-2.md."
     },
 
+    "coalition-navy": {
+      "title": "Rifts Sourcebook 4: Coalition Navy",
+      "published": 1997,
+      "aliases": ["Coalition Navy", "Rifts Coalition Navy", "Rifts Sourcebook Four: Coalition Navy"],
+      "source_pdf": "Rifts- Sourcebook 4- Coalition Navy.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 128,
+      "page_offset": 1,
+      "note": "Cached 2026-12-07 from its TEXT LAYER, 130 PDF pages. Published 1997 is read from the copyright page (cache p003, first printing August 1997). Offset +1 verified by folio at eight points - cache p005 contents prints 4, p008 Introduction prints 7, the full-art pages p007, p014, p037 and p081 print 6, 13, 36 and 80, p128 Experience Tables prints 127 - one region, no split. printed_pages is 128, the last folio, which is a house-ad page; the content ends at folio 127 (cache p128) and cache p130 is blank. welded_pages 1 (56), corrupt_pages 2 pages (p9, p12, one hit each), substituted_digits 49 pages (worst p47 13, p88 7, p48 6, p95 6, p106 6). The text layer drops the folios for pp.7-57 into a separate column, so the Contents is read from a render. See apps/character-creator/docs/surveys/coalition-navy.md."
+    },
+
     "cwc": {
       "title": "Rifts World Book 11: Coalition War Campaign",
       "published": 1996,
