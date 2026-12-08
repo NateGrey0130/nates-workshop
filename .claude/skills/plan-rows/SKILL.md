@@ -89,6 +89,16 @@ other fact lives in a pull request. The measurement behind this is in
    local branch: confirm `git ls-remote --heads origin <branch>` shows the
    commit it names, then `git branch -D <branch>`, so the shipping row's
    `checkout -b` does not find the name taken.
+7. **A survey row is not written for a book that is already surveyed.** After
+   `git fetch origin`, check `origin/main`, not a stale tree: from a tree at `origin/main`, run
+   `node scripts/sourcebooks.mjs --check` (a surveyed book is not listed) and
+   look for `docs/surveys/<slug>.md` with
+   `git ls-tree origin/main docs/surveys/<slug>.md`. Also run
+   `gh pr list --state all --search "<slug>-survey"` for a survey PR that is
+   open or merged. A book that is already surveyed has its survey rows
+   dropped, and Nate is told which. Six plans of 2026-12-08 were armed for
+   books whose survey PRs (#2461-#2466) had merged hours earlier, and every
+   driver run dropped both rows.
 
 Ruling 3 is Nate's, 2026-10-12. Ruling 2 is his of 2026-11-21, "Nothing is
 asked"; the options he did not take were asking only the irreversible
