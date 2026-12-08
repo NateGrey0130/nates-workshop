@@ -444,6 +444,18 @@
       "note": "Cached 2026-09-24 from its TEXT LAYER, --probe median 4,786 chars/page and 36.8% stop words, so the words survive (not the F73 glyph-dropped kind). Offset verified by folio at four points rather than taken from the vote - cache p024 reads 23, p078 reads 77, p100 reads 99, p129 reads 128 - one region, no split. printed_pages is 128, the last numbered folio at cache p129; cache p130-p135 are Palladium house ads and an order form and p136 is the back cover. ocr-book.py measured printed_pages 99 and that is a max-folio misread; the registry outranks the manifest, as it does for bom and heroes-unlimited-core. welded_pages 4 (113, 130, 132, 133 - only 113 is content, the Beautiful/Harmful Ghost page), corrupt_pages 4 pages at one hit each, substituted_digits 26 pages. See apps/character-creator/docs/surveys/madhaven.md."
     },
 
+    "mechanoids": {
+      "title": "Rifts Sourcebook Two: The Mechanoids",
+      "published": 1992,
+      "published_basis": "read from the book's own copyright page (cache p003, printed 2): the copyright line reads 1992 and the credits page adds that this copy is the Third Printing, October 1994; the 1992 first-printing year is the one recorded",
+      "aliases": ["The Mechanoids", "Rifts The Mechanoids", "Rifts Sourcebook 2", "Rifts Sourcebook 2 The Mechanoids"],
+      "source_pdf": "Rifts - Sourcebook 2 - The Mechanoids.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 112,
+      "page_offset": 1,
+      "note": "Cached from its TEXT LAYER, 114 PDF pages, but a LOSSY one: every bold run (stat-block numbers such as M.D.C. figures, attribute dice and a block's own heading words) is dropped from its line and left as stray fragments at the foot of the page, so every stat block is read off a 200 dpi render, never off the cache. Offset +1 verified by folio at cache p005 (4), p050 (49), p086 (85), p107 (106) and p113 (112); one region, no split. printed_pages is 112, the last numbered folio, at cache p113 (the blank Spell Data Sheet); cache p001 is the cover and p114 the back cover. ocr-book.py measured printed_pages 105, which is the last page of the adventure and random-table text before the character sheets, so the registry outranks the manifest. welded_pages 14 (1, 2, 3, 5, 10, 30, 80, 83, 86, 89, 96, 102, 111, 113), corrupt_pages 17 pages (worst: p086 13, p089 6, p090 4, p104 4; p086 and p089 are art with lettering, p104 is a full-page picture), substituted_digits 2 (p083, p099). The contents and Quick Find (cache p005-p006) extract with their page numbers detached from their names: read them off a render. See apps/character-creator/docs/surveys/mechanoids.md."
+    },
+
     "megaverse-builder": {
       "title": "Rifts Dimension Book 7: Megaverse Builder",
       "published": 2004,
@@ -723,6 +735,17 @@
       "note": "Cached 2026-12-01 from a SCAN (--probe median 0 chars/page on all 20 samples), OCR 300 dpi psm 3. ocr-book.py measured +0 and the printed contents agree: printed 12 (Tarlok Warrior R.C.C.) is p012 and printed 159 is p159. Cache holds p001-p161; p160-p161 are the back matter after the last folio. See apps/character-creator/docs/surveys/skraypers.md."
     },
 
+    "sourcebook-1": {
+      "title": "Rifts Sourcebook One, Revised & Expanded",
+      "published": 2007,
+      "published_basis": "the revised and expanded edition (cover and title page); the original Sourcebook One is 1991",
+      "aliases": ["Rifts Sourcebook One", "Rifts Sourcebook 1", "Sourcebook One"],
+      "source_pdf": "Rifts- Sourcebook 1- Rifts Sourcebook.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 1,
+      "note": "Cached 2026-12-07 from a TEXT LAYER, 168 PDF pages. Offset +1, checked by folio at four points: the Quick Find page is cache p006 and prints 5, p039 prints 38, p131 prints 130 and p161 prints 160. printed_pages is 160, the last content page (the Doomsday Prophecy ends on cache p161); the manifest says 99, a misread, because the contents and Quick Find pages break the folio vote. Cache p162-p168 are Palladium ads and order forms. Full-page art pages have no text (printed 9, 88, 128, 142, 144, 148 and 155 extract as a bare folio or nothing). Revised and expanded 2007 edition of the 1991 original. See apps/character-creator/docs/surveys/sourcebook-1.md."
+    },
     "south-america": {
       "title": "Rifts World Book 6: South America",
       "published": 1994,
