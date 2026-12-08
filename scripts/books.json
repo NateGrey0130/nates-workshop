@@ -173,6 +173,20 @@
       "note": "Cached 2026-10-05 by OCR (a SCAN, no text layer; 300 dpi, psm 3), median 5,340 chars/page. Second edition (first printing March 1999). Offset verified by folio at six points - cache p020 reads 19, p150 reads 149, p200 reads 199, p214 reads 213, p215 reads 214, p216 reads 215 - one region. printed_pages is 215, the Experience Tables page, at cache p216 (read off a render); ocr-book.py measured 214 and the registry outranks the manifest. p217 and p218 are unnumbered catalogue pages. See apps/character-creator/docs/surveys/baalgor-wastelands.md."
     },
 
+    "bionics": {
+      "title": "Rifts Sourcebook Five: Bionics Sourcebook",
+      "published": 2002,
+      "aliases": [
+        "Bionics Sourcebook",
+        "Rifts Bionics Sourcebook"
+      ],
+      "source_pdf": "Rifts- Sourcebook 5- Bionics Sourcebook.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 110,
+      "page_offset": 0,
+      "note": "Cached 2026-12-07 by OCR (a SCAN, no text layer; 300 dpi, psm 3). 113 PDF pages; p111-113 are unnumbered ads. Published 2002 (copyright line on p109). Offset +0 verified by folio against renders at printed 4, 5, 14, 62, 63, 83, 84, 98 and 101 - one region, no split. p014 and p098 are art pages. See apps/character-creator/docs/surveys/bionics.md."
+    },
+
     "bom": {
       "title": "Rifts Book of Magic",
       "published": 2001,
