@@ -1,6 +1,6 @@
 # Rifts Sourcebook Three: Mindwerks — survey
 
-**Status:** `importing` — the six Mindwerks weapons and the 11 Tarnow armors are in; the implants, classes, vehicles, NPCs and creatures are still to come. The book ships four O.C.C. stat blocks and eight R.C.C. blocks (one of the R.C.C.s, the Simvan Monster Rider, is already held), 25 M.O.M. implants, six Mindwerks weapons, 11 priced Tarnow armors, 18 robot and vehicle blocks, six NPC blocks and seven creatures. It adds no spells and no skills. (2026-12-09)
+**Status:** `importing` — the six Mindwerks weapons, the 11 Tarnow armors and the 25 M.O.M. implants are in; the classes, vehicles, NPCs and creatures are still to come. The book ships four O.C.C. stat blocks and eight R.C.C. blocks (one of the R.C.C.s, the Simvan Monster Rider, is already held), 25 M.O.M. implants, six Mindwerks weapons, 11 priced Tarnow armors, 18 robot and vehicle blocks, six NPC blocks and seven creatures. It adds no spells and no skills. (2026-12-09)
 
 **Rows citing this book:** gear 42
 
@@ -256,6 +256,7 @@ Left out on purpose:
 | 2026-12-07 | — | cache built (114 pp, text layer), offset +1 verified by folio, copyright page read (1994, third printing 1998) |
 | 2026-12-07 | `pal/data/mindwerks-survey` | survey written, `mindwerks` registered in `books.json`; no rows. Status `surveyed`. |
 | 2026-12-09 | `pal/data/mindwerks-gear-weapons-armor` | `~494-mindwerks-weapons-armor.sql`: 17 new gear rows, the six Mindwerks weapons (34-35) and the 11 Tarnow armors (94-95), every figure read off a render; production gear 5,460 to 5,477 (catalog-diff --remote, 2026-12-09: 17 missing, 0 matched). Applied `--remote` before the merge. No app gap found. Status `importing`. |
+| 2026-12-09 | `pal/data/mindwerks-gear-implants` | `~495-mindwerks-implants.sql`: 25 new gear rows in category `cybernetics`, the 7 traditional physical M.O.M. implants (19-20), the 4 security and control brain devices (21) and the 14 psynetic implants (22-26), every figure read off a render; production gear 5,477 to 5,502 (catalog-diff --remote, 2026-12-09: 75 name probes, 0 matched). Applied `--remote` before the merge. No app gap found. Status `importing`. |
 
 ### What remains
 
