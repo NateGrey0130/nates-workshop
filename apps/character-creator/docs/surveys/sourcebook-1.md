@@ -1,8 +1,8 @@
 # Rifts Sourcebook One, Revised & Expanded — survey
 
-**Status:** `importing` — Archie's Robot Legion and Titan Robotics are in: eleven machines, printed 92-111 (A-49, A-51, A-63, A-64, AA-10 Bottweiler, Monst-Rex A-001 and A-002, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 and TR-003); the Republicans' three power armors (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) and six gear rows (two body armors and four weapons, printed 133-136) are in; six notable NPCs (Lord Frommalaine, A.R.C.H.I.E. 3-OZ, James T, A.R.C.H.I.E. Three, Hagan Lonovich, Colonel Isabelle Copper, printed 76-90 and 136-137) are in; the monsters are still to come. (2026-12-10)
+**Status:** `importing` — Archie's Robot Legion and Titan Robotics are in: eleven machines, printed 92-111 (A-49, A-51, A-63, A-64, AA-10 Bottweiler, Monst-Rex A-001 and A-002, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 and TR-003); the Republicans' three power armors (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) and six gear rows (two body armors and four weapons, printed 133-136) are in; six notable NPCs (Lord Frommalaine, A.R.C.H.I.E. 3-OZ, James T, A.R.C.H.I.E. Three, Hagan Lonovich, Colonel Isabelle Copper, printed 76-90 and 136-137) are in; four monsters (Black Faerie, Neuron Beast, Thornhead Demon, Witchling, printed 139-158) are in as creatures; the two classes are still to come. (2026-12-10)
 
-**Rows citing this book:** gear 6, vehicles 14, notable_npcs 6
+**Rows citing this book:** gear 6, vehicles 14, notable_npcs 6, creatures 4
 
 Slug `sourcebook-1`. Cached 2026-12-07 from
 `Rifts- Sourcebook 1- Rifts Sourcebook.pdf`, 168 PDF pages, **text layer**.
@@ -102,14 +102,14 @@ catalog treats as a class. What it carries:
 
 | entry | pages | in production |
 |---|---|---|
-| Black Faerie | 139-141 | not in `creatures` |
+| Black Faerie | 139-141 | creature `black-faerie` (`~507`) |
 | Brodkil | 141-143 | creature id 310 and a class (`add-brodkil-class.sql`) |
-| Neuron Beast | 143-145 | not in `creatures` (only the Average Evil Immortal's Super Neuron Beast, id 583) |
+| Neuron Beast | 143-146 | creature `neuron-beast` (`~507`); the Average Evil Immortal's Super Neuron Beast, id 583, is another row |
 | Splugorth Slaver | 146-149 | creature id 421 |
-| Splugorth Warrior Women | 151-152 | neither (nearest: Altara's Blind Warrior Women) |
+| Splugorth Warrior Women | 151-152 | held as creature 442, the Altara Blind Warrior Women, with the same figures; no class |
 | Rhino-Buffalo | 153-154 | creature id 239 |
-| Thornhead Demon | 154-156 | not in `creatures` |
-| Witchling | 157 | neither creature nor class |
+| Thornhead Demon | 154-157 | creature `thornhead-demon` (`~507`) |
+| Witchling | 157-158 | creature `witchling` (`~507`); no class |
 | Xiticix | 158-159 | lore only; 12 Xiticix rows held (ids 462, 479-489) |
 
 ## Catalog diff
@@ -241,10 +241,12 @@ a comparison); adventure text, history and fiction; Xiticix (lore only).
 | 2026-12-10 | `pal/data/sourcebook-1-archie-b` | `~503-sourcebook-1-vehicles-archie-b.sql`: 6 vehicles (Monst-Rex A-001 Natural Monster and A-002 Bionic Monst-Rex as two rows from one printed block, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 Titan Explorer, TR-003 Titan Reconnaissance Robot, printed 102-111) with 52 locations and 13 weapon entries; Archie's four filed as `drone`, the two Titans as `robot`. The Shemarrian stores the Improved model and names the Original's figures in each note; the Shemarrian Warrior class is another book's and untouched. Applied `--remote` before the merge |
 | 2026-12-10 | `pal/data/sourcebook-1-republicans` | `~504-sourcebook-1-republicans-armor.sql`: 3 vehicles (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) filed as `power-armor`, with 24 locations and 7 weapon entries; `~505-sourcebook-1-republicans-gear.sql`: 6 gear rows (Light Ops Armor, Republican Infantry Armor, Patriot R-22 Max-Ion Pistol, Patriot LSR-R52 Laser Rifle, Fire-Eagle PR-10 Plasma Rifle, Liberty PBR-20 Particle Beam Rifle, printed 133-136). The plan counted seven gear items: "Plated & Padded Environmental Body Armor" is Light Ops Armor's subhead, not a second armor. Applied `--remote` before the merge |
 | 2026-12-10 | `pal/data/sourcebook-1-npcs` | `~506-sourcebook-1-npcs.sql`: 6 notable NPCs (Lord Frommalaine, A.R.C.H.I.E. 3-OZ, James T, A.R.C.H.I.E. Three, Hagan Lonovich, Colonel Isabelle Copper, printed 76-90 and 136-137) with 12 stat_attacks. James T and Hagan Lonovich store their 109 P.A. level with the 102 P.A. one in the description; 3-OZ has no level (the render prints a letter O, so the slug is `archie-3-oz`); A.R.C.H.I.E. Three is an NPC only, not a class; Director James Elliot (137, no stat block) is left out. Applied `--remote` before the merge |
+| 2026-12-10 | `pal/data/sourcebook-1-monsters` | `~507-sourcebook-1-creatures.sql`: 4 creatures (Black Faerie, Neuron Beast, Thornhead Demon, Witchling, printed 139-141, 143-146, 154-157 and 157-158) with 27 stat_attacks, all NPC monsters (`playable` 0), from this book's printing (no older printing compared). The Splugorth Warrior Women (151-152) are left out: they are the Altara Blind Warrior Women already held as a creature, with the same figures. The Witchling's per-level P.P.E. is printed two ways (2D6 and 1D6 a level); the base 2D6x10 is stored and the disagreement named in its pools note. Applied `--remote` before the merge |
 
 ### What remains
 
 The import is under way (see *Status*): Archie's legion (printed 92-111),
 the Republicans' machines and gear (127-136) and the notable NPCs (76-90,
-136-137) are done; next the rest of the extraction plan, from the monster rows. Not done on purpose: a reprint comparison of the
+136-137) and four monsters (139-158) are done; next the two missing classes
+(Splugorth Warrior Woman, Witchling). Not done on purpose: a reprint comparison of the
 15 held machines and the NG bow family (optional, see above).
