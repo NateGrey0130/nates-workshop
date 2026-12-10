@@ -1,8 +1,8 @@
 # Rifts Sourcebook Five: Bionics Sourcebook — survey
 
-**Status:** `surveyed` — nothing imported. Surveyed in full; the registry entry is in `scripts/books.json`. (2026-12-07)
+**Status:** `importing` — the first gear batch (medical, prosthetic, Bio-System and commercial cybernetics, printed 30-40) is in; the rest of the extraction plan below is still to ship. (2026-12-10)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 57
 
 Slug `bionics`. Cached from `Rifts- Sourcebook 5- Bionics Sourcebook.pdf`, 113 PDF pages, **scan (no text layer)**, Tesseract at 300 dpi, psm 3.
 
@@ -97,6 +97,7 @@ Hand-checked false gaps (the catalog holds them already, from other books): Mult
 |---|---|---|
 | 2026-12-07 | — | cache already built (113 pp, Tesseract), offset 0 verified by folio |
 | 2026-12-07 | `pal/data/bionics-survey` | survey, registry entry, Rows line and coverage paste |
+| 2026-12-10 | `pal/data/bionics-gear-medical-sensors` | `~519-bionics-medical-sensors.sql`: 57 new `cybernetics` gear rows from printed 30-40 (prosthetics, Bio-System eyes, ears, nose, lips, tongue, larynx and organs, lung implants, commercial eyes, chips and ear/radio implants); the names on those pages already held from other books are listed in the script's header and were left out, production winning on value. Production gear 5,508 to 5,565 (`--remote`, 2026-12-10). Applied `--remote` before the merge. No app gap found, so no finding |
 
 ### What remains
 
