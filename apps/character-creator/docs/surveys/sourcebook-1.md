@@ -1,6 +1,6 @@
 # Rifts Sourcebook One, Revised & Expanded — survey
 
-**Status:** `importing` — Archie's Robot Legion and Titan Robotics are in: eleven machines, printed 92-111 (A-49, A-51, A-63, A-64, AA-10 Bottweiler, Monst-Rex A-001 and A-002, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 and TR-003); the Republicans' three power armors (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) and six gear rows (two body armors and four weapons, printed 133-136) are in; six notable NPCs (Lord Frommalaine, A.R.C.H.I.E. 3-OZ, James T, A.R.C.H.I.E. Three, Hagan Lonovich, Colonel Isabelle Copper, printed 76-90 and 136-137) are in; four monsters (Black Faerie, Neuron Beast, Thornhead Demon, Witchling, printed 139-158) are in as creatures; the two classes are still to come. (2026-12-10)
+**Status:** `imported` — the plan is done: Archie's legion and the Titans (eleven machines, printed 92-111), the Republicans' three power armors and six gear rows (127-136), six notable NPCs (76-90, 136-137) and four monsters as creatures (139-158). No class was written: the Splugorth Warrior Women are the Altara Blind Warrior Women already held (class 490, creature 442) and the Witchling prints no player-character block. What was left out on purpose is under *What remains*. (2026-12-10)
 
 **Rows citing this book:** gear 6, vehicles 14, notable_npcs 6, creatures 4
 
@@ -97,6 +97,11 @@ catalog treats as a class. What it carries:
   an NPC animal (153-154). Neuron Beast, Thornhead and Xiticix are greater demon /
   monster entries. **Diffed against production `imported_classes`** (see *Catalog
   diff*): the Brodkil is already a class; the Warrior Woman and Witchling are not.
+  **Neither became one** (2026-12-10, the import's ruling: a class is written
+  only where a render shows a player-character block with skills and bonuses).
+  The Warrior Women (151-152) reprint the Altara Blind Warrior Women, held as a
+  class (`add-blind-warrior-women-class.sql`) and creature 442; the Witchling
+  (157-158) prints no player-character block and stays a creature only.
 
 ### Monsters, by printed page
 
@@ -242,11 +247,31 @@ a comparison); adventure text, history and fiction; Xiticix (lore only).
 | 2026-12-10 | `pal/data/sourcebook-1-republicans` | `~504-sourcebook-1-republicans-armor.sql`: 3 vehicles (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) filed as `power-armor`, with 24 locations and 7 weapon entries; `~505-sourcebook-1-republicans-gear.sql`: 6 gear rows (Light Ops Armor, Republican Infantry Armor, Patriot R-22 Max-Ion Pistol, Patriot LSR-R52 Laser Rifle, Fire-Eagle PR-10 Plasma Rifle, Liberty PBR-20 Particle Beam Rifle, printed 133-136). The plan counted seven gear items: "Plated & Padded Environmental Body Armor" is Light Ops Armor's subhead, not a second armor. Applied `--remote` before the merge |
 | 2026-12-10 | `pal/data/sourcebook-1-npcs` | `~506-sourcebook-1-npcs.sql`: 6 notable NPCs (Lord Frommalaine, A.R.C.H.I.E. 3-OZ, James T, A.R.C.H.I.E. Three, Hagan Lonovich, Colonel Isabelle Copper, printed 76-90 and 136-137) with 12 stat_attacks. James T and Hagan Lonovich store their 109 P.A. level with the 102 P.A. one in the description; 3-OZ has no level (the render prints a letter O, so the slug is `archie-3-oz`); A.R.C.H.I.E. Three is an NPC only, not a class; Director James Elliot (137, no stat block) is left out. Applied `--remote` before the merge |
 | 2026-12-10 | `pal/data/sourcebook-1-monsters` | `~507-sourcebook-1-creatures.sql`: 4 creatures (Black Faerie, Neuron Beast, Thornhead Demon, Witchling, printed 139-141, 143-146, 154-157 and 157-158) with 27 stat_attacks, all NPC monsters (`playable` 0), from this book's printing (no older printing compared). The Splugorth Warrior Women (151-152) are left out: they are the Altara Blind Warrior Women already held as a creature, with the same figures. The Witchling's per-level P.P.E. is printed two ways (2D6 and 1D6 a level); the base 2D6x10 is stored and the disagreement named in its pools note. Applied `--remote` before the merge |
+| 2026-12-10 | `pal/data/sourcebook-1-monster-classes` | no data: neither monster class was written (see *Classes*); Status set `imported` and the left-out list recorded under *What remains* |
 
 ### What remains
 
-The import is under way (see *Status*): Archie's legion (printed 92-111),
-the Republicans' machines and gear (127-136) and the notable NPCs (76-90,
-136-137) and four monsters (139-158) are done; next the two missing classes
-(Splugorth Warrior Woman, Witchling). Not done on purpose: a reprint comparison of the
-15 held machines and the NG bow family (optional, see above).
+The import is done (see *Status*). Choices taken, on the recommendation under
+Nate's standing instruction of 2026-12-09:
+
+- A class is written only where a render shows a player-character block with
+  skills and bonuses; otherwise the monster stays a creature only. Not taken:
+  writing a class from a bare `R.C.C. Skills` line. So no class came from this
+  book: the Warrior Women are a reprint of the held Altara class, and the
+  Witchling has no player-character block.
+- The Splugorth Warrior Women are not a second creature row: creature 442 holds
+  the same figures.
+- A.R.C.H.I.E. Three is a notable NPC, not a class.
+
+Not imported, on purpose:
+
+- **Robot Creation Rules and the Robot R.C.C.** (12-37): a build framework with
+  priced parts and no catalog tables; it needs a design ruling and a robot
+  builder the app does not have.
+- **The 15 held Triax and Northern Gun machines and weapons, and the NG bow
+  family** (38-66): held from other books' printings. **No reprint comparison
+  was done**, for them or for the monsters, which came from this printing alone.
+- **Director James Elliot** (137): no stat block.
+- **The adventure** (70-80), **the history and fiction** (6-11, 112-126,
+  159-160) and **the Xiticix** (158-159, lore only; their stat blocks are
+  Xiticix Invasion's).
