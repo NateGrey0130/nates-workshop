@@ -7672,7 +7672,8 @@ enlisted man's 1850.
 only, so
 `apps/character-creator/db/add-cs-naval-infantryman-class.sql` (branch
 `pal/data/coalition-navy-infantry-commando-classes`) stores the trainings as
-`skills.mos` options, puts each one's attribute requirements in its notes,
+`skills.mos` options, puts each one's attribute requirements in the note on
+its Sensory Equipment entry,
 keeps `starting_money` at the enlisted 1850, and carries the extra issue and
 the higher pay in a special ability and GM Notes. Its `extraction_notes`
 record all three. A character who takes the RPA training is not checked
