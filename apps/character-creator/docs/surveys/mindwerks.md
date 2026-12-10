@@ -1,8 +1,8 @@
 # Rifts Sourcebook Three: Mindwerks — survey
 
-**Status:** `importing` — the six Mindwerks weapons, the 11 Tarnow armors, the 25 M.O.M. implants and all four O.C.C.s (Mindwerks Full Conversion Borg, Null Psyborg, Ecto-Traveler, Psynetic Crazy) are in; the R.C.C.s, vehicles, NPCs and creatures are still to come. The book ships four O.C.C. stat blocks and eight R.C.C. blocks (one of the R.C.C.s, the Simvan Monster Rider, is already held), 25 M.O.M. implants, six Mindwerks weapons, 11 priced Tarnow armors, 18 robot and vehicle blocks, six NPC blocks and seven creatures. It adds no spells and no skills. (2026-12-09)
+**Status:** `importing` — the six Mindwerks weapons, the 11 Tarnow armors, the 25 M.O.M. implants and all four O.C.C.s (Mindwerks Full Conversion Borg, Null Psyborg, Ecto-Traveler, Psynetic Crazy) are in, and three R.C.C.s (Psi-Bloodhound, Azverkan, Lycanmorph); the other R.C.C.s, vehicles, NPCs and creatures are still to come. The book ships four O.C.C. stat blocks and eight R.C.C. blocks (one of the R.C.C.s, the Simvan Monster Rider, is already held), 25 M.O.M. implants, six Mindwerks weapons, 11 priced Tarnow armors, 18 robot and vehicle blocks, six NPC blocks and seven creatures. It adds no spells and no skills. (2026-12-09)
 
-**Rows citing this book:** classes 4, gear 42
+**Rows citing this book:** classes 7, gear 42
 
 Slug `mindwerks`. Cached from `Rifts- Sourcebook 3- Mindwerks.pdf`, 114 PDF
 pages, **text layer** (cache built before this survey; not re-run here). No scan,
@@ -259,6 +259,7 @@ Left out on purpose:
 | 2026-12-09 | `pal/data/mindwerks-gear-implants` | `~495-mindwerks-implants.sql`: 25 new gear rows in category `cybernetics`, the 7 traditional physical M.O.M. implants (19-20), the 4 security and control brain devices (21) and the 14 psynetic implants (22-26), every figure read off a render; production gear 5,477 to 5,502 (catalog-diff --remote, 2026-12-09: 75 name probes, 0 matched). Applied `--remote` before the merge. No app gap found. Status `importing`. |
 | 2026-12-09 | `pal/data/mindwerks-classes-borgs` | `add-mindwerks-full-conversion-borg-class.sql` (35-36) and `add-null-psyborg-class.sql` (37-38): two O.C.C.s with their p108 ladders, every figure read off a render; class-check `--remote` ready for both (catalog all held); production imported_classes 940 to 942. Applied `--remote` before the merge. No app gap found. Status `importing`. |
 | 2026-12-09 | `pal/data/mindwerks-classes-ecto-psynetic` | `add-ecto-traveler-class.sql` (39-40) and `add-psynetic-crazy-class.sql` (40-42): two O.C.C.s with their p108 ladders, every figure read off a render; class-check `--remote` ready for both (catalog all held); production imported_classes 942 to 944. Applied `--remote` before the merge. No app gap found. Status `importing`. |
+| 2026-12-09 | `pal/data/mindwerks-classes-hound-azverkan-lycan` | `add-psi-bloodhound-class.sql` (42-43), `add-azverkan-class.sql` (44-45) and `add-lycanmorph-class.sql` (45-48): three R.C.C.s with their p108 ladders; the Psi-Bloodhound pairs only with mutant-psi-stalker and mutant-dog (regression's race-own-training list); class-check `--remote` ready for all three (catalog all held; the Psi-Bloodhound keeps a `starting_money` warning, correct as modelled); production imported_classes 944 to 947. Applied `--remote` before the merge. No app gap found. Status `importing`. |
 
 ### What remains
 
