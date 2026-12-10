@@ -1,6 +1,6 @@
 # Rifts Sourcebook 4: Coalition Navy — survey
 
-**Status:** `importing` — the CS Merchant Marine and CS Navy Sailor are in; the rest of the extraction plan below is still to ship. (2026-12-10)
+**Status:** `importing` — the CS Merchant Marine, CS Navy Sailor, CS Naval Infantryman and CS Nautical Commando Specialist are in; the rest of the extraction plan below is still to ship. (2026-12-10)
 
 **Rows citing this book:** classes 4
 
@@ -303,6 +303,7 @@ Questions for Nate before extraction:
 | 2026-12-07 | — | cache built (130 pp, text layer), registry entry added, offset +1 verified by folio, catalog diff run against production |
 | 2026-12-07 | `pal/data/coalition-navy-survey` | `coalition-navy` registered in `scripts/books.json`; this survey written, status `surveyed`. No rows added. |
 | 2026-12-10 | `pal/data/coalition-navy-merchant-sailor-classes` | 2 class rows from pp.30-34, one per `add-<id>-class.sql`: the CS Merchant Marine, `cs-merchant-marine` (the River Pirate / Merchant Marine / Privateer ladder), and the CS Navy Sailor, `cs-navy-sailor` (the Sailor / Sea Dog ladder), its seven MOS packages as an M.O.S. of 7, choose 1, pinned on the `**MOS:**` line above. Navigation and Weapon Systems ride inside each package so the Officer's and Gunner's higher bonuses replace them. The Sea Dog R.C.C. (pp.39-40) matches the held Lone Star `sea-dog` line for line: no correction. Status `importing` |
+| 2026-12-10 | `pal/data/coalition-navy-infantry-commando-classes` | 2 class rows from pp.34-39, one per `add-<id>-class.sql`, applied `--remote` before the merge: the CS Naval Infantryman, `cs-naval-infantryman` (its own ladder, level 5 repaired to 16,501), its two special trainings plus No Special Training as an M.O.S. of 3, choose 1, pinned on the `**MOS:**` line above; and the CS Nautical Commando Specialist, `cs-nautical-commando-specialist` (the Navy Commando ladder), a new row beside CWC's `cs-nautical-specialist`. The p.39 CA-7 Mk1 is stored as the held CA-7 Special Forces armor with the Mk1/Mk2 mismatch noted in the class; the Mk2 gear row stays for the gear batch. An MOS option has no home for its own attribute requirements, issue or pay: `BOOK-INGEST-AUDIT.md` F158. Classes citing this book 2 to 4. Status `importing` |
 
 ### What remains
 

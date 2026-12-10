@@ -7658,3 +7658,34 @@ the Ti-Xibalban, printed 162 of the same book, holds four human languages at
 `{ choose: 4, from: ["Language: Other"], bonus: 20 }`: right at first level,
 then rising with level against the book. Its other skills carry
 `per_level: 0` as printed; only the language pick cannot.
+
+### F158 - low - an MOS option carries skills only, so a special training's attribute requirements, extra issue and higher pay are prose
+
+Rifts Sourcebook 4: Coalition Navy, printed 34-37, gives the CS Naval
+Infantryman two special trainings, Naval Infantry RPA and Reconnaissance
+Landing Team Commando. Each prints its own attribute requirements, its own
+extra issue of equipment, and pay of 2100 credits a month against the
+enlisted man's 1850.
+
+`validateMos` in `apps/character-creator/js/parser.js` and `applyMos` in
+`js/compose.js` (read 2026-12-10) read an option's `id`, `name` and `skills`
+only, so
+`apps/character-creator/db/add-cs-naval-infantryman-class.sql` (branch
+`pal/data/coalition-navy-infantry-commando-classes`) stores the trainings as
+`skills.mos` options, puts each one's attribute requirements in its notes,
+keeps `starting_money` at the enlisted 1850, and carries the extra issue and
+the higher pay in a special ability and GM Notes. Its `extraction_notes`
+record all three. A character who takes the RPA training is not checked
+against its requirements and starts with the enlisted man's money and kit.
+
+**Proposal:** none to build now. If wanted, an option could carry
+`attribute_minimums` (the shape `bonuses` already validates),
+`equipment_starting` and `starting_money`, folded by `applyMos` the way a
+variant's overrides are. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the two functions and the script above,
+read 2026-12-10. How many held MOS classes print a per-specialty requirement,
+issue or pay is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. checks the training's requirements
+and hands out its issue and pay by hand.
