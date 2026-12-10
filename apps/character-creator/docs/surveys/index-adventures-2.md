@@ -1,8 +1,8 @@
 # Rifts Index & Adventures, Volume Two — survey
 
-**Status:** `surveyed` — a 74-page multi-book index of fourteen Rifts books (printed 4-77) followed by 50 pages of adventures (printed 79-128). The index holds no stat blocks and nothing importable. The adventures hold about fifteen named NPCs, four creatures and a handful of gear items, none of them in production, and the plan below proposes taking them in one small data PR. Nothing has shipped. (2026-12-07)
+**Status:** `importing` — a 74-page multi-book index of fourteen Rifts books (printed 4-77) followed by 50 pages of adventures (printed 79-128). The index holds no stat blocks and nothing importable. The adventures' fifteen notable NPCs shipped in `~520-index-adventures-2-npcs.sql` (applied `--remote` before the merge); the creatures and gear in the plan below have not. (2026-12-10)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 15
 
 Slug `index-adventures-2`. Cached 2026-12-07 from
 `Rifts- Adventure Sourcebook- Rifts Index & Adventures- Volume Two.pdf`, 130 PDF
@@ -364,6 +364,7 @@ What is deliberately left, with the reason for each:
 |---|---|---|
 | 2026-12-07 | — | cache built (130 pp, text layer), offset +1 verified by folio at seven points, the copyright page read (first printing December 1997) |
 | 2026-12-07 | `pal/data/index-adventures-2-survey` | survey written; `index-adventures-2` registered in `books.json` (`published: 1997`, `printed_pages: 128`, `page_offset: 1`); no rows, nothing applied |
+| 2026-12-10 | `pal/data/index-adventures-2-npcs` | `~520-index-adventures-2-npcs.sql`: the 15 notable NPCs of extraction-plan item 1 (Kent; the nine of the Missouri adventure; Klinesbrough and the Grand Knight; Mayfair, Carathrax and Descartes) plus Klinesbrough's 3 attacks in `stat_attacks`, through `bestiary-sql.mjs`; attributes the book leaves out left out (the Grand Knight's P.B.). Production held none of the 15 slugs or names on 2026-12-10. Applied `--remote` before the merge. No app gap found, so no finding |
 
 ### What remains
 
