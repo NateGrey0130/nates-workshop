@@ -1,8 +1,8 @@
 # Rifts Sourcebook One, Revised & Expanded — survey
 
-**Status:** `surveyed` — nothing shipped yet. (2026-12-07)
+**Status:** `importing` — the first five machines of Archie's Robot Legion (A-49, A-51, A-63, A-64, AA-10 Bottweiler, printed 92-102) are in; the rest of the legion, the Republican machines and gear, the NPCs and the monsters are still to come. (2026-12-10)
 
-**Rows citing this book:** none
+**Rows citing this book:** vehicles 5
 
 Slug `sourcebook-1`. Cached 2026-12-07 from
 `Rifts- Sourcebook 1- Rifts Sourcebook.pdf`, 168 PDF pages, **text layer**.
@@ -237,8 +237,10 @@ a comparison); adventure text, history and fiction; Xiticix (lore only).
 | 2026-12-07 | — | cache built (168 pp), offset +1 verified |
 | 2026-12-07 | `pal/data/sourcebook-1-survey` | survey written and `sourcebook-1` registered in `books.json`; nothing applied to D1 |
 | 2026-12-07 | `pal/data/sourcebook-1-survey` | coverage, class and NPC diffs, Quick Find re-read and corrupt-page render added |
+| 2026-12-10 | `pal/data/sourcebook-1-archie-a` | `~502-sourcebook-1-vehicles-archie-a.sql`: 5 vehicles (A-49 Combat Drone, A-51 Spybot, A-63 All-Purpose Heavy Robot, A-64 All-Purpose Master, AA-10 Bottweiler, printed 92-102) with 27 locations and 5 weapon entries, filed as `drone`; the A-63 stores the Improved model and names the Original's figures in each note. Applied `--remote` before the merge |
 
 ### What remains
 
-Nothing in the survey is open. Not done on purpose: a reprint comparison of the
+The import is under way (see *Status*): the rest of Archie's legion (Monst-Rex
+A-001/A-002 from printed 102 on), then the rest of the extraction plan. Not done on purpose: a reprint comparison of the
 15 held machines and the NG bow family (optional, see above).
