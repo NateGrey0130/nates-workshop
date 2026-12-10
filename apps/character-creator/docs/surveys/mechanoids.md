@@ -1,8 +1,8 @@
 # Rifts Sourcebook Two: The Mechanoids — survey
 
-**Status:** `importing` — the first batch is in: the Overlord, the Oracle, the evil Brain and the AbM Brain as creature rows (`~508`, 2026-12-10). Rulings 1 and 4 below were taken on the recommendation on 2026-12-09: the AbM types are creature rows with an optional-player-character note, and the scope is everything with a stat block. A monster-and-robot sourcebook with no O.C.C. and no R.C.C. block: about 24 creature-shaped Mechanoid stat blocks (13 evil, 7 optional-player "AbM", the Master Computer, three cult leaders), 11 robot or vehicle stat blocks, and 10 notable NPCs; no spell, psionic power or skill list. Every one of them is absent from production, and the text layer drops the bold runs of every stat block, so extraction is read off renders. Rulings 2 and 3 under *Rulings needed* are not recorded as taken here. (2026-12-10)
+**Status:** `importing` — two batches are in: the Overlord, the Oracle, the evil Brain and the AbM Brain as creature rows (`~508`, 2026-12-10), then the evil and AbM Runner and Wasp (`~509`, 2026-12-10). Rulings 1 and 4 below were taken on the recommendation on 2026-12-09: the AbM types are creature rows with an optional-player-character note, and the scope is everything with a stat block. A monster-and-robot sourcebook with no O.C.C. and no R.C.C. block: about 24 creature-shaped Mechanoid stat blocks (13 evil, 7 optional-player "AbM", the Master Computer, three cult leaders), 11 robot or vehicle stat blocks, and 10 notable NPCs; no spell, psionic power or skill list. Every one of them is absent from production, and the text layer drops the bold runs of every stat block, so extraction is read off renders. Rulings 2 and 3 under *Rulings needed* are not recorded as taken here. (2026-12-10)
 
-**Rows citing this book:** creatures 4
+**Rows citing this book:** creatures 8
 
 Slug `mechanoids`. Cached from `Rifts - Sourcebook 2 - The Mechanoids.pdf`,
 114 PDF pages, **text layer, but lossy** (see *Cache health*). No scan, no OCR.
@@ -272,6 +272,7 @@ For Nate, before any row is written:
 | 2026-12-07 | — | cache built (114 pp, text layer, lossy), offset 1 verified by folio at five points, published 1992 read from the copyright page |
 | 2026-12-07 | `pal/data/mechanoids-survey` | survey written, `mechanoids` registered in `books.json`; no rows, no D1 write. Status `surveyed` |
 | 2026-12-10 | `pal/data/mechanoids-creatures-brains` | `~508`: 4 creatures (Mechanoid Overlord, Mechanoid Oracle, Mechanoid Brain, AbM Brain, printed 33-35 and 45-50) with 19 stat_attacks, every figure read off a 200 dpi render; the AbM Brain is `playable = 1`. Status `importing` |
+| 2026-12-10 | `pal/data/mechanoids-creatures-runner-wasp` | `~509`: 4 creatures (Mechanoid Runner, AbM Runner, Mechanoid Wasp, AbM Wasp, printed 35-39, 52-54 and 59-61) with 32 stat_attacks, every figure read off a 200 dpi render; the two AbM types are `playable = 1`. Applied `--remote` before the merge. No app gap found, so no finding. Status stays `importing` |
 
 ### What remains
 
@@ -291,4 +292,4 @@ printed that day, none of it this book's:
 ```
 
 Nothing is unfinished for this book. Of the about 45 rows planned above, the
-four creatures of `~508` are in; the rest are unstarted (2026-12-10).
+eight creatures of `~508` and `~509` are in; the rest are unstarted (2026-12-10).
