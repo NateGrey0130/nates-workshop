@@ -43,7 +43,7 @@ skills:
     - { name: "Tracking (people)", base: 25, per_level: 5, note: "Printed as tracking." }
     - { name: "Intelligence", base: 32, per_level: 4 }
     - { name: "Radio: Basic", base: 45, per_level: 5 }
-    - { choose: 3, from: ["Language: Brodkil", "Language: Euro", "Language: Gobblely", "Language: Dragonese", "Language: Demongogian", "Language: Other"], note: "Three languages of choice; the book names none. Language: Other covers any tongue not listed." }
+    - { choose: 3, from: ["Language: Brodkil", "Language: Euro", "Language: Gobblely", "Language: Dragonese", "Language: Demongogian", "Language: Other"], bonus: 0, note: "Three languages of choice; the book names none and prints no bonus. Language: Other covers any tongue not listed." }
     - { choose: 2, categories: ["Wilderness"], note: "Two Wilderness skills of choice." }
     - { name: "W.P. Knife", base: 0, per_level: 0 }
     - { name: "W.P. Sword", base: 0, per_level: 0 }
