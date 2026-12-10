@@ -6958,7 +6958,11 @@ const POOL_TWINS_READ = {
     // Rifts Dimension Book 14: The Thundercloud Galaxy printed 74: the
     // Shakdan Doctor/Interrogator is the training of a race "dedicated to
     // medicine and science", so it pairs only with the shakdan R.C.C.
-    'shakdan-doctor-interrogator'];
+    'shakdan-doctor-interrogator',
+    // Rifts Sourcebook Three: Mindwerks printed 42-43: the Psi-Bloodhound is a
+    // M.O.M. conversion done to psi-stalkers and mutant dog boys only, so it
+    // pairs only with mutant-psi-stalker and mutant-dog. A human is neither.
+    'psi-bloodhound'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
