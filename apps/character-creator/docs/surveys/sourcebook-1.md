@@ -1,8 +1,8 @@
 # Rifts Sourcebook One, Revised & Expanded — survey
 
-**Status:** `importing` — Archie's Robot Legion and Titan Robotics are in: eleven machines, printed 92-111 (A-49, A-51, A-63, A-64, AA-10 Bottweiler, Monst-Rex A-001 and A-002, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 and TR-003); the Republican machines and gear, the NPCs and the monsters are still to come. (2026-12-10)
+**Status:** `importing` — Archie's Robot Legion and Titan Robotics are in: eleven machines, printed 92-111 (A-49, A-51, A-63, A-64, AA-10 Bottweiler, Monst-Rex A-001 and A-002, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 and TR-003); the Republicans' three power armors (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) and six gear rows (two body armors and four weapons, printed 133-136) are in; the NPCs and the monsters are still to come. (2026-12-10)
 
-**Rows citing this book:** vehicles 11
+**Rows citing this book:** gear 6, vehicles 14
 
 Slug `sourcebook-1`. Cached 2026-12-07 from
 `Rifts- Sourcebook 1- Rifts Sourcebook.pdf`, 168 PDF pages, **text layer**.
@@ -239,10 +239,11 @@ a comparison); adventure text, history and fiction; Xiticix (lore only).
 | 2026-12-07 | `pal/data/sourcebook-1-survey` | coverage, class and NPC diffs, Quick Find re-read and corrupt-page render added |
 | 2026-12-10 | `pal/data/sourcebook-1-archie-a` | `~502-sourcebook-1-vehicles-archie-a.sql`: 5 vehicles (A-49 Combat Drone, A-51 Spybot, A-63 All-Purpose Heavy Robot, A-64 All-Purpose Master, AA-10 Bottweiler, printed 92-102) with 27 locations and 5 weapon entries, filed as `drone`; the A-63 stores the Improved model and names the Original's figures in each note. Applied `--remote` before the merge |
 | 2026-12-10 | `pal/data/sourcebook-1-archie-b` | `~503-sourcebook-1-vehicles-archie-b.sql`: 6 vehicles (Monst-Rex A-001 Natural Monster and A-002 Bionic Monst-Rex as two rows from one printed block, A-SHE-2 Shemarrian Warrior, AA-50 Insecton, TR-002 Titan Explorer, TR-003 Titan Reconnaissance Robot, printed 102-111) with 52 locations and 13 weapon entries; Archie's four filed as `drone`, the two Titans as `robot`. The Shemarrian stores the Improved model and names the Original's figures in each note; the Shemarrian Warrior class is another book's and untouched. Applied `--remote` before the merge |
+| 2026-12-10 | `pal/data/sourcebook-1-republicans` | `~504-sourcebook-1-republicans-armor.sql`: 3 vehicles (Chromium Guardsman Mk III, Chromium Troop Armor, Golden Eagle SAMAS, printed 127-133) filed as `power-armor`, with 24 locations and 7 weapon entries; `~505-sourcebook-1-republicans-gear.sql`: 6 gear rows (Light Ops Armor, Republican Infantry Armor, Patriot R-22 Max-Ion Pistol, Patriot LSR-R52 Laser Rifle, Fire-Eagle PR-10 Plasma Rifle, Liberty PBR-20 Particle Beam Rifle, printed 133-136). The plan counted seven gear items: "Plated & Padded Environmental Body Armor" is Light Ops Armor's subhead, not a second armor. Applied `--remote` before the merge |
 
 ### What remains
 
-The import is under way (see *Status*): Archie's legion is done (printed
-92-111); next the rest of the extraction plan, from the Republican machines
-(127-131). Not done on purpose: a reprint comparison of the
+The import is under way (see *Status*): Archie's legion (printed 92-111) and
+the Republicans' machines and gear (127-136) are done; next the rest of the
+extraction plan, from the Notable NPCs. Not done on purpose: a reprint comparison of the
 15 held machines and the NG bow family (optional, see above).
