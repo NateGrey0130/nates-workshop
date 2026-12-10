@@ -749,6 +749,32 @@
    "total": 131
   },
   {
+   "slug": "sourcebook-1",
+   "title": "Rifts Sourcebook One, Revised & Expanded",
+   "code": "sourcebook-1",
+   "status": "imported",
+   "date": "2026-12-10",
+   "added": [
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     6
+    ],
+    [
+     "Notable NPCs",
+     6
+    ],
+    [
+     "Vehicles",
+     14
+    ]
+   ],
+   "total": 30
+  },
+  {
    "slug": "mindwerks",
    "title": "Rifts Sourcebook Three: Mindwerks",
    "code": "mindwerks",
