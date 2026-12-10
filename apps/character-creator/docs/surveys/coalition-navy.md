@@ -2,9 +2,9 @@
 
 **Status:** `importing` — the CS Merchant Marine and CS Navy Sailor are in; the rest of the extraction plan below is still to ship. (2026-12-10)
 
-**Rows citing this book:** classes 2
+**Rows citing this book:** classes 4
 
-**MOS:** cs-navy-sailor 7 choose 1
+**MOS:** cs-navy-sailor 7 choose 1, cs-naval-infantryman 3 choose 1
 
 Slug `coalition-navy`. Cached 2026-12-07 from
 `Rifts- Sourcebook 4- Coalition Navy.pdf`, 130 PDF pages, **text layer**
