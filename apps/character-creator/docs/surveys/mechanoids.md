@@ -1,8 +1,8 @@
 # Rifts Sourcebook Two: The Mechanoids — survey
 
-**Status:** `importing` — ten batches are in: the Overlord, the Oracle, the evil Brain and the AbM Brain as creature rows (`~508`, 2026-12-10), then the evil and AbM Runner and Wasp (`~509`, 2026-12-10), then the Type One and Type Two Brutes, the evil Exterminator and the AbM Brute and Exterminator (`~510`, 2026-12-10), then the evil Seeker Pod, Tunnel Crawler and Mantis and the AbM Seeker Pod and Tunnel Crawler (`~511`, 2026-12-10), then the Type One and Type Two Octopus and the Master Computer Brain (`~512`, 2026-12-10), then the six robots of printed pp.72-80, the two Mock Men among them, as vehicle rows (`~513`, 2026-12-10), then Hagan's three machines, the HPA Mark One Power Armor, Earth Saver One and the AA-60 Hunter-Destroyer, as vehicle rows (`~514`, 2026-12-10), then the Multi-Brain Combat Vehicle and the Mobile Assault Base as vehicle rows (`~515`, 2026-12-10), then Nrrii the Neuron Beast, Garnak the Beast Dragon, Nigel the Nightstalker Dragon and Hagan Lonovich as notable NPCs (`~516`, 2026-12-10), then the first five adventure NPCs, Tree Shadow, Cintabar, Wily Willie Gladanski, Mea-la and Quentin Laroquette (`~517`, 2026-12-10). Rulings 1 and 4 below were taken on the recommendation on 2026-12-09: the AbM types are creature rows with an optional-player-character note, and the scope is everything with a stat block. A monster-and-robot sourcebook with no O.C.C. and no R.C.C. block: about 24 creature-shaped Mechanoid stat blocks (13 evil, 7 optional-player "AbM", the Master Computer, three cult leaders), 11 robot or vehicle stat blocks, and 10 notable NPCs; no spell, psionic power or skill list. Every one of them is absent from production, and the text layer drops the bold runs of every stat block, so extraction is read off renders. Rulings 2 and 3 under *Rulings needed* are not recorded as taken here. (2026-12-10)
+**Status:** `imported` — eleven batches are in, and every stat block the plan scoped has a row: the Overlord, the Oracle, the evil Brain and the AbM Brain as creature rows (`~508`, 2026-12-10), then the evil and AbM Runner and Wasp (`~509`, 2026-12-10), then the Type One and Type Two Brutes, the evil Exterminator and the AbM Brute and Exterminator (`~510`, 2026-12-10), then the evil Seeker Pod, Tunnel Crawler and Mantis and the AbM Seeker Pod and Tunnel Crawler (`~511`, 2026-12-10), then the Type One and Type Two Octopus and the Master Computer Brain (`~512`, 2026-12-10), then the six robots of printed pp.72-80, the two Mock Men among them, as vehicle rows (`~513`, 2026-12-10), then Hagan's three machines, the HPA Mark One Power Armor, Earth Saver One and the AA-60 Hunter-Destroyer, as vehicle rows (`~514`, 2026-12-10), then the Multi-Brain Combat Vehicle and the Mobile Assault Base as vehicle rows (`~515`, 2026-12-10), then Nrrii the Neuron Beast, Garnak the Beast Dragon, Nigel the Nightstalker Dragon and Hagan Lonovich as notable NPCs (`~516`, 2026-12-10), then the first five adventure NPCs, Tree Shadow, Cintabar, Wily Willie Gladanski, Mea-la and Quentin Laroquette (`~517`, 2026-12-10), then the last four, Sweet Sue, Red the Burster, Fast Hands and M'ltin (`~518`, 2026-12-10). Every ruling below was taken on 2026-12-09; see *Rulings taken*. A monster-and-robot sourcebook with no O.C.C. and no R.C.C. block: about 24 creature-shaped Mechanoid stat blocks (13 evil, 7 optional-player "AbM", the Master Computer, three cult leaders), 11 robot or vehicle stat blocks, and 10 notable NPCs; no spell, psionic power or skill list. Every one of them is absent from production, and the text layer drops the bold runs of every stat block, so extraction is read off renders. What is not imported, and why, is under *What remains*. (2026-12-10)
 
-**Rows citing this book:** vehicles 11, notable_npcs 9, creatures 21
+**Rows citing this book:** vehicles 11, notable_npcs 13, creatures 21
 
 Slug `mechanoids`. Cached from `Rifts - Sourcebook 2 - The Mechanoids.pdf`,
 114 PDF pages, **text layer, but lossy** (see *Cache health*). No scan, no OCR.
@@ -250,9 +250,34 @@ What is deliberately left, with the reason for each:
 - **The Chaing-Ku, Mind Bleeder and Temporal Wizard** (7) — the author's note
   says they are not described here and will appear in later books.
 
+## Rulings taken
+
+Asked of Nate before any row was written, as set out under *Rulings needed*
+below; how each was taken:
+
+1. **The seven AbM types**: creature rows with `playable = 1` and an
+   optional-player-character note, on the recommendation (2026-12-09). Not
+   taken: new classes with an invented ladder.
+2. **The three Children of Doom leaders**: notable NPCs, as named individuals
+   (`~516`). No ruling is recorded for this one; the import followed the
+   recommendation, and production's Beast Dragon and Night Stalker Dragon
+   species rows are untouched. Not taken: creature rows.
+3. **Robots and the Mobile Assault Base**: vehicle rows (`~513`, `~514`,
+   `~515`). No ruling is recorded for this one either; the import followed the
+   recommendation. Not taken: creature rows.
+4. **Scope**: everything with a stat block, on the recommendation (2026-12-09).
+   Not taken: the Mechanoids alone.
+5. **The Mechanoid power crystal** (p.49): no gear row. The survey made no
+   recommendation, so the least-risk option was taken (2026-12-09). Not taken:
+   one gear row.
+
+Standing for every batch: names are as the book prints them, production wins
+over a cached number, and every figure was read off a render, because the
+cache drops the bold stat-block runs.
+
 ## Rulings needed
 
-For Nate, before any row is written:
+As written for Nate before any row was written (all taken; see above):
 
 1. **The seven AbM types**: creature rows with an "optional player character"
    note (recommended, since the book prints no ladder, skills or requirement),
@@ -281,6 +306,7 @@ For Nate, before any row is written:
 | 2026-12-10 | `pal/data/mechanoids-brain-vehicle-base` | `~515`: 2 vehicles (Multi-Brain Combat Vehicle, printed 51-52; Mobile Assault Base, headed The Mechanoid Spider Fortress, printed 82-86) with 23 vehicle_locations and 11 vehicle_weapons, every figure read off a 200 dpi render; the Base's block runs onto p.86, so it cites 82-86; the Base stores the book's normal M.D.C. and each location's note gives the reduced figure of the fortress on Earth; neither machine is for sale, so `cost` is NULL and the book's word rides in `cost_note`. Applied `--remote` before the merge. No app gap found, so no finding. Status stays `importing` |
 | 2026-12-10 | `pal/data/mechanoids-npcs-hagan-cult` | `~516`: 4 notable NPCs (Nrrii the Neuron Beast, Garnak the Beast Dragon, Nigel the Nightstalker Dragon, printed 11-14; Hagan Lonovich, printed 19-20) with 21 stat_attacks, every figure read off a render; the three cult leaders are named individuals, so production's Beast Dragon and Night Stalker Dragon species rows are untouched; Hagan is a row of his own (`hagan-lonovich-mechanoids`) beside Rifts Sourcebook One's `hagan-lonovich`; Nrrii's psionics paragraph prints I.S.P. 183 against the stat line's 163, and the row stores the stat line and says so. Applied `--remote` before the merge. No app gap found, so no finding. Status stays `importing` |
 | 2026-12-10 | `pal/data/mechanoids-npcs-adventure-a` | `~517`: 5 notable NPCs from the adventures (Tree Shadow, Cintabar, Wily Willie Gladanski, printed 93-96; Mea-la, printed 96-97; Quentin Laroquette, printed 97-99) with 9 stat_attacks, every figure read off a render; Tree Shadow's light body armor prints no M.D.C. and Quentin's shooting knuckle spikes print no damage, and each row says so. Applied `--remote` before the merge. No app gap found, so no finding. Status stays `importing` |
+| 2026-12-10 | `pal/data/mechanoids-npcs-adventure-b` | `~518`: the last 4 notable NPCs from the adventures (Sweet Sue, printed 99; Red the Burster, printed 99; Fast Hands, printed 99-100; M'ltin, printed 100) with 13 stat_attacks, every figure read off a render; Sweet Sue's heading prints mind melter and her stat block fourth level mind mage, and the row keeps both as printed; M'ltin is a mega-damage giant, so his row holds M.D.C. and no hit points or S.D.C. Applied `--remote` before the merge. No app gap found, so no finding. Status `imported` |
 
 ### What remains
 
@@ -299,5 +325,24 @@ printed that day, none of it this book's:
     psionic text missing   0   nothing for the codex to show
 ```
 
-Nothing is unfinished for this book. Of the about 45 rows planned above, the
-twenty-one creatures of `~508`, `~509`, `~510`, `~511` and `~512`, the six robot vehicles of `~513`, Hagan's three machines of `~514` and the Multi-Brain Combat Vehicle and Mobile Assault Base of `~515` and the nine notable NPCs of `~516` and `~517` are in; the rest are unstarted (2026-12-10).
+Nothing is unfinished for this book. Every planned stat block is in: the
+twenty-one creatures of `~508` to `~512`, the eleven vehicles of `~513`, `~514`
+and `~515`, and the thirteen notable NPCs of `~516`, `~517` and `~518`, which
+is 45 rows (2026-12-10). No batch stopped short of a block it was given.
+
+Not imported, on purpose, with the reason for each:
+
+- **The Digger** (p.88) and **the Black Widow** (the p.81 population table and
+  a p.89 footnote): named, never statted.
+- **Archie Three**: no stat block in this book.
+- **The Mechanoid power crystal** (p.49): no gear row, by ruling 5 above.
+- **The Common Mechanoid Squads** (p.81), **the population tables** (p.81) and
+  **the base layout** (p.85): team lists and head counts, with no table to
+  land in.
+- **The two random tables** (pp.104-105) and **the blank character sheets**
+  (pp.106-112): no table to land in.
+- **The Brute weapon packages** (pp.56-57): stored as the Brutes' attacks
+  (`~510`), not as gear.
+- **Story and adventure prose** and the author's note: not data.
+- **The Chaing-Ku, Mind Bleeder and Temporal Wizard** (p.7): the book says they
+  are described in later books.

@@ -805,6 +805,28 @@
    "total": 83
   },
   {
+   "slug": "mechanoids",
+   "title": "Rifts Sourcebook Two: The Mechanoids",
+   "code": "mechanoids",
+   "status": "imported",
+   "date": "2026-12-10",
+   "added": [
+    [
+     "Creatures",
+     21
+    ],
+    [
+     "Notable NPCs",
+     13
+    ],
+    [
+     "Vehicles",
+     11
+    ]
+   ],
+   "total": 45
+  },
+  {
    "slug": "rue",
    "title": "Rifts Ultimate Edition",
    "code": "rue",
