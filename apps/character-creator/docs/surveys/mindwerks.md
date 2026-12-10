@@ -1,8 +1,8 @@
 # Rifts Sourcebook Three: Mindwerks — survey
 
-**Status:** `importing` — the six Mindwerks weapons, the 11 Tarnow armors, the 25 M.O.M. implants and all four O.C.C.s (Mindwerks Full Conversion Borg, Null Psyborg, Ecto-Traveler, Psynetic Crazy) are in, and all seven new R.C.C.s (Psi-Bloodhound, Azverkan, Lycanmorph, Seeker, Ugakwa Explorer, Srrynn Cannibal, Monster Brodkil), with the European Simvan facts added to the held Simvan Monster Rider as GM Notes, the four Mindwerks robots (M-1000 Panther, M-1200 Lion, M-1400 Tiger, M-1600 Bear), the Gurgoyle G-40 Super Bot, the gene-splicers' Omni-Sphere and GSS Spaceship, and the NGR X-MISB-01 strike base as its three components, and the nine Tarnow machines (TC-A6 Sting-Ray and TC-A12 Sea Star power armors, TC-R3 Missileer and TC-R5 Gargoyle Stopper robots, T-322 Stinger Turbo Tank, and the TC-B40, TC-B20, TC-B30 and TC-B100 boats), and the four new notable NPCs (the Angel of Death, the Angel of Vengeance, Marsalis and King Peter Wojtyla), with the reprinted Victor Lazlo left as held; the creatures are still to come. The book ships four O.C.C. stat blocks and eight R.C.C. blocks (one of the R.C.C.s, the Simvan Monster Rider, is already held), 25 M.O.M. implants, six Mindwerks weapons, 11 priced Tarnow armors, 18 robot and vehicle blocks, six NPC blocks and seven creatures. It adds no spells and no skills. (2026-12-10)
+**Status:** `imported` — the plan is done: the six Mindwerks weapons, the 11 Tarnow armors, the 25 M.O.M. implants, all four O.C.C.s, all seven new R.C.C.s (the European Simvan facts went to the held Simvan Monster Rider as GM Notes), the 18 robot and vehicle blocks as 19 rows, the four new notable NPCs and the seven creatures (C'ro Demon Mage, Eurotorpid, Mega-Foot Mastica, Stone-Claw, White Slayer, Gene-Splicer, Tri-Wolf). What was left out on purpose, the held reprints included, is under *Extraction plan*; the rulings taken are under *Choices taken*. The book ships four O.C.C. stat blocks and eight R.C.C. blocks (one of the R.C.C.s, the Simvan Monster Rider, is already held), 25 M.O.M. implants, six Mindwerks weapons, 11 priced Tarnow armors, 18 robot and vehicle blocks, six NPC blocks and seven creatures. It adds no spells and no skills. (2026-12-10)
 
-**Rows citing this book:** classes 11, gear 42, vehicles 19, notable_npcs 4
+**Rows citing this book:** classes 11, gear 42, vehicles 19, notable_npcs 4, creatures 7
 
 Slug `mindwerks`. Cached from `Rifts- Sourcebook 3- Mindwerks.pdf`, 114 PDF
 pages, **text layer** (cache built before this survey; not re-run here). No scan,
@@ -248,6 +248,31 @@ Left out on purpose:
 - **Common vehicles and fortifications** (108) — figures in prose, no rows.
 - **Psynetic implants as psionic powers** — kept out of `psionic_powers`; see the diff.
 - **Maps** (109-111).
+- **Held reprints, left as held:** Victor Lazlo (77-78) matches notable NPC
+  id 351 (Africa) on every figure; the European Simvan block (54-56) matches
+  the Simvan Monster Rider class (id 583) and creature (id 687) on its core
+  figures, so only its Mindwerks-only facts went in, as GM Notes. The Monster
+  Brodkil is a new class, not a reprint of the held Brodkil (class 584,
+  creature 310), which are unchanged.
+
+## Choices taken
+
+The rulings the import ran on (2026-12-09, on the plan's recommendations):
+
+- **A held row is corrected only on a real difference**, and production wins
+  otherwise, except that where this 1994 printing states a figure the older
+  printing does not, the newest printing that states it wins. Not taken:
+  reimporting a held row as a new one.
+- **Implants and Tarnow armor are `gear` rows**, the implants in category
+  `cybernetics`. Not taken: a new category.
+- **The X-MISB-01 strike base is three vehicle rows**, one per printed
+  `Model Type:` block.
+- **The Tri-Wolf is a creature only**, with the book's GM-approved player use
+  in its `occ_note`. Not taken: also a class (the book prints no player block).
+- **Printed slips are stored as printed and named in the row**, never silently
+  corrected: the C'ro Demon Mage's P.P.E. (stat line 1D4x100+250, Magic entry
+  1D4x100+50; the stat line is stored), the Eurotorpid called a predator, and
+  the robot, vehicle and NPC slips each ledger line names.
 
 ## Ledger
 
@@ -266,6 +291,7 @@ Left out on purpose:
 | 2026-12-10 | `pal/data/mindwerks-vehicles-strike-base` | `~498-mindwerks-vehicles-strike-base.sql` (67-69, 79-86): 6 vehicle rows with 59 locations and 22 weapon entries, written by `scripts/vessel-sql.mjs`: the Gurgoyle G-40 Super Bot and the Omni-Sphere (machines, though Quick Find files them under Monsters), the GSS Spaceship (its block runs onto printed 69), and the X-MISB-01 strike base as three rows, one per printed `Model Type:` block (Components A, B and C; B and C each describe two identical vehicles); the GSS payload's stray `%` and Component B's X-IOA for X-10A are printed slips named in their rows; every figure read off a render; no price printed, so cost is NULL. No production vehicle held these names (catalog-diff --remote 2026-12-10: 10 probes, 0 matched; Triax's TX-MISB is a sibling); production vehicles 898 to 904. Applied `--remote` before the merge. No app gap found. Status `importing`. |
 | 2026-12-10 | `pal/data/mindwerks-vehicles-tarnow` | `~499-mindwerks-vehicles-tarnow.sql` (95-107): the Kingdom of Tarnow's nine machines, the TC-A6 Sting-Ray and TC-A12 Sea Star power armors, the TC-R3 Missileer and TC-R5 Gargoyle Stopper robots, the T-322 Stinger Turbo Tank, and the TC-B40 Sea Dart Mini-Sub, TC-B20 Torpedo Speed Boat, TC-B30 Lightning Hydrofoil Gun Ship and TC-B100 Walesa Cargo Ship, as 9 vehicle rows with 82 locations and 26 weapon entries, written by `scripts/vessel-sql.mjs`; the Tarnow body armors (94-95) were already gear rows (`~494`); the Sea Star's 6D6 M.D. restrained punch, the Missileer's one-versus-two back launchers and its 2000 feet (1200 m) laser range, the Sea Dart's 15 feet (4.6 km) reach and the Gargoyle Stopper's launcher rotating "up and down" are printed slips named in their rows; every figure read off a render; cost is the low end of each printed black market range. No production vehicle held these names (catalog-diff --remote 2026-12-10: 12 probes, 0 matched); production vehicles 904 to 913. Applied `--remote` before the merge. No app gap found. Status `importing`. |
 | 2026-12-10 | `pal/data/mindwerks-npcs` | `~500-mindwerks-npcs.sql` (10-16, 90-91): the four new notable NPCs, the Angel of Death (10-13), the Angel of Vengeance (13-14), Marsalis (15-16) and King Peter Wojtyla (90-91), with 28 attacks in `stat_attacks`, written by `scripts/bestiary-sql.mjs`; Victor Lazlo's reprint (77-78) matches the held row (id 351, Africa) on every figure, so it is left; the Typical Human Technician (16) is a generic block and is not imported. No production notable NPC held these names (q.mjs --remote 2026-12-10: 0 of 4 slugs); production notable_npcs 975 to 979. Applied `--remote` before the merge. No app gap found. Status `importing`. |
+| 2026-12-10 | `pal/data/mindwerks-creatures` | `~501-mindwerks-creatures.sql` (56-62, 66-71): the seven creatures, the C'ro Demon Mage (56-58), Eurotorpid (58-59), Mega-Foot Mastica (59-60), Stone-Claw (60-61), White Slayer (61-62), Gene-Splicer (66-67) and Tri-Wolf (69-71), with 45 attacks in `stat_attacks`, written by `scripts/bestiary-sql.mjs`; every figure read off a render; none playable, the Tri-Wolf a creature only with its GM-approved player use in its `occ_note`. The C'ro's two printed P.P.E. figures and the Eurotorpid's "predatory" note are printed slips named in their rows. No production creature held these slugs (q.mjs --remote 2026-12-10: 0 of 7); production creatures 937 to 944. Applied `--remote` before the merge. No app gap found. Status `imported`. |
 
 ### What remains
 
@@ -284,7 +310,9 @@ run:
     psionic text missing   0   nothing for the codex to show
 ```
 
-None of those lines is this book's: it has imported nothing. Production rows
-today that name Mindwerks only in prose: the Crazy class (id 37) notes this
+At that run none of those lines was this book's: it had imported nothing.
+Every class row since reported its catalog all held, so the import added no
+stub. On 2026-12-07, before the import, the production rows that named
+Mindwerks only in prose were these: the Crazy class (id 37) notes this
 book's variants, the Delphi Juicer class and the Gargoyle creature rows mention
-the complex, and none cites it as a source book.
+the complex, and none cited it as a source book.
