@@ -44,6 +44,7 @@
       "Bash(node .claude/scripts/plan-tick.mjs)",
       "Bash(node .claude/scripts/plan-tick.mjs *)",
       "Bash(node .claude/scripts/pr-landed.mjs *)",
+      "Bash(node .claude/scripts/pr-merge.mjs *)",
       "Bash(git pull --ff-only origin main)"
     ]
   },

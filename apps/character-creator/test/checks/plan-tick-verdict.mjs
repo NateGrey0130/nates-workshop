@@ -10,13 +10,15 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check, repoRoot, section, wantSection } from '../harness.mjs';
-import { CLAIMABLE, FALLBACK_MS, STALE_MS, UNKNOWN_TICKS, attemptsOf, beatLock, claimLock, countUnknown, decide, lockText, oneDriver,
-  parseLock, readyNumber, releaseLock, requiredChecks, verdictLine } from '../../../../.claude/scripts/plan-tick-lib.mjs';
+import { CLAIMABLE, FALLBACK_MS, MERGE_TICKS, STALE_MS, UNKNOWN_TICKS, attemptsOf, beatLock, claimLock, countMergeFirst, countUnknown, decide,
+  lockText, oneDriver, parseLock, readyNumber, releaseLock, requiredChecks, verdictLine } from '../../../../.claude/scripts/plan-tick-lib.mjs';
+import { ATTEMPTS, WAITS_MS, attemptVerdict, finalLine, isTransient } from '../../../../.claude/scripts/pr-merge-lib.mjs';
 import { d1FilesByDb, parseCheck, verdict as d1Verdict } from '../../../../.claude/scripts/pr-d1-lib.mjs';
 
 const SECTIONS = ['plan-tick.mjs: one verdict per plan, never guessed', 'plan-tick.mjs: the driver lock has one owner',
   'plan-tick.mjs: one driver across plans, and an UNKNOWN that repeats stops',
-  'pr-d1-applied.mjs: a pull request\'s D1 files are read from production, never assumed'];
+  'pr-d1-applied.mjs: a pull request\'s D1 files are read from production, never assumed',
+  'pr-merge.mjs: a merge GitHub failed is tried again, and never made twice'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -341,6 +343,42 @@ export function run() {
     check('a plan does not wait on its own LIVE',
       oneDriver([{ plan: 'a', result: r('LIVE') }])[0].result.verdict === 'LIVE');
 
+    // 2026-12-10: #2498's merge failed on a GitHub server error with its D1 in
+    // production; the two other plans then merged a row each and their drift
+    // checks found #2498's rows, so all three stopped.
+    const first = oneDriver([{ plan: 'sbimp-5', result: r('DRIVE', 'row 3') }, { plan: 'sbimp-4', result: r('MERGE-FIRST', '#2498') },
+      { plan: 'sbimp-6', result: r('RESUME', 'row 3') }, { plan: 'sbimp-7', result: r('MERGE-FIRST', '#2510') },
+      { plan: 'sbimp-8', result: r('BLOCKED', 'x') }]).map(({ plan, result }) => verdictLine(plan, result));
+    check('with no plan LIVE, a MERGE-FIRST goes first: every other claimable verdict, another MERGE-FIRST too, is WAIT <plan> merges first',
+      first[1] === 'sbimp-4: MERGE-FIRST #2498' && first[0] === 'sbimp-5: WAIT sbimp-4 merges first (held back: DRIVE row 3)'
+        && first[2] === 'sbimp-6: WAIT sbimp-4 merges first (held back: RESUME row 3)'
+        && first[3] === 'sbimp-7: WAIT sbimp-4 merges first (held back: MERGE-FIRST #2510)' && first[4] === 'sbimp-8: BLOCKED x',
+      first.join(' | '));
+    const claimOrder = oneDriver([{ plan: 'sbimp-7', result: r('MERGE-FIRST', '#2510') }, { plan: 'sbimp-4', result: r('MERGE-FIRST', '#2498') }]);
+    check('the first MERGE-FIRST by plan name goes, whichever plan --claim lists first',
+      claimOrder[0].result.verdict === 'WAIT' && claimOrder[1].result.verdict === 'MERGE-FIRST');
+    check('a LIVE plan still holds a MERGE-FIRST: one driver at a time comes first',
+      verdictLine('b', oneDriver([{ plan: 'a', result: r('LIVE') }, { plan: 'b', result: r('MERGE-FIRST', '#9') }])[1].result)
+        === 'b: WAIT a is live (held back: MERGE-FIRST #9)');
+
+    check('eight MERGE-FIRST ticks on one pull request become STOP, as for UNKNOWN', MERGE_TICKS === 8);
+    let mtext = null;
+    const mseen = [];
+    for (let i = 0; i < 9; i++) {
+      const { text: t, result } = countMergeFirst(mtext, r('MERGE-FIRST', '#2498'));
+      mseen.push(result.verdict);
+      mtext = t;
+    }
+    check('a MERGE-FIRST on the same pull request on eight consecutive ticks prints STOP, and stays STOP while it repeats',
+      mseen.join() === 'MERGE-FIRST,MERGE-FIRST,MERGE-FIRST,MERGE-FIRST,MERGE-FIRST,MERGE-FIRST,MERGE-FIRST,STOP,STOP' && mtext === '#2498 9\n', mseen.join());
+    const mstop = countMergeFirst('#2498 7\n', r('MERGE-FIRST', '#2498'));
+    check('the STOP names the pull request and the count',
+      /^MERGE-FIRST #2498 on 8 consecutive ticks, the merge failing on GitHub's side each time: #2498$/.test(mstop.result.detail), mstop.result.detail);
+    check('another pull request starts again at one', countMergeFirst('#2498 7\n', r('MERGE-FIRST', '#2510 (row 6)')).text === '#2510 1\n');
+    check('any other verdict clears the count, a WAIT included',
+      ['DRIVE', 'WAIT', 'LIVE', 'UNKNOWN'].every((v) => countMergeFirst('#2498 7\n', r(v, '#2498')).text === null));
+    check('an unreadable merge.count starts again at one', countMergeFirst('garbage', r('MERGE-FIRST', '#9')).text === '#9 1\n');
+
     // A corrupt lock was UNKNOWN on every tick, forever, with nothing written.
     const bad = tick2({ stateText: next, brief, badLock: true });
     check('a lock that does not parse is stale: the row is driven and the lock named in the detail',
@@ -463,5 +501,51 @@ export function run() {
 
     const usage = spawnSync(process.execPath, [join(repoRoot, '.claude', 'scripts', 'pr-d1-applied.mjs')], { encoding: 'utf8' });
     check('the script with no pull request number exits 2', usage.status === 2, `${usage.status} ${usage.stderr}`);
+  }
+
+  section('pr-merge.mjs: a merge GitHub failed is tried again, and never made twice');
+  {
+    // gh's words on 2026-12-10 for #2498 (the request id shortened), and the
+    // shapes a ruleset or a red check refuses with.
+    const graphql = 'GraphQL: Something went wrong while executing your query. This may be the result of a timeout, or it could be a GitHub bug. (mergePullRequest)';
+    check('GitHub\'s own trouble reads as transient: the 2026-12-10 GraphQL error, a 502, a timeout, a dropped connection, main moving under the merge',
+      [graphql, 'HTTP 502: Bad Gateway (https://api.github.com/graphql)', 'Post "https://api.github.com/graphql": net/http: TLS handshake timeout',
+        'read tcp 10.0.0.2:5555->140.82.112.6:443: read: connection reset by peer', 'GraphQL: Base branch was modified. Review and try the merge again. (mergePullRequest)']
+        .every(isTransient));
+    check('a refusal on the pull request itself is not transient: a check, a conflict, a ruleset, a permission, a pull request numbered 502',
+      !['X Pull request NateGrey0130/nates-workshop#2498 is not mergeable: the merge commit cannot be cleanly created.',
+        'GraphQL: Repository rule violations found: 3 of 3 required status checks are expected. (mergePullRequest)',
+        'GraphQL: NateGrey0130 does not have the correct permissions to execute `MergePullRequest` (mergePullRequest)',
+        'X Pull request #502 is not mergeable: the base branch policy prohibits the merge.', ''].some(isTransient));
+
+    const v = (input) => { const { outcome, why } = attemptVerdict(input); return `${outcome} ${why}`.trim(); };
+    check('a read-back of MERGED is MERGED whatever gh exited, and says gh failed',
+      v({ status: 0, output: '', state: 'MERGED' }) === 'MERGED'
+        && /^MERGED gh exited 1 but the merge went through: GraphQL: Something/.test(v({ status: 1, output: graphql, state: 'MERGED' })));
+    check('the 2026-12-10 failure, still OPEN, is RETRY', /^RETRY GitHub failed the merge: GraphQL: Something/.test(v({ status: 1, output: graphql, state: 'OPEN' })));
+    check('a refusal with the pull request OPEN is REFUSED: stop 2, as before',
+      /^REFUSED GraphQL: Repository rule violations/.test(v({ status: 1, output: 'GraphQL: Repository rule violations found (mergePullRequest)', state: 'OPEN' })));
+    check('a closed pull request is REFUSED', v({ status: 1, output: '', state: 'CLOSED' }) === 'REFUSED the pull request is closed, not merged');
+    check('a read-back that failed is RETRY, never MERGED', /^RETRY the state could not be read back/.test(v({ status: 0, output: '', state: null })));
+    check('gh exiting 0 with the pull request still OPEN is RETRY, read again first', /^RETRY gh exited 0/.test(v({ status: 0, output: '', state: 'OPEN' })));
+
+    check('three attempts, 45 and 90 seconds apart: under three minutes, inside the ten-minute timeout plan-rows asks for',
+      ATTEMPTS === 3 && WAITS_MS.join() === '45000,90000' && WAITS_MS.reduce((a, b) => a + b, 0) < 3 * 60 * 1000);
+    check('exit 0 is MERGED, 1 is REFUSED (stop 2), 3 is MERGE NOT DONE (not a stop)',
+      JSON.stringify(finalLine('2498', 'MERGED', '', 1)) === JSON.stringify({ code: 0, line: 'MERGED #2498' })
+        && finalLine('2498', 'MERGED', 'merged by an earlier attempt', 2).line === 'MERGED #2498 on attempt 2 (merged by an earlier attempt)'
+        && finalLine('2498', 'REFUSED', 'x', 1).code === 1
+        && JSON.stringify(finalLine('2498', 'RETRY', 'GitHub failed the merge: y', 3)) === JSON.stringify({ code: 3, line: 'MERGE NOT DONE #2498 after 3 attempts, still open: GitHub failed the merge: y' }));
+
+    const skill = fs.readFileSync(join(repoRoot, '.claude', 'skills', 'plan-rows', 'SKILL.md'), 'utf8');
+    const settings = JSON.parse(fs.readFileSync(join(repoRoot, '.claude', 'settings.json'), 'utf8'));
+    check('plan-rows merges through pr-merge.mjs with a ten-minute timeout, and its exit 3 is not a stop; settings allow it',
+      /`node \.claude\/scripts\/pr-merge\.mjs <n>`, with the Bash tool's timeout at\s+600000/.test(skill) && /Exit 3 prints `MERGE NOT DONE` and is not a stop/.test(skill)
+        && settings.permissions.allow.includes('Bash(node .claude/scripts/pr-merge.mjs *)'));
+
+    for (const bad of [[], ['x'], ['12', '13']]) {
+      const usage = spawnSync(process.execPath, [join(repoRoot, '.claude', 'scripts', 'pr-merge.mjs'), ...bad], { encoding: 'utf8' });
+      check(`the script with arguments [${bad.join(' ')}] exits 2 and calls nothing`, usage.status === 2 && /usage/.test(usage.stderr), `${usage.status} ${usage.stderr}`);
+    }
   }
 }

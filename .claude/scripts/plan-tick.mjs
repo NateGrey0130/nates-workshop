@@ -36,8 +36,14 @@
 // --claim on it exits 1. A driver.lock that does not parse is a stale lock,
 // named in the detail. An UNKNOWN on the same plan on 8 consecutive bare ticks
 // prints STOP, so the driver writes a BLOCKED line: the run is counted in an
-// `unknown.count` file beside `armed`, which any verdict deletes. --claim
-// neither reads nor writes that count.
+// `unknown.count` file beside `armed`, which any verdict deletes.
+//
+// With no plan LIVE, a plan's MERGE-FIRST goes first: every other plan's
+// DRIVE, MERGE-FIRST, ADVANCE or RESUME prints as `WAIT <plan> merges first`,
+// since that pull request's D1 is already in production. A MERGE-FIRST on the
+// same pull request on 8 consecutive bare ticks prints STOP, counted in a
+// `merge.count` file beside `armed` (`#<pr> <count>`), which any other verdict
+// deletes. --claim neither reads nor writes either count.
 //
 // Exit 0 is every armed plan given a verdict. Exit 2 is a reading that failed:
 // that plan's line says UNKNOWN and why, and no verdict is guessed for it.
@@ -49,7 +55,7 @@ import * as fs from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLAIMABLE, beatLock, claimLock, countUnknown, decide, lockText, oneDriver, parseLock, parseState, releaseLock,
+import { CLAIMABLE, beatLock, claimLock, countMergeFirst, countUnknown, decide, lockText, oneDriver, parseLock, parseState, releaseLock,
   validId, verdictLine } from './plan-tick-lib.mjs';
 
 const { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } = fs;
@@ -84,6 +90,7 @@ const planDir = (plan) => join(root, plan);
 const lockPath = (plan) => join(planDir(plan), 'driver.lock');
 const armedPath = (plan) => join(planDir(plan), 'armed');
 const unknownPath = (plan) => join(planDir(plan), 'unknown.count');
+const mergePath = (plan) => join(planDir(plan), 'merge.count');
 const armedPlans = () => readdirSync(root, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(armedPath(d.name)))
   .map((d) => d.name)
@@ -255,8 +262,12 @@ const counted = armed.map((plan) => {
   return { plan, result };
 });
 let unknown = false;
-for (const { plan, result } of oneDriver(counted)) {
+for (const held of oneDriver(counted)) {
+  const path = mergePath(held.plan);
+  const { text, result } = countMergeFirst(existsSync(path) ? readFileSync(path, 'utf8') : null, held.result);
+  if (text) writeFileSync(path, text, 'utf8');
+  else if (existsSync(path)) unlinkSync(path);
   if (result.verdict === 'UNKNOWN') unknown = true;
-  console.log(verdictLine(plan, result));
+  console.log(verdictLine(held.plan, result));
 }
 process.exit(unknown ? 2 : 0);
