@@ -43,9 +43,18 @@
 //   WAIT <plan> is live   another armed plan is LIVE, so this plan's DRIVE,
 //                         MERGE-FIRST, ADVANCE or RESUME waits: one driver at a
 //                         time across every plan (oneDriver)
+//   WAIT <plan> merges first
+//                         no plan is LIVE and another armed plan is MERGE-FIRST:
+//                         its D1 is already in production, so a merge on this
+//                         plan would fail its drift check on that plan's rows
+//                         (2026-12-10). The first MERGE-FIRST by name goes first
 //   STOP UNKNOWN on <n> consecutive ticks
 //                         the same plan was UNKNOWN on UNKNOWN_TICKS ticks in a
 //                         row, counted in its unknown.count (countUnknown)
+//   STOP MERGE-FIRST #<n> on <m> consecutive ticks
+//                         the same pull request was MERGE-FIRST on MERGE_TICKS
+//                         ticks in a row, each tick's merge failing on GitHub's
+//                         side, counted in merge.count (countMergeFirst)
 //
 // A reading that failed (gh, a file) is never a verdict: the script prints
 // UNKNOWN for it and exits 2. A driver.lock that does not parse is not a failed
@@ -334,14 +343,28 @@ export function decide({ stateText, brief = null, lock = null, badLock = false, 
 // plan's verdict is decided alone, so plan A LIVE and plan B DRIVE both used to
 // print and two drivers ran. While any plan is LIVE, every other plan whose
 // verdict would start a driver (CLAIMABLE) is WAIT, which cannot be claimed.
+//
+// With no plan LIVE, a MERGE-FIRST goes before every other plan's claimable
+// verdict. Its pull request's D1 is in production and its files are not on
+// main, so any other plan's merge would fail its drift check on those rows and
+// write BLOCKED: on 2026-12-10 one failed merge stopped two other plans that
+// way. The first MERGE-FIRST by plan name is the one that goes, so a --claim,
+// which lists its own plan first, reads the same order as a bare tick.
 // results: [{ plan, result }], result as decide() returns it; same shape back.
 export function oneDriver(results) {
   const live = results.filter((r) => r.result.verdict === 'LIVE').map((r) => r.plan);
+  const merging = results.filter((r) => r.result.verdict === 'MERGE-FIRST').map((r) => r.plan).sort()[0];
   return results.map(({ plan, result }) => {
-    const other = live.find((p) => p !== plan);
-    if (other === undefined || !CLAIMABLE.includes(result.verdict)) return { plan, result };
+    if (!CLAIMABLE.includes(result.verdict)) return { plan, result };
     const held = `${result.verdict}${result.detail ? ` ${result.detail}` : ''}`;
-    return { plan, result: { ...result, verdict: 'WAIT', detail: `${other} is live (held back: ${held})` } };
+    const other = live.find((p) => p !== plan);
+    if (other !== undefined) {
+      return { plan, result: { ...result, verdict: 'WAIT', detail: `${other} is live (held back: ${held})` } };
+    }
+    if (merging !== undefined && merging !== plan) {
+      return { plan, result: { ...result, verdict: 'WAIT', detail: `${merging} merges first (held back: ${held})` } };
+    }
+    return { plan, result };
   });
 }
 
@@ -365,4 +388,27 @@ export function countUnknown(countText, result) {
 // The printed line: `<plan>: <VERDICT> <detail>`.
 export function verdictLine(plan, result) {
   return `${plan}: ${result.verdict}${result.detail ? ` ${result.detail}` : ''}`;
+}
+
+// A MERGE-FIRST that repeats on the same pull request becomes a STOP. A merge
+// GitHub fails on every attempt (pr-merge.mjs exit 3) leaves the row READY, and
+// the next tick reads MERGE-FIRST and tries again: that is the retry across
+// ticks. Counted per plan in a `merge.count` file beside `armed`, holding
+// `#<pr> <count>`; another pull request starts again at one, and any other
+// verdict clears it. Eight ticks, as for UNKNOWN: about two hours of GitHub
+// failing before a person is asked (2026-12-11, a starting value). Counted on
+// the verdict after oneDriver, so a MERGE-FIRST held back by a LIVE plan is not
+// counted.
+export const MERGE_TICKS = 8;
+
+// countText: the plan's merge.count as read, or null. Returns the text to
+// write (null: delete the file) and the result to print.
+export function countMergeFirst(countText, result) {
+  const pr = result.verdict === 'MERGE-FIRST' ? /^#(\d+)\b/.exec(result.detail ?? '')?.[1] ?? null : null;
+  if (pr === null) return { text: null, result };
+  const prev = /^#(\d+)\s+(\d+)\s*$/.exec(String(countText ?? '').trim());
+  const count = prev && prev[1] === pr ? Number(prev[2]) + 1 : 1;
+  const text = `#${pr} ${count}\n`;
+  if (count < MERGE_TICKS) return { text, result };
+  return { text, result: { ...result, verdict: 'STOP', detail: `MERGE-FIRST #${pr} on ${count} consecutive ticks, the merge failing on GitHub's side each time: ${result.detail}` } };
 }

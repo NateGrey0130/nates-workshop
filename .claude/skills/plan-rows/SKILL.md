@@ -198,12 +198,20 @@ row pays for. **One tick:**
      transcript, or a required check pending).
    - `WAIT <plan> is live`: another plan's driver is working, and one plan is
      driven at a time.
+   - `WAIT <plan> merges first`: another plan's pull request is
+     `MERGE-FIRST`, its D1 already in production, so it is merged before any
+     other plan moves: a merge here would fail its drift check on that plan's
+     rows (2026-12-10, when one failed merge stopped two other plans that
+     way). A tick takes that plan.
    - `BLOCKED`: a person reads it. When that plan's `state.md` still begins
      `STOPPED:` (a row stopped a second time, or with no recommendation:
      stops 4 and 5 of *The stops*), write the `BLOCKED` line first, in its
      three clauses.
    - `STOP`: stop 7 of *The stops*, written to that plan's `state.md` as a
-     `BLOCKED` line first; see *Any other disagreement* below.
+     `BLOCKED` line first; see *Any other disagreement* below. That includes
+     `STOP MERGE-FIRST #<n> on 8 consecutive ticks`: GitHub failed that merge
+     on every tick for about two hours, counted in `merge.count` beside
+     `armed` (step 1 of the merge, below).
    - `UNKNOWN`: a reading failed, and the next tick reads again. On the
      eighth consecutive tick it prints `STOP UNKNOWN on 8 consecutive ticks`
      instead, the count kept in `unknown.count` beside `armed`, and that
@@ -293,10 +301,26 @@ row); `MERGE-FIRST` is that row again, or a green row whose worker's report
 was lost, found by `plan-tick.mjs` on GitHub. The worker still never merges:
 one that did would skip the steps below. Four steps, each call on its own:
 
-1. `gh pr merge <n> --merge --repo NateGrey0130/nates-workshop`, with no
-   `--delete-branch` while a worker's worktree still holds the branch, which
-   is true of every plan row. When no worktree holds it, `ship-pr` → *The loop*, **Merge**,
-   applies.
+1. `node .claude/scripts/pr-merge.mjs <n>`, with the Bash tool's timeout at
+   600000. It makes the `gh pr merge <n> --merge --repo NateGrey0130/nates-workshop`
+   call, with no `--delete-branch` (a worker's worktree still holds the
+   branch, which is true of every plan row), reads the state back after it,
+   and tries again up to twice, 45 and 90 seconds apart, when GitHub's side
+   failed it (a server error such as 2026-12-10's on #2498, a timeout, a
+   dropped connection). It never merges a pull request that read back
+   `MERGED`. Exit 0 prints `MERGED`: go on to step 2. Exit 1 prints
+   `MERGE REFUSED` and why (a check, a conflict, a ruleset, a closed pull
+   request): stop 2. **Exit 3 prints `MERGE NOT DONE` and is not a stop**:
+   GitHub failed every attempt and the pull request is still open and green.
+   For a `READY` row, replace `state.md` whole with the worker's report
+   lines (its `READY: #<n>` line first, then its `NEXT:` line); a
+   `MERGE-FIRST` row's `state.md` already reads that way. Add one line,
+   `Merge: not done, <the line pr-merge printed>`, release the lock and end
+   the tick in its closing message. The next tick reads that plan as
+   `MERGE-FIRST` and merges it first, every other plan waiting; eight ticks of
+   it in a row is `STOP` (step 1 of *One tick*). Do not delete the row's
+   worktree or branch for a merge that is not done. When no worktree holds
+   the branch, `ship-pr` → *The loop*, **Merge**, applies.
 2. `node .claude/scripts/pr-landed.mjs <n> --wait`, which must exit 0. Landed
    is the merge's own Pages run succeeding, or a later commit on `main` that
    contains it having deployed: `carried by <sha>` on an exit 0 is a pass, not
@@ -347,7 +371,8 @@ goes on.
 Then replace `state.md` whole, with the `NEXT:` line from the report first and
 the row as `MERGED` by the driver, and spawn the next row. A refusal is not a
 request for Nate's word: if a call in steps 1 to 3 is refused or fails, stop
-(*The stops* below, stop 2). In step 4 a migration that fails is stop 6, and
+(*The stops* below, stop 2), except `pr-merge.mjs` exiting 3, which leaves
+the row `READY` as step 1 says. In step 4 a migration that fails is stop 6, and
 a data script that fails is a closing-message line.
 
 **The `DONE` clean-up**, run by the tick that writes `DONE` and by any later
@@ -426,7 +451,8 @@ worker's `checkout -b` finds the name taken.
 his ruling of 2026-10-12, no row cap, still holds):
 
 1. a required check red for a reason outside the row's diff;
-2. a merge, landing or drift step (steps 1 to 3 above) refused or failed;
+2. a merge, landing or drift step (steps 1 to 3 above) refused or failed:
+   `pr-merge.mjs` exiting 1, never 3, which is retried by the next tick;
 3. a `--remote` D1 apply refused or failed, or, for a `MERGE-FIRST` row,
    `pr-d1-applied.mjs` exiting other than 0 (`D1 NOT APPLIED` or
    `D1 UNREADABLE`);

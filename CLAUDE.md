@@ -145,6 +145,9 @@ and `git pull --ff-only origin main` (Nate, 2026-11-21: every `plan-driver` run
 recorded permissionMode default and stalled about 49 minutes on its first Bash
 call; the options he did not take were fixing the task's mode alone, and adding
 `git worktree remove` / `git branch -D` rules).
+`node .claude/scripts/pr-merge.mjs *` joined them on 2026-12-11: it is the
+driver's merge call, `gh pr merge` with a read-back and a retry when GitHub's
+side fails it.
 `.claude/hooks/guard-bash.sh` refuses six command shapes. Every hook is
 registered once, in the repo's `.claude/settings.json` as
 `$CLAUDE_PROJECT_DIR/.claude/hooks/<script>`; the user-level
