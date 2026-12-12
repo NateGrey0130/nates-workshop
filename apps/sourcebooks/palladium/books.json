@@ -239,6 +239,28 @@
    "total": 1001
   },
   {
+   "slug": "index-adventures-2",
+   "title": "Rifts Adventure Sourcebook: Rifts Index & Adventures, Volume Two",
+   "code": "index-adventures-2",
+   "status": "imported",
+   "date": "2026-12-11",
+   "added": [
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     5
+    ],
+    [
+     "Notable NPCs",
+     15
+    ]
+   ],
+   "total": 24
+  },
+  {
    "slug": "bom",
    "title": "Rifts Book of Magic",
    "code": "bom",

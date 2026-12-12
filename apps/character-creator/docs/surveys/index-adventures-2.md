@@ -1,8 +1,8 @@
 # Rifts Index & Adventures, Volume Two — survey
 
-**Status:** `importing` — a 74-page multi-book index of fourteen Rifts books (printed 4-77) followed by 50 pages of adventures (printed 79-128). The index holds no stat blocks and nothing importable. The adventures' fifteen notable NPCs shipped in `~520-index-adventures-2-npcs.sql` (applied `--remote` before the merge); the creatures and gear in the plan below have not. (2026-12-10)
+**Status:** `imported` — a 74-page multi-book index of fourteen Rifts books (printed 4-77) followed by 50 pages of adventures (printed 79-128). The index holds no stat blocks and nothing importable. The adventures' fifteen notable NPCs shipped in `~520-index-adventures-2-npcs.sql`, and its four creatures and five items of gear in `~530-index-adventures-2-creatures.sql` and `~531-index-adventures-2-gear.sql`, each applied `--remote` before its merge. Every item of the extraction plan below is in; what was left out, and why, is under *Rulings* and *What was not imported*. (2026-12-11)
 
-**Rows citing this book:** notable_npcs 15
+**Rows citing this book:** gear 5, notable_npcs 15, creatures 4
 
 Slug `index-adventures-2`. Cached 2026-12-07 from
 `Rifts- Adventure Sourcebook- Rifts Index & Adventures- Volume Two.pdf`, 130 PDF
@@ -365,6 +365,41 @@ What is deliberately left, with the reason for each:
 | 2026-12-07 | — | cache built (130 pp, text layer), offset +1 verified by folio at seven points, the copyright page read (first printing December 1997) |
 | 2026-12-07 | `pal/data/index-adventures-2-survey` | survey written; `index-adventures-2` registered in `books.json` (`published: 1997`, `printed_pages: 128`, `page_offset: 1`); no rows, nothing applied |
 | 2026-12-10 | `pal/data/index-adventures-2-npcs` | `~520-index-adventures-2-npcs.sql`: the 15 notable NPCs of extraction-plan item 1 (Kent; the nine of the Missouri adventure; Klinesbrough and the Grand Knight; Mayfair, Carathrax and Descartes) plus Klinesbrough's 3 attacks in `stat_attacks`, through `bestiary-sql.mjs`; attributes the book leaves out left out (the Grand Knight's P.B.). Production held none of the 15 slugs or names on 2026-12-10. Applied `--remote` before the merge. No app gap found, so no finding |
+| 2026-12-11 | `pal/data/index-adventures-2-creatures-gear` | `~530-index-adventures-2-creatures.sql`: the 4 creatures of extraction-plan item 2 (the Assimilator, the Lake Ontario Serpent, the Beta-9 Human and the Drulluk) with their 17 attacks in `stat_attacks`, through `bestiary-sql.mjs`; `~531-index-adventures-2-gear.sql`: the 5 gear rows of item 3 (the three pre-Rifts cargo items of printed 92, the handjaws and the TW ion assault rifle), through `rows-sql.mjs`. Every figure read off a 150 dpi page render. Production held none of the 9 names on 2026-12-11 (`catalog-diff.mjs --remote`, creatures and gear). Applied `--remote` before the merge. The Drulluk's location-only M.D.C. is stored as `mdc` NULL with the locations in `pools_note`, the shape other location-only rows already use, so no app gap and no finding. The book is now `imported` |
+
+### Rulings
+
+Nate's standing instruction of 2026-12-09 was to take the recommendations. Each
+ruling below was taken on the recommendation that day, with the option not
+taken:
+
+- **The index (printed 4-77) is not imported.** It is a finding aid with no row
+  shape. Not taken: storing its citation pages as rows.
+- **Only blocks the book prints are rows, and attributes the book leaves out
+  stay out** (the Grand Knight's P.B., the Assimilator's variable P.B., every
+  Lake Ontario Serpent attribute but P.S.). Not taken: supplying them.
+- **The shape-changer of And Then There Were None is named by the importer.**
+  It took `Assimilator`, the name in its own stat heading (printed 80).
+- **Handjaws are gear**, not a creature, though the creature diff surfaced
+  them.
+- **Demon Locust (printed 120-122) is not a gap**: it is the Coalition
+  helicopter production already holds as `Demon Locust Combat Helicopter`.
+
+### What was not imported
+
+- **The index half** (printed 4-77): a finding aid, as ruled above.
+- **The 22 Hook, Line & Sinker scenes**: adventure prose with no table to land
+  in.
+- **The prose groups** with no stat block of their own: the Night Lights, the
+  ghouls, the Skylifter CS troops and the dragonmen.
+- **The Water Serpent** (printed 90): a Coalition Navy reprint, left for that
+  book. The Ukt Water Serpent (91) is already held as `Ukt Water Serpents`.
+- **Bill the Old West drifter**: a reference to Codling statistics in another
+  book plus a spell list, with no block to transcribe.
+- **The OBERMAX serum effects table and its container** (printed 123): a
+  per-race effect list for one prop; no table holds it.
+- **The dragonmen's armor, broadswords and helms** (printed 127): a typed
+  group's kit, and no dragonmen row exists to hold them as a note.
 
 ### What remains
 
@@ -375,9 +410,10 @@ its output (the per-book coverage prints no row for a book nothing cites):
 caches:       64 of 66 registered books present; 5 not in the registry: bionics, coalition-navy, mechanoids, mindwerks, sourcebook-1 — ... index-adventures-2 (130) ...
 ```
 
-`index-adventures-2` is registered and cached (130 pages) and **no production
-row cites it**, which is the honest reading of the one count that matters
-here: nothing has been imported. The five unregistered caches in that line are
+On the survey's day `index-adventures-2` was registered and cached (130 pages)
+and **no production row cited it**: nothing had been imported. Both readings
+below are of 2026-12-07, before any import; the current count is the
+`**Rows citing this book:**` line at the top. The five unregistered caches in that line are
 other sessions' books, not this one's.
 
 The `BACKLOG` block of the same run, global and not this book's:
@@ -392,4 +428,4 @@ The `BACKLOG` block of the same run, global and not this book's:
     psionic text missing   0   nothing for the codex to show
 ```
 
-None of these moved because of this book: it has shipped nothing.
+None of these moved because of this book: its imports wrote no stubs.
