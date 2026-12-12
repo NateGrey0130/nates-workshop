@@ -1,8 +1,8 @@
 # Rifts Sourcebook Five: Bionics Sourcebook — survey
 
-**Status:** `importing` — four gear batches are in: medical, prosthetic, Bio-System and commercial cybernetics (printed 30-40), cosmetic cybernetics and Black Market specialty items (printed 40-48), notable bionic systems, appendages, weapons and tool hands (printed 85-97), then other notable bionics, bionic body armor and the Triax, Russian and Japanese extras (printed 99-109). Two class batches are in: Hack Rat, Maze Rat and Pack Rat (printed 19-24), then Gutter Rat, Roof Rat and Cyber-Snatcher (printed 24-28). The rest of the extraction plan below is still to ship. (2026-12-11)
+**Status:** `imported` — the plan is done: four gear batches (printed 30-48, 85-97, 99-109) and nine O.C.C.s (the six Rat-section classes, the Partial 'Borg adventurer, the Cyber-Humanoid and the Heavy Combat Cyborg). What was left out on purpose, and the rulings taken, are under *Extraction plan*. (2026-12-11)
 
-**Rows citing this book:** classes 6, gear 205
+**Rows citing this book:** classes 9, gear 205
 
 Slug `bionics`. Cached from `Rifts- Sourcebook 5- Bionics Sourcebook.pdf`, 113 PDF pages, **scan (no text layer)**, Tesseract at 300 dpi, psm 3.
 
@@ -91,6 +91,22 @@ Hand-checked false gaps (the catalog holds them already, from other books): Mult
 2. Seven new O.C.C.s: Hack Rat, Maze Rat, Pack Rat, Gutter Rat, Roof Rat, Cyber-Snatcher, Cyber-Humanoid, plus the Partial 'Borg adventurer and the Heavy Combat Cyborg if the ruling is that they are not the held `Combat Cyborg`.
 3. Skip: reprints already held (Cyber-Doc, City Rat, Mining 'Borg unless values differ; production wins), the Cyborg Chassis Index, rules text, Hero City Rat and Slave Cyborg as variant notes.
 
+### Rulings taken (Nate, 2026-12-09: take the recommendations and merge on green)
+
+- **Only genuine gaps are imported.** A name production already held, from any book, was skipped and production won on a value difference; each gear script's header lists the names it left out. Not taken: re-importing this book's version of held rows.
+- **Held reprints skipped:** Cyber-Doc (Rifts Ultimate Edition), City Rat (Rifts Ultimate Edition) and Mining 'Borg (New West). Not taken: re-importing them.
+- **Variant notes, not rows:** Hero City Rat (printed 18-19) and Slave Cyborg (79) print no `Alignment:` or `O.C.C. Skills` block of their own. Not taken: importing them as classes.
+- **Partial 'Borg option #2 and Heavy Combat Cyborg were imported**, because the renders show blocks that differ from the held `combat-cyborg` (Rifts Ultimate Edition p.45-48) in more than wording: their own skill lists, secondary-skill counts, related-skill percentages and upgrade funds (each class's `extraction_notes` lists the differences). Partial 'Borg option #1, Headhunter (73), is a pointer to Rifts Canada and the RPG, not a block, so it is not stored. Not taken: importing both unseen, or skipping both.
+- **Cyber-Humanoid imported**; no class of that name or shape was held.
+- **Cyborg experience:** the book prints no ladder and says (63) to use the cyborg table, so the three cyborg O.C.C.s copy the held Combat Cyborg's `xp_table`.
+
+### Not imported
+
+- the Cyborg Chassis Index (83-84), a pointer list to other books' cyborgs;
+- the bionics rules text (60-68): who can get bionics, switching O.C.C., the P.B. modifier table, repair, surgical recovery, the side-effect and insanity tables, field repairs; the construction and M.D.C. price lines (69-70, and per class), which stay prose in each cyborg class's GM notes;
+- the Black Market trade and price rules (43-45) and the Body-Chop-Shop side effects (48);
+- the setting chapters (7-12), countering and controlling magic (49-53) as rules, lore and ads.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -103,6 +119,7 @@ Hand-checked false gaps (the catalog holds them already, from other books): Mult
 | 2026-12-11 | `pal/data/bionics-gear-armor-regional` | `~529-bionics-armor-regional.sql`: 16 new gear rows from printed 99-109: 11 `cybernetics` (bionic lung, radio headjack, voice synthesizer and analyzer, alarm, clock, light, image-enhancement, laser and zoom eyes, pocket survival kit) and the five cyborg body armors LL-SB, LE-B1, LI-B2, MI-B2 and HI-B3 in `armor`. The Triax, Russian and Japanese entries, Deep-Sea armor, Homemade M.D.C. Armor and Fury Beetle Armor are held from other books and were left out, production winning on value (the script's header lists every one); the p.100 Laser Eye is a different item from the held Laser Beam Eye, so it carries a suffix. Production gear 5,715 to 5,731 (`--remote`, 2026-12-11). Applied `--remote` before the merge. No app gap found, so no finding |
 | 2026-12-11 | `pal/data/bionics-classes-rats-a` | `add-hack-rat-class.sql`, `add-maze-rat-class.sql`, `add-pack-rat-class.sql`: the Hack Rat (printed 19-21), Maze Rat (21-22) and Pack Rat (22-24) O.C.C.s, City Rat specialists with the held City Rat's experience ladder. None was held in production (`--remote`, 2026-12-11). A related-skill category printed with a different percentage for some of its skills (Hack Rat Forgery +5% beside Disguise and Intelligence +10%; Maze Rat Physical +5% Gymnastics and Acrobatics, +10% Prowl; Pack Rat Technical +5%, +10% to Computer, Salvage and Research) is two or three entries of the same category, the one naming the skill paying its figure (F109), so no figure is left in a note. Applied `--remote` before the merge. No app gap found, so no finding |
 | 2026-12-11 | `pal/data/bionics-classes-rats-b` | `add-gutter-rat-class.sql`, `add-roof-rat-class.sql`, `add-cyber-snatcher-class.sql`: the Gutter Rat (printed 24-25), Roof Rat (25-26) and Cyber-Snatcher (26-28) O.C.C.s, City Rat-section criminal O.C.C.s with the held City Rat's experience ladder. None was held in production (`--remote`, 2026-12-11). A related-skill category printed with a higher percentage for some of its skills (Gutter Rat Technical +10% to Law, Gemology, Jury-Rig and Cyberjacking; Roof Rat Technical +10% to Cyberjacking) is a second entry of the same category naming those skills (F109). The Cyber-Snatcher prints no experience table and a 01-30% chance of literacy, which is prose (a G.M. grant), not a granted skill. Applied `--remote` before the merge. No app gap found, so no finding |
+| 2026-12-11 | `pal/data/bionics-classes-cyborgs` | `add-partial-borg-class.sql`, `add-cyber-humanoid-class.sql`, `add-heavy-combat-cyborg-class.sql`: the Partial 'Borg option #2 (printed 71-74), Cyber-Humanoid (74-76) and Heavy Combat Cyborg (77-79) O.C.C.s, men-of-arms cyborgs on the held Combat Cyborg's experience ladder. None was held in production (`--remote`, 2026-12-11); the Partial 'Borg and Heavy Combat Cyborg differ from the held Combat Cyborg in more than wording (see *Rulings taken*). Body-part M.D.C., attribute and speed price lines stay prose in each class's GM notes; only the main body's M.D.C. is stored. The book's last ship row: status `imported`. Applied `--remote` before the merge. No app gap found, so no finding |
 
 ### What remains
 
