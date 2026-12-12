@@ -53,6 +53,8 @@ skills:
       - { name: "Espionage", only: ["Disguise", "Escape Artist", "Imitate Voices & Sounds"], bonus: 5 }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics"], bonus: 10 }
       - { name: "Medical", only: ["First Aid"], bonus: 5 }
+      - { name: "Physical", only: ["Gymnastics", "Acrobatics"], bonus: 5 }
+      - { name: "Physical", only: ["Prowl"], bonus: 10 }
       - "Physical"
       - { name: "Pilot", only: ["Automobile", "Bicycling", "Combat Driving", "Hover Craft (ground)", "Hovercycles, Skycycles & Rocket Bikes", "Military: Tanks & APCs", "Motorcycles & Snowmobiles", "Road Train", "Tracked & Construction Vehicles", "Truck"], bonus: 5 }
       - { name: "Pilot Related", only: ["Sensory Equipment"] }
@@ -64,7 +66,7 @@ skills:
     minimums:
       - { count: 2, category: "Physical" }
       - { count: 2, category: "Rogue" }
-    note: "At least two must be Physical and two Rogue skills. Cowboy and Military: None. Physical: any, +5% to Gymnastics and Acrobatics and +10% to Prowl (per skill, so not stored as a category bonus). Pilot: any ground vehicles (+5%); no Robot Combat, aircraft or boats. Pilot Related: Read Sensory Equipment only. W.P.: any except Heavy Weapons of any kind."
+    note: "At least two must be Physical and two Rogue skills. Cowboy and Military: None. Physical: any, +5% to Gymnastics and Acrobatics and +10% to Prowl (stored as three Physical entries, the one naming the skill paying its figure). Pilot: any ground vehicles (+5%); no Robot Combat, aircraft or boats. Pilot Related: Read Sensory Equipment only. W.P.: any except Heavy Weapons of any kind."
     schedule:
       - { level: 3, count: 1 }
       - { level: 6, count: 1 }

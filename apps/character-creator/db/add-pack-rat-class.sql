@@ -58,12 +58,13 @@ skills:
       - "Pilot Related"
       - { name: "Rogue", bonus: 10 }
       - { name: "Science", only: ["Mathematics: Advanced"] }
+      - { name: "Technical", only: ["Computer Operation", "Computer Programming", "Research", "Salvage"], bonus: 10 }
       - { name: "Technical", bonus: 5 }
       - "Weapon Proficiencies"
     minimums:
       - { count: 2, category: "Physical" }
       - { count: 3, category: "Rogue" }
-    note: "At least two must be Physical and three Rogue skills. Cowboy and Wilderness: None. Espionage is printed as Interrogation Techniques; the Espionage row Interrogation carries it. Pilot: any ground vehicles (+5%); no Robot Combat, aircraft or boats. Technical: any (+5%), and +10% to Computer, Salvage and Research skills (per skill, so the category stores +5%)."
+    note: "At least two must be Physical and three Rogue skills. Cowboy and Wilderness: None. Espionage is printed as Interrogation Techniques; the Espionage row Interrogation carries it. Pilot: any ground vehicles (+5%); no Robot Combat, aircraft or boats. Technical: any (+5%), and +10% to Computer, Salvage and Research skills (a second Technical entry naming Computer Operation, Computer Programming, Research and Salvage pays +10%)."
     schedule:
       - { level: 3, count: 1 }
       - { level: 6, count: 1 }

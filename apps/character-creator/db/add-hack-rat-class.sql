@@ -50,7 +50,8 @@ skills:
     categories:
       - { name: "Communications", bonus: 10 }
       - "Domestic"
-      - { name: "Espionage", only: ["Disguise", "Intelligence", "Forgery"], bonus: 10 }
+      - { name: "Espionage", only: ["Disguise", "Intelligence"], bonus: 10 }
+      - { name: "Espionage", only: ["Forgery"], bonus: 5 }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics"] }
       - { name: "Medical", only: ["First Aid", "Paramedic"], bonus: 10 }
       - { name: "Physical", bonus: 5 }
@@ -63,7 +64,7 @@ skills:
     minimums:
       - { count: 2, category: "Communications" }
       - { count: 2, category: "Rogue" }
-    note: "At least two must be Communications and two Rogue skills. Cowboy, Electrical (beyond the O.C.C. Skills), Military and Wilderness: None. Espionage is printed as Disguise (+10%), Intelligence (+10%) and Forgery (+5%) only: the category carries +10%, so Forgery is 5% high. Medical: Paramedic counts as two skill selections. Pilot: any conventional ground vehicles, including hover vehicles and jet packs, but no Robot Combat or aircraft. W.P.: any except heavy weapons; tends to lean toward light, concealable energy weapons."
+    note: "At least two must be Communications and two Rogue skills. Cowboy, Electrical (beyond the O.C.C. Skills), Military and Wilderness: None. Espionage: Disguise (+10%), Intelligence (+10%) and Forgery (+5%) only, two entries so each pays its own figure. Medical: Paramedic counts as two skill selections. Pilot: any conventional ground vehicles, including hover vehicles and jet packs, but no Robot Combat or aircraft. W.P.: any except heavy weapons; tends to lean toward light, concealable energy weapons."
     schedule:
       - { level: 4, count: 1 }
       - { level: 8, count: 1 }
