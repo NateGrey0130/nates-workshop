@@ -779,6 +779,24 @@
    "total": 71
   },
   {
+   "slug": "bionics",
+   "title": "Rifts Sourcebook Five: Bionics Sourcebook",
+   "code": "bionics",
+   "status": "imported",
+   "date": "2026-12-11",
+   "added": [
+    [
+     "Classes",
+     9
+    ],
+    [
+     "Gear",
+     205
+    ]
+   ],
+   "total": 214
+  },
+  {
    "slug": "sourcebook-1",
    "title": "Rifts Sourcebook One, Revised & Expanded",
    "code": "sourcebook-1",
