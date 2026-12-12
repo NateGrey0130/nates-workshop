@@ -1,8 +1,8 @@
 # Rifts Sourcebook Five: Bionics Sourcebook — survey
 
-**Status:** `importing` — two gear batches are in: medical, prosthetic, Bio-System and commercial cybernetics (printed 30-40), then cosmetic cybernetics and Black Market specialty items (printed 40-48); the rest of the extraction plan below is still to ship. (2026-12-11)
+**Status:** `importing` — three gear batches are in: medical, prosthetic, Bio-System and commercial cybernetics (printed 30-40), cosmetic cybernetics and Black Market specialty items (printed 40-48), then notable bionic systems, appendages, weapons and tool hands (printed 85-97); the rest of the extraction plan below is still to ship. (2026-12-11)
 
-**Rows citing this book:** gear 124
+**Rows citing this book:** gear 189
 
 Slug `bionics`. Cached from `Rifts- Sourcebook 5- Bionics Sourcebook.pdf`, 113 PDF pages, **scan (no text layer)**, Tesseract at 300 dpi, psm 3.
 
@@ -99,6 +99,7 @@ Hand-checked false gaps (the catalog holds them already, from other books): Mult
 | 2026-12-07 | `pal/data/bionics-survey` | survey, registry entry, Rows line and coverage paste |
 | 2026-12-10 | `pal/data/bionics-gear-medical-sensors` | `~519-bionics-medical-sensors.sql`: 57 new `cybernetics` gear rows from printed 30-40 (prosthetics, Bio-System eyes, ears, nose, lips, tongue, larynx and organs, lung implants, commercial eyes, chips and ear/radio implants); the names on those pages already held from other books are listed in the script's header and were left out, production winning on value. Production gear 5,508 to 5,565 (`--remote`, 2026-12-10). Applied `--remote` before the merge. No app gap found, so no finding |
 | 2026-12-11 | `pal/data/bionics-gear-cosmetic-blackmarket` | `~527-bionics-cosmetic-blackmarket.sql`: 67 new `cybernetics` gear rows from printed 40-48 (commercial cosmetic cybernetics: claws, ears, eyes, fins, hair, head shaping, horns, skin, teeth, tails, wings; Black Market specialty items: Cyber-Armor, the three Cyber-Disguises, stingers, finger weapons, knuckle spikes and blades, spy implants). Five names already held (Climb Cord, Finger Camera, Finger Vid Camera, Fingerjack, Mood Eyes) were left out, production winning on value; Cyber-Armor and Horn, Unicorn are different items from the held rows they matched, so they carry a suffix. Production gear 5,583 to 5,650 (`--remote`, 2026-12-11). Applied `--remote` before the merge. No app gap found, so no finding |
+| 2026-12-11 | `pal/data/bionics-gear-notable-systems` | `~528-bionics-notable-systems.sql`: 65 new `cybernetics` gear rows from printed 85-97 (headjack, digestive and recycler implants, third eye, booster jets, climbing systems, flight wings and jet pack, psionic filters, vehicular legs, nuclear power cell, finger and hand weapons, stinger, the twelve forearm blasters, weapon rods and tool hands). The names on those pages already held from other books are listed in the script's header and were left out, production winning on value; Retractable Knuckle Blades matched a different held item, so it carries a suffix. Production gear 5,650 to 5,715 (`--remote`, 2026-12-11). Applied `--remote` before the merge. No app gap found, so no finding |
 
 ### What remains
 
