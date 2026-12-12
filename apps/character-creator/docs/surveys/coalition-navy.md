@@ -1,8 +1,8 @@
 # Rifts Sourcebook 4: Coalition Navy — survey
 
-**Status:** `importing` — the CS Merchant Marine, CS Navy Sailor, CS Naval Infantryman, CS Nautical Commando Specialist, Pirate, Pirate Slaver, River Pirate and Privateer are in, with 17 CSN gear rows, the Dome of the Elements and the nine naval mechanized units and patrol craft of pp.49-63 and the eight destroyers, transports and submarines of pp.64-79 and the two carriers and seven carrier aircraft of pp.81-96 and the eight creatures of pp.97-112; the rest of the extraction plan below is still to ship. (2026-12-11)
+**Status:** `imported` — the plan is done: 8 classes, 18 gear rows, 26 vehicles, 8 creatures and the 11 stat-blocked notable NPCs of pp.24-26 and 118-123. What was left out on purpose, and the rulings taken, are under *Extraction plan* → *Close-out*. (2026-12-11)
 
-**Rows citing this book:** classes 8, gear 18, vehicles 26, creatures 8
+**Rows citing this book:** classes 8, gear 18, vehicles 26, notable_npcs 11, creatures 8
 
 **MOS:** cs-navy-sailor 7 choose 1, cs-naval-infantryman 3 choose 1
 
@@ -296,6 +296,35 @@ Questions for Nate before extraction:
 1. Is the Dome of the Elements a gear item or a vessel system?
 2. Should Pirate Slaver be imported as a class given the book's advice?
 
+### Close-out (2026-12-11)
+
+Rulings taken, on Nate's standing instruction of 2026-12-09 to take this
+survey's recommendations:
+
+- Question 1: the Dome of the Elements shipped as a gear row.
+- Question 2: the Pirate Slaver shipped as a class, because the book prints a
+  full block.
+- Notable NPCs: every stat-blocked NPC, including the five Quick Stats blocks
+  on pp.24-26 (the option not taken was classes only). An NPC with only a
+  one-line mention is skipped.
+- Two-class NPCs (Copeland, Saunders, Moreau) carry both classes in `occ` and
+  the naval level in `level`; armor-only M.D.C. sits in `bonuses_note`. Both
+  are the catalog's existing shape for notable NPCs, so no new app gap was
+  recorded in `BOOK-INGEST-AUDIT.md`.
+
+Not imported, with the reason:
+
+- The Sea King (p.64): a delta on Rifts Mercenaries with no stat block.
+- The Windjammer TW Frigate (pp.125-126) and the Standard Sky Cycle (p.96):
+  held from Book of Magic and RUE.
+- The held reprints: the Sea Dog R.C.C. (Lone Star), the Crab Warrior and the
+  Swamp-Sludger (D-Bees of North America); compared, production stands.
+- Halliday (pp.15-16, lore with no stats), the third mate Ardgraz (one line),
+  Nhazur and Tides (no stats), and the Aqua-Hydra Trash (p.120, a creature
+  named inside the Queenston Harbor prose).
+- The 19 underseas skills (held), and the CS Army classes the O.C.C. list
+  names (other books).
+
 ## Ledger
 
 | date | branch | what went in |
@@ -310,6 +339,7 @@ Questions for Nate before extraction:
 | 2026-12-10 | `pal/data/coalition-navy-vessels-ships-subs` | 8 vehicle rows in `~523-coalition-navy-vessels-ships-subs.sql`, with 45 locations and 24 weapon entries, applied `--remote` before the merge, all `ship`: the CSS James Bay-class and Revenge-class guided missile destroyers, the refitted Wasp-class amphibious warfare ship (AWS-1 and AWS-2 as one entry), the CT-008 Supply-class transport, the Defiance-class (refitted Ohio) ballistic missile submarine, the Shark-class attack submarines (SSN-01 to 06 as one class entry), the Orca-class attack submarine and the SSN-10 Stingray mini-sub, pp.64-79. The Sea King (p.64) is a delta on Rifts Mercenaries with no stat block of its own and is skipped, on the survey's recommendation. Helicopters, aircraft, robot loaders, commandos and sensors are prose; the Supply's two robot lifters are stored as a location. Printed slips are kept and named in the rows. Underseas's USS Stingray and Seadragon are different vessels and untouched. No new app gap. Vehicles citing this book 9 to 17. Status `importing` |
 | 2026-12-11 | `pal/data/coalition-navy-vessels-carriers-aircraft` | 9 vehicle rows in `~524-coalition-navy-vessels-carriers-aircraft.sql`, with 63 locations and 33 weapon entries, applied `--remote` before the merge: the Joseph Prosek-series carrier (CVN-73, 82 and 85 as one class entry) and the CSS Chi-Town (CVN-1) as `ship`, the CSN-115 Sea Striker, CSN-117 Shrike, CSN-118 Dagger, GAW-F14 Super-Tomcat and the CH-10N Sea Storm and CH-12N Sea Wasp helicopters as `vehicle`, and the CSN-120 Eagle as `drone`, pp.81-96. The Sky Cycle (p.96) is the held Army AFC-023 with naval changes and no stat block of its own, and is skipped, on the survey's recommendation. The Super-Tomcat prints S.D.C. and M.D.C. together for every location; the M.D.C. figure is stored and the S.D.C. kept in each `mdc_note`. Printed slips are kept and named in the rows. No new app gap: the Super-Tomcat's paired figures are one armor value in two units at the book's 100 to 1, so one stored unit loses nothing. Vehicles citing this book 17 to 26. Status `importing` |
 | 2026-12-11 | `pal/data/coalition-navy-creatures` | 8 creature rows in `~525-coalition-navy-creatures.sql`, with 39 attacks in `stat_attacks`, applied `--remote` before the merge: the Aqua-Hydra, Dragonfish, Giant Leech, Horned Demon-Fish, Horned Whale, Maelstrom-Maker, Water Serpent and Giant Waterstrider, pp.97-112 (the Waterstrider's block runs onto 112), none playable. The Crab Warrior (pp.100-101) and Swamp-Sludger (pp.109-110) are reprints of the held D-Bees of North America rows and are compared, not re-imported: attributes, Horror Factor, P.P.E., I.S.P., size and weight agree, and where the two books differ production stands, on the survey's recommendation. The Water Serpent is new (Spirit West's Ukt Water Serpents are a far larger animal) and so is the Horned Whale (no Underseas whale is horned). Location M.D.C. sits in `pools_note`, as every earlier bestiary batch stores it, and printed slips are kept and named in the rows. No new app gap. Creatures citing this book 0 to 8. Status `importing` |
+| 2026-12-11 | `pal/data/coalition-navy-npcs` | 11 notable NPC rows in `~526-coalition-navy-npcs.sql`, with 6 attacks in `stat_attacks`, applied `--remote` before the merge: Fleet Admiral Travis Fisher, Admiral Rene LeBlanc, Vice Admiral Nathan R. Copeland, Captain Fletcher Saunders and Major General Jean-Pierre Moreau (pp.24-26, Quick Stats only), Gus Remington (pp.118-119), Lilia Seabreeze (pp.121-122), Sampson Rhees, Duncan of Argyle, Bronn Drake and Odan Drake (pp.122-123). Every figure read off a page render; printed slips are kept and named in the rows (Fisher's age). No new app gap: two-class levels and armor-only M.D.C. follow the existing notable NPC shape. Notable NPCs citing this book 0 to 11. Status `imported`: the plan is done, see *Close-out* |
 
 ### What remains
 

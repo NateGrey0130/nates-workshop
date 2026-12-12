@@ -749,6 +749,36 @@
    "total": 131
   },
   {
+   "slug": "coalition-navy",
+   "title": "Rifts Sourcebook 4: Coalition Navy",
+   "code": "coalition-navy",
+   "status": "imported",
+   "date": "2026-12-11",
+   "added": [
+    [
+     "Classes",
+     8
+    ],
+    [
+     "Creatures",
+     8
+    ],
+    [
+     "Gear",
+     18
+    ],
+    [
+     "Notable NPCs",
+     11
+    ],
+    [
+     "Vehicles",
+     26
+    ]
+   ],
+   "total": 71
+  },
+  {
    "slug": "sourcebook-1",
    "title": "Rifts Sourcebook One, Revised & Expanded",
    "code": "sourcebook-1",
