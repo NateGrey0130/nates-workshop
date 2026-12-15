@@ -759,6 +759,104 @@
       "page_offset": 3
     },
 
+    "siege-on-tolkeen-1": {
+      "title": "Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition",
+      "published": 2000,
+      "aliases": [
+        "Siege on Tolkeen 1",
+        "Siege on Tolkeen One",
+        "Coalition Wars 1",
+        "Coalition Wars: Sedition",
+        "Rifts Coalition Wars: Siege on Tolkeen",
+        "Siege on Tolkeen: Chapter One - Sedition"
+      ],
+      "source_pdf": "Rifts - Siege on Tolkeen 1 - Coalition Wars - Sedition.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 1,
+      "note": "Cached 2026-12-14 from its TEXT LAYER, 162 PDF pages (cover, title page, 160 folios, back cover). First Printing June 2000. Offset +1 verified by folio at printed 3, 10, 50, 100, 140 and 160 - one region. welded_pages 3 (10, 37, 52), corrupt_pages 2 (p81, p151), substituted_digits 43 pages. See apps/character-creator/docs/surveys/siege-on-tolkeen-1.md."
+    },
+    "siege-on-tolkeen-2": {
+      "title": "Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill",
+      "published": 2000,
+      "aliases": [
+        "Siege on Tolkeen 2",
+        "Siege on Tolkeen Two",
+        "Coalition Wars 2",
+        "Coalition Wars Two: CS Overkill",
+        "Coalition Wars: Coalition Overkill",
+        "Coalition Overkill"
+      ],
+      "source_pdf": "Rifts - Siege on Tolkeen 2 - Coalition Wars - Coalition Overkill.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 112,
+      "page_offset": 1,
+      "note": "Cached 2026-12-14 from its TEXT LAYER, 114 PDF pages. First Printing August 2000. Offset +1 verified by folio at printed 5, 20, 39, 57, 74, 90, 101, 108 and 112 - one region. No welded pages, corrupt_pages 2 (p5 the Contents, p40), substituted_digits 22 pages. See apps/character-creator/docs/surveys/siege-on-tolkeen-2.md."
+    },
+    "siege-on-tolkeen-3": {
+      "title": "Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge",
+      "published": 2000,
+      "aliases": [
+        "Siege on Tolkeen 3",
+        "Siege on Tolkeen Three",
+        "Coalition Wars 3",
+        "Coalition Wars: Sorcerers' Revenge",
+        "Sorcerers' Revenge"
+      ],
+      "source_pdf": "Rifts - Siege on Tolkeen 3 - Coalition Wars - Sorcerers_ Revenge.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 112,
+      "page_offset": 1,
+      "note": "Cached 2026-12-14 from its TEXT LAYER, 114 PDF pages. First Printing October 2000. Offset +1 verified by folio at printed 4, 5, 29, 49, 51, 59, 63, 89, 111 and 112 - one region. No welded pages, corrupt_pages 4 (p4, p5, p67, p96), substituted_digits 29 pages. See apps/character-creator/docs/surveys/siege-on-tolkeen-3.md."
+    },
+    "siege-on-tolkeen-4": {
+      "title": "Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights",
+      "published": 2000,
+      "aliases": [
+        "Siege on Tolkeen 4",
+        "Siege on Tolkeen Four",
+        "Coalition Wars 4",
+        "Coalition Wars Four",
+        "Coalition Wars: Cyber-Knights"
+      ],
+      "source_pdf": "Rifts - Siege on Tolkeen 4 - Coalition Wars - Cyber-Knights.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 112,
+      "page_offset": 1,
+      "note": "Cached 2026-12-14 from its TEXT LAYER, 114 PDF pages. First Printing December 2000. Offset +1 verified by folio at printed 3, 6, 9, 19, 46, 72, 74, 90, 95, 100, 111 and 112. printed_pages is 112, NOT the manifest's 111: folio 112 sits beside the text column on cache p113 and was read off a render. TWO PAGES ARE TRANSPOSED IN THE PDF: cache p008 carries folio 8 (art only) and p009 carries folio 7 (the end of the opening story), so the order runs 6, 8, 7, 9; neither holds a stat block and no exception is recorded for them. welded_pages 3 (4, 7, 109), corrupt_pages 4 (p37, p93, p108, p112), substituted_digits 5 pages. See apps/character-creator/docs/surveys/siege-on-tolkeen-4.md."
+    },
+    "siege-on-tolkeen-5": {
+      "title": "Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil",
+      "published": 2001,
+      "aliases": [
+        "Siege on Tolkeen 5",
+        "Siege on Tolkeen Five",
+        "Coalition Wars 5",
+        "Coalition Wars: Shadows of Evil",
+        "Shadows of Evil"
+      ],
+      "source_pdf": "Rifts - Siege on Tolkeen 5 - Coalition Wars - Shadows of Evil.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 112,
+      "page_offset": 1,
+      "note": "Cached 2026-12-14 from its TEXT LAYER, 114 PDF pages. First Printing February 2001. Offset +1 verified by folio at printed 4, 5, 7, 20, 26, 69, 106 and 112 - one region. welded_pages 2 (10, 63), corrupt_pages 11 (worst p70 7, p12 5, p5 4, p50 4), substituted_digits 29 pages. See apps/character-creator/docs/surveys/siege-on-tolkeen-5.md."
+    },
+    "siege-on-tolkeen-6": {
+      "title": "Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege",
+      "published": 2001,
+      "aliases": [
+        "Siege on Tolkeen 6",
+        "Siege on Tolkeen Six",
+        "Coalition Wars 6",
+        "Coalition Wars: Final Siege",
+        "Final Siege"
+      ],
+      "source_pdf": "Rifts - Siege on Tolkeen 6 - Coalition Wars - Final Siege.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 224,
+      "page_offset": 1,
+      "note": "Cached 2026-12-14 from its TEXT LAYER, 226 PDF pages. First Printing August 2001. Offset +1 verified by folio at printed 4, 5, 10, 52, 100, 149, 200 and 224 - one region. No welded pages, corrupt_pages 9 (worst p187 8, p5 3), substituted_digits 66 pages. See apps/character-creator/docs/surveys/siege-on-tolkeen-6.md."
+    },
     "skraypers": {
       "title": "Rifts Dimension Book 4: Skraypers",
       "published": 1998,
