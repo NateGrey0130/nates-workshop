@@ -7927,3 +7927,42 @@ the schema, the script and the count above, read 2026-12-16.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player tracks each gem's uses on paper.
+
+### F167 - low - two vessels that fly docked as one unit have no link, so the TW Volcan Wing and Saucer are two unrelated rows and their docked figures are prose
+
+Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege, printed 53-56, prints
+the TW Volcan Wing and the Volcan Flying Saucer as one machine in two halves:
+each has its own crew, `M.D.C. by Location` block and weapon list, and they
+fly joined or apart. Docked, the pair moves at half the Wing's speed, uses the
+Wing's bonuses and has both halves' weapons; the Saucer's Bomb Shield and
+Deflector Field cover the Wing only while docked, and the Wing's
+Vulcanization Mode raises a docked Saucer's weapon ranges by half. The book
+gives the creation cost and spells once, for the pair.
+
+`vehicles` (`db/schema.sql`, read 2026-12-16) has no column naming another
+vessel, and `vehicle_locations` and `vehicle_weapons` hang off one slug each.
+So `apps/character-creator/db/~553-siege-on-tolkeen-6-tolkeen-weapons.sql`
+(branch `pal/data/siege-on-tolkeen-6-tolkeen-weapons`) writes two rows,
+`tw-volcan-wing` and `tw-volcan-flying-saucer`, each naming the other in its
+`description`, with the docked speed, the shared defenses and the creation
+cost as prose. A character who owns the pair holds two unrelated vessels, and
+nothing shows the docked unit's combined weapons or halved speed. The Book of
+Magic Millipede Iron Juggernaut's detachable rear fighters, a weapon that is
+itself a vessel, are the nearest held shape (survey, 2026-12-14) and were not
+re-read here. How many held vessels dock or combine is **not measured**.
+
+The same batch's Portable Bunker, an emplacement with no locomotion, is filed
+as `vehicle_class` `other` with `None` in `speed_ground`, and is not filed as
+a finding: `vehicle_class` is free text by design (its schema comment says so)
+and production already holds five `other` rows and several book-worded
+classes (`q.mjs --remote`, 2026-12-16), so the row loses nothing.
+
+**Proposal:** none to build now. If wanted, a `docks_with` slug on `vehicles`
+plus a `docked_note` the vessel view shows beside both halves would let the
+sheet list the pair together. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the schema, the script and the
+count above, read 2026-12-16.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. reads the docked figures off the two
+descriptions.
