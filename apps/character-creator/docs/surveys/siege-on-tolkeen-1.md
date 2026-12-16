@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition — survey
 
-**Status:** `importing` — batches 1 to 3 (the two notable NPCs; six legendary artifacts and two TK guns; the Ram Rocket Wagon) in; the skill batch to come. (2026-12-15)
+**Status:** `imported` — batches 1 to 4 (the two notable NPCs; six legendary artifacts and two TK guns; the Ram Rocket Wagon; the Knowledge of Magic skill) in; what was left out is under *Rulings and what was not imported*. (2026-12-15)
 
-**Rows citing this book:** gear 8, vehicles 1, notable_npcs 2
+**Rows citing this book:** gear 8, vehicles 1, skills 1, notable_npcs 2
 
 Slug `siege-on-tolkeen-1`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 1 - Coalition Wars - Sedition.pdf`, 162 PDF pages,
@@ -243,12 +243,35 @@ Candidates for `BOOK-INGEST-AUDIT.md`, not filed:
 - Artifact powers (prophecy, sealed spells, ring sets) are prose with no
   column.
 
-## Open for Nate
+## Rulings and what was not imported
 
-1. Knowledge of Magic: a new skill row, or a note on `Lore: Magic`?
-2. Floater families: rows, or left out as price bands?
-3. Is the reconcile pass (batch 5) wanted, given the held rows cite the later
-   reprint?
+Nate approved the import plan without changes on 2026-12-15. Taken on the
+recommendation the same day:
+
+1. Knowledge of Magic is a new skill row with its own base (20%, +5% per
+   level) and its +10% bonus stated in the note, not added to the base. Not
+   taken: a note on `Lore: Magic`.
+2. The five floater families (73-76) are left out: they print price bands and
+   M.D.C. ranges by size, not single figures.
+3. No reconcile or compare pass against the held Book of Magic and Sourcebook
+   One rows; on a value difference production wins. Not taken: the pass
+   (batch 5).
+
+Not imported, and why:
+
+- The Orb and Key of Solomon (129): plot items of one adventure.
+- The five floater families (73-76): ruling 2.
+- The reconcile pass: ruling 3. No figure here was compared with a held row.
+- Of the three TW guns found unsettled, the TW Light Flamethrower (64) is the
+  held `TW Flamethrower` reprinted; the TK Rifle and TK-60 were imported in
+  batch 2.
+- The 15 TW vehicle features (69-72): a schema candidate (see *Schema*), not
+  rows.
+- The held reprints: the 15 ley line and rift spells, the Spells of Legend and
+  Warlock spells, the reprinted TW gear and melee items, the prisoner
+  implants, Containment Body Armor, the CS psionic devices, the Juggernauts,
+  wing boards and water vehicles, and the five creatures.
+- The Thirteen Mysteries (44-45): a prophecy table, not a row.
 
 ## Not verified
 
@@ -267,3 +290,4 @@ Candidates for `BOOK-INGEST-AUDIT.md`, not filed:
 | 2026-12-15 | `pal/data/siege-on-tolkeen-1-npcs` | batch 1: 2 notable NPCs, the Great Purple Mage (120-122) and Old Matt (126), figures off page renders; `notable_npcs` 1024 -> 1026 in production; `~532` applied `--remote` before the merge |
 | 2026-12-15 | `pal/data/siege-on-tolkeen-1-artifacts` | batch 2: 8 gear rows, six legendary artifacts (the Book of Ten, Poor Yorick, Ironbane, the Founder's Stone, the Nine Rings of Elder, the Mobius, 37-49) and two TW guns (TK Rifle 62-63, TK-60 Light Machinegun 63), figures off page renders. The Thirteen Mysteries (44-45) is a prophecy table, not a row; the TW Light Flamethrower (64) is the held TW Flamethrower reprinted; the Orb and Key of Solomon left out. `~533` applied `--remote` before the merge |
 | 2026-12-15 | `pal/data/siege-on-tolkeen-1-ram-rocket-wagon` | batch 3: 1 vehicle, the Ram Rocket Wagon (88-90), with 6 locations and 3 weapon entries (the book numbers three weapon systems: the Ram Rocket as a cannon, the Ram Rocket itself, the short-range missiles), figures off page renders; `vehicles` 964 -> 965 in production. The five floater families (73-76) left out: they print price bands and M.D.C. ranges, not single figures. No app gap found. `~534` applied `--remote` before the merge |
+| 2026-12-15 | `pal/data/siege-on-tolkeen-1-knowledge-of-magic` | batch 4: 1 skill, Knowledge of Magic (25), 20% +5% per level, `Technical`, `rifts`; the +10% bonus for troops and classes that fight magic is in the note, not the base. A different skill from `Lore: Magic`, which is untouched. No app gap found. `~535` applied `--remote` before the merge; book status `imported` |
