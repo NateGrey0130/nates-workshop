@@ -287,6 +287,32 @@
    "total": 699
   },
   {
+   "slug": "siege-on-tolkeen-1",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition",
+   "code": "siege-on-tolkeen-1",
+   "status": "imported",
+   "date": "2026-12-15",
+   "added": [
+    [
+     "Gear",
+     8
+    ],
+    [
+     "Notable NPCs",
+     2
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 12
+  },
+  {
    "slug": "cb1",
    "title": "Rifts Conversion Book One",
    "code": "cb1",
