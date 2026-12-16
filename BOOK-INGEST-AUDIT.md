@@ -7874,3 +7874,56 @@ block for several characters is **not measured**.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. copies the row twice and renames one.
+
+### F165 - low - an intelligent weapon's own I.Q., alignment and regeneration have no shape, so Yuko's personality and its M.D.C. recovery are prose
+
+Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil, printed 76, gives
+Lady White's katana Yuko a name, an I.Q., an alignment, a bond with its
+bearer, a saving-throw bonus it grants, and M.D.C. that regenerates by the
+hour. The Staff of Eylor's note in the same book (82) is the same shape.
+
+`gear` (`db/schema.sql`, read 2026-12-16) holds `mdc` and `description` and
+no column for a weapon's I.Q., alignment, a regeneration rate or a bonus it
+grants its wielder. So
+`apps/character-creator/db/~551-siege-on-tolkeen-5-magic-items.sql` (branch
+`pal/data/siege-on-tolkeen-5-magic-items`) stores 1700 in `mdc` and the rest
+in `description`; the sheet never applies the +1 to saves. Production holds
+17 `magic` gear rows named a Rune Sword or Rune Weapon or whose description
+carries an I.Q. (`q.mjs --remote`, 2026-12-16), so the shape is not this
+book's alone; how many of those 17 are intelligent weapons was **not read**
+row by row.
+
+**Proposal:** none to build now. If wanted, an `intelligence` JSON on `gear`
+(I.Q., alignment, regeneration per hour, wielder bonuses) read by the sheet
+when the item is carried. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the schema, the script and the
+count above, read 2026-12-16.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player adds the wielder's bonus by hand.
+
+### F166 - low - an item with several powers, each with its own uses per day, has no shape, so the Necklace of Protection's six-a-day field is prose
+
+Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil, printed 89, gives
+The Seeker's Magical Necklace of Protection four powers, one per gem: a
+120 M.D.C. body field six times per 24 hours, flight and swimming (two gems
+each, each once per 24 hours) and poison immunity (one gem, uses not
+printed), several running at once.
+
+`gear` (`db/schema.sql`, read 2026-12-16) has one `payload` text and one
+`mdc` for the whole item, and nothing counts a use. So
+`apps/character-creator/db/~551-siege-on-tolkeen-5-magic-items.sql` (branch
+`pal/data/siege-on-tolkeen-5-magic-items`) puts 120 in `mdc`, the uses in
+`payload` as text and the four powers in `description`. Production holds 61
+`magic` gear rows whose description says per 24 hours, times per day or
+times a day (`q.mjs --remote`, 2026-12-16); how many of them carry more than
+one separately counted power was **not read**.
+
+**Proposal:** none to build now. If wanted, a `powers` JSON on `gear` (name,
+uses per period, duration, figures) with a per-character use counter in
+inventory, reset on rest, would let the sheet track charges. **Posture:**
+documentation only; no schema, no data, no code, no new gate. **Evidence:**
+the schema, the script and the count above, read 2026-12-16.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player tracks each gem's uses on paper.
