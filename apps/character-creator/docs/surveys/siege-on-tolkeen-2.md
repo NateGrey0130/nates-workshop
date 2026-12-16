@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill — survey
 
-**Status:** `importing` — batch 1 (the five Daemonix creatures) in; the named NPCs, typical-soldier blocks and the CAF-1 remain. (2026-12-15)
+**Status:** `importing` — batches 1 (the five Daemonix creatures) and 2 (the six CS commanders) in; the other named NPCs, typical-soldier blocks and the CAF-1 remain. (2026-12-15)
 
-**Rows citing this book:** creatures 5
+**Rows citing this book:** notable_npcs 6, creatures 5
 
 Slug `siege-on-tolkeen-2`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 2 - Coalition Wars - Coalition Overkill.pdf`,
@@ -291,8 +291,9 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
 | 2026-12-15 | `pal/data/siege-on-tolkeen-2-daemonix` | batch 1: 5 creatures, the Feculence, Manslayer, Immolator, Hangdog and Basal Daemonix (87-98), none playable, with 28 attacks; attributes and pools as printed formulas, the night and underwater rises and S.D.C.-world figures in `pools_note`; each Techno-Wizard augmentation (the Crown of Defense, 93, and the Rods of Power, 95, included) as prose in `magic`, not gear. The Basal's M.D.C. multiplier is read off the text layer's `xSO` as x50. No new app gap: the formula pools and the augmentation lists are the two already named under *What the schema may not express*. `~536` applied `--remote` before the merge |
+| 2026-12-15 | `pal/data/siege-on-tolkeen-2-cs-command` | batch 2: 6 notable NPCs, the CS command (Generals Drogue and Holmes, Lt. Generals Moss, Shrike and Galva, Mercenary Major Cordoba; 19-27 and 74-75), with 25 attacks; every weapon and suit named in prose and attacks, not imported as gear; armor-only M.D.C. in `bonuses_note`, `mdc` NULL; Cordoba's twelve-member RCSG team (27, no stat blocks) left. Production matched none of the six (catalog-diff `--remote`, 1026 rows). No new app gap. Catalog moved by notable_npcs +6 (1026 to 1032). `~537` applied `--remote` before the merge |
 
 ### What remains
 
-Batches 2 to 6 of the extraction plan. `source-coverage.mjs --remote` has no line
+Batches 3 to 6 of the extraction plan. `source-coverage.mjs --remote` has no line
 for this book until the slug is registered and a row cites it.
