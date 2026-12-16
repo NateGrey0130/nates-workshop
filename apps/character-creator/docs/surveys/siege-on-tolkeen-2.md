@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill — survey
 
-**Status:** `importing` — batches 1 (the five Daemonix creatures), 2 (the six CS commanders), 3 (the four Dirty Thirty officers and four bounty hunters), 4 (the three dragons of the adventure) and 5 (the nine typical-soldier blocks) in; the CAF-1 remains. (2026-12-15)
+**Status:** `imported` — all six batches in: the five Daemonix creatures, the six CS commanders, the four Dirty Thirty officers and four bounty hunters, the three dragons of the adventure, the nine typical-soldier blocks and the CAF-1 Flying Leviathan. What was left is under *Extraction plan*. (2026-12-16)
 
-**Rows citing this book:** notable_npcs 26, creatures 5
+**Rows citing this book:** vehicles 1, notable_npcs 26, creatures 5
 
 Slug `siege-on-tolkeen-2`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 2 - Coalition Wars - Coalition Overkill.pdf`,
@@ -253,7 +253,11 @@ What is deliberately left, with the reason for each:
 
 ## What the schema may not express
 
-Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+Candidates for `BOOK-INGEST-AUDIT.md`; none filed. The import lost no
+figure to any of them: the buildings were ruled out (below), and the other
+three are held as prose in columns that are prose by design (`crew` and
+`passengers` are TEXT that nothing computes from; the creature and NPC notes
+columns likewise).
 
 - A static building with M.D.C., size, crew and a mounted weapon (the three
   camp structures, 71-73) has no table; `vehicles` holds no stationary
@@ -266,14 +270,38 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 - A passenger complement expressed as alternative unit loads (the CAF-1's
   squads and platoons by robot type, 108) is prose only.
 
-## Open questions
+## Rulings and what was not imported
 
-1. Do the 9 typical CS soldier blocks become `notable_npcs` rows (the
-   recommendation, following Xiticix Invasion's two), or are they left?
-2. Do the three camp buildings get rows at all, and where? Recommended: no
-   rows, and the C-104 not imported without them.
-3. Do the Crown of Defense and Rods of Power stay inside the Daemonix rows
-   (recommended) or also become gear rows with no price?
+Nate approved the import plan without changes on 2026-12-15. The survey's
+three open questions were taken on the recommendation the same day:
+
+1. The 9 typical CS soldier blocks are `notable_npcs` rows (batch 5), named
+   with the Dirty Thirty after the Xiticix Invasion precedent. Not taken:
+   leaving them.
+2. No rows for the three camp buildings (71-73), and no gear row for the
+   C-104 Tri-Barrel Rail Gun (73) without them. Not taken: building rows with
+   the C-104 in the CAF-1's pull request.
+3. The Crown of Defense (93) and the Rods of Power (95) stay inside the
+   Daemonix rows as prose in `magic` (batch 1). Not taken: gear rows with no
+   price.
+
+Also taken on the recommendation: only genuine gaps are imported, and on a
+value difference production wins. Not taken: a reconcile pass against held
+rows.
+
+Not imported, and why:
+
+- The three camp buildings and the C-104: ruling 2.
+- The 26 other Dirty Thirty members, The Boys and the Crimson Wing members:
+  a one-paragraph entry each, no stat block.
+- Swing-man's paired swords (54-55): one unnamed, unpriced item in a
+  member's paragraph.
+- Merc pay rates and the bounties list (48-50): world information.
+- The war narrative, letters, dispatches and strategy chapters, the Dirty
+  Thirty hooks, the Asher's Revenge adventure text and Air Station Alpha:
+  lore and adventures.
+- Every weapon and suit in an NPC's kit: held from its own book, named in
+  prose.
 
 ## Not verified
 
@@ -295,8 +323,9 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-15 | `pal/data/siege-on-tolkeen-2-officers-hunters` | batch 3: 8 notable NPCs, the Dirty Thirty officers (Capt. Carruthers, Lts. Selig and Auerbach, Sgt. Thresher; 28-35) and the bounty hunters (Little Bobby, Big Drew, Ike Flint, Red Falcone; 51-58), with 66 attacks; every weapon and suit named in prose and attacks, not imported as gear; armor-only M.D.C. and Ike Flint's bionic M.D.C. by location in `bonuses_note`, `mdc` NULL; no race printed for Little Bobby or Big Drew, so `race` NULL. The 26 other Dirty Thirty members, The Boys, the Crimson Wing members and Swing-man's swords left. Production matched none of the eight (catalog-diff `--remote`, 1032 rows). No new app gap. Catalog moved by notable_npcs +8 (1032 to 1040). `~538` applied `--remote` before the merge |
 | 2026-12-15 | `pal/data/siege-on-tolkeen-2-dragons` | batch 4: 3 notable NPCs, the adventure's dragons: Asher Grey, who is Aurelor the Magnificent (101-102; one row for both names, the second in `real_name`, a 14th level Great Horned Dragon), Nikiden Shodai (102; 12th level Kumo-Mi) and Corrigal of the Nine (102-104; 12th level Hydra), with 20 attacks, Corrigal's per-head breath weapons among them; `race` names the creature row, `occ` NULL, no creatures row written. The text layer's `!D4xlO`-style dice read as the dice they can only be. The adventure text (99-100, 104) and the player hooks left. Production matched none of the six names tried (catalog-diff `--remote`, 1040 rows). No new app gap. Catalog moved by notable_npcs +3 (1040 to 1043). `~539` applied `--remote` before the merge |
 | 2026-12-15 | `pal/data/siege-on-tolkeen-2-typical-soldiers` | batch 5: 9 notable NPCs, the typical-soldier blocks (CS Cyborg Strike Trooper, Commando, Dog Boy, EOD Specialist, Juicer, Psi-Stalker, Ranger/Wilderness Scout, RPA Elite/SAMAS Pilot and Special Forces Member; 39-48), each an average 4th level member named with the Dirty Thirty after the Xiticix Invasion precedent (open question 1 taken as recommended), with 71 attacks; every weapon and suit named in prose and attacks, not imported as gear; a printed Hit Point, S.D.C. or I.S.P. range held as its average with the range in `bonuses_note`; armor M.D.C. in `bonuses_note`, `mdc` only the cyborg's body (280). Cache p040 and the RPA pilot's P.E. (p047) read off a render; the text layer's `!D4xlO`-style dice read as the dice they can only be. The O.C.C.s themselves, the hooks (36-39) and the merc types and pay (48-50) left. Production matched none of the nine (catalog-diff `--remote`, 1043 rows). No new app gap. Catalog moved by notable_npcs +9 (1043 to 1052). `~540` applied `--remote` before the merge |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-2-caf-1` | batch 6, the last: 1 vehicle, the CAF-1 Flying Leviathan (107-112), with 6 M.D.C. locations (108) and 4 weapon entries (the C-20R rail guns, the mini-missile pods, the cruise-missile pylons and the internal bombing modules; 110-112); the sensors (system 5) in the description, the crew of 61 in `crew`, the alternative troop loads as prose in `passengers`. Read off the cache and `read-columns.py`, and a render of printed 108 and 110. The three camp buildings and the C-104 left (ruling 2). Production matched none (catalog-diff `--remote`, 965 vehicle rows). No new app gap. Catalog moved by vehicles +1 (965 to 966). Status set `imported`. `~541` applied `--remote` before the merge |
 
 ### What remains
 
-Batch 6 of the extraction plan. `source-coverage.mjs --remote` has no line
-for this book until the slug is registered and a row cites it.
+Nothing: batch 6 was the last. What was left is under *Rulings and what was
+not imported*.

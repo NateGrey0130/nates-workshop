@@ -313,6 +313,28 @@
    "total": 12
   },
   {
+   "slug": "siege-on-tolkeen-2",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill",
+   "code": "siege-on-tolkeen-2",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Creatures",
+     5
+    ],
+    [
+     "Notable NPCs",
+     26
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 32
+  },
+  {
    "slug": "cb1",
    "title": "Rifts Conversion Book One",
    "code": "cb1",
