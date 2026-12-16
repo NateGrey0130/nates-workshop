@@ -7690,3 +7690,34 @@ issue or pay is **not measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. checks the training's requirements
 and hands out its issue and pay by hand.
+
+### F159 - low - a creature whose M.D.C. and P.P.E. are a share of another creature's has no shape, so the Shadow Dragon's pools are NULL
+
+Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge, printed
+109-112, makes a Shadow Dragon from a living dragon's own essence: its
+M.D.C. and P.P.E. are each 20% of its creator's, the creator loses that
+share while it is loose, and the book prints only typical ranges with no
+dice (M.D.C. about 950-1100 and P.P.E. about 280-400 for an ancient
+dragon's shadow).
+
+`creatures.mdc` and `creatures.ppe` hold a roll formula that
+`creatureFormulaGaps` in `apps/character-creator/js/creature-roll.js`
+(read 2026-12-16) must parse, and a dice-less range such as `950-1100`
+reads as a subtraction. So
+`apps/character-creator/db/~545-siege-on-tolkeen-3-shadow-dragon.sql`
+(branch `pal/data/siege-on-tolkeen-3-shadow-dragon`) stores both as NULL
+and puts the 20% rule and the ranges in `pools_note`, as its header says. A
+G.M. who rolls one gets no M.D.C. or P.P.E., and nothing links the row to the
+creator whose pools it takes.
+
+**Proposal:** none to build now. If wanted, the cheaper half is a pool
+formula that accepts a plain range (`950-1100`, rolled as a uniform pick);
+the share of another creature's pool would need a link column and is not
+worth it for one row. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the function and the script above, read
+2026-12-16. How many held creatures print a pool as a dice-less range is
+**not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. sets the shadow's M.D.C. and P.P.E.
+by hand from `pools_note`.

@@ -335,6 +335,24 @@
    "total": 32
   },
   {
+   "slug": "siege-on-tolkeen-3",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge",
+   "code": "siege-on-tolkeen-3",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Creatures",
+     1
+    ],
+    [
+     "Notable NPCs",
+     27
+    ]
+   ],
+   "total": 28
+  },
+  {
    "slug": "cb1",
    "title": "Rifts Conversion Book One",
    "code": "cb1",
