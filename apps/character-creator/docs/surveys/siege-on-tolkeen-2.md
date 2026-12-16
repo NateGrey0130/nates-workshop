@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill — survey
 
-**Status:** `surveyed` — nothing shipped yet; 5 creatures, 17 named NPCs, 9 typical-soldier stat blocks and 1 aircraft are the whole import. (2026-12-14)
+**Status:** `importing` — batch 1 (the five Daemonix creatures) in; the named NPCs, typical-soldier blocks and the CAF-1 remain. (2026-12-15)
 
-**Rows citing this book:** none
+**Rows citing this book:** creatures 5
 
 Slug `siege-on-tolkeen-2`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 2 - Coalition Wars - Coalition Overkill.pdf`,
@@ -290,8 +290,9 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
+| 2026-12-15 | `pal/data/siege-on-tolkeen-2-daemonix` | batch 1: 5 creatures, the Feculence, Manslayer, Immolator, Hangdog and Basal Daemonix (87-98), none playable, with 28 attacks; attributes and pools as printed formulas, the night and underwater rises and S.D.C.-world figures in `pools_note`; each Techno-Wizard augmentation (the Crown of Defense, 93, and the Rods of Power, 95, included) as prose in `magic`, not gear. The Basal's M.D.C. multiplier is read off the text layer's `xSO` as x50. No new app gap: the formula pools and the augmentation lists are the two already named under *What the schema may not express*. `~536` applied `--remote` before the merge |
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` has no line
+Batches 2 to 6 of the extraction plan. `source-coverage.mjs --remote` has no line
 for this book until the slug is registered and a row cites it.
