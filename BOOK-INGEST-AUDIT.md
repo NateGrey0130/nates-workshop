@@ -7815,3 +7815,35 @@ measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. adds the knight's armor to the
 copied character by hand from its notes.
+
+### F163 - low - a notable NPC's commanded followers have no shape, so Elderroc's eight Stone Golems and four elementals are a line of prose in his allies
+
+Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil, printed 55-56,
+puts Elderroc of the Earth in command of two Major Earth Elementals, a Plant
+Elemental, two Mud Mounds and eight Stone Golems, and prints the Golems' own
+figures once, in one line of his block (Horror Factor, M.D.C., I.Q.,
+Supernatural P.S., P.P., Spd, attacks and damage). Blue Stone and Pure Spring
+(56-59) each command Water Elementals, named in their blocks.
+
+`notable_npcs` (migration 072, `db/schema.sql`, read 2026-12-16) has no
+follower column and no link to a `creatures` row, and the catalog holds no
+Rifts Stone Golem (the survey's creature diff, 2026-12-14). So
+`apps/character-creator/db/~548-siege-on-tolkeen-5-boulder-ridge.sql`
+(branch `pal/data/siege-on-tolkeen-5-boulder-ridge`) carries the whole
+retinue, and the Golems' figures, in Elderroc's `allies`, by the plan ruling
+of 2026-12-15. A G.M. who runs the ridge reads thirteen combatants off one
+paragraph. The same batch's worn Techno-Wizard armor (Blue Stone, Pure
+Spring, Fireheart) is `F162`'s shape, and Kravenmaw's Shadow Dragons are
+`F159`'s; neither is filed again here.
+
+**Proposal:** none to build now. If wanted, a `followers` JSON on
+`notable_npcs` (count, name, optional creature slug, optional one-line
+figures) would let a G.M. tool list the retinue; a follower with full figures
+is better as its own `creatures` row. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the schema and the
+script above, read 2026-12-16. How many held notable NPCs name commanded
+followers in prose is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. builds the retinue by hand from the
+allies note.
