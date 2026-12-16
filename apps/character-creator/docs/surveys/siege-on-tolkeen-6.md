@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege — survey
 
-**Status:** `importing` — the 4 creatures of Beasts of War (printed 73-80) and the 5 Tolkeen weapons (Portable Bunker, TW Volcan Wing, Volcan Flying Saucer, TW Sling Scout, TW Demon Barge, printed 52-59) and the 4 animal-borne platforms (EGM Missile Bunker, Weapon Throne, Lightning Fortress, Beast Tank, printed 68-73) and 43 notable NPCs (the four Warlords and King Creed, printed 43-51 and 81-84; the Circle of Twelve, printed 86-117; the Atlanteans, the Hackers' Consortium and the Timewalkers, printed 117-134; Freehold's four Dragon Kings and four Dragon Princes, printed 141-157; Freehold's four Dragon Heirs and four Megaversals, printed 157-172) are in. Dynamo Armor and the gear are still to come. (2026-12-16)
+**Status:** `imported` — every row the plan listed is in: 4 creatures, 9 vehicles and platforms, 43 notable NPCs and 2 gear rows (Dynamo Armor and the Quicksilver Mask). What was left, and why, is under *Extraction plan* and *Import close-out*. (2026-12-16)
 
-**Rows citing this book:** vehicles 9, notable_npcs 43, creatures 4
+**Rows citing this book:** gear 2, vehicles 9, notable_npcs 43, creatures 4
 
 Slug `siege-on-tolkeen-6`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 6 - Coalition Wars - Final Siege.pdf`, 226 PDF pages,
@@ -20,9 +20,8 @@ Bill Coffin. Aliases the import will meet: `Siege on Tolkeen 6`,
 
 ## Page offset
 
-The slug is **not yet in `scripts/books.json`**; the value below is what the
-manifest measured and what this survey verified, and is what the registry
-entry should carry.
+The slug is registered in `scripts/books.json` with the value below, which is
+what the manifest measured and what this survey verified.
 
 `page_offset: 1` - cache file page = printed folio + 1, so printed folio F is
 `p<F+1>.txt` and `read-columns.py <F+1>`.
@@ -297,6 +296,39 @@ menu.
   6,100 to 10,000 are plain numbers and should store, but the level column
   should be checked for a cap before batch 5.
 
+## Import close-out
+
+The plan (`tolkeen-6-final-siege`) was approved by Nate on 2026-12-15 with the
+recommended option on every ruling. The choices it took:
+
+- **Gear: two rows only.** Dynamo Armor and the Quicksilver Mask are the only
+  gear rows from this book. Every NPC one-off item (the table under
+  *Gear inside NPC blocks*, about 12) stays in its owner's equipment prose.
+  Not taken: about 12 more gear rows.
+- **Ironbane, the Ring of Elder and the Founder's Stone** are Siege on
+  Tolkeen 1's artifacts (plan `tolkeen-1-sedition`, its artifacts batch), so
+  no row here; each is a mention in its owner's prose.
+- **Only genuine gaps.** A name production already held from any book was
+  skipped, not re-imported in this book's version.
+- **The Graycoats are one row**, as the book prints one block for the squad.
+- **The Volcan Wing and Saucer are two rows** naming each other
+  (`BOOK-INGEST-AUDIT.md` F167).
+- **No Iron Juggernaut comparison.** The Wing-Blade and Millipede stay held
+  from Book of Magic; their values were not compared with this book's.
+- **NPC one-offs are prose** in their owner's row, never gear.
+
+What was not imported, with the reason under *Extraction plan*: the lore,
+both gazetteers and the maps; the War Stories and Hook, Line and Sinker
+adventures (printed 204-221); the CS and Tolkeen army numbers (printed 12 and
+41); the three random tables and the failing-magic rules (printed 24-33); the
+Gargoyle and Gurgoyle summary (printed 66-68); the Unbidden and Vampires notes
+(printed 80); the two held Iron Juggernauts; Generals Holmes and Drogue, who
+have no stat block.
+
+The gear batch's gap, a worn item that grants spells, a P.P.E. pool and
+bonuses, is `BOOK-INGEST-AUDIT.md` F168. The Dynamo Armor's mobility
+penalties are the shape F161 already records.
+
 ## Unverified
 
 - Page ranges come from the Contents render plus the position of each block's
@@ -307,7 +339,9 @@ menu.
   further.
 - Whether earlier Siege on Tolkeen volumes define Ironbane, the Ring of Elder,
   the Founder's Stone or the Book of Ten scrolls was not checked.
-- `source-coverage.mjs` was not run: the slug is not registered yet.
+- `node scripts/source-coverage.mjs --remote`, run 2026-12-16 before this
+  book's gear batch was applied, printed `siege-on-tolkeen-6  56 / 0` (56
+  traceable rows, none other), and `siege-on-tolkeen-6  58 / 0` after it.
 
 ## Ledger
 
@@ -323,3 +357,4 @@ menu.
 | 2026-12-16 | `pal/data/siege-on-tolkeen-6-atlanteans-hackers` | the Atlanteans (Gyger, Shora Kobe, Mr. Slithers, Vedder Nexus, printed 117-125), the Hackers' Consortium (Miramar, Gordo, Sgt. Felix Ashcroft, Gunnar Kilgore, printed 125-132) and the Timewalkers (Lord Balgazar, the Graycoats, printed 133-134) as 10 notable NPCs with 41 attacks, `~558-siege-on-tolkeen-6-atlanteans-hackers.sql`; catalog-diff --remote that day matched 0 of the 10 (the nearest, Slither, is a Three Galaxies NPC). The Graycoats are one row for the squad, as the book prints one block; Gyger's Dragon Rod and Nexus's personalized CA-6C armor stay prose in each row; Kilgore is the heading's spelling (the Contents prints Kilgor). Freehold from printed 136 is batches `-6-dragon-kings-princes` and `-6-heirs-megaversals` |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-6-dragon-kings-princes` | Freehold's Dragon Kings (Tannhauser, Rexus, the Sleeper, Kaltaval the Weary, printed 141-150) and Dragon Princes (Vargeld, Xevek, Shigen, Hurligeth, printed 150-157) as 8 notable NPCs with 49 attacks, `~559-siege-on-tolkeen-6-dragon-kings-princes.sql`; catalog-diff --remote that day matched 0 of the 8. Printed 144 (glyph-corrupt, Rexus) was read off a render. Levels are stored as printed, 8 to 26 (Kaltaval at 26 reads back unchanged: the level column has no cap). Kaltaval and Vargeld point to Tannhauser's spell list, as the book does; restated weapons, TW devices, the Sleeper's arrows and armor and Vargeld's wand stay prose in each row. Freehold lore (136-140) is not imported; the Dragon Heirs and Megaversals from printed 157 are batch `-6-heirs-megaversals` |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-6-heirs-megaversals` | Freehold's Dragon Heirs (Pradgigor, Goezumi, Havolog the Miserable, Nacaeder, printed 157-163) and Megaversals (Prid Sigil, Thulan Kugan, Burkha the Magnificent, Soribold Vask, printed 164-172) as 8 notable NPCs with 52 attacks, `~560-siege-on-tolkeen-6-heirs-megaversals.sql`; catalog-diff --remote that day matched 0 of the 8 (1,138 rows). Levels are stored as printed, 6 to 10 (Vask's is his Ley Line Walker level). Goezumi's Speak American 98% (printed 160) and Vask's Botany 98% (printed 171), dropped at a line end in the text layer, were read off renders. Restated weapons, TW devices and one-off magic items stay prose in each row. The City of Tolkeen gazetteer from printed 173 is not imported |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-6-dynamo-quicksilver` | batch 6, the book's last: Dynamo Armor (printed 65-66) and the Quicksilver Mask (printed 112-114, its block running from Cervega Klister's entry) as 2 gear rows, `~561-siege-on-tolkeen-6-dynamo-quicksilver.sql`; catalog-diff --remote that day matched 0 of the 2 (nearest Dragon Armor and Quicksilver (mercury), both different). The Armor's spells, P.P.E. pool, energy attacks and five defects and the Mask's 177 spells, bonuses and P.P.E. store are prose in each description (`BOOK-INGEST-AUDIT.md` F168). The Millipede's weapons ending on printed 65, the Gargoyle summary from printed 66 and the rest of Klister's block are not in this batch. The book is `imported` |

@@ -389,6 +389,32 @@
    "total": 22
   },
   {
+   "slug": "siege-on-tolkeen-6",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege",
+   "code": "siege-on-tolkeen-6",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     2
+    ],
+    [
+     "Notable NPCs",
+     43
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 58
+  },
+  {
    "slug": "cb1",
    "title": "Rifts Conversion Book One",
    "code": "cb1",
