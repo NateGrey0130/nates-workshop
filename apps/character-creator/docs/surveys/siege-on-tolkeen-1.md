@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition — survey
 
-**Status:** `surveyed` — inventory and production diff done; almost every stat block is already held from Rifts Book of Magic and other books, nothing imported. (2026-12-14)
+**Status:** `importing` — batch 1 (the two notable NPCs) in; the artifacts, vehicles and skill batches to come. (2026-12-15)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 2
 
 Slug `siege-on-tolkeen-1`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 1 - Coalition Wars - Sedition.pdf`, 162 PDF pages,
@@ -264,3 +264,4 @@ Candidates for `BOOK-INGEST-AUDIT.md`, not filed:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (162 pp), survey written, offset +1 verified |
+| 2026-12-15 | `pal/data/siege-on-tolkeen-1-npcs` | batch 1: 2 notable NPCs, the Great Purple Mage (120-122) and Old Matt (126), figures off page renders; `notable_npcs` 1024 -> 1026 in production; `~532` applied `--remote` before the merge |
