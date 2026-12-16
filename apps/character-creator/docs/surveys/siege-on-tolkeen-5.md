@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil — survey
 
-**Status:** `surveyed` — 20 full NPC stat blocks and up to three unique magic items are the whole import; no class, spell, skill, psionic, vehicle or new creature is defined. (2026-12-14)
+**Status:** `importing` — batch 1 is in: the 5 Boulder Ridge notable NPCs (55-61). The White Knights, the Hounds of Hell, Jack's Hacks and up to three unique magic items remain; no class, spell, skill, psionic, vehicle or new creature is defined. (2026-12-16)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 5
 
 Slug `siege-on-tolkeen-5`. Cached from
 `Rifts - Siege on Tolkeen 5 - Coalition Wars - Shadows of Evil.pdf`, 114 PDF
@@ -287,6 +287,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`, to be checked against what
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-5-boulder-ridge` | batch 1: 5 notable NPCs (Elderroc, Blue Stone, Pure Spring, Kravenmaw, Fireheart, 55-61) with 27 attacks, `~548-siege-on-tolkeen-5-boulder-ridge.sql`; the commanded followers filed as `BOOK-INGEST-AUDIT` `F163` |
 
 ### What remains
 
