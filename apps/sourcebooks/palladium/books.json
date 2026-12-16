@@ -371,6 +371,24 @@
    "total": 11
   },
   {
+   "slug": "siege-on-tolkeen-5",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil",
+   "code": "siege-on-tolkeen-5",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Gear",
+     2
+    ],
+    [
+     "Notable NPCs",
+     20
+    ]
+   ],
+   "total": 22
+  },
+  {
    "slug": "cb1",
    "title": "Rifts Conversion Book One",
    "code": "cb1",

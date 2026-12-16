@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil — survey
 
-**Status:** `importing` — batches 1, 2 and 3 are in: the 5 Boulder Ridge notable NPCs (55-61), the 8 White Knights rows (74-86) and the 7 Hounds of Hell and Jack's Hacks rows (86-96). Up to three unique magic items remain; no class, spell, skill, psionic, vehicle or new creature is defined. (2026-12-16)
+**Status:** `imported` — all four batches are in: the 5 Boulder Ridge notable NPCs (55-61), the 8 White Knights rows (74-86), the 7 Hounds of Hell and Jack's Hacks rows (86-96) and the 2 unique magic items, Yuko (76) and the Magical Necklace of Protection (89). Left out by ruling: the six inline-stat residents and Lady White's TW Composite Body Armor as a row (see *Rulings taken*). No class, spell, skill, psionic, vehicle or new creature is defined. (2026-12-16)
 
-**Rows citing this book:** notable_npcs 20
+**Rows citing this book:** gear 2, notable_npcs 20
 
 Slug `siege-on-tolkeen-5`. Cached from
 `Rifts - Siege on Tolkeen 5 - Coalition Wars - Shadows of Evil.pdf`, 114 PDF
@@ -275,12 +275,35 @@ Candidates for `BOOK-INGEST-AUDIT.md`, to be checked against what
 - An NPC whose alignment changed, with the former alignment printed beside
   the current one (most of the White Knights and the Boulder Ridge crew).
 
-## Open for Nate
+## Rulings taken
 
-1. Do the six inline-stat residents (batch 5) become NPC rows, or stay out as
-   partial?
-2. Is Lady White's TW Composite Body Armor a gear row or NPC kit in prose?
-3. The Twins: one row or two?
+Nate approved the import plan on 2026-12-15 with no changes; the choices
+below were taken on the plan's recommendation that day, each with the option
+not taken.
+
+1. Only genuine gaps are imported: a name production already holds, from any
+   book, is skipped, and on a value difference production wins. Not taken: a
+   reconcile pass against the held rows.
+2. The six inline-stat residents (Marc Bartaine, Farsight, Ms. Becky, Sheriff
+   Bullet, "Cougar" McGee, Lady Carmen the Wise) stay out; extraction plan
+   item 5 is not run. Not taken: partial NPC rows.
+3. Lady White's TW Composite Body Armor (76) is kit prose in her NPC row. Not
+   taken: a third gear row.
+4. The Twins Hack and Slash are one row (filed as `BOOK-INGEST-AUDIT`
+   `F164`). Not taken: two rows with the same figures.
+
+### Not imported
+
+- The six inline-stat residents and the TW Composite Body Armor (rulings 2
+  and 3).
+- The canine quick stats (90-91): prose in the Wolf Lord and The Seeker rows,
+  not rows of their own.
+- Every weapon, armor and magic item recapped in an NPC block that the
+  catalog already holds (the gear table above).
+- Tables, maps, settings and fiction: the salvage table, the six encounter
+  and danger tables, the seven maps, elemental fortifications, group rosters,
+  figures with no stat block, the towns, camps and epilogue (*What is
+  deliberately left*).
 
 ## Ledger
 
@@ -290,6 +313,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`, to be checked against what
 | 2026-12-16 | `pal/data/siege-on-tolkeen-5-boulder-ridge` | batch 1: 5 notable NPCs (Elderroc, Blue Stone, Pure Spring, Kravenmaw, Fireheart, 55-61) with 27 attacks, `~548-siege-on-tolkeen-5-boulder-ridge.sql`; the commanded followers filed as `BOOK-INGEST-AUDIT` `F163` |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-5-white-knights` | batch 2: 8 notable NPCs (Lady White, Silent Wind, Tank, Ice Man, Enerton the Destroyer, Giz the Fixer, Malcolm, The Twins Hack and Slash as one row, 74-86) with 75 attacks, `~549-siege-on-tolkeen-5-white-knights.sql`; the two-character block filed as `BOOK-INGEST-AUDIT` `F164` |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-5-hounds-hacks` | batch 3: 7 notable NPCs (Wolf Lord, The Seeker, Big Jack, Little Jack, Tools, Chop-Doc, Weaver, 86-96) with 59 attacks, `~550-siege-on-tolkeen-5-hounds-hacks.sql`; the canine pack and the Seeker's familiar are prose under `F163`, the gang's worn armor prose under `F162`, so no new finding |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-5-magic-items` | batch 4: 2 gear rows, category magic (Yuko the True Samurai Rune Sword 76, the Magical Necklace of Protection 89), `~551-siege-on-tolkeen-5-magic-items.sql`; the intelligent weapon filed as `BOOK-INGEST-AUDIT` `F165`, the per-gem uses per day as `F166`; status `imported` |
 
 ### What remains
 
