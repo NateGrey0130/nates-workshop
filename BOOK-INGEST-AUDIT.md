@@ -7780,3 +7780,38 @@ measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player applies the suit's penalties by
 hand from its description.
+
+### F162 - low - a notable NPC's worn armor has no shape, so a copied Cyber-Knight fights with no armor M.D.C. to spend
+
+Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights, printed 77-84,
+gives each of its four knights a mortal S.D.C. body and two layers of
+armor: the Cyber-Armor implanted under the skin (A.R. 16 or 17, M.D.C. by
+five locations, a main body of 54 to 87) and a suit of Techno-Wizard plate
+over it (180 or 300 M.D.C., its own A.R.). Lord Coake's Psi-Pony, Wild Wind,
+is printed inline in his block with her own attributes, pools and attacks.
+
+`notable_npcs` (migration 072, `db/schema.sql`, read 2026-12-16) has one
+`mdc` and one `ar` for the person and no armor column, and
+`campaigns/[id]/npcs/from-notable.js` (read 2026-12-16) copies a row into
+`characters` with `armor` set to `[]` and `mdc_max` from that one `mdc`. So
+`apps/character-creator/db/~547-siege-on-tolkeen-4-knights.sql` (branch
+`pal/data/siege-on-tolkeen-4-knights`) follows the Sir Winslow Thorpe row:
+`mdc` NULL, the Cyber-Armor's A.R. in `ar` and its locations in
+`cybernetics`, the TW plate in `weapons_and_equipment`, and Wild Wind's whole
+block in the same field. A G.M. who copies Lord Coake into a campaign gets a
+character with 94 Hit Points and 72 S.D.C., no M.D.C. pool and no armor line,
+and tracks 387 points of armor from the notes; the pony cannot be copied at
+all.
+
+**Proposal:** none to build now. If wanted, the cheaper half is to seed the
+copy's `armor` array from a new `notable_npcs.armor` JSON column (name, A.R.,
+M.D.C.), which the sheet already draws for a player character; a companion
+would be a second `notable_npcs` row linked by slug in `allies`, which needs
+no schema. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** the schema, the endpoint and the script above, read
+2026-12-16. How many held notable NPCs carry worn armor in prose is **not
+measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. adds the knight's armor to the
+copied character by hand from its notes.

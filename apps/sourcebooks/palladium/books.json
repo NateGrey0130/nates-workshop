@@ -353,6 +353,24 @@
    "total": 28
   },
   {
+   "slug": "siege-on-tolkeen-4",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights",
+   "code": "siege-on-tolkeen-4",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Gear",
+     7
+    ],
+    [
+     "Notable NPCs",
+     4
+    ]
+   ],
+   "total": 11
+  },
+  {
    "slug": "cb1",
    "title": "Rifts Conversion Book One",
    "code": "cb1",

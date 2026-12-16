@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights — survey
 
-**Status:** `importing` — batch 1 is in: the 7 Cyber-Knight armor rows (108-112). The 4 full NPC stat blocks and the 32 capsule NPCs are still to come. The book defines no new class: its Cyber-Knight O.C.C. is an earlier printing of the one the catalog holds from Rifts Ultimate Edition. (2026-12-16)
+**Status:** `imported` — both batches are in: the 7 Cyber-Knight armor rows (108-112) and the 4 full NPC stat blocks (77-84). The 32 capsule NPCs are left out by ruling. The book defines no new class: its Cyber-Knight O.C.C. is an earlier printing of the one the catalog holds from Rifts Ultimate Edition. (2026-12-16)
 
-**Rows citing this book:** gear 7
+**Rows citing this book:** gear 7, notable_npcs 4
 
 Slug `siege-on-tolkeen-4`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 4 - Coalition Wars - Cyber-Knights.pdf`, 114 PDF pages,
@@ -381,19 +381,26 @@ F160, the third as F161. The fourth is not new and stays unfiled.
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-4-armor` | batch 1: 7 gear rows, the Cyber-Knight armor (108-112): Non-Environmental Armor as two rows, medium and heavy, per the 2026-12-15 ruling (110); Light Cyber-Knight Armor and Modern-Looking Medium Cyber-Knight Composite Plate (111); Traditional-Looking Heavy Cyber-Knight Plate & Banded Metal (111-112); Modern-Looking Heavy Cyber-Knight Composite Plate and Crusader Style Armor (112). Every figure read off a render. `mdc`, `cost` and `weight_lbs` hold the low end of each printed band; both ends, M.D.C. by location and the mobility penalties are in `cost_note` and the description. Techno-Wizard Body Armor, the standard feature list and the nine priced features stay prose. Production matched none of the seven (`catalog-diff --remote`, 5744 gear rows, 2026-12-16). Two app gaps filed: `BOOK-INGEST-AUDIT.md` F160 (banded M.D.C. and priced options) and F161 (mobility penalties). Catalog moved by gear +7. `~546` applied `--remote` before the merge |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-4-knights` | batch 2, closing the import: 4 notable NPCs with full stat blocks and 29 attack rows, Lord Coake (77-78), Sir Taloquin (79-80), Sir Segaya Kross (80-81) and Sir Rigeld Baltacle (81-84), read off the cached text layer with printed 83 confirmed off a render. Per the 2026-12-15 rulings, Coake's six magic items, his TW armor and his Psi-Pony Wild Wind are in his row, not gear or creature rows. Cyber-Armor by location is in `cybernetics` with its A.R. in `ar` and `mdc` NULL, the Sir Winslow Thorpe precedent. Production matched none of the four (`catalog-diff --remote`, 1079 notable rows, 2026-12-16). One app gap filed: `BOOK-INGEST-AUDIT.md` F162 (a notable NPC's worn armor). Catalog moved by notable_npcs +4. `~547` applied `--remote` before the merge |
 
 ### What remains
 
-Batch 1 (the armor) is in. Batches 2 (the four full NPC stat blocks) and 3
-(the 32 capsule NPCs) remain.
+Nothing of this book is left to import. What is deliberately left, each with
+its reason in *Extraction plan* above:
 
-Unverified in this survey, for the extraction session:
+- The 32 capsule NPCs (49-69): no combat figures, left out by the
+  2026-12-15 ruling as book 2's Dirty Thirty paragraphs were.
+- The Cyber-Knight O.C.C. as printed here (23-32): superseded by the RUE
+  printing the catalog holds.
+- The five factions and their sub-types (40-69): role-play orientations of
+  one O.C.C.
+- The armor add-on features and the standard environmental feature list
+  (110-111): prose on each suit (F160).
+- Techno-Wizard Body Armor (112): a floor price and two features, no suit.
+- The stories and the 13 Hook, Line and Sinker adventures, the Octohedron
+  among them.
 
-- Numbers on corrupt cache pages p108 and p112 and welded p109 were read from
-  the cache text only, not from renders. The inventory counts do not depend on
-  them; the row values will.
-- The capsule NPC count (32) is by name over the five "Notable" lists; the
-  page ranges are from Contents plus the cache and the last capsule of each
-  list may run onto the following page.
-- RUE's Zen Combat and Cyber-Armor text was located in the RUE cache by
-  heading only, not compared to this book's.
+Follow-up outside this book's import: the `cyber-knight` class row lacks Zen
+Combat and the Cyber-Armor growth (see *Classes*). That is a `class-import`
+fix against Rifts Ultimate Edition, and its wording was located in the RUE
+cache by heading only, not compared to this book's.
