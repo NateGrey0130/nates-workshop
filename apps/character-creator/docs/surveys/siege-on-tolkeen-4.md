@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights — survey
 
-**Status:** `surveyed` — inventory, authority pages and a production diff are done; nothing is imported. The book defines no new class: its Cyber-Knight O.C.C. is an earlier printing of the one the catalog holds from Rifts Ultimate Edition. The gap is 7 armor rows and 4 full NPC stat blocks, plus 32 capsule NPCs that need a ruling. (2026-12-14)
+**Status:** `importing` — batch 1 is in: the 7 Cyber-Knight armor rows (108-112). The 4 full NPC stat blocks and the 32 capsule NPCs are still to come. The book defines no new class: its Cyber-Knight O.C.C. is an earlier printing of the one the catalog holds from Rifts Ultimate Edition. (2026-12-16)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 7
 
 Slug `siege-on-tolkeen-4`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 4 - Coalition Wars - Cyber-Knights.pdf`, 114 PDF pages,
@@ -351,7 +351,10 @@ What is deliberately left, with the reason for each:
   (110-111) - see the schema note below.
 - Printed 109 - an advertisement.
 
-### What the schema may not express (candidate BOOK-INGEST-AUDIT findings, not filed)
+### What the schema may not express (candidate BOOK-INGEST-AUDIT findings)
+
+Filed 2026-12-16 with batch 1: the first two bullets as `BOOK-INGEST-AUDIT.md`
+F160, the third as F161. The fourth is not new and stays unfiled.
 
 - **Priced armor add-ons.** Printed 110-111 lists nine options that modify a
   suit (extra M.D.C. to a location for a price, a per-point price for main
@@ -377,13 +380,12 @@ What is deliberately left, with the reason for each:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-4-armor` | batch 1: 7 gear rows, the Cyber-Knight armor (108-112): Non-Environmental Armor as two rows, medium and heavy, per the 2026-12-15 ruling (110); Light Cyber-Knight Armor and Modern-Looking Medium Cyber-Knight Composite Plate (111); Traditional-Looking Heavy Cyber-Knight Plate & Banded Metal (111-112); Modern-Looking Heavy Cyber-Knight Composite Plate and Crusader Style Armor (112). Every figure read off a render. `mdc`, `cost` and `weight_lbs` hold the low end of each printed band; both ends, M.D.C. by location and the mobility penalties are in `cost_note` and the description. Techno-Wizard Body Armor, the standard feature list and the nine priced features stay prose. Production matched none of the seven (`catalog-diff --remote`, 5744 gear rows, 2026-12-16). Two app gaps filed: `BOOK-INGEST-AUDIT.md` F160 (banded M.D.C. and priced options) and F161 (mobility penalties). Catalog moved by gear +7. `~546` applied `--remote` before the merge |
 
 ### What remains
 
-Not pasted: `node scripts/source-coverage.mjs --remote` reports per registered
-book and this slug is not registered yet. No row cites this book (the
-*Rows citing this book* line above), so everything in the extraction plan
-remains.
+Batch 1 (the armor) is in. Batches 2 (the four full NPC stat blocks) and 3
+(the 32 capsule NPCs) remain.
 
 Unverified in this survey, for the extraction session:
 

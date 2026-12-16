@@ -7721,3 +7721,62 @@ code, no new gate. **Evidence:** the function and the script above, read
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. sets the shadow's M.D.C. and P.P.E.
 by hand from `pools_note`.
+
+### F160 - low - a suit of armor bought at a price within its band, or with priced options, has no shape, so every suit holds its cheapest build
+
+Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights, printed 110-112,
+prints every Cyber-Knight suit's main body M.D.C. as a band tied to its price
+band (the low price buys the low figure, the high price the high one), and
+lists nine priced special features on 110-111 that modify a suit: extra
+M.D.C. for a location at a price, main body M.D.C. at a price per point up to
+the suit's printed maximum, ornamentation priced as a share of the suit, and
+built-in optics priced as the item plus a fitting charge.
+
+A `gear` row has one `mdc` and one `cost` (`db/schema.sql`, read
+2026-12-16), and the sheet's inventory line in
+`apps/character-sheet/sheet.js` (`itemCost` and the stat list above it, read
+2026-12-16) shows `item_mdc` as one figure and the cost with a `+` when a
+`cost_note` is present. So
+`apps/character-creator/db/~546-siege-on-tolkeen-4-armor.sql` (branch
+`pal/data/siege-on-tolkeen-4-armor`) stores the LOW end of both bands, puts
+both ends and the link between them in `cost_note`, and names the feature
+list in each environmental suit's description without importing it. A
+character who pays the top price sees the bottom M.D.C., and an option bought
+for a suit has nowhere to go.
+
+**Proposal:** none to build now. If wanted, the cheaper half is an inventory
+line's own M.D.C. override, the way a vessel already keeps `mdc_current`; a
+priced option attached to a row would need a link table and is not worth it
+for one book's list. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the schema, the sheet and the script above,
+read 2026-12-16. How many held armor rows print a banded M.D.C. or priced
+options is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. reads the band and the options off
+the description and sets the suit's M.D.C. by hand.
+
+### F161 - low - an armor's mobility penalties are prose, and so is the rule that doubles them for some wearers
+
+The same book's suits each print climb, prowl, swim and acrobatics
+penalties, and three of them (Modern-Looking Medium Composite Plate,
+Traditional-Looking Heavy Plate & Banded Metal, Modern-Looking Heavy
+Composite Plate; printed 111-112) print them for Cyber-Knights, Juicers and
+Crazies and double them for anyone else.
+
+`gear` has no penalty column (`db/schema.sql`, read 2026-12-16) and the
+sheet applies no armor penalty to a skill (`apps/character-sheet/sheet.js`
+holds no penalty logic, searched 2026-12-16). So `~546-siege-on-tolkeen-4-armor.sql`
+carries every penalty, and the doubling, in the suit's description. A
+character in the suit shows unpenalised Prowl and Climb.
+
+**Proposal:** none to build now. A penalty column would be the start, and
+the per-wearer doubling would need the wearer's class read at render, which
+is not worth it for three rows. **Posture:** documentation only; no schema,
+no data, no code, no new gate. **Evidence:** the schema and the sheet above,
+read 2026-12-16. How many held armor rows print a mobility penalty is **not
+measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player applies the suit's penalties by
+hand from its description.
