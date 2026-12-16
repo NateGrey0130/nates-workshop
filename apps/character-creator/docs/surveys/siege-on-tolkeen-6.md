@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege — survey
 
-**Status:** `importing` — the 4 creatures of Beasts of War (printed 73-80) and the 5 Tolkeen weapons (Portable Bunker, TW Volcan Wing, Volcan Flying Saucer, TW Sling Scout, TW Demon Barge, printed 52-59) and the 4 animal-borne platforms (EGM Missile Bunker, Weapon Throne, Lightning Fortress, Beast Tank, printed 68-73) are in. Dynamo Armor, the 43 notable NPCs and the gear are still to come. (2026-12-16)
+**Status:** `importing` — the 4 creatures of Beasts of War (printed 73-80) and the 5 Tolkeen weapons (Portable Bunker, TW Volcan Wing, Volcan Flying Saucer, TW Sling Scout, TW Demon Barge, printed 52-59) and the 4 animal-borne platforms (EGM Missile Bunker, Weapon Throne, Lightning Fortress, Beast Tank, printed 68-73) and 5 notable NPCs (the four Warlords and King Creed, printed 43-51 and 81-84) are in. Dynamo Armor, the other 38 notable NPCs and the gear are still to come. (2026-12-16)
 
-**Rows citing this book:** vehicles 9, creatures 4
+**Rows citing this book:** vehicles 9, notable_npcs 5, creatures 4
 
 Slug `siege-on-tolkeen-6`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 6 - Coalition Wars - Final Siege.pdf`, 226 PDF pages,
@@ -317,3 +317,4 @@ menu.
 | 2026-12-16 | `pal/data/siege-on-tolkeen-6-creatures` | batch 1: 4 creatures (one playable, the Chatterling) with 17 attacks, `~552-siege-on-tolkeen-6-creatures.sql`; catalog-diff --remote that day matched 0 of the 4. The Sail Ray's war fittings and the Craaphery control vehicle stay prose in each description |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-6-tolkeen-weapons` | the 5 Tolkeen weapons of printed 52-59 as 5 vehicles with 38 locations and 12 weapons, `~553-siege-on-tolkeen-6-tolkeen-weapons.sql`; catalog-diff --remote that day matched 0 of the 5. The Volcan Wing and Saucer are two rows naming each other (`BOOK-INGEST-AUDIT.md` F167); the Portable Bunker, with no locomotion, is `vehicle_class` `other`. The two Iron Juggernauts stay held from Book of Magic, not compared |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-6-beast-platforms` | the 4 animal-borne weapon platforms of printed 68-73 as 4 vehicles (`vehicle_class` `other`) with 18 locations and 13 weapons, `~554-siege-on-tolkeen-6-beast-platforms.sql`; catalog-diff --remote that day matched 0 of the 4 (the Weapon Throne is not the Warthrone). Each carrier's own stats are not printed with the platform, so its speed rule and what it adds stay prose in the row; the Lightning Fortress and Beast Tank lists, interleaved in the cache on printed 72, were split by item numbering |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-6-warlords-creed` | the four Warlords (Thadeus Grimm, Umbra, Firesol, Stygian, printed 43-51) and King Robert Creed (printed 81-84) as 5 notable NPCs with 32 attacks, `~555-siege-on-tolkeen-6-warlords-creed.sql`; catalog-diff --remote that day matched 0 of the 5. Grimm's Electrone, gauntlets, Bio-Harness and Bio-Wizard eye and Umbra's Psi-Slayer powers stay prose in each row; restated catalog weapons and spells are prose, not catalog rows. Warlord Scard is batch `-6-circle-a` |
