@@ -7847,3 +7847,30 @@ followers in prose is **not measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. builds the retinue by hand from the
 allies note.
+
+### F164 - low - one stat block for two characters has no shape, so the Twins copy into a campaign as one combatant
+
+Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil, printed 85-86,
+gives the White Knights' Hack and Slash one stat block: two brothers with the
+same figures and the same kit, who fight together.
+
+`notable_npcs` (migration 072, `db/schema.sql`) has one row per character
+and no count, and `campaigns/[id]/npcs/from-notable.js` (read 2026-12-16)
+writes one `characters` row per call, keyed by `slug`, with an optional
+`name`. So `apps/character-creator/db/~549-siege-on-tolkeen-5-white-knights.sql`
+(branch `pal/data/siege-on-tolkeen-5-white-knights`) carries them as one row,
+`the-twins-hack-and-slash`, by the plan ruling of 2026-12-15 (not taken: two
+rows with the same figures). A G.M. who copies the row gets one combatant;
+the second brother is a second copy, renamed by hand. Lady White's implanted
+cyber-armor and the lieutenants' worn armor in the same batch are `F162`'s
+shape, and are not filed again here.
+
+**Proposal:** none to build now. If wanted, a `count` on `notable_npcs`,
+read by `from-notable.js` to write that many characters with numbered names,
+would cover any printed pair or squad. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the schema, the endpoint
+and the script above, read 2026-12-16. How many held notable NPCs are one
+block for several characters is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. copies the row twice and renames one.
