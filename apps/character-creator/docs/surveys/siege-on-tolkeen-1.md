@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition — survey
 
-**Status:** `importing` — batch 1 (the two notable NPCs) in; the artifacts, vehicles and skill batches to come. (2026-12-15)
+**Status:** `importing` — batches 1 and 2 (the two notable NPCs; six legendary artifacts and two TK guns) in; the vehicle and skill batches to come. (2026-12-15)
 
-**Rows citing this book:** notable_npcs 2
+**Rows citing this book:** gear 8, notable_npcs 2
 
 Slug `siege-on-tolkeen-1`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 1 - Coalition Wars - Sedition.pdf`, 162 PDF pages,
@@ -265,3 +265,4 @@ Candidates for `BOOK-INGEST-AUDIT.md`, not filed:
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (162 pp), survey written, offset +1 verified |
 | 2026-12-15 | `pal/data/siege-on-tolkeen-1-npcs` | batch 1: 2 notable NPCs, the Great Purple Mage (120-122) and Old Matt (126), figures off page renders; `notable_npcs` 1024 -> 1026 in production; `~532` applied `--remote` before the merge |
+| 2026-12-15 | `pal/data/siege-on-tolkeen-1-artifacts` | batch 2: 8 gear rows, six legendary artifacts (the Book of Ten, Poor Yorick, Ironbane, the Founder's Stone, the Nine Rings of Elder, the Mobius, 37-49) and two TW guns (TK Rifle 62-63, TK-60 Light Machinegun 63), figures off page renders. The Thirteen Mysteries (44-45) is a prophecy table, not a row; the TW Light Flamethrower (64) is the held TW Flamethrower reprinted; the Orb and Key of Solomon left out. `~533` applied `--remote` before the merge |
