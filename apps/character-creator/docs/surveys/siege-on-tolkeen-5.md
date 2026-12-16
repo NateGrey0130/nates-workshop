@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil — survey
 
-**Status:** `importing` — batch 1 is in: the 5 Boulder Ridge notable NPCs (55-61). The White Knights, the Hounds of Hell, Jack's Hacks and up to three unique magic items remain; no class, spell, skill, psionic, vehicle or new creature is defined. (2026-12-16)
+**Status:** `importing` — batches 1 and 2 are in: the 5 Boulder Ridge notable NPCs (55-61) and the 8 White Knights rows (74-86). The Hounds of Hell, Jack's Hacks and up to three unique magic items remain; no class, spell, skill, psionic, vehicle or new creature is defined. (2026-12-16)
 
-**Rows citing this book:** notable_npcs 5
+**Rows citing this book:** notable_npcs 13
 
 Slug `siege-on-tolkeen-5`. Cached from
 `Rifts - Siege on Tolkeen 5 - Coalition Wars - Shadows of Evil.pdf`, 114 PDF
@@ -288,6 +288,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`, to be checked against what
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-5-boulder-ridge` | batch 1: 5 notable NPCs (Elderroc, Blue Stone, Pure Spring, Kravenmaw, Fireheart, 55-61) with 27 attacks, `~548-siege-on-tolkeen-5-boulder-ridge.sql`; the commanded followers filed as `BOOK-INGEST-AUDIT` `F163` |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-5-white-knights` | batch 2: 8 notable NPCs (Lady White, Silent Wind, Tank, Ice Man, Enerton the Destroyer, Giz the Fixer, Malcolm, The Twins Hack and Slash as one row, 74-86) with 75 attacks, `~549-siege-on-tolkeen-5-white-knights.sql`; the two-character block filed as `BOOK-INGEST-AUDIT` `F164` |
 
 ### What remains
 
