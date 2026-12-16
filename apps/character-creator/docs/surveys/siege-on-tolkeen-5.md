@@ -317,6 +317,7 @@ not taken.
 
 ### What remains
 
-Not pasted: `source-coverage.mjs` reports per registered book and this slug
-was not in `scripts/books.json` when the survey was written. No row cites the
-book, so everything in the extraction plan remains.
+`node scripts/source-coverage.mjs --remote`, 2026-12-16, after batch 4 was
+applied: `siege-on-tolkeen-5  22 / 0` (22 traceable rows, none other).
+Nothing in the extraction plan remains: items 1-4 are in, and item 5 is out
+by ruling 2.
