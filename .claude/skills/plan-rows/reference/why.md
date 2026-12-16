@@ -59,6 +59,16 @@ outstanding-work plan planned ran as 107 briefs.
 Every book row's first worker capped in the 2026-10-20 book-imports plan (ten
 rows).
 
+## Before a brief is written, 7: where the survey is
+
+The first version of this rule (#2467, 2026-12-08) looked for
+`docs/surveys/<slug>.md` at the repo root, where no survey has lived since
+#362 moved them under `apps/character-creator/`, so the file check could
+never find one. It also ran `node scripts/sourcebooks.mjs --check`, which
+only reports a stale Sourcebooks list and lists no book that is surveyed
+but not yet imported. Fixed 2026-12-15, before the Siege on Tolkeen
+imports were planned.
+
 ## Starting the driver: the scheduled tick, not a session hand-off
 
 Measured 2026-11-21 on the Splynn plan: the app refused

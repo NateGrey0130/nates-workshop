@@ -90,12 +90,17 @@ other fact lives in a pull request. The measurement behind this is in
    commit it names, then `git branch -D <branch>`, so the shipping row's
    `checkout -b` does not find the name taken.
 7. **A survey row is not written for a book that is already surveyed.** After
-   `git fetch origin`, check `origin/main`, not a stale tree: from a tree at `origin/main`, run
-   `node scripts/sourcebooks.mjs --check` (a surveyed book is not listed) and
-   look for `docs/surveys/<slug>.md` with
-   `git ls-tree origin/main docs/surveys/<slug>.md`. Also run
-   `gh pr list --state all --search "<slug>-survey"` for a survey PR that is
-   open or merged. A book that is already surveyed has its survey rows
+   `git fetch origin`, check `origin/main`, not a stale tree: run
+   `git show origin/main:apps/character-creator/docs/surveys/<slug>.md`
+   and read its `**Status:**` line. Any status but `cached` is a surveyed
+   book (the statuses are in `apps/character-creator/docs/surveys/README.md`).
+   A Marvel survey, `apps/marvel-heroes/docs/surveys/<slug>.md`, has no
+   Status line, so the file being on `origin/main` is enough. For a
+   survey still in review, run
+   `gh pr list --state open --search "Survey in:title"` and read each one's
+   files for that survey path: one PR can survey several books (#2516 took
+   all six Siege on Tolkeen books on one branch), so its branch need not
+   name the slug. A book that is already surveyed has its survey rows
    dropped, and Nate is told which. Six plans of 2026-12-08 were armed for
    books whose survey PRs (#2461-#2466) had merged hours earlier, and every
    driver run dropped both rows.
