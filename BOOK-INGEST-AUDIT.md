@@ -7966,3 +7966,39 @@ count above, read 2026-12-16.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. reads the docked figures off the two
 descriptions.
+
+### F168 - low - a worn item that grants its wearer spells, a P.P.E. pool and bonuses has no shape, so the Quicksilver Mask's 177 spells and the Dynamo Armor's nine are prose
+
+Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege prints two worn items
+whose main job is to make the wearer a caster. Dynamo Armor (printed 65-66)
+gives a 333 P.P.E. pool, a ley line draw of 10 P.P.E. per melee round, nine
+spells cast at the wearer's level, +2 to save vs magic and +4 vs possession
+and mind control, and five defects, two of them counted by a die roll of uses.
+The Quicksilver Mask (printed 112-114) gives its own 250 P.P.E. store
+regenerating 10 an hour, 177 spells of levels 1 to 8 cast at 8th level, a
+false alignment, save bonuses, a P.B. bonus and 1D6x10+60 M.D.C.
+
+`gear` (`db/schema.sql`, read 2026-12-16) has `mdc`, `payload` and
+`description`, and no column for spells granted, a P.P.E. pool or a bonus to
+the wearer. So `apps/character-creator/db/~561-siege-on-tolkeen-6-dynamo-quicksilver.sql`
+(branch `pal/data/siege-on-tolkeen-6-dynamo-quicksilver`) puts the Armor's 300
+main-body M.D.C. in `mdc`, both pools in `payload` as text, and every spell,
+bonus and defect in `description`. A character carrying either item gets no
+spell on the sheet, no P.P.E. and no save bonus. F154 records the same gap for
+a super ability, F165 for an intelligent weapon's wielder bonus and F161 for
+an armor's mobility penalties; none covers an item granting spells.
+Production holds 8 `gear` rows (4 `magic`, 3 `weapon`, 1 `gear`) whose
+description names P.P.E. and says spells, spell knowledge or can cast
+(`q.mjs --remote`, 2026-12-16, a pattern count); how many of them grant the
+bearer spells was **not read** row by row.
+
+**Proposal:** none to build now. If wanted, a `grants` JSON on `gear` (spell
+names resolved against `spells`, a P.P.E. pool and its recovery, save and
+attribute bonuses) that the sheet applies while the item is carried, the
+shape F154 proposes for super abilities. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the schema, the script
+and the count above, read 2026-12-16.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player copies the item's spells and
+bonuses onto the sheet by hand.
