@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege — survey
 
-**Status:** `surveyed` — inventory, production diff and a six-batch plan; nothing imported. (2026-12-14)
+**Status:** `importing` — batch 1 of the six-batch plan is in: the 4 creatures of Beasts of War (Chatterling, Threno Bat-Thing, Wind-Water Sail Ray, Craaphery Demon Snake, printed 73-80). Vehicles, the 43 notable NPCs and the gear are still to come. (2026-12-16)
 
-**Rows citing this book:** none
+**Rows citing this book:** creatures 4
 
 Slug `siege-on-tolkeen-6`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 6 - Coalition Wars - Final Siege.pdf`, 226 PDF pages,
@@ -314,3 +314,4 @@ menu.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (226 pp), survey written, offset +1 verified |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-6-creatures` | batch 1: 4 creatures (one playable, the Chatterling) with 17 attacks, `~552-siege-on-tolkeen-6-creatures.sql`; catalog-diff --remote that day matched 0 of the 4. The Sail Ray's war fittings and the Craaphery control vehicle stay prose in each description |
