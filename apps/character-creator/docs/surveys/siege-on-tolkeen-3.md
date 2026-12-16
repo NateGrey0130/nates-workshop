@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge — survey
 
-**Status:** `importing` — batches 1-3 in: the 1st Calgary Volunteers and the Caliber Street Irregulars (17-30), the Vultures of Tolkeen and the Jorukeva (30-40), then Kado and company and the Dark Cabal (40-55), 27 notable NPCs. Batch 4 remains under *Extraction plan*. (2026-12-16)
+**Status:** `imported` — the plan is done: batches 1-4 in, 27 notable NPCs (17-55) and the Shadow Dragon creature (109-112). Batch 5 was ruled out; what was left on purpose, and the rulings taken, are under *Extraction plan*. (2026-12-16)
 
-**Rows citing this book:** notable_npcs 27
+**Rows citing this book:** notable_npcs 27, creatures 1
 
 Slug `siege-on-tolkeen-3`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 3 - Coalition Wars - Sorcerers_ Revenge.pdf`,
@@ -259,10 +259,24 @@ What is deliberately left, with the reason for each:
 - The adventure (96-100), Blitzkrieg (101-108), the opening fiction (6-8),
   the Vanguard history (55-59), Operation Falling Star and the Meganomicon
   (40-42, 49-51) - adventure and lore; the last two have no stats.
+- Batch 5, enriching the four held Iron Juggernaut rows - ruled out (below).
+
+Rulings taken (Nate approved the plan with no changes on 2026-12-15, taking
+the recommended option on each):
+
+- The three generic Simvan ranks (Heska, Guress, Throka) went in as notable
+  NPC rows, named as printed. Not taken: leave them out as templates.
+- The Shadow Dragon is one creature row with both tiers: the ancient dragon's
+  or Dragon King's shadow stored, the adult dragon's shadow in `pools_note`
+  and in each attack's note. Not taken: two rows.
+- The four held Iron Juggernaut rows are not enriched from this book: that is
+  an update to held rows, which `vessel-sql.mjs` does not build. Not taken:
+  enrich them in place.
 
 ## Schema gaps
 
-Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+Candidates for `BOOK-INGEST-AUDIT.md`. The second was filed as a finding with
+the Shadow Dragon batch (2026-12-16); the other three stay candidates.
 
 - An organization-wide class modifier: the Vanguard notes (60) change Hand to
   Hand upgrade cost and open five skill categories for any of four O.C.C.s.
@@ -279,6 +293,8 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 
 ## Open for Nate
 
+All three answered 2026-12-15; see *Rulings taken* under *Extraction plan*.
+
 1. Do the three generic Simvan ranks go in as notable NPC rows (recommended:
    yes, named as printed), or stay out as templates?
 2. Is batch 5 wanted - enriching the four held Juggernaut rows from this
@@ -294,8 +310,9 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-16 | `pal/data/siege-on-tolkeen-3-vultures-jorukeva` | batch 2: 8 notable NPCs, the Vultures of Tolkeen (Lord Murgesh and the three generic Simvan ranks Heska, Guress and Throka, named as printed per Nate's 2026-12-15 ruling; 30-37) and the Jorukeva (Joromir, Rusemel, Keridu, Vallacon; 37-40), with 45 attacks. Each rider's mount (Fury Beetle, Rhino-Buffalo, Ostrasaurus) is prose in the rider's `weapons_and_equipment`, not a creature row; Vallacon's printed self-reference for his weapons is read as Joromir's and says so. Production matched none of the eight (`--remote`, 2026-12-16). No new app gap beyond the two *Schema gaps* already lists (rank templates, mounts with no link). Catalog moved by notable_npcs +8 (1062 to 1070). `~543` applied `--remote` before the merge |
 | 2026-12-16 | `pal/data/siege-on-tolkeen-3-kado-dark-cabal` | batch 3: 9 notable NPCs, Kado and company (Major Jara Kado, Talon Bircheley, the Revenant, Skeevo Challis, Redmoon, Gr'tkkt; 40-49) and the Dark Cabal (Lord Ultim, Lagouda the Hideous, Galvan Darkseed; 49-55), with 38 attacks. Every weapon, TW armor and vehicle is prose and attacks, not gear rows; armor-only M.D.C. in `bonuses_note`; Gr'tkkt's body locations and its separate 64 M.D.C. organism in `bonuses_note`, `mdc` the body's 400; Redmoon's three forms and her die-twice rule in `natural_abilities`; skills printed only as bonuses (Ultim, Darkseed) kept as prose in `skills_note`, not as invented totals. Operation Falling Star and the Meganomicon stay lore. Production matched none of the nine (`--remote`, 2026-12-16). No new app gap beyond the two *Schema gaps* already lists. Catalog moved by notable_npcs +9 (1070 to 1079). `~544` applied `--remote` before the merge |
 
+| 2026-12-16 | `pal/data/siege-on-tolkeen-3-shadow-dragon` | batch 4, the last: 1 creature, the Shadow Dragon (109-112), with 6 attacks, as one row with both tiers per the 2026-12-15 ruling: the ancient dragon's or Dragon King's shadow stored, the adult dragon's shadow in `pools_note` and each attack's note. `mdc` and `ppe` NULL, the 20% rule and the printed ranges in `pools_note`, filed as `BOOK-INGEST-AUDIT.md` F159; flight in `pools_note`. The Dragon Kings' typical figures and the penalties to the creator stay lore. Production matched neither Shadow Dragon nor Shadow Dragon Essence (`--remote`, 2026-12-16). Catalog moved by creatures +1. `~545` applied `--remote` before the merge |
+
 ### What remains
 
-Batch 4 of the extraction plan (the Shadow Dragon), and batch 5 if
-Nate rules for it. `source-coverage.mjs` reports registered books only, and
-this slug is not registered yet.
+Nothing from the extraction plan: batches 1-4 are in and batch 5 was ruled
+out. The *Schema gaps* candidates other than F159 stay unfiled.
