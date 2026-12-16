@@ -341,7 +341,7 @@ penalties are the shape F161 already records.
   the Founder's Stone or the Book of Ten scrolls was not checked.
 - `node scripts/source-coverage.mjs --remote`, run 2026-12-16 before this
   book's gear batch was applied, printed `siege-on-tolkeen-6  56 / 0` (56
-  traceable rows, none other); the two gear rows make it 58.
+  traceable rows, none other), and `siege-on-tolkeen-6  58 / 0` after it.
 
 ## Ledger
 
