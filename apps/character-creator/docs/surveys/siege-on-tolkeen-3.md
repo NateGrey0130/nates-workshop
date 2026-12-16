@@ -1,8 +1,8 @@
 # Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge — survey
 
-**Status:** `surveyed` — nothing imported; most of the book's stat blocks are already held from later books, and the gap is 27 notable NPCs and one creature. (2026-12-14)
+**Status:** `importing` — batch 1 in: the 1st Calgary Volunteers and the Caliber Street Irregulars, 10 notable NPCs (17-30). Batches 2-4 remain under *Extraction plan*. (2026-12-16)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 10
 
 Slug `siege-on-tolkeen-3`. Cached 2026-12-14 from
 `Rifts - Siege on Tolkeen 3 - Coalition Wars - Sorcerers_ Revenge.pdf`,
@@ -290,9 +290,11 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-14 | `pal/docs/siege-on-tolkeen-surveys` | cache built (114 pp), survey written, offset +1 verified |
+| 2026-12-16 | `pal/data/siege-on-tolkeen-3-calgary-caliber` | batch 1: 10 notable NPCs, the 1st Calgary Volunteers (Sir Bokobo, Ghilmon, Tronk, Yuryo, Chucklebones; 17-23) and the Caliber Street Irregulars (Musashi, El Cid, Jitter, Auger, Thankless; 23-30), with 63 attacks; every weapon and suit named in prose and attacks, not imported as gear; armor-only M.D.C. in `bonuses_note`, `mdc` the character's own (Musashi's main body 280, his locations in `bonuses_note`); the text layer's `!D4xlO`-style dice read as the dice they can only be. Production matched none of the ten (`--remote`, 1052 rows). No new app gap. Catalog moved by notable_npcs +10 (1052 to 1062). `~542` applied `--remote` before the merge |
 
 ### What remains
 
-Not pasted: `source-coverage.mjs` reports registered books, and this slug is
-not registered yet. No row cites this book, so everything in the extraction
-plan remains.
+Batches 2-4 of the extraction plan (the Vultures of Tolkeen and the Jorukeva,
+Kado and company with the Dark Cabal, and the Shadow Dragon), and batch 5 if
+Nate rules for it. `source-coverage.mjs` reports registered books only, and
+this slug is not registered yet.
