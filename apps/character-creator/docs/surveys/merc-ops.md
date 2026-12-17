@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `surveyed` — nothing shipped yet; 16 notable NPCs, about 19 vehicles and power armours and about 190 gear rows are the import. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-16)
+**Status:** `importing` — the first three Most Wanted are in (Gunther Black, Carl Dansinger, Frederic Hollingsworth; True Stats printed 21-33); the rest of the 16 notable NPCs, about 19 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 3
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -444,9 +444,8 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (161 pp, scan), survey written, offset verified |
+| 2026-12-17 | `pal/data/merc-ops-most-wanted-a` | Most Wanted 1-3, 3 notable NPCs (`~580-merc-ops-most-wanted-a.sql`): Gunther Black with Gungraal as real name (notice 19, True Stats 21-22), Carl Dansinger (notice 24-25, True Stats 27-28), Frederic Hollingsworth (notice 30, True Stats 32); every figure read off renders, the render correcting the cache on Dansinger's Zapper and Burster level (5th) and Hollingsworth's level (1st). None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1185 rows). The bounty rides in each description, since `notable_npcs` has no bounty column. Applied `--remote` before the merge. |
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` does not
-list `merc-ops` because the slug is not registered yet, so it has no
-per-book line until it is in `scripts/books.json` and a row cites it.
+Everything else in the extraction plan: Most Wanted 4-9, the Blue Dragoons, the vehicles and power armours, and the gear. The slug is registered in `scripts/books.json`.
