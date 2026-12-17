@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Nineteen vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73), the TR-004 Titan Heavy Combat Robot and TPA-101 Titan Footman (82-87), MageFire's Atlas and Flying Dragon power armour (155-156), the four GAW Improved ground vehicles, the M1A3 Abrams, M113 APC, 998 Hummer and Fast-Attack Vehicle (127-131), and the three GAW Improved fixed-wing aircraft, the A-10 Thunderbolt II, F-16C Falcon and C-130 Hercules (131-134), and the five GAW Improved helicopters, the Black Hawk, Apache, Super-Cobra, Kiowa Warrior and Chinook (134-137). One hundred and sixty gear rows are in: the two Northern Gun leftovers, the Blue-Green Laser Underwater Conversion Kit and the NG-T6 Taser Neural Disruptor (90-92), the nine Wellington Industries weapons (98-102), the eight Wilk's Laser Industries weapons and sixteen Wilk's optics, communications and sensor devices (102-107), 33 miscellaneous weapons, clothing, communications, surveillance, drug and construction items (107-113), 24 explosives, detonators, EOD and diving items (113-115), four field rations and nineteen field equipment items (115-118), five fortification, five medical and four optics items (118-119), and the two GAW armours and ten GAW M.D. weapons, howitzers and mortars (120, 124-127), the eleven Armstrong TW Armaments items (139-145), and the ten MageFire Weaponry guns and launchers (145-149); the MageFire grenades, specialty weapons and TW armours remain, 17 items by the inventory below. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
+**Status:** `imported` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Nineteen vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73), the TR-004 Titan Heavy Combat Robot and TPA-101 Titan Footman (82-87), MageFire's Atlas and Flying Dragon power armour (155-156), the four GAW Improved ground vehicles, the M1A3 Abrams, M113 APC, 998 Hummer and Fast-Attack Vehicle (127-131), and the three GAW Improved fixed-wing aircraft, the A-10 Thunderbolt II, F-16C Falcon and C-130 Hercules (131-134), and the five GAW Improved helicopters, the Black Hawk, Apache, Super-Cobra, Kiowa Warrior and Chinook (134-137). One hundred and seventy-eight gear rows are in: the two Northern Gun leftovers, the Blue-Green Laser Underwater Conversion Kit and the NG-T6 Taser Neural Disruptor (90-92), the nine Wellington Industries weapons (98-102), the eight Wilk's Laser Industries weapons and sixteen Wilk's optics, communications and sensor devices (102-107), 33 miscellaneous weapons, clothing, communications, surveillance, drug and construction items (107-113), 24 explosives, detonators, EOD and diving items (113-115), four field rations and nineteen field equipment items (115-118), five fortification, five medical and four optics items (118-119), and the two GAW armours and ten GAW M.D. weapons, howitzers and mortars (120, 124-127), the eleven Armstrong TW Armaments items (139-145), the ten MageFire Weaponry guns and launchers (145-149), and the eighteen MageFire grenades, specialty weapons and TW armours (149-155). Nothing in the extraction plan remains; what was deliberately left is listed under *What was not imported*. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** gear 160, vehicles 19, notable_npcs 16
+**Rows citing this book:** gear 178, vehicles 19, notable_npcs 16
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -17,8 +17,8 @@ line.*
 
 ## Page offset
 
-The slug is not in `scripts/books.json` yet (it is registered after this
-survey). **The manifest's `page_offset: 0` is right for only the back half of
+The slug is registered in `scripts/books.json` with the map below
+(`page_offset: 0` and an exception through printed 72). **The manifest's `page_offset: 0` is right for only the back half of
 the book.** The majority vote found 0 because printed 74-160 outnumber
 printed 1-71. The real map:
 
@@ -30,9 +30,8 @@ printed 1-71. The real map:
 
 To register: `page_offset: 0`, `page_offset_exceptions: [ { "printed_through":
 72, "offset": 1 } ]`, `printed_pages: 160` (the last folio, printed on the
-advertisement at cache p160; the manifest's 159 stops one short). Until the
-registry carries it, a script's `--offset 0` is wrong for every page before
-printed 73: pass `--offset 1` there. The sovietski entry is the precedent for
+advertisement at cache p160; the manifest's 159 stops one short). The
+sovietski entry is the precedent for
 a spread inside an exception.
 
 Checked by reading the printed folio on a render of the page foot at sixteen
@@ -462,6 +461,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; one filed.
 | 2026-12-17 | `pal/data/merc-ops-fortification-gaw-weapons` | 24 gear rows (`~594-merc-ops-fortification-gaw-weapons.sql`): five fortification items, Barbed Wire, Concertina Wire, Vibro-Wire, Megacrete and M.D. Armor Plating (118); five medical items, the Field Medic Kit, Hypo-Spray Injector and Mystic Bandages (118), Qwik-Clot and Universal Anti-Toxin (UAT) (119); four optics, Optic Glasses, the Basic Telescopic Sight, Laser Aimer Sight and Laser Designator (119); Golden Age Weaponsmiths' Mark I Flight Suit and Mark II Battlefield armour (120); and the GAW-21 Laser Assault Rifle, GAW-AT6 LAW Missile Launcher (124-125), GAW RPG-70 (125), the GAW-102 105mm, GAW-198 155mm and GAW-155 Electromagnetic howitzers (125-126) and the Commando 60mm and Sledgehammer 81mm mortars (126-127). Every figure read off renders, the render correcting the cache's `SD6` to 5D6 on 124. Megacrete prints a per-bag cost, so it is a row (the plan's ruling). None was held by any book in production by slug or name (`q.mjs --remote`, 2026-12-17); held and skipped: Protein Healing Salve (Rifts Ultimate Edition); the RUE Telescopic Scope and Hypodermic Gun, the New West Extra Armor Plating, the South America 2 H-11A Howitzer and BM-2 Backpack Mortar are different items. The GAW S.D.C. firearms, ammunition, accessories, incendiaries and knives (120-124) are left (ruling 5), and the GAW vehicles shipped in `~586`-`~588`. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-armstrong-tw` | 11 gear rows (`~595-merc-ops-armstrong-tw.sql`): Armstrong TW Armaments' Bug Zapper TW Rifle (139), Thunderbolt TW Shotgun (139-140), Bolter TW Sniper Rifle (140-141, with Stormspire's Sure-Shot knock-off as a sentence in its description), D-Pocket Pistol, Para-Stunner Pistol (141), Windscream TW Cannon (142), Swarm Bow TW Crossbow (142-143), TW Lightning Dagger (143), Demonbane Halberd (143-144), Medusa Goggles (144) and Mind Shatter Helmet (144-145); the citations run one page past the inventory's 138-144 because each block runs on. No differing figures and no app gap were found. None was held by any book in production by slug or name (`q.mjs --remote`, 2026-12-17; Wilk's 210 Pocket Pistol from New West is a different item). Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-magefire-guns` | 10 gear rows (`~596-merc-ops-magefire-guns.sql`): MageFire Weaponry's MP-1 TW Laser Pistol (145), MP-3 MageFire Bolt Pistol, MPR-4 E-Mag Splinter Pistol, MP-6 "Firebolt" Pistol, MR-10 MageFire Bolt Rifle (146), MR-12 E-Mag Splinter Rifle, MR-15 TW Particle Beam Rifle, MSR-1 "Vampire" Sniper Rifle (147), ML-20 TK Grenade Launcher (148) and TW EMP Cannon (148-149, its block running onto 149). Every figure read off renders, the render correcting the cache, which splits the MR-12 and MR-15 stat blocks across each other's columns and misreads the MR-15's 1D6x10+10. Slugs carry a `magefire-` prefix because the printed names do not name the maker. No differing figures and no app gap were found. None was held by any book in production (`catalog-diff --remote` and a search for MageFire, E-Mag and each model number, 2026-12-17); the held TW Firebolt Pistol (Federation of Magic) is a different maker's gun. The grenades from 149 on are left for the next batch. Applied `--remote` before the merge. |
+| 2026-12-17 | `pal/data/merc-ops-magefire-grenades-armor` | 18 gear rows (`~597-merc-ops-magefire-grenades-armor.sql`), the book's last batch: twelve MageFire TW grenades, Acid, Beehive, Darkness, Door Buster, Flashfire, Flare (150), Flying Explosive Disk, Nexus, Seeker-Bat, Sleep, TK Explosive (151) and Void (151-152), each carrying the section's shared throw range, rate and activation cost from 149; Skorblades (152), the Mystic Assault Glove (152-153) and the Death Ray Blaster (153); and the MA-2 TW Combat Mage Armor (153), MA-W1 TW Wraith Suit (154) and MA-7S Shining Swordsman TW Power Armor (154-155) as gear armour rows, as each Class line says (ruling 4). Eighteen, not the plan's 17: the TK Explosive is a twelfth grenade whose heading the cache lost. The cache reads MA-7S as MA-75; the render settles it. Every figure read off renders. None was held by any book in production (`catalog-diff --remote` and a keyword search, 2026-12-17; Wilk's Beehive Laser Grenade is a different item). The armours' M.D.C. by location is filed as `BOOK-INGEST-AUDIT.md` `F171`; the price bands, mobility penalties and granted spells are `F160`, `F161` and `F168`, already filed. Applied `--remote` before the merge. |
 
 ### Figures the book prints twice and differently
 
@@ -491,11 +491,12 @@ Nine vehicle figures, recorded the same way:
 | GAW-F16C Improved Falcon, wing missiles | six Wing Pylon Mounted Missiles (2 M.D.C. each) in the `M.D.C. by Location` list, 132 | four medium-range missiles and 16 mini-missiles on the wings in the weapon systems, 133; both are kept as printed, the location's note naming the other |
 | GAW-F16C Improved Falcon, air-to-ground missiles | payload four medium-range missiles, two per wing, 133 | rate of fire one at a time or volleys of up to nine in the same entry, 133; both are kept as printed in the weapon entry |
 
-Two gear figures, recorded the same way:
+Three gear figures, recorded the same way:
 
 | entry | as printed | as stored |
 |---|---|---|
 | Wilk's Holographic Mini-Camera, range | "1000 feet (305 km)", 107 | 1000 feet (305 m), since 1000 feet is 305 m |
+| MageFire Death Ray Blaster, P.P.E. per blast | 40 P.P.E. or 80 I.S.P. in the description, 30 P.P.E. on the Payload line, 153 | both kept: `payload` stores 40 and names the 30 |
 | GAW RPG-70, rounds | the cost line gives High Explosive 1D4 M.D. and M.D. Plasma 4D6 M.D.; the damage line gives Armor-Piercing/HEAT the equivalent of 1D4 M.D. and High Explosive 4D6 M.D., 125 | both kept as printed, the cost note naming the disagreement |
 
 One figure this book prints against a row production holds from another book,
@@ -505,6 +506,34 @@ skipped because production wins on a value difference:
 |---|---|---|
 | Diver's Watch, cost | 900 credits, 115 | 300, cited to Heroes Unlimited p.216 |
 
-### What remains
+### What was not imported
 
-Everything else in the extraction plan: the gear. The slug is registered in `scripts/books.json`.
+Nothing in the extraction plan remains (2026-12-17). Left on purpose, each
+with its reason under *Extraction plan*:
+
+- the Merc Ops organisation, bounty rules, mission types and Tolkeen
+  operations (7-18);
+- the wanted notices' Known Statistics and the Hook Line and Sinker
+  adventure seeds;
+- the Auto-G R.C.C. (48-49), held from D-Bees of North America;
+- the five Northern Gun vehicles and the held Northern Gun gear (ruling 7);
+- Chipwell's resold body armours (73);
+- the GAW S.D.C. firearms, ammunition, accessories, incendiaries and knives
+  (120-124, ruling 5);
+- the missile chart (158).
+
+Megacrete was imported as a row (`~594`), since it prints a per-bag cost; no
+detonator entry was found to be rules text alone: the Improvised Detonator
+prints no price and is a row with its materials cost in `cost_note`.
+
+### Choices taken during the import
+
+The nine rulings above, each taken as recommended (Nate, 2026-12-16: take the
+recommended option on every ruling), with the ledger's own choices: the
+Rush of this book stored as Synthetic Adrenaline (Rush), a different drug
+from Juicer Uprising's; the one pepper spray keeping its printed name, Olterak
+Mace Spray; the Snorkel Kit and the Weapon Cleaning and Repair Kits imported
+beside held Heroes Unlimited items that print other figures; the Cutting
+Charge and the Hard Dome Shelter as one row per printed version; MageFire
+slugs carrying a `magefire-` prefix; and the Death Ray Blaster's two P.P.E.
+figures both stored. The slug is registered in `scripts/books.json`.
