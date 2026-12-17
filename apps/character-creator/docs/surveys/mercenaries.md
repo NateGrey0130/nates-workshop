@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) are in; the O.C.C.s, NPCs, creatures, vehicles and the rest of the gear are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The O.C.C.s, NPCs, creatures and vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
 
-**Rows citing this book:** gear 12
+**Rows citing this book:** gear 15
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -385,8 +385,8 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   Start pages come from the Contents (render); end pages from where the
   next heading falls.
 - Whether Merc Ops or any other later book reprints the nine O.C.C.s.
-- Whether the held Naruni, Northern Gun and Gladius rows carry this book's
-  figures, and whether the Underseas torpedoes are the Iron Heart ones.
+- (Answered since by batch 11: the held Naruni, Northern Gun and Gladius
+  rows and the Underseas torpedoes are compared under the Ledger.)
 - Whether the Thing at the End of the Tunnel (158) has a full stat block;
   the Guardian (158) and the Conqueror (159) do.
 - What printed page 40 held beyond the Contents' two headings.
@@ -397,6 +397,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (162 pp, scan), survey written, offset verified |
 | 2026-12-16 | `pal/data/mercenaries-wellington` | batch 11, Wellington part: 12 gear rows (`~562-mercenaries-wellington.sql`): MP-10 pistol, MP-23A SMG, WI-2E, WI-10 and WI-20 rounds, WI-23, WI-GL4, WI-GL20, WI-40M, Light, Medium and Heavy SAWS; every figure read off a 200 dpi render. Applied `--remote` before the merge. No land-mine row (the book makes them Northern Gun's); the WI-15 and WI-20 lasers get no row (restatements of the NG-33 and NG-L5). The WI-GL21 rifle model rides in the WI-GL20 row. |
+| 2026-12-16 | `pal/data/mercenaries-naruni-gear` | batch 11, Naruni and Iron Heart part: 3 gear rows (`~563-mercenaries-naruni-gear.sql`): NE-1000 Modified Plasma Ejector Rifle (124), NE-C20 Camouflage Variable Armor (124-125), Naruni Camouflage Sheets (125); figures off renders. Applied `--remote` before the merge. The Iron Heart torpedoes and depth charge (117) agree with the held rows and get none (ruling 6); the NE-4, NE-10, NE-50, NE-200 and the four force fields are held reprints (ruling 4), compared below. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -425,8 +426,23 @@ production rows. Production wins (ruling 4); nothing here changes them.
   80-104 lbs by size. Kick: this book 1D6 M.D., production 1D4. This book's
   +1 on initiative and +1 attack per melee are not in the production row.
 
+Read off renders of printed 117 and 122-126 during the Naruni batch:
+
+- Iron Heart Torpedoes, mini, light, medium and heavy (117): agree with
+  production's Torpedo rows (Underseas p.117) in damage, range, cost and
+  M.D.C. The depth charge agrees with `depth-charge` (Japan p.129). No rows.
+- NE-4, NE-10, NE-50, NE-200 (122-123): agree with production in weight,
+  damage, range, payload and cost.
+- Naruni personal force fields (125-126): this book names them N-F10A,
+  N-F20A, N-F40A and N-F50A; production holds N-F12A, N-20A, N-40A and
+  N-50A. Costs: this book 40,000 / 60,000 / 120,000 / 200,000 credits,
+  production 25,000 / 50,000 / 90,000 / 170,000. E-clip duration: this book
+  12 / 10 / 8 / 6 hours, production 12 / 8 / 4 / none stored. Robot-sized
+  versions: this book "20 times as much", production per-model figures.
+  M.D.C. 45 / 75 / 110 / 160 and weight 8 / 10 / 15 / 15 lbs agree.
+
 ### What remains
 
-Everything in the extraction plan except the Wellington part of batch 11. `source-coverage.mjs --remote` (run
+Everything in the extraction plan except batch 11, which is done. `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
