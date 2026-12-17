@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The O.C.C.s, NPCs, creatures and vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) are in. The O.C.C.s, NPCs, creatures and the other vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
 
-**Rows citing this book:** gear 15
+**Rows citing this book:** gear 15, vehicles 4
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -398,6 +398,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (162 pp, scan), survey written, offset verified |
 | 2026-12-16 | `pal/data/mercenaries-wellington` | batch 11, Wellington part: 12 gear rows (`~562-mercenaries-wellington.sql`): MP-10 pistol, MP-23A SMG, WI-2E, WI-10 and WI-20 rounds, WI-23, WI-GL4, WI-GL20, WI-40M, Light, Medium and Heavy SAWS; every figure read off a 200 dpi render. Applied `--remote` before the merge. No land-mine row (the book makes them Northern Gun's); the WI-15 and WI-20 lasers get no row (restatements of the NG-33 and NG-L5). The WI-GL21 rifle model rides in the WI-GL20 row. |
 | 2026-12-16 | `pal/data/mercenaries-naruni-gear` | batch 11, Naruni and Iron Heart part: 3 gear rows (`~563-mercenaries-naruni-gear.sql`): NE-1000 Modified Plasma Ejector Rifle (124), NE-C20 Camouflage Variable Armor (124-125), Naruni Camouflage Sheets (125); figures off renders. Applied `--remote` before the merge. The Iron Heart torpedoes and depth charge (117) agree with the held rows and get none (ruling 6); the NE-4, NE-10, NE-50, NE-200 and the four force fields are held reprints (ruling 4), compared below. |
+| 2026-12-16 | `pal/data/mercenaries-iron-heart-ground` | batch 8, ground part: 4 vehicles (`~564-mercenaries-iron-heart-ground.sql`): Iron Hammer Main Battle Tank (107-109), Iron Fist Medium Tank (109-110), Iron Bolt Missile Vehicle (110-111), Iron Maiden APC-10 (111-112), with 32 locations and 17 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Applied `--remote` before the merge. Book-internal oddities are listed below. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -441,8 +442,21 @@ Read off renders of printed 117 and 122-126 during the Naruni batch:
   versions: this book "20 times as much", production per-model figures.
   M.D.C. 45 / 75 / 110 / 160 and weight 8 / 10 / 15 / 15 lbs agree.
 
+Book-internal oddities found during the Iron Heart ground batch (printed
+107-112), kept as notes on the rows, not corrected:
+
+- Iron Hammer: its M.D.C. table names the "Side Mini-Missile Launchers (2)",
+  while its weapon list describes two side-mounted Medium-Range Missile
+  Launchers. The location keeps the table's name with a note.
+- Iron Bolt ML-12: the sentence giving its typical missile load is cut off
+  in print; the weapon row says so.
+- The OCR cache reads the Iron Hammer's main body as 630; the render prints
+  650, which is what was stored.
+
 ### What remains
 
-Everything in the extraction plan except batch 11, which is done. `source-coverage.mjs --remote` (run
+Everything in the extraction plan except batch 11, which is done, and the
+four ground vehicles of batch 8 (the three air and three water Iron Heart
+vehicles remain). `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
