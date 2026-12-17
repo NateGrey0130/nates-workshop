@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Eleven vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73), the TR-004 Titan Heavy Combat Robot and TPA-101 Titan Footman (82-87), MageFire's Atlas and Flying Dragon power armour (155-156), and the four GAW Improved ground vehicles, the M1A3 Abrams, M113 APC, 998 Hummer and Fast-Attack Vehicle (127-131); about 8 vehicles and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
+**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Fourteen vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73), the TR-004 Titan Heavy Combat Robot and TPA-101 Titan Footman (82-87), MageFire's Atlas and Flying Dragon power armour (155-156), the four GAW Improved ground vehicles, the M1A3 Abrams, M113 APC, 998 Hummer and Fast-Attack Vehicle (127-131), and the three GAW Improved fixed-wing aircraft, the A-10 Thunderbolt II, F-16C Falcon and C-130 Hercules (131-134); about 5 vehicles and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** vehicles 11, notable_npcs 16
+**Rows citing this book:** vehicles 14, notable_npcs 16
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -451,6 +451,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; one filed.
 | 2026-12-17 | `pal/data/merc-ops-old-glory-chipwell` | 3 vehicles with 28 locations and 13 weapon entries (`~584-merc-ops-old-glory-chipwell.sql`): Old Glory, the Blue Dragoons' modified NE-J2 Juggernaut (61-63, ruling 1; the stock tank stays the Mercenaries row), the Chipwell CAI-V50 Vampire Combat Armor Mark II as a vehicle (70-72, ruling 2) and the CAI-77 Sky Power Armor (72-73), with the Land Roamer as a sentence in its description (ruling 3). Old Glory and the CAI-V50 cite wider pages than the plan's 61-62 and 70-71 because their blocks run on. Every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Chipwell's resold body armours (73) are left, as planned. The missing base-vehicle link is filed in `BOOK-INGEST-AUDIT.md`. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-titan-magefire-armor` | 4 vehicles with 34 locations and 12 weapon entries (`~585-merc-ops-titan-magefire-armor.sql`): the TR-004 Titan Heavy Combat Robot (82-85) and TPA-101 Titan Footman Power Armor (85-87; its weapons run onto 87), and MageFire's Atlas Enhanced Strength Power Armor (155-156) and Flying Dragon Power Armor (156), both as vehicles (ruling 4). The Atlas's Giant-feature M.D.C. rides in each location's `mdc_note`. Every figure read off renders. None was held by any book in production (`catalog-diff --remote`; TR-001, the Atlas Mark I Assault Robot and the Sea Dragon are different machines). Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-gaw-ground` | 4 vehicles with 26 locations and 9 weapon entries (`~586-merc-ops-gaw-ground.sql`): Golden Age Weaponsmiths' GAW-M1A3 Improved Abrams (127-128), GAW-M113 Improved APC (128-129), GAW-998 Improved Hummer (129-130) and Fast-Attack Vehicle dune buggy (130-131; its weapons run onto 131). Every figure read off renders, the render correcting the cache's `SD6` to 5D6 on 128 and 129. None was held by any book in production (`catalog-diff --remote`; the Neo-Abrams M10A1 of South America 2 and the Heroes Unlimited M-113 Personnel Carrier are different machines). The Hummer prints no weapon of its own, so its one weapon row describes the roof mount. Applied `--remote` before the merge. |
+| 2026-12-17 | `pal/data/merc-ops-gaw-fixed-wing` | 3 vehicles with 19 locations and 6 weapon entries (`~587-merc-ops-gaw-fixed-wing.sql`): Golden Age Weaponsmiths' GAW-A-10 Improved Thunderbolt II (131-132), GAW-F16C Improved Falcon (132-133) and GAW-130 Improved Hercules (133-134). Every figure read off renders, folio 131 confirmed on the render. None was held by any book in production (`catalog-diff --remote`; Coalition Navy's GAW-F14 Improved Super-Tomcat is a different aircraft). The Hercules prints no weapons, so it has no weapon rows. Applied `--remote` before the merge. |
 
 ### Figures the book prints twice and differently
 
@@ -466,7 +467,7 @@ Stats value and names the wanted notice's beside it.
 | Krane T'zaka, height | 6 ft 2 in (1.9 m), notice 57-58 | 6 ft 4 in (1.92 m), True Stats 59 |
 | Krane T'zaka, weight | 240 lbs (108 kg), notice 57-58 | 220 lbs (99 kg), True Stats 59 |
 
-Seven vehicle figures, recorded the same way:
+Nine vehicle figures, recorded the same way:
 
 | entry | one printing | the other |
 |---|---|---|
@@ -477,7 +478,9 @@ Seven vehicle figures, recorded the same way:
 | GAW Fast-Attack Vehicle, speed | 120 mph (192 mph) maximum in the speed line, 130 | 90 mph top road speed in the introduction, 130; `speed_ground` keeps the printed line and names the other |
 | GAW Fast-Attack Vehicle, box launchers | one Box Style Missile Launcher (10 M.D.C. each) in the `M.D.C. by Location` list, 130 | two launchers in weapon system 2, 131; both are kept as printed, the location's note naming the other |
 | GAW-M113 APC, mini-missile launcher | payload six mini-missiles, weapon system 2, 129 | sold with six High Explosive and six Fragmentation (twelve), 129; both are kept as printed in the weapon entry |
+| GAW-F16C Improved Falcon, wing missiles | six Wing Pylon Mounted Missiles (2 M.D.C. each) in the `M.D.C. by Location` list, 132 | four medium-range missiles and 16 mini-missiles on the wings in the weapon systems, 133; both are kept as printed, the location's note naming the other |
+| GAW-F16C Improved Falcon, air-to-ground missiles | payload four medium-range missiles, two per wing, 133 | rate of fire one at a time or volleys of up to nine in the same entry, 133; both are kept as printed in the weapon entry |
 
 ### What remains
 
-Everything else in the extraction plan: the GAW jets, transports and helicopters, and the gear. The slug is registered in `scripts/books.json`.
+Everything else in the extraction plan: the GAW helicopters, and the gear. The slug is registered in `scripts/books.json`.
