@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `importing` — Most Wanted 1-6 are in (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell; True Stats printed 21-46); the other 9 of the 16 notable NPCs, about 19 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
+**Status:** `importing` — Most Wanted 1-9 are in (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59); the other 6 of the 16 notable NPCs (the Blue Dragoons), about 19 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** notable_npcs 7
+**Rows citing this book:** notable_npcs 10
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -446,6 +446,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (161 pp, scan), survey written, offset verified |
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-a` | Most Wanted 1-3, 3 notable NPCs (`~580-merc-ops-most-wanted-a.sql`): Gunther Black with Gungraal as real name (notice 19, True Stats 21-22), Carl Dansinger (notice 24-25, True Stats 27-28), Frederic Hollingsworth (notice 30, True Stats 32); every figure read off renders, the render correcting the cache on Dansinger's Zapper and Burster level (5th) and Hollingsworth's level (1st). None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1185 rows). The bounty rides in each description, since `notable_npcs` has no bounty column. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-b` | Most Wanted 4-6, 4 notable NPCs (`~581-merc-ops-most-wanted-b.sql`): Daniel Simmons (notice 34-35, True Stats 36-37), Martin Cotswoller with Martin Louis Cotswoller as real name (notice 38-39, True Stats 41), Kindra Maxwell (True Stats 44-45) and Catrina Maxwell (True Stats 45-46; notice 42-43), the twins as two rows (ruling 9); every figure read off renders, the render correcting the cache on Catrina's initiative and laser targeting bonus (+1). None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1188 rows). Applied `--remote` before the merge. |
+| 2026-12-17 | `pal/data/merc-ops-most-wanted-c` | Most Wanted 7-9, 3 notable NPCs (`~582-merc-ops-most-wanted-c.sql`): Quinn 'Qualja with Quinn Xoja 'Qualja as real name (notice 50-51, True Stats 52-53), Quick Draw Jeremiah, who calls himself Butch Cassidy (notice 54-55, True Stats 56-57), and Krane T'zaka (notice 57-58, True Stats 59); every figure read off renders, the render correcting the cache on Jeremiah's level (5th), his BigBore revolver's damage (1D6) and his Horror Factor (11). None was held by any book in production, nor Butch Cassidy (`catalog-diff --remote`, notable_npcs, 1192 rows). Krane's two coyotes ride in his equipment. Applied `--remote` before the merge. |
 
 ### Figures the book prints twice and differently
 
@@ -457,7 +458,10 @@ Stats value and names the wanted notice's beside it.
 | Daniel Simmons, height | 5 ft 6 in (1.68 m), notice 34-35 | 5 ft 10 in (1.66 m), True Stats 36-37; its metric figure is nearer the notice's 5 ft 6 in than its own 5 ft 10 in (1.78 m) |
 | Martin Cotswoller, age | 65, notice 38-39 | 69 (looks about 59), True Stats 41 |
 | Kindra and Catrina Maxwell, age | 23, notice 42-43 | 21, True Stats 44-46 |
+| Krane T'zaka, age | 33, notice 57-58 | 23, True Stats 59 |
+| Krane T'zaka, height | 6 ft 2 in (1.9 m), notice 57-58 | 6 ft 4 in (1.92 m), True Stats 59 |
+| Krane T'zaka, weight | 240 lbs (108 kg), notice 57-58 | 220 lbs (99 kg), True Stats 59 |
 
 ### What remains
 
-Everything else in the extraction plan: Most Wanted 7-9 (Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka), the Blue Dragoons, the vehicles and power armours, and the gear. The slug is registered in `scripts/books.json`.
+Everything else in the extraction plan: the Blue Dragoons, the vehicles and power armours, and the gear. The slug is registered in `scripts/books.json`.
