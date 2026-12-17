@@ -1,0 +1,452 @@
+# Rifts Merc Ops — survey
+
+**Status:** `surveyed` — nothing shipped yet; 16 notable NPCs, about 19 vehicles and power armours and about 190 gear rows are the import. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-16)
+
+**Rows citing this book:** none
+
+Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
+161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
+page (cache p004) prints Rifts Merc Ops, a Rifts sourcebook; first printing
+May 2005, copyright 2005 (copyright page, cache p003). Written by Patrick
+Nowak, Carmen Bellaire and Kevin Siembieda. Cache p001 is the cover; cache
+p159 and p160 are Palladium advertisements (printed 159 and 160) and p161 the
+back cover.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+The slug is not in `scripts/books.json` yet (it is registered after this
+survey). **The manifest's `page_offset: 0` is right for only the back half of
+the book.** The majority vote found 0 because printed 74-160 outnumber
+printed 1-71. The real map:
+
+| printed | cache page | offset |
+|---|---|---|
+| 1-71 | p002-p072 | +1 |
+| 72 and 73 | p073, one double-page spread (PDF width 1224 pt against 612) | 72 is +1, 73 is 0 |
+| 74-160 | p074-p160 | 0 |
+
+To register: `page_offset: 0`, `page_offset_exceptions: [ { "printed_through":
+72, "offset": 1 } ]`, `printed_pages: 160` (the last folio, printed on the
+advertisement at cache p160; the manifest's 159 stops one short). Until the
+registry carries it, a script's `--offset 0` is wrong for every page before
+printed 73: pass `--offset 1` there. The sovietski entry is the precedent for
+a spread inside an exception.
+
+Checked by reading the printed folio on a render of the page foot at sixteen
+points: cache p003 reads 2, p005 reads 4, p006 reads 5, p008 reads 7, p012
+reads 11, p030 reads 29, p051 reads 50, p062 reads 61, p069 reads 68, p071
+reads 70, p072 reads 71, p073 reads 72 on its left half and 73 on its right,
+p074 reads 74, p100 reads 100, p128 reads 128, p157 reads 157, p159 reads
+159, p160 reads 160. The folio line in the cache text agrees at every other
+page that has one. Only cache p073 is a spread (all other pages are 604-613
+pt wide).
+
+- Art-only or near-empty: cache p007 (printed 6, 17 chars), p083 (printed 83,
+  folio only), p157 (printed 157, no text; the folio is on the render).
+  Cache p062 (printed 61, Old Glory's opening, 2,200 chars), p155 (printed
+  155, 1,138 chars) and p154 (2,248) are mostly art.
+- OCR quality: median 5,264 characters per cached page. Stat-block labels
+  survived throughout (`Model Type:`, `Class:`, `M.D.C. by Location`,
+  `Race:`, `Alignment:`, `Experience Level:`, `Cost:`, `Rate of Fire`). Dice
+  tokens are misread on about ten pages: `SD6` for 5D6 (cache p090, p098,
+  p124, p128, p129, p137), `ID4`/`ID8`/`I1D4` for 1D4/1D8 (p073, p100, p150),
+  `Sth` for 5th (p028, p057, p068), `1 D6x10` split. Read them as the dice
+  expression they can only be.
+- Layout: the Contents dot leaders come out as noise and a few of its page
+  numbers are misread in the cache (41 as `4]`, 54 as `34`, 72 as `iP.` and
+  `an`, 73 as `B`, 115 as `] 15`); read it off a render (100 dpi is clean).
+  The missile chart (printed 158) loses its columns in the cache: names and
+  figures come out as separate runs. No page showed a dropped list beside
+  art, but the spread (cache p073) holds two pages' columns in one OCR pass:
+  read printed 72-73 off a render.
+- The manifest of a scan carries no `welded_pages`, `corrupt_pages` or
+  `substituted_digits` keys; the dice list above is from a grep of the cache.
+- Curly quotes and em-dashes run through the cache (model nicknames are in
+  curly double quotes, location lists use em-dashes); strip them before any
+  SQL.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents | about 175 section and item titles with start pages, printed 7-159, two columns per page; it names every NPC and its True Stats page, every vehicle, every branded weapon and the misc-equipment groups |
+| 5 | Quick Find | 30 topic lines; maps each Most Wanted villain to its type (Night Stalker dragon, Dragon Juicer, Cyber-Doc, Devilman, Quick-Flex alien, Auto-G, super-soldier) |
+| 158 | Missile Chart | four tables (short range 9 warheads, medium 8, long 10, mini-missiles 5) with damage, speed, range, blast radius and M.D.C.; read off a render |
+
+The Contents is the list the inventory follows. It names the misc-equipment
+groups but not the items inside them (printed 107-119 and 122-124), which
+are run-in entries counted from the cache. Probed against four headings read
+in the cache: Old Glory 61 (cache p062), Auto-G R.C.C. 48 (p049), TR-004 82
+(p082), Flying Dragon 156 (p156); all agree under the offset map above.
+
+There is no experience table (no page carries one). The Auto-G R.C.C. takes
+an O.C.C.'s table, and each NPC block states its level in another book's
+class. Costs are printed once, in each item's own entry: transcribed, not
+reconciled.
+
+## Inventory
+
+Counted by structure over all 161 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-5 | warning (1), dedication and copyright (2), credits (3), Contents (4-5), Quick Find (5); 6 is art |
+| Merc Ops, bounties, mercenary operations, Tolkeen operations | 7-18 | the bounty-broker organisation, bounty types and fees, mission types; prose, no stat blocks |
+| Merc Ops Top Ten Most Wanted | 19-59 | 9 villain entries (10 people), each a public wanted notice, a story, Hook Line and Sinker adventure seeds and a True Stats block; the Auto-G R.C.C. (48-49) inside the Maxwell entry |
+| The Blue Dragoons | 60-69 | the tenth Most Wanted: a 6-man merc squad (6 NPC blocks) and their tank Old Glory (61-62, Model Type block) |
+| Power armor and vehicles | 70-86 | Chipwell Armaments (70-72): 2 armour blocks plus a body-armour list paragraph; Northern Gun (73-82): 5 blocks; Titan Robotics (82-86): 2 blocks |
+| Tech weapons and gear: Northern Gun | 87-98 | 5 body armours (87-90), 13 weapons (90-95), 6 mines (96-98) |
+| Wellington Industries | 98-101 | 9 weapons |
+| Wilk's Laser Industries | 102-107 | 8 weapons, 6 optic systems, 10 communication and sensor devices |
+| Miscellaneous equipment | 107-119 | about 115 run-in items: weapons 7 (107-108), clothing 4, communications 6, surveillance 5, drugs 3, construction 7, explosives and detonators 16, EOD 5, diving 7, rations 4, field equipment 20, fortification 5, medical 6, optics 4 |
+| Golden Age Weaponsmiths | 119-137 | 2 body armours (120), about 20 S.D.C. firearms (120-122), about 25 ammunition and accessory items (122-123), incendiaries (123), S.D.C. knives and modern weapons (124), 3 light M.D. weapons (124-125), 3 howitzers (125-126), 2 mortars (126-127), 12 vehicle blocks (127-137) |
+| Techno-Wizard devices: Armstrong TW Armaments | 138-144 | 11 items |
+| MageFire Weaponry | 145-157 | 10 guns (145-148), 11 grenades (149-151), 3 specialty weapons (152-153), 3 TW armours (153-155), 2 TW power armours (155-157) |
+| Missile chart | 158 | the four warhead tables |
+| advertisements | 159-160 | Rifts Ultimate Edition (159), Beyond the Supernatural 2 (160) |
+
+Marker counts behind the table: `Model Type:` on 21 cache pages (Old Glory,
+9 pages in 70-86, and 12 GAW vehicles on 11 pages); `M.D.C. by Location` on
+29; `Race:` with `Alignment:` and `Experience Level:` on 16 (the NPC blocks),
+plus one `Alignment:` in the Auto-G R.C.C.; `Cost:` on 76 pages; `Rate of
+Fire` on 67.
+
+### The Most Wanted and the Blue Dragoons (printed page of the True Stats block)
+
+| entry | race and level as printed | True Stats |
+|---|---|---|
+| Gunther Black (true form Gungraal) | adult Night Stalker dragon, 12th level | 21-23 |
+| Carl Dansinger | human super-soldier (Commando) | 27-29 |
+| Frederic Hollingsworth | human, Dragon Juicer | 32-33 |
+| Doctor Daniel Simmons | human, Cyber-Doc | 36-37 |
+| Martin Cotswoller | human, Operator; an innocent man framed | 41-42 |
+| Kindra Maxwell | Auto-G, Assassin | 44 |
+| Catrina Maxwell | Auto-G, Super-Spy | 45-46 |
+| Quinn 'Qualja | D'norr Devil Man, Lord Magus | 52-53 |
+| Quick Draw Jeremiah | Quick-Flex alien, Wired Gunslinger | 56-57 |
+| Krane T'zaka | human, Vagabond; the TW item thief | 59-60 |
+| Sgt. Chris Schultz | human, CS Naval Commando turned merc | 63-65 |
+| Christoff Wosik (Wrench) | human, Operator and tank driver | 65-66 |
+| Kevin Thibert | human, Bounty Hunter | 65-67 |
+| Oskar Horyd | human, Safecracker/Thief | 66-68 |
+| Stanley Burk | human, Techno-Hound Headhunter | 67-69 |
+| Steve Turner | human, Smuggler | 69-70 |
+
+The page ranges in the Dragoons rows are where each man's heading and his
+`Experience Level:` line fall in the cache; each block runs into the next.
+Several NPCs cite their O.C.C. in other books (the Bounty Hunter, Safecracker,
+Smuggler, Assassin and Super-Spy are the 1994 Rifts Mercenaries classes).
+
+### Vehicles and power armour (printed pages)
+
+Old Glory, a modified NE-J2 Juggernaut heavy hover tank (61-62); Chipwell
+CAI-V50 Vampire Combat Armor Mark II (70-71); Chipwell CAI-77 Sky Power Armor
+(72-73, with the Land Roamer, the same suit without wings, as a one-line
+variant in the Chipwell Body Armor paragraph, 73); NG-11F Red Hawk (73-75);
+NG-NX12 Beach-Stormer (76-77); NG-X13 Samson Missileman (78-79); NG-HC1000
+Dragonfly hover-chopper (79-81); NG-HC2000 Skybunker (81-82); TR-004 Titan
+Heavy Combat Robot (82-85); TPA-101 Titan Footman power armour (85-86).
+
+GAW Improved vehicles: M1A3 Abrams (127), M113 APC (128), 998 Hummer (129),
+Fast Attack Vehicle dune buggy (130), A-10 Thunderbolt II (131-132), F-16C
+Falcon (132-133), C-130 Hercules (133-134), UH-60 Black Hawk (134), AH-64
+Apache (134-135), AH-1W Super Cobra (135-136), OH-58D Kiowa Warrior
+(136-137), CH-47 Chinook (137).
+
+MageFire: MA-2 TW Combat Mage Armor (153), MA-W1 TW Wraith Suit (154), MA-75
+Shining Swordsman (154-155; its heading says TW power armour, its Class line
+says close-combat body armour), Atlas Enhanced Strength Power Armor
+(155-156), Flying Dragon Power Armor (156-157).
+
+### Weapons and gear by maker (printed page)
+
+- Northern Gun: Stalker Suit, NG-A8 Scout, NG-A10, NG-A12 Anti-Ballistic,
+  NG-A15 Peacekeeper (87-90); Blue-Green Laser Underwater Conversion Kit,
+  NG-LP25, NG-SSL20, NG-SR3 Marksman (90-91), NG-MC1 Mega-Crossbow, NG-T6
+  Taser Neural Disruptor (91-92), NG-GL10 grenade launcher (92), NG-303,
+  NG-RS50 (the cache's reading; NG One holds an NG-R50) (93), NG-404, NG-ML6
+  (94), NG-1001, NG-101ARG (95-96); mines NM-3, NM-4, NM-9, NMBS-11, NM-12C,
+  NMX-18 (96-98).
+- Wellington Industries: WI-LP24 (98), WI-SL13, WI-AL18, WI-R12, WI-SR15
+  (99), WI-MG15 Viper, WI-GL8 (100), WI-GL80 Predator, WI-23A1 SAWS (101).
+- Wilk's: 101 Pocket Laser, 300 Hideaway (102), 325 Mariner, 459 Marine, 577
+  Double-Threat, 587 (103), 1000 Pulse Laser Cannon, Laser Sword (104);
+  Integrated Optics Gun-Sight, Aimer, Infrared Binoculars (104), FLIR
+  binoculars, LRD-10, Portable Thermal-Imager (105), PRC-5, PRC-60, LASCOM
+  PLC-150 and PPLC-500, Portable Ultra-Mini-Radar (106), Ultra-Pocket Laser
+  Distancer, Laser Flashlight, High-Powered Laser Floodlight, Holographic
+  Mini-Camera, LRF-3 Laser Designator (107).
+- GAW light M.D. weapons: GAW-21 Laser Assault Rifle, GAW-AT6 LAW (124), GAW
+  RPG-70 (125); howitzers GAW-102, GAW-198, GAW-155 Electromagnetic
+  (125-126); mortars Commando 60mm, Sledgehammer 81mm (126-127); armour GAW
+  Mark I Flight Suit, Mark II Battlefield (120).
+- Armstrong TW: Bug Zapper rifle, Thunderbolt shotgun (139), Bolter sniper
+  rifle (140), D-Pocket Pistol, Para-Stunner (141), Windscream cannon, Swarm
+  Bow (142), TW Lightning Dagger, Demonbane Halberd (143), Medusa Goggles,
+  Mind Shatter Helmet (144).
+- MageFire: MP-1 (145), MP-3, MPR-4, MP-6 Firebolt, MR-10 (146), MR-12,
+  MR-15, MSR-1 Vampire (147), ML-20 TK Grenade Launcher, TW EMP Cannon (148);
+  grenades Acid, Beehive, Darkness, Door Buster, Flashfire, Flare (150),
+  Flying Explosive Disk, Nexus, Seeker-Bat, Sleep, Void (151); Skorblades,
+  Mystic Assault Glove (152), Death Ray Blaster (153).
+
+### Zero of these, and how that was checked
+
+- **O.C.C.s: 0.** `Attribute Requirement`, `O.C.C. Skills`, `R.C.C. Skills`
+  and `Standard Equipment` have zero hits in the cache. This is not the
+  mercenary-O.C.C. book: those classes are in the 1994 Rifts Mercenaries
+  (slug `mercenaries`), which this book's NPCs cite.
+- **R.C.C.s: 1, held.** The Auto-G R.C.C. (48-49, cache p049-p050) is the only
+  racial block; see *Classes*.
+- **Creatures: 0 new.** Every `Race:` line is either human or a race held as
+  a creature (Auto-G, D'norr Devilman, Quick-Flex Alien); Gungraal is an
+  individual Night Stalker dragon with an NPC block, not a species block.
+- **Spells: 0.** No spell section; the `Duration:` hits are NPC abilities,
+  drugs, items and TW weapons, and the TW items name spells held elsewhere.
+- **Psionic powers: 0.** `I.S.P.` hits are NPC pools and TW activation costs.
+- **Skills: 0.** No new-skill section (`new skill` and `skill description`
+  have zero hits).
+- **Bionics and cybernetics: 0 catalog rows.** Implants appear only in NPC
+  blocks (Simmons, Burk, Jeremiah).
+
+## Classes
+
+None to import. The Auto-G R.C.C. (48-49) is held as class 698 `auto-g`
+(published), citing Rifts World Book 30: D-Bees of North America p.27-31, the
+later reprint; production also holds creature 642 Auto-G from the same pages.
+No class row cites this book. The Dragon Juicer (Hollingsworth's class) is
+held as class 110.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-16. No row in `gear`,
+`vehicles`, `notable_npcs`, `creatures`, `spells` or `skills` has a
+`source_book` containing Merc Op, and no `imported_classes` markdown names it
+(`q.mjs --remote`, seven counts, all 0). Entries files are in the session
+scratchpad, not the repo.
+
+### vehicles (975 rows): about 19 new, 5 held, 1 held as gear
+
+`node scripts/catalog-diff.mjs --remote --table vehicles --entries vehicles.json`
+returns **matched 0, missing 32** for 32 entered names (several entered
+twice under alternative names). Hand-checked by LIKE queries:
+
+| the book prints | the catalog holds | verdict |
+|---|---|---|
+| NG-11F Red Hawk (73-75) | Red Hawk Flying Power Armor 661 (Northern Gun Two p.136-138) | held |
+| NG-NX12 Beach-Stormer (76-77) | Beach-Stormer Power Armor 640 (Northern Gun Two p.65-67) | held |
+| NG-X13 Samson Missileman (78-79) | Samson Missileman Power Armor 663 (Northern Gun Two p.144-146) | held |
+| NG-HC1000 Dragonfly (79-81) | NG-HC1000 Dragonfly Hover-Chopper 685 (Northern Gun Two p.194-196) | held |
+| NG-HC2000 Skybunker (81-82) | NG-HC2000 Skybunker Hover Carrier 686 (Northern Gun Two p.196-197) | held |
+| NG-101ARG Automated Rail Gun (95-96) | NG-101-ARG Automated Rail Gun, gear (Northern Gun One p.212) | held as gear |
+| TR-004 Titan Heavy Combat Robot, TPA-101 Titan Footman | TR-001 (RUE), TR-002 and TR-003 (Sourcebook One), FT-005 (RUE); no TR-004 or TPA-101 | 2 new |
+| Old Glory, modified NE-J2 Juggernaut (61-62) | no Juggernaut hover tank (only Book of Magic Iron Juggernauts and a Naruni Javelin) | new (ruling 1) |
+| CAI-V50 Vampire Combat Armor Mk II, CAI-77 Sky Power Armor, Land Roamer | no Chipwell row | 2 or 3 new (rulings 2, 3) |
+| the 12 GAW Improved vehicles | only GAW-F14 Improved Super-Tomcat 964 (Coalition Navy); Neo-Abrams and Neo-Apache (South America 2) and AH-1G Huey Cobra (Revised Heroes Unlimited) are different machines | 12 new |
+| Atlas, Flying Dragon power armour; MA-75 | Atlas Mark I Assault Robot 544 (Pantheons) is unrelated; Sea Dragon Power Armor is unrelated | 2 new, 3 if MA-75 is a vehicle (ruling 4) |
+
+### notable_npcs (1146 rows): 16 new
+
+`--table notable_npcs` returns **matched 0, missing 17** (16 NPCs plus Gungraal
+entered as Gunther Black's second name). Every nearest is an unrelated name;
+LIKE queries for Maxwell, Qualja, Jeremiah, Gungraal, Dansinger and Dragoon
+find only William James Maxwell (Dimensional Outbreak) and Maxwell Selig
+(Siege on Tolkeen 2), different people.
+
+### creatures (991 rows): 0 new
+
+`--table creatures` returns **matched 2** (Auto-G 642 and Quick-Flex Alien
+366, both D-Bees of North America) and **missing 3**: D'norr Devil Man is held
+as D'norr Devilman 653 (D-Bees p.71-72; a spacing difference), Night Stalker
+is held as Night Stalker Dragon 86 (Palladium Fantasy Dragons and Gods; the
+book's Gungraal is an individual, an NPC row), and Dragon Juicer is a class
+(110), not a creature.
+
+### gear (5755 rows): about 190 new, about 45 held
+
+`--table gear --entries gear.json` returns **matched 42, missing 178** for 220
+entered names. A LIKE pass over the misses found 7 more held under longer
+names. Held, with the citing book:
+
+| the book's items | held from | verdict |
+|---|---|---|
+| Stalker Suit, NG-A8, NG-A12, NG-A15 (as NG Peacekeeper Body Armor), NG-A10 (as NG-A10 Soldier Body Armor) | Northern Gun Two p.51-59 | held |
+| NG-LP25, NG-SSL20, NG-SR3 Marksman, NG-MC1, NG-GL10, NG-303, NG-RS50 (as NG-R50), NG-404, NG-ML6, NG-1001, NG-101ARG, the 6 NG mines | Northern Gun One p.192-218 | held |
+| knives, nightsticks, brass knuckles, slap glove, cattle prod, black jack, grappling hook, S.W.A.T. entry tool, battle harness and pack, gun-cleaning and repair kits, flash suppressor, silencer, holsters, magazine clips and pouches, bandoleers, nylon cord, distress signal kit, rocket flare, Molotov cocktail, portable flamethrower (as M-2A1-7), dynamite, liquid nitroglycerin, compass, flare gun, S.C.U.B.A. package, diver's watch, amplified sound detector, ear mic radio, infrared binoculars | Revised Heroes Unlimited p.193-219 and Nightbane p.205-231 (both) | held; this book reprints the same modern list |
+| Blasting Cap | Northern Gun One p.213 | held |
+| Parachute Flare | Triax and the NGR p.150 | held |
+| Protein Healing Salve | Rifts Ultimate Edition p.261-270 | held |
+| about 20 S.D.C. firearms (120-122): 9mm, 10mm, .45, .357, .41 and .44 pistols, Uzi, Mini-Uzi, Ingram, M16A2, AK-47, sniping rifles, machine-guns, shotguns | Uzi, Mini-Uzi, Ingram, Berettas, AK-47, M16 held from Heroes Unlimited and Nightbane; generic calibres not checked one by one | left (ruling 5) |
+
+False matches and near-names to rule on, not to merge:
+
+| the book prints | the catalog holds | verdict |
+|---|---|---|
+| Mace (108), a pepper spray | Mace, a club (Nightbane, Heroes Unlimited, Palladium RPG) | new row, named as a spray (ruling 6) |
+| Synthetic Adrenaline, called Rush (112) | Rush (Juicer Uprising p.61-71) | not checked for being the same drug (ruling 6) |
+| Mystic Bandages (118) | Magic Bandages (Palladium Fantasy) | different item; new |
+| Pilot's Survival Kit (110) | Pilot's Survival Pack (Fleets of the Three Galaxies p.102) | different item; new |
+| Ultra-Pocket Laser Distancer (107) | Pocket Laser Distancer, no source (estimate row) | Wilk's-branded; new |
+| TW Firebolt Pistol (Federation of Magic p.113) | MP-6 Firebolt Pistol (146) | different maker; new |
+| WI-23A1 SAWS (101) | no row; the 1994 Mercenaries prints a WI-23 multi-missile launcher (its cache p147) | new here; the Mercenaries import must not treat the two as one without reading both |
+
+Not held at all: the 2 NG leftovers (T6 Taser, Blue-Green Conversion Kit),
+all 9 Wellington, all 24 Wilk's, about 85 of the misc-equipment run-ins, the
+2 GAW armours and 10 GAW M.D. weapons and artillery, all 11 Armstrong and all
+27 MageFire items.
+
+### What is in this book and in the 1994 Mercenaries (`mercenaries`, not imported)
+
+Checked by grepping that book's cache for every Merc Ops model number and
+name: none of the vehicles, Wellington, Wilk's, GAW, Armstrong or MageFire
+models above appears there. The one overlap is the **NE-J2 Juggernaut heavy
+hover tank**: Mercenaries defines the Naruni Juggernaut (its Contents gives
+printed 132, cache p134), and Old Glory here is a modified one. Chipwell
+appears in both, with different models (Mercenaries: CAI-50 Challenger,
+CAI-100 Warmonger; this book: CAI-V50 Mk II, CAI-77). The merc O.C.C.s are
+Mercenaries' alone.
+
+## Extraction plan
+
+Phase 4 costs money; everything above was free. One batch is one PR. Cache
+pages follow the offset map (+1 through printed 72, 0 after).
+
+1. **Most Wanted 1-5, 5 notable NPCs** (Gunther Black/Gungraal, Carl
+   Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller),
+   printed 19-42, cache p020-p043, via `bestiary-sql.mjs`. From True Stats,
+   not the wanted notices. Dice misreads on p028.
+2. **Most Wanted 6-9, 5 notable NPCs** (Kindra and Catrina Maxwell, Quinn
+   'Qualja, Quick Draw Jeremiah, Krane T'zaka), printed 42-60 less 48-49,
+   cache p043-p061, via `bestiary-sql.mjs`. Dice misreads on p057.
+3. **The Blue Dragoons, 6 notable NPCs** (Schultz, Wosik, Thibert, Horyd,
+   Burk, Turner), printed 60-70, cache p061-p071, via `bestiary-sql.mjs`.
+   Dice misreads on p068.
+4. **Power armour and robots, 7 vehicles** (Old Glory 61-62, CAI-V50 70-71,
+   CAI-77 Sky Power Armor 72-73, TR-004 82-85, TPA-101 85-86, Atlas 155-156,
+   Flying Dragon 156-157), cache p062-p063, p071-p073, p082-p086, p155-p157,
+   via `vessel-sql.mjs` with locations and weapon systems. Read the spread
+   (cache p073, printed 72-73) and the art-heavy p062, p155 off a render.
+   Dice misreads on p073.
+5. **GAW ground vehicles and jets, 6 vehicles** (M1A3, M113, 998, FAV, A-10,
+   F-16C), printed 127-133, cache p127-p133, via `vessel-sql.mjs`. Dice
+   misreads on p128, p129.
+6. **GAW transports and helicopters, 6 vehicles** (C-130, UH-60, AH-64,
+   AH-1W, OH-58D, CH-47), printed 133-137, cache p133-p137, via
+   `vessel-sql.mjs`. Dice misread on p137.
+7. **Northern Gun leftovers, Wellington and Wilk's weapons, 19 gear rows**
+   (NG-T6, Blue-Green Conversion Kit, 9 WI, 8 Wilk's), printed 90-104, cache
+   p090-p104, via `rows-sql.mjs`. Dice misreads on p090, p098, p100.
+8. **Wilk's optics and communications, and misc weapons, 23 gear rows** (16
+   Wilk's devices, 104-107; ballistic knives, garrottes, Neural Dusters, Mace
+   spray, Olterak Mace Spray, 107-108), cache p104-p108, via `rows-sql.mjs`.
+9. **Clothing, communications, surveillance, drugs, construction, about 23
+   gear rows**, printed 109-113, cache p109-p113, via `rows-sql.mjs`.
+10. **Explosives, detonators, EOD and diving, about 23 gear rows**, printed
+    113-115, cache p113-p115, via `rows-sql.mjs`. Several detonator entries
+    are rules text with no price: null cost with a `cost_note`, or no row.
+11. **Rations and field equipment, about 20 gear rows**, printed 115-118,
+    cache p115-p118, via `rows-sql.mjs`.
+12. **Fortification, medical, optics, GAW armour and GAW M.D. weapons and
+    artillery, about 24 gear rows** (14 run-ins 118-119; Mark I, Mark II
+    120; GAW-21, AT6, RPG-70 124-125; 3 howitzers, 2 mortars 125-127),
+    cache p118-p127, via `rows-sql.mjs`. Megacrete may sit better as a
+    fortification note than a row. Dice misread on p124.
+13. **Armstrong TW and MageFire guns, 21 gear rows**, printed 138-148, cache
+    p138-p148, via `rows-sql.mjs`.
+14. **MageFire grenades, specialty weapons and TW armour, 17 gear rows** (11
+    grenades 149-151, Skorblades, Mystic Assault Glove, Death Ray Blaster
+    152-153, MA-2, MA-W1, MA-75 153-155), cache p149-p155, via
+    `rows-sql.mjs`. Read p154-p155 off a render. Dice misread on p150.
+
+No `class-import` batch and no creature batch. Re-run the diff for each
+batch right before its data script: Northern Gun and Naruni imports have
+landed rows from this book's reprints before.
+
+What is deliberately left, with the reason for each:
+
+- Merc Ops organisation, bounty rules, mission types, Tolkeen operations
+  (7-18) - rules and lore, no stat blocks.
+- The wanted notices' Known Statistics paragraphs and the Hook Line and
+  Sinker adventure seeds in every Most Wanted entry - the True Stats block is
+  the row; the rest is adventure text.
+- The Auto-G R.C.C. (48-49) - held from D-Bees of North America.
+- The five Northern Gun vehicles and all the Northern Gun gear except two -
+  held from Northern Gun One and Two (ruling 7).
+- Chipwell's resold standard body armours (Crusader, Gladiator, Huntsman,
+  Juicer Armor, Plastic Man, Urban Warrior, Bushman; 73) - one paragraph of
+  existing armours at list rates.
+- The GAW S.D.C. firearms, ammunition, accessories, incendiaries, knives and
+  modern weapons (120-124) - the Heroes Unlimited / Nightbane list, held there
+  (ruling 5).
+- The missile chart (158) - the standard Rifts warhead table, a rules
+  reference; no missile rows are kept per book.
+- Built-in weapon systems of every vehicle and power armour - they ride in
+  their vehicle's row.
+
+## Rulings this import needs from Nate
+
+1. **Old Glory.** Recommended: one vehicle row named Old Glory (modified NE-J2
+   Juggernaut), citing this book's block at 61-62, and the `mercenaries`
+   import carries the base Juggernaut. Not taken: no row here, with Old Glory
+   left as prose in the Dragoons' NPC equipment.
+2. **CAI-V50 Vampire Combat Armor Mk II.** Recommended: a vehicle row, as
+   production holds other combat armours with weapon systems (War Beast,
+   Solar Combat Armor), because it carries M.D.C. by location and built-in
+   weapons. Not taken: a gear armour row.
+3. **Land Roamer Power Armor.** Recommended: a sentence in the Sky Power
+   Armor row's description (73 gives only its main body and price). Not
+   taken: a row of its own.
+4. **MageFire TW armours.** Recommended: MA-2, MA-W1 and MA-75 as gear armour
+   (each Class line says body armour), Atlas and Flying Dragon as vehicles.
+   Not taken: all five as vehicles because the section is headed Mystic Power
+   Armor.
+5. **GAW S.D.C. firearms and accessories (120-124).** Recommended: leave
+   them; Heroes Unlimited and Nightbane hold the list. Not taken: about 45
+   rows citing this book beside them.
+6. **Generic names that collide.** Recommended: Mace Spray for the pepper
+   spray; check the Juicer Uprising Rush against Synthetic Adrenaline before
+   batch 9 and reuse it if the same drug. Not taken: the book's bare names.
+7. **Northern Gun reprints.** Recommended: keep the Northern Gun One and Two
+   rows (the later books), add nothing citing this one. Not taken: second
+   rows or a citation change.
+8. **Gunther Black.** Recommended: one NPC row named Gunther Black with
+   Gungraal as real name. Not taken: a second row for the dragon form.
+9. **The Maxwell twins.** Recommended: two rows, one per True Stats block (44,
+   45). Not taken: one row for the pair.
+
+## What the schema may not express
+
+Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+
+- A bounty (the Most Wanted's reward, conditions and broker) has no column on
+  `notable_npcs`; it goes in the description.
+- A modified unit of a catalog vehicle (Old Glory on the Juggernaut) has no
+  link to its base row.
+- A resale list of other makers' armours at list price (Chipwell, 73) has no
+  home.
+
+## Not verified
+
+- No stat figure was read: the survey located blocks and counted them.
+- Misc-equipment counts (107-119, 122-124) are of run-in names in the cache,
+  not a render; some run-ins are rules text, not items.
+- NG-RS50 against NG One's NG-R50 is a reading of the cache, not the image.
+- Whether the Juicer Uprising Rush is this book's Synthetic Adrenaline.
+- Whether the WI-23A1 SAWS is a version of Mercenaries' WI-23.
+- The generic S.D.C. firearm calibres were not matched one by one.
+- Whether the Merc Ops Auto-G figures differ from the held D-Bees class.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (161 pp, scan), survey written, offset verified |
+
+### What remains
+
+Everything in the extraction plan. `source-coverage.mjs --remote` does not
+list `merc-ops` because the slug is not registered yet, so it has no
+per-book line until it is in `scripts/books.json` and a row cites it.

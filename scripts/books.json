@@ -286,6 +286,31 @@
       "note": "Same appended catalogue as cb1: 240 PDF pages, 232 numbered."
     },
 
+    "dark-conversions": {
+      "title": "Rifts Dark Conversions",
+      "published": 2002,
+      "aliases": [
+        "Dark Conversions",
+        "Rifts Dark Conversions",
+        "Rifts Conversion Book Three",
+        "Rifts Conversion Book 3",
+        "Rifts Conversion Book Three: Dark Conversions",
+        "Rifts Conversion Book 3: Dark Conversions",
+        "Conversion Book Three",
+        "Conversion Book 3"
+      ],
+      "source_pdf": "Rifts- Conversion Book 3 Dark Conversions.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 192,
+      "page_offset": 0,
+      "page_offset_exceptions": [
+        {
+          "printed_through": 1,
+          "offset": 1
+        }
+      ],
+      "note": "Cached 2026-12-16 from a SCAN (no text layer; Tesseract, 300 dpi), 193 PDF pages. Year 2002 from the credits page (printed 3); the printing is unknown, because the copyright page (printed 2) is MISSING from the scan. Cache p001 is the cover and p002 the Warning page, which prints folio 1 (+1, the one exception, touching no content); from printed 3 to 192 cache page = folio (0); cache p193 is the back cover (Cat. No. 852, 192 pages). Folios read off renders at printed 1, 3, 4, 5, 7, 45, 85, 100, 102, 120, 150, 160, 178 and 192, and about 35 more off the cache text. Median 5,370 chars/page; stat-block labels survived. Layout analysis failed on the Contents (p004-p005): read it off a render. Art-only: p006, p085, p102, p160, p178. Read from a render at extraction: p017, p019, p072, p089, p110, p112, p116, p131, p176. See apps/character-creator/docs/surveys/dark-conversions.md."
+    },
     "dimensional-outbreak": {
       "title": "Rifts Dimension Book 12: Dimensional Outbreak",
       "published": 2010,
@@ -520,6 +545,41 @@
       "note": "Cached 2026-11-17 from its TEXT LAYER (--probe median 5,557 chars/page, 37.7% stop words), 194 PDF pages. Offset +1 read off the folios at cache p005 (4), p008 (7), p092 (91), p186 (185) and p193 (192); one region. printed_pages is 192, the last numbered folio, at cache p193; cache p194 is the back cover. welded_pages is 77 and 194: printed 76 (the Canadian Tundra Hell Pit and the Terror Army's troop table) is read off a render if anything on it is needed; 194 is the back cover. corrupt_pages and substituted_digits are both empty. published is the copyright year on cache p003. See apps/character-creator/docs/surveys/megaverse-in-flames.md."
     },
 
+    "merc-ops": {
+      "title": "Rifts Merc Ops",
+      "published": 2005,
+      "aliases": [
+        "Merc Ops",
+        "Rifts Merc Ops",
+        "Rifts Sourcebook: Merc Ops",
+        "Rifts Sourcebook Merc Ops"
+      ],
+      "source_pdf": "Rifts- Sourcebook Merc Ops.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 0,
+      "page_offset_exceptions": [
+        {
+          "printed_through": 72,
+          "offset": 1
+        }
+      ],
+      "note": "Cached 2026-12-16 from a SCAN (no text layer; Tesseract, 300 dpi), 161 PDF pages. First printing May 2005. page_offset is NOT constant: printed 1-71 are cache p002-p072 (+1); cache p073 is the book's only double-page spread and holds printed 72 (+1) and 73 (0); printed 74-160 are cache p074-p160 (0). The manifest measured +0 and last folio 159 by majority vote, because more pages follow the spread than precede it; printed_pages is 160, the folio on the advertisement at cache p160. Folios read off a render of the page foot at 18 points: p003=2, p005=4, p006=5, p008=7, p012=11, p030=29, p051=50, p062=61, p069=68, p071=70, p072=71, p073=72 and 73, p074=74, p100=100, p128=128, p157=157, p159=159, p160=160. Cache p001 is the cover and p161 the back cover. Median 5,264 chars/page; stat-block labels survived; dice are misread on about 10 pages (SD6 for 5D6, ID4), so read figures off a render. The Contents and the missile chart (printed 158) lose their columns in OCR. See apps/character-creator/docs/surveys/merc-ops.md."
+    },
+    "mercenaries": {
+      "title": "Rifts Mercenaries",
+      "published": 1994,
+      "aliases": [
+        "Mercenaries",
+        "Rifts Mercenaries",
+        "Rifts: Mercenaries"
+      ],
+      "source_pdf": "Rifts- Mercenaries.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 2,
+      "note": "Cached 2026-12-16 from a SCAN (no text layer; Tesseract, 300 dpi), 162 PDF pages. Copyright 1994; the scanned copy is the Second Printing, January 1995. Offset +2, constant, read off renders at printed 4-6, 11, 20, 29, 30, 37-39, 41-43, 72, 79, 124, 131, 135, 137, 138, 153, 155, 158 and 160, and off the cache folio line at 104, 107, 119, 127, 130, 142 and 154. printed_pages is 160 (cache p162 prints folio 160); the manifest's 154 is a misread. A defect in the source scan: printed page 40 is MISSING and printed 41 was scanned twice, as cache p042 and p043, so printed 40 resolves to p042, which is really page 41; nothing can cite page 40, and no stat block starts there. Use p043 for printed 41 (cleaner OCR). Cache p001 is the front cover and p002 the back-cover text. Art-only: printed 20, 72, 137, 138, 153. Median 5,014 chars/page; stat-block labels survive misspelled; digits are unreliable on every stat page and class skill percentages are garbage, so read every number off a render. See apps/character-creator/docs/surveys/mercenaries.md."
+    },
     "mindwerks": {
       "title": "Rifts Sourcebook Three: Mindwerks",
       "published": 1994,
@@ -759,6 +819,21 @@
       "page_offset": 3
     },
 
+    "shemarrian-nation": {
+      "title": "Rifts Shemarrian Nation",
+      "published": 2009,
+      "aliases": [
+        "Shemarrian Nation",
+        "Rifts Shemarrian Nation",
+        "Rifts: Shemarrian Nation",
+        "Rifts Shemarrian Nation Sourcebook"
+      ],
+      "source_pdf": "Rifts- Shemarrian Nation.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 96,
+      "page_offset": 1,
+      "note": "Cached 2026-12-16 from its TEXT LAYER, 98 PDF pages. First printing April 2009. Offset +1 verified by folio at ten points - one region: off renders at printed 4, 5, 60, 61, 62 and 83, and off the cache text at 10, 23, 40, 67 and 96. Cache p001 is the cover and p098 the back; art-only p007, p012, p035, p084. welded_pages 6 (4, 19, 28, 45, 50, 53), corrupt_pages 7 (worst p88 3, p25 2), substituted_digits 22 pages. Cache p063 (printed 62) is clipped by its crop box: render it at the full media box. See apps/character-creator/docs/surveys/shemarrian-nation.md."
+    },
     "siege-on-tolkeen-1": {
       "title": "Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition",
       "published": 2000,
