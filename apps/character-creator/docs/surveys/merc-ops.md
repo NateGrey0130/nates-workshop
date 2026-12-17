@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70); about 19 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
+**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Three vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73); about 16 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** notable_npcs 16
+**Rows citing this book:** vehicles 3, notable_npcs 16
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -419,12 +419,12 @@ What is deliberately left, with the reason for each:
 
 ## What the schema may not express
 
-Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+Candidates for `BOOK-INGEST-AUDIT.md`; one filed.
 
 - A bounty (the Most Wanted's reward, conditions and broker) has no column on
   `notable_npcs`; it goes in the description.
 - A modified unit of a catalog vehicle (Old Glory on the Juggernaut) has no
-  link to its base row.
+  link to its base row. Filed with the Old Glory batch, 2026-12-17.
 - A resale list of other makers' armours at list price (Chipwell, 73) has no
   home.
 
@@ -448,6 +448,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-b` | Most Wanted 4-6, 4 notable NPCs (`~581-merc-ops-most-wanted-b.sql`): Daniel Simmons (notice 34-35, True Stats 36-37), Martin Cotswoller with Martin Louis Cotswoller as real name (notice 38-39, True Stats 41), Kindra Maxwell (True Stats 44-45) and Catrina Maxwell (True Stats 45-46; notice 42-43), the twins as two rows (ruling 9); every figure read off renders, the render correcting the cache on Catrina's initiative and laser targeting bonus (+1). None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1188 rows). Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-c` | Most Wanted 7-9, 3 notable NPCs (`~582-merc-ops-most-wanted-c.sql`): Quinn 'Qualja with Quinn Xoja 'Qualja as real name (notice 50-51, True Stats 52-53), Quick Draw Jeremiah, who calls himself Butch Cassidy (notice 54-55, True Stats 56-57), and Krane T'zaka (notice 57-58, True Stats 59); every figure read off renders, the render correcting the cache on Jeremiah's level (5th), his BigBore revolver's damage (1D6) and his Horror Factor (11). None was held by any book in production, nor Butch Cassidy (`catalog-diff --remote`, notable_npcs, 1192 rows). Krane's two coyotes ride in his equipment. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-blue-dragoons` | Most Wanted 10, the Blue Dragoons, 6 notable NPCs (`~583-merc-ops-blue-dragoons.sql`): Sgt. Chris Schultz (Sarge) with Christopher Schultz as real name (63-65), Christoff Wosik (Wrench, 64-65), Kevin Thibert (65-66), Oskar Horyd (Mr. Horrid, 66-67), Stanley Burk (67-69) and Steve Turner (69-70), with the crew's alive-only bounty from the wanted notice (printed 60); every figure read off renders, the render correcting the cache on Horyd's level (5th). Horyd's Horror Factor 10 applies only while he tortures a prisoner, so it is prose, not `horror_factor`. None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1195 rows). Old Glory, the crew's hover tank, is named in equipment prose only. Applied `--remote` before the merge. |
+| 2026-12-17 | `pal/data/merc-ops-old-glory-chipwell` | 3 vehicles with 28 locations and 13 weapon entries (`~584-merc-ops-old-glory-chipwell.sql`): Old Glory, the Blue Dragoons' modified NE-J2 Juggernaut (61-63, ruling 1; the stock tank stays the Mercenaries row), the Chipwell CAI-V50 Vampire Combat Armor Mark II as a vehicle (70-72, ruling 2) and the CAI-77 Sky Power Armor (72-73), with the Land Roamer as a sentence in its description (ruling 3). Old Glory and the CAI-V50 cite wider pages than the plan's 61-62 and 70-71 because their blocks run on. Every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Chipwell's resold body armours (73) are left, as planned. The missing base-vehicle link is filed in `BOOK-INGEST-AUDIT.md`. Applied `--remote` before the merge. |
 
 ### Figures the book prints twice and differently
 
@@ -463,6 +464,13 @@ Stats value and names the wanted notice's beside it.
 | Krane T'zaka, height | 6 ft 2 in (1.9 m), notice 57-58 | 6 ft 4 in (1.92 m), True Stats 59 |
 | Krane T'zaka, weight | 240 lbs (108 kg), notice 57-58 | 220 lbs (99 kg), True Stats 59 |
 
+Two vehicle figures, recorded the same way:
+
+| entry | one printing | the other |
+|---|---|---|
+| Old Glory, Mobile Mine Deployment System | 55 M.D.C. in the `M.D.C. by Location` list, 62 | 50 M.D.C. in weapon system 6, 63; the row keeps 55 and names 50 in `mdc_note` |
+| CAI-77 Sky Power Armor, jet pack | Jet Pack (back) 32 M.D.C., 72-73 | Built-in Jet Pack (rear) 23 M.D.C. in the same list; both are kept as printed, as two locations |
+
 ### What remains
 
-Everything else in the extraction plan: the vehicles (Old Glory first) and power armours, and the gear. The slug is registered in `scripts/books.json`.
+Everything else in the extraction plan: the TR-004, TPA-101, Atlas and Flying Dragon of batch 4, the GAW vehicles, and the gear. The slug is registered in `scripts/books.json`.
