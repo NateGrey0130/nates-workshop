@@ -8029,3 +8029,39 @@ above, read 2026-12-17.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. adds the per-level I.S.P. by hand
 from `pools_note`.
+
+### F170 - low - a modified unit of a catalog vehicle has no link to its base row, so Old Glory names the Naruni Juggernaut only in its description
+
+Rifts Merc Ops, printed 61-63, prints Old Glory, the Blue Dragoons' tank, as
+a modified NE-J2 Juggernaut Heavy Hover Tank: the book gives its own
+`M.D.C. by Location` block and weapon list, and says what changed from the
+stock tank (main body 900 to 1100, turret 600 to 700, speed cut by 15%, the
+bow rail gun and cupola laser battery replaced, missiles and a mine layer
+added). The stock tank is held as `juggernaut-heavy-hover-tank` (Rifts
+Mercenaries p.132-134; `q.mjs --remote`, 2026-12-17).
+
+`vehicles` (`db/schema.sql`, read 2026-12-17) has no column naming another
+vehicle as a base. So `apps/character-creator/db/~584-merc-ops-old-glory-chipwell.sql`
+(branch `pal/data/merc-ops-old-glory-chipwell`) writes `old-glory` as a whole
+row of its own, ruling 1 of the survey, and names the Juggernaut and every
+change in its `description`. Nothing shows a reader of either row that the
+other exists, and a later correction to the stock tank does not reach the
+modified one. Production holds 19 `vehicles` rows whose description says
+modified, souped or variant of (`q.mjs --remote`, 2026-12-17, a pattern
+count); how many of them are a modified unit of another held row was **not
+read** row by row.
+
+The same batch's CAI-V50 wooden claws are 30 S.D.C. each on an M.D.C. suit,
+stored as a NULL `mdc` with the figure in `mdc_note`. That is not filed:
+the schema comment on `vehicle_locations.mdc` allows NULL (for a printed
+formula), the note keeps the figure, and production already holds three
+such S.D.C. locations on M.D.C. vehicles (`q.mjs --remote`, 2026-12-17), so
+the row loses nothing a reader needs.
+
+**Proposal:** none to build now. If wanted, a `base_slug` on `vehicles` that
+the vessel view shows as a link both ways. **Posture:** documentation only;
+no schema, no data, no code, no new gate. **Evidence:** the schema, the
+script and the counts above, read 2026-12-17.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a reader finds the base tank by name.
