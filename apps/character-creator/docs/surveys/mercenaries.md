@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in, and so are the three Iron Heart boats (printed 117-121), which completes the Iron Heart vehicles. The first three Naruni vehicles, the NE-300 OMAV Combat Pod, Carnivore Mark I and Juggernaut (printed 128-134), are in, and so are the Mecha-Knight, Death-Knight, Nomad, Crescent Moon and Boomerang (printed 134-140), which completes the Naruni vehicles. The two Angrar Robotics machines and the three Chipwell Armaments suits (printed 141-146) are in. The O.C.C.s, NPCs, creatures and the Coalition vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-17)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in, and so are the three Iron Heart boats (printed 117-121), which completes the Iron Heart vehicles. The first three Naruni vehicles, the NE-300 OMAV Combat Pod, Carnivore Mark I and Juggernaut (printed 128-134), are in, and so are the Mecha-Knight, Death-Knight, Nomad, Crescent Moon and Boomerang (printed 134-140), which completes the Naruni vehicles. The two Angrar Robotics machines and the three Chipwell Armaments suits (printed 141-146) are in, and so are the three Coalition vehicles (printed 147-150) and Grunt's Pulverizer power armor (printed 73), which completes the vehicles. The O.C.C.s, NPCs and creatures are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-17)
 
-**Rows citing this book:** gear 15, vehicles 23
+**Rows citing this book:** gear 15, vehicles 27
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -404,6 +404,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/mercenaries-naruni-vehicles-a` | batch 9, part one: 3 vehicles (`~567-mercenaries-naruni-vehicles-a.sql`): NE-300 OMAV Combat Pod (128-130), Carnivore Mark I Light Hover Tank (130-131), Juggernaut Heavy Hover Tank (132-134), with 23 locations and 12 weapon entries; every figure read off 200 dpi renders. None was held by any book in production (`catalog-diff --remote` over 985 vehicles). The Juggernaut's optional force field is its weapon system 7 as printed, with no damage, and also an M.D.C. location. Applied `--remote` before the merge. The three held Naruni drones (printed 126-128) are compared below. |
 | 2026-12-17 | `pal/data/mercenaries-naruni-vehicles-b` | batch 9, part two: 5 vehicles (`~568-mercenaries-naruni-vehicles-b.sql`): Mecha-Knight Medium Powered Armor (134-135), Death-Knight Assault Robot (136), Nomad Scout Robot (139), Crescent Moon Delta-Wing Spaceplane (139-140), Boomerang Attack Aerodyne (140), with 45 locations and 20 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Applied `--remote` before the merge. No app gap was found in this batch. Book-internal oddities are listed below. |
 | 2026-12-17 | `pal/data/mercenaries-angrar-chipwell` | batch 10, Angrar and Chipwell part: 5 vehicles (`~569-mercenaries-angrar-chipwell.sql`): Angrar Mark II Power Armor (141-142), Angrar Assault Robot (142-143), CAI-50 Challenger Light Combat Armor (144), Chipwell Assault Suit CAS-30 (145), CAI-100 Warmonger Combat Suit (145-146), with 28 locations and 13 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`, and a name/slug search for Angrar, Chipwell, Warmonger, Challenger and CAI-). Applied `--remote` before the merge. No app gap was found in this batch: the Angrar machines' regeneration and demonic traits are carried in the row descriptions. Book-internal oddities are listed below. |
+| 2026-12-17 | `pal/data/mercenaries-coalition-pulverizer` | batch 10, Coalition part and the Pulverizer: 4 vehicles (`~570-mercenaries-coalition-pulverizer.sql`): CS Grinning Skull Main Battle Tank (147-148), Coalition Mark IX Missile Launcher Vehicle (148-149), Coalition Nightwing Attack Aircraft (149-150), Pulverizer Power Armor (73), with 32 locations and 15 weapon entries; every figure read off renders, and the stats are printed once, so no figure differs. None was held by any book in production (a `--remote` name/slug search for Grinning Skull, Mark IX, Nightwing and Pulverizer found only the Coalition Mark IX EPC from Coalition War Campaign, a different vehicle, which the Mark IX row names). Applied `--remote` before the merge. No app gap was found in this batch. Book-internal oddities are listed below. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -524,11 +525,23 @@ Book-internal oddities found during the Angrar and Chipwell batch (printed
 - Chipwell Assault Suit (CAS-30): its hand to hand entry prints no damage
   table, only Power Armor Basic Training; the weapon row's damage is empty.
 
+Book-internal oddities found during the Coalition and Pulverizer batch
+(printed 73 and 147-150), kept as notes on the rows, not corrected:
+
+- Pulverizer: its mini-missile range is printed "about one mile (1.6 m)";
+  the row stores 1.6 km and the weapon note says so.
+- Pulverizer: its heading calls it the Pulverizer and its stat block prints
+  model type Pulverizer Mark I; the row is named Pulverizer Power Armor and
+  the description quotes the model type. No speed is printed for it.
+- Nightwing: its speed text mentions strafing with rail guns and a
+  mini-missile launcher that its weapon list does not print; only the three
+  listed weapons are stored and the description says so.
+
 ### What remains
 
 Everything in the extraction plan except batch 11, batch 8 (all ten
 Iron Heart vehicles), batch 9 (all eight Naruni vehicles, robots and
-aircraft) and batch 10's Angrar and Chipwell part (five machines), which
-are done; batch 10's Coalition vehicles and the Pulverizer remain. `source-coverage.mjs --remote` (run
+aircraft) and batch 10 (the five Angrar and Chipwell machines, the three
+Coalition vehicles and the Pulverizer), which are done. `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
