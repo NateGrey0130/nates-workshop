@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) are in. The O.C.C.s, NPCs, creatures and the other vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in. The O.C.C.s, NPCs, creatures and the other vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
 
-**Rows citing this book:** gear 15, vehicles 4
+**Rows citing this book:** gear 15, vehicles 7
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -399,6 +399,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-16 | `pal/data/mercenaries-wellington` | batch 11, Wellington part: 12 gear rows (`~562-mercenaries-wellington.sql`): MP-10 pistol, MP-23A SMG, WI-2E, WI-10 and WI-20 rounds, WI-23, WI-GL4, WI-GL20, WI-40M, Light, Medium and Heavy SAWS; every figure read off a 200 dpi render. Applied `--remote` before the merge. No land-mine row (the book makes them Northern Gun's); the WI-15 and WI-20 lasers get no row (restatements of the NG-33 and NG-L5). The WI-GL21 rifle model rides in the WI-GL20 row. |
 | 2026-12-16 | `pal/data/mercenaries-naruni-gear` | batch 11, Naruni and Iron Heart part: 3 gear rows (`~563-mercenaries-naruni-gear.sql`): NE-1000 Modified Plasma Ejector Rifle (124), NE-C20 Camouflage Variable Armor (124-125), Naruni Camouflage Sheets (125); figures off renders. Applied `--remote` before the merge. The Iron Heart torpedoes and depth charge (117) agree with the held rows and get none (ruling 6); the NE-4, NE-10, NE-50, NE-200 and the four force fields are held reprints (ruling 4), compared below. |
 | 2026-12-16 | `pal/data/mercenaries-iron-heart-ground` | batch 8, ground part: 4 vehicles (`~564-mercenaries-iron-heart-ground.sql`): Iron Hammer Main Battle Tank (107-109), Iron Fist Medium Tank (109-110), Iron Bolt Missile Vehicle (110-111), Iron Maiden APC-10 (111-112), with 32 locations and 17 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Applied `--remote` before the merge. Book-internal oddities are listed below. |
+| 2026-12-16 | `pal/data/mercenaries-iron-heart-air` | batch 8, air part: 3 vehicles (`~565-mercenaries-iron-heart-air.sql`): Grey Falcon Attack Jet (113-114), AC-29 Air Castle Bomber (114-116), Iron Eagle Attack Helicopter (116-117), with 25 locations and 12 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). The Iron Trident (the Iron Eagle's nautical version) has no stats of its own and is described in the Iron Eagle's row. Applied `--remote` before the merge. Book-internal oddities are listed below. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -453,10 +454,22 @@ Book-internal oddities found during the Iron Heart ground batch (printed
 - The OCR cache reads the Iron Hammer's main body as 630; the render prints
   650, which is what was stored.
 
+Book-internal oddities found during the Iron Heart air batch (printed
+113-117), kept as notes on the rows, not corrected:
+
+- AC-29: its M.D.C. table prints the wing-mounted Vulcan laser turrets (2)
+  at 150 without "each"; the location says so.
+- Iron Eagle: cruising and attack speed is printed as 100-200 mph with
+  "160 to 329 km" (200 mph is about 320 km); the speed field quotes it.
+- Iron Eagle: the nautical model number is printed IE-ITAH; the row quotes it.
+- Costs: the AC-29 prints 100 million (nuclear) and 80 million (liquid
+  fuel), the Iron Eagle 24 million (nuclear) and 1.5 million (liquid fuel);
+  `cost` holds the lower figure and `cost_note` both.
+
 ### What remains
 
 Everything in the extraction plan except batch 11, which is done, and the
-four ground vehicles of batch 8 (the three air and three water Iron Heart
-vehicles remain). `source-coverage.mjs --remote` (run
+four ground vehicles and three aircraft of batch 8 (the three water Iron
+Heart vehicles remain). `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
