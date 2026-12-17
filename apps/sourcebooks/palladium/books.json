@@ -899,6 +899,36 @@
    "total": 131
   },
   {
+   "slug": "mercenaries",
+   "title": "Rifts Mercenaries",
+   "code": "mercenaries",
+   "status": "imported",
+   "date": "2026-12-17",
+   "added": [
+    [
+     "Classes",
+     9
+    ],
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     15
+    ],
+    [
+     "Notable NPCs",
+     39
+    ],
+    [
+     "Vehicles",
+     27
+    ]
+   ],
+   "total": 94
+  },
+  {
    "slug": "coalition-navy",
    "title": "Rifts Sourcebook 4: Coalition Navy",
    "code": "coalition-navy",

@@ -8002,3 +8002,30 @@ and the count above, read 2026-12-16.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player copies the item's spells and
 bonuses onto the sheet by hand.
+
+### F169 - low - a creature pool that grows with experience level has no shape, so the Lost One's I.S.P. is its level-one figure
+
+Rifts Mercenaries, printed 50, prints the Lost One race's I.S.P. as 1D4x100
+plus 3D6 per level of experience, in the parentheses of The Dreamer's block,
+which the book offers as an optional R.C.C. A Lost One's experience level is
+the same as a Mind Melter's.
+
+`creatures.isp` holds a roll formula that `creatureFormulaGaps` in
+`apps/character-creator/js/creature-roll.js` (read 2026-12-17) must parse,
+and its grammar is dice, numbers and attribute names: there is no level term.
+So `apps/character-creator/db/~579-mercenaries-creatures.sql` (branch
+`pal/data/mercenaries-creatures`) stores `1D4x100+3D6`, the level-one figure,
+and says in `pools_note` that 3D6 more comes each level. The row is
+`playable`, so a G.M. who rolls a higher-level Lost One gets a level-one
+pool. How many held creature rows carry a per-level pool in `pools_note` is
+**not measured**.
+
+**Proposal:** none to build now. If wanted, a level term in the creature
+formula grammar (`3D6xL`, rolled once per level above the first) and a level
+input where a creature is rolled. **Posture:** documentation only; no schema,
+no data, no code, no new gate. **Evidence:** the function and the script
+above, read 2026-12-17.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. adds the per-level I.S.P. by hand
+from `pools_note`.
