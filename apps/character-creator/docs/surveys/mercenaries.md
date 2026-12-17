@@ -1,0 +1,404 @@
+# Rifts Mercenaries — survey
+
+**Status:** `surveyed` — nothing shipped yet; 9 O.C.C.s, 39 mercenary NPCs, 3 adventure creatures, 27 vehicles and about 20 gear rows are new. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
+
+**Rows citing this book:** none
+
+Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
+pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
+1994; the copy scanned is the Second Printing, January 1995 (copyright page,
+cache p004). The title page (cache p005) prints Rifts Mercenaries; the cover
+text (cache p002) calls it a giant sourcebook of 160 pages.
+Written by C.J. Carella, additional text and concepts by Kevin Siembieda.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+The slug is not in `scripts/books.json` yet (it is registered after this
+survey). Register `page_offset: 2` and `printed_pages: 160`. The manifest's
+`printed_pages: 154` is a misread: the last folio the vote saw is 154 (cache
+p156), but the Contents runs to 160 and cache p162 prints folio 160. Printed
+folio F is cache `p<F+2>.txt` and `read-columns.py <F+2>`; pass `--offset 2`
+until the registry carries it.
+
+Checked by reading the printed folio at eighteen points. From a render:
+cache p006, p007, p008 (Contents and Quick Find, print 4, 5, 6), p013 (11),
+p022 (20), p031 and p032 (29, 30), p039, p040, p041 (37, 38, 39), p042 and
+p043 (both 41), p044 and p045 (42, 43), p074 (72), p081 (79), p126 (124),
+p133 (131), p137 (135), p139 and p140 (137, 138), p155 (153), p157 (155),
+p160 (158), p162 (160). From the folio line in the cache text: p106 (104),
+p109 (107), p121 (119), p129 (127), p132 (130), p144 (142), p156 (154).
+
+**One defect in the PDF, not an offset region.** Printed page 40 is missing
+from the scan, and printed 41 was scanned twice: cache p042 and p043 both
+print folio 41 and hold the same page (p043 has the cleaner OCR). Every
+other page sits at +2, so the constant offset sends printed 41 to p043 (a
+correct copy) and nothing else moves. No `page_offset_exceptions` entry is
+needed. Printed 40 would map to p042, which is printed 41: anything the
+Contents puts on page 40 (the Mercenary Groups opener and the start of
+DemonBusters, Inc.) is not in this copy. No stat block starts there.
+
+- Cache p001 is the front cover, p002 the back-cover text (ISBN and price),
+  p003 printed 1 (warning), p004 printed 2 (dedication, other titles,
+  printing and copyright), p005 printed 3 (credits).
+- Art-only pages: printed 20, 72, 137, 138 and 153 (cache p022, p074, p139,
+  p140, p155; the OCR holds 0-4 characters). Mostly art: printed 11, 124,
+  131 and 135 (cache p013, p126, p133, p137).
+
+**OCR quality.** Median 5,014 characters per page over 162 cached pages.
+Stat-block labels survive well enough to grep (Alignment, Attributes,
+Experience Level, Psionic Powers, Model Type, M.D.C. by Location, Rate of
+Fire, Black Market Cost), but with misspellings that defeat an exact match:
+`Allgnment`, `Adiribute Requirements`, `Attribote`, `O.C.C. Bonas`, `Mone`
+for None. Digits are unreliable everywhere: `S` for 5, `O`/`Q` for 0, `L`
+for 1, `[` for I, and parentheses in place of zeros (`6()` for 60,
+`@0),000)` for a price). Skill percentages in the O.C.C. lists come through
+as garbage on most lines (`(+ [ORR]`, `(+ 590)`, `(+ IMAG)`). Read every
+number off a render. No page's layout analysis failed outright: the low
+counts are the art pages above, checked on a render. The manifest of a scan
+carries no `welded_pages`, `corrupt_pages` or `substituted_digits`; curly
+quotes survive in the cache and must be stripped before any SQL.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-6 | Contents | about 290 section titles with start pages, printed 7-160, in two columns per page; the cache has most titles but garbles many lines and page numbers, so it was read off a render (110 dpi, clean) |
+| 6 | Quick Find Tables | 7 mercenary companies, 9 optional O.C.C.s, 3 optional R.C.C.s, 8 weapon manufacturers, each with a start page |
+| 29 | Experience Tables | three 15-level ladders: Freelance Spy, Smuggler and Thief; Safecracker, Super-Spy and Forger; Special Forces Soldier, Master Assassin and Bounty Hunter. Read off a render; the cache scrambles the two-column layout |
+
+The Quick Find is the most useful page: it is the book's own list of what
+is offered to players (the nine O.C.C.s and three R.C.C.s, all marked
+optional), and it names seven companies where the back cover says six
+(Robot Control is the seventh). The Contents gives the order and the start
+page of every NPC, vehicle and weapon, so the inventory below follows it.
+Start pages are printed once (Contents) and agree with the Quick Find on
+every entry both carry; the second reading is the stat block's own page.
+
+No index; no second experience table; no spell or psionic list.
+
+## Inventory
+
+Counted by structure over all 162 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-6 | warning (1), dedication, printing and copyright (2), credits (3), Contents and Quick Find (4-6) |
+| Author's note, Mercenaries, mercs in your campaign | 7-8 | fiction and lore |
+| Designing player and NPC mercenary companies | 9-18 | a point-buy system: size and orientation, then features A-N (sponsorship, outfits, equipment, vehicles, weapons, communications, security, bases, intelligence, budget, alignment, crime, reputation, salary), each with point costs |
+| New Mercenary O.C.C.s | 19-28 | 9 O.C.C. blocks (Attribute Requirements, O.C.C. Skills, Related and Secondary Skills, Standard Equipment, Money, Cybernetics) |
+| Experience Tables | 29 | three ladders, levels 1-15 |
+| New Pilot Skill | 30 | 1 skill, Pilot: Combat Pod |
+| Designing a merc campaign, clients, havens, contracts, pay, assignments | 30-36 | rules prose; pay and contract figures in prose |
+| Hot Spots on Rifts Earth, role-playing battles | 37-39 | lore |
+| Mercenary Groups | 40-94 | 7 companies, 39 NPC stat blocks (table below); printed 40 is missing from this scan |
+| New Equipment: Golden Age Weaponsmiths | 95-98 | retooling notes; 8 retrofitted pre-Rifts vehicle types as bullet lists (speed, M.D.C., price); a price list of extras |
+| Northern Gun Weapons | 99-101 | 9 entries: 4 guns, hand grenades, plastique, mines, survival pack, NG-EX10 Gladius armor |
+| Wellington Industries | 102-106 | 9 weapons and ammunition entries; land mines (the book says they are Northern Gun's); SAWS in light, medium and heavy |
+| Iron Heart Armaments | 107-120 | 10 vehicles (4 ground, 3 air, 3 water); Iron Heart Torpedoes (mini, light, medium, heavy, depth charge) on 117 |
+| Naruni Enterprises | 121-140 | 5 weapons, 1 armor, camouflage sheets, 4 personal force fields; 6 vehicles and drones; 5 robots, power armor and aircraft |
+| Angrar Robotics | 141-142 | 2 (Mark II power armor, assault robot) |
+| Chipwell Armaments | 143-145 | 3 power armors |
+| New Coalition Vehicles | 146-150 | air-defense prose (146); 3 vehicles |
+| Casualties of Peace (adventure) | 151-160 | scenario; random encounter table (155); 3 creature blocks (158-159) |
+
+Marker counts behind the table: `Attribute Requirement` on 6 cache pages
+(it is misread on the rest of the 9 O.C.C. blocks), `O.C.C. Skills` on 8;
+`Experience Level` on 36 cache pages between p044 and p095 (37 lines, two
+on p084; the other two of the 39 NPC blocks, Kratz on printed 56 and
+Tinker Bell on 74, have no readable line in the cache), `Psionic Powers` on
+32; `Model Type` on 24
+pages and `M.D.C. by Location` on 15 (both partly lost to OCR); `Rate of
+Fire` on 34 pages.
+
+### The O.C.C.s (printed pages; XP ladder on 29)
+
+| class | pages | ladder |
+|---|---|---|
+| Bounty Hunter | 19-21 | Special Forces, Master Assassin & Bounty Hunter |
+| Forger | 21-22 | Safecracker, Super-Spy & Forger |
+| Freelance Spy | 22-23 | Freelance Spy, Smuggler & Thief |
+| Master Assassin | 23-24 | Special Forces, Master Assassin & Bounty Hunter |
+| Safecracker | 24-25 | Safecracker, Super-Spy & Forger |
+| Smuggler | 25-26 | Freelance Spy, Smuggler & Thief |
+| Special Forces | 26-27 | Special Forces, Master Assassin & Bounty Hunter |
+| Super-Spy | 27-28 | Safecracker, Super-Spy & Forger |
+| Professional Thief | 28-29 | Freelance Spy, Smuggler & Thief |
+
+The Special Forces O.C.C. is stated (printed 26) to be a non-Coalition
+version of the Coalition Military Specialist. The back cover's count of new
+O.C.C.s is garbled in the cache; the Quick Find lists nine.
+
+### The optional R.C.C.s
+
+All three are NPC stat blocks with the race's dice in parentheses beside
+each figure, named optional R.C.C.s by the Quick Find:
+
+- The Lost Ones R.C.C. - in the Dreamer's block (DemonBusters, 49-50).
+- Uteni Alien R.C.C. - in Trader Joe's block (Robot Control, 74-75); the
+  block lists which O.C.C.s a Uteni may take.
+- Dysasha Demon R.C.C. - in General Ursus's block (Armageddon Unlimited,
+  78-79), with a character-creation skill note.
+
+None carries an O.C.C.-style skill list or experience table of its own.
+
+### The companies and their NPCs (printed start page)
+
+| company | pages | NPC blocks |
+|---|---|---|
+| DemonBusters, Inc. | 40-53 | 9: General Henry Smith 41, Cutter 42, Brother Lance 43, Lightdancer 44, Lady Arson 46, Zippo 47 (Fireteam Alpha), Delgardo (dragon hatchling) 48, The Dreamer 49, Lt. Paul Konrad 50 |
+| Crow's Commandoes | 53-61 | 7: Lt. Damian Crow 53, Leila Martinez 54, Sgt. 1st Class Wilheim Kratz 55, Mr. Green (Tauton) 56, Sonya Schultz 57, Kinoshi 58, Curtis Roberts 59 |
+| Braddock's Bad Boys | 61-66 | 4: Colonel Tiberius Braddock 61, Lt. Janet Braddock 62, Lt. Lars Richardson 63, Dawud al-Jahiz 65 |
+| Robot Control | 67-76 | 6: Captain Lucia Chen 68, Arrak Chrome (D-bee cyborg) 69, Sgt. Luigi Grimaldi 71, Grunt the Giant 71 (with his power armor, the Pulverizer, 73), Tinker Bell Eowyna 73, Trader Joe (Uteni) 74 |
+| Armageddon Unlimited | 77-83 | 5: General Ursus (dysasha) 78, Colonel N'iall (raksasha) 79, Urlik Blackhand (tattooed man) 80, Leon Pasquali (witch) 81, Sargon the Hunter 82 |
+| Larsen's Brigade | 84-88 | 4: Colonel Marcus Larsen 84, Antonio Giordano (juicer) 86, Major Perrin (dog boy) 86, Ralph the Destroyer 87 |
+| The Shadow Warriors | 89-94 | 4: Commander Grey 89, Captain Myriam 91, Soll-Thull (brodkil) 91, Anaconda (kittani) 92 |
+
+Each company also has tactics, colours, other personnel, resources and
+adventure ideas in prose. 39 blocks in all.
+
+### Vehicles, robots and power armor (printed pages)
+
+- Golden Age retrofits (97-98): M48A3 main battle tank, Bradleys, armored
+  cars and light APCs, large trucks, small and medium trucks, automobiles
+  and jeeps, motorcycles, aircraft. Bullet lists, not stat blocks.
+- Northern Gun: NG-EX10 Gladius Light Exo-Skeleton Battle Armor (101).
+- Iron Heart: Iron Hammer MBT 107, Iron Fist medium tank 109, Iron Bolt
+  missile vehicle 110, Iron Maiden APC-10 111, Grey Falcon attack jet 113,
+  AC-29 Air Castle bomber 114, Iron Eagle attack helicopter 116, Black Eel
+  torpedo boat 117, Triton patrol boat 118, Sea King missile cruiser 120.
+- Naruni: NE-010 Destructo-Drone 126, NE-020 Combat Drone 127, NE-030 Spy
+  Drone 128, NE-300 OMAV Combat Pod 128-129, Carnivore Mark I light hover
+  tank 130, Juggernaut heavy hover tank 132, Mecha-Knight medium powered
+  armor 134, Death-Knight assault robot 137, Nomad scout robot 139,
+  Crescent Moon delta-wing spaceplane 139, Boomerang attack aerodyne 140.
+- Angrar: Mark II power armor 141, assault robot 142.
+- Chipwell: CAI-50 Challenger 144, CAS-30 Assault Suit 145, CAI-100
+  Warmonger 145.
+- Coalition: CS Grinning Skull main battle tank 147, Mark IX missile
+  launcher vehicle 148, Nightwing attack aircraft 149.
+- Robot Control: the Pulverizer, Grunt's power armor (73).
+
+### Weapons and gear (printed pages)
+
+- Northern Gun (99-101): NG-56 light ion pistol, NG-E4 plasma ejector,
+  NG-E12 heavy plasma ejector, NG-LG6 laser rifle and grenade launcher,
+  hand grenades, plastique and other explosives, anti-personnel and
+  anti-vehicle mines, NG-S2 basic survival pack.
+- Wellington (102-106): MP-10 caseless pistol, MP-23A caseless SMG, WI-2E
+  explosive rounds, WI-10 ramjet rounds, WI-20 heavy ramjet rounds, WI-23
+  missile launcher, WI-GL4 revolving grenade launcher, WI-GL20 automatic
+  grenade launcher, WI-40M super-heavy missile launcher, land mines, SAWS
+  (light, medium, heavy).
+- Iron Heart Torpedoes (117): four sizes and depth charges, each with a
+  cost and damage.
+- Naruni (122-126): NE-10 plasma cartridge rifle, NE-4 plasma cartridge
+  pistol, NE-50 particle beam rifle, NE-200 plasma cartridge machinegun,
+  NE-1000 Modified plasma ejector rifle, NE-C20 camouflage variable armor,
+  camouflage sheets, force fields N-F12A, N-F20A, N-F40A, N-F50A.
+
+Built-in weapon systems in the vehicle blocks ride in their vehicle.
+
+### Zero of these, and how that was checked
+
+- **Spells: 0.** `Duration` appears on 3 cache pages (p076, p127, p128),
+  none a spell block; no spell section in the Contents. NPC magic is named
+  from other books.
+- **Psionic powers: 0.** Every `Psionic Powers` line is in an NPC block and
+  names existing powers.
+- **Skills: 1** (Pilot: Combat Pod, 30), already held (see the diff).
+- **Bionics and cybernetics: 0 new.** The 14 pages with the word are O.C.C.
+  Cybernetics lines and NPC descriptions; no bionics catalogue.
+- **Creatures outside the adventure: 0.** The `Horror Factor` hits on
+  printed 45-85 are all inside NPC blocks.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-16. No row in `gear`,
+`vehicles`, `creatures` or `notable_npcs` has a `source_book` containing
+Mercenaries (`q.mjs --remote`, four counts, all 0), and no class's
+`source_book` frontmatter line names it. Entries files are in the session
+scratchpad, not the repo.
+
+### imported_classes (968 rows): 9 new, 1 collision, 1 held
+
+`--table imported_classes` returns **matched 2, missing 10** for 12 entered
+names (9 O.C.C.s and the 3 R.C.C. races).
+
+| the book prints | the catalog holds | verdict |
+|---|---|---|
+| Bounty Hunter (19-21) | `bounty-hunter`, New West p.87-90 | a different, later class with the same name; ruling 1 |
+| Special Forces (26-27) | `cs-special-forces`, Coalition War Campaign p.86-87 | a different class (this one is the non-CS version); new |
+| Master Assassin, Professional Thief | `juicer-assassin`, `assassin` and `thief` (Palladium Fantasy), Gypsy thieves | not the same classes; new |
+| Forger, Freelance Spy, Safecracker, Smuggler, Super-Spy | nearest are unrelated (Ranger, Freelancer, Rumbler) | new |
+| Uteni Alien R.C.C. (74-75) | `uteni`, Anvil Galaxy p.50-51 | held; ruling 3 |
+| Lost Ones, Dysasha | none (creature Raksasha is held; the dysasha is a cousin race, not the same) | ruling 3 |
+
+### skills (525 rows): 0 new
+
+`Pilot: Combat Pod` is reported missing; the catalog holds `Combat Pod`
+(id 296, Rifts Skill List). False gap: same skill, the catalog's name.
+
+### notable_npcs (1146 rows): 39 new
+
+`--table notable_npcs` returns **matched 0, missing 39**. Every nearest
+match is a different person (Trader Bob, Katherine Delgado, Rasputin the
+Grey and the like); a surname LIKE query on 20 of the names found no
+Mercenaries character held under another book.
+
+### creatures (991 rows): 3 new, 3 by ruling
+
+`--table creatures` returns **missing 6**: Guardian of the Caves, the Thing
+at the End of the Tunnel and the Conqueror are new (158-159); Dysasha, Lost
+One and Uteni have no creature row (ruling 3).
+
+### vehicles (975 rows): 27 new, 4 held, 2 of 8 by ruling
+
+`--table vehicles` returns **matched 0, missing 33** for 33 entered names.
+Hand-checked with LIKE queries on every model name and family:
+
+| the book prints | the catalog holds | verdict |
+|---|---|---|
+| NG-EX10 Gladius (101) | Gladius Light Power Armor, vehicle 650, Northern Gun Two p.99-100 | held (later reprint, renamed); ruling 4 |
+| NE-010 Destructo-Drone, NE-020 Combat Drone, NE-030 Spy Drone (126-128) | gear 15451-15453, Naruni Wave Two p.88-90 | held as gear; ruling 4 |
+| the other 8 Naruni machines | none (Naruni Wave Two's NE- vehicles are different models) | new |
+| 10 Iron Heart, 2 Angrar, 3 Chipwell, 3 Coalition, the Pulverizer | none (Coalition Mark IX EPC 318 is a different vehicle) | 19 new |
+| M48A3, Bradleys (Golden Age) | none (Neo-Bradley 291 is South America 2's) | ruling 5 |
+
+### gear (5755 rows): about 20 new, 19 held
+
+`--table gear` returns **matched 11, missing 22** for 33 entered names.
+The 11 matches are held reprints: NG-56, NG-E4, NG-E12, NG-LG6, NG
+Anti-Personnel Mine and NG-S2 (Northern Gun One p.193-216 and Two
+p.251-252); NE-4, NE-10, NE-50, NE-200 and N-F12A (Phase World p.117-121).
+
+| the book prints | the catalog holds | verdict |
+|---|---|---|
+| NG Hand Grenades, NG Plastique, NG Anti-Vehicle Mines | NG fragmentation/HE/plasma grenades, NG 2/4/6 M.D. Plastique, NG light/medium/heavy anti-vehicle mines (Northern Gun One p.213, 216) | held |
+| N-F20A, N-F40A, N-F50A force fields | N-20A, N-40A, N-50A (Phase World p.121-122) | held; the catalog drops the F |
+| NG-EX10 Gladius | vehicle 650 | held, as a vehicle |
+| Iron Heart Torpedoes (117) | Torpedo, Mini/Light/Medium/Heavy, Underseas p.117 | not compared; ruling 6 |
+| 9 Wellington entries and SAWS x3 | nearest are the Juicer Uprising WI- weapons (other models) | 12 new |
+| Wellington Land Mines | the book makes them Northern Gun's mines | no row |
+| NE-1000 Modified, NE-C20, camouflage sheets | none | 3 new |
+
+spells and psionic_powers were not diffed: the book defines none.
+
+## Extraction plan
+
+Phase 4 costs money; everything above was free. One batch is one PR. Read
+every number off a render: the cache is a scan and its digits are wrong on
+every stat page.
+
+1. **O.C.C.s, part one: 5 classes** (Bounty Hunter, Forger, Freelance Spy,
+   Master Assassin, Safecracker), printed 19-25 and the XP ladders on 29;
+   cache p021-p027, p031. `class-import`. Bounty Hunter's id per ruling 1.
+   Skill-list percentages from a render of every page.
+2. **O.C.C.s, part two: 4 classes** (Smuggler, Special Forces, Super-Spy,
+   Professional Thief), printed 25-29; cache p027-p031. `class-import`.
+   Combat Pod is held; cite it, do not add it.
+3. **DemonBusters NPCs: 9 notable_npcs**, printed 41-51; cache p043-p053
+   (use p043, not p042). `bestiary-sql.mjs`.
+4. **Crow's Commandoes NPCs: 7 notable_npcs**, printed 53-60; cache
+   p055-p062. `bestiary-sql.mjs`. Kratz's experience line (printed 56) from
+   a render.
+5. **Braddock's Bad Boys and Robot Control NPCs: 10 notable_npcs**, printed
+   61-76; cache p063-p078. `bestiary-sql.mjs`.
+6. **Armageddon Unlimited and Larsen's Brigade NPCs: 9 notable_npcs**,
+   printed 77-88; cache p079-p090. `bestiary-sql.mjs`.
+7. **Shadow Warriors NPCs and the adventure creatures: 4 notable_npcs and 3
+   creatures** (plus Dysasha and Lost One race rows if ruling 3 goes that
+   way), printed 89-94 and 158-159 (and 49-50, 78-79); cache p091-p096,
+   p160-p161. `bestiary-sql.mjs`.
+8. **Iron Heart vehicles: 10 vehicles**, printed 107-120; cache p109-p122.
+   `vessel-sql.mjs` with locations and weapon systems.
+9. **Naruni vehicles and robots: 8 vehicles** (OMAV, Carnivore, Juggernaut,
+   Mecha-Knight, Death-Knight, Nomad, Crescent Moon, Boomerang), printed
+   128-140; cache p130-p142. `vessel-sql.mjs`. Cache p139 and p140 are art.
+10. **Angrar, Chipwell, Coalition and the Pulverizer: 9 vehicles**, printed
+    73 and 141-150; cache p075, p143-p152. `vessel-sql.mjs`.
+11. **Wellington, Naruni and Iron Heart gear: about 20 gear rows** (12
+    Wellington incl. SAWS x3, NE-1000, NE-C20, camouflage sheets, and the 5
+    torpedo rows only if ruling 6 says so), printed 102-106, 117, 124-125;
+    cache p104-p108, p119, p126-p127. `rows-sql.mjs`.
+12. **Golden Age retrofits, 8 vehicles**, only if ruling 5 takes them;
+    printed 97-98, cache p099-p100. `vessel-sql.mjs` (speed, main-body
+    M.D.C. and price only).
+
+What is deliberately left, with the reason for each:
+
+- Mercenary company design rules (9-18) - a point-buy system; no table in
+  the schema holds it.
+- Merc campaign, contracts, pay and assignments (30-36), Hot Spots (37-39) -
+  rules prose and lore.
+- Company histories, tactics, colours, other personnel and adventure ideas -
+  prose with no stat block.
+- Casualties of Peace scenario and its random encounter table (151-160,
+  table on 155) - adventure; no table holds a random table.
+- Coalition Air Defense Systems (146) - prose, no stat block.
+- Golden Age retooling notes and the extras price list (96, 98) - upgrade
+  prices for any vehicle, not items.
+- Wellington Land Mines (106) - the book points to Northern Gun's.
+- Held reprints: the 8 Northern Gun entries, the Gladius, the 4 Naruni guns
+  and 4 force fields, the 3 Naruni drones, Combat Pod, the Uteni.
+- Printed page 40 - not in this scan.
+
+## Rulings this import needs from Nate
+
+1. **Bounty Hunter.** Recommended: import this book's O.C.C. under its own
+   id (for example `bounty-hunter-merc`) and a name that tells it from New
+   West's, because the two are different classes. Not taken: treat the held
+   New West `bounty-hunter` as this one and skip it.
+2. **Merc Ops overlap.** `merc-ops` is cached and unregistered (a sibling
+   survey). Recommended: settle which book the O.C.C.s cite after that
+   survey says whether it reprints them, before batch 1. Not taken: import
+   from this book now and reconcile later.
+3. **Optional R.C.C.s (Lost Ones, Dysasha; Uteni held).** Recommended: NPC
+   rows for the Dreamer and Ursus, plus creature rows for the two races,
+   leaving the held `uteni` class as it is. Not taken: R.C.C. classes built
+   from blocks that carry no skill list or experience table.
+4. **Held reprints** (Northern Gun gear, the Gladius, Naruni guns, force
+   fields, drones). Recommended: keep the held rows, add no second row, and
+   have batches 9-11 list any figure that differs for a later ruling. Not
+   taken: new rows citing this book beside them.
+5. **Golden Age retrofits** (8 vehicle types). Recommended: leave them; they
+   carry only speed, main-body M.D.C. and price. Not taken: 8 thin vehicle
+   rows (batch 12).
+6. **Iron Heart Torpedoes.** Recommended: compare with the four Underseas
+   torpedo rows on a render; if the figures agree, no new rows. Not taken:
+   five rows named Iron Heart regardless.
+
+## What the schema may not express
+
+Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+
+- A mercenary company as a built object (point-buy features, 9-18).
+- A random encounter table (155).
+- A racial template printed as dice beside one NPC's figures (the three
+  optional R.C.C.s).
+
+## Not verified
+
+- No stat figure was read: the survey located blocks and counted them.
+  Start pages come from the Contents (render); end pages from where the
+  next heading falls.
+- Whether Merc Ops or any other later book reprints the nine O.C.C.s.
+- Whether the held Naruni, Northern Gun and Gladius rows carry this book's
+  figures, and whether the Underseas torpedoes are the Iron Heart ones.
+- Whether the Thing at the End of the Tunnel (158) has a full stat block;
+  the Guardian (158) and the Conqueror (159) do.
+- What printed page 40 held beyond the Contents' two headings.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (162 pp, scan), survey written, offset verified |
+
+### What remains
+
+Everything in the extraction plan. `source-coverage.mjs --remote` (run
+2026-12-16) lists `mercenaries` among the caches not in the registry, so it
+has no per-book line until the slug is registered and a row cites it.

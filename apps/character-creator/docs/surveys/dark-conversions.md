@@ -1,0 +1,371 @@
+# Rifts Conversion Book 3: Dark Conversions — survey
+
+**Status:** `surveyed` — nothing shipped yet; 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-16)
+
+**Rows citing this book:** none
+
+Slug `dark-conversions`. Cached 2026-12-16 from
+`Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
+text layer)**, OCR at 300 dpi, psm 3. Palladium, 2002 (credits page, printed
+3, cache p003, dates the book 2002). The book's copyright and printing page
+(printed 2) is **not in this PDF**, so the printing is unknown. Back cover
+(cache p193): Cat. No. 852, 192 pages. Title page and credits print the title
+as Rifts Dark Conversions; the back cover adds Rifts Conversion Book Three.
+Written by Kevin Siembieda, additional text by C.J. Carella and Bill Coffin.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+The slug is not in `scripts/books.json` yet (it is registered after this
+survey). The manifest measured `page_offset: 0`, `printed_pages: 192`. That
+is right from printed 3 to the end, with **one exception at the front**:
+
+- Cache p001 is the cover (no folio).
+- Cache p002 is the Warning page and prints folio **1** (offset +1).
+- Printed 2, the copyright page, is missing from the scan.
+- From cache p003 (printed 3) to cache p192 (printed 192), cache page =
+  printed folio, so printed F is `p<F>.txt` and `read-columns.py F F`.
+- Cache p193 is the back cover.
+
+To register: `page_offset: 0`, `printed_pages: 192`,
+`page_offset_exceptions: [ { "printed_through": 1, "offset": 1 } ]`. The
+exception covers no content (the Warning page only), so `--offset 0` is safe
+for every stat block.
+
+Folios read off a render: printed 1, 3, 4, 5 (cache p002-p005, the Contents at
+100 dpi), and 7, 45, 85, 100, 102, 120, 150, 160, 178, 192 (a 90 dpi strip of
+each page's foot). Folios also read in the cache text at 10, 47, 51, 57, 65,
+105, 106, 109, 114, 117, 123, 124, 126, 128, 129, 134, 137, 152, 155,
+157-159, 162, 164, 167, 168, 170, 171, 176, 180, 186, 187 and 190, all with
+offset 0.
+
+Art-only or nearly art-only pages: cache p006 (full-page art, no OCR text),
+p085 (11 lines), p102, p160 (no OCR text; render shows folio 160) and p178.
+The back pages 189-192 are Palladium ads.
+
+**OCR quality.** Median 5,370 characters per page (min 0 on the art pages).
+Stat-block labels survived well: 126 `Alignment:` lines, 102 `Attributes:`,
+107 M.D.C. lines, 293 `Horror Factor`, 112 `P.P.E.`, 149 `Natural
+Abilities`, 107 `Habitat`. Two labels were garbled to a near form
+(`Alignment;` on cache p084). Layout analysis failed on the Contents (p004,
+p005): the dotted leaders came out as letter noise and about a dozen names
+were mangled, so the Contents was read off a render. Pages with low counts
+beside stat blocks, to read from a render at extraction: p017, p019, p072
+(Boschala tables), p089 (Goqua), p110, p112, p116, p131, p176. Expect dice
+read as letters (`1D6xlO`) and `1.Q.` for I.Q. Curly quotes and em-dashes
+occur throughout and must be stripped before any SQL.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents | about 175 section and entry titles with start pages, printed 7-189, two columns; read off a render (clean at 100 dpi) |
+| 5 | Quick Find | 47 topic lines with start pages; gives cross-names (Ghost is the Haunting entity at 79; Hollow Men 135; Incubus and Succubus 73; Witch 170; Garkain at 54 and 83; Gargoyles at 12 and 84) |
+
+The Contents is the name authority and the list the inventory follows. Start
+pages are printed once, so they are transcribed, not reconciled; the second
+reading is the stat block's own `Alignment:` line.
+
+There is **no experience table** in the book. Every entry that can advance
+points to another class's table (Ley Line Walker for the Sowki, Psi-Stalker
+for the Weretiger, Mystic for the Snake Bird, Mind Melter for Mindolar, the
+Nightbane and Guardians table for the Shadow Warlock, the Hounds' table for
+the Soul Tracker, several Deevils to Ranger, Military Specialist or
+Cyber-Knight). A grep for an experience ladder (level 2 with a points range)
+has zero hits.
+
+## Inventory
+
+Counted by structure over all 193 cached pages: an entry is an `Alignment:`
+line (with the Contents heading above it), not a mention.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-5 | warning (1), credits (3), Contents (4-5), Quick Find (5) |
+| Alien Intelligences, creation template, The Old Ones | 7-10 | rules and a template block (8-9); no fixed creature |
+| Lesser Demons of Hades | 12-16 | 6 blocks: Alu Demon Hound, Aquatics, Ghouls & Nasu (one block), Lasae, Mares, Shedim. Gargoyle Sub-Demons (12) points to 84 |
+| Greater Demons of Hades | 17-24 | 8 blocks: Baal-Rog, Demon Locusts, Gallu, Jinn, Magot, Night Owl, Raksasha, The Four Demon Beetles (one block) |
+| Lords of Hades | 25-28 | 5 individuals: Abrasax, Belphegor, Modeus, Mictla, Succor-Bemoth |
+| Deevils | 29-38 | 13 blocks: Deevils, Devilkins, Dire Harpies, Fenry, Fiends, Gorgon, Imps, Arch Fiends, The Beast, Horror, Pandemonium, Serpents, Deevil Wraiths |
+| Deevil Lords | 39 | 2 individuals: Sahtalus, Mephisto |
+| Unaffiliated Palladium Demons | 40-43 | 2 blocks: The Thin Ones, Winter Storm Ice Demon |
+| Undead Legions | 44-68 | rules (44-46) and 16 blocks: Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger, Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie |
+| Monsters from Beyond the Supernatural | 69-98 | 21 blocks, 24 kinds: Banshee, Boschala (a build-it table creature, 71-72), Dar'ota (Incubus and Succubus), Dimensional Ghoul, Dybbuk, 5 Entities (Poltergeist, Syphon, Haunting, Tectonic, Possessing), Garkain, Gargoyles and Gurgoyles (4 blocks, 5 kinds: Gargoyle and Gurgoyle share one, Lord, Mage, Gargoylite), Goqua, Grave Ghouls, Gremlins, Hell Hounds, Malignous, Mindolar, Sowki, Spider Demon (Death Weaver) |
+| Were-Beasts | 99-105 | 6 blocks: Werewolf, Werebear, Werejaguar, Werepanther, Wereserpent, Weretiger |
+| Elemental Beings | 105-118 | Elemental Intelligences and possession rules (106-108), the Elemental Forces R.C.C. common block (108), 12 blocks: Major and Minor Air, Major Earth, Lava Monster, Minor Earth, Mud Mound, Earth-Tree/Plant, Major and Minor Fire, Major and Minor Water, Ice Monster |
+| Nightbane RPG conversions: Dark Minions | 119-141 | 19 entries: Ashmedai, Doppleganger R.C.C., Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Geo-Immortal (NPC villain O.C.C.), Giant Scorpions, Great Hound, Hell Riders (O.C.C.), Hounds, Hound Masters, Hunters, Living Chariots, Namtar & the Hollow Men, Shadow Scorpion, Shadow Warlock (O.C.C.), Skinners, Slitherers, Trappers |
+| Infamous Nightlands Waste Creatures | 142-144 | 4 blocks: Emperor Crab, Waste Coyote, Snake Bird, The Lizard King |
+| The Nightlords | 145-152 | 3 blocks: Nightlord R.C.C. (Avatar figures in parentheses in the same block), Night Princes (Ba'al-Zebul R.C.C.), Priest of Night |
+| Red Flame Demons | 152-160 | 7 blocks: Asurk-Demonians, Blood Dancers, Dakini Demon Women, Demongoyles, Demonlings, Soul Trackers, Red Flame Demon Lords |
+| The Nightbane | 161-170 | Nightbane R.C.C. (161-163), Morphus appearance tables (163-167: an appearance table and 8 shape tables), 21 Nightbane Talents (168-170) |
+| Dark Magic | 170-180 | Witchery rules: gifts of power, magic and union (170-172), minor and major pacts (173), Demon Familiar (174), Witch O.C.C. (174-175), Nightlands Witch O.C.C. and the Gift of the Nightlords (175-177), Shifter O.C.C. Revisited (177-180) |
+| Random Rift tables | 181-184 | odds of rifts by date and event, duration, constant, periodic and random rift tables |
+| The Diabolist and Summoner | 185-187 | conversion notes for wards and circles; the Necromancer as a pointer to Mystic Russia (187) |
+| Possession | 188 | rules |
+| ads | 189-192 | other Palladium books |
+
+Creature total: **127 entries** in about 124 blocks (the back cover claims
+over 120), plus the Demon Familiar (174).
+
+### Who may play what (the book's own notes)
+
+- Monsters only, by an explicit note: every BTS monster (69), Elementals
+  (108), Thin Ones (41), Hounds (131), Hound Masters (132, not recommended),
+  Living Chariots (134), Shadow Scorpion (137), Nightlords (147), Priest of
+  Night (152).
+- Optional player characters, by the book: Gargoyles and Gurgoyles (84,
+  four blocks), Sowki (96), all six Were-Beasts at the G.M.'s choice (100-105),
+  Doppleganger R.C.C. (122), Doppleganger Warlord and awakened Dopplegangers
+  (124), Snake Bird at the G.M.'s discretion (144), the Nightbane R.C.C.
+  (162). That is 15 of the 127.
+- Witch O.C.C. (174): suggested as an NPC villain; a player Witch must be
+  evil. Nightlands Witch (175-177) and Shifter (177-180) are full O.C.C.s.
+- O.C.C.s printed for NPCs with no playability statement: Geo-Immortal (an
+  NPC villain O.C.C., 126-128), Hell Riders (129-130, levels given for NPCs),
+  Shadow Warlock (137-138, uses the Nightbane and Guardians table).
+- Everything else (the Hades and Dyval demons, undead, the Red Flame demons,
+  the remaining minions) has no player note and is a monster.
+
+### Zero of these, and how that was checked
+
+- **Spells: 0.** `Duration:` has 6 hits (talents and a power or two); no
+  spell list, no `Range:`/`Duration:`/P.P.E. triplets. Witchery gifts point
+  to existing spell lists.
+- **Psionic powers: 0.** Creature psionics name existing powers.
+- **Skills: 0.** No new-skill section.
+- **Gear: 0 rows.** `credits` occurs only as starting money (128, 130, 138,
+  152) and one creature's market value (126). The Nightbane's Skins capes
+  (122) are an unpriced artifact in prose.
+- **Vehicles: 0.** Living Chariots and Gauntsteeds are creatures.
+- **Experience tables: 0** (see above).
+
+## Classes
+
+| class | pages | playable? | held? |
+|---|---|---|---|
+| Witch O.C.C. (pact witch) | 170-175 | evil only, suggested NPC | no Rifts witch of this kind; `witch` is the Palladium Fantasy class (id collides), `night-witch` and `hidden-witch` are Mystic Russia's, `african-witch` Africa's |
+| Nightlands Witch O.C.C. | 175-177 | yes, evil | no |
+| Shifter O.C.C. Revisited | 177-180 | yes | `shifter` held from Rifts Ultimate Edition p.120-126 |
+| Sowki | 96-97 | optional | no |
+| Werewolf, Werebear, Wereserpent, Weretiger | 99-105 | optional | no |
+| Werejaguar, Werepanther | 101-103 | optional | `werejaguar` held from South America p.117-118 |
+| Gargoyle, Gurgoyle, Gargoyle Lord, Gargoyle Mage, Gargoylite | 84-88 | optional | all five held from Triax and the NGR p.197-202 |
+| Doppleganger R.C.C., Doppleganger Warlord | 122-124 | optional | `nb-doppleganger` held, Nightbane system; no Rifts version, no Warlord |
+| Nightbane R.C.C. | 161-169 | optional | `nb-nightbane` held, Nightbane system |
+| Snake Bird | 143-144 | optional | `nb-snake-bird` held, Nightbane system |
+| Geo-Immortal, Hell Riders, Shadow Warlock | 126-138 | NPC O.C.C.s | no |
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-16. No row in `creatures`,
+`notable_npcs`, `spells`, `gear`, `skills`, `psionic_powers` or `vehicles`
+has a `source_book` containing Dark Conversions or Conversion Book 3
+(`q.mjs --remote`, seven counts, all 0). Entries files are in the session
+scratchpad, not the repo.
+
+### creatures (991 rows) and notable_npcs (1146 rows): 54 new, 73 held
+
+`node scripts/catalog-diff.mjs --remote --table creatures --entries
+creatures.json` (135 names, the kinds above plus split names) returns
+**matched 43, missing 92**. Most misses are plural/singular (Deevils,
+Imps, Gorgons) or are held as notable NPCs. Every miss was hand-checked
+against the whole creature and NPC name lists. Per section:
+
+| section | entries | held under a Rifts row | held only under another system | genuinely missing |
+|---|---|---|---|---|
+| Lesser Demons of Hades | 6 | 6 (Hades, D.B. 10) | 0 | 0 |
+| Greater Demons of Hades | 8 | 7 (Hades) | 1: Four Demon Beetles, NPC 89 (Dragons and Gods, P.F.) | 0 |
+| Lords of Hades | 5 | 0 | 5 NPCs (Dragons and Gods, P.F.) | 0 |
+| Deevils | 13 | 13 (Dyval, D.B. 11; Deevil Wraiths as Wraiths 936) | 0 | 0 |
+| Deevil Lords | 2 | 0 | 2 NPCs (Dragons and Gods, P.F.) | 0 |
+| Unaffiliated | 2 | 1 (Winter Storm Ice Demon, Dyval) | 1: Thin One 751 (Baalgor Wastelands, P.F.) | 0 |
+| Undead | 16 | 0 | 0 | **16** |
+| BTS monsters | 24 | 11 (Banshee 889, Dar'ota 947, Dybbuk 946, Mindolar 948, Death Weaver 945 from Vampire Kingdoms; Garkain 532 from Australia; Gargoyle family 591-595 from Triax) | 0 | **13**: Boschala, Dimensional Ghoul, 5 Entities, Goqua, Grave Ghouls, Gremlins, Hell Hounds, Malignous, Sowki |
+| Were-Beasts | 6 | 2 (one row, Werejaguar / Werepanther 360) | 0 | **4**: Werewolf, Werebear, Wereserpent, Weretiger |
+| Elementals | 12 | 0 | 12 (Dragons and Gods, P.F.: Lava Monster is Minor Earth-Lava Elemental 92, Ice Monster is Minor Ice Elemental 100, Earth-Tree/Plant is 91) | 0 |
+| Dark Minions | 19 | 0 | 6 (Nightbane RPG: Ashmedai 295, Doppleganger 291, The Hounds 292, Hound Masters 293, The Hunters 294, Namtar 296) | **13**: Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Geo-Immortal, Giant Scorpions, Great Hound, Hell Riders, Living Chariots, Shadow Scorpion, Shadow Warlock, Skinners, Slitherers, Trappers |
+| Waste Creatures | 4 | 0 | 3 (Nightbane RPG: Waste Coyote 297, Snake Bird 298, Lizard King 299) | **1**: Emperor Crab |
+| Nightlords | 3 | 0 | 3 (Nightbane RPG: Nightlords 584, Night Princes 300, Priest of Night 585) | 0 |
+| Red Flame Demons | 7 | 0 | 0 | **7** |
+| **total** | **127** | **40** | **33** | **54** |
+
+The Demon Familiar (174) is held, 940 (Vampire Kingdoms). False matches
+rejected: the Revenant notable NPC (Siege on Tolkeen) is one individual, not
+the undead type; Dire Harpies is held as such (927), not as Harpies;
+Slitherer is not the New West Oborus-Slitherer; Hell Hounds is not Kill Hound
+or Alu Demon Hound.
+
+### talents (25 rows): 5 new, 16 held
+
+The book prints 21 Nightbane Talents (168-170). `--table talents` returns
+matched 15, missing 5; hand-check adds Splittin' Image (held; the entry was
+dropped by an encoding slip in the entries file) and The Shroud (held as
+Shroud). Genuinely missing: **Animate Shadow, Darkbonds, Remove Facade,
+Shadows of Fear, Shadow Storm**. Every held talent cites Nightbane RPG.
+
+### morphus_characteristics: 1 table not held
+
+The book's shape tables are Arachnid, Biomechanical, Feline, Insectoid,
+Mineral, Reptilian, Stigmata and Unearthly Beauty (163-167), behind an
+appearance table that routes differently from the held one (Nightbane RPG
+p.92). All but **Mineral** (166, 9 percentile rows) are held from Nightbane
+RPG; the held appearance table has no route to a Mineral table.
+
+### classes
+
+Checked by LIKE queries on `imported_classes` (witch, shifter, were,
+gargoyle, doppleganger, nightbane, snake bird, hound, immortal, shadow):
+results in the Classes table above. spells, skills, psionic_powers and gear
+were not diffed: the book defines none.
+
+## Extraction plan
+
+Phase 4 costs money; everything above was free. One batch is one PR.
+Printed page = cache page throughout. Creatures via
+`node scripts/bestiary-sql.mjs`, classes via `class-import`, flat rows via
+`node scripts/rows-sql.mjs`.
+
+**The gap (batches 1-11):**
+
+1. **Undead I, 8 creatures** (Aberrations, Blighters, Blood Wraiths, Bone
+   Fiend, Evisceral, Festulent, Gravedigger, Harbinger), printed 46-57,
+   cache p046-p057, `creatures`. Read the rules on 44-46 for the shared
+   undead vulnerabilities, cite them, do not repeat them per row.
+2. **Undead II, 8 creatures** (Jaliquette, Mortoii, Rawhead, Revenant,
+   Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), printed 57-69,
+   cache p057-p069, `creatures`.
+3. **BTS I, 6 or 7 creatures** (Dimensional Ghoul and the five Entities, and
+   Boschala if ruling 4 says so), printed 71-83, cache p071-p083,
+   `creatures`. Render p072 (Boschala tables) and p082-p083 (the Possessing
+   Entity's block starts with no label on its page).
+4. **BTS II, 6 creatures** (Goqua, Grave Ghouls, Gremlins, Hell Hounds,
+   Malignous, Sowki), printed 89-97, cache p089-p097, `creatures`. Render
+   p089.
+5. **Were-Beasts, 4 creatures** (Werewolf, Werebear, Wereserpent,
+   Weretiger), printed 99-105, cache p099-p105, `creatures`, playable flag
+   per ruling 2.
+6. **Dark Minions I, 6 creatures** (Doppleganger Warlord, Flesh Lampreys,
+   Gauntsteeds, Giant Scorpions, Great Hound, Living Chariots), printed
+   123-135, cache p123-p135, `creatures`. Render p131.
+7. **Dark Minions II and the Waste, 5 creatures** (Shadow Scorpion,
+   Skinners, Slitherers, Trappers, Emperor Crab), printed 137-143, cache
+   p137-p143, `creatures`.
+8. **Red Flame Demons, 7 creatures**, printed 152-160, cache p152-p160,
+   `creatures`.
+9. **NPC O.C.C.s, 3 rows** (Geo-Immortal, Hell Riders, Shadow Warlock),
+   printed 126-138, per ruling 3 (`creatures` as NPC blocks).
+10. **Witches, 2 classes** (Witch O.C.C., Nightlands Witch O.C.C., with the
+    gifts and pacts they draw on), printed 170-177, cache p170-p177,
+    `class-import`. The Witch needs an id other than `witch` (Palladium
+    Fantasy's). Render p176.
+11. **Nightbane Talents, 5 rows** (Animate Shadow, Darkbonds, Remove Facade,
+    Shadows of Fear, Shadow Storm), printed 168-170, `talents`, system
+    `nightbane`, via `rows-sql.mjs`.
+
+**Conditional on rulings (batches 12-17):**
+
+12. **Optional R.C.C.s, up to 6 classes** (Sowki, Werewolf, Werebear,
+    Wereserpent, Weretiger, Doppleganger Warlord), printed 96-105 and
+    123-124, `class-import`, only if ruling 2 says classes.
+13. **Elementals I, 7 Rifts creatures** (Major and Minor Air, Major Earth,
+    Lava Monster, Minor Earth, Mud Mound, Earth-Tree/Plant), printed
+    106-114, cache p106-p114, `creatures`, ruling 1. Render p110, p112.
+14. **Elementals II and the Thin Ones, 6 Rifts creatures** (Major and Minor
+    Fire, Major and Minor Water, Ice Monster; The Thin Ones 40-43), printed
+    115-118 and 40-43, `creatures`, ruling 1. Render p116.
+15. **Nightbane conversions I, 6 Rifts creatures** (Ashmedai, Doppleganger,
+    Hounds, Hound Masters, Hunters, Namtar and the Hollow Men), printed
+    121-136, `creatures`, ruling 1.
+16. **Nightbane conversions II, 6 Rifts creatures** (Waste Coyote, Snake
+    Bird, Lizard King, Nightlord with Avatars, Night Princes, Priest of
+    Night), printed 143-152, `creatures`, ruling 1.
+17. **Demon and Deevil Lords, 8 Rifts notable NPCs** (Four Demon Beetles,
+    Abrasax, Belphegor, Modeus, Mictla, Succor-Bemoth, Sahtalus, Mephisto),
+    printed 24-28 and 39, `notable_npcs`, ruling 1. Render p017-p019 if the
+    Greater Demons' tail is needed for the Beetles.
+
+What is deliberately left, with the reason for each:
+
+- The 40 entries held under a Rifts row (Hades and Dyval demons, the Vampire
+  Kingdoms BTS monsters, Garkain, the Triax gargoyles, Werejaguar /
+  Werepanther, Winter Storm Ice Demon) - held; batches compare nothing
+  against them.
+- Shifter O.C.C. Revisited (177-180) - ruling 5.
+- Nightbane R.C.C. and Doppleganger R.C.C. as Rifts classes - ruling 6.
+- The Mineral morphus table (166) - ruling 7.
+- Alien Intelligence creation template (8-9), Elemental Forces common block
+  (108) - templates, not creatures.
+- Random rift tables (181-184) - no table in the schema holds a random
+  table.
+- Diabolist and Summoner conversion notes (185-187), Possession (188),
+  Undead rules (44-46), Elemental possession (107-108) - rules text.
+- Nightbane's Skins (122) - unpriced artifact in prose.
+- Ads (189-192).
+
+## Rulings this import needs from Nate
+
+1. **Rifts rows for the 33 entries held only under another system** (12
+   Palladium Fantasy elementals, the Thin One, 12 Nightbane creatures, 8
+   Palladium Fantasy lords as NPCs). Recommended: add Rifts-system rows
+   citing this book (batches 13-17), as Conversion Book One did for races the
+   Palladium Fantasy catalog already held. Not taken: leave them to the
+   S.D.C. rows and import the 54 genuine gaps only.
+2. **Optional player creatures as classes.** Recommended: creatures
+   (playable flag set) for the four new were-beasts, the Sowki and the
+   Doppleganger Warlord, with classes deferred; the book gives them no
+   skill list of their own beyond a note and borrows other classes'
+   experience tables. Not taken: six R.C.C. classes now (batch 12).
+3. **Geo-Immortal, Hell Riders, Shadow Warlock.** Recommended: creature
+   rows as NPC blocks (batch 9); the book offers none as a player
+   character. Not taken: three O.C.C. classes.
+4. **Boschala** (71-72), a creature built by rolling on its own tables.
+   Recommended: one creature row with the tables summarised in its
+   description. Not taken: leave it out.
+5. **Shifter Revisited.** Recommended: keep the held `shifter` (Rifts
+   Ultimate Edition, the later text) and add nothing; a batch may note
+   differences in `variant_note`. Not taken: a second Shifter class.
+6. **Nightbane and Doppleganger R.C.C.s for Rifts.** Recommended: leave
+   them; the held Nightbane-system classes stand. Not taken: Rifts-system
+   copies.
+7. **The Mineral morphus table** (9 rows). Recommended: leave it; the held
+   appearance table cannot route to it. Not taken: add the table and a
+   route to it.
+8. **The Witch's id.** Recommended: `pact-witch` (the book calls the
+   traditional kind a Pact Witch on 175). Not taken: `rifts-witch`.
+
+## What the schema may not express
+
+Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+
+- Random rift tables (181-184) have no table.
+- A creature built by tables (Boschala) has no home but its description.
+- A creature block carrying a second creature's figures in parentheses (the
+  Nightlord and its Avatars, 147-149) fits only as one row with a note.
+
+## Not verified
+
+- No stat figure was read: the survey located blocks and counted them.
+- Block counts come from `Alignment:` lines and the Contents; the gargoyle
+  block split (Gargoyle and Gurgoyle sharing one block) was read in the
+  cache text, not on a render.
+- Deevil Wraiths held as Dyval's Wraiths (936) was judged by name and book,
+  not by figures.
+- Whether the Hades, Dyval and Vampire Kingdoms rows agree with this book's
+  figures was not checked.
+- Whether any genuinely missing creature is held under a name not tried
+  (for example in a book whose rows use a different name) is checked only
+  by substring search across all 991 creature and 1146 NPC names.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (193 pp, scan), survey written, offset verified |
+
+### What remains
+
+Everything in the extraction plan. `source-coverage.mjs --remote` lists only
+registered slugs, so `dark-conversions` has no per-book line until it is
+registered and a row cites it.
