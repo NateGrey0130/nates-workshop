@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in. The O.C.C.s, NPCs, creatures and the other vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in, and so are the three Iron Heart boats (printed 117-121), which completes the Iron Heart vehicles. The O.C.C.s, NPCs, creatures and the other vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
 
-**Rows citing this book:** gear 15, vehicles 7
+**Rows citing this book:** gear 15, vehicles 10
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -400,6 +400,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-16 | `pal/data/mercenaries-naruni-gear` | batch 11, Naruni and Iron Heart part: 3 gear rows (`~563-mercenaries-naruni-gear.sql`): NE-1000 Modified Plasma Ejector Rifle (124), NE-C20 Camouflage Variable Armor (124-125), Naruni Camouflage Sheets (125); figures off renders. Applied `--remote` before the merge. The Iron Heart torpedoes and depth charge (117) agree with the held rows and get none (ruling 6); the NE-4, NE-10, NE-50, NE-200 and the four force fields are held reprints (ruling 4), compared below. |
 | 2026-12-16 | `pal/data/mercenaries-iron-heart-ground` | batch 8, ground part: 4 vehicles (`~564-mercenaries-iron-heart-ground.sql`): Iron Hammer Main Battle Tank (107-109), Iron Fist Medium Tank (109-110), Iron Bolt Missile Vehicle (110-111), Iron Maiden APC-10 (111-112), with 32 locations and 17 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Applied `--remote` before the merge. Book-internal oddities are listed below. |
 | 2026-12-16 | `pal/data/mercenaries-iron-heart-air` | batch 8, air part: 3 vehicles (`~565-mercenaries-iron-heart-air.sql`): Grey Falcon Attack Jet (113-114), AC-29 Air Castle Bomber (114-116), Iron Eagle Attack Helicopter (116-117), with 25 locations and 12 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). The Iron Trident (the Iron Eagle's nautical version) has no stats of its own and is described in the Iron Eagle's row. Applied `--remote` before the merge. Book-internal oddities are listed below. |
+| 2026-12-16 | `pal/data/mercenaries-iron-heart-sea` | batch 8, water part: 3 vehicles (`~566-mercenaries-iron-heart-sea.sql`): Black Eel Torpedo Boat (117-118), Triton Patrol Boat (118-119), Sea King Missile Cruiser (120-121), with 20 locations and 13 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). The Sea King's stat block runs onto printed 121; its Iron Trident helicopters point at the Iron Eagle row. Applied `--remote` before the merge. Book-internal oddities are listed below. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -466,10 +467,20 @@ Book-internal oddities found during the Iron Heart air batch (printed
   fuel), the Iron Eagle 24 million (nuclear) and 1.5 million (liquid fuel);
   `cost` holds the lower figure and `cost_note` both.
 
+Book-internal oddities found during the Iron Heart water batch (printed
+117-121), kept as notes on the rows, not corrected:
+
+- Black Eel: its heavy torpedo tube's damage is printed "varies with
+  missile type"; the weapon row quotes it.
+- Triton: its speed is printed as 50 mph with "86 km" (50 mph is about
+  80 km); the speed field quotes it.
+- Sea King: its introduction names laser batteries that have no stats of
+  their own, and its stat block runs onto printed 121, past the Iron Heart
+  section's planned end of 120.
+
 ### What remains
 
-Everything in the extraction plan except batch 11, which is done, and the
-four ground vehicles and three aircraft of batch 8 (the three water Iron
-Heart vehicles remain). `source-coverage.mjs --remote` (run
+Everything in the extraction plan except batch 11 and batch 8 (all ten
+Iron Heart vehicles), which are done. `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
