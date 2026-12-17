@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `surveyed` — nothing shipped yet; 9 O.C.C.s, 39 mercenary NPCs, 3 adventure creatures, 27 vehicles and about 20 gear rows are new. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) are in; the O.C.C.s, NPCs, creatures, vehicles and the rest of the gear are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-16)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 12
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -396,9 +396,37 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (162 pp, scan), survey written, offset verified |
+| 2026-12-16 | `pal/data/mercenaries-wellington` | batch 11, Wellington part: 12 gear rows (`~562-mercenaries-wellington.sql`): MP-10 pistol, MP-23A SMG, WI-2E, WI-10 and WI-20 rounds, WI-23, WI-GL4, WI-GL20, WI-40M, Light, Medium and Heavy SAWS; every figure read off a 200 dpi render. Applied `--remote` before the merge. No land-mine row (the book makes them Northern Gun's); the WI-15 and WI-20 lasers get no row (restatements of the NG-33 and NG-L5). The WI-GL21 rifle model rides in the WI-GL20 row. |
+
+### Held reprints whose figures differ (for a later ruling)
+
+Read off renders of printed 99-102 during the Wellington batch, against the
+production rows. Production wins (ruling 4); nothing here changes them.
+
+- NG-56 Light Ion Pistol: this book 5,000 credits; production cost 10,000
+  (list price, with 5,000 as the usual sale price in `cost_note`).
+- NG-E4 Plasma Ejector: this book adds 70 shots with a power pack (20 lbs /
+  9 kg, regenerates 4 blasts per hour, 80,000 credits); production's payload
+  lists the standard and long E-clips only.
+- NG-E12 Heavy Plasma Ejector: agrees (30 lbs, 1D6x10, 2000 ft, 6/12/42,
+  80,000). This book adds 50 lbs with a power pack and the NG-E4A variant.
+- NG-LG6: agrees (19 lbs, 3D6 / 4D6, 1600 ft / 1100 ft, 10/20/70, 20,000,
+  grenades 400).
+- NG hand grenades: costs and damage agree (frag 2D4 20 ft 160, HE 3D4 6 ft
+  120, plasma 4D6 12 ft 275). Range: this book about 40 yards/meters,
+  production 120 feet (36 m). The smoke grenade (40 ft screen, 50 credits)
+  has no NG row in production.
+- NG 2 M.D. plastique: this book 16 M.D. per pound; production 1D6 M.D. per
+  pound. The other plastiques, dynamite and blasting caps agree.
+- NG mines (anti-personnel, light, medium, heavy anti-vehicle): agree.
+- NG-S2 Basic Survival Pack: this book 3,000 credits; production 2,400.
+- NG-EX10 Gladius (vehicle `ng-ex10-gladius-light`): 180 M.D.C., 40 mph,
+  150,000 and 96 hours agree. Weight: this book 80 lbs (36 kg), production
+  80-104 lbs by size. Kick: this book 1D6 M.D., production 1D4. This book's
+  +1 on initiative and +1 attack per melee are not in the production row.
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` (run
+Everything in the extraction plan except the Wellington part of batch 11. `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
