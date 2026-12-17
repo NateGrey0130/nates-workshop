@@ -8065,3 +8065,40 @@ script and the counts above, read 2026-12-17.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a reader finds the base tank by name.
+
+### F171 - low - a body armor's M.D.C. by location has no shape, so a worn suit's helmet, arms and legs are prose and only its main body is tracked
+
+Rifts Merc Ops, printed 153-155, prints MageFire's MA-2 TW Combat Mage Armor
+and MA-7S Shining Swordsman as body armor (each Class line says so, ruling 4
+of the survey) with an `M.D.C. by Location` list: head/helmet, each arm, each
+leg and the main body, plus a magic Armor of Ithan layer of 50 M.D.C. that
+exists only while the suit's feature is activated.
+
+A `gear` row has one `mdc` (`db/schema.sql`, read 2026-12-17), and the
+sheet's inventory line shows that one figure (`F160`). So
+`apps/character-creator/db/~597-merc-ops-magefire-grenades-armor.sql`
+(branch `pal/data/merc-ops-magefire-grenades-armor`) stores the main body in
+`mdc` and every location, and the activated Ithan layer, in `description`. A
+character whose helmet is shot away has nowhere to record it, and the
+activated layer is a figure the player adds by hand. Production holds 525
+`gear` rows of category `armor`; 95 carry `by location` in their description
+and 13 name Armor of Ithan (`q.mjs --remote`, 2026-12-17, pattern counts).
+How many more print locations in another wording was **not read**.
+`vehicles` already has `vehicle_locations` (migration 048,
+`docs/known-limitations.md`); body armor does not.
+
+The batch's other gaps are filed already and not refiled: the price bands
+of the Skorblades (5,000 to 20,000 credits), the Mystic Assault Glove (1 to
+2 million) and the Death Ray Blaster (3 to 4 million) are `F160`'s shape,
+the armors' mobility penalties are `F161`, and the TW armors' granted
+spells are `F168`.
+
+**Proposal:** none to build now. If wanted, an armor reuses the vessel
+shape: location rows keyed on the gear slug, and an inventory line's own
+current M.D.C. per location. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the schema, the script and the
+counts above, read 2026-12-17.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player tracks location damage on paper
+from the description.

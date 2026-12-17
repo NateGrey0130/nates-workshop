@@ -899,6 +899,28 @@
    "total": 131
   },
   {
+   "slug": "merc-ops",
+   "title": "Rifts Merc Ops",
+   "code": "merc-ops",
+   "status": "imported",
+   "date": "2026-12-17",
+   "added": [
+    [
+     "Gear",
+     178
+    ],
+    [
+     "Notable NPCs",
+     16
+    ],
+    [
+     "Vehicles",
+     19
+    ]
+   ],
+   "total": 213
+  },
+  {
    "slug": "mercenaries",
    "title": "Rifts Mercenaries",
    "code": "mercenaries",
