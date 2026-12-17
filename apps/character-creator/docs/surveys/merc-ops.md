@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Seven vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73), the TR-004 Titan Heavy Combat Robot and TPA-101 Titan Footman (82-87), and MageFire's Atlas and Flying Dragon power armour (155-156); about 12 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
+**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70). Eleven vehicles are in: Old Glory, the Chipwell CAI-V50 and the CAI-77 Sky Power Armor (printed 61-63, 70-73), the TR-004 Titan Heavy Combat Robot and TPA-101 Titan Footman (82-87), MageFire's Atlas and Flying Dragon power armour (155-156), and the four GAW Improved ground vehicles, the M1A3 Abrams, M113 APC, 998 Hummer and Fast-Attack Vehicle (127-131); about 8 vehicles and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** vehicles 7, notable_npcs 16
+**Rows citing this book:** vehicles 11, notable_npcs 16
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -450,6 +450,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; one filed.
 | 2026-12-17 | `pal/data/merc-ops-blue-dragoons` | Most Wanted 10, the Blue Dragoons, 6 notable NPCs (`~583-merc-ops-blue-dragoons.sql`): Sgt. Chris Schultz (Sarge) with Christopher Schultz as real name (63-65), Christoff Wosik (Wrench, 64-65), Kevin Thibert (65-66), Oskar Horyd (Mr. Horrid, 66-67), Stanley Burk (67-69) and Steve Turner (69-70), with the crew's alive-only bounty from the wanted notice (printed 60); every figure read off renders, the render correcting the cache on Horyd's level (5th). Horyd's Horror Factor 10 applies only while he tortures a prisoner, so it is prose, not `horror_factor`. None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1195 rows). Old Glory, the crew's hover tank, is named in equipment prose only. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-old-glory-chipwell` | 3 vehicles with 28 locations and 13 weapon entries (`~584-merc-ops-old-glory-chipwell.sql`): Old Glory, the Blue Dragoons' modified NE-J2 Juggernaut (61-63, ruling 1; the stock tank stays the Mercenaries row), the Chipwell CAI-V50 Vampire Combat Armor Mark II as a vehicle (70-72, ruling 2) and the CAI-77 Sky Power Armor (72-73), with the Land Roamer as a sentence in its description (ruling 3). Old Glory and the CAI-V50 cite wider pages than the plan's 61-62 and 70-71 because their blocks run on. Every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Chipwell's resold body armours (73) are left, as planned. The missing base-vehicle link is filed in `BOOK-INGEST-AUDIT.md`. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-titan-magefire-armor` | 4 vehicles with 34 locations and 12 weapon entries (`~585-merc-ops-titan-magefire-armor.sql`): the TR-004 Titan Heavy Combat Robot (82-85) and TPA-101 Titan Footman Power Armor (85-87; its weapons run onto 87), and MageFire's Atlas Enhanced Strength Power Armor (155-156) and Flying Dragon Power Armor (156), both as vehicles (ruling 4). The Atlas's Giant-feature M.D.C. rides in each location's `mdc_note`. Every figure read off renders. None was held by any book in production (`catalog-diff --remote`; TR-001, the Atlas Mark I Assault Robot and the Sea Dragon are different machines). Applied `--remote` before the merge. |
+| 2026-12-17 | `pal/data/merc-ops-gaw-ground` | 4 vehicles with 26 locations and 9 weapon entries (`~586-merc-ops-gaw-ground.sql`): Golden Age Weaponsmiths' GAW-M1A3 Improved Abrams (127-128), GAW-M113 Improved APC (128-129), GAW-998 Improved Hummer (129-130) and Fast-Attack Vehicle dune buggy (130-131; its weapons run onto 131). Every figure read off renders, the render correcting the cache's `SD6` to 5D6 on 128 and 129. None was held by any book in production (`catalog-diff --remote`; the Neo-Abrams M10A1 of South America 2 and the Heroes Unlimited M-113 Personnel Carrier are different machines). The Hummer prints no weapon of its own, so its one weapon row describes the roof mount. Applied `--remote` before the merge. |
 
 ### Figures the book prints twice and differently
 
@@ -465,7 +466,7 @@ Stats value and names the wanted notice's beside it.
 | Krane T'zaka, height | 6 ft 2 in (1.9 m), notice 57-58 | 6 ft 4 in (1.92 m), True Stats 59 |
 | Krane T'zaka, weight | 240 lbs (108 kg), notice 57-58 | 220 lbs (99 kg), True Stats 59 |
 
-Four vehicle figures, recorded the same way:
+Seven vehicle figures, recorded the same way:
 
 | entry | one printing | the other |
 |---|---|---|
@@ -473,7 +474,10 @@ Four vehicle figures, recorded the same way:
 | CAI-77 Sky Power Armor, jet pack | Jet Pack (back) 32 M.D.C., 72-73 | Built-in Jet Pack (rear) 23 M.D.C. in the same list; both are kept as printed, as two locations |
 | TPA-101 Titan Footman, forearm Vibro-Blades | 2D4 M.D., weapon system 3, 87 | 1D6 M.D. per blade in the hand to hand list, 87; both are kept as printed, the weapon entry naming the other |
 | Flying Dragon Power Armor, cost | printed "900,000 million" credits, 156 | no second printing; `cost` is NULL and the printed figure is kept in `cost_note` (probably 900,000 credits) |
+| GAW Fast-Attack Vehicle, speed | 120 mph (192 mph) maximum in the speed line, 130 | 90 mph top road speed in the introduction, 130; `speed_ground` keeps the printed line and names the other |
+| GAW Fast-Attack Vehicle, box launchers | one Box Style Missile Launcher (10 M.D.C. each) in the `M.D.C. by Location` list, 130 | two launchers in weapon system 2, 131; both are kept as printed, the location's note naming the other |
+| GAW-M113 APC, mini-missile launcher | payload six mini-missiles, weapon system 2, 129 | sold with six High Explosive and six Fragmentation (twelve), 129; both are kept as printed in the weapon entry |
 
 ### What remains
 
-Everything else in the extraction plan: the GAW vehicles, and the gear. The slug is registered in `scripts/books.json`.
+Everything else in the extraction plan: the GAW jets, transports and helicopters, and the gear. The slug is registered in `scripts/books.json`.
