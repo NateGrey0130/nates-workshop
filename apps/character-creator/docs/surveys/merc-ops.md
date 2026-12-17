@@ -1,8 +1,8 @@
 # Rifts Merc Ops — survey
 
-**Status:** `importing` — Most Wanted 1-9 are in (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59); the other 6 of the 16 notable NPCs (the Blue Dragoons), about 19 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
+**Status:** `importing` — all 16 notable NPCs are in: Most Wanted 1-9 (Gunther Black, Carl Dansinger, Frederic Hollingsworth, Daniel Simmons, Martin Cotswoller, Kindra and Catrina Maxwell, Quinn 'Qualja, Quick Draw Jeremiah, Krane T'zaka; True Stats printed 21-59) and the six Blue Dragoons of Most Wanted 10 (printed 63-70); about 19 vehicles and power armours and about 190 gear rows remain. No class or creature is new: the one R.C.C. (Auto-G) is held from D-Bees of North America. (2026-12-17)
 
-**Rows citing this book:** notable_npcs 10
+**Rows citing this book:** notable_npcs 16
 
 Slug `merc-ops`. Cached 2026-12-16 from `Rifts- Sourcebook Merc Ops.pdf`,
 161 PDF pages, **scan (no text layer)**, OCR at 300 dpi, psm 3. The title
@@ -447,6 +447,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-a` | Most Wanted 1-3, 3 notable NPCs (`~580-merc-ops-most-wanted-a.sql`): Gunther Black with Gungraal as real name (notice 19, True Stats 21-22), Carl Dansinger (notice 24-25, True Stats 27-28), Frederic Hollingsworth (notice 30, True Stats 32); every figure read off renders, the render correcting the cache on Dansinger's Zapper and Burster level (5th) and Hollingsworth's level (1st). None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1185 rows). The bounty rides in each description, since `notable_npcs` has no bounty column. Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-b` | Most Wanted 4-6, 4 notable NPCs (`~581-merc-ops-most-wanted-b.sql`): Daniel Simmons (notice 34-35, True Stats 36-37), Martin Cotswoller with Martin Louis Cotswoller as real name (notice 38-39, True Stats 41), Kindra Maxwell (True Stats 44-45) and Catrina Maxwell (True Stats 45-46; notice 42-43), the twins as two rows (ruling 9); every figure read off renders, the render correcting the cache on Catrina's initiative and laser targeting bonus (+1). None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1188 rows). Applied `--remote` before the merge. |
 | 2026-12-17 | `pal/data/merc-ops-most-wanted-c` | Most Wanted 7-9, 3 notable NPCs (`~582-merc-ops-most-wanted-c.sql`): Quinn 'Qualja with Quinn Xoja 'Qualja as real name (notice 50-51, True Stats 52-53), Quick Draw Jeremiah, who calls himself Butch Cassidy (notice 54-55, True Stats 56-57), and Krane T'zaka (notice 57-58, True Stats 59); every figure read off renders, the render correcting the cache on Jeremiah's level (5th), his BigBore revolver's damage (1D6) and his Horror Factor (11). None was held by any book in production, nor Butch Cassidy (`catalog-diff --remote`, notable_npcs, 1192 rows). Krane's two coyotes ride in his equipment. Applied `--remote` before the merge. |
+| 2026-12-17 | `pal/data/merc-ops-blue-dragoons` | Most Wanted 10, the Blue Dragoons, 6 notable NPCs (`~583-merc-ops-blue-dragoons.sql`): Sgt. Chris Schultz (Sarge) with Christopher Schultz as real name (63-65), Christoff Wosik (Wrench, 64-65), Kevin Thibert (65-66), Oskar Horyd (Mr. Horrid, 66-67), Stanley Burk (67-69) and Steve Turner (69-70), with the crew's alive-only bounty from the wanted notice (printed 60); every figure read off renders, the render correcting the cache on Horyd's level (5th). Horyd's Horror Factor 10 applies only while he tortures a prisoner, so it is prose, not `horror_factor`. None was held by any book in production (`catalog-diff --remote`, notable_npcs, 1195 rows). Old Glory, the crew's hover tank, is named in equipment prose only. Applied `--remote` before the merge. |
 
 ### Figures the book prints twice and differently
 
@@ -464,4 +465,4 @@ Stats value and names the wanted notice's beside it.
 
 ### What remains
 
-Everything else in the extraction plan: the Blue Dragoons, the vehicles and power armours, and the gear. The slug is registered in `scripts/books.json`.
+Everything else in the extraction plan: the vehicles (Old Glory first) and power armours, and the gear. The slug is registered in `scripts/books.json`.
