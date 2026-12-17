@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in, and so are the three Iron Heart boats (printed 117-121), which completes the Iron Heart vehicles. The first three Naruni vehicles, the NE-300 OMAV Combat Pod, Carnivore Mark I and Juggernaut (printed 128-134), are in, and so are the Mecha-Knight, Death-Knight, Nomad, Crescent Moon and Boomerang (printed 134-140), which completes the Naruni vehicles. The O.C.C.s, NPCs, creatures and the Angrar, Chipwell and Coalition vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-17)
+**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in, and so are the three Iron Heart boats (printed 117-121), which completes the Iron Heart vehicles. The first three Naruni vehicles, the NE-300 OMAV Combat Pod, Carnivore Mark I and Juggernaut (printed 128-134), are in, and so are the Mecha-Knight, Death-Knight, Nomad, Crescent Moon and Boomerang (printed 134-140), which completes the Naruni vehicles. The two Angrar Robotics machines and the three Chipwell Armaments suits (printed 141-146) are in. The O.C.C.s, NPCs, creatures and the Coalition vehicles are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-17)
 
-**Rows citing this book:** gear 15, vehicles 18
+**Rows citing this book:** gear 15, vehicles 23
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -403,6 +403,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-16 | `pal/data/mercenaries-iron-heart-sea` | batch 8, water part: 3 vehicles (`~566-mercenaries-iron-heart-sea.sql`): Black Eel Torpedo Boat (117-118), Triton Patrol Boat (118-119), Sea King Missile Cruiser (120-121), with 20 locations and 13 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). The Sea King's stat block runs onto printed 121; its Iron Trident helicopters point at the Iron Eagle row. Applied `--remote` before the merge. Book-internal oddities are listed below. |
 | 2026-12-17 | `pal/data/mercenaries-naruni-vehicles-a` | batch 9, part one: 3 vehicles (`~567-mercenaries-naruni-vehicles-a.sql`): NE-300 OMAV Combat Pod (128-130), Carnivore Mark I Light Hover Tank (130-131), Juggernaut Heavy Hover Tank (132-134), with 23 locations and 12 weapon entries; every figure read off 200 dpi renders. None was held by any book in production (`catalog-diff --remote` over 985 vehicles). The Juggernaut's optional force field is its weapon system 7 as printed, with no damage, and also an M.D.C. location. Applied `--remote` before the merge. The three held Naruni drones (printed 126-128) are compared below. |
 | 2026-12-17 | `pal/data/mercenaries-naruni-vehicles-b` | batch 9, part two: 5 vehicles (`~568-mercenaries-naruni-vehicles-b.sql`): Mecha-Knight Medium Powered Armor (134-135), Death-Knight Assault Robot (136), Nomad Scout Robot (139), Crescent Moon Delta-Wing Spaceplane (139-140), Boomerang Attack Aerodyne (140), with 45 locations and 20 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`). Applied `--remote` before the merge. No app gap was found in this batch. Book-internal oddities are listed below. |
+| 2026-12-17 | `pal/data/mercenaries-angrar-chipwell` | batch 10, Angrar and Chipwell part: 5 vehicles (`~569-mercenaries-angrar-chipwell.sql`): Angrar Mark II Power Armor (141-142), Angrar Assault Robot (142-143), CAI-50 Challenger Light Combat Armor (144), Chipwell Assault Suit CAS-30 (145), CAI-100 Warmonger Combat Suit (145-146), with 28 locations and 13 weapon entries; every figure read off renders. None was held by any book in production (`catalog-diff --remote`, and a name/slug search for Angrar, Chipwell, Warmonger, Challenger and CAI-). Applied `--remote` before the merge. No app gap was found in this batch: the Angrar machines' regeneration and demonic traits are carried in the row descriptions. Book-internal oddities are listed below. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -509,10 +510,25 @@ Book-internal oddities found during the second Naruni vehicle batch
 - Nomad: its hand to hand entry prints no damage table, only that its
   combat abilities are those of the UAR-1 Enforcer; the weapon row quotes it.
 
+Book-internal oddities found during the Angrar and Chipwell batch (printed
+141-146), kept as notes on the rows, not corrected:
+
+- Warmonger: its heading names it the CAI-100, its stat block prints model
+  type WC-300; the description quotes both.
+- Warmonger: its stat block runs onto printed 146, past the Chipwell
+  section's planned end of 145.
+- Angrar Assault Robot: its introduction says a crew of four, its stat block
+  prints three; the row keeps three and says so.
+- Angrar Mark II: no weight is printed; `weight_tons` is empty and the
+  description says so.
+- Chipwell Assault Suit (CAS-30): its hand to hand entry prints no damage
+  table, only Power Armor Basic Training; the weapon row's damage is empty.
+
 ### What remains
 
 Everything in the extraction plan except batch 11, batch 8 (all ten
-Iron Heart vehicles) and batch 9 (all eight Naruni vehicles, robots and
-aircraft), which are done. `source-coverage.mjs --remote` (run
+Iron Heart vehicles), batch 9 (all eight Naruni vehicles, robots and
+aircraft) and batch 10's Angrar and Chipwell part (five machines), which
+are done; batch 10's Coalition vehicles and the Pulverizer remain. `source-coverage.mjs --remote` (run
 2026-12-16) lists `mercenaries` among the caches not in the registry, so it
 has no per-book line until the slug is registered and a row cites it.
