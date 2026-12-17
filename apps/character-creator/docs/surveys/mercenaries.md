@@ -1,8 +1,8 @@
 # Rifts Mercenaries — survey
 
-**Status:** `importing` — the 12 Wellington Industries gear rows (printed 102-106) and the 3 new Naruni items (printed 124-125) are in, which completes the gear batch; the Iron Heart torpedoes matched the held Underseas rows and got none. The four Iron Heart ground vehicles (printed 107-112) and the three Iron Heart aircraft (printed 113-117) are in, and so are the three Iron Heart boats (printed 117-121), which completes the Iron Heart vehicles. The first three Naruni vehicles, the NE-300 OMAV Combat Pod, Carnivore Mark I and Juggernaut (printed 128-134), are in, and so are the Mecha-Knight, Death-Knight, Nomad, Crescent Moon and Boomerang (printed 134-140), which completes the Naruni vehicles. The two Angrar Robotics machines and the three Chipwell Armaments suits (printed 141-146) are in, and so are the three Coalition vehicles (printed 147-150) and Grunt's Pulverizer power armor (printed 73), which completes the vehicles. All nine O.C.C.s, the Bounty Hunter, Forger, Freelance Spy, Master Assassin, Safecracker, Smuggler, Special Forces, Super-Spy and Professional Thief (printed 19-29), are in. The first five DemonBusters, Inc. NPCs, General Henry Smith, Cutter, Brother Lance, Lightdancer and Lady Arson (printed 41-47), are in, and so are Zippo, Delgardo, The Dreamer and Lieutenant Paul Konrad (printed 47-51), which completes DemonBusters, Inc. The seven Crow's Commandoes NPCs, Lieutenant Damian Crow, Leila Martinez, Sgt. 1st Class Wilheim Kratz, Mr. Green, Sonya Schultz, Kinoshi and Curtis Roberts (printed 53-60), are in, and so are the four Braddock's Bad Boys NPCs, Colonel Tiberius Braddock, Lieutenant Janet Braddock, Lieutenant Lars Richardson and Dawud al-Jahiz (printed 61-66), and the six Robot Control NPCs, Captain Lucia Chen, Arrak Chrome, Sgt. Luigi Grimaldi, Grunt the Giant, Tinker Bell Eowyna and Trader Joe (printed 68-75), and the five Armageddon Unlimited NPCs, General Ursus, Colonel N'iall, Urlik Blackhand, Leon Pasquali and Sargon the Hunter (printed 78-83), and the four Larsen's Brigade NPCs, Colonel Marcus Larsen, Antonio Giordano, Major Perrin and Ralph the Destroyer (printed 84-88), and the four Shadow Warriors NPCs, Commander Grey, Captain Myriam, Soll-Thull and Anaconda (printed 89-93), which completes the NPCs; the creatures are still planned. The Northern Gun and most Naruni gear is already held from later reprints. (2026-12-17)
+**Status:** `imported` — everything the catalog has a shape for is in: the nine O.C.C.s (printed 19-29), the 39 notable NPCs of the seven companies (printed 41-93), 27 vehicles (printed 73 and 107-150), 15 gear rows (printed 102-106 and 124-125) and 4 creatures, the adventure's Guardian of the Caves and the Conqueror (printed 158-160) and the Lost One and dysasha races (printed 49-50 and 78-79), which was the last batch. What was not imported, and why, is under *What was not imported* below; the rulings taken are under *Rulings this import needs from Nate*. (2026-12-17)
 
-**Rows citing this book:** classes 9, gear 15, vehicles 27, notable_npcs 39
+**Rows citing this book:** classes 9, gear 15, vehicles 27, notable_npcs 39, creatures 4
 
 Slug `mercenaries`. Cached 2026-12-16 from `Rifts- Mercenaries.pdf`, 162 PDF
 pages, **scan (no text layer)**, OCR at 300 dpi, psm 3 (Tesseract). Copyright
@@ -16,12 +16,11 @@ line.*
 
 ## Page offset
 
-The slug is not in `scripts/books.json` yet (it is registered after this
-survey). Register `page_offset: 2` and `printed_pages: 160`. The manifest's
+The slug is registered in `scripts/books.json` with `page_offset: 2` (it was
+not when this survey was written). The manifest's
 `printed_pages: 154` is a misread: the last folio the vote saw is 154 (cache
 p156), but the Contents runs to 160 and cache p162 prints folio 160. Printed
-folio F is cache `p<F+2>.txt` and `read-columns.py <F+2>`; pass `--offset 2`
-until the registry carries it.
+folio F is cache `p<F+2>.txt` and `read-columns.py <F+2>`.
 
 Checked by reading the printed folio at eighteen points. From a render:
 cache p006, p007, p008 (Contents and Quick Find, print 4, 5, 6), p013 (11),
@@ -370,14 +369,56 @@ What is deliberately left, with the reason for each:
    torpedo rows on a render; if the figures agree, no new rows. Not taken:
    five rows named Iron Heart regardless.
 
+### How each ruling was taken
+
+Nate, 2026-12-16: take the recommended option on every ruling.
+
+1. Bounty Hunter: taken as recommended. This book's O.C.C. is its own class,
+   `bounty-hunter-merc`, beside New West's held `bounty-hunter`.
+2. Merc Ops overlap: the O.C.C.s cite this book; nothing was reconciled with
+   Merc Ops in this import.
+3. Optional R.C.C.s: taken as recommended. The Dreamer and General Ursus are
+   notable NPC rows with their own figures; the Lost One and the dysasha are
+   creature rows built from the dice in parentheses (the Lost One playable,
+   the dysasha not, as the book suggests it only as a villain); the Uteni
+   gets no row and the held `uteni` class stands. Not taken: R.C.C. classes.
+4. Held reprints: taken as recommended. No second row; the differing figures
+   are listed under the Ledger.
+5. Golden Age retrofits: taken as recommended. No rows.
+6. Iron Heart torpedoes: taken as recommended. They agree with the Underseas
+   rows, so no rows.
+7. The Thing at the End of the Tunnel (planner's ruling, 2026-12-16, as the
+   survey gave none): a row only with a full stat block. It has none of its
+   own: it is the Conqueror's astral projection (300 S.D.C.), so it is prose
+   in the Conqueror's `pools_note`. Not taken: a thin row.
+
+## What was not imported
+
+- The mercenary company design rules (printed 9-18).
+- The campaign, client, contract, pay and assignment prose (30-39),
+  including Hot Spots.
+- The company histories, tactics, colours, other personnel and adventure
+  ideas.
+- The Casualties of Peace scenario (151-160) and its random encounter table
+  (155).
+- Coalition Air Defense Systems prose (146).
+- The Golden Age retrofits and the extras price list (96-98), by ruling 5.
+- Wellington Land Mines (106): the book makes them Northern Gun's.
+- The held reprints (the Northern Gun entries, the Gladius, the Naruni guns,
+  force fields and drones, Combat Pod, the Iron Heart torpedoes), by rulings
+  4 and 6.
+- The three optional R.C.C.s as classes, by ruling 3.
+- Printed page 40: not in this scan.
+
 ## What the schema may not express
 
-Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
-
-- A mercenary company as a built object (point-buy features, 9-18).
-- A random encounter table (155).
+- A mercenary company as a built object (point-buy features, 9-18): not
+  filed; no row was wanted.
+- A random encounter table (155): not filed; the scenario is not imported.
 - A racial template printed as dice beside one NPC's figures (the three
-  optional R.C.C.s).
+  optional R.C.C.s): held as creature rows by ruling 3, so not filed.
+- A creature pool that grows with experience level: filed as
+  `BOOK-INGEST-AUDIT.md` F169 (the Lost One's I.S.P.).
 
 ## Not verified
 
@@ -387,8 +428,8 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 - Whether Merc Ops or any other later book reprints the nine O.C.C.s.
 - (Answered since by batch 11: the held Naruni, Northern Gun and Gladius
   rows and the Underseas torpedoes are compared under the Ledger.)
-- Whether the Thing at the End of the Tunnel (158) has a full stat block;
-  the Guardian (158) and the Conqueror (159) do.
+- (Answered since by the creature batch: the Thing at the End of the Tunnel
+  (158) has no stat block of its own; it is the Conqueror's astral form.)
 - What printed page 40 held beyond the Contents' two headings.
 
 ## Ledger
@@ -416,6 +457,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/mercenaries-armageddon-unlimited` | NPC batch, Armageddon Unlimited: 5 notable NPCs and 0 attacks (`~576-mercenaries-armageddon-unlimited.sql`): General Ursus (78-79), Colonel N'iall (79-80), Urlik Blackhand (80-81), Leon Pasquali (81-82), Sargon the Hunter (82-83); every figure read off page renders of the scan, cache p080-p085. None was held by any book in production (`catalog-diff --remote` over 1172 notable NPCs, names, real names and slugs; re-checked by name and slug `--remote` before the apply; the nearest, General Cabot, Ren the Hunter and Deggh Courlik, are other characters). Applied `--remote` before the merge. The stats are printed once, so no figure differs. General Ursus is an NPC row (ruling) and stores his own figures; the dysasha dice his block prints in parentheses are not stored, and the Dysasha race is a later creature row. Restated gear from other books (Dead Boy armor, Naruni, Kittani and Coalition weapons) is prose in the rows, not new catalog rows. No app gap was found in this batch: saving-throw bonuses and printed combat damage are prose in `bonuses_note`, Colonel N'iall's save vs magic bonus, printed with no figure, is not stored, and the hit points and S.D.C. the book does not print for the mega-damage Ursus, N'iall, Blackhand and Pasquali, and Sargon's age, height and weight, are stored empty. |
 | 2026-12-17 | `pal/data/mercenaries-larsens-brigade` | NPC batch, Larsen's Brigade: 4 notable NPCs and 0 attacks (`~577-mercenaries-larsens-brigade.sql`): Colonel Marcus Larsen (84-85), Antonio Giordano (86), Major Perrin (86-87), Ralph the Destroyer (87-88); every figure read off page renders of the scan, cache p086-p090. Each stat block has one owner; printed 84 carries none. None was held by any book in production (`catalog-diff --remote` over 1177 notable NPCs, names, real names and slugs; the nearest, Colonel Buck Murphy, Artimus Gordon and Mii-Tar the Destroyer, and the two Ralphs production holds, are other characters). Applied `--remote` before the merge. The stats are printed once, so no figure differs. Larsen's section heading prints Marcus and his full name line Vincent: the row takes Marcus as its name and Vincent as `real_name`. Restated gear from other books (Coalition weapons and Dead Boy armor, SAMAS, Wilk's, Naruni, Northern Gun, Kittani) is prose in the rows, not new catalog rows. No app gap was found in this batch: saving-throw bonuses and printed combat damage are prose in `bonuses_note`, Major Perrin's Dog Boy psionics are prose in `psionics` with no I.S.P. printed, Ralph's Holy Terror powers and spells are prose in `natural_abilities` and `magic`, and Perrin's full name and age and Ralph's P.E., hit points and S.D.C. (he has 900 M.D.C.), which the book does not print, are stored empty. |
 | 2026-12-17 | `pal/data/mercenaries-shadow-warriors` | NPC batch, the Shadow Warriors: 4 notable NPCs and 0 attacks (`~578-mercenaries-shadow-warriors.sql`): Commander Grey (89-91), Captain Myriam (91), Soll-Thull (91-92), Anaconda (92-93); every figure read off page renders of the scan, cache p091-p095, which correct the cache on Grey's force field (60 M.D.C.), Myriam's Spd. (30) and Anaconda's surname (Kzsmer). Each stat block has one owner; printed 94 holds adventure ideas only. None was held by any book in production (`catalog-diff --remote` over 1181 notable NPCs, names, real names and slugs; re-checked by name, real name and slug `--remote` before the apply; the nearest, Commander Orgizeg, Captain Daring, Xolotl and Skanda, are other characters). Applied `--remote` before the merge, which brings production to 1185 notable NPCs. The stats are printed once, so no figure differs. Restated gear from other books (Northern Gun, Kittani, Splugorth, Wilk's, Naruni) is prose in the rows, not new catalog rows. No app gap was found in this batch: saving-throw bonuses and printed combat damage are prose in `bonuses_note`, Grey's bio-wizard parts and microbes are prose in `natural_abilities`, Myriam's and Anaconda's psionics are prose in `psionics` beside their I.S.P., Myriam's combat skill, printed as special, is prose, and the hit points and S.D.C. the book does not print for the mega-damage Grey and Soll-Thull are stored empty. |
+| 2026-12-17 | `pal/data/mercenaries-creatures` | the last batch, creatures: 4 creature rows and 14 attacks (`~579-mercenaries-creatures.sql`): the Guardian of the Caves (158-159) and the Conqueror (159-160) from the Casualties of Peace adventure, and the Lost One (49-50, playable) and the dysasha (78-79) races, their dice read from the parentheses in The Dreamer's and General Ursus's blocks (ruling 3); every figure read off page renders of the scan, cache p051-p052, p080-p081 and p160-p162, which correct the cache on the Guardian's Horror Factor (15), the Conqueror's P.S. 52, M.D.C. 100,000 and size (300 ft), and the dysasha's M.D.C. dice (1D6x1000+500). None was held by any book in production (`catalog-diff --remote` over 991 creatures; the nearest, Raksasha and Thin One, are other races). The Thing at the End of the Tunnel gets no row: it is the Conqueror's astral projection, prose in the Conqueror's `pools_note`. The Dreamer's and Ursus's NPC rows are untouched. Applied `--remote` before the merge. The stats are printed once, so no figure differs. One app gap: the Lost One's I.S.P. grows 3D6 per level and a creature pool has no level term, so the row holds the level-one formula (F169). This completes the import. |
 
 ### Held reprints whose figures differ (for a later ruling)
 
@@ -559,6 +601,6 @@ Coalition vehicles and the Pulverizer), which are done, and batches 1 and 2
 four of Braddock's Bad Boys (printed 61-66), all six of Robot Control
 (printed 68-75), all five of Armageddon Unlimited (printed 78-83) and all
 four of Larsen's Brigade (printed 84-88) and all four of the Shadow Warriors
-(printed 89-93) are in, which completes the NPCs; the creatures are not. `source-coverage.mjs --remote` (run
-2026-12-16) lists `mercenaries` among the caches not in the registry, so it
-has no per-book line until the slug is registered and a row cites it.
+(printed 89-93) are in, which completes the NPCs, and the four creatures
+are in, which completes the import. Nothing remains to import; what was left
+on purpose is under *What was not imported*.
