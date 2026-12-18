@@ -1,0 +1,37 @@
+{
+ "note": "Palladium and Rifts books the app does not hold yet, kept by hand from the publisher's catalog (titles and numbering written from memory; correct them here). scripts/sourcebooks.mjs drops an entry from the page on its own once its slug is a listed book, so a book's import PR never edits this file. Give an entry the slug its survey and scripts/books.json will use.",
+ "books": [
+  { "slug": "rifts-dimension-book-9", "line": "Rifts", "title": "Rifts Dimension Book 9 (if it exists; the registry skips from 8 to 10)" },
+  { "slug": "index-adventures-1", "line": "Rifts", "title": "Rifts Index & Adventures, Volume One" },
+  { "slug": "black-market", "line": "Rifts", "title": "Rifts Black Market" },
+  { "slug": "aftermath", "line": "Rifts", "title": "Rifts Aftermath" },
+  { "slug": "adventure-guide", "line": "Rifts", "title": "Rifts Adventure Guide" },
+  { "slug": "game-masters-guide", "line": "Rifts", "title": "Rifts Game Master Guide" },
+  { "slug": "chaos-earth", "line": "Rifts", "title": "Rifts Chaos Earth line" },
+  { "slug": "rifter", "line": "Rifts", "title": "The Rifter magazines" },
+
+  { "slug": "pf-high-seas", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Adventures on the High Seas" },
+  { "slug": "pf-northern-wilderness", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Adventures in the Northern Wilderness" },
+  { "slug": "pf-island-edge-of-the-world", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Island at the Edge of the World" },
+  { "slug": "pf-western-empire", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Western Empire" },
+  { "slug": "pf-yin-sloth-jungles", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Yin-Sloth Jungles" },
+  { "slug": "pf-land-of-the-damned", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Land of the Damned" },
+  { "slug": "pf-wolfen-empire", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Wolfen Empire" },
+  { "slug": "pf-mount-nimro", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Mount Nimro" },
+  { "slug": "pf-library-of-bletherd", "line": "Palladium Fantasy", "title": "Palladium Fantasy: Library of Bletherd" },
+
+  { "slug": "aliens-unlimited", "line": "Heroes Unlimited", "title": "Heroes Unlimited: Aliens Unlimited" },
+  { "slug": "villains-unlimited", "line": "Heroes Unlimited", "title": "Heroes Unlimited: Villains Unlimited" },
+  { "slug": "mutant-underground", "line": "Heroes Unlimited", "title": "Heroes Unlimited: Mutant Underground" },
+
+  { "slug": "nightbane-survival-guide", "line": "Nightbane", "title": "Nightbane: Survival Guide" },
+  { "slug": "nightbane-through-the-glass-darkly", "line": "Nightbane", "title": "Nightbane: Through the Glass Darkly" },
+  { "slug": "nightbane-nightlands", "line": "Nightbane", "title": "Nightbane: Nightlands" },
+
+  { "slug": "ninjas-and-superspies", "line": "Other Palladium games", "title": "Ninjas & Superspies" },
+  { "slug": "mystic-china", "line": "Other Palladium games", "title": "Mystic China" },
+  { "slug": "beyond-the-supernatural", "line": "Other Palladium games", "title": "Beyond the Supernatural" },
+  { "slug": "splicers", "line": "Other Palladium games", "title": "Splicers" },
+  { "slug": "dead-reign", "line": "Other Palladium games", "title": "Dead Reign" }
+ ]
+}

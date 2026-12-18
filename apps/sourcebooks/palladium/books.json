@@ -2308,5 +2308,147 @@
    ],
    "total": 153
   }
+ ],
+ "missing": [
+  {
+   "slug": "rifts-dimension-book-9",
+   "title": "Rifts Dimension Book 9 (if it exists; the registry skips from 8 to 10)",
+   "line": "Rifts"
+  },
+  {
+   "slug": "index-adventures-1",
+   "title": "Rifts Index & Adventures, Volume One",
+   "line": "Rifts"
+  },
+  {
+   "slug": "black-market",
+   "title": "Rifts Black Market",
+   "line": "Rifts"
+  },
+  {
+   "slug": "aftermath",
+   "title": "Rifts Aftermath",
+   "line": "Rifts"
+  },
+  {
+   "slug": "adventure-guide",
+   "title": "Rifts Adventure Guide",
+   "line": "Rifts"
+  },
+  {
+   "slug": "game-masters-guide",
+   "title": "Rifts Game Master Guide",
+   "line": "Rifts"
+  },
+  {
+   "slug": "chaos-earth",
+   "title": "Rifts Chaos Earth line",
+   "line": "Rifts"
+  },
+  {
+   "slug": "rifter",
+   "title": "The Rifter magazines",
+   "line": "Rifts"
+  },
+  {
+   "slug": "pf-high-seas",
+   "title": "Palladium Fantasy: Adventures on the High Seas",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-northern-wilderness",
+   "title": "Palladium Fantasy: Adventures in the Northern Wilderness",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-island-edge-of-the-world",
+   "title": "Palladium Fantasy: Island at the Edge of the World",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-western-empire",
+   "title": "Palladium Fantasy: Western Empire",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-yin-sloth-jungles",
+   "title": "Palladium Fantasy: Yin-Sloth Jungles",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-land-of-the-damned",
+   "title": "Palladium Fantasy: Land of the Damned",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-wolfen-empire",
+   "title": "Palladium Fantasy: Wolfen Empire",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-mount-nimro",
+   "title": "Palladium Fantasy: Mount Nimro",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-library-of-bletherd",
+   "title": "Palladium Fantasy: Library of Bletherd",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "aliens-unlimited",
+   "title": "Heroes Unlimited: Aliens Unlimited",
+   "line": "Heroes Unlimited"
+  },
+  {
+   "slug": "villains-unlimited",
+   "title": "Heroes Unlimited: Villains Unlimited",
+   "line": "Heroes Unlimited"
+  },
+  {
+   "slug": "mutant-underground",
+   "title": "Heroes Unlimited: Mutant Underground",
+   "line": "Heroes Unlimited"
+  },
+  {
+   "slug": "nightbane-survival-guide",
+   "title": "Nightbane: Survival Guide",
+   "line": "Nightbane"
+  },
+  {
+   "slug": "nightbane-through-the-glass-darkly",
+   "title": "Nightbane: Through the Glass Darkly",
+   "line": "Nightbane"
+  },
+  {
+   "slug": "nightbane-nightlands",
+   "title": "Nightbane: Nightlands",
+   "line": "Nightbane"
+  },
+  {
+   "slug": "ninjas-and-superspies",
+   "title": "Ninjas & Superspies",
+   "line": "Other Palladium games"
+  },
+  {
+   "slug": "mystic-china",
+   "title": "Mystic China",
+   "line": "Other Palladium games"
+  },
+  {
+   "slug": "beyond-the-supernatural",
+   "title": "Beyond the Supernatural",
+   "line": "Other Palladium games"
+  },
+  {
+   "slug": "splicers",
+   "title": "Splicers",
+   "line": "Other Palladium games"
+  },
+  {
+   "slug": "dead-reign",
+   "title": "Dead Reign",
+   "line": "Other Palladium games"
+  }
  ]
 }

@@ -31,6 +31,22 @@ function card(b, unit) {
   </details>`;
 }
 
+// Books the system's publisher printed that the app does not hold yet, grouped
+// by product line. Only the Palladium list has one; scripts/sourcebooks.mjs
+// drops a book from it the moment the book is listed above.
+function missingSection(missing) {
+  if (!missing || !missing.length) return '';
+  const lines = new Map();
+  for (const m of missing) lines.set(m.line, [...(lines.get(m.line) || []), m]);
+  const groups = [...lines].map(([line, books]) => `<section class="sb-missing-line">
+      <h3>${esc(line)} <span class="sb-count">${n(books.length)}</span></h3>
+      <ul>${books.map((b) => `<li>${esc(b.title)}</li>`).join('')}</ul>
+    </section>`).join('');
+  return `<h2 class="sb-missing-head">Not in the app yet</h2>
+    <p class="sb-summary">${n(missing.length)} books the publisher printed that the app does not hold. The list is kept by hand, and a book leaves it when its import lands.</p>
+    <div class="sb-missing">${groups}</div>`;
+}
+
 async function main() {
   const root = document.querySelector('[data-sourcebooks]');
   try {
@@ -40,7 +56,8 @@ async function main() {
     const total = list.books.reduce((s, b) => s + b.total, 0);
     root.innerHTML = `<p class="sb-summary">${esc(list.about)}</p>
       <p class="sb-count-line"><strong>${list.books.length}</strong> books, <strong>${n(total)}</strong> ${esc(list.unit)} in all.</p>
-      <div class="sb-list">${list.books.map((b) => card(b, list.unit)).join('')}</div>`;
+      <div class="sb-list">${list.books.map((b) => card(b, list.unit)).join('')}</div>
+      ${missingSection(list.missing)}`;
   } catch (e) {
     root.innerHTML = `<p class="sb-error" role="alert">The list could not load: ${esc(e.message)}</p>`;
   }

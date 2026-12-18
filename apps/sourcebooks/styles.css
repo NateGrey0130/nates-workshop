@@ -65,5 +65,10 @@
 .sb-added td { text-align: right; }
 .sb-added tr + tr > * { border-top: 1px solid var(--border, var(--rule)); }
 .sb-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sb-missing-head { margin: 2rem 0 0.4rem; font-size: 1.2rem; }
+.sb-missing { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem 1.5rem; max-width: 60rem; margin-top: 0.75rem; }
+.sb-missing-line h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.sb-missing-line ul { margin: 0; padding-left: 1.1rem; color: var(--text-secondary, var(--ink-soft)); font-size: 0.9rem; }
+.sb-missing-line li + li { margin-top: 0.15rem; }
 .sb-none, .sb-error { color: var(--text-muted, var(--ink-soft)); }
 .sb-error { color: var(--danger, var(--red)); }

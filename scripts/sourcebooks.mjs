@@ -64,11 +64,18 @@ export function buildPalladium(root = repoRoot) {
   }
   // numeric, so World Book 2 comes before World Book 10
   books.sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true }));
+  // Books the app does not hold yet: the hand-kept wanted list, less every
+  // entry whose slug is now a listed book. A book's own import PR rebuilds this
+  // file, so the book leaves "missing" in the same PR that lists it.
+  const wanted = json(root, 'apps/sourcebooks/palladium/wanted.json').books;
+  const held = new Set(books.map((b) => b.slug));
+  const missing = wanted.filter((w) => !held.has(w.slug)).map(({ slug, title, line }) => ({ slug, title, line }));
   return {
     system: 'palladium', title: 'Palladium / Rifts sourcebooks',
     about: 'Every Palladium and Rifts book whose data is in the app: imported from a full survey of the book, or backfilled from rows that arrived before surveys existed and were given their pages later. Each count is the rows in the app that cite that book.',
     unit: 'rows',
     books,
+    missing,
   };
 }
 
