@@ -121,6 +121,12 @@ refuses a shipped class that has one. Fix the spelling, or add the key to
 `COMBAT_FIELDS` or `SAVE_FIELDS` in `apps/character-sheet/sheet.js`, or carry
 the bonus as `saves.other` or a special ability.
 
+**Another sends you to the book registry:** `source_book "…" matches no title
+or alias in scripts/books.json`. After adding the alias or the entry it asks
+for, run `node scripts/book-registry-module.mjs` and commit
+`apps/character-creator/js/book-registry.js` in the same PR: the Codex route
+reads that generated copy, and smoke fails a stale one.
+
 **An unmatched restriction is usually a bug.** An unmatched `except` fails
 OPEN: the class offers what its book forbids. The known exceptions are the
 Priest of Light's `W.P. Siege` and `W.P. Large Axes`, named ahead of their rows
