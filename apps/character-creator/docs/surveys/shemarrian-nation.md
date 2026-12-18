@@ -1,8 +1,8 @@
 # Rifts Shemarrian Nation — survey
 
-**Status:** `surveyed` — nothing shipped yet; 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-16)
+**Status:** `importing` — batch 1's first half shipped (Berserker, War Chief, War Goddess); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
 
-**Rows citing this book:** none
+**Rows citing this book:** vehicles 3
 
 Slug `shemarrian-nation`. Cached 2026-12-16 from `Rifts- Shemarrian Nation.pdf`,
 98 PDF pages, **text layer**. First printing April 2009, copyright 2009
@@ -294,13 +294,37 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 - A conversion template (Genuine Imitation: percentage changes to a real
   animal's figures) has no home.
 
+## The revised A-SHE-2 against vehicle 923
+
+Facts for a later ruling (ruling 2 keeps id 923 and adds no row). Read in
+batch 1 (2026-12-17) from the block printed 36-38. They agree on every
+location M.D.C., running and leaping speed, height, width, length, weight,
+I.Q., P.P., Spd, rail gun range, damage and bonus, laser range and damage,
+and eight attacks. They differ in:
+
+| figure | this book | vehicle 923 |
+|---|---|---|
+| Robotic P.S. | 36 | 30 (its damage line reads 35) |
+| Synthetic P.B. | 14+2D6 | none stored |
+| Crew | artificial intelligence | 70% A.I., 30% N.I. |
+| Leap, metric | 6.1 m | 6 m |
+| Rail gun Vibro-Bayonet | optional, 1D6+1 M.D. | none |
+| Rail gun feed | 12 per clip, 220 round backpack, 820 round drum | gun and 820 round drum only |
+| Rail gun clip and backpack weight | clip 5 lbs (2.25 kg), backpack 30 lbs (13.5 kg) | belt 30 lbs (13.6 kg) |
+| Rail gun bursts | cannot fire bursts | not stated |
+| Rail gun black market | no explosion figure | 5D6 M.D. within 5 feet |
+| Hand to hand damage | S.D.C. punch 2D6+15 S.D.C., kick 3D8, leap kick 5D8, karate/power kick 5D8+6 M.D. | none of these |
+| Bonuses | +2 disarm, +2 entangle, leap attack, karate kick | none of these |
+| Critical strike | natural 18-20 | 19 or 20 |
+| Perception | -1 unless the android has a Neural Intelligence | not stated |
+
 ## Not verified
 
 - No stat figure was read: the survey located blocks and counted them.
   Start pages come from the Contents (render) and the Model Type line's
   cache page; end pages from where the next heading falls in the cache.
-- Whether the revised A-SHE-2 and Monst-Rex figures differ from the
-  Sourcebook One rows was not checked.
+- Whether the revised Monst-Rex figures differ from the Sourcebook One rows
+  was not checked. The revised A-SHE-2 was (below).
 - Whether the Green Man here is the Jean-Pierre Moreau held from Coalition
   Navy was not checked (no row is planned either way).
 - The encounter-table line count is from the cache, not a render.
@@ -310,9 +334,8 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (98 pp, text layer), survey written, offset +1 verified |
+| 2026-12-17 | `pal/data/shemarrian-nation-castes-a` | batch 1, first half: A-SHE-5 Berserker, A-SHE-8 War Chief, A-SHE-15 War Goddess as `drone` vehicles (3 vehicles, 34 locations, 17 weapon entries) in `~598-shemarrian-nation-castes-a.sql`, applied `--remote` before the merge; the revised A-SHE-2 compared, no row |
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` (run
-2026-12-16) lists `shemarrian-nation` among the caches not in the registry,
-so it has no per-book line until the slug is registered and a row cites it.
+Batch 1's second half (Male Hunter, Pariah, Spinster), then batches 2 to 4.
