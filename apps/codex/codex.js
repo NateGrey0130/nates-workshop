@@ -353,6 +353,8 @@ const S = {
   loading: {},          // section id -> a fetch is in flight
   error: {},            // section id -> what went wrong
   counts: null,         // from ?section=index, so the tabs are labelled at once
+  bookCounts: null,     // from ?section=book-counts: tab count key -> { book: n }
+  bookCountsAsked: false, // asked for once, the first time a book is picked
   // Only a section with a `detail` hook uses these three, keyed like `open`.
   text: {},             // "<section>:<key>" -> the entry's text, once fetched
   textLoading: {},      // -> a fetch for it is in flight
@@ -645,6 +647,22 @@ async function loadIndex() {
   render();
 }
 
+// How many entries each book has in each tab, the first time a book is picked
+// (render asks). Its own section because the index is on every open's path and
+// this is three times its cost; the route's comment has the figures. A failure
+// leaves the unopened tabs with their whole counts, which is what they said
+// before a book could be picked, and is not asked again on this page.
+async function loadBookCounts() {
+  if (S.bookCountsAsked) return;
+  S.bookCountsAsked = true;
+  try {
+    S.bookCounts = (await api('codex?section=book-counts'))['book-counts'] || null;
+  } catch {
+    S.bookCounts = null;
+  }
+  render();
+}
+
 // One ENTRY's text, the first time its row is opened, for the one section that
 // does not send text with its list (plan 22 D1). Kept for the life of the page,
 // like a section; the browser revalidates it the same way.
@@ -699,13 +717,10 @@ function visible() {
   // An entry holding several rows is narrowed to the chosen system's rows
   // rather than kept or dropped whole, so the Rifts view of a four-book item
   // shows the Rifts price and not the other three.
-  const bySystem = sec.narrow && S.system
-    ? rowsFor(S.tab).map((r) => sec.narrow(r, S.system)).filter(Boolean) : rowsFor(S.tab);
-  // And to the chosen book's, the same way: see "one book" below.
-  const all = byBook(sec, bySystem, S.book);
+  // And to the chosen book's, the same way: see "one book" below. The tab's
+  // label counts these same rows (tabCount), before the group and the search.
+  const all = shelved(sec, rowsFor(S.tab), S.system, S.book);
   const rows = all.filter((r) => {
-    // A NULL system is unrestricted, which is how every picker already reads it.
-    if (S.system && r.system && r.system !== 'both' && r.system !== S.system) return false;
     if (group && !groupsOf(sec, r).includes(group)) return false;
     if (!terms.length) return true;
     const hay = sec.hay(r).toLowerCase();
@@ -754,6 +769,42 @@ function booksFor(sec, rows, titles, picked) {
   return [...n.entries()].map(([b, count]) => [b, title(b), count])
     .sort((a, b) => (a[0] === NO_BOOK) - (b[0] === NO_BOOK)
       || a[1].localeCompare(b[1], undefined, { numeric: true }));
+}
+
+// One tab's rows under a system and a book: what the list starts from, and
+// what the tab's label counts when a book is picked.
+function shelved(sec, rows, system, book) {
+  const bySystem = sec.narrow && system
+    ? rows.map((r) => sec.narrow(r, system)).filter(Boolean) : rows;
+  // A NULL system is unrestricted, which is how every picker already reads it.
+  return byBook(sec, bySystem, book)
+    .filter((r) => !(system && r.system && r.system !== 'both' && r.system !== system));
+}
+
+// WHAT A TAB'S LABEL SAYS: { n, none }.
+//
+// With every book showing it is what it always was - the entries the tab
+// lists once it is loaded, the index's count until then - and the system
+// menu does not move it.
+//
+// With a book picked it is that book's entries in the tab, and `none` marks a
+// tab holding nothing from the book, which the strip dims (still a tab, still
+// opens, and says "Nothing from <book> in <tab>."). Two sources, and THE
+// LOADED ROWS WIN: a tab whose rows are here counts them under the book AND
+// the system menu, so its label is the number of entries its list starts
+// from. A tab not opened yet has only the server's figure for the book
+// (?section=book-counts), which knows nothing of the system menu - so with a
+// system also picked, an unopened tab can read higher than it will once
+// opened. Until that figure arrives, and if it never does, the label is the
+// whole tab's count, as it was before a book could be picked.
+function tabCount(sec, rows, counts, perBook, book, system) {
+  const key = sec.countKey || sec.id;
+  const whole = rows ? rows.length : (counts ? counts[key] : null);
+  if (!book) return { n: whole, none: false };
+  if (rows) { const n = shelved(sec, rows, system, book).length; return { n, none: n === 0 }; }
+  if (!perBook) return { n: whole, none: false };
+  const n = (perBook[key] && perBook[key][book]) || 0;
+  return { n, none: n === 0 };
 }
 
 // ── narrowing and ordering ──
@@ -969,8 +1020,9 @@ function tabsHtml() {
     ${SECTIONS.map((s) => {
       // What is listed once it is loaded, the index's count until then. A
       // section that lists fewer entries than it has rows names its own count.
-      const n = S.rows[s.id] ? S.rows[s.id].length : (S.counts ? S.counts[s.countKey || s.id] : null);
-      return `<button type="button" class="tab${S.tab === s.id ? ' on' : ''}" data-tab="${s.id}">
+      // With a book picked, that book's entries: see tabCount.
+      const { n, none } = tabCount(s, S.rows[s.id], S.counts, S.bookCounts, S.book, S.system);
+      return `<button type="button" class="tab${S.tab === s.id ? ' on' : ''}${none ? ' tab-none' : ''}" data-tab="${s.id}">
         ${escHtml(s.label)}${n != null ? ` <span class="tab-n">${n}</span>` : ''}</button>`;
     }).join('')}
   </div>`;
@@ -1036,6 +1088,9 @@ function listHtml(sec) {
 
 function render() {
   const sec = byId(S.tab);
+  // Asked for here, so no way of arriving at a picked book - the menu, the
+  // address, Back - can forget to.
+  if (S.book) loadBookCounts();
   // The strip is redrawn with the rest, so a tab that had focus is gone after
   // it: hand focus to the new selected tab, or an arrow key (or a click) drops
   // the keyboard user at the top of the document.

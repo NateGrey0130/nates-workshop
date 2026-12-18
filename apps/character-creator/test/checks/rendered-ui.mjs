@@ -5014,7 +5014,7 @@ export async function run() {
       check('the book is a menu in the toolbar, read by the one change handler',
         /<select id="codex-book" aria-label="Only one book">/.test(js)
           && /'codex-book': 'book'/.test(js)
-          && /const all = byBook\(sec, bySystem, S\.book\);/.test(js)
+          && /const all = shelved\(sec, rowsFor\(S\.tab\), S\.system, S\.book\);/.test(js)
           && (js.match(/narrowBook: \(r, book\) => NameGroups\.narrowBook\(r, book, NO_BOOK\)/g) || []).length === 2,
         'codex.js lost its Book menu, stopped filtering by it, or one folded section no longer narrows by book');
       // It stays across tabs, as the system does, and rides in the address.
@@ -5025,6 +5025,74 @@ export async function run() {
           && /S\.group = '';/.test(tabBody) && !/S\.book\s*=/.test(tabBody)
           && /Nothing from \$\{escHtml\(picked\[1\]\)\} in \$\{escHtml\(sec\.label\)\}\./.test(js),
         'the book filter is not a link, is dropped on a tab change, or an empty tab no longer names the book');
+    }
+
+    // The tab labels under a picked book. Run, not read: tabCount and shelved
+    // take what they read as arguments, as the three above do. The cases are
+    // the label's four sources: the tab's own rows, the server's figure for
+    // the book, the whole-tab count when neither is here, and the loaded rows
+    // winning when a system is picked too.
+    {
+      const mod = { exports: {} };
+      new Function('module', 'window', readFileSync(join(appDir, '..', 'codex', 'name-groups.js'), 'utf8'))(mod, undefined);
+      const G = mod.exports;
+      const cut = ['function booksOf(', 'function byBook(', 'function shelved(', 'function tabCount(']
+        .map((sig) => functionBody(js, sig));
+      check('the codex\'s tab count can be cut out of codex.js', cut.every(Boolean));
+      const T = cut.every(Boolean) ? new Function('NO_BOOK',
+        cut.map((b) => b + '\n}').join('\n') + '\nreturn tabCount;')('-') : null;
+      const spellsTab = { id: 'spells' };
+      const gearTab = { id: 'gear', countKey: 'gear_names',
+        narrow: (r, system) => G.narrow(r, system), narrowBook: (r, book) => G.narrowBook(r, book, '-') };
+      const counts = { spells: 40, gear: 9, gear_names: 7 };
+      const perBook = { spells: { rue: 12, '-': 1 }, gear_names: { rue: 3, 'new-west': 2 } };
+      const spells = [
+        { name: 'Armor of Ithan', book: 'rue', system: 'rifts' }, { name: 'Fire Bolt', book: 'rue', system: 'palladium-fantasy' },
+        { name: 'Gunslinger\'s Luck', book: 'new-west', system: 'rifts' }, { name: 'Homebrew', book: null, system: null },
+      ];
+      const gear = G.fold([
+        { slug: 'ca-1', name: 'CA-1 Heavy Dead Boy Armor', system: 'rifts', source_book: 'Rifts Ultimate Edition p.261', book: 'rue' },
+        { slug: 'ca-1-nw', name: 'CA-1 Heavy Dead Boy Armor', system: 'rifts', source_book: 'Rifts World Book 14: New West p.178', book: 'new-west' },
+        { slug: 'lasso', name: 'Lasso', system: 'rifts', source_book: 'Rifts World Book 14: New West p.180', book: 'new-west' },
+      ]);
+      const say = (...a) => { const c = T?.(...a); return c ? `${c.n}${c.none ? ' none' : ''}` : 'no tabCount'; };
+      const all = [say(spellsTab, null, counts, perBook, '', ''), say(gearTab, null, counts, perBook, '', ''),
+        say(spellsTab, spells, counts, perBook, '', 'rifts'), say(gearTab, gear, counts, perBook, '', '')];
+      check('with every book showing a tab is labelled as before: the index\'s count, then the entries it lists',
+        all.join() === '40,7,4,2', all.join());
+      const unopened = [say(spellsTab, null, counts, perBook, 'rue', ''), say(gearTab, null, counts, perBook, 'new-west', ''),
+        say(spellsTab, null, counts, perBook, '-', ''), say(spellsTab, null, counts, perBook, 'new-west', ''),
+        say(gearTab, null, counts, perBook, '-', '')];
+      check('with a book picked an unopened tab says that book\'s count, by the tab\'s own count key, and none is marked',
+        unopened.join() === '12,2,1,0 none,0 none', unopened.join());
+      const opened = [say(spellsTab, spells, counts, perBook, 'rue', ''), say(gearTab, gear, counts, perBook, 'new-west', ''),
+        say(gearTab, gear, counts, perBook, 'rue', ''), say(spellsTab, spells, counts, perBook, 'japan', ''),
+        say(spellsTab, spells, counts, null, '-', '')];
+      check('an opened tab counts the entries it lists under the book, whatever the server said',
+        opened.join() === '2,2,1,0 none,1', opened.join());
+      check('and under the system too, so the label is the list\'s own starting count',
+        say(spellsTab, spells, counts, perBook, 'rue', 'rifts') === '1'
+          && say(spellsTab, spells, counts, perBook, 'new-west', 'palladium-fantasy') === '0 none');
+      check('until the per-book counts arrive an unopened tab keeps its whole count and is not dimmed',
+        say(spellsTab, null, counts, null, 'rue', '') === '40' && say(spellsTab, null, null, null, 'rue', '') === 'null',
+        say(spellsTab, null, counts, null, 'rue', ''));
+
+      const strip = functionBody(js, 'function tabsHtml(') || '';
+      const drawn = functionBody(js, 'function render(') || '';
+      const route = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'codex.js'), 'utf8');
+      check('the strip draws that count on every tab and dims a tab with none, and a picked book fetches the counts once',
+        /const \{ n, none \} = tabCount\(s, S\.rows\[s\.id\], S\.counts, S\.bookCounts, S\.book, S\.system\);/.test(strip)
+          && /\$\{none \? ' tab-none' : ''\}/.test(strip)
+          && /if \(S\.book\) loadBookCounts\(\);/.test(drawn)
+          && /if \(S\.bookCountsAsked\) return;\s*S\.bookCountsAsked = true;/.test(js)
+          && /api\('codex\?section=book-counts'\)/.test(js)
+          && /'book-counts': async \(env\) =>/.test(route),
+        'the tab strip no longer reads tabCount, lost its dimmed class, or the counts are not fetched (or fetched on every render)');
+      check('a dimmed tab is still shown and clickable, and its label keeps a text colour of its own',
+        /^\.codex-tabs \.tab\.tab-none:not\(\.on\) \{ color: var\(--text-muted\); \}/m.test(css)
+          && !/\.tab-none[^{]*\{[^}]*(display:\s*none|pointer-events|opacity|visibility)/.test(css)
+          && !/disabled/.test(strip),
+        'styles.css hides or disables a .tab-none tab, or fades it by opacity, which takes its contrast with it');
     }
 
     // The server half. Every list section's rows go through withBook, which is

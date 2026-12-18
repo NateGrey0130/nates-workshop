@@ -98,6 +98,74 @@ const withBook = (rows) => (rows || []).map((r) => ({ ...r, book: bookOf(r.sourc
 // lists the ones the open tab holds, and it has the rows to know.
 const BOOK_LIST = Object.entries(BOOKS).map(([slug, b]) => ({ slug, title: b.title }));
 
+// HOW MANY ENTRIES EACH BOOK HAS IN EACH TAB, for the `book-counts` section.
+//
+// The slug cannot be computed in SQL - it is the registry's answer to a free
+// text citation - so SQL groups on the citation and the fold to slugs happens
+// here, one bookOf per DISTINCT citation. Each query returns `b` (the
+// citation) and either `n` (how many rows cite it) or `k` (one name citing
+// it), and the key is the one `counts` uses for the tab's label:
+//
+//   - seven tabs list a row per row, so their figure is rows per citation;
+//   - Gear and Vessels list one entry per NAME (apps/codex/name-groups.js), so
+//     theirs is distinct names per book. Two citations of one book differ by
+//     page, so the names are counted after the fold, in a Set per slug - a
+//     count(DISTINCT) per citation would count "p.12" and "p.40" of one book
+//     as two entries. A name two BOOKS print counts under each, which is what
+//     the tab lists under each, so these two do not sum to `gear_names`;
+//   - Classes are published, undeleted rows, as `counts.classes` is. The book
+//     is a line of the frontmatter, cut out in SQL so this never loads
+//     or parses the markdown (loadPublished would, all 12.8 MB of it). Both
+//     steps are MATERIALIZED because SQLite otherwise re-reads the markdown
+//     for every mention of the cut: measured on the local build 2026-12-18,
+//     977 classes, 57.6 ms flattened against 14.7 ms. Only the first
+//     CLASS_HEAD characters are read; the line starts at character 789 at the
+//     latest, and a class whose line sat further down would be counted under
+//     NO_BOOK, which regression.mjs would show against the section's rows.
+//
+// A row with no book - blank, a marker that is not a book, a spelling the
+// registry does not know - is counted under NO_BOOK, the page's own word for
+// "No book recorded" in the Book menu and in `?book=`.
+const NO_BOOK = '-';
+const CLASS_HEAD = 2000;
+const rowsPerCitation = (table) => `SELECT source_book AS b, count(*) AS n FROM ${table} GROUP BY 1`;
+const namesPerCitation = (table) => `SELECT source_book AS b, lower(trim(name)) AS k FROM ${table} GROUP BY 1, 2`;
+const BOOK_COUNT_QUERIES = [
+  ['spells', rowsPerCitation('spells')],
+  ['psionics', rowsPerCitation('psionic_powers')],
+  ['gear_names', namesPerCitation('gear')],
+  ['vehicle_names', namesPerCitation('vehicles')],
+  ['skills', rowsPerCitation('skills')],
+  ['talents', rowsPerCitation('talents')],
+  ['super-abilities', rowsPerCitation('super_abilities')],
+  ['notables', rowsPerCitation('notable_npcs')],
+  ['creatures', rowsPerCitation('creatures')],
+  ['classes',
+    `WITH head AS MATERIALIZED (
+       SELECT substr(markdown, 1, ${CLASS_HEAD}) AS h FROM imported_classes
+       WHERE status = 'published' AND deleted_at IS NULL),
+     line AS MATERIALIZED (
+       SELECT substr(h, nullif(instr(h, char(10) || 'source_book:'), 0) + 13, 240) AS l FROM head)
+     SELECT substr(l, 1, instr(l || char(10), char(10)) - 1) AS b, count(*) AS n
+     FROM line GROUP BY 1`],
+];
+
+// A frontmatter value as the class parser reads one: trimmed, and out of its
+// quotes when it was written in them.
+const bareValue = (v) => (v == null ? v : String(v).trim().replace(/^(["'])(.*)\1$/, '$2'));
+
+function bookCounts(rows) {
+  const n = {};
+  const names = {};
+  for (const r of rows || []) {
+    const slug = bookOf(bareValue(r.b)) || NO_BOOK;
+    if (r.k != null) (names[slug] ||= new Set()).add(r.k);
+    else n[slug] = (n[slug] || 0) + r.n;
+  }
+  for (const [slug, set] of Object.entries(names)) n[slug] = set.size;
+  return n;
+}
+
 // A class's lore, trimmed to a reading excerpt (UI-AUDIT F48). The whole class
 // markdown is ~750KB parsed and the codex wants none of the mechanics - a
 // player browsing classes wants what the thing IS, and the sheet and wizard
@@ -183,6 +251,29 @@ const SECTIONS = {
     ).first()),
     books: BOOK_LIST,
   }),
+
+  // The index's numbers for ONE book at a time: per tab, { book slug: count },
+  // keyed as `counts` is for the tab's label (so `gear_names`, not `gear`).
+  // With a book picked the page labels every tab with that book's figure and
+  // dims the tabs holding nothing from it, before any of them is opened.
+  //
+  // ITS OWN SECTION, NOT PART OF `index`, because of what it costs. Measured
+  // on the local server 2026-12-18 (median of ten warm requests; gzip -6):
+  //
+  //   index, as it was                    24.1 ms    1,681 bytes gzip
+  //   index carrying these numbers        78.8 ms    3,194 bytes gzip
+  //
+  // The index is the first thing every Codex open waits on, and most opens
+  // never pick a book. So the page asks for this once, when a book is first
+  // picked or the address arrives with one, and `index` is unchanged.
+  // One batch, so the ten queries are one trip to the database.
+  'book-counts': async (env) => {
+    const grouped = await env.DB.batch(BOOK_COUNT_QUERIES.map(([, sql]) => env.DB.prepare(sql)));
+    return {
+      'book-counts': Object.fromEntries(
+        BOOK_COUNT_QUERIES.map(([key], i) => [key, bookCounts(grouped[i].results)])),
+    };
+  },
 
   // Every vessel's name and class, and nothing else. ~10 KB against the 106.8 KB
   // the full `vehicles` section costs.
