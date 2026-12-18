@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers), and the Nightlands Waste creatures (Emperor Crab, and the Waste Coyote, Snake Bird and Lizard King as Rifts conversions), and the Nightlords (the Nightlord with its Avatars, the Night Princes and the Priest of Night as Rifts conversions), and the Red Flame Demons (Asurk-Demonians, Blood Dancers, Dakini Demon Women, Demongoyles, Demonlings, Soul Trackers, Red Flame Demon Lords), and the first Elementals batch (Major and Minor Air, Major Earth, Lava Monster, Minor Earth, Mud Mound, Earth-Tree as Rifts conversions), and the second (Major and Minor Fire, Major and Minor Water, Ice Monster, and the Thin One, all as Rifts conversions), and the Demon and Deevil Lords (the Four Demon Beetles, Abrasax, Belphegor, Modeus, Mictla, Succor-Bemoth, Sahtalus and Mephisto as Rifts notable NPCs), and the five Nightbane Talents the catalog lacked (Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear, Shadow Storm); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
+**Status:** `imported` — the plan is done: the 54 creatures new to the catalog, Rifts-system rows for the 33 entries held only under another system (25 creatures, 8 notable NPCs), the 5 Nightbane Talents and the 2 witch O.C.C.s (Pact Witch, Nightlands Witch). What was left out on purpose, and the rulings taken, are under *Close-out*; the batches are in the *Ledger*. (2026-12-18)
 
-**Rows citing this book:** talents 5, notable_npcs 8, creatures 79
+**Rows citing this book:** classes 2, talents 5, notable_npcs 8, creatures 79
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -358,6 +358,45 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   (for example in a book whose rows use a different name) is checked only
   by substring search across all 991 creature and 1146 NPC names.
 
+## Close-out
+
+The import closed 2026-12-18 with the witches. Nate ruled on 2026-12-16 to
+take the recommended option on every ruling above, so:
+
+- Ruling 1: Rifts-system rows were added for the 33 entries held only under
+  another system (25 creatures slugged `<name>-rifts` and 8 notable NPCs);
+  the held Palladium Fantasy and Nightbane RPG rows are untouched.
+- Ruling 2: the Sowki, the four new were-beasts, the Doppleganger and the
+  Doppleganger Warlord (and the Snake Bird) are creatures with `playable` 1;
+  the six optional R.C.C. classes (batch 12) were not drafted.
+- Ruling 3: the Geo-Immortal, Hell Riders and Shadow Warlock (and the Priest
+  of Night) are creature rows as NPC blocks; no class.
+- Ruling 4: the Boschala is one creature row with its tables summarised.
+- Ruling 5: the Shifter O.C.C. Revisited (177-180) adds nothing; the held
+  `shifter` (Rifts Ultimate Edition) stands.
+- Ruling 6: no Rifts copies of the Nightbane and Doppleganger R.C.C.s;
+  `nb-nightbane` and `nb-doppleganger` stand.
+- Ruling 7: the Mineral morphus table (166) is left.
+- Ruling 8: the Witch is `pact-witch`; `rifts-witch` was not taken.
+- The 40 entries held under a Rifts row are left, and nothing was compared
+  against them.
+
+Not imported, on purpose: those 40 held entries (Hades and Dyval demons, the
+Vampire Kingdoms BTS monsters, Garkain, the Triax gargoyles, Werejaguar and
+Werepanther, Winter Storm Ice Demon); the Shifter Revisited; Rifts copies of
+the Nightbane and Doppleganger R.C.C.s; the six optional R.C.C. classes; the
+Mineral morphus table; the Alien Intelligence creation template (8-9) and the
+Elemental Forces common block (108); the random rift tables (181-184); the
+Diabolist and Summoner notes (185-187); Possession (188); the Undead and
+Elemental possession rules; the Nightbane's Skins (122); and the ads
+(189-192).
+
+App gaps: one filed, `BOOK-INGEST-AUDIT.md` `F172` (the Pact Witch's Gift of
+Power and major-pact picks). The three candidates under *What the schema may
+not express* were absorbed by their batches (Boschala and the Nightlord as
+one row with notes) or left with the content (the rift tables), and were not
+filed.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -383,6 +422,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/dark-conversions-elementals-b` | Elementals II and the Thin Ones: the Major and Minor Fire Elementals, Major and Minor Water Elementals and Ice Monster (`elemental`) and the Thin One (`monster`) as creatures (6 creatures, 20 attacks) in `~620-dark-conversions-elementals-b.sql`, creatures citing this book 73 to 79, applied `--remote` before the merge; all six are Rifts-system rows slugged `major-fire-elemental-rifts`, `minor-fire-elemental-rifts`, `major-water-elemental-rifts`, `minor-water-elemental-rifts`, `minor-ice-elemental-rifts` and `thin-one-rifts` beside the held Palladium Fantasy rows (Dragons and Gods; the Thin One from the Baalgor Wastelands), which are untouched (ruling of 2026-12-16); none is `playable`; the Winter Storm Ice Demon (43) held (Dyval); no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-demon-lords` | the Demon and Deevil Lords: the Four Demon Beetles (one row), Abrasax, Belphegor, Modeus, Mictla, Succor-Bemoth, Sahtalus and Mephisto as Rifts-system notable NPCs (8 notable NPCs, 23 attacks) in `~621-dark-conversions-demon-lords.sql`, notable NPCs citing this book 0 to 8, applied `--remote` before the merge; all eight are slugged `<held slug>-rifts` beside the held Palladium Fantasy NPCs (Dragons and Gods), which are untouched (ruling of 2026-12-16); the Hades and Dyval demons (12-38) held under Rifts rows and not taken; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-talents` | Nightbane Talents (batch 11): Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear and Shadow Storm as `common` talents, system `nightbane` (5 talents) in `~622-dark-conversions-talents.sql`, talents citing this book 0 to 5, applied `--remote` before the merge; hand-written, because `rows-sql.mjs` cannot write the talents table (ruling of 2026-12-16); the sixteen held Nightbane RPG talents left untouched; the Mineral morphus table (166) left (ruling of 2026-12-16); no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-witches` | Witches (batch 10), the book's last batch: the Witch O.C.C. as `pact-witch` (ruling of 2026-12-16) and the Nightlands Witch O.C.C. as `nightlands-witch`, both Rifts, evil-tagged, with the pacts, gifts and Demon Familiar they draw on (170-177) as special abilities, in `add-pact-witch-class.sql` and `add-nightlands-witch-class.sql`, classes citing this book 0 to 2, applied `--remote` before the merge; `witch`, `night-witch`, `hidden-witch`, `african-witch` and `shifter` untouched; the Shifter Revisited (177-180) adds nothing (ruling of 2026-12-16); one app gap filed as `BOOK-INGEST-AUDIT.md` `F172` (a pick offered only on another pick's option); status set to `imported` |
 
 ### Facts for a later ruling
 
@@ -647,6 +687,16 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   (printed 170).
 - The cache's `Sth` (Remove Facade's level gate) is 5th on the render
   (printed 170).
+- Neither witch prints or names an experience table; the Nightlands Witch is
+  "basically the same" as the Pact Witch, so neither class stores an
+  `xp_table` (printed 174-177).
+- The Gift of Magic prints +1 to save vs magic and Horror Factor beside the
+  +1 Spell Strength at levels three, seven and thirteen; the saves are stored
+  as gained at those levels, and Spell Strength is prose (printed 172).
+- The Gift of the Nightlords' Fire Blast is the invocation the catalog holds
+  as Fireblast; no stub spell was written (printed 175-177).
+- Each witch's 3D4x1000 in Black Market items is not coin, so only the
+  4D6x1000 credits are `starting_money` (printed 174-177).
 
 ### What remains
 
@@ -655,7 +705,7 @@ Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Giant Scorpions, Great
 Hound and Living Chariots (shipped), the Shadow Scorpion, Skinners, Slitherers and Trappers from batch 7
 (shipped), the Emperor Crab from batch 7 (shipped), the Geo-Immortal, Hell Riders and Shadow Warlock from batch 9 (shipped), the Ashmedai,
 Doppleganger, Hounds, Hound Masters, Hunters and Namtar from batch 15 (shipped) and the Waste Coyote, Snake Bird and
-Lizard King, the Nightlord with its Avatars, the Night Princes and the Priest of Night from batch 16 (shipped), and the seven Red Flame Demons, batch 8 (shipped), and the seven Elementals of batch 13 (shipped), and the Fire, Water and Ice Elementals (115-119) and the Thin Ones (40-43) (shipped), and the eight Demon and Deevil Lords of batch 17 (shipped), and the five Nightbane Talents of batch 11 (shipped). The Banshee (69), the
+Lizard King, the Nightlord with its Avatars, the Night Princes and the Priest of Night from batch 16 (shipped), and the seven Red Flame Demons, batch 8 (shipped), and the seven Elementals of batch 13 (shipped), and the Fire, Water and Ice Elementals (115-119) and the Thin Ones (40-43) (shipped), and the eight Demon and Deevil Lords of batch 17 (shipped), and the five Nightbane Talents of batch 11 (shipped), and the two witches of batch 10 (shipped). Nothing in the plan remains; batch 12 was not run (ruling 2). The Banshee (69), the
 Dar'ota (73-74), the Dybbuk (75), the Garkain (83), the gargoyles (84-88), the Mindolar
 (94-96), the Spider Demon (97) and the Werejaguar and Werepanther (101-104) are held
 and are not imported.

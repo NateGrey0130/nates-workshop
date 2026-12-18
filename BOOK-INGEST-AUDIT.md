@@ -8102,3 +8102,38 @@ counts above, read 2026-12-17.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player tracks location damage on paper
 from the description.
+
+### F172 - low - a pick group cannot be offered only to a character who chose one option of another pick, so the Pact Witch's Gift of Power abilities and major-pact bonus power are prose
+
+Rifts Conversion Book 3: Dark Conversions, printed 172-173, gives a Witch a
+pact (minor or major) and a gift (Power, Magic or Union). A Gift of Power
+witch then picks FOUR abilities from eleven, and a major-pact witch picks ONE
+bonus power from eight. Neither pick exists for a witch who took the other
+option.
+
+A `choose` group in `special_abilities` is always offered and always owed
+(`reference/frontmatter.md` of `class-import`; `js/parser.js` grepped for a
+condition key, `requires`, `only_if` or `when_chosen`, and has none,
+2026-12-18). A chosen option's definition can carry `bonuses`, `magic` and
+pools, which the Gift of Magic and the Gift of Union use, but not a pick group
+of its own. So `apps/character-creator/db/add-pact-witch-class.sql` (branch
+`pal/data/dark-conversions-witches`) lists the eleven and the eight in the
+option's `description`, and its `extraction_notes` say why. A Gift of Power
+witch's four abilities, and their numbers (an I.S.P. or P.P.E. pool, 200
+M.D.C., +10 P.S. or P.P.), are added by hand. The Nightlands Witch in the same
+batch picks only between two gifts that carry their numbers, so it is not
+affected. How many held classes describe a pick inside a pick in prose was
+**not measured**.
+
+The batch's other gap is filed already and not refiled: Spell Strength has no
+sheet field (`F140`'s close-out list).
+
+**Proposal:** none to build now. If wanted, an option's definition could carry
+its own `special_abilities` choose group, offered when that option is held, as
+`F155` would for a super ability. **Posture:** documentation only; no schema,
+no data, no code, no new gate. **Evidence:** the script, the parser grep and
+the frontmatter reference above, read 2026-12-18.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Pact Witch player records the four
+abilities or the bonus power, and their numbers, by hand from the description.
