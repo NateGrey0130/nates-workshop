@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 has begun (Boschala, Dimensional Ghoul); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-17)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
 
-**Rows citing this book:** creatures 18
+**Rows citing this book:** creatures 23
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -368,6 +368,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/dark-conversions-undead-c` | batch 2, first half: Jaliquette, Mortoii, Rawhead and Revenant as `undead` creatures (4 creatures, 8 attacks) in `~605-dark-conversions-undead-c.sql`, creatures citing this book 8 to 12, applied `--remote` before the merge; the Revenant notable NPC (Siege on Tolkeen) left untouched; no app gap found, no new finding |
 | 2026-12-17 | `pal/data/dark-conversions-undead-d` | batch 2, second half: Sladka, Sleepwalker, Spell Magic Zombie and Voodoo Xombie as `undead` creatures (4 creatures, 11 attacks) in `~606-dark-conversions-undead-d.sql`, creatures citing this book 12 to 16, applied `--remote` before the merge; the Zombies rows of Palladium Fantasy and Heroes Unlimited and Psyscape's Soulless Xombie left untouched; the Banshee on 69 held (Vampire Kingdoms); no app gap found, no new finding |
 | 2026-12-17 | `pal/data/dark-conversions-boschala-ghoul` | batch 3, first part: the Boschala and the Dimensional Ghoul as `demon` creatures (2 creatures, 4 attacks) in `~607-dark-conversions-boschala-ghoul.sql`, creatures citing this book 16 to 18, applied `--remote` before the merge; the Boschala one row with its appearance tables summarised (ruling of 2026-12-16); the Dar'ota (73-74) and Dybbuk (75) held (Vampire Kingdoms); no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-entities` | batch 3, second part: the Poltergeist, Syphon Entity, Haunting Entity (the Quick Find's Ghost), Tectonic Entity and Possessing Entity as `entity` creatures (5 creatures, 4 attacks) in `~608-dark-conversions-entities.sql`, creatures citing this book 18 to 23, applied `--remote` before the merge; the Madhaven entities and ghosts, the Kachina Tectonic Spirit and the Haunting Child left untouched as other creatures; no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -400,9 +401,20 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 - Both print claw damage as a bonus on Supernatural P.S. damage; stored as an
   M.D. attack with a note saying so, as for the Evisceral (printed 73, 75).
 - The Boschala prints no level of experience; stored as absent (printed 73).
+- The five Entities are energy beings whose attributes the book marks not
+  applicable apart from an I.Q., M.E., P.S. or speed; those are stored and the
+  rest are N/A. A printed I.Q. of "14 or 15" (Syphon) is stored as 1D2+13 and
+  "10 or 11" (Tectonic) as 1D2+9 (printed 78, 81).
+- Hit Points, S.D.C. and A.R. stay empty for all five; the S.D.C.-setting
+  figures (Hit Points equal to the M.D.C. figure, or 4D6+10 and 6D6+10) are in
+  `pools_note` (printed 77-83).
+- The Tectonic Entity's combat bonuses belong to its physical body only, and
+  its body's S.D.C. or M.D.C. depends on what it is built from (eight
+  materials); the material table is in `pools_note`, its four body-type
+  strikes are attacks (printed 81-82).
 
 ### What remains
 
-Everything in the extraction plan from batch 3 on after the Boschala and the
-Dimensional Ghoul (printed 71-75). The Banshee (69), the Dar'ota (73-74) and
-the Dybbuk (75) are held and are not imported.
+Everything in the extraction plan from batch 4 on. The Banshee (69), the
+Dar'ota (73-74), the Dybbuk (75), the Garkain (83) and the gargoyles (84-88)
+are held and are not imported.
