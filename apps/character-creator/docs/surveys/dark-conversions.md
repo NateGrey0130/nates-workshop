@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1, first half shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-16)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-16)
 
-**Rows citing this book:** creatures 4
+**Rows citing this book:** creatures 8
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -364,8 +364,17 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (193 pp, scan), survey written, offset verified |
 | 2026-12-17 | `pal/data/dark-conversions-undead-a` | batch 1, first half: Aberrations, Blighters, Blood Wraiths and Bone Fiend as `undead` creatures (4 creatures, 7 attacks) in `~603-dark-conversions-undead-a.sql`, creatures citing this book 0 to 4, applied `--remote` before the merge; the shared undead rules (45-46) cited per row, the Blood Wraith's wood and silver immunity stored as the exception; no app gap found, no new finding |
+| 2026-12-17 | `pal/data/dark-conversions-undead-b` | batch 1, second half: Evisceral, Festulent, Gravedigger and Harbinger as `undead` creatures (4 creatures, 6 attacks) in `~604-dark-conversions-undead-b.sql`, creatures citing this book 4 to 8, applied `--remote` before the merge; the Harbinger prints no Horror Factor, weight or average level, stored as absent; no app gap found, no new finding |
+
+### Facts for a later ruling
+
+- The Evisceral's and Festulent's claw damage is printed as extra on the
+  Supernatural P.S. punch with no damage kind of its own; it is stored as an
+  M.D. attack (`is_mega_damage` 1), on the reading that it takes the punch's
+  kind; the Evisceral's note says so (printed 53, 54).
+- The cache's `1D4+]` on printed 55 is 1D4+1 on the render.
 
 ### What remains
 
-Everything in the extraction plan but the first four blocks of batch 1:
-Evisceral, Festulent, Gravedigger and Harbinger (printed 52-57) are next.
+Everything in the extraction plan from batch 2 on: Jaliquette (printed 57)
+is next.
