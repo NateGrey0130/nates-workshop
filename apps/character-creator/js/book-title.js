@@ -1,0 +1,74 @@
+// Which book a `source_book` string names.
+//
+// Every catalog table cites its book as free text with a page suffix
+// ("Rifts World Book 3: England p.42"), spelled as each import spelled it.
+// These functions reduce a citation to something comparable and look it up in
+// the registry (scripts/books.json). They are pure and import nothing, so the
+// Workers runtime can run them as well as the scripts.
+//
+// Moved here unchanged from scripts/class-check-lib.mjs, which re-exports the
+// three functions: every script and check that imported them from there still
+// does. It also imports PAGE_CITATION, which resolveBookSlug there still uses.
+
+/**
+ * A page citation: `p.72-73`, and every further range after it in the same
+ * citation (`p.72-73, 123-124`, `p.149, 152`, `p.9; 12-14 & 20`). Stripping only
+ * the first range left the rest on the title, so an exact registry match failed
+ * and the word-overlap route took over and could tie.
+ */
+export const PAGE_CITATION = new RegExp(
+  String.raw`\bpp?\.?\s*\d+(?:\s*[-–—]\s*\d+)?`
+  + String.raw`(?:\s*(?:[,;&/]|\band\b)\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—]\s*\d+)?)*`,
+  'i');
+
+/**
+ * A `source_book` string reduced to something comparable: page range gone,
+ * case gone, punctuation gone, runs of space collapsed. `palladium-fantasy-
+ * core`, `Palladium Fantasy Core` and `palladium fantasy core.` all land on
+ * the same string, which is the whole point — the vocabulary in production is
+ * one book spelled five ways, not five books.
+ */
+export function normalizeBookTitle(sourceBook) {
+  return String(sourceBook ?? '')
+    .replace(PAGE_CITATION, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/**
+ * The registry slug a `source_book` names, by exact title or alias — or null.
+ *
+ * `registry` is the `books` map out of scripts/books.json (loadBookRegistry in
+ * books-lib.mjs does the reading). Pure lookup, no heuristics: a book is
+ * either spelled a way the registry knows or it is not. Two books claiming the
+ * same spelling is a registry bug rather than an ambiguous title, so it
+ * refuses rather than picking — and the smoke test pins that they never do.
+ */
+export function registryBookSlug(sourceBook, registry) {
+  const want = normalizeBookTitle(sourceBook);
+  if (!want || !registry) return null;
+  let hit = null;
+  for (const [slug, book] of Object.entries(registry)) {
+    const spellings = [book?.title, ...(book?.aliases ?? [])];
+    if (!spellings.some((s) => normalizeBookTitle(s) === want)) continue;
+    if (hit && hit !== slug) return null;
+    hit = slug;
+  }
+  return hit;
+}
+
+/**
+ * Is this `source_book` a provenance marker rather than a book?
+ *
+ * `Estimate - no published price found` and `Web reference (not
+ * book-verified)` say where a value came from. Left to the heuristics below,
+ * the first of them resolves to `pf` -- its initials read e-n-p-p-f and `pf`
+ * is a substring of that -- and 104 gear rows were attributed to the
+ * Palladium Fantasy main book. `not_books` in scripts/books.json names them.
+ */
+export function isNotABook(sourceBook, notBooks) {
+  const want = normalizeBookTitle(sourceBook);
+  if (!want || !notBooks?.length) return false;
+  return notBooks.some((n) => normalizeBookTitle(n) === want);
+}
