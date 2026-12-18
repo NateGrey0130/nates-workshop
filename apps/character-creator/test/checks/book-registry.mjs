@@ -13,6 +13,7 @@ import { repoRoot, check, section, wantSection } from '../harness.mjs';
 import { bookSpellings, bookTitles, cacheCoverage, loadBookRegistry, loadNotBooks, ocrCacheDir } from '../../../../scripts/books-lib.mjs';
 import { detectPageOffset, detectPageOffsetRegions, isNotABook, normalizeBookTitle,
   offsetForPrintedPage, registryBookSlug, resolveBookSlug } from '../../../../scripts/class-check-lib.mjs';
+import { citedBookSlug } from '../../js/book-title.js';
 import { buildUserPrompt } from '../../../../scripts/extraction-prompt.mjs';
 import { bucketFor, summarise, summariseValues, valuePresent, valueSpellings } from '../../../../scripts/source-coverage-lib.mjs';
 import { projectDirName } from '../../../../scripts/book-worktree.mjs';
@@ -65,6 +66,22 @@ export function run() {
       && registryBookSlug('palladium-fantasy-core p.96-97', fixture) === 'pf');
     check('a book the registry has never heard of is null, not a guess',
       registryBookSlug('Rifts World Book 04: Africa p.12', fixture) === null);
+
+    // A row may cite two books on purpose (the Dead Boy suits: the book that
+    // prints the item, then the book that prints its Black Market price).
+    // registryBookSlug stays strict about that; citedBookSlug files the row
+    // under the first book named.
+    const twoBooks = 'Rifts Ultimate Edition p.261-265; Rifts World Book 5: Triax and the NGR p.178';
+    check('a citation naming two books is no single book to the strict lookup',
+      registryBookSlug(twoBooks, fixture) === null);
+    check('and is filed under the first book it names',
+      citedBookSlug(twoBooks, fixture) === 'rue'
+      && citedBookSlug('Rifts World Book 04: Africa p.12; Rifts Ultimate Edition p.9', fixture) === 'rue');
+    check('a semicolon between page ranges is still one book, and an unknown book is still null',
+      citedBookSlug('Palladium RPG Main Book p.9; 12-14 & 20', fixture) === 'pf'
+      && citedBookSlug('Rifts World Book 04: Africa p.12', fixture) === null
+      && citedBookSlug('Rifts World Book 04: Africa p.12; 14', fixture) === null
+      && citedBookSlug(null, fixture) === null);
 
     // The registry answers WHICH BOOK. Whether that book is readable here is a
     // separate question, and conflating them is how a Triax citation would get

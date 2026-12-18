@@ -9,6 +9,7 @@
 // Moved here unchanged from scripts/class-check-lib.mjs, which re-exports the
 // three functions: every script and check that imported them from there still
 // does. It also imports PAGE_CITATION, which resolveBookSlug there still uses.
+// citedBookSlug was written here, for the Codex's book filter.
 
 /**
  * A page citation: `p.72-73`, and every further range after it in the same
@@ -56,6 +57,34 @@ export function registryBookSlug(sourceBook, registry) {
     hit = slug;
   }
   return hit;
+}
+
+/**
+ * The book a citation is filed under when it may name more than one.
+ *
+ * A few rows cite two books on purpose: the two Dead Boy suits and the Dog
+ * Pack armour read `Rifts Ultimate Edition p.261-265; Rifts World Book 14: New
+ * West p.178`, the book that prints the item and then the book that prints its
+ * Black Market price (BOOK-INGEST-AUDIT F89 restored that string). The whole
+ * string is no registry spelling, so registryBookSlug answers null, which is
+ * right for a caller asking "which one book is this" and wrong for a reader
+ * who wants the row on a shelf.
+ *
+ * The whole citation is tried first, because `;` also separates page ranges
+ * (`p.9; 12-14 & 20`). Only when that fails is it split on `;`, and the first
+ * part that names a book wins: the first book cited is the one that prints the
+ * item. Null when no part names one.
+ */
+export function citedBookSlug(sourceBook, registry) {
+  const whole = registryBookSlug(sourceBook, registry);
+  if (whole) return whole;
+  const parts = String(sourceBook ?? '').split(';');
+  if (parts.length < 2) return null;
+  for (const part of parts) {
+    const slug = registryBookSlug(part, registry);
+    if (slug) return slug;
+  }
+  return null;
 }
 
 /**
