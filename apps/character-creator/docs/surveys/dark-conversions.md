@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers), and the Nightlands Waste creatures (Emperor Crab, and the Waste Coyote, Snake Bird and Lizard King as Rifts conversions); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
 
-**Rows citing this book:** creatures 52
+**Rows citing this book:** creatures 56
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -376,6 +376,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/dark-conversions-minions-b` | Dark Minions, second part: the Geo-Immortal and Hell Rider (`humanoid`, NPC blocks with their skills in `skills_note` and equipment and money in `occ_note`, no class drafted, ruling of 2026-12-16) and the Giant Scorpion and Great Hound (`monster`) as creatures (4 creatures, 4 attacks) in `~613-dark-conversions-minions-b.sql`, creatures citing this book 38 to 42, applied `--remote` before the merge; the Fire Scorpion, Serpent Hound, Sky Riders and the Nightbane Hounds left untouched as other creatures; the Hounds (130) left to the next batch; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-minions-c` | Dark Minions, third part: the Hounds, Hound Masters, Hunters and Living Chariot (`monster`) and the Namtar (`demon`) as creatures (5 creatures, 14 attacks) in `~614-dark-conversions-minions-c.sql`, creatures citing this book 42 to 47, applied `--remote` before the merge; the Hounds, Hound Masters, Hunters and Namtar are Rifts-system rows slugged `hounds-rifts`, `hound-masters-rifts`, `hunters-rifts` and `namtar-rifts` beside the held Nightbane RPG rows 292, 293, 294 and 296, which are untouched (ruling of 2026-12-16); none is `playable`; the Namtar row is the beetle with the Hollow Man's profile in `pools_note`, as the held row does; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-minions-d` | Dark Minions, fourth part: the Shadow Scorpion, Skinners and Slitherers (`monster`), the Shadow Warlock (`humanoid`, an NPC block with its skills in `skills_note` and equipment and money in `occ_note`, no class drafted, ruling of 2026-12-16) and the Trappers (`animal`) as creatures (5 creatures, 10 attacks) in `~615-dark-conversions-minions-d.sql`, creatures citing this book 47 to 52, applied `--remote` before the merge; none is `playable`; the New West Oborus-Slitherer left untouched as another creature; the Emperor Crab (142) left to a later batch; no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-waste-creatures` | the Infamous Nightlands Waste creatures: the Emperor Crab and the Snake Bird and Lizard King (`monster`) and the Waste Coyote (`animal`) as creatures (4 creatures, 12 attacks) in `~616-dark-conversions-waste-creatures.sql`, creatures citing this book 52 to 56, applied `--remote` before the merge; the Waste Coyote, Snake Bird and Lizard King are Rifts-system rows slugged `waste-coyote-rifts`, `snake-bird-rifts` and `lizard-king-rifts` beside the held Nightbane RPG rows 297, 298 and 299, which are untouched (ruling of 2026-12-16); the Snake Bird `playable` 1 with its class deferred, `nb-snake-bird` untouched; the Storm Crab left untouched as another creature; no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -538,14 +539,35 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   a melee are its tentacle count plus two, so `combat` carries no attacks
   figure (printed 140-141).
 - Trappers are not supernatural and print S.D.C. only (printed 141).
+- The Lizard King's block runs to printed 145, past the 144 the Inventory
+  gives for the Waste section (printed 144-145).
+- The Emperor Crab prints M.D.C. by location only; `mdc` holds the carapace
+  (main body), and the legs, eye stalks and pincer arms are in `pools_note`.
+  It prints no S.D.C.-setting figures (printed 142).
+- The Emperor Crab's stomp (3D6) and the Lizard King's tail swipe (2D6) print
+  no unit; both are stored as M.D. attacks, each attack's note says so
+  (printed 143, 145).
+- The cache's `-S` (eye stalks) and `|` for a level 1 are -5 and 1 on the
+  render (printed 142-145).
+- The Waste Coyote, Snake Bird and Lizard King print both Mega-Damage (Rifts
+  Earth) and S.D.C.-setting figures; M.D.C. is stored, and the S.D.C.-setting
+  Hit Points, S.D.C. and A.R. are in `pools_note` (printed 143-145).
+- The Snake Bird's M.D.C. adds 1D6 a level and its P.P.E. is P.E. x5 plus 12 a
+  level, stored as `PEx5` with the per-level figures in `pools_note`
+  (printed 144).
+- The Snake Bird is the book's optional player creature and uses the Mystic
+  experience table, in `occ_note`; it is `playable` 1 with no class. The
+  Emperor Crab casts as a sorcerer of level 1D4+4 and names no table
+  (printed 142-144).
 
 ### What remains
 
 Everything in the extraction plan from batch 6 (Dark Minions I) on, less the
 Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Giant Scorpions, Great
 Hound and Living Chariots (shipped), the Shadow Scorpion, Skinners, Slitherers and Trappers from batch 7
-(shipped), the Geo-Immortal, Hell Riders and Shadow Warlock from batch 9 (shipped) and the Ashmedai,
-Doppleganger, Hounds, Hound Masters, Hunters and Namtar from batch 15 (shipped). The Banshee (69), the
+(shipped), the Emperor Crab from batch 7 (shipped), the Geo-Immortal, Hell Riders and Shadow Warlock from batch 9 (shipped), the Ashmedai,
+Doppleganger, Hounds, Hound Masters, Hunters and Namtar from batch 15 (shipped) and the Waste Coyote, Snake Bird and
+Lizard King from batch 16 (shipped). The Banshee (69), the
 Dar'ota (73-74), the Dybbuk (75), the Garkain (83), the gargoyles (84-88), the Mindolar
 (94-96), the Spider Demon (97) and the Werejaguar and Werepanther (101-104) are held
 and are not imported.
