@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
 
-**Rows citing this book:** creatures 33
+**Rows citing this book:** creatures 38
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -372,6 +372,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/dark-conversions-goqua-gremlins` | batch 4, first part: the Goqua, Grave Ghoul and Gremlin as `demon` creatures (3 creatures, 7 attacks) in `~609-dark-conversions-goqua-gremlins.sql`, creatures citing this book 23 to 26, applied `--remote` before the merge; the Ghouls and Nasu (Hades), Paradise Ghoul, Dimensional Ghoul and Dybbuk left untouched as other creatures; Hell Hounds (92-93) left to the next batch; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-hounds-sowki` | batch 4, second part: the Hell Hound, Malignous and Sowki as `demon` creatures (3 creatures, 8 attacks) in `~610-dark-conversions-hounds-sowki.sql`, creatures citing this book 26 to 29, applied `--remote` before the merge; the Sowki `playable` 1 with its class deferred (ruling of 2026-12-16); the Alu Demon Hound, Kill Hound, Demon Hounds and the Nightbane Hounds left untouched as other creatures; the Mindolar (94-96) and the Spider Demon (97) held (Vampire Kingdoms); no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-were-beasts` | batch 5: the Werewolf, Werebear, Wereserpent and Weretiger as `monster` creatures, all `playable` 1 with their classes deferred (4 creatures, 24 attacks) in `~611-dark-conversions-were-beasts.sql`, creatures citing this book 29 to 33, applied `--remote` before the merge; the Man-Wolf, Demon Bear and Were-Dragon left untouched as other creatures; the Werejaguar and Werepanther (101-104) held (South America); no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-minions-a` | Dark Minions, first part: the Ashmedai (`demon`) and the Doppleganger, Doppleganger Warlord, Flesh Lamprey and Gauntsteed (`monster`) as creatures (5 creatures, 8 attacks) in `~612-dark-conversions-minions-a.sql`, creatures citing this book 33 to 38, applied `--remote` before the merge; the Ashmedai and Doppleganger are Rifts-system rows slugged `ashmedai-rifts` and `doppleganger-rifts` beside the held Nightbane RPG rows 295 and 291, which are untouched (ruling of 2026-12-16); the Doppleganger and the Warlord `playable` 1 with their classes deferred, `nb-doppleganger` not copied; the Nightbane's Skins capes (122) not written; the Geo-Immortal (126) left to the next batch; no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -460,10 +461,31 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 - The Wereserpent and Weretiger name the Psi-Stalker experience table, in
   `occ_note`; the Werewolf and Werebear name none. All four are `playable` 1
   with no class (printed 100-105).
+- The Ashmedai and the Gauntsteed print both Mega-Damage (Rifts Earth) and
+  S.D.C.-setting figures; M.D.C. is stored, and the S.D.C.-setting Hit
+  Points, S.D.C. and A.R. are in `pools_note` (printed 121, 126).
+- The Ashmedai's M.D.C. drops while it wears a smaller shape (-100, -120,
+  -150 by size); stored in `pools_note`. It is not printed as a player
+  character and advances on the Burster O.C.C. table, in `occ_note`
+  (printed 121).
+- The Doppleganger, the Doppleganger Warlord and the Flesh Lamprey stay
+  S.D.C. creatures on Rifts Earth. Their human-relative pools (normal rules
+  plus 20 S.D.C.; Hit Points x2 and S.D.C. +120 for the Warlord) are not
+  formulas and are in `pools_note`; `hp` and `sdc` stay empty for the two
+  Dopplegangers (printed 123, 124).
+- The Warlord's printed +6 P.S., +2 P.P., +3 P.E. and +6 Spd are folded into
+  its 3D6 attribute formulas (printed 124).
+- The Doppleganger's attributes are 3D6 across, its copy of a specific person
+  taking that person's instead; the alignment roll against its double is in
+  `alignment` (printed 122-123).
+- The Flesh Lamprey prints no experience level (not applicable), stored as
+  absent (printed 126).
 
 ### What remains
 
-Everything in the extraction plan from batch 6 (Dark Minions I) on. The Banshee (69), the
+Everything in the extraction plan from batch 6 (Dark Minions I) on, less the
+Doppleganger Warlord, Flesh Lampreys and Gauntsteeds (shipped) and the Ashmedai
+and Doppleganger from batch 15 (shipped). The Banshee (69), the
 Dar'ota (73-74), the Dybbuk (75), the Garkain (83), the gargoyles (84-88), the Mindolar
 (94-96), the Spider Demon (97) and the Werejaguar and Werepanther (101-104) are held
 and are not imported.
