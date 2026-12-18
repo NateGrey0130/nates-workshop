@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-17)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 has begun (Boschala, Dimensional Ghoul); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-17)
 
-**Rows citing this book:** creatures 16
+**Rows citing this book:** creatures 18
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -367,6 +367,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/dark-conversions-undead-b` | batch 1, second half: Evisceral, Festulent, Gravedigger and Harbinger as `undead` creatures (4 creatures, 6 attacks) in `~604-dark-conversions-undead-b.sql`, creatures citing this book 4 to 8, applied `--remote` before the merge; the Harbinger prints no Horror Factor, weight or average level, stored as absent; no app gap found, no new finding |
 | 2026-12-17 | `pal/data/dark-conversions-undead-c` | batch 2, first half: Jaliquette, Mortoii, Rawhead and Revenant as `undead` creatures (4 creatures, 8 attacks) in `~605-dark-conversions-undead-c.sql`, creatures citing this book 8 to 12, applied `--remote` before the merge; the Revenant notable NPC (Siege on Tolkeen) left untouched; no app gap found, no new finding |
 | 2026-12-17 | `pal/data/dark-conversions-undead-d` | batch 2, second half: Sladka, Sleepwalker, Spell Magic Zombie and Voodoo Xombie as `undead` creatures (4 creatures, 11 attacks) in `~606-dark-conversions-undead-d.sql`, creatures citing this book 12 to 16, applied `--remote` before the merge; the Zombies rows of Palladium Fantasy and Heroes Unlimited and Psyscape's Soulless Xombie left untouched; the Banshee on 69 held (Vampire Kingdoms); no app gap found, no new finding |
+| 2026-12-17 | `pal/data/dark-conversions-boschala-ghoul` | batch 3, first part: the Boschala and the Dimensional Ghoul as `demon` creatures (2 creatures, 4 attacks) in `~607-dark-conversions-boschala-ghoul.sql`, creatures citing this book 16 to 18, applied `--remote` before the merge; the Boschala one row with its appearance tables summarised (ruling of 2026-12-16); the Dar'ota (73-74) and Dybbuk (75) held (Vampire Kingdoms); no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -392,8 +393,16 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   P.E.; its P.S. 20 is Bionic equivalent (printed 67).
 - Neither the Spell Magic Zombie nor the Voodoo Xombie prints a level of
   experience; how each is made is stored in `occ_note` (printed 67, 68-69).
+- The Boschala and the Dimensional Ghoul print both Mega-Damage (Rifts
+  Earth) and S.D.C.-setting figures; M.D.C. is stored, and the S.D.C.-setting
+  Hit Points, S.D.C., A.R. (and the Boschala's lower P.P.E. 1D4x10) are in
+  `pools_note` (printed 71-74).
+- Both print claw damage as a bonus on Supernatural P.S. damage; stored as an
+  M.D. attack with a note saying so, as for the Evisceral (printed 73, 75).
+- The Boschala prints no level of experience; stored as absent (printed 73).
 
 ### What remains
 
-Everything in the extraction plan from batch 3 on: BTS I, the Dimensional
-Ghoul (printed 71 on) is next. The Banshee (69) is held and is not imported.
+Everything in the extraction plan from batch 3 on after the Boschala and the
+Dimensional Ghoul (printed 71-75). The Banshee (69), the Dar'ota (73-74) and
+the Dybbuk (75) are held and are not imported.
