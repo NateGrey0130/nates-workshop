@@ -2336,8 +2336,13 @@
    "line": "Rifts"
   },
   {
+   "slug": "primer-adventures",
+   "title": "Rifts Primer & Adventures",
+   "line": "Rifts"
+  },
+  {
    "slug": "chaos-earth",
-   "title": "Rifts Chaos Earth (prequel line: Creatures of Chaos, Rise of Magic, First Responders, NEMA Mission Book One)",
+   "title": "Rifts Chaos Earth (prequel line: Creatures of Chaos, Rise of Magic, Resurrection, First Responders, NEMA Mission Book One)",
    "line": "Rifts"
   },
   {
@@ -2346,28 +2351,93 @@
    "line": "Rifts"
   },
   {
+   "slug": "secrets-of-the-atlanteans",
+   "title": "Rifts Secrets of the Atlanteans",
+   "line": "Rifts"
+  },
+  {
+   "slug": "chi-town-burbs",
+   "title": "Rifts Adventure Sourcebook One: Chi-Town 'Burbs",
+   "line": "Rifts"
+  },
+  {
+   "slug": "firetown-tolkeen-crisis",
+   "title": "Rifts Adventure Sourcebook Two: Firetown & the Tolkeen Crisis",
+   "line": "Rifts"
+  },
+  {
+   "slug": "black-vault",
+   "title": "Rifts Adventure Sourcebook Three: The Black Vault",
+   "line": "Rifts"
+  },
+  {
+   "slug": "vanguard",
+   "title": "Rifts Adventure Sourcebook Four: The Vanguard",
+   "line": "Rifts"
+  },
+  {
+   "slug": "bestiary-1",
+   "title": "Rifts Bestiary, Volume One",
+   "line": "Rifts"
+  },
+  {
+   "slug": "merc-adventure-sourcebook",
+   "title": "Rifts Mercenary Adventure Sourcebook",
+   "line": "Rifts"
+  },
+  {
+   "slug": "merctown",
+   "title": "Rifts Merctown",
+   "line": "Rifts"
+  },
+  {
+   "slug": "psi-ops-psychic-war",
+   "title": "Rifts Psi-Ops: Psychic War (formerly Coalition Manhunters)",
+   "line": "Rifts"
+  },
+  {
+   "slug": "cs-heroes-of-humanity",
+   "title": "Rifts Sourcebook: The Coalition States: Heroes of Humanity",
+   "line": "Rifts"
+  },
+  {
+   "slug": "cyberworks-collection",
+   "title": "Rifts: The Cyberworks Collection",
+   "line": "Rifts"
+  },
+  {
+   "slug": "titan-robotics",
+   "title": "Rifts Titan Robotics Sourcebook",
+   "line": "Rifts"
+  },
+  {
+   "slug": "vampires-sourcebook",
+   "title": "Rifts Vampires Sourcebook",
+   "line": "Rifts"
+  },
+  {
    "slug": "pf-high-seas",
-   "title": "Palladium Fantasy Book III: Adventures on the High Seas",
+   "title": "Palladium Fantasy Book 3: Adventures on the High Seas",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-northern-wilderness",
-   "title": "Palladium Fantasy Book IV: Adventures in the Northern Wilderness",
+   "title": "Palladium Fantasy Book IV: Adventures in the Northern Wilderness (not on palladiumbooks.com; number unconfirmed)",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-further-northern-wilderness",
-   "title": "Palladium Fantasy Book V: \"Further\" Adventures in the Northern Wilderness",
+   "title": "Palladium Fantasy Book V: \"Further\" Adventures in the Northern Wilderness (not on palladiumbooks.com; number unconfirmed)",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-island-edge-of-the-world",
-   "title": "Palladium Fantasy Book VI: Island at the Edge of the World",
+   "title": "Palladium Fantasy Book 6: Island at the Edge of the World",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-yin-sloth-jungles",
-   "title": "Palladium Fantasy Book VII: Yin-Sloth Jungles",
+   "title": "The Palladium RPG Book 7: Yin-Sloth Jungles",
    "line": "Palladium Fantasy"
   },
   {
@@ -2377,7 +2447,7 @@
   },
   {
    "slug": "pf-mount-nimro",
-   "title": "Palladium Fantasy Book 10: Mount Nimro - Kingdom of Giants",
+   "title": "Palladium Fantasy Book 10: Mount Nimro, Kingdom of Giants",
    "line": "Palladium Fantasy"
   },
   {
@@ -2392,42 +2462,62 @@
   },
   {
    "slug": "pf-northern-hinterlands",
-   "title": "Palladium Fantasy Book 13: Northern Hinterlands",
+   "title": "Palladium Fantasy Book 13: The Northern Hinterlands",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-land-of-the-damned-1",
-   "title": "Palladium Fantasy: Land of the Damned One - Chaos Lands",
+   "title": "Palladium Fantasy Book 14: Land of the Damned 1: Chaos Lands",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-land-of-the-damned-2",
-   "title": "Palladium Fantasy: Land of the Damned Two - Eternal Torment",
+   "title": "Palladium Fantasy Book 15: Land of the Damned 2: Eternal Torment",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-wolfen-empire",
-   "title": "Palladium Fantasy: Wolfen Empire",
+   "title": "Wolfen Empire for Palladium Fantasy",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-bizantium",
+   "title": "Bizantium and the Northern Islands for Palladium Fantasy",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-garden-of-the-gods",
+   "title": "Garden of the Gods for Palladium Fantasy",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-monsters-and-animals",
+   "title": "Palladium Book of Monsters and Animals (2nd Edition)",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "mysteries-of-magic-1",
+   "title": "Mysteries of Magic Book One: The Heart of Magic",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "aliens-unlimited",
-   "title": "Heroes Unlimited: Aliens Unlimited",
+   "title": "Aliens Unlimited",
    "line": "Heroes Unlimited"
   },
   {
    "slug": "aliens-unlimited-galaxy-guide",
-   "title": "Heroes Unlimited: Aliens Unlimited Galaxy Guide",
+   "title": "Aliens Unlimited Galaxy Guide",
    "line": "Heroes Unlimited"
   },
   {
    "slug": "villains-unlimited",
-   "title": "Heroes Unlimited: Villains Unlimited",
+   "title": "Villains Unlimited",
    "line": "Heroes Unlimited"
   },
   {
    "slug": "mutant-underground",
-   "title": "Heroes Unlimited: Mutant Underground",
+   "title": "Mutant Underground",
    "line": "Heroes Unlimited"
   },
   {
