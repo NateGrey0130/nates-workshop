@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
 
-**Rows citing this book:** creatures 42
+**Rows citing this book:** creatures 47
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -374,6 +374,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/dark-conversions-were-beasts` | batch 5: the Werewolf, Werebear, Wereserpent and Weretiger as `monster` creatures, all `playable` 1 with their classes deferred (4 creatures, 24 attacks) in `~611-dark-conversions-were-beasts.sql`, creatures citing this book 29 to 33, applied `--remote` before the merge; the Man-Wolf, Demon Bear and Were-Dragon left untouched as other creatures; the Werejaguar and Werepanther (101-104) held (South America); no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-minions-a` | Dark Minions, first part: the Ashmedai (`demon`) and the Doppleganger, Doppleganger Warlord, Flesh Lamprey and Gauntsteed (`monster`) as creatures (5 creatures, 8 attacks) in `~612-dark-conversions-minions-a.sql`, creatures citing this book 33 to 38, applied `--remote` before the merge; the Ashmedai and Doppleganger are Rifts-system rows slugged `ashmedai-rifts` and `doppleganger-rifts` beside the held Nightbane RPG rows 295 and 291, which are untouched (ruling of 2026-12-16); the Doppleganger and the Warlord `playable` 1 with their classes deferred, `nb-doppleganger` not copied; the Nightbane's Skins capes (122) not written; the Geo-Immortal (126) left to the next batch; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-minions-b` | Dark Minions, second part: the Geo-Immortal and Hell Rider (`humanoid`, NPC blocks with their skills in `skills_note` and equipment and money in `occ_note`, no class drafted, ruling of 2026-12-16) and the Giant Scorpion and Great Hound (`monster`) as creatures (4 creatures, 4 attacks) in `~613-dark-conversions-minions-b.sql`, creatures citing this book 38 to 42, applied `--remote` before the merge; the Fire Scorpion, Serpent Hound, Sky Riders and the Nightbane Hounds left untouched as other creatures; the Hounds (130) left to the next batch; no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-minions-c` | Dark Minions, third part: the Hounds, Hound Masters, Hunters and Living Chariot (`monster`) and the Namtar (`demon`) as creatures (5 creatures, 14 attacks) in `~614-dark-conversions-minions-c.sql`, creatures citing this book 42 to 47, applied `--remote` before the merge; the Hounds, Hound Masters, Hunters and Namtar are Rifts-system rows slugged `hounds-rifts`, `hound-masters-rifts`, `hunters-rifts` and `namtar-rifts` beside the held Nightbane RPG rows 292, 293, 294 and 296, which are untouched (ruling of 2026-12-16); none is `playable`; the Namtar row is the beetle with the Hollow Man's profile in `pools_note`, as the held row does; no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -498,13 +499,33 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 - The Geo-Immortal's P.P.E. is printed as 2D4x10 plus the P.E. attribute
   number, stored as `2D4x10+PE`, its +3D4 a level in `pools_note`
   (printed 127).
+- The cache's `Sth` and `2D4+]` on printed 131-137 are 5th and 2D4+1 on the
+  render.
+- The Hounds, Hound Masters, Hunters, Living Chariot and Namtar print both
+  Mega-Damage (Rifts Earth) and S.D.C.-setting figures; M.D.C. is stored, and
+  the S.D.C.-setting Hit Points, S.D.C. and A.R. are in `pools_note`
+  (printed 130-136).
+- The Hunters' Spd is on the ground; its flying speed 1D4x10+40 is in
+  `pools_note` (printed 134).
+- The Hound Master's bladed staff prints 3D6 plus Supernatural P.S. damage
+  with no unit; stored as an M.D. attack, on the reading that Hound blades are
+  Mega-Damage weapons on Rifts Earth, and the attack's note says so (printed
+  130, 133).
+- The Living Chariot's speed is printed in miles an hour (100 on the ground,
+  200 flying, 50 on water), not as an attribute; Spd is not rolled and the
+  speeds are in `pools_note` (printed 134-135).
+- The Namtar block carries two bodies: the beetle's figures are stored, as the
+  held Nightbane RPG row does, and the Hollow Man's attributes and M.D.C. are
+  in `pools_note` (printed 136).
+- None of the five names an experience table; each average level is in
+  `occ_note` (printed 131-137).
 
 ### What remains
 
 Everything in the extraction plan from batch 6 (Dark Minions I) on, less the
-Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Giant Scorpions and Great
-Hound (shipped), the Geo-Immortal and Hell Riders from batch 9 (shipped) and the Ashmedai
-and Doppleganger from batch 15 (shipped). The Banshee (69), the
+Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Giant Scorpions, Great
+Hound and Living Chariots (shipped), the Geo-Immortal and Hell Riders from batch 9 (shipped) and the Ashmedai,
+Doppleganger, Hounds, Hound Masters, Hunters and Namtar from batch 15 (shipped). The Banshee (69), the
 Dar'ota (73-74), the Dybbuk (75), the Garkain (83), the gargoyles (84-88), the Mindolar
 (94-96), the Spider Demon (97) and the Werejaguar and Werepanther (101-104) are held
 and are not imported.
