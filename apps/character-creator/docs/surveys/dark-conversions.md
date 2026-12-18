@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `surveyed` — nothing shipped yet; 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-16)
+**Status:** `importing` — batch 1, first half shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-16)
 
-**Rows citing this book:** none
+**Rows citing this book:** creatures 4
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -18,9 +18,9 @@ line.*
 
 ## Page offset
 
-The slug is not in `scripts/books.json` yet (it is registered after this
-survey). The manifest measured `page_offset: 0`, `printed_pages: 192`. That
-is right from printed 3 to the end, with **one exception at the front**:
+The slug is registered in `scripts/books.json` with `page_offset: 0`,
+`printed_pages: 192` and the one exception below. That is right from printed
+3 to the end, with **one exception at the front**:
 
 - Cache p001 is the cover (no folio).
 - Cache p002 is the Warning page and prints folio **1** (offset +1).
@@ -29,7 +29,7 @@ is right from printed 3 to the end, with **one exception at the front**:
   printed folio, so printed F is `p<F>.txt` and `read-columns.py F F`.
 - Cache p193 is the back cover.
 
-To register: `page_offset: 0`, `printed_pages: 192`,
+Registered as: `page_offset: 0`, `printed_pages: 192`,
 `page_offset_exceptions: [ { "printed_through": 1, "offset": 1 } ]`. The
 exception covers no content (the Warning page only), so `--offset 0` is safe
 for every stat block.
@@ -363,9 +363,9 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (193 pp, scan), survey written, offset verified |
+| 2026-12-17 | `pal/data/dark-conversions-undead-a` | batch 1, first half: Aberrations, Blighters, Blood Wraiths and Bone Fiend as `undead` creatures (4 creatures, 7 attacks) in `~603-dark-conversions-undead-a.sql`, creatures citing this book 0 to 4, applied `--remote` before the merge; the shared undead rules (45-46) cited per row, the Blood Wraith's wood and silver immunity stored as the exception; no app gap found, no new finding |
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` lists only
-registered slugs, so `dark-conversions` has no per-book line until it is
-registered and a row cites it.
+Everything in the extraction plan but the first four blocks of batch 1:
+Evisceral, Festulent, Gravedigger and Harbinger (printed 52-57) are next.
