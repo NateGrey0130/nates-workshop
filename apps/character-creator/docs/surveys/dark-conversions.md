@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers), and the Nightlands Waste creatures (Emperor Crab, and the Waste Coyote, Snake Bird and Lizard King as Rifts conversions), and the Nightlords (the Nightlord with its Avatars, the Night Princes and the Priest of Night as Rifts conversions); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers), and the Nightlands Waste creatures (Emperor Crab, and the Waste Coyote, Snake Bird and Lizard King as Rifts conversions), and the Nightlords (the Nightlord with its Avatars, the Night Princes and the Priest of Night as Rifts conversions), and the Red Flame Demons (Asurk-Demonians, Blood Dancers, Dakini Demon Women, Demongoyles, Demonlings, Soul Trackers, Red Flame Demon Lords); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
 
-**Rows citing this book:** creatures 59
+**Rows citing this book:** creatures 66
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -378,6 +378,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/dark-conversions-minions-d` | Dark Minions, fourth part: the Shadow Scorpion, Skinners and Slitherers (`monster`), the Shadow Warlock (`humanoid`, an NPC block with its skills in `skills_note` and equipment and money in `occ_note`, no class drafted, ruling of 2026-12-16) and the Trappers (`animal`) as creatures (5 creatures, 10 attacks) in `~615-dark-conversions-minions-d.sql`, creatures citing this book 47 to 52, applied `--remote` before the merge; none is `playable`; the New West Oborus-Slitherer left untouched as another creature; the Emperor Crab (142) left to a later batch; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-waste-creatures` | the Infamous Nightlands Waste creatures: the Emperor Crab and the Snake Bird and Lizard King (`monster`) and the Waste Coyote (`animal`) as creatures (4 creatures, 12 attacks) in `~616-dark-conversions-waste-creatures.sql`, creatures citing this book 52 to 56, applied `--remote` before the merge; the Waste Coyote, Snake Bird and Lizard King are Rifts-system rows slugged `waste-coyote-rifts`, `snake-bird-rifts` and `lizard-king-rifts` beside the held Nightbane RPG rows 297, 298 and 299, which are untouched (ruling of 2026-12-16); the Snake Bird `playable` 1 with its class deferred, `nb-snake-bird` untouched; the Storm Crab left untouched as another creature; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-nightlords` | the Nightlords: the Nightlord, the Night Princes (`demon`) and the Priest of Night (`humanoid`, an NPC block with its skills in `skills_note` and equipment and money in `occ_note`, its class not imported) as creatures (3 creatures, 4 attacks) in `~617-dark-conversions-nightlords.sql`, creatures citing this book 56 to 59, applied `--remote` before the merge; all three are Rifts-system rows slugged `nightlords-rifts`, `night-princes-rifts` and `priest-of-night-rifts` beside the held Nightbane RPG rows 584, 300 and 585, which are untouched (ruling of 2026-12-16); the Nightlord's Avatars are carried in the Nightlord row (ruling of 2026-12-16); none is `playable`; the Red Flame demons (152) left to a later batch; no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-red-flame` | the Red Flame Demons: the Asurk-Demonians, Blood Dancers, Dakini Demon Women, Demongoyles, Demonlings, Soul Trackers and Red Flame Demon Lords as `demon` creatures (7 creatures, 11 attacks) in `~618-dark-conversions-red-flame.sql`, creatures citing this book 59 to 66, applied `--remote` before the merge; none is `playable`; the Pantheons Asurkan and the Demon Goblin, Blood Hawk, Devilkins, Soul Snake and Red Child Demon left untouched as other creatures; the Priest of Night on 152 shipped with the Nightlords; no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -577,6 +578,18 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   table (printed 147-152).
 - The cache's `|` for 1 (sense ley lines, 1 mile) is 1 on the render
   (printed 148).
+- The book prints every Red Flame Demon as a Rifts Mega-Damage villain;
+  M.D.C. is stored, and the S.D.C.-setting Hit Points, S.D.C. and A.R. are in
+  `pools_note`. None is a player character (printed 153-159).
+- The Asurk-Demonians print their bio-regeneration as 3D6 S.D.C./Hit Points a
+  minute on an M.D.C. creature; stored as printed (printed 153).
+- The Demonlings' claw bonus (1D4) prints no unit; stored as an M.D. attack,
+  the attack's note says so (printed 157).
+- The Soul Trackers use the Hounds' experience table and the Asurk-Demonians
+  advance as sorcerers, both in `occ_note`; the other five name no table. The
+  Soul Trackers print no habitat line (printed 154-159).
+- The cache's `1.Q.` (Soul Trackers) and `Diabolic!` (Demonlings) are I.Q. and
+  Diabolic on the render; cache p160 is art (printed 157-160).
 
 ### What remains
 
@@ -585,7 +598,7 @@ Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Giant Scorpions, Great
 Hound and Living Chariots (shipped), the Shadow Scorpion, Skinners, Slitherers and Trappers from batch 7
 (shipped), the Emperor Crab from batch 7 (shipped), the Geo-Immortal, Hell Riders and Shadow Warlock from batch 9 (shipped), the Ashmedai,
 Doppleganger, Hounds, Hound Masters, Hunters and Namtar from batch 15 (shipped) and the Waste Coyote, Snake Bird and
-Lizard King, the Nightlord with its Avatars, the Night Princes and the Priest of Night from batch 16 (shipped). The Banshee (69), the
+Lizard King, the Nightlord with its Avatars, the Night Princes and the Priest of Night from batch 16 (shipped), and the seven Red Flame Demons, batch 8 (shipped). The Banshee (69), the
 Dar'ota (73-74), the Dybbuk (75), the Garkain (83), the gargoyles (84-88), the Mindolar
 (94-96), the Spider Demon (97) and the Werejaguar and Werepanther (101-104) are held
 and are not imported.
