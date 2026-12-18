@@ -30,6 +30,17 @@ export function run() {
   check('every listed book is imported or backfilled, with a title and a count',
     list.books.length > 0 && list.books.every((b) => ['imported', 'backfilled'].includes(b.status) && b.title && b.total > 0),
     list.books.filter((b) => !b.total).map((b) => b.slug).join());
+  // The missing list: the wanted file less every listed book. A wanted entry
+  // that is already listed must not show, and nothing may be both.
+  const wanted = JSON.parse(readFileSync(join(repoRoot, 'apps', 'sourcebooks', 'palladium', 'wanted.json'), 'utf8')).books;
+  const wslugs = wanted.map((w) => w.slug);
+  check('every wanted book has a slug, a title and a product line, and no slug is listed twice',
+    wanted.length > 0 && wanted.every((w) => w.slug && w.title && w.line) && new Set(wslugs).size === wslugs.length,
+    wslugs.filter((s, i) => wslugs.indexOf(s) !== i).join());
+  check('no book is both listed and missing',
+    list.missing.every((m) => !slugs.includes(m.slug)), list.missing.filter((m) => slugs.includes(m.slug)).map((m) => m.slug).join());
+  check('the missing list is the wanted file less the listed books',
+    list.missing.length === wanted.filter((w) => !slugs.includes(w.slug)).length, String(list.missing.length));
   const why = stale('palladium');
   check('apps/sourcebooks/palladium/books.json is a fresh build (run node scripts/sourcebooks.mjs after a book PR moves a survey)',
     why === null, why || '');
