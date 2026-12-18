@@ -1,8 +1,8 @@
 # Rifts Shemarrian Nation — survey
 
-**Status:** `importing` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
+**Status:** `importing` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster), batch 2 shipped (Pack Mule, Monst-Crane, Shemarrian Wolf); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
 
-**Rows citing this book:** vehicles 6
+**Rows citing this book:** vehicles 9
 
 Slug `shemarrian-nation`. Cached 2026-12-16 from `Rifts- Shemarrian Nation.pdf`,
 98 PDF pages, **text layer**. First printing April 2009, copyright 2009
@@ -330,13 +330,47 @@ Facts for a later ruling; each is stored as printed, with a note on its row
 | A-SHE-19 Spinster | leap kick | 2D6 M.D., no attack cost printed | the Male Hunter's and Pariah's leap kicks cost two attacks |
 | A-SHE-11 Male Hunter | 6000 rail gun | the block names the Warrior's gun and prints no figures | stored with the Warrior's figures (printed 36) |
 
+## Figures printed twice in batch 2
+
+Facts for a later ruling; each is stored as printed, with a note on its row
+(`~600-shemarrian-nation-war-steeds.sql`, read off renders of cache p069 and
+p072-p075, 2026-12-17).
+
+| machine | figure | one place | the other |
+|---|---|---|---|
+| A-003 Pack Mule | Robotic P.S. | Physical Strength line: 45 | attributes and hand to hand: 35 |
+| A-006/A-007 Monst-Crane | speed | Spd 293, printed as 321 mph (513 km) | Running line: 200 mph (320 km) |
+| A-003 Pack Mule | spines | hand to hand: spines 1D6 M.D. each | its location table has no spines |
+| AA-10SW/A-009 Shemarrian Wolf | width | 2 feet | printed as 0.4 m |
+
+## The revised Monst-Rex A-001/A-002 against vehicles 921 and 922
+
+Facts for a later ruling (ruling 2 keeps ids 921 and 922 and adds no row).
+Read in batch 2 (2026-12-17) from the block printed 63-67. They agree on
+every location M.D.C. (A-001 50, 100, 120, 20, 50, 300; A-002 115, 145, 220,
+72, 55, 45, 150, 430), speed, leaps, climbing, swimming, size, weight, I.Q. 8,
+P.S. 35, P.P. 18, Spd 278 and the hand to hand damage and bonuses. They
+differ in:
+
+| figure | this book | vehicles 921/922 |
+|---|---|---|
+| Power | nuclear, 20 years | 10 years |
+| Numbers | one or two thousand wild on the Eastern Seaboard; 150 Midwest, 50 New West, 50 Iron Heart, 100 in storage at the Allegheny Mountain Facility; A-002s in the thousands, one per Warrior, War Chief and War Goddess | about 600 |
+| A-001 riders | Shemarrian Males and Berserkers often ride it | passengers: None |
+| War Chief's and War Goddess's A-002 | main body 530 and +15% on every other location; 630 and +20% | absent |
+| A-002 weapons | two modular slots from options A-F (laser 3D6; rotary laser 1D6x10+4 per 8-round burst; plasma ejector 4D6; heavy plasma ejector 6D6, 1,500 feet; 3 or 6 mini-missile tubes; experimental laser pulse cannon taking both slots, 4D6 or 2D4x10+4, 3,000 feet) | a fixed plasma ejector and laser |
+| Optional systems | cabled energy weapon (one quarter), holsters for up to six large weapons, spear rack of 20 M.D.C. with 6-12 Vibro-Spears (one third) | none |
+| Tail range | 10-12 feet (3 to 3.6 m) | 12 feet |
+| Hand to hand | adds mule kick 6D6 M.D. (two attacks), spines 1D6 M.D. each, pounce/body block 1D6 M.D.; +2 to strike with mounted weapons | none of these |
+| Extra sensor cluster | motion detectors and seismic sensors at about 500 feet (152 m) | seismic at 500 feet; the head's motion detector 100 feet |
+
 ## Not verified
 
 - No stat figure was read: the survey located blocks and counted them.
   Start pages come from the Contents (render) and the Model Type line's
   cache page; end pages from where the next heading falls in the cache.
-- Whether the revised Monst-Rex figures differ from the Sourcebook One rows
-  was not checked. The revised A-SHE-2 was (below).
+- The revised A-SHE-2 and Monst-Rex A-001/A-002 were checked against their
+  Sourcebook One rows in batches 1 and 2 (above).
 - Whether the Green Man here is the Jean-Pierre Moreau held from Coalition
   Navy was not checked (no row is planned either way).
 - The encounter-table line count is from the cache, not a render.
@@ -348,7 +382,8 @@ Facts for a later ruling; each is stored as printed, with a note on its row
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (98 pp, text layer), survey written, offset +1 verified |
 | 2026-12-17 | `pal/data/shemarrian-nation-castes-a` | batch 1, first half: A-SHE-5 Berserker, A-SHE-8 War Chief, A-SHE-15 War Goddess as `drone` vehicles (3 vehicles, 34 locations, 17 weapon entries) in `~598-shemarrian-nation-castes-a.sql`, applied `--remote` before the merge; the revised A-SHE-2 compared, no row |
 | 2026-12-17 | `pal/data/shemarrian-nation-castes-b` | batch 1, second half: A-SHE-11 Male Hunter, A-SHE-12 Pariah, A-SHE-19 Spinster as `drone` vehicles (3 vehicles, 20 locations, 4 weapon entries; the Pariah has none) in `~599-shemarrian-nation-castes-b.sql`, vehicles citing this book 3 to 6, applied `--remote` before the merge; three figures printed twice, kept as printed (above) |
+| 2026-12-17 | `pal/data/shemarrian-nation-war-steeds` | batch 2: Monst-Rex A-003 Pack Mule, Monst-Crane A-006/A-007 and Shemarrian Wolf AA-10SW/A-009 as `drone` vehicles, one row each (3 vehicles, 19 locations, 4 weapon entries) in `~600-shemarrian-nation-war-steeds.sql`, vehicles citing this book 6 to 9, applied `--remote` before the merge; the revised Monst-Rex A-001/A-002 compared, no row; figures printed twice kept as printed (above) |
 
 ### What remains
 
-Batches 2 to 4: war steeds and animals, Archie robots, Shemarrian weapons.
+Batches 3 and 4: Archie robots, Shemarrian weapons.
