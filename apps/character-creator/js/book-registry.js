@@ -13,6 +13,7 @@ export const NOT_BOOKS = [
 export const BOOKS = {
   "adventures-in-dinosaur-swamp": { title: "Rifts World Book 27: Adventures in Dinosaur Swamp", aliases: ["Adventures in Dinosaur Swamp","Rifts Adventures in Dinosaur Swamp"] },
   "africa": { title: "Rifts World Book 4: Africa", aliases: ["Africa","Rifts Africa","Rifts World Book Four: Africa"] },
+  "aliens-unlimited": { title: "Aliens Unlimited", aliases: ["Aliens Unlimited","Revised Aliens Unlimited","Aliens Unlimited Revised","Aliens Unlimited (Revised)","Heroes Unlimited Aliens Unlimited","Heroes Unlimited: Aliens Unlimited","HU Aliens Unlimited"] },
   "anvil-galaxy": { title: "Rifts Dimension Book 5: The Anvil Galaxy", aliases: ["The Anvil Galaxy","Anvil Galaxy"] },
   "arzno": { title: "Rifts World Book 28: Arzno - Vampire Incursion", aliases: ["Arzno","Rifts Arzno","Arzno: Vampire Incursion"] },
   "atlantis": { title: "Rifts World Book 2: Atlantis", aliases: ["Atlantis","Rifts Atlantis","Rifts World Book Two: Atlantis","Rifts World Book 2 Atlantis"] },
@@ -51,6 +52,7 @@ export const BOOKS = {
   "merc-ops": { title: "Rifts Merc Ops", aliases: ["Merc Ops","Rifts Merc Ops","Rifts Sourcebook: Merc Ops","Rifts Sourcebook Merc Ops"] },
   "mercenaries": { title: "Rifts Mercenaries", aliases: ["Mercenaries","Rifts Mercenaries","Rifts: Mercenaries"] },
   "mindwerks": { title: "Rifts Sourcebook Three: Mindwerks", aliases: ["Mindwerks","Rifts Mindwerks","Rifts Sourcebook 3: Mindwerks","Rifts Sourcebook Three Mindwerks"] },
+  "mutant-underground": { title: "Mutant Underground", aliases: ["Mutant Underground","The Mutant Underground","Heroes Unlimited: Mutant Underground","Heroes Unlimited Mutant Underground","HU2 Mutant Underground","Mutant Underground Adventure Sourcebook","Mutant Underground Sourcebook"] },
   "mystic-russia": { title: "Rifts World Book 18: Mystic Russia", aliases: [] },
   "naruni-wave-two": { title: "Rifts Dimension Book 8: Naruni Wave Two", aliases: ["Naruni Wave Two","Naruni Wave 2"] },
   "new-west": { title: "Rifts World Book 14: New West", aliases: ["Rifts New West"] },
@@ -89,6 +91,7 @@ export const BOOKS = {
   "triax-2": { title: "Rifts World Book 31: Triax 2", aliases: ["Triax 2","Rifts Triax 2","Rifts World Book Thirty-One: Triax 2"] },
   "underseas": { title: "Rifts World Book 7: Underseas", aliases: [] },
   "vampire-kingdoms": { title: "Rifts World Book 1: Vampire Kingdoms", aliases: ["Vampire Kingdoms","Rifts Vampire Kingdoms","Rifts World Book One: Vampire Kingdom"] },
+  "villains-unlimited": { title: "Villains Unlimited", aliases: ["Villains Unlimited","Heroes Unlimited: Villains Unlimited","Heroes Unlimited Villains Unlimited","Villains Unlimited Revised","Villains Unlimited, Revised","Villians Unlimited"] },
   "warlords-of-russia": { title: "Rifts World Book 17: Warlords of Russia", aliases: ["Warlords of Russia","Rifts Warlords of Russia"] },
   "ww": { title: "Rifts Dimension Book 1: Wormwood", aliases: ["Wormwood","Rifts Dimension Book One: Wormwood"] },
   "xiticix-invasion": { title: "Rifts World Book 23: Xiticix Invasion", aliases: ["Xiticix Invasion","Rifts Xiticix Invasion"] },
