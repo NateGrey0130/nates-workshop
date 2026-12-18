@@ -16,10 +16,9 @@ line.*
 
 ## Page offset
 
-The slug is not in `scripts/books.json` yet (it is registered after this
-survey); the manifest measured `page_offset: 1`, `printed_pages: 96`, and
-that is the value to register. Printed folio F is cache `p<F+1>.txt` and
-`read-columns.py <F+1>`; pass `--offset 1` until the registry carries it.
+`scripts/books.json` registers the slug with `page_offset: 1` (the
+manifest measured it, with `printed_pages: 96`). Printed folio F is cache
+`p<F+1>.txt` and `read-columns.py <F+1>`.
 
 Checked by reading the printed folio at ten points: printed 4 and 5 (render
 of cache p005 and p006), 60, 61 and 62 (render of cache p061-p063), 83
