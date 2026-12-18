@@ -1,8 +1,8 @@
 # Rifts Shemarrian Nation — survey
 
-**Status:** `importing` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster), batch 2 shipped (Pack Mule, Monst-Crane, Shemarrian Wolf); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
+**Status:** `importing` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster), batch 2 shipped (Pack Mule, Monst-Crane, Shemarrian Wolf), batch 3 shipped (AA-03 Avian Spy, AA-72 R'Mar Alien); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
 
-**Rows citing this book:** vehicles 9
+**Rows citing this book:** vehicles 11
 
 Slug `shemarrian-nation`. Cached 2026-12-16 from `Rifts- Shemarrian Nation.pdf`,
 98 PDF pages, **text layer**. First printing April 2009, copyright 2009
@@ -290,7 +290,10 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 
 - A random encounter table (93-95) has no table.
 - A detachable sub-robot with its own speed and weapon (the R'Mar Head Probe)
-  fits only as a location plus a weapon on its parent row.
+  fits only as a location plus a weapon on its parent row. Batch 3 stored it
+  that way (ruling of 2026-12-16). Not filed on its own: it is the shape
+  `BOOK-INGEST-AUDIT.md` F167 records (no vessel row can name another, so a
+  machine that is two machines is one row's prose).
 - A conversion template (Genuine Imitation: percentage changes to a real
   animal's figures) has no home.
 
@@ -343,6 +346,18 @@ p072-p075, 2026-12-17).
 | A-003 Pack Mule | spines | hand to hand: spines 1D6 M.D. each | its location table has no spines |
 | AA-10SW/A-009 Shemarrian Wolf | width | 2 feet | printed as 0.4 m |
 
+## Figures printed twice in batch 3
+
+Facts for a later ruling; each is stored as printed, with a note on its row
+(`~601-shemarrian-nation-archie-robots.sql`, read off renders of cache p078,
+p080, p082 and p083, 2026-12-17).
+
+| machine | figure | one place | the other |
+|---|---|---|---|
+| AA-72 R'Mar Alien | Blasting Charges (Fusion Tubes) issued | heading: six | text: 12 |
+| AA-72 R'Mar Alien | Dragonese | skill list: 96% | prose: 95% |
+| AA-72 R'Mar Alien | Climbing | skill list: 90/80% | printed beside it for the head/probe: 98/10% |
+
 ## The revised Monst-Rex A-001/A-002 against vehicles 921 and 922
 
 Facts for a later ruling (ruling 2 keeps ids 921 and 922 and adds no row).
@@ -383,7 +398,8 @@ differ in:
 | 2026-12-17 | `pal/data/shemarrian-nation-castes-a` | batch 1, first half: A-SHE-5 Berserker, A-SHE-8 War Chief, A-SHE-15 War Goddess as `drone` vehicles (3 vehicles, 34 locations, 17 weapon entries) in `~598-shemarrian-nation-castes-a.sql`, applied `--remote` before the merge; the revised A-SHE-2 compared, no row |
 | 2026-12-17 | `pal/data/shemarrian-nation-castes-b` | batch 1, second half: A-SHE-11 Male Hunter, A-SHE-12 Pariah, A-SHE-19 Spinster as `drone` vehicles (3 vehicles, 20 locations, 4 weapon entries; the Pariah has none) in `~599-shemarrian-nation-castes-b.sql`, vehicles citing this book 3 to 6, applied `--remote` before the merge; three figures printed twice, kept as printed (above) |
 | 2026-12-17 | `pal/data/shemarrian-nation-war-steeds` | batch 2: Monst-Rex A-003 Pack Mule, Monst-Crane A-006/A-007 and Shemarrian Wolf AA-10SW/A-009 as `drone` vehicles, one row each (3 vehicles, 19 locations, 4 weapon entries) in `~600-shemarrian-nation-war-steeds.sql`, vehicles citing this book 6 to 9, applied `--remote` before the merge; the revised Monst-Rex A-001/A-002 compared, no row; figures printed twice kept as printed (above) |
+| 2026-12-17 | `pal/data/shemarrian-nation-archie-robots` | batch 3: AA-03 Avian Spy and AA-72 R'Mar Alien, the Detachable Head Probe in the R'Mar row, as `drone` vehicles (2 vehicles, 14 locations, 4 weapon entries) in `~601-shemarrian-nation-archie-robots.sql`, vehicles citing this book 9 to 11, applied `--remote` before the merge; figures printed twice kept as printed (above); the Head Probe's shape is F167's, no new finding |
 
 ### What remains
 
-Batches 3 and 4: Archie robots, Shemarrian weapons.
+Batch 4: Shemarrian weapons.
