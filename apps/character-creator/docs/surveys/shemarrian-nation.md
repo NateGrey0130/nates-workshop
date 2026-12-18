@@ -1,8 +1,8 @@
 # Rifts Shemarrian Nation — survey
 
-**Status:** `importing` — batch 1's first half shipped (Berserker, War Chief, War Goddess); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
+**Status:** `importing` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
 
-**Rows citing this book:** vehicles 3
+**Rows citing this book:** vehicles 6
 
 Slug `shemarrian-nation`. Cached 2026-12-16 from `Rifts- Shemarrian Nation.pdf`,
 98 PDF pages, **text layer**. First printing April 2009, copyright 2009
@@ -318,6 +318,18 @@ and eight attacks. They differ in:
 | Critical strike | natural 18-20 | 19 or 20 |
 | Perception | -1 unless the android has a Neural Intelligence | not stated |
 
+## Figures printed twice in batch 1's second half
+
+Facts for a later ruling; each is stored as printed, with a note on its row
+(`~599-shemarrian-nation-castes-b.sql`, read off renders of cache p049-p056,
+2026-12-17).
+
+| machine | figure | one place | the other |
+|---|---|---|---|
+| A-SHE-11 Male Hunter | claw damage | weapon system 3: 3D6 M.D. per swipe or stab | hand to hand: claw strike 1D10 M.D. |
+| A-SHE-19 Spinster | leap kick | 2D6 M.D., no attack cost printed | the Male Hunter's and Pariah's leap kicks cost two attacks |
+| A-SHE-11 Male Hunter | 6000 rail gun | the block names the Warrior's gun and prints no figures | stored with the Warrior's figures (printed 36) |
+
 ## Not verified
 
 - No stat figure was read: the survey located blocks and counted them.
@@ -335,7 +347,8 @@ and eight attacks. They differ in:
 |---|---|---|
 | 2026-12-16 | `pal/docs/mercenaries-and-three-more-surveys` | cache built (98 pp, text layer), survey written, offset +1 verified |
 | 2026-12-17 | `pal/data/shemarrian-nation-castes-a` | batch 1, first half: A-SHE-5 Berserker, A-SHE-8 War Chief, A-SHE-15 War Goddess as `drone` vehicles (3 vehicles, 34 locations, 17 weapon entries) in `~598-shemarrian-nation-castes-a.sql`, applied `--remote` before the merge; the revised A-SHE-2 compared, no row |
+| 2026-12-17 | `pal/data/shemarrian-nation-castes-b` | batch 1, second half: A-SHE-11 Male Hunter, A-SHE-12 Pariah, A-SHE-19 Spinster as `drone` vehicles (3 vehicles, 20 locations, 4 weapon entries; the Pariah has none) in `~599-shemarrian-nation-castes-b.sql`, vehicles citing this book 3 to 6, applied `--remote` before the merge; three figures printed twice, kept as printed (above) |
 
 ### What remains
 
-Batch 1's second half (Male Hunter, Pariah, Spinster), then batches 2 to 4.
+Batches 2 to 4: war steeds and animals, Archie robots, Shemarrian weapons.
