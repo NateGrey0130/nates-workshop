@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and the first half of batch 2 (Jaliquette, Mortoii, Rawhead, Revenant); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-16)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-17)
 
-**Rows citing this book:** creatures 12
+**Rows citing this book:** creatures 16
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -366,6 +366,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-17 | `pal/data/dark-conversions-undead-a` | batch 1, first half: Aberrations, Blighters, Blood Wraiths and Bone Fiend as `undead` creatures (4 creatures, 7 attacks) in `~603-dark-conversions-undead-a.sql`, creatures citing this book 0 to 4, applied `--remote` before the merge; the shared undead rules (45-46) cited per row, the Blood Wraith's wood and silver immunity stored as the exception; no app gap found, no new finding |
 | 2026-12-17 | `pal/data/dark-conversions-undead-b` | batch 1, second half: Evisceral, Festulent, Gravedigger and Harbinger as `undead` creatures (4 creatures, 6 attacks) in `~604-dark-conversions-undead-b.sql`, creatures citing this book 4 to 8, applied `--remote` before the merge; the Harbinger prints no Horror Factor, weight or average level, stored as absent; no app gap found, no new finding |
 | 2026-12-17 | `pal/data/dark-conversions-undead-c` | batch 2, first half: Jaliquette, Mortoii, Rawhead and Revenant as `undead` creatures (4 creatures, 8 attacks) in `~605-dark-conversions-undead-c.sql`, creatures citing this book 8 to 12, applied `--remote` before the merge; the Revenant notable NPC (Siege on Tolkeen) left untouched; no app gap found, no new finding |
+| 2026-12-17 | `pal/data/dark-conversions-undead-d` | batch 2, second half: Sladka, Sleepwalker, Spell Magic Zombie and Voodoo Xombie as `undead` creatures (4 creatures, 11 attacks) in `~606-dark-conversions-undead-d.sql`, creatures citing this book 12 to 16, applied `--remote` before the merge; the Zombies rows of Palladium Fantasy and Heroes Unlimited and Psyscape's Soulless Xombie left untouched; the Banshee on 69 held (Vampire Kingdoms); no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -381,8 +382,18 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   (printed 60).
 - The Revenant's leap prints its metric figures swapped (20 ft as 12.2 m,
   40 ft as 6.1 m); stored in feet, the swap said in prose (printed 63).
+- The Sladka's Spd prints as 1D6x10+34, but its printed 30-52 mph (48 to
+  83 km) matches Spd 44 to 76 only; Spd stored as printed, the mismatch said
+  in `pools_note` (printed 64).
+- The Sladka's Rear Hoof Kick prints 5D6 without the M.D. label the kicks
+  either side of it carry; stored as M.D., the attack's note says so
+  (printed 64).
+- The Spell Magic Zombie prints no Hit Points and N/A for M.E., M.A. and
+  P.E.; its P.S. 20 is Bionic equivalent (printed 67).
+- Neither the Spell Magic Zombie nor the Voodoo Xombie prints a level of
+  experience; how each is made is stored in `occ_note` (printed 67, 68-69).
 
 ### What remains
 
-Everything in the extraction plan from the second half of batch 2 on:
-Sladka (printed 64) is next.
+Everything in the extraction plan from batch 3 on: BTS I, the Dimensional
+Ghoul (printed 71 on) is next. The Banshee (69) is held and is not imported.
