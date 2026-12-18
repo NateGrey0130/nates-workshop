@@ -60,6 +60,18 @@
     return keep.length === g.printings.length ? g : make(keep, g.key);
   }
 
+  // One BOOK's printings of an entry, the same way: `book` is the registry
+  // slug the server puts on every row, and `none` stands for a row with no
+  // book recorded (the page passes its own word for that, so a slug can never
+  // collide with it). The entry keeps its key, so it stays open and linked
+  // whichever book is showing.
+  function narrowBook(g, book, none) {
+    if (!book) return g;
+    const keep = g.printings.filter((p) => (p.book || none) === book);
+    if (!keep.length) return null;
+    return keep.length === g.printings.length ? g : make(keep, g.key);
+  }
+
   // The key of the entry holding this slug. Every printing's slug answers, not
   // only the first: the sheet links an item by the slug the character holds.
   function resolve(groups, slug) {
@@ -68,7 +80,7 @@
     return g ? g.key : null;
   }
 
-  const api = { fold, narrow, resolve, nameKey };
+  const api = { fold, narrow, narrowBook, resolve, nameKey };
   if (typeof window !== 'undefined') window.NameGroups = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

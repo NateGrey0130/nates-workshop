@@ -2691,6 +2691,11 @@ body.show-play-keys .play-keys { display: block; }
 }
 .codex-toolbar input[type="search"] { flex: 1 1 220px; min-width: 0; }
 .codex-toolbar select { flex: 0 0 auto; }
+/* A book's title is the longest thing in the bar ("Rifts World Book 27:
+   Adventures in Dinosaur Swamp (12)"). Capped so the menu wraps to a line of
+   its own on a phone instead of pushing the page sideways; the open list still
+   shows each title whole. */
+.codex-toolbar #codex-book { flex: 0 1 auto; min-width: 0; max-width: min(100%, 20rem); }
 
 .codex-list { padding: 4px 0; }
 

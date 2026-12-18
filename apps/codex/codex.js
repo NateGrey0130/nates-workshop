@@ -75,6 +75,7 @@ const SECTIONS = [
     countKey: 'gear_names',
     fold: (rows) => NameGroups.fold(rows),
     narrow: (r, system) => NameGroups.narrow(r, system),
+    narrowBook: (r, book) => NameGroups.narrowBook(r, book, NO_BOOK),
     resolve: (rows, key) => NameGroups.resolve(rows, key),
     key: (r) => r.key,
     // Every printing's slug, because a character holds ONE printing and
@@ -126,6 +127,7 @@ const SECTIONS = [
     countKey: 'vehicle_names',
     fold: (rows) => NameGroups.fold(rows),
     narrow: (r, system) => NameGroups.narrow(r, system),
+    narrowBook: (r, book) => NameGroups.narrowBook(r, book, NO_BOOK),
     resolve: (rows, key) => NameGroups.resolve(rows, key),
     key: (r) => r.key,
     keys: (r) => r.slugs,
@@ -344,6 +346,8 @@ const S = {
   tab: 'spells',
   filter: '',
   system: '',
+  book: '',             // a registry slug, NO_BOOK, or '' for every book
+  books: null,          // slug -> title, from ?section=index
   open: new Set(),      // "<section>:<key>" of the entries showing their text
   rows: {},             // section id -> the rows, once fetched
   loading: {},          // section id -> a fetch is in flight
@@ -627,7 +631,12 @@ function heldBy(sec, r) {
 
 async function loadIndex() {
   try {
-    S.counts = (await api('codex?section=index')).counts || null;
+    const res = await api('codex?section=index');
+    S.counts = res.counts || null;
+    S.books = Object.fromEntries((res.books || []).map((b) => [b.slug, b.title]));
+    // A book the registry does not hold (a stale or hand-made link) narrows
+    // nothing, rather than narrowing every tab to nothing.
+    if (S.book && S.book !== NO_BOOK && !S.books[S.book]) { S.book = ''; syncQuery(); }
   } catch {
     // A failed count leaves the tabs unlabelled and nothing else. It is not
     // worth an error panel in front of a catalog that would have loaded fine.
@@ -690,8 +699,10 @@ function visible() {
   // An entry holding several rows is narrowed to the chosen system's rows
   // rather than kept or dropped whole, so the Rifts view of a four-book item
   // shows the Rifts price and not the other three.
-  const all = sec.narrow && S.system
+  const bySystem = sec.narrow && S.system
     ? rowsFor(S.tab).map((r) => sec.narrow(r, S.system)).filter(Boolean) : rowsFor(S.tab);
+  // And to the chosen book's, the same way: see "one book" below.
+  const all = byBook(sec, bySystem, S.book);
   const rows = all.filter((r) => {
     // A NULL system is unrestricted, which is how every picker already reads it.
     if (S.system && r.system && r.system !== 'both' && r.system !== S.system) return false;
@@ -701,6 +712,48 @@ function visible() {
     return terms.every((t) => hay.includes(t));
   });
   return sortRows(sec, rows);
+}
+
+// ── one book ──
+//
+// Every row arrives with `book`, the registry slug the server resolved its
+// `source_book` to, or null when the row cites no book, cites a marker that is
+// not one, or spells a book the registry does not know. The Book menu narrows
+// every tab to one of them. It is the reader's choice of shelf, not a property
+// of one section's rows, so like the system it STAYS when the tab changes.
+//
+// These three take what they read as arguments and touch no page state, so
+// the test suite runs them (rendered-ui.mjs, "The codex").
+
+// What the menu and the address call a row with no book. Not a slug: a
+// registry slug always starts with a letter or a digit.
+const NO_BOOK = '-';
+
+// The books ONE entry is from. A folded entry holds a printing per book.
+function booksOf(sec, r) {
+  return sec.narrowBook ? [...new Set(r.printings.map((p) => p.book || NO_BOOK))] : [r.book || NO_BOOK];
+}
+
+// The rows from one book. A folded entry is narrowed to that book's printings
+// rather than kept or dropped whole, as it is for a system.
+function byBook(sec, rows, book) {
+  if (!book) return rows;
+  return sec.narrowBook ? rows.map((r) => sec.narrowBook(r, book)).filter(Boolean)
+    : rows.filter((r) => (r.book || NO_BOOK) === book);
+}
+
+// The menu for one tab: [slug, title, entries] for each book the tab holds,
+// by title, with "No book recorded" last. The book that is PICKED is always
+// listed, at 0 when this tab holds nothing from it, so the menu still shows
+// what is narrowing the page.
+function booksFor(sec, rows, titles, picked) {
+  const n = new Map();
+  for (const r of rows) for (const b of booksOf(sec, r)) n.set(b, (n.get(b) || 0) + 1);
+  if (picked && !n.has(picked)) n.set(picked, 0);
+  const title = (b) => (b === NO_BOOK ? 'No book recorded' : (titles && titles[b]) || b);
+  return [...n.entries()].map(([b, count]) => [b, title(b), count])
+    .sort((a, b) => (a[0] === NO_BOOK) - (b[0] === NO_BOOK)
+      || a[1].localeCompare(b[1], undefined, { numeric: true }));
 }
 
 // ── narrowing and ordering ──
@@ -781,13 +834,14 @@ function sortRows(sec, rows) {
 }
 
 // The narrowing lives in the address too, so a filtered view is a link: the
-// search (`?q=`), system, group and sort. The HASH stays the section and
+// search (`?q=`), system, book, group and sort. The HASH stays the section and
 // entry, as "a link to one entry" below describes, and the two never mix -
 // an entry's Copy link is deliberately free of whatever filter you had on.
 function syncQuery() {
   const p = new URLSearchParams();
   if (S.filter) p.set('q', S.filter);
   if (S.system) p.set('system', S.system);
+  if (S.book) p.set('book', S.book);
   if (S.group) p.set('group', S.group);
   if (S.sort) p.set('sort', S.sort);
   const qs = p.toString();
@@ -931,6 +985,11 @@ function listHtml(sec) {
   }
 
   const groups = groupsFor(sec);
+  const books = booksFor(sec, rowsFor(sec.id), S.books, S.book);
+  // The picked book has nothing in this tab: say so by name, because "nothing
+  // matches that" would read as a broken filter on a tab that is only empty.
+  const picked = S.book ? books.find(([b]) => b === S.book) : null;
+  const noneHere = picked && !picked[2];
   const shown = visible();
   const total = rowsFor(sec.id).length;
   const withText = shown.filter((r) => hasText(sec, r)).length;
@@ -944,6 +1003,11 @@ function listHtml(sec) {
         <option value="palladium-fantasy"${S.system === 'palladium-fantasy' ? ' selected' : ''}>Palladium Fantasy</option>
         <option value="nightbane"${S.system === 'nightbane' ? ' selected' : ''}>Nightbane</option>
         <option value="heroes-unlimited"${S.system === 'heroes-unlimited' ? ' selected' : ''}>Heroes Unlimited</option>
+      </select>
+      <select id="codex-book" aria-label="Only one book">
+        <option value="">All books</option>
+        ${books.map(([b, title, n]) => `<option value="${escHtml(b)}"${S.book === b ? ' selected' : ''}>${
+          escHtml(title)} (${n})</option>`).join('')}
       </select>
       ${groups ? `<select id="codex-group" aria-label="Only one ${escHtml(sec.groupNoun || 'group')}">
         <option value="">Every ${escHtml(sec.groupNoun || 'group')}</option>
@@ -961,7 +1025,10 @@ function listHtml(sec) {
     ${S.missing ? `<p class="err small">The link asked for “${escHtml(S.missing)}”, and ${
       escHtml(sec.label)} has no entry by that name. It may have been renamed or merged — try the filter.</p>` : ''}
     <div class="panel codex-list" id="codex-list">
-      ${!shown.length ? '<p class="muted small">Nothing matches that.</p>'
+      ${noneHere ? `<p class="muted small">${S.book === NO_BOOK
+          ? `Every entry in ${escHtml(sec.label)} has a book recorded.`
+          : `Nothing from ${escHtml(picked[1])} in ${escHtml(sec.label)}.`}</p>`
+        : !shown.length ? '<p class="muted small">Nothing matches that.</p>'
         : sec.id === 'spells' ? spellListHtml(sec, shown)
         : shown.map((r) => entry(sec, r)).join('')}
     </div>`;
@@ -1010,7 +1077,8 @@ function selectTab(id) {
   // matches that" with no visible reason.
   S.filter = '';
   // A group and a sort belong to one section's rows for the same reason.
-  // The system does not, and stays.
+  // The system does not, and stays. Nor does the book: a reader who picked a
+  // book is reading that book, tab by tab.
   S.group = '';
   S.sort = '';
   location.hash = '#' + S.tab;
@@ -1081,7 +1149,7 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
-  const pick = { 'codex-system': 'system', 'codex-group': 'group', 'codex-sort': 'sort' }[e.target.id];
+  const pick = { 'codex-system': 'system', 'codex-book': 'book', 'codex-group': 'group', 'codex-sort': 'sort' }[e.target.id];
   if (pick) { S[pick] = e.target.value; S.filterFocused = false; syncQuery(); render(); }
 });
 
@@ -1162,11 +1230,12 @@ function applyHash() {
     const k = tab + ':' + key;
     S.open.add(k);
     S.focus = k;
-    // The one row a link names must be on screen: a filter, system or group
-    // chosen earlier would otherwise hide it and read as a broken link.
+    // The one row a link names must be on screen: a filter, system, book or
+    // group chosen earlier would otherwise hide it and read as a broken link.
     S.system = '';
     S.filter = '';
     S.group = '';
+    S.book = '';
     syncQuery();
   }
   render();
@@ -1179,15 +1248,18 @@ function applyHash() {
 // is harmless, because the state it describes is the state already showing.
 window.addEventListener('hashchange', applyHash);
 
-// A filtered view arrives as ?q=&system=&group=&sort= (syncQuery above).
+// A filtered view arrives as ?q=&system=&book=&group=&sort= (syncQuery above).
 // Read before the hash, so an entry link can still clear what would hide it.
 // A value the page does not offer is dropped rather than trusted: the group
-// and sort are checked against the section when it renders, the system here.
+// and sort are checked against the section when it renders, the system here,
+// and the book when the index brings the list of books (loadIndex).
 {
   const p = new URLSearchParams(location.search);
   S.filter = p.get('q') || '';
   const sys = p.get('system') || '';
   S.system = ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited'].includes(sys) ? sys : '';
+  const book = p.get('book') || '';
+  S.book = /^[a-z0-9-]+$/.test(book) ? book : '';
   S.group = p.get('group') || '';
   S.sort = p.get('sort') || '';
   // The section too, or applyHash would read #gear as a change of tab away

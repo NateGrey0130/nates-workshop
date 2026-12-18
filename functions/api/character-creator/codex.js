@@ -73,6 +73,30 @@ import { getUserEmail, unauthorized, json } from './_lib/auth.js';
 import { jsonWithEtag } from './_lib/etag.js';
 import { loadPublished } from './_lib/class-store.js';
 import { SKILL_BASE_COLUMNS } from '../../../apps/character-creator/js/skill-base.js';
+import { bookLookup } from '../../../apps/character-creator/js/book-title.js';
+import { BOOKS, NOT_BOOKS } from '../../../apps/character-creator/js/book-registry.js';
+
+// WHICH BOOK EACH ROW IS FROM, as a registry slug the page can filter on.
+//
+// Every table cites its book as free text with a page on the end ("Rifts World
+// Book 3: England p.42"), so two rows from one book rarely carry the same
+// string and the page cannot group on it. The registry (scripts/books.json,
+// reaching this runtime as js/book-registry.js) knows every spelling, so the
+// slug is resolved HERE and travels as `book` on every row of every list
+// section: null for a blank citation, a provenance marker that is not a book,
+// and a spelling the registry has never heard of. `source_book` still travels
+// beside it, because that is what a reader is shown.
+//
+// One lookup for the life of the isolate. The registry is part of the deploy,
+// so an answer cannot go stale, and each distinct citation is resolved once
+// however many rows and requests carry it.
+const bookOf = bookLookup(BOOKS, NOT_BOOKS);
+const withBook = (rows) => (rows || []).map((r) => ({ ...r, book: bookOf(r.source_book) }));
+
+// Every book, for the page's Book menu: the slug rows carry and the title a
+// reader knows it by. All of them, not only the ones with rows - the page
+// lists the ones the open tab holds, and it has the rows to know.
+const BOOK_LIST = Object.entries(BOOKS).map(([slug, b]) => ({ slug, title: b.title }));
 
 // A class's lore, trimmed to a reading excerpt (UI-AUDIT F48). The whole class
 // markdown is ~750KB parsed and the codex wants none of the mechanics - a
@@ -157,6 +181,7 @@ const SECTIONS = {
               (SELECT count(*) FROM imported_classes
                  WHERE status = 'published' AND deleted_at IS NULL) AS classes`
     ).first()),
+    books: BOOK_LIST,
   }),
 
   // Every vessel's name and class, and nothing else. ~10 KB against the 106.8 KB
@@ -168,10 +193,10 @@ const SECTIONS = {
   // has no use for 1,238 location rows and 635 weapon systems to put 127 names
   // in a dropdown, and on a phone at a table that difference is the feature.
   'vehicles-index': async (env) => ({
-    'vehicles-index': (await env.DB.prepare(
+    'vehicles-index': withBook((await env.DB.prepare(
       `SELECT slug, name, vehicle_class, system, source_book
        FROM vehicles ORDER BY name`
-    ).all()).results,
+    ).all()).results),
   }),
 
   // `tradition` folds a tradition's spells under a heading of their own (the
@@ -179,22 +204,22 @@ const SECTIONS = {
   // tradition, the published classes that can learn from it - which is what
   // that heading says under its name.
   spells: async (env) => {
-    const spells = (await env.DB.prepare(
+    const spells = withBook((await env.DB.prepare(
       `SELECT name, level, ppe, ppe_note, variant_note, range, duration, damage,
               saving_throw, area_of_effect, casting_time, description, system, source_book,
               tradition
        FROM spells ORDER BY level, name`
-    ).all()).results;
+    ).all()).results);
     const { classes } = await loadPublished(env);
     return { spells, traditions: traditionClasses(spells, classes) };
   },
 
   psionics: async (env) => ({
-    psionics: (await env.DB.prepare(
+    psionics: withBook((await env.DB.prepare(
       `SELECT name, category, isp, isp_note, variant_note, min_tier, range, duration,
               saving_throw, description, system, source_book
        FROM psionic_powers ORDER BY category, name`
-    ).all()).results,
+    ).all()).results),
   }),
 
   // `slug` rather than `id` is the key here for the same reason inventory holds
@@ -209,7 +234,7 @@ const SECTIONS = {
   // a later book session has not imported yet, which is a state migration 053
   // deliberately allows, so the renderer must handle it.
   gear: async (env) => ({
-    gear: (await env.DB.prepare(
+    gear: withBook((await env.DB.prepare(
       `SELECT gear.slug, gear.name, gear.category, gear.system, gear.weight_lbs,
               gear.cost, gear.cost_note, gear.damage, gear.is_mega_damage,
               gear.range, gear.payload, gear.rate_of_fire, gear.ar, gear.sdc,
@@ -217,7 +242,7 @@ const SECTIONS = {
               vehicles.name AS vessel_name
        FROM gear LEFT JOIN vehicles ON vehicles.slug = gear.vehicle_slug
        ORDER BY gear.category, gear.name`
-    ).all()).results,
+    ).all()).results),
   }),
 
   // Skills, as the catalogs route projects them (UI-AUDIT F48), less the
@@ -227,14 +252,14 @@ const SECTIONS = {
   // same way a NULL system reads everywhere else in this route. Skills carry no
   // description; the catalog has never held one.
   skills: async (env) => ({
-    skills: (await env.DB.prepare(
+    skills: withBook((await env.DB.prepare(
       `SELECT ${SKILL_BASE_COLUMNS}, systems, source_book
        FROM skills ORDER BY category, name`
     ).all()).results.map(({ systems, ...s }) => {
       let list = null;
       try { list = systems ? JSON.parse(systems) : null; } catch { list = null; }
       return { ...s, system: Array.isArray(list) && list.length === 1 ? list[0] : null };
-    }),
+    })),
   }),
 
   // Every published class, as a SUMMARY: what it is, which system and book, and
@@ -245,10 +270,10 @@ const SECTIONS = {
   classes: async (env) => {
     const { classes } = await loadPublished(env);
     return {
-      classes: classes.map((c) => ({
+      classes: withBook(classes.map((c) => ({
         slug: c.id, name: c.name, category: c.category, system: c.system,
         source_book: c.source_book, description: loreExcerpt(c.lore),
-      })).sort((a, b) => String(a.name).localeCompare(String(b.name))),
+      }))).sort((a, b) => String(a.name).localeCompare(String(b.name))),
     };
   },
 
@@ -262,12 +287,12 @@ const SECTIONS = {
   // rows carry 23.6 KB of text (production, 2026-09-17), which is well inside
   // what every other section here already pays on tab open.
   talents: async (env) => ({
-    talents: (await env.DB.prepare(
+    talents: withBook((await env.DB.prepare(
       `SELECT name, tier, acquire_ppe, ppe, ppe_note, min_character_level,
               form_required, prerequisite, range, duration, saving_throw,
               description, variant_note, system, source_book
        FROM talents ORDER BY tier, name`
-    ).all()).results,
+    ).all()).results),
   }),
 
   // Heroes Unlimited super abilities, as a LIST (plan 22 D1): every column but
@@ -276,12 +301,12 @@ const SECTIONS = {
   // asking. The key is the tab's id, hyphen and all, because the page reads
   // `res[id]` and `counts[id]` and a second spelling would be a second contract.
   'super-abilities': async (env) => ({
-    'super-abilities': (await env.DB.prepare(
+    'super-abilities': withBook((await env.DB.prepare(
       `SELECT name, tier, range, duration, damage, saving_throw, variant_note,
               system, source_book,
               (description IS NOT NULL AND trim(description) <> '') AS has_text
        FROM super_abilities ORDER BY tier, name`
-    ).all()).results,
+    ).all()).results),
   }),
 
   // ONE super ability's text, fetched when its row is opened.
@@ -329,7 +354,7 @@ const SECTIONS = {
       const { owner_slug, ...rest } = a;
       bySlug.get(owner_slug)?.attacks.push(rest);
     }
-    return { notables: [...bySlug.values()] };
+    return { notables: withBook([...bySlug.values()]) };
   },
 
   // The species the books stat (migration 074), shaped as `notables` is: the
@@ -352,7 +377,7 @@ const SECTIONS = {
       const { owner_slug, ...rest } = a;
       bySlug.get(owner_slug)?.attacks.push(rest);
     }
-    return { creatures: [...bySlug.values()] };
+    return { creatures: withBook([...bySlug.values()]) };
   },
 
   vehicles: async (env) => {
@@ -398,7 +423,7 @@ const SECTIONS = {
       const { vehicle_slug, ...rest } = w;
       byVessel.get(vehicle_slug)?.weapons.push(rest);
     }
-    return { vehicles: [...byVessel.values()] };
+    return { vehicles: withBook([...byVessel.values()]) };
   },
 };
 
