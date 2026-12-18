@@ -1,8 +1,8 @@
 # Rifts Conversion Book 3: Dark Conversions — survey
 
-**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers), and the Nightlands Waste creatures (Emperor Crab, and the Waste Coyote, Snake Bird and Lizard King as Rifts conversions); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
+**Status:** `importing` — batch 1 shipped (Aberrations, Blighters, Blood Wraiths, Bone Fiend, Evisceral, Festulent, Gravedigger, Harbinger) and batch 2 (Jaliquette, Mortoii, Rawhead, Revenant, Sladka, Sleepwalker, Spell Magic Zombie, Voodoo Xombie), and batch 3 (Boschala, Dimensional Ghoul, and the five Entities: Poltergeist, Syphon, Haunting, Tectonic, Possessing), and batch 4 (Goqua, Grave Ghoul, Gremlin, then Hell Hound, Malignous, Sowki), and batch 5 (Werewolf, Werebear, Wereserpent, Weretiger), and the first Dark Minions batch (Ashmedai and Doppleganger as Rifts conversions, Doppleganger Warlord, Flesh Lamprey, Gauntsteed), and the second (Geo-Immortal and Hell Rider as NPC blocks, Giant Scorpion, Great Hound), and the third (the Hounds, Hound Masters, Hunters and Namtar as Rifts conversions, Living Chariot), and the fourth (Shadow Scorpion, Shadow Warlock as an NPC block, Skinners, Slitherers, Trappers), and the Nightlands Waste creatures (Emperor Crab, and the Waste Coyote, Snake Bird and Lizard King as Rifts conversions), and the Nightlords (the Nightlord with its Avatars, the Night Princes and the Priest of Night as Rifts conversions); 54 creatures are new to the catalog (undead, BTS monsters, were-beasts, Nightlands minions, Red Flame demons), plus 2 witch O.C.C.s and 5 Nightbane talents. 73 entries are held already, 33 of them only under another game system. (2026-12-18)
 
-**Rows citing this book:** creatures 56
+**Rows citing this book:** creatures 59
 
 Slug `dark-conversions`. Cached 2026-12-16 from
 `Rifts- Conversion Book 3 Dark Conversions.pdf`, 193 PDF pages, **scan (no
@@ -377,6 +377,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/dark-conversions-minions-c` | Dark Minions, third part: the Hounds, Hound Masters, Hunters and Living Chariot (`monster`) and the Namtar (`demon`) as creatures (5 creatures, 14 attacks) in `~614-dark-conversions-minions-c.sql`, creatures citing this book 42 to 47, applied `--remote` before the merge; the Hounds, Hound Masters, Hunters and Namtar are Rifts-system rows slugged `hounds-rifts`, `hound-masters-rifts`, `hunters-rifts` and `namtar-rifts` beside the held Nightbane RPG rows 292, 293, 294 and 296, which are untouched (ruling of 2026-12-16); none is `playable`; the Namtar row is the beetle with the Hollow Man's profile in `pools_note`, as the held row does; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-minions-d` | Dark Minions, fourth part: the Shadow Scorpion, Skinners and Slitherers (`monster`), the Shadow Warlock (`humanoid`, an NPC block with its skills in `skills_note` and equipment and money in `occ_note`, no class drafted, ruling of 2026-12-16) and the Trappers (`animal`) as creatures (5 creatures, 10 attacks) in `~615-dark-conversions-minions-d.sql`, creatures citing this book 47 to 52, applied `--remote` before the merge; none is `playable`; the New West Oborus-Slitherer left untouched as another creature; the Emperor Crab (142) left to a later batch; no app gap found, no new finding |
 | 2026-12-18 | `pal/data/dark-conversions-waste-creatures` | the Infamous Nightlands Waste creatures: the Emperor Crab and the Snake Bird and Lizard King (`monster`) and the Waste Coyote (`animal`) as creatures (4 creatures, 12 attacks) in `~616-dark-conversions-waste-creatures.sql`, creatures citing this book 52 to 56, applied `--remote` before the merge; the Waste Coyote, Snake Bird and Lizard King are Rifts-system rows slugged `waste-coyote-rifts`, `snake-bird-rifts` and `lizard-king-rifts` beside the held Nightbane RPG rows 297, 298 and 299, which are untouched (ruling of 2026-12-16); the Snake Bird `playable` 1 with its class deferred, `nb-snake-bird` untouched; the Storm Crab left untouched as another creature; no app gap found, no new finding |
+| 2026-12-18 | `pal/data/dark-conversions-nightlords` | the Nightlords: the Nightlord, the Night Princes (`demon`) and the Priest of Night (`humanoid`, an NPC block with its skills in `skills_note` and equipment and money in `occ_note`, its class not imported) as creatures (3 creatures, 4 attacks) in `~617-dark-conversions-nightlords.sql`, creatures citing this book 56 to 59, applied `--remote` before the merge; all three are Rifts-system rows slugged `nightlords-rifts`, `night-princes-rifts` and `priest-of-night-rifts` beside the held Nightbane RPG rows 584, 300 and 585, which are untouched (ruling of 2026-12-16); the Nightlord's Avatars are carried in the Nightlord row (ruling of 2026-12-16); none is `playable`; the Red Flame demons (152) left to a later batch; no app gap found, no new finding |
 
 ### Facts for a later ruling
 
@@ -559,6 +560,23 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   experience table, in `occ_note`; it is `playable` 1 with no class. The
   Emperor Crab casts as a sorcerer of level 1D4+4 and names no table
   (printed 142-144).
+- The Nightlord's Avatar figures are printed in parentheses inside the
+  Nightlord's block; they are carried in that row's `pools_note`,
+  `bonuses_note` and `natural_abilities`, not a row of their own. The
+  Nightlord's M.D.C. 6D6x100+660 is stored; the S.D.C.-setting Hit Points,
+  S.D.C. and A.R. (its own and the Avatar's) are in `pools_note`
+  (printed 147-149).
+- The Nightlord's +5 on perception rolls is a Nightbane RPG figure the book
+  says does not apply on Rifts Earth; the bonuses prose says so (printed 147).
+- The Night Princes print S.D.C. and Hit Points only and no M.D.C. figure for
+  Rifts Earth, though they heal M.D.C./Hit Points; S.D.C. and Hit Points are
+  stored as printed and `mdc` is absent (printed 149, 151).
+- The Priest of Night is a human R.C.C. meant for G.M. villains; no
+  attributes or pools are printed, so those columns are absent and its Gift of
+  Power and P.P.E. are in `pools_note`. None of the three names an experience
+  table (printed 147-152).
+- The cache's `|` for 1 (sense ley lines, 1 mile) is 1 on the render
+  (printed 148).
 
 ### What remains
 
@@ -567,7 +585,7 @@ Doppleganger Warlord, Flesh Lampreys, Gauntsteeds, Giant Scorpions, Great
 Hound and Living Chariots (shipped), the Shadow Scorpion, Skinners, Slitherers and Trappers from batch 7
 (shipped), the Emperor Crab from batch 7 (shipped), the Geo-Immortal, Hell Riders and Shadow Warlock from batch 9 (shipped), the Ashmedai,
 Doppleganger, Hounds, Hound Masters, Hunters and Namtar from batch 15 (shipped) and the Waste Coyote, Snake Bird and
-Lizard King from batch 16 (shipped). The Banshee (69), the
+Lizard King, the Nightlord with its Avatars, the Night Princes and the Priest of Night from batch 16 (shipped). The Banshee (69), the
 Dar'ota (73-74), the Dybbuk (75), the Garkain (83), the gargoyles (84-88), the Mindolar
 (94-96), the Spider Demon (97) and the Werejaguar and Werepanther (101-104) are held
 and are not imported.
