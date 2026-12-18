@@ -1,0 +1,555 @@
+# Aliens Unlimited (Revised) — survey
+
+**Status:** `surveyed` — nothing shipped; 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
+
+**Rows citing this book:** none
+
+Slug `aliens-unlimited`. Cached 2026-12-18 from
+`HU - Aliens Unlimited - Revised.pdf`, 216 PDF pages, **text layer**.
+Copyright 1994, revisions and new artwork copyright 1999; the copyright page
+(printed 2, cache p003, read off a render) prints PDF Edition - January 2018
+and no printing number. The title page (printed 3, cache p004, cache text
+only) prints Revised over Aliens Unlimited. Written by Wayne Breaux Jr., with
+additional text, rules and development by Kevin Siembieda.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## This book is written for Heroes Unlimited 2nd Edition
+
+The catalog's core book (`heroes-unlimited-core`) is the 1987 Revised first
+edition. This book is not written for it:
+
+- Printed 7 says the alien character generation section is the one from the
+  Heroes Unlimited Second Edition rule book, reprinted here.
+- Printed 8 cites Heroes Unlimited, Second Edition, page 18 for natural armor.
+- Printed 9, 21 and 23 cite core-book pages 116, 158, 162, 189, 192 and 339.
+  The Revised core has 238 printed pages, so page 339 cannot be in it; in the
+  Revised core psionics start at 127 and super abilities at 163, not 189.
+
+What that means for portability, judged by content and not by the label:
+
+| content | portable to the Revised core on hand? |
+|---|---|
+| race, monster and NPC stat blocks (attribute dice, hit points, S.D.C., abilities) | largely yes - self-contained; super abilities and skills they name must each be matched to a held row, and a 2nd Edition-only ability will not match |
+| spells, psionic powers, skills, bionic items, equipment | yes - self-contained blocks with their own range, duration, cost |
+| the creation steps and random tables (printed 7-20) | no - they restate the 2nd Edition alien category and point into 2nd Edition pages |
+
+## Page offset
+
+The slug is registered in `scripts/books.json` in this same PR:
+`page_offset: 1`, `printed_pages: 206`. Printed folio F is cache `p<F+1>.txt`
+and `read-columns.py <F+1>`.
+
+Checked by reading the printed folio at sixteen points. Off renders: printed
+2, 4 and 5 (cache p003, p005, p006, full pages) and printed 32, 55, 78, 110,
+117, 175, 197, 201, 204, 205, 207 and 208 (bottom strip of cache p033, p056,
+p079, p111, p118, p176, p198, p202, p205, p206, p208, p209). Off the cache
+text: a folio line agrees at +1 on every page from cache p002 to p209 that
+carries one. One constant offset; no exception region.
+
+- `printed_pages` is 206, not the manifest's 208. The Index of Aliens starts
+  on printed 205 (cache p206) and its last six lines are at the top of
+  printed 206 (cache p207); the rest of printed 206 and all of 207 and 208
+  are house advertisements that still carry folios. Cache p210-p215 are
+  unnumbered advertisements and an order form; p216 is the back cover.
+- Cache p001 is the cover. Cache p033 and p205 (printed 32 and 204) carry no
+  text at all and p198 (printed 197) only a caption: art pages.
+- Welded pages (columns in one block): cache p064, p128, p176, p182, p191,
+  p192 (printed 63 Nattereri, 127 Photins, 175 melee weapon tables, 181 bows
+  and weapon features, 190 exoskeletons and power armor, 191 environmental
+  armor), plus advertisement pages p210, p212, p213. Read the six content
+  pages off a render.
+- Glyph-corrupt pages: cache p081 (3), p030 (1), p092 (1), i.e. printed 80
+  (Struthios), 29 (Ego) and 91 (Vulpese). Read every number on them off a
+  render.
+- Letters in digit slots as the detector counts them: cache p113 (2) and p032
+  (1), printed 112 and 31.
+- **The detector undercounts badly on this book.** The text layer prints the
+  dice letter D as the digit 0 in most stat blocks (the cache reads `306`
+  where the page prints 3D6, `1 04` for 1D4, `204x1 0` for 2D4x10), prints
+  multi-digit numbers with a space after a leading 1 (`1 0` is 10, `1 ,000`
+  is 1,000), prints I.Q. as `La.` or `1.0.`, and prints A.R. as `A.A.`. All
+  of it is ordinary characters. Treat every dice expression in every block
+  as suspect and read it as the expression it can only be; a render settles
+  it, since the ink is clean on the pages rendered.
+- The Contents (cache p005-p006) comes out of the cache as names and page
+  numbers in separate runs; it was read off a render at 110 dpi, clean.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents | about 230 lines with start pages: every creation step, every organisation and named NPC, all 86 catalog races by group, 15 monster lines, 22 equipment sections |
+| 205-206 | Index of Aliens (the Contents calls it Alphabetical List of Aliens) | every race with its group in brackets and start page, then an Organizations block |
+| 9 | Random Super Power Category Table; Random Number (and type) of Super Abilities Table | 8 percentile lines; 6 percentile lines |
+| 9-10 | education and skills table for aliens | 7 skill ranges with their selections and bonuses |
+| 10-20 | Expanded and Optional alien generation tables | appearance, physiological modifications, reasons for coming to Earth, familiarity, money, random equipment, special ranged and melee weapons, special vehicles, race determination Tables A and B |
+| 21 | Alphabetical List of New Spells | 8 spells, each with a parenthetical number |
+| 175-176 | melee weapon tables | Kisentite, Vibro-Blade and Energy weapons: type, length, weight, damage, cost |
+
+The Contents is the more useful: it is the only list that names the NPCs and
+the equipment sections. The Index is a second reading of every race's start
+page, and it has faults of its own: it lists Cebus twice (69 and 70) and has
+no Capucis line, where the Contents gives Capucis 69 and Cebus 70; it files
+Darclons under amphibian at 38 and Atorians also as Fehrans. Where they
+differ the Contents and the page heading win.
+
+The spell list's parenthetical is the P.P.E. cost, not a level or a pick
+cost: all 8 agree with the P.P.E. line of the spell's own block (5, 15, 45,
+15, 10, 5, 3, 3). Level is printed once, in each block's heading. So P.P.E.
+is reconciled and level is transcribed.
+
+There is no experience table in the book. Start pages are printed twice
+(Contents and Index) for races and once for everything else.
+
+## Inventory
+
+Counted by structure over all 216 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-5 | warning (1), dedication and copyright (2), credits and title (3), Contents (4-5) |
+| Running a Galactic Campaign | 6-7 | prose |
+| Creating a Character, Steps 1-5 | 7-10 | rules prose; Horror Factor and Rifts conversion notes (8); the two random tables and the 7 alien skill ranges (9-10) |
+| New Skills | 10 | 5 one-line skills with base percentages |
+| Expanded Alien Character Generation Tables | 10-17 | percentile tables with bonuses; random equipment items with inline stats (16-17) |
+| Optional Alien Generation Tables | 18-20 | race determination Tables A and B, steps 2-4 |
+| New Rules and Abilities by Super Power Category | 20-23 | 11 bionic items (20-21), 8 spells (21-22), 3 psionic powers (22-23); experiments, mutants, physical training and robotics are prose |
+| Alien Watch Groups: government agencies | 24-34 | Project Tyche, Project Secure, Lock Down Teams; 6 named NPC blocks |
+| Civilian organisations | 34-46 | Triton Industries (with armor and weapons, 39-40), Reach Up, S.H.O.C.K. (with armor and a mobile headquarters, 44-46); 3 named NPC blocks; the Darclon race block (38-39); a Standard TST Field Team (35) |
+| Galactic Organizations | 47-50 | Atorian Empire, Federation of Allied Races, Niamese Coalition, Tagoniglomerate, Thissera-Micean Cooperative, Space Pirates (Dark Breeze, Diatome Pirates, Raiding Clans); prose, no stat blocks |
+| A Catalog of Aliens | 51-157 | 86 race blocks in 11 groups; three shared-ability sections (insect 122-124, mineral 132, plant 149-150) |
+| Galactic Monsters and Evil Beings | 158-174 | 14 stat blocks |
+| Weapons and Equipment | 175-197 | about 150 priced entries and table rows (see below) |
+| Vehicles, Military Vehicles, Spacecraft | 198-203 | about 20 civilian vehicles and personal flight items, 6 military vehicles, 6 spacecraft packages, 7 spacecraft weapon classes |
+| Index of Aliens | 205-206 | see authority tables |
+| advertisements | 206-208 and unnumbered | not content |
+
+Marker counts behind the table: `Alignment:` or `Alignments:` on 122 cache
+pages, `Attributes:` on 121, `Average Life` on 93, `Natural Abilities` on
+82; `Rate of Fire` on 13 pages and `Cost:` on 36; `Model Type` and
+`M.D.C. by Location` zero.
+
+### The race catalog (printed start page)
+
+Every one of the 86 has, between its start page and the next, the markers
+Alignment, Attributes, Hit Points, Height, Weight, Average Life Span and
+P.P.E. (the Atorian block's alignment line is worded differently and was not
+matched; the seven insect and six of the seven plant races give armor by
+type instead of an S.D.C. line). Blocks also carry Super Powers/Abilities,
+special weapons and vehicles, preferred armor, Familiarity with Earth and a
+Rifts note.
+
+| group | count | races |
+|---|---|---|
+| Amphibian | 8 | Axolotl 52, Caecil 53, Cameroon 54, Darkith 55, Deurycans 56, Mantella 57, Sorinam 58, Xenopus 59 |
+| Aquatic | 7 | Cherion 60, Errasa 61, Inennsi 62, Nattereri 63, Salar 65, Salvelinus 66, Tinalis 67 |
+| Ape | 7 | Anubios 68, Capucis 69, Cebus 70, Dyteens 72, Maeus 73, Thropo 74, Trogolo 75 |
+| Avian | 7 | Elecians 76, Gallopas 77, Gymoy 78, Struthios 80, Tagonicans 81, Threskians 82, Timneh 83 |
+| Canine | 7 | Canis 84, Dergins 86, Latrans 88, Lupis 89, Toyoc 90, Vulpese 91, Wulf 93 |
+| Feline | 7 | Altaicans 94, Concol 95, Felias 96, Giris 97, Linx 99, Pantherans 100, Pume 101 |
+| Human and humanoid | 15 | Aluta 103, Arerri 105, Arismal 106, Atorian 108, Darakans 109, Hathas 110, Kassans 112, Klikita 113, Manarr 114, Naidens 116, Rotharrs 117, Shissans 118, Silisons 119, Swips 120, Titons 121 |
+| Insect | 7 | Danaus 124, Lixilas 125, Manteze 126, Photins 127, Pyralis 128, Relogians 129, Xippus 130 |
+| Mineral | 7 | Basanite 132, Fredulians 134, Lassinikes 135, Liconians 136, Miceans 137, Raldemeans 139, Stoans 140 |
+| Reptile | 7 | Aurovax 141, Baccarus 142, Erittima 143, Jenjorans 144, Nithians 146, Qua-Trau 147, Thisseras 148 |
+| Vegetation | 7 | Camleans 150, Chianas 151, Erythros 152, Kisent 153, Lachinelians 154, Sprekalians 155, Tedeschians 157 |
+
+With the Darclons (38-39, a race block inside the Triton Industries section)
+that is **87 race blocks**. The book's own totals do not agree with that or
+with each other: printed 7 says 84 specific races, printed 7 and 20 also say
+80 or more, and the back cover says 85.
+
+### Monsters (printed start page), 14 blocks
+
+Brakkana 158, Cyklops-Serpentmen 159, Dark Breeze 161, Devourer Mound 162,
+Dop-elpoep 162, Reipoc 164, Erishik 164 (the three Dopplegangers), Dragonoid
+165, Lotha 166, Mendoline 167, Morphos 168, Riathenors 170, Vacuum Ghoul
+172, Lilliamok Vampires 173. The Contents prints 15 lines because Vampyres
+and Lilliamok Vampires are both listed at 173; the back cover's 15 monster
+races is that count. Each block has Alignment, Attributes, Size, Hit Points,
+S.D.C., Disposition, Natural Abilities and Power Category; most add Horror
+Factor, Experience Level and Education Level.
+
+Player-character notes found in the cache text: Brakkana, Dop-elpoep and
+Erishik are each marked as an optional player character race; the
+Cyklops-Serpentmen are optional at the G.M.'s discretion; the Reipoc may be
+allowed; the Dragonoid block gives starting age and level for player
+characters. The section's opening (158) says the monsters are otherwise not
+available as player characters.
+
+### Named NPCs with a full stat block (9)
+
+Special Agent Fores 25, Special Agent Sinder 27, Ego (Samantha Bolin) 29-30,
+Komodo 30-31, Tinker (Michael Dax) 31-33, Washington (Brian Martin) 33-34,
+Arthur Harding 36, Shatter 36-37, Ander Michaels 43-44. Each has Alignment,
+Hit Points, Attributes, Experience Level, Education Level and Occupation.
+The Standard TST Field Team (35) is a generic team, not a named NPC.
+
+### Spells (8), printed 21-22
+
+Breathable Air (level 3), Cold Wall (3), Create Gravity Well (7), Energy
+Fist (6), Ice Blast (5), Magic Armor (1), Resist Cold (3), Resist Fire and
+Heat (3). Each block has Range, Duration, Saving Throw and P.P.E. Energy
+Fist gives a separate Rifts level and P.P.E.
+
+### Psionic powers (3), printed 22-23
+
+Electrokinesis (Super) - one heading with five sub-abilities, each with its
+own range, duration and I.S.P. inline (resistance to electricity, Electrical
+Discharge, Electric Bolt, control of electrical devices, Sense Electricity);
+Resist Heat (Physical); Resist Cold (Physical).
+
+### Skills (5), printed 10
+
+Spacecraft Mechanics (Mechanical); Space Fighter, Space Transport and Cargo
+Craft, Medium Class Military Vessels, Large Military Vessels (Pilot,
+advanced). One line each: a base percentage and a per-level step, no
+description. The page points to Mutants in Orbit and Rifts Phase World for
+described space skills.
+
+### Bionic items (11), printed 20-21
+
+Bio-Comp Self-Monitoring System, Energy Melee Weapons, Extendible Hydraulic
+Hands/Arm, Finger Camera, Gill-to-Lung Switching Mechanism, Gills, Internal
+Comp-Calculator, Language Translator, Palm Laser Torch, Psionic
+Electro-Magnetic Dampers, Third Eye. Each is a paragraph ending in a cost;
+several print one cost for aliens and a second, dice-based cost for humans.
+
+### Alien education (7 ranges), printed 9-10
+
+General Studies, Pilot, Military Specialist, Science Specialist, Combat
+Specialist, Rogue/Smuggler, Engineer.
+
+### Equipment (printed 175-203)
+
+Counted from a name-pattern scan of the cache, not a render; four of these
+pages are welded, so the counts are approximate.
+
+| section | pages | entries |
+|---|---|---|
+| Kisentite weaponry table | 175 | 10 rows (Battle Axe, Polearms, Spear, Knives, Sword, 2-H Sword, Clubs, Arrows, Katana, Kusari-Gama) |
+| Vibro-Blade table | 175 | 8 or 9 rows (8 names and 9 damage cells in the cache) |
+| Energy melee table | 175-176 | 11 rows (the same list with Stun Clubs and Shuriken) |
+| Other notable melee weapons | 176 | 4: Particle Whip, Clippers, Cestus, Razars |
+| Conventional firearms | 176-177 | 11 generic lines: Average Galactic and Earth-Type revolver, automatic pistol, sub-machinegun, assault rifle, shotgun; Average Galactic Light Machinegun |
+| Gimmick weapons | 177-178 | 3: Bracelet Gun, Multi-Comp Annihilator, Turbulence Generator |
+| Special large caliber firearms | 178-179 | 4: Ridelly .560, Korimyr, Stomper, Simpyr Takedown |
+| Rapid Fire/Small Caliber | 179-180 | 5: Spitfire, Stinger Brae, Cerator SMG, TGC Riproar, TGC Riproar Mini-gun |
+| Special ammunition | 180 | 5 kinds, each priced per weapon class: mercury-tipped exploding, plastique-tipped exploding, hollow point, Glaser, microjet |
+| Advanced bows and arrows | 180-181 | 10: SC Penetrator, II and III, SC Mark II Penetrator, Compound Snap-Bow, Livian Crossbow, SAR Crossbow, CAL Bow, CAL Repeating Bow, Explosive Strap Gun |
+| Advanced weapon features | 181-182 | 6 modifications: Weapon Balancing, Mercury Bead Recoil Diminishers, Ammunition Caliber Expansion, Additional Ammunition Capacity, H&M Microcomps, HUD Feed |
+| Incendiary weapons | 182-184 | 10 weapons (High-Tech Flamethrower, Dragon Pistol and Rifle, Incendiary Pistol, Rifle and Field Gun, Atorian Incendiary Gun, Atorian Field Artillery Plasma Ejection Cannon, Plasma Pistol, Plasma Ejector) and 3 ammunition or fuel entries |
+| Cold weapons | 184 | 5: Dense Ice Pistol and Rifle, Freezing Pistol and Rifle, DIP Fragmenting Grenade |
+| Energy weapons | 185-186 | ion 6, laser 8, microwave 2, particle beam 4 |
+| Stun weapons | 186-187 | 3: Light, Normal or Medium, Heavy |
+| Sonic weapons | 187-188 | 6 pistols and rifles (Blaster, Stunner, Disrupter), Atorian Variable Sonic Rifle, Atorian Sonic Cannon |
+| Body armor | 188-189 | Kisentite 5, Crystal 3 rows, Atorian Diamond 2 or more rows, Flexible Armored Suits 3 rows, Kinetic Suits, Thermolate |
+| Power armor | 189-190 | Hostile Environment Survival Suits, Light, Utility and Combat Exoskeleton, Light and Heavy Power Armor, Jet Pack |
+| Environmental suits and special features for armor | 190-192 | Environmental System, Hostile Environment Survival Armor (light and heavy), Full Environmental Battle Armor, Shields; 7 features (insulation, Force Field Generators, three coatings, Radiation Shielding, Magnetic Boots) |
+| Other equipment | 192-194 | 6 devices (Micro-Translator, Atmosphere Analyzer, Chemical Analyzer, Portable Medical Computer, Radiation Detector, Navigation Mini-Computer), ABE Dampers, a cloned-parts price list (4 lines), an alien bionics note |
+| Humanoid robots and androids | 194-197 | 7 types with statistics lines: Communication and Translator Android, Navigation and Pilot Android, Medical Robots, Mini-Reconnaissance Robot, Standard Humanoid Combat Robot, Standard Battlefield Robot, Standard Assault Robot |
+| Vehicles | 198-200 | 2 trucks, 4 hover cycles, 8 hover cars and one A.T.V. Hover Vehicle, Hover Platforms, Detachable Jet Pack, Micro-Jet Boots, Antigravity Disks, Jewelry and Suit |
+| Military vehicles | 200-201 | 6: Military Hover APC, One-Man Fan Jet, One-Man Gyrocopter, Assault Rotor-Jet, Atorian Sonic Hover Tank, Typical Energy Weapon Tanks |
+| Spacecraft | 202-203 | 6 packages (Shuttle, Cargo Shuttle, Space Fighter Craft, Medium Assault Craft, Heavy Assault Craft, Battleship) and 7 weapon classes with damage and range; the page defers construction rules to the Galaxy Guide |
+
+Also outside that section: Triton Industries armor and weapons (39-40,
+including a Recoil Diminisher exoskeleton), S.H.O.C.K. armor and mobile
+headquarters (44-46), and per-race armor and vehicle lines inside most race
+blocks (for example Titon chain and plate armor at 121, the Thisseras suits
+and One-Man Hover Car at 148). These were located, not counted.
+
+Costs are in dollars in the bionics section and in credits (CR) in the
+equipment section; printed 176-177 says prices are the galactic market's.
+Everything is S.D.C.; printed 8 gives the rule for reading S.D.C. as M.D.C.
+in a Rifts game.
+
+### Zero of these, and how that was checked
+
+- **New super abilities: 0.** No heading in the book carries the
+  Range/Duration/Damage block of a super ability. `Range:` and `Duration:`
+  appear together only on printed 16 (random equipment), 21-23 (spells and
+  psionics) and inside equipment and race lines. The insect, mineral and
+  plant sections (122-124, 132, 149-150) are racial feature lists shared by
+  a group, not selectable abilities. The back cover's mention of super
+  abilities is these and the two random tables on 9.
+- **New power categories: 0.** Printed 20-23 adds items and notes to seven
+  existing categories; no category has its own creation steps.
+- **O.C.C.s and R.C.C.s: 0** in the Rifts sense: `O.C.C. Skills`,
+  `R.C.C. Skills` and `Attribute Requirement` have zero hits. The back cover
+  calls the races R.C.C.s; the blocks carry no skill list or experience
+  table of their own.
+- **Experience tables: 0.**
+- **M.D.C. machines: 0.** No `Model Type` or `M.D.C. by Location` line;
+  `M.D.C.` appears only in Rifts conversion notes.
+- **Enchantments, talents, totems: 0** (no such section in the Contents).
+
+## Classes
+
+None of its own. In this catalog a Heroes Unlimited character is a power
+category class crossed with an education class. Production (read
+2026-12-18) holds 30 published `heroes-unlimited` classes, among them
+`hu-aliens` and five alien education classes: `hu-alien-edu-general-studies`,
+`hu-alien-edu-military-specialist`, `hu-alien-edu-science-specialist`,
+`hu-alien-edu-combat-specialist` and `hu-alien-edu-engineer`.
+
+This book's table on printed 9-10 has seven ranges. **Pilot and
+Rogue/Smuggler have no class on production.** Whether the Revised core
+prints those two was not checked; if it does not, they are 2nd Edition
+additions.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-18.
+
+**Rows citing the book: none.** `q.mjs --remote --batch` with a
+`source_book LIKE '%Aliens Unlimited%'` count on gear, vehicles, creatures,
+notable_npcs, spells, skills, psionic_powers, super_abilities,
+skill_system_bases, enchantments and talents returned 0 for all eleven.
+`imported_classes` has no `source_book` column; a `markdown LIKE` on the
+title matched no class beyond the Heroes Unlimited set.
+
+For scale, production holds 1,074 creatures, of which 2 cite a Heroes
+Unlimited book (Golem and Zombies, Revised core p.107), and 5 notable NPCs
+citing the Revised core.
+
+### Per-table diff, 2026-12-18
+
+One run per table, names only (no `--compare`), each as
+`node scripts/catalog-diff.mjs --remote --table T --entries T.json` with T
+the table name. The entries files were built from the inventory above and
+are not in the repo. Every matched row and every nearest-name suggestion
+was hand-checked; the held rows' systems and sources were read with
+`q.mjs --remote --batch`.
+
+| table | production rows | entries | matched | missing | after the hand-check |
+|---|---|---|---|---|---|
+| creatures | 1,074 | 101 (87 races, 14 monsters) | 0 | 101 | 101 real gaps |
+| notable_npcs | 1,209 | 9 | 0 | 9 | 9 real gaps |
+| spells | 1,566 | 8 | 2 | 6 | both matches false; 8 to add, 1 of them possibly a held spell under another name |
+| psionic_powers | 222 | 3 | 2 | 1 | 1 held from the Revised core, 1 name collision, 1 real gap |
+| skills | 525 | 5 | 2 | 3 | 2 held by alias with a Rifts tag, 3 real gaps |
+| gear | 5,966 | 155 (11 bionic, 144 equipment) | 14 | 141 | 8 held by name, 6 false matches, 3 probable false gaps, 138 real gaps |
+| vehicles | 1,032 | 39 | 0 | 39 | 39 real gaps |
+
+No run printed a DISAGREE bucket, because no field was compared.
+
+**creatures and notable_npcs.** Nothing matched and no nearest name is the
+same thing. The closest were Titons to Tautons (Palladium Fantasy, Dragons
+and Gods p.153-154, and Rifts World Book 4: Africa p.63-64), Dragonoid to
+Dragonmen, Morphos to Morphworms (Wormwood p.129-131) and Atorian to
+Quorian: different creatures. The three Dopplegangers are entered under
+their own names (Dop-elpoep, Reipoc, Erishik); production holds Doppleganger
+rows from Nightbane RPG p.158-160 and Dark Conversions p.122-124, which are
+other creatures. No held NPC shares a name with the nine.
+
+**spells.** `spells.name` is unique, so a collision needs a name ruling
+(ruling 8).
+
+| book spell (level, P.P.E.) | held row | verdict |
+|---|---|---|
+| Magic Armor (1, 5) | Magic Armor, level 3, 10 P.P.E., system nightbane, Nightbane RPG p.131 | false match: different level and cost; a new row needs another name |
+| Create Gravity Well (7, 45) | Space: Create Gravity Well, level 15, 1,100 P.P.E., system rifts, Fleets of the Three Galaxies p.126 (alias match) | false match: different spell |
+| Breathable Air (3, 5) | Breathe Without Air, level 3, 5 P.P.E., system NULL, Rifts Book of Magic p.96; Space: Create Breathable Air, level 6, 18 P.P.E., Fleets p.117 | missing; same level and cost as Breathe Without Air, effects not compared: possible `same_spell_as` |
+| Resist Cold (3, 3) | Air:, Fire: and Water: Resist Cold (levels 3, 2, 3; P.P.E. 8, 5, 6), system rifts, Rifts Book of Magic p.60, 76, 85 | real gap: the held three are elemental spells with other costs |
+| Resist Fire and Heat (3, 3) | Resist Fire, level 3, 6 P.P.E., Rifts Ultimate Edition p.204 | real gap |
+| Cold Wall (3, 15), Energy Fist (6, 15), Ice Blast (5, 10) | none by name | real gaps |
+
+**psionic_powers.**
+
+| book power | held row | verdict |
+|---|---|---|
+| Resist Cold (Physical, 2 or more) | Resist Cold, Physical, 2 I.S.P., Revised Heroes Unlimited p.133 | held; same name, category and base cost. No new row |
+| Electrokinesis (Super, cost by sub-ability) | Electrokinesis, Super, 2 I.S.P., Rifts Ultimate Edition p.178 | name collision with the Rifts power; the name is unique, so this is a note on the held row or a renamed row (ruling 8) |
+| Resist Heat (Physical, 2 or more) | none; Impervious to Fire (Physical, 4 I.S.P., Rifts Ultimate Edition p.168) is another power | real gap |
+
+**skills.**
+
+| book skill | held row | verdict |
+|---|---|---|
+| Spacecraft Mechanics (35% + 5%) | Space: Spacecraft Mechanics, Mechanical, 20% + 5%, systems rifts, Rifts Skill List | held by alias; the base differs and the row is not tagged heroes-unlimited: a per-system base and a tag, not a new row |
+| Space Fighter | Space: Space Fighter, Pilot, 50% + 3%, systems rifts, Phase World p.150 | held by alias; this book's percentage was not read; same treatment |
+| Space Transport and Cargo Craft, Medium Class Military Vessels, Large Military Vessels | none; the held Space: Small Spacecraft and Space: Starship (Phase World p.150-151) are other skills | real gaps |
+
+**gear.**
+
+| book entries | held row | verdict |
+|---|---|---|
+| Bio-Comp Self-Monitoring System, Extendible Hydraulic Hands/Arm, Internal Comp-Calculator, Psionic Electro-Magnetic Dampers, Third Eye | same names, system rifts, cybernetics, Triax and the NGR p.153-154 | held by name under a Rifts tag; prices not compared (this book prints alien and human prices) |
+| Gills | Gills, system rifts, cybernetics, Underseas p.191 | held by name under a Rifts tag |
+| Heavy Ion Blaster | Heavy Ion Blaster, system heroes-unlimited, Revised Heroes Unlimited p.209 (also a nightbane row) | held by name from the core; figures not compared |
+| Jet Pack | Jet Pack, system heroes-unlimited, gear, Revised Heroes Unlimited p.219 (also a nightbane row) | held by name from the core; figures not compared |
+| Vibro-Polearms (alias), Vibro-Spear, Vibro-Sword, Vibro-Katana, Vibro-Kusari-Gama | system rifts rows from Warlords of Russia p.185, Spirit West p.203, Rifts Ultimate Edition p.259, Japan p.117 | false matches: Mega-Damage Rifts weapons against this book's S.D.C. table rows |
+| Plasma Ejector | Palm Energy Generator: Plasma Ejector, system rifts, cybernetics, Japan p.112 (alias) | false match: an implant, not this hand weapon |
+| Finger Camera | Universal Finger Camera, system rifts, Triax and the NGR p.153 | reported missing; probably the same implant, as its five neighbours are |
+| Language Translator | Language Translator (Implant), Bionics Sourcebook p.38; Language Translator (Portable), Rifts Ultimate Edition p.261-270 | reported missing; probably the held implant |
+| Mini-Laser | Mini-Laser (tool), system heroes-unlimited, Revised Heroes Unlimited p.209 | reported missing; probably the core item, figures not compared |
+| Vibro-Knives, Vibro-Clubs, Vibro-Battle Axe, Vibro-2-H Sword | Vibro-Knife and Vibro-Claws, system rifts, Rifts Ultimate Edition p.259 | real gaps for the same reason the five Vibro matches are false |
+| Ion Blaster, Laser Pistol, Laser Rifle, Light and Heavy Particle Beam Rifle | Ion Blaster (robot horse head), New West p.196; no bare Laser Pistol or Laser Rifle row; Particle Beam Rifle, Revised Heroes Unlimited p.209 | real gaps: no held row has the same name |
+| K-Chain Mail, K-Double Mail, K-Scale Mail | Chain Mail, Double Mail, Scale Mail (palladium-fantasy, heroes-unlimited and nightbane rows) | real gaps: Kisentite versions with their own figures |
+| the other 126 | nearest names are unrelated | real gaps |
+
+The 144 equipment entries are the weapons, armor, power armor and devices
+of printed 175-194. The energy, ion, laser, microwave, particle beam, stun,
+sonic and armor names were read from the cache pages; the eleven energy
+melee rows were entered as Energy plus the weapon type, a constructed name,
+because the table prints only the type. The Vibro-Blade table has 9 rows in
+the cache (Battle Axe, Polearms, Spear, Knives, Sword, 2-H Sword, Clubs,
+Katana, Kusari-Gama). Not entered: the add-on features, special ammunition
+and the three incendiary ammunition or fuel entries (left out of the plan),
+and the Triton Industries and S.H.O.C.K. items (39-40, 44-46), whose names
+were not inventoried.
+
+**vehicles.** 39 entries: 20 civilian vehicles and personal flight items,
+6 military vehicles, 6 spacecraft packages and the 7 robot types. Nothing
+matched. Production holds no row named for a generic hover car or hover
+cycle; its hovercycles, shuttles and battleships are maker-named Rifts rows
+(Northern Gun Two, Triax 2, Phase World, Fleets of the Three Galaxies).
+
+## Extraction plan
+
+Phase 4 costs money; everything above was free. One batch is one PR.
+Proposed, pending the rulings; the counts are the diff's:
+
+1. **Spells, psionics, skills: 8 + 1 + 3 new rows** (printed 10, 21-23),
+   via `rows-sql.mjs`, system-tagged Heroes Unlimited. All 8 spells are
+   new, 2 of them under a name ruling 8 must settle and Breathable Air
+   after a look at the held Breathe Without Air. Psionics: Resist Heat is
+   new, Resist Cold is held, Electrokinesis waits on ruling 8. Skills: 3
+   new; the 2 held by alias need a heroes-unlimited tag and base, not rows.
+2. **Bionic items: 3 to 5 new gear rows of 11** (20-21), via `rows-sql.mjs`;
+   the human price goes in a note. Six are held by name under a Rifts tag
+   and Finger Camera and Language Translator probably are; ruling 9.
+3. **Named NPCs: 9** (24-44), via `bestiary-sql.mjs`. Render cache p030
+   (glyph) and p032 (digits).
+4. **Monsters: 14 creatures** (158-174), via `bestiary-sql.mjs`.
+5. **Races: 87 creatures in six batches** by group, about 15 each
+   (amphibian and aquatic; ape and avian; canine and feline; human and
+   humanoid with the Darclons; insect and mineral with their shared-ability
+   sections; reptile and vegetation with theirs), via `bestiary-sql.mjs`.
+   Render cache p064, p128 (welded), p081, p092 (glyph), p113 (digits).
+6. **Weapons: 113 gear entries diffed, in three batches** (175-188): melee
+   tables and firearms; bows, incendiary and cold; energy, stun and sonic.
+   Heavy Ion Blaster and probably Mini-Laser are held from the Revised
+   core; the six Rifts name matches are false, so those rows need a
+   distinguishing name (ruling 4). Render cache p176 and p182 (welded).
+7. **Armor, power armor and devices: 31 gear entries diffed** (188-194).
+   Jet Pack is held from the Revised core. Render cache p191 and p192
+   (welded).
+8. **Robots, vehicles and spacecraft: 39 rows, none held** (194-203), via
+   `vessel-sql.mjs` for anything with crew, speed and weapons; ruling 6.
+
+Every batch reads dice expressions against a render or as the only
+expression they can be (see Page offset).
+
+What is deliberately left, with the reason for each:
+
+- Creation steps and all random generation tables (7-20) - they restate the
+  2nd Edition alien category; no table in the schema holds a random table.
+- Organisation write-ups (24-50) - lore; their named NPCs and gear are in
+  batches 3 and 6-7.
+- Weapon feature modifications (181-182) and armor special features
+  (191-192) - percentage or flat add-ons to another item, not items; ruling 5.
+- Special ammunition (180) - priced per weapon class, a modifier to another
+  row's damage.
+- The cloned-parts price list and alien bionics note (193-194) - prices for
+  services, no item.
+- Spacecraft weapon classes (202) - a damage scale, not items.
+- Per-race armor and vehicle lines inside race blocks - they ride in the
+  race's description unless the gear diff shows a picker needs them.
+- The Standard TST Field Team (35) - a generic team template.
+
+## Rulings this import needs from Nate
+
+1. **Is a 2nd Edition supplement imported at all against a Revised
+   first-edition core?** Recommended: yes for the self-contained blocks
+   (batches 1-8), no for the creation rules, the same line drawn for Powers
+   Unlimited One and Three. Not taken: waiting for a 2nd Edition core.
+2. **Races as creatures or as something playable.** Recommended: creatures
+   now (the schema has no race table and `hu-aliens` is the class), with the
+   playable-race gap filed as a finding. Not taken: 87 classes, which the
+   blocks do not support (no skills, no experience table).
+3. **Pilot and Rogue/Smuggler alien education.** Recommended: check the
+   Revised core's alien education list first; add the two as classes only
+   if Nate wants 2nd Edition ranges beside the five held. Not taken: adding
+   them unasked.
+4. **Generic-named gear.** The gear diff found six collisions with a
+   different item: Vibro-Polearms, Vibro-Spear, Vibro-Sword, Vibro-Katana,
+   Vibro-Kusari-Gama and Plasma Ejector, all held as Rifts rows.
+   Recommended: prefix the maker or Galactic, as Shemarrian Nation's ruling
+   4 did. Not taken: bare names.
+5. **Weapon and armor add-on features.** Recommended: leave out and file the
+   gap. Not taken: gear rows with no stats of their own.
+6. **Spacecraft packages and generic robots.** Recommended: vehicles for the
+   6 spacecraft and 6 military vehicles; the 7 robot types as vehicles of
+   type drone only if `vessel-sql.mjs` accepts a row with no weapon list.
+   Not taken: creatures for the robots.
+7. **`printed_pages` 206 or 208.** Recommended: 206, the last page with
+   content, as Powers Unlimited One records it. Not taken: 208, the last
+   folio, which is an advertisement.
+8. **Spell and psionic names already taken by another game's row.** Magic
+   Armor (held: Nightbane, another level and cost), Create Gravity Well
+   (held: a Phase World spell under a Space: prefix) and Electrokinesis
+   (held: Rifts Ultimate Edition) cannot be added under the printed name,
+   because both tables hold names uniquely. Recommended: a namespaced name
+   for the two spells, and for Electrokinesis a ruling on whether the held
+   row serves Heroes Unlimited. Not taken: overwriting the held rows.
+9. **Bionic items held under a Rifts tag.** Six of the 11 (eight if Finger
+   Camera and Language Translator are the held implants) exist as Rifts
+   cybernetics from Triax and the NGR and Underseas. Recommended: compare
+   the figures first; a second Heroes Unlimited row only where they
+   differ. Not taken: 11 new rows unchecked.
+
+## What the schema may not express
+
+Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+
+- A playable race chosen under a Heroes Unlimited power category: attribute
+  dice, S.D.C., natural abilities and a fixed or limited power category per
+  race have no home except a creature row the creator does not read.
+- Group-shared racial features (insect, mineral, plant) that 21 races
+  inherit by reference.
+- One psionic power with five separately costed sub-abilities
+  (Electrokinesis).
+- A bionic item with one price for aliens and another for humans.
+- A weapon or armor modification priced as an add-on to another item.
+- Random generation tables (9-20).
+
+## Not verified
+
+- The catalog diff compared names only. For the rows held by name (six
+  bionic items, Heavy Ion Blaster, Jet Pack, Resist Cold, the two skills)
+  no figure was compared beyond what the Catalog diff tables state, and the
+  three probable false gaps (Finger Camera, Language Translator,
+  Mini-Laser) were judged by name and source page, not by reading the
+  entries.
+- Whether Breathable Air is the held Breathe Without Air was not decided;
+  only level and cost were compared.
+- The gear diff did not cover the Triton Industries and S.H.O.C.K. items
+  (39-40, 44-46) or per-race gear lines; the energy melee names in it are
+  constructed.
+- No stat figure was read for import; blocks were located and counted.
+- Equipment names come from the cache text, including four welded pages,
+  not from renders; the Crystal and Diamond armor row counts are not
+  settled.
+- The title page (cache p004) was read from cache text, not a render.
+- The printing: the copyright page states a PDF edition date and no
+  printing number; which print run the PDF reproduces is not known.
+- Whether the Revised core prints the Pilot and Rogue/Smuggler alien
+  ranges, and whether each super ability a race names exists in
+  `super_abilities`, were not checked.
+- `source-coverage.mjs --remote` and `book-board.mjs` were not run.
+- The Atorian block's alignment wording (108) was not looked at.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-18 | `pal/docs/aliens-unlimited-and-two-more-surveys` | cache built (216 pp, text layer), registered in books.json, survey written |
+
+### What remains
+
+The per-table catalog diff is done (2026-12-18). What remains is the
+rulings, then the extraction plan. `source-coverage.mjs --remote` was not run in the survey
+session; no production row cites the book, so its per-book line will read
+zero until a batch ships.
