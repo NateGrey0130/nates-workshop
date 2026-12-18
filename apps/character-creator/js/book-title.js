@@ -88,6 +88,48 @@ export function citedBookSlug(sourceBook, registry) {
 }
 
 /**
+ * citedBookSlug for many rows: a function from a `source_book` to its slug, or
+ * null for a blank citation, a `not_books` marker and a book the registry does
+ * not know.
+ *
+ * registryBookSlug normalises every spelling in the registry on every call,
+ * which is nothing for a script and too much for a request that resolves a few
+ * thousand gear rows inside a Worker's CPU allowance. So the spellings are
+ * normalised ONCE into a map, and each distinct citation is answered once and
+ * remembered. A spelling two books claim is held as null, which is the refusal
+ * registryBookSlug makes; smoke runs both over the whole registry and requires
+ * the same answers.
+ */
+export function bookLookup(registry, notBooks = []) {
+  const bySpelling = new Map();
+  for (const [slug, book] of Object.entries(registry || {})) {
+    for (const s of [book?.title, ...(book?.aliases ?? [])]) {
+      const key = normalizeBookTitle(s);
+      if (!key) continue;
+      bySpelling.set(key, bySpelling.has(key) && bySpelling.get(key) !== slug ? null : slug);
+    }
+  }
+  const notABook = new Set((notBooks || []).map(normalizeBookTitle).filter(Boolean));
+  const one = (s) => bySpelling.get(normalizeBookTitle(s)) ?? null;
+  const seen = new Map();
+  return (sourceBook) => {
+    if (sourceBook == null) return null;
+    if (seen.has(sourceBook)) return seen.get(sourceBook);
+    let slug = null;
+    const whole = normalizeBookTitle(sourceBook);
+    if (whole && !notABook.has(whole)) {
+      slug = bySpelling.get(whole) ?? null;
+      if (!slug) {
+        const parts = String(sourceBook).split(';');
+        if (parts.length > 1) slug = parts.map(one).find(Boolean) ?? null;
+      }
+    }
+    seen.set(sourceBook, slug);
+    return slug;
+  };
+}
+
+/**
  * Is this `source_book` a provenance marker rather than a book?
  *
  * `Estimate - no published price found` and `Web reference (not

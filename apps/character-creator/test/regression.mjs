@@ -36,6 +36,7 @@ import { bootstrapSql } from '../../../scripts/build-local-d1.mjs';
 import { wranglerShellWords } from '../../../scripts/d1-query-lib.mjs';
 import { creatureFormulaGaps } from '../js/creature-roll.js';
 import { grantsLiteracyPlaceholder } from '../../../scripts/class-check-lib.mjs';
+import { normalizeBookTitle } from '../js/book-title.js';
 import { choosePort, refuseIfTaken, runMarker, waitForOwnServer } from './dev-server.mjs';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
@@ -713,6 +714,42 @@ check('/items returns the gear catalog', items.status === 200 && items.body.item
     index.body.counts?.vehicle_names === vesselNames && vesselNames > 0
       && index.body.counts?.vehicles === (vehicles.body.vehicles || []).length,
     `index says ${index.body.counts?.vehicle_names} names and ${index.body.counts?.vehicles} rows, the section holds ${vesselNames} in ${(vehicles.body.vehicles || []).length}`);
+
+  // One book (the Codex's Book menu). The route resolves each row's free-text
+  // `source_book` to a registry slug and sends it as `book`, and the page
+  // filters on that alone. So a citation the registry does not know is a row
+  // on no shelf: it would show only under "No book recorded", beside the rows
+  // that honestly have none. Held here against every row a clean build makes,
+  // which is the only place every data script's spelling is in one database.
+  {
+    const notBooks = loadNotBooks().map(normalizeBookTitle);
+    const have = { spells, psionics, gear, vehicles };
+    const lists = ['spells', 'psionics', 'gear', 'vehicles', 'skills', 'classes', 'talents',
+      'super-abilities', 'notables', 'creatures'];
+    const listed = new Set((index.body.books || []).map((b) => b.slug));
+    const keyless = [], unknown = [], unlisted = [];
+    let seen = 0, filed = 0;
+    for (const id of lists) {
+      const res = have[id] || await api('GET', `/codex?section=${id}`);
+      for (const r of res.body?.[id] || []) {
+        seen++;
+        if (!('book' in r)) { keyless.push(`${id}: ${r.name}`); continue; }
+        if (r.book) { filed++; if (!listed.has(r.book)) unlisted.push(`${id}: ${r.book}`); continue; }
+        const cited = normalizeBookTitle(r.source_book);
+        if (cited && !notBooks.includes(cited)) unknown.push(`${id}: ${r.name} cites "${r.source_book}"`);
+      }
+    }
+    check('every row of every codex list section says which book it is from',
+      seen > 1000 && filed > 1000 && keyless.length === 0,
+      `${seen} rows, ${filed} filed under a book; no book key on: ${keyless.slice(0, 5).join('; ')}`);
+    check('and no row cites a book the registry does not know',
+      unknown.length === 0,
+      `${unknown.length}: ${unknown.slice(0, 8).join('; ')} - add the spelling to scripts/books.json, then run node scripts/book-registry-module.mjs`);
+    check('and the index lists every book a row is filed under, by slug and title',
+      listed.size === Object.keys(loadBookRegistry()).length && unlisted.length === 0
+        && (index.body.books || []).every((b) => b.slug && b.title),
+      `${listed.size} books listed; not among them: ${[...new Set(unlisted)].join(', ')}`);
+  }
 
   // A section is REQUIRED. The bare route used to serve spells and psionics
   // together; serving one of them by default would be a second contract to keep

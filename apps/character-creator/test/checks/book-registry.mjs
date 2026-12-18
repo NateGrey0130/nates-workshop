@@ -13,7 +13,9 @@ import { repoRoot, check, section, wantSection } from '../harness.mjs';
 import { bookSpellings, bookTitles, cacheCoverage, loadBookRegistry, loadNotBooks, ocrCacheDir } from '../../../../scripts/books-lib.mjs';
 import { detectPageOffset, detectPageOffsetRegions, isNotABook, normalizeBookTitle,
   offsetForPrintedPage, registryBookSlug, resolveBookSlug } from '../../../../scripts/class-check-lib.mjs';
-import { citedBookSlug } from '../../js/book-title.js';
+import { bookLookup, citedBookSlug } from '../../js/book-title.js';
+import { BOOKS, NOT_BOOKS } from '../../js/book-registry.js';
+import { stale as registryModuleStale } from '../../../../scripts/book-registry-module.mjs';
 import { buildUserPrompt } from '../../../../scripts/extraction-prompt.mjs';
 import { bucketFor, summarise, summariseValues, valuePresent, valueSpellings } from '../../../../scripts/source-coverage-lib.mjs';
 import { projectDirName } from '../../../../scripts/book-worktree.mjs';
@@ -82,6 +84,46 @@ export function run() {
       && citedBookSlug('Rifts World Book 04: Africa p.12', fixture) === null
       && citedBookSlug('Rifts World Book 04: Africa p.12; 14', fixture) === null
       && citedBookSlug(null, fixture) === null);
+
+    // The Codex route resolves thousands of rows a request, so it asks
+    // bookLookup, which normalises the registry once. It must answer as
+    // citedBookSlug does, with blank and not-a-book both null: held over the
+    // fixture's hard cases and then over every spelling the real registry has.
+    {
+      const notBooks = ['Estimate - no published price found'];
+      const of = bookLookup(fixture, notBooks);
+      const hard = [twoBooks, 'Palladium RPG Main Book p.9; 12-14 & 20', 'palladium-fantasy-core p.96-97',
+        'Rifts World Book 04: Africa p.12', 'Rifts World Book 04: Africa p.12; Rifts Ultimate Edition p.9'];
+      check('the fast lookup answers a citation exactly as citedBookSlug does',
+        hard.every((s) => of(s) === citedBookSlug(s, fixture)) && of(twoBooks) === 'rue',
+        hard.filter((s) => of(s) !== citedBookSlug(s, fixture)).join(' | '));
+      check('and a blank citation or a marker that is not a book is no book',
+        of(null) === null && of('') === null && of('   ') === null
+          && of('Estimate - no published price found') === null);
+      const clash = bookLookup({ a: { title: 'Same Name', aliases: [] }, b: { title: 'Other', aliases: ['same name'] } });
+      check('and a spelling two books claim is refused by both lookups, not given to either',
+        clash('Same Name p.4') === null
+          && registryBookSlug('Same Name p.4', { a: { title: 'Same Name', aliases: [] }, b: { title: 'Other', aliases: ['same name'] } }) === null
+          && clash('Other p.4') === 'b');
+
+      const real = loadBookRegistry();
+      const realOf = bookLookup(real, loadNotBooks());
+      const spellings = Object.values(real).flatMap((b) => [b.title, ...(b.aliases || [])]);
+      const differ = spellings.filter((s) => realOf(`${s} p.12`) !== citedBookSlug(`${s} p.12`, real) || !realOf(`${s} p.12`));
+      check('every spelling in scripts/books.json resolves, the same through both',
+        spellings.length > 80 && differ.length === 0, differ.join(' | '));
+
+      // The route cannot read scripts/books.json (Pages bundles nothing from
+      // scripts/), so it imports a generated copy. A book added to the registry
+      // and not to the copy would have no shelf in the Codex.
+      const why = registryModuleStale();
+      check('js/book-registry.js is a fresh build of scripts/books.json (run node scripts/book-registry-module.mjs after changing the registry)',
+        why === null, why || '');
+      check('and it carries every book and every marker, and nothing of where the PDFs are',
+        JSON.stringify(Object.keys(BOOKS)) === JSON.stringify(Object.keys(real))
+          && JSON.stringify(NOT_BOOKS) === JSON.stringify(loadNotBooks())
+          && Object.values(BOOKS).every((b) => JSON.stringify(Object.keys(b)) === '["title","aliases"]'));
+    }
 
     // The registry answers WHICH BOOK. Whether that book is readable here is a
     // separate question, and conflating them is how a Triax citation would get
