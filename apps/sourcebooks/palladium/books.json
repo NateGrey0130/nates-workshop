@@ -951,6 +951,24 @@
    "total": 94
   },
   {
+   "slug": "shemarrian-nation",
+   "title": "Rifts Shemarrian Nation",
+   "code": "shemarrian-nation",
+   "status": "imported",
+   "date": "2026-12-17",
+   "added": [
+    [
+     "Gear",
+     18
+    ],
+    [
+     "Vehicles",
+     11
+    ]
+   ],
+   "total": 29
+  },
+  {
    "slug": "coalition-navy",
    "title": "Rifts Sourcebook 4: Coalition Navy",
    "code": "coalition-navy",

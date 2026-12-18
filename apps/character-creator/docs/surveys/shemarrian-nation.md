@@ -1,8 +1,8 @@
 # Rifts Shemarrian Nation — survey
 
-**Status:** `importing` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster), batch 2 shipped (Pack Mule, Monst-Crane, Shemarrian Wolf), batch 3 shipped (AA-03 Avian Spy, AA-72 R'Mar Alien); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
+**Status:** `imported` — batch 1 shipped (Berserker, War Chief, War Goddess, Male Hunter, Pariah, Spinster), batch 2 shipped (Pack Mule, Monst-Crane, Shemarrian Wolf), batch 3 shipped (AA-03 Avian Spy, AA-72 R'Mar Alien), batch 4 shipped (7 firearms and 11 vibro-blades as gear); 11 android and robot machines as vehicles and 18 weapons as gear are the whole import. No class, creature or NPC is new. (2026-12-17)
 
-**Rows citing this book:** vehicles 11
+**Rows citing this book:** gear 18, vehicles 11
 
 Slug `shemarrian-nation`. Cached 2026-12-16 from `Rifts- Shemarrian Nation.pdf`,
 98 PDF pages, **text layer**. First printing April 2009, copyright 2009
@@ -284,6 +284,37 @@ What is deliberately left, with the reason for each:
    description. Not taken: two rows each, as Sourcebook One split the
    Monst-Rex.
 
+### Rulings taken
+
+Nate, 2026-12-16: take the recommended option on every ruling above. So
+ruling 1 made the castes and machines `drone` vehicles like the held
+A-SHE-2 (id 923), not R.C.C. classes; ruling 2 kept the Sourcebook One
+A-SHE-2 and Monst-Rex rows and compared them (sections below); ruling 3
+made the Shemarrian 6000 Rail Gun the held D-Bees `Shemarrian Rail Gun`,
+with no second row named 6000; ruling 4 named all 11 blades with
+Shemarrian in front (the held `Vibro-Knife`, `Vibro-Bayonet` and
+`Vibro-Spear` are other books' items at other prices), not the book's bare
+names; ruling 5 made the Monst-Crane and the Shemarrian Wolf one row each,
+the variant in the description. Choices taken inside the batches are in
+the ledger and in the figures-printed-twice sections below.
+
+## What was not imported
+
+The import is complete; these were left on purpose (reasons under
+*Extraction plan*):
+
+- Lore (7-23, 82-92), including the Green Man and the Horune as prose.
+- Squad compositions and caste percentages (23-26).
+- The shared android and war-steed design characteristics (27-34).
+- The two encounter tables (93-95).
+- The Staphra Warrior (95-96), held from Splynn Dimensional Market.
+- The revised A-SHE-2 and Monst-Rex A-001/A-002 blocks: held from
+  Sourcebook One, compared only.
+- The Shemarrian 6000 Rail Gun: held as the D-Bees Shemarrian Rail Gun.
+- Genuine Imitation (75): a conversion template, not a machine.
+- Every built-in weapon system and the War Goddess's named devices: each
+  rides in its machine's row.
+
 ## What the schema may not express
 
 Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
@@ -399,7 +430,8 @@ differ in:
 | 2026-12-17 | `pal/data/shemarrian-nation-castes-b` | batch 1, second half: A-SHE-11 Male Hunter, A-SHE-12 Pariah, A-SHE-19 Spinster as `drone` vehicles (3 vehicles, 20 locations, 4 weapon entries; the Pariah has none) in `~599-shemarrian-nation-castes-b.sql`, vehicles citing this book 3 to 6, applied `--remote` before the merge; three figures printed twice, kept as printed (above) |
 | 2026-12-17 | `pal/data/shemarrian-nation-war-steeds` | batch 2: Monst-Rex A-003 Pack Mule, Monst-Crane A-006/A-007 and Shemarrian Wolf AA-10SW/A-009 as `drone` vehicles, one row each (3 vehicles, 19 locations, 4 weapon entries) in `~600-shemarrian-nation-war-steeds.sql`, vehicles citing this book 6 to 9, applied `--remote` before the merge; the revised Monst-Rex A-001/A-002 compared, no row; figures printed twice kept as printed (above) |
 | 2026-12-17 | `pal/data/shemarrian-nation-archie-robots` | batch 3: AA-03 Avian Spy and AA-72 R'Mar Alien, the Detachable Head Probe in the R'Mar row, as `drone` vehicles (2 vehicles, 14 locations, 4 weapon entries) in `~601-shemarrian-nation-archie-robots.sql`, vehicles citing this book 9 to 11, applied `--remote` before the merge; figures printed twice kept as printed (above); the Head Probe's shape is F167's, no new finding |
+| 2026-12-17 | `pal/data/shemarrian-nation-weapons` | batch 4: 7 firearms (4000 Short-Gun, Assault Rifle, .30-06 Hunting Rifle, She-LPP80, She-PB20, She-PLR25, She-IP30) and 11 Shemarrian-named vibro-blades as gear (18 rows) in `~602-shemarrian-nation-weapons.sql`, gear citing this book 0 to 18, applied `--remote` before the merge; firearms the book prices as not available carry a null cost and a `cost_note`; the 6000 is the held D-Bees rail gun (ruling 3); no figure printed twice; no app gap found, no new finding; status to `imported` |
 
 ### What remains
 
-Batch 4: Shemarrian weapons.
+Nothing: the book is imported.
