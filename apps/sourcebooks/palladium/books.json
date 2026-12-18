@@ -2311,11 +2311,6 @@
  ],
  "missing": [
   {
-   "slug": "rifts-dimension-book-9",
-   "title": "Rifts Dimension Book 9 (if it exists; the registry skips from 8 to 10)",
-   "line": "Rifts"
-  },
-  {
    "slug": "index-adventures-1",
    "title": "Rifts Index & Adventures, Volume One",
    "line": "Rifts"
@@ -2342,42 +2337,72 @@
   },
   {
    "slug": "chaos-earth",
-   "title": "Rifts Chaos Earth line",
+   "title": "Rifts Chaos Earth (prequel line: Creatures of Chaos, Rise of Magic, First Responders, NEMA Mission Book One)",
    "line": "Rifts"
   },
   {
    "slug": "rifter",
-   "title": "The Rifter magazines",
+   "title": "The Rifter (magazine, issues 1 to 84)",
    "line": "Rifts"
   },
   {
    "slug": "pf-high-seas",
-   "title": "Palladium Fantasy: Adventures on the High Seas",
+   "title": "Palladium Fantasy Book III: Adventures on the High Seas",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-northern-wilderness",
-   "title": "Palladium Fantasy: Adventures in the Northern Wilderness",
+   "title": "Palladium Fantasy Book IV: Adventures in the Northern Wilderness",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-further-northern-wilderness",
+   "title": "Palladium Fantasy Book V: \"Further\" Adventures in the Northern Wilderness",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-island-edge-of-the-world",
-   "title": "Palladium Fantasy: Island at the Edge of the World",
-   "line": "Palladium Fantasy"
-  },
-  {
-   "slug": "pf-western-empire",
-   "title": "Palladium Fantasy: Western Empire",
+   "title": "Palladium Fantasy Book VI: Island at the Edge of the World",
    "line": "Palladium Fantasy"
   },
   {
    "slug": "pf-yin-sloth-jungles",
-   "title": "Palladium Fantasy: Yin-Sloth Jungles",
+   "title": "Palladium Fantasy Book VII: Yin-Sloth Jungles",
    "line": "Palladium Fantasy"
   },
   {
-   "slug": "pf-land-of-the-damned",
-   "title": "Palladium Fantasy: Land of the Damned",
+   "slug": "pf-western-empire",
+   "title": "Palladium Fantasy Book 8: The Western Empire",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-mount-nimro",
+   "title": "Palladium Fantasy Book 10: Mount Nimro - Kingdom of Giants",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-eastern-territory",
+   "title": "Palladium Fantasy Book 11: Eastern Territory",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-library-of-bletherad",
+   "title": "Palladium Fantasy Book 12: Library of Bletherad",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-northern-hinterlands",
+   "title": "Palladium Fantasy Book 13: Northern Hinterlands",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-land-of-the-damned-1",
+   "title": "Palladium Fantasy: Land of the Damned One - Chaos Lands",
+   "line": "Palladium Fantasy"
+  },
+  {
+   "slug": "pf-land-of-the-damned-2",
+   "title": "Palladium Fantasy: Land of the Damned Two - Eternal Torment",
    "line": "Palladium Fantasy"
   },
   {
@@ -2386,18 +2411,8 @@
    "line": "Palladium Fantasy"
   },
   {
-   "slug": "pf-mount-nimro",
-   "title": "Palladium Fantasy: Mount Nimro",
-   "line": "Palladium Fantasy"
-  },
-  {
-   "slug": "pf-library-of-bletherd",
-   "title": "Palladium Fantasy: Library of Bletherd",
-   "line": "Palladium Fantasy"
-  },
-  {
    "slug": "aliens-unlimited",
-   "title": "Heroes Unlimited: Aliens Unlimited",
+   "title": "Heroes Unlimited: Aliens Unlimited Galaxy Guide",
    "line": "Heroes Unlimited"
   },
   {
@@ -2432,7 +2447,7 @@
   },
   {
    "slug": "mystic-china",
-   "title": "Mystic China",
+   "title": "Mystic China (Ninjas & Superspies sourcebook)",
    "line": "Other Palladium games"
   },
   {
