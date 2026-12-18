@@ -475,6 +475,32 @@
    "total": 309
   },
   {
+   "slug": "dark-conversions",
+   "title": "Rifts Dark Conversions",
+   "code": "dark-conversions",
+   "status": "imported",
+   "date": "2026-12-18",
+   "added": [
+    [
+     "Classes",
+     2
+    ],
+    [
+     "Creatures",
+     79
+    ],
+    [
+     "Notable NPCs",
+     8
+    ],
+    [
+     "Talents",
+     5
+    ]
+   ],
+   "total": 94
+  },
+  {
    "slug": "ww",
    "title": "Rifts Dimension Book 1: Wormwood",
    "code": "ww",
