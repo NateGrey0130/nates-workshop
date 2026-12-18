@@ -230,7 +230,7 @@ db/
                               schema_migrations; see Production configuration
 ```
 
-Nineteen modules are imported by both the browser and the Workers runtime, or
+Twenty-one modules are imported by both the browser and the Workers runtime, or
 written to be: `js/parser.js`, `js/class-keys.js` (through the parser: the
 class keys and how a race and an occupation merge each), `js/abilities.js`,
 `js/class-tags.js`, `js/combine.js` and `js/categories.js` (through the parser
@@ -239,7 +239,11 @@ combine rules and the related-skill category rules),
 `js/dice.js`, `js/skill-base.js`,
 `js/psionic-costs.js`, `js/catalog-fields.js`, `js/compose.js`, `js/psionics.js`
 (through compose), `js/language-skills.js`, `js/hand-to-hand.js`,
-`js/leveling.js`, `js/second-form.js`, `js/derive.js`, and `js/npc-generate.js`
+`js/leveling.js`, `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
+`js/book-registry.js` (the Codex route resolves each row's `source_book` to a
+book with them; the second is generated from `scripts/books.json` by
+`scripts/book-registry-module.mjs`, because Pages bundles nothing from
+`scripts/`), and `js/npc-generate.js`
 and `js/creature-roll.js` (both server-only today). `skill-base.js`
 resolves a skill's starting percentage, including one game's own where it
 differs from the catalog's (`BOOK-INGEST-AUDIT` F83), and since F102 a W.P.'s
@@ -1073,6 +1077,11 @@ scripts/
 ├── books-lib.mjs           Reading it, and cacheCoverage - is this cache long
 │                           enough to be believed? The title matching is in
 │                           class-check-lib.mjs, which stays free of file I/O
+├── book-registry-module.mjs  Writes js/book-registry.js from books.json: the
+│                           titles and spellings as a module the Codex route
+│                           can import, since Pages bundles nothing from
+│                           scripts/. Run it after any books.json change;
+│                           --check exits 1 on a stale copy, and smoke runs it
 ├── book-rows-lib.mjs       Rows citing each book, per table, for the
 │                           `**Rows citing this book:**` line every survey
 │                           carries; test/regression.mjs checks each one

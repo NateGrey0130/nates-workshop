@@ -36,6 +36,7 @@ import { bootstrapSql } from '../../../scripts/build-local-d1.mjs';
 import { wranglerShellWords } from '../../../scripts/d1-query-lib.mjs';
 import { creatureFormulaGaps } from '../js/creature-roll.js';
 import { grantsLiteracyPlaceholder } from '../../../scripts/class-check-lib.mjs';
+import { normalizeBookTitle } from '../js/book-title.js';
 import { choosePort, refuseIfTaken, runMarker, waitForOwnServer } from './dev-server.mjs';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
@@ -713,6 +714,75 @@ check('/items returns the gear catalog', items.status === 200 && items.body.item
     index.body.counts?.vehicle_names === vesselNames && vesselNames > 0
       && index.body.counts?.vehicles === (vehicles.body.vehicles || []).length,
     `index says ${index.body.counts?.vehicle_names} names and ${index.body.counts?.vehicles} rows, the section holds ${vesselNames} in ${(vehicles.body.vehicles || []).length}`);
+
+  // One book (the Codex's Book menu). The route resolves each row's free-text
+  // `source_book` to a registry slug and sends it as `book`, and the page
+  // filters on that alone. So a citation the registry does not know is a row
+  // on no shelf: it would show only under "No book recorded", beside the rows
+  // that honestly have none. Held here against every row a clean build makes,
+  // which is the only place every data script's spelling is in one database.
+  {
+    const notBooks = loadNotBooks().map(normalizeBookTitle);
+    const have = { spells, psionics, gear, vehicles };
+    const lists = ['spells', 'psionics', 'gear', 'vehicles', 'skills', 'classes', 'talents',
+      'super-abilities', 'notables', 'creatures'];
+    const listed = new Set((index.body.books || []).map((b) => b.slug));
+    const keyless = [], unknown = [], unlisted = [];
+    // What each tab lists under each book, folded from the rows as the page
+    // folds them: a row per row, but one entry per NAME for Gear and Vessels.
+    const NAMED = { gear: 'gear_names', vehicles: 'vehicle_names' };
+    const shelf = {};
+    let seen = 0, filed = 0;
+    for (const id of lists) {
+      const res = have[id] || await api('GET', `/codex?section=${id}`);
+      const mine = shelf[NAMED[id] || id] = {};
+      for (const r of res.body?.[id] || []) {
+        (mine[r.book || '-'] ||= new Set()).add(NAMED[id] ? String(r.name).trim().toLowerCase() : seen);
+        seen++;
+        if (!('book' in r)) { keyless.push(`${id}: ${r.name}`); continue; }
+        if (r.book) { filed++; if (!listed.has(r.book)) unlisted.push(`${id}: ${r.book}`); continue; }
+        const cited = normalizeBookTitle(r.source_book);
+        if (cited && !notBooks.includes(cited)) unknown.push(`${id}: ${r.name} cites "${r.source_book}"`);
+      }
+    }
+    check('every row of every codex list section says which book it is from',
+      seen > 1000 && filed > 1000 && keyless.length === 0,
+      `${seen} rows, ${filed} filed under a book; no book key on: ${keyless.slice(0, 5).join('; ')}`);
+    check('and no row cites a book the registry does not know',
+      unknown.length === 0,
+      `${unknown.length}: ${unknown.slice(0, 8).join('; ')} - add the spelling to scripts/books.json, then run node scripts/book-registry-module.mjs`);
+    check('and the index lists every book a row is filed under, by slug and title',
+      listed.size === Object.keys(loadBookRegistry()).length && unlisted.length === 0
+        && (index.body.books || []).every((b) => b.slug && b.title),
+      `${listed.size} books listed; not among them: ${[...new Set(unlisted)].join(', ')}`);
+
+    // One book's count for every tab (the Codex's tab labels, once a book is
+    // picked). The route counts in SQL by citation and folds to slugs; the
+    // page, once a tab is open, counts the rows it was sent. Two routes to one
+    // number, so they are held to each other here: every tab, every book, and
+    // "-" for the rows with no book recorded.
+    const perBook = await api('GET', '/codex?section=book-counts');
+    const byTab = perBook.body?.['book-counts'] || {};
+    const off = [], short = [];
+    for (const [key, books] of Object.entries(shelf)) {
+      const got = byTab[key] || {};
+      for (const b of new Set([...Object.keys(books), ...Object.keys(got)])) {
+        if ((books[b]?.size || 0) !== (got[b] || 0)) off.push(`${key}/${b}: the section lists ${books[b]?.size || 0}, book-counts says ${got[b] || 0}`);
+      }
+      // Every entry is under exactly one book or under "-", so a tab's books
+      // add up to the tab. A NAME two books print is listed under each, so
+      // the two name tabs add up to at least their names and at most their rows.
+      const sum = Object.values(got).reduce((a, n) => a + n, 0);
+      const total = index.body.counts?.[key];
+      const rows = NAMED.gear === key ? index.body.counts?.gear : NAMED.vehicles === key ? index.body.counts?.vehicles : total;
+      if (!(sum >= total && sum <= rows)) short.push(`${key}: its books add up to ${sum}, the index counts ${total}${rows === total ? '' : ` names in ${rows} rows`}`);
+    }
+    check('book-counts gives each tab the entries the tab lists under each book',
+      perBook.status === 200 && Object.keys(shelf).length === 10 && Object.keys(byTab).length === 10 && off.length === 0,
+      `${perBook.status}; ${off.length} differ: ${off.slice(0, 8).join('; ')}`);
+    check('and each tab\'s books add up to the tab\'s total in the index',
+      perBook.status === 200 && short.length === 0, short.join('; '));
+  }
 
   // A section is REQUIRED. The bare route used to serve spells and psionics
   // together; serving one of them by default would be a second contract to keep

@@ -2685,12 +2685,30 @@ body.show-play-keys .play-keys { display: block; }
   .tabbar.codex-tabs .tab { padding: 8px 12px; }
 }
 
+/* A TAB HOLDING NOTHING FROM THE PICKED BOOK IS DIMMED, NOT HIDDEN. It is still
+   a tab: it opens, and says "Nothing from <book> in <tab>." Hiding it would
+   move every tab after it each time the book changed. The label drops one
+   step, to --text-muted, which is 4.69:1 on --bg-primary (the page shows
+   through a tab) - past the 4.5:1 a 14px label needs - and the border goes
+   dashed so the state does not rest on a colour alone. The OPEN tab keeps its
+   own colours and only the dashes: which tab you are on outranks what it
+   holds. The count pill loses its fill so a 0 does not read as a badge. */
+.codex-tabs .tab.tab-none { border-style: dashed; }
+.codex-tabs .tab.tab-none:not(.on) { color: var(--text-muted); }
+.codex-tabs .tab.tab-none:not(.on):hover { color: var(--text-primary); }
+.codex-tabs .tab.tab-none:not(.on) .tab-n { background: transparent; color: var(--text-muted); }
+
 .codex-toolbar {
   display: flex; align-items: center; gap: 8px;
   margin: 10px 0 4px; flex-wrap: wrap;
 }
 .codex-toolbar input[type="search"] { flex: 1 1 220px; min-width: 0; }
 .codex-toolbar select { flex: 0 0 auto; }
+/* A book's title is the longest thing in the bar ("Rifts World Book 27:
+   Adventures in Dinosaur Swamp (12)"). Capped so the menu wraps to a line of
+   its own on a phone instead of pushing the page sideways; the open list still
+   shows each title whole. */
+.codex-toolbar #codex-book { flex: 0 1 auto; min-width: 0; max-width: min(100%, 20rem); }
 
 .codex-list { padding: 4px 0; }
 

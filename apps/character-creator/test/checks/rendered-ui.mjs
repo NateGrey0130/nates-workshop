@@ -4955,8 +4955,167 @@ export async function run() {
         'me/holdings can be steered by the request, or binds something other than the caller');
     }
     check('and a link to one entry clears whatever narrowing would hide it',
-      /S\.system = '';\s*S\.filter = '';\s*S\.group = '';/.test(js),
+      /S\.system = '';\s*S\.filter = '';\s*S\.group = '';\s*S\.book = '';/.test(js),
       'an entry link can land under a filter that hides the entry it names');
+
+    // One book. The server puts a registry slug on every row (`book`), and the
+    // Book menu narrows every tab to it. Run, not read: the three functions
+    // take what they read as arguments so they can be cut out and called, with
+    // the real fold beside them. The rows are the shapes production holds: a
+    // name two books print, a row with no book, and a book with nothing in
+    // the tab.
+    {
+      const mod = { exports: {} };
+      new Function('module', 'window', readFileSync(join(appDir, '..', 'codex', 'name-groups.js'), 'utf8'))(mod, undefined);
+      const G = mod.exports;
+      const cut = ['function booksOf(', 'function byBook(', 'function booksFor('].map((sig) => functionBody(js, sig));
+      check('the codex\'s three book functions can be cut out of codex.js', cut.every(Boolean));
+      const B = cut.every(Boolean) ? new Function('NO_BOOK',
+        cut.map((b) => b + '\n}').join('\n') + '\nreturn { booksOf, byBook, booksFor };')('-') : null;
+      const titles = { rue: 'Rifts Ultimate Edition', 'new-west': 'Rifts World Book 14: New West', japan: 'Rifts World Book 8: Japan' };
+      const plain = { id: 'spells' };
+      const spells = [
+        { name: 'Armor of Ithan', book: 'rue' }, { name: 'Fire Bolt', book: 'rue' },
+        { name: 'Gunslinger\'s Luck', book: 'new-west' }, { name: 'Homebrew', book: null },
+      ];
+      const one = B?.byBook(plain, spells, 'rue') || [];
+      check('picking a book leaves only that book\'s rows',
+        one.length === 2 && one.every((r) => r.book === 'rue')
+          && B.byBook(plain, spells, '').length === 4
+          && B.byBook(plain, spells, 'japan').length === 0,
+        JSON.stringify(one.map((r) => r.name)));
+      check('and the last choice is the rows with no book recorded',
+        B?.byBook(plain, spells, '-').map((r) => r.name).join() === 'Homebrew');
+
+      const folded = { id: 'gear', narrowBook: (r, book) => G.narrowBook(r, book, '-') };
+      const gear = G.fold([
+        { slug: 'ca-1', name: 'CA-1 Heavy Dead Boy Armor', cost: 100000, source_book: 'Rifts Ultimate Edition p.261', book: 'rue' },
+        { slug: 'ca-1-nw', name: 'CA-1 Heavy Dead Boy Armor', cost: 150000, source_book: 'Rifts World Book 14: New West p.178', book: 'new-west' },
+        { slug: 'lasso', name: 'Lasso', cost: 20, source_book: 'Rifts World Book 14: New West p.180', book: 'new-west' },
+        { slug: 'rope', name: 'Rope', cost: 5, source_book: null, book: null },
+      ]);
+      const suit = gear.find((g) => g.slugs.includes('ca-1'));
+      const nw = B?.byBook(folded, gear, 'new-west') || [];
+      const nwSuit = nw.find((g) => g.name === suit?.name);
+      check('an entry two books print narrows to the picked book\'s line and keeps its key',
+        nw.length === 2 && nwSuit?.printings.length === 1 && nwSuit.printings[0].slug === 'ca-1-nw'
+          && nwSuit.key === suit.key && suit.printings.length === 2,
+        JSON.stringify(nw.map((g) => [g.name, g.slugs])));
+      check('and an entry none of whose books is picked is gone, not kept whole',
+        B?.byBook(folded, gear, 'rue').length === 1 && B.byBook(folded, gear, '-')[0]?.name === 'Rope');
+
+      const menu = B?.booksFor(folded, gear, titles, 'japan') || [];
+      check('the menu lists each book the tab holds by title with its entries, the picked book even at none, and no book last',
+        JSON.stringify(menu) === JSON.stringify([
+          ['rue', 'Rifts Ultimate Edition', 1], ['japan', 'Rifts World Book 8: Japan', 0],
+          ['new-west', 'Rifts World Book 14: New West', 2], ['-', 'No book recorded', 1]]),
+        JSON.stringify(menu));
+
+      check('the book is a menu in the toolbar, read by the one change handler',
+        /<select id="codex-book" aria-label="Only one book">/.test(js)
+          && /'codex-book': 'book'/.test(js)
+          && /const all = shelved\(sec, rowsFor\(S\.tab\), S\.system, S\.book\);/.test(js)
+          && (js.match(/narrowBook: \(r, book\) => NameGroups\.narrowBook\(r, book, NO_BOOK\)/g) || []).length === 2,
+        'codex.js lost its Book menu, stopped filtering by it, or one folded section no longer narrows by book');
+      // It stays across tabs, as the system does, and rides in the address.
+      const tabBody = functionBody(js, 'function selectTab(') || '';
+      check('the picked book is in the address, survives a change of tab, and a tab without it says so by name',
+        /if \(S\.book\) p\.set\('book', S\.book\);/.test(js)
+          && /S\.book = \/\^\[a-z0-9-\]\+\$\/\.test\(book\) \? book : '';/.test(js)
+          && /S\.group = '';/.test(tabBody) && !/S\.book\s*=/.test(tabBody)
+          && /Nothing from \$\{escHtml\(picked\[1\]\)\} in \$\{escHtml\(sec\.label\)\}\./.test(js),
+        'the book filter is not a link, is dropped on a tab change, or an empty tab no longer names the book');
+    }
+
+    // The tab labels under a picked book. Run, not read: tabCount and shelved
+    // take what they read as arguments, as the three above do. The cases are
+    // the label's four sources: the tab's own rows, the server's figure for
+    // the book, the whole-tab count when neither is here, and the loaded rows
+    // winning when a system is picked too.
+    {
+      const mod = { exports: {} };
+      new Function('module', 'window', readFileSync(join(appDir, '..', 'codex', 'name-groups.js'), 'utf8'))(mod, undefined);
+      const G = mod.exports;
+      const cut = ['function booksOf(', 'function byBook(', 'function shelved(', 'function tabCount(']
+        .map((sig) => functionBody(js, sig));
+      check('the codex\'s tab count can be cut out of codex.js', cut.every(Boolean));
+      const T = cut.every(Boolean) ? new Function('NO_BOOK',
+        cut.map((b) => b + '\n}').join('\n') + '\nreturn tabCount;')('-') : null;
+      const spellsTab = { id: 'spells' };
+      const gearTab = { id: 'gear', countKey: 'gear_names',
+        narrow: (r, system) => G.narrow(r, system), narrowBook: (r, book) => G.narrowBook(r, book, '-') };
+      const counts = { spells: 40, gear: 9, gear_names: 7 };
+      const perBook = { spells: { rue: 12, '-': 1 }, gear_names: { rue: 3, 'new-west': 2 } };
+      const spells = [
+        { name: 'Armor of Ithan', book: 'rue', system: 'rifts' }, { name: 'Fire Bolt', book: 'rue', system: 'palladium-fantasy' },
+        { name: 'Gunslinger\'s Luck', book: 'new-west', system: 'rifts' }, { name: 'Homebrew', book: null, system: null },
+      ];
+      const gear = G.fold([
+        { slug: 'ca-1', name: 'CA-1 Heavy Dead Boy Armor', system: 'rifts', source_book: 'Rifts Ultimate Edition p.261', book: 'rue' },
+        { slug: 'ca-1-nw', name: 'CA-1 Heavy Dead Boy Armor', system: 'rifts', source_book: 'Rifts World Book 14: New West p.178', book: 'new-west' },
+        { slug: 'lasso', name: 'Lasso', system: 'rifts', source_book: 'Rifts World Book 14: New West p.180', book: 'new-west' },
+      ]);
+      const say = (...a) => { const c = T?.(...a); return c ? `${c.n}${c.none ? ' none' : ''}` : 'no tabCount'; };
+      const all = [say(spellsTab, null, counts, perBook, '', ''), say(gearTab, null, counts, perBook, '', ''),
+        say(spellsTab, spells, counts, perBook, '', 'rifts'), say(gearTab, gear, counts, perBook, '', '')];
+      check('with every book showing a tab is labelled as before: the index\'s count, then the entries it lists',
+        all.join() === '40,7,4,2', all.join());
+      const unopened = [say(spellsTab, null, counts, perBook, 'rue', ''), say(gearTab, null, counts, perBook, 'new-west', ''),
+        say(spellsTab, null, counts, perBook, '-', ''), say(spellsTab, null, counts, perBook, 'new-west', ''),
+        say(gearTab, null, counts, perBook, '-', '')];
+      check('with a book picked an unopened tab says that book\'s count, by the tab\'s own count key, and none is marked',
+        unopened.join() === '12,2,1,0 none,0 none', unopened.join());
+      const opened = [say(spellsTab, spells, counts, perBook, 'rue', ''), say(gearTab, gear, counts, perBook, 'new-west', ''),
+        say(gearTab, gear, counts, perBook, 'rue', ''), say(spellsTab, spells, counts, perBook, 'japan', ''),
+        say(spellsTab, spells, counts, null, '-', '')];
+      check('an opened tab counts the entries it lists under the book, whatever the server said',
+        opened.join() === '2,2,1,0 none,1', opened.join());
+      check('and under the system too, so the label is the list\'s own starting count',
+        say(spellsTab, spells, counts, perBook, 'rue', 'rifts') === '1'
+          && say(spellsTab, spells, counts, perBook, 'new-west', 'palladium-fantasy') === '0 none');
+      check('until the per-book counts arrive an unopened tab keeps its whole count and is not dimmed',
+        say(spellsTab, null, counts, null, 'rue', '') === '40' && say(spellsTab, null, null, null, 'rue', '') === 'null',
+        say(spellsTab, null, counts, null, 'rue', ''));
+
+      const strip = functionBody(js, 'function tabsHtml(') || '';
+      const drawn = functionBody(js, 'function render(') || '';
+      const route = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'codex.js'), 'utf8');
+      check('the strip draws that count on every tab and dims a tab with none, and a picked book fetches the counts once',
+        /const \{ n, none \} = tabCount\(s, S\.rows\[s\.id\], S\.counts, S\.bookCounts, S\.book, S\.system\);/.test(strip)
+          && /\$\{none \? ' tab-none' : ''\}/.test(strip)
+          && /if \(S\.book\) loadBookCounts\(\);/.test(drawn)
+          && /if \(S\.bookCountsAsked\) return;\s*S\.bookCountsAsked = true;/.test(js)
+          && /api\('codex\?section=book-counts'\)/.test(js)
+          && /'book-counts': async \(env\) =>/.test(route),
+        'the tab strip no longer reads tabCount, lost its dimmed class, or the counts are not fetched (or fetched on every render)');
+      check('a dimmed tab is still shown and clickable, and its label keeps a text colour of its own',
+        /^\.codex-tabs \.tab\.tab-none:not\(\.on\) \{ color: var\(--text-muted\); \}/m.test(css)
+          && !/\.tab-none[^{]*\{[^}]*(display:\s*none|pointer-events|opacity|visibility)/.test(css)
+          && !/disabled/.test(strip),
+        'styles.css hides or disables a .tab-none tab, or fades it by opacity, which takes its contrast with it');
+    }
+
+    // The server half. Every list section's rows go through withBook, which is
+    // where `book` is put on; regression.mjs asks the running route and holds
+    // every citation in a clean build to the registry. This holds the shape.
+    {
+      const route = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'codex.js'), 'utf8')
+        .replace(/\r\n/g, '\n');
+      const lists = ['spells', 'psionics', 'gear', 'skills', 'classes', 'talents', '\'super-abilities\'',
+        'notables', 'creatures', 'vehicles'];
+      const bare = lists.filter((id) => {
+        const at = route.indexOf(`\n  ${id}: async (env) =>`);
+        if (at < 0) return true;
+        const next = route.indexOf('\n  },\n', at) < 0 ? route.length : route.indexOf('\n  },\n', at);
+        const end = route.indexOf('\n  }),\n', at);
+        const body = route.slice(at, Math.min(...[next, end].filter((n) => n > at)));
+        return !/withBook\(/.test(body);
+      });
+      check('every list section of the route puts a book on its rows, and the index lists the books',
+        bare.length === 0 && /books: BOOK_LIST,/.test(route)
+          && /const bookOf = bookLookup\(BOOKS, NOT_BOOKS\);/.test(route),
+        'no withBook in: ' + bare.join(', '));
+    }
     check('and a super ability\'s text is asked for one entry at a time, its name encoded',
       /'codex\?section=super-ability&name=' \+ encodeURIComponent\(r\.name\)/.test(js),
       'codex.js no longer fetches a super ability by encoded name');
