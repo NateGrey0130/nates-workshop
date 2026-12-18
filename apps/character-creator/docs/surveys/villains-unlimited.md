@@ -1,0 +1,484 @@
+# Villains Unlimited — survey
+
+**Status:** `surveyed` — nothing shipped yet; about 110 named hero and villain stat blocks as notable NPCs are the bulk, with about 45 gear rows and about 12 vehicles and robots behind them; no super ability, spell, psionic power, skill or class is defined here. (2026-12-18)
+
+**Rows citing this book:** none
+
+Slug `villains-unlimited`. Cached 2026-12-18 from
+`HU - Villians Unlimited - 2E - PAL501P.pdf` (the file name misspells the
+title), 232 PDF pages, **text layer**. Written by Kevin Long and Kevin
+Siembieda, with additional text by Steve Sheiring, Alex Marciniszyn, Julius
+Rosenstein and Erick Wujcik (title page, cache p004). Catalogue number 501
+(back cover, cache p232).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Which Heroes Unlimited this book is written for
+
+The catalog's core book is the 1987 Revised first edition
+(`heroes-unlimited-core.md`). This file is a later printing of a 1992 book,
+and the two halves of it belong to different editions.
+
+- **What the copyright page says** (cache p003, read off a render): copyright
+  1992 and 2005; PDF Edition October 2017; it calls itself a sourcebook for
+  Heroes Unlimited 2nd Edition. No printing number is given.
+- **What the body says.** The villain and organisation text (printed 34-222)
+  is the 1992 text, written against the Revised first edition:
+  - Its page references to the core book land on the Revised book's pages.
+    The Flagwaver block sends Growth to core p.184 and the Constitution block
+    sends Karmic Power to core p.185; production holds exactly
+    `Growth | Revised Heroes Unlimited p.184` and
+    `Karmic Power | Revised Heroes Unlimited p.185` (queried `--remote`
+    2026-12-18). Two more references (core p.124 and p.176) were not checked.
+  - Sixteen stat blocks point to a section of NEW super abilities in this
+    book. **That section is not in this printing** (see *Zero of these*).
+  - The foreword (printed 7) announces books for early 1993, and the
+    character sheet (printed 223) carries a 1987 copyright line.
+- **What was added.** The Jury (printed 18-33) is set in a different
+  typeface in the Contents and is the 2005 material; its eight stat blocks
+  are the only ones written natively for 2nd Edition. Two heading lines on
+  printed 28 (Eugenic, Bio-Energy) look like 2nd-Edition-era power
+  categories; not read on a render.
+
+**What that means for portability.** Better than the Powers Unlimited
+books: about 100 of the 110 named blocks were written for the edition the
+catalog holds, and they name Revised-edition power categories and abilities.
+A stat block is stored as text in `notable_npcs`, so nothing in it has to
+resolve against a rule; the edition matters only where a block names an
+ability the catalog should link to. The eight Jury blocks are the exception
+and should be read with the 2nd Edition in mind.
+
+## Page offset
+
+The slug is registered in `scripts/books.json` in this same PR:
+`page_offset: 1`, `printed_pages: 223`, no `page_offset_exceptions`.
+Printed folio F is cache `p<F+1>.txt` and `read-columns.py <F+1>`.
+
+Checked two ways. Off renders: printed 2 (cache p003), 4 (p005), and the
+footer strips of cache p016, p044, p054, p076, p113, p148, p195, p224 and
+p225, which print 15, 43, 53, 75, 112, 147, 194, 223 and 224. Off the cache
+text: every cache page from p002 to p224 that carries a standalone folio
+line carries cache page minus one (202 pages agree, none disagrees). One
+constant offset; no exception region.
+
+- **The manifest's `printed_pages: 222` is one short.** Printed 223 (cache
+  p224) is the General Use Character Sheet, the last content page, and the
+  Contents lists it at 223. Printed 224 (cache p225) is a house ad that
+  still carries a folio.
+- **The 232 PDF pages are 1 cover + 224 printed + 7 unnumbered.** Cache p001
+  is the cover (no text). Cache p226-p231 are 2014-2017 house ads and the
+  order form added to the PDF edition, with no folio; cache p232 is the back
+  cover. That is the whole of the difference between 232 and the last folio.
+- Art-only pages (no text or the folio alone): printed 49, 112, 113, 124,
+  136, 141, 144, 158, 159, 182, 189, 200, 202, 204, 210 and 216. Printed
+  133 is mostly art.
+- Welded pages (cache): p005 (the Contents, printed 4), p035 (printed 34,
+  where the organisation creation rules start), p219 (printed 218, the
+  Triple Threat adventure), and p226, p228, p229 (ads). No villain stat
+  block starts on a welded page.
+- Glyph-corrupt pages (cache, count): p044 (4; printed 43, the typical
+  S.C.R.E.T. agent block), p132 (2; printed 131, Aviatrix), p047 (printed
+  46, Adolf Hoffmeijer), p143 (142), p147 (146, Earthmover), p167 (166,
+  Medusa), p187 (186), p198 (197). Read every number on them off a render.
+- Letters in digit slots on 19 cache pages: 31, 34, 35, 47, 70, 71, 76, 96,
+  105, 106, 110, 121, 122, 126, 130, 143, 151, 156, 176 (printed 30, 33, 34,
+  46, 69, 70, 75, 95, 104, 105, 109, 120, 121, 125, 129, 142, 150, 155,
+  175). The cache prints `ID6`, `306` for 3D6, `1Ooo`. Beyond those, the
+  text layer spaces digits apart on almost every stat page (`1 1` for 11,
+  `1 85` for 185), which no detector counts: read attribute and page numbers
+  with that in mind.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4 | Table of Contents | 53 lines with start pages, one column; welded in the cache, clean on a 130 dpi render |
+| 5-6 | Quick Find Table | about 150 lines in four groups (Heroes/Good Guys, Organizations, Rules of Note, Villains with Villain Teams), each named character with a page; `read-columns.py 6 7` reads it in order |
+| 34-41 | organisation creation rules | 6 organisation sizes and 17 lettered features (A Outfits to Q Agency Salary), each a numbered ladder of options with a point cost |
+| 79 | Fabricators Inc. Product Price Levels | the price-level ladder every Fabricators item is priced in |
+
+The Quick Find is the more valuable: it is the only list that names every
+character, it gives the spelling to use, and it says which entry a secondary
+character is printed inside (Ricky with Lethalis, Razor with Medusa, Verdant
+with Earthmover, Magno and Magna with Primal Force, Lady Dracula with
+Nightwalker, Vukubbu with Tyrano-Rex, Onslaught with the Aggressor). The
+Contents is a subset of it. Three things to know when using it:
+
+- A Quick Find page is where the entry starts; the stat block's first line
+  (Real Name or Alignment) is on the same page or up to two pages later.
+  The NPC table below gives the stat line's page from the cache.
+- It prints Chang Tsu at 225, which is past the end of the book; the block
+  is on printed 215.
+- The cache reads Pinpoint's page as letters; it is 177 by position and by
+  the block's own page.
+
+There is no experience table and no master list of super abilities. Page
+numbers are printed once (transcribed, not reconciled); the second reading
+of every character is the block itself.
+
+## Inventory
+
+Counted by structure over all 232 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-6 | warning (1), dedications and copyright (2), credits (3), Contents (4), Quick Find (5-6) |
+| foreword, playing tips, adventure making | 7-9 | prose |
+| Combat Clarifications; S.D.C. and Combat | 10-17 | rules prose: energy weapons, aimed shots, bursts, dodging energy, combat sequence, damage; 2 optional knock-down impact tables (15); blood loss, pain penalties, point-blank damage and a side-effects table (16-17) |
+| The Jury, adventure hooks, notable enforcers | 18-33 | lore and hooks (18-25); 8 stat blocks (26-33) |
+| Organizations: creation rules and features | 34-41 | the points system above; a typical police station (41) |
+| S.C.R.E.T. Agencies | 42-45 | 2 generic blocks; 3 vehicles and 2 exoskeletons (44-45) |
+| Brotherhood of Armageddon | 46-47 | 2 stat blocks |
+| Dark Tribunal (DT-Aliens) | 48-62 | 8 stat blocks, 1 generic block; 7 items and 5 weapons (62-63) |
+| Fabricators Incorporated | 63-88 | services, payment, front companies (63-71); 3 generic blocks; 4 stat blocks; the Byrne Building (77-78); a 29-entry product catalogue (79-88) |
+| JP Gang | 89-91 | 4 stat blocks |
+| Dread Micro Wizards of Chaos | 92-99 | 5 stat blocks (one covers three brothers); the Terlin race block (99) |
+| Masters of Speed | 100-118 | 7 stat blocks; the travelling base, a semi truck with weapon systems (110-114); the home base (114-116); 2 more stat blocks (117-118) |
+| Sentinels of Liberty and Justice | 119-127 | 7 stat blocks; a super-speed damage note (127) |
+| Villains: individuals, duos and trios | 128-210 | 54 stat blocks, 2 generic blocks, 3 robots and one power armor (206-208), in alphabetical order of the lead villain |
+| Adventures | 211-222 | 3 scenario outlines; 9 quick-stat or full blocks, 1 generic block, one magic item (215) |
+| character sheet | 223 | blank sheet |
+| house ads, order form, back cover | 224 and unnumbered | not content |
+
+Marker counts behind the table: 121 `Alignment:` lines (one is the blank
+sheet, one a dragon described inline on 215), 108 `Attributes:`, 114
+`Hit Points:`, 101 `Power Category`, 131 `Attacks per Melee`, 97 real-name
+lines; 31 line-start `Range:` and 34 `Damage:` lines, every one in an
+equipment section or a villain's own weapon; 12 pages with `Rate of Fire`;
+29 `Purchase Price` lines, all printed 80-89.
+
+### Named stat blocks (110), by section
+
+The page is the printed page of the block's first stat line, from the cache.
+
+- **The Jury (8):** Robert Colling 26, Doctor George Crocker 27, Judge
+  Richard Mailer 27, Overman 28, The Goddess (Celena) 29, Black Sapphire
+  30, Space Warder 31, Captain Noble 32.
+- **Brotherhood of Armageddon (2):** Adolf Hoffmeijer 46, Death Witch
+  (Hilda Hertz) 47.
+- **Dark Tribunal (8):** Divine Master 52, Phantom Panther 54, Gemstone 55,
+  Holo 57, Plexor 57, The Grand Inquisitor 59, Quo 60, Big Gun 61.
+- **Fabricators Inc. (4):** The Fabricator (Claude Pedrovski) 72, Damon
+  Lazaris 73, Voltaic (Clint Heuser) 75, Bellicose (Jefferson Radko) 76.
+  The last two names were paired with their real names by entry order and
+  listed powers, not read off a heading.
+- **JP Gang (4):** Jackhammer 89, Ping 90, Pong 91, The Reader 91.
+- **Dread Micro Wizards of Chaos (5):** the Terror Triplets Billy, Bobby
+  and Bud (one block) 94, Mikey 95, Big Goobler 96, Little Foobie 97,
+  Debbie Lou 98.
+- **Masters of Speed (9):** Hellbent 101, Cheetah 103, Fullbore 105,
+  Whiplash 106, Whirligig 108, The Blur 109, Slo-Mo 110, George Celski (the
+  Cosmet Kid) 117, Spike the Monkey 118.
+- **Sentinels of Liberty and Justice (7):** Patriot 119, Constitution 121,
+  Flagwaver 122, Minuteman 123, Stars 125, Stripes 126, Robert Fitzgibbons
+  127.
+- **Villains (54):** The Aggressor 128, Onslaught 130, Aviatrix 131, The
+  Besieger 132, Black Scorpion 134, Chiang Six 137, Circuit Board 139, The
+  Cremator 140, The Devil's Knight 143, Eclipse 145, Earthmover 146, Verdant
+  147, Electrocutioner 148, Evil Eye 149, Facade 151, Freak Maker (Dr.
+  Heinrich Vossen) 152, Iron Golem (Gottleib Heydrich) 153, Winston
+  Jefferies 154, Mark Cranston 155, The Ghost 156, Glaciator 157, Glorioso
+  (Iron Eagle) 160, Golden Rod 161, Hellhound 162, Lethalis 165, Ricky 165,
+  Medusa 166, Razor 168, The Mighty Static Man 168, Mr. Plague 170, The
+  Negator 172, Nightwalker 173, Lady Dracula 175, Pestilence 176, Pinpoint
+  177, The Poseur 179, Primal Force 179, Magno 180, Magna 181, Psike-Out
+  183, Rhinok 184, Soundwave 185, Commander Gryybkk 188, Sgt. Toocarth 190,
+  Triple Threat's host William B. Stone 191, Merlin Spellstone 193, Stanley
+  Livingstone 194, Larry Mindstone 195, Tyrano-Rex 198, Vukubbu 198, U235
+  201, Undertow 203, The Usurper 205, Vehement 209.
+- **Adventures (9):** Doctor Morrisey 212, The Protector 212, Chang Tsu
+  215, Gollock 215-217, Emilio the Mouse 221, Cindy, Dion and Mark the
+  Psionic Zombies 222, Little Tom 222.
+
+Fifteen of these are heroes or anti-heroes by the Quick Find's own grouping
+(the Sentinels, Hellhound, Lethalis, Ricky, the Negator, Pinpoint, Rhinok,
+Tyrano-Rex, Spike, the Protector, Gollock, Doctor Morrisey), plus the Jury.
+
+**Generic blocks (9):** Typical S.C.R.E.T. Agent 42 and Team Leader 44,
+Average DT-Alien 61, Typical Drop Team Non-Super Operative 68, Typical Drop
+Team Super Villain Agent 69, Typical Liaison 70, Experiment Created
+Vampires 175, the Usurper's Legion Typical Super-Powered Officer 206,
+Average S.W.A.T. Officer 212. Gryybkk and Toocarth are named but are also
+presented as the typical female and male Toogarthian.
+
+### Organisations and teams (10)
+
+The Jury 18, S.C.R.E.T. 42, Brotherhood of Armageddon 46, Dark Tribunal 48,
+Fabricators Inc. 63, JP Gang 89, Dread Micro Wizards of Chaos 92, Masters
+of Speed 100, Sentinels of Liberty and Justice 119, the Usurper's Nation
+203; plus the Temple of the Dragon King 217 in an adventure. Several carry
+a points build under the rules of 34-41 (the USA S.C.R.E.T. agency and the
+Dark Tribunal print their totals).
+
+### Gear, vehicles and robots (printed page)
+
+- **Fabricators catalogue, 29 entries (80-88).** Weapons (15): VK-421
+  Vibro-Blade Claw Gloves, VK-431 Vibro-Sabre, VK-441 Vibro-Knife, FW-135
+  Neural Stun Dart Pistol (80); FW-120 Electranet Pistol, FW-220 Electranet
+  Rifle, FW-220-A Electranet Bow and Arrow, FW-255 Plume Cannon (81);
+  FW-168 Air Densifier Barrier Pistol, FW-170 Barrier Shield Wrist Band,
+  FW-270 Orbiting Anti-Grav Jet Ball Lasers (82); FW 24 Mini-Laser Turrets,
+  FWI 1000 Internal Laser Defense System, FW 61S and FW 62A Mini-Missile
+  Launchers (83). Vehicle systems (3): FV 200 Caltrop Dispenser (83), FV
+  220 Smoke Screen Dispenser and an Oil Slick Dispenser the cache also
+  numbers FV 220 (84). Special equipment (4): FS-34 Stealth Boots, WS-12
+  High Velocity Mini Jet Pack (84), WS-12MC mentally controlled jet pack,
+  FW-501WS Armored Jet Cycle (85). Body armor (2): FA-70FF and FA-70
+  Flexi-Steel (86). Robots (5): WS-53 Anti-Grav Surveillance Ball, WS-53A
+  Mini-Spy Robot (86), FVR-12A Virtual Reality control suit, FVR-12B
+  Battle-Bot (87), FSR-200 Sentry Robot (88). Each prints a Purchase Price
+  as a level and most a monetary value as well.
+- **Dark Tribunal (62-63).** Psionic Communicators, Translator, Anti-Gravity
+  Flight Harness, Robes of Judgement, Power Gloves, DT Hovercraft, a DT
+  bionics note; weapons: Ion Blaster, Laser Pistol, Laser Rifle (light),
+  Pulse Laser Rifle (heavy), Particle Beam Rifle (heavy). The five weapons
+  print range, damage, clip, weight, and a cost line saying not generally
+  available.
+- **S.C.R.E.T. (44-45).** Verne Corp. Dragoon armored personnel carrier,
+  Cyberworks Network Thunderclap sonic cannon tank, a modified AH-1G Huey
+  Cobra helicopter, EX-7 Equalizer exoskeleton, EX-9 Super exoskeleton.
+- **Masters of Speed (110-114).** The travelling base, a nuclear-powered
+  semi truck with locations and weapon systems.
+- **The Usurper (206-208).** A one-off laser-resistant power armor, the
+  Mark II Vanquisher combat robot, the Mark I Destroyer prototype, the H.D.
+  Android prototype.
+- **Personal items inside a villain's entry:** Chiang Six's magic tattoos
+  (138), Golden Rod's enchanted rod (161), Soundwave's sonic disrupter and
+  wave-rider (187), the Aggressor's weapons (128-129), Vukubbu's enchanted
+  weapon (198), the Talisman of the Dragon King (215).
+
+### Zero of these, and how that was checked
+
+- **Super abilities: 0 defined, 15 named as new.** No page carries an
+  ability roster or a run of ability blocks: there is no line-start
+  `Duration:` anywhere in the book, and every `Range:` line is a weapon.
+  Sixteen blocks say to see this book's new super abilities section, and
+  no such section exists in this printing; the pages a 1992 reader would
+  look on now hold the Jury. The names: Divine Aura, Multiple Lives, Gem
+  Power, Holographic Memory Projection, Multiple Beings, Bio-Ghost Touch
+  (with Sonic Speed), Spin at Extraordinary Speed, Slow-Motion Control,
+  Control Static Electricity, Negate Super Powers (twice), Insect Control,
+  Manipulate Kinetic Energy, Alter Facial Features and Physical Stature,
+  Control Radiation, Alter Physical Body. The Ghost's Dimension Room is
+  described inside his own entry (155-156).
+- **Spells: 0.** `P.P.E.` appears on 19 pages, all pool figures in blocks.
+- **Psionic powers: 0.** `I.S.P.` appears on 16 pages, all pools.
+- **Skills: 0.** No skill-definition shape; blocks list existing skills.
+- **Power categories and character creation: 0.** The only creation rules
+  are for organisations (34-41). No class, no O.C.C. or R.C.C. heading.
+- **Experience tables: 0.**
+- **Random tables: few and small.** The two knock-down tables (15), the
+  point-blank side-effects table (17), a caltrop result table printed twice
+  (84 and 114), and short percentile tables inside the Negator (172),
+  Pestilence (175-176), Mr. Plague or Tyrano-Rex (196) and the Legion
+  officer (207). None is a character-creation table.
+- **Creatures: 1 race block.** Terlin Stats (99) gives dice attributes.
+  The Toogarthians (187-190), the DT-Aliens (61) and the Zylik (Evil Eye,
+  149) are described through their named or average blocks.
+
+## Classes
+
+None. Heroes Unlimited has no O.C.C.; this book adds no power category.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-18. Entries files are in
+the session scratchpad, not the repo. All four table diffs were run, and
+the super-ability names were looked up by name pattern.
+
+### notable_npcs (1209 rows): about 110 new
+
+`node scripts/catalog-diff.mjs --remote --table notable_npcs --entries npcs.json`
+returns **matched 1, missing 119** for 120 entered names (the 110 named
+blocks, the 9 generic ones, and Triple Threat as a name).
+
+- The one match is **Pestilence**, and it is a false match: the held row is
+  system `rifts`, citing Rifts World Book 4: Africa p.23-27, a different
+  character. Name this book's row so it cannot collide.
+- No near-match is the same character. The closest are Big Gun against a
+  held Big Gus (distance 1) and Magno and Magna against a held Magni
+  (distance 1): different characters. Every other nearest row is at
+  distance 2 or more and is a Rifts or Palladium Fantasy name.
+
+### super_abilities: 3 of the 15 named-as-new are held under other names
+
+Looked up by `q.mjs --remote` name patterns, not by the diff script:
+
+| this book names | production holds | from |
+|---|---|---|
+| Divine Aura | Divine Aura (major) | Skraypers p.149 |
+| Multiple Beings | Multiple Beings/Selves (major) | Skraypers p.153 |
+| Negate Super Powers | Negate Super Abilities (major) | Skraypers p.154 |
+| Manipulate Kinetic Energy | Manipulate Kinetic Energy (minor) | Skraypers p.141 |
+| Dimension Room (the Ghost) | Dimensional Room (major) | Powers Unlimited One p.70; not confirmed the same power |
+
+No row matched the patterns for Gem, Holograph, Ghost (Bio-Ghost), Spin,
+Slow, Static, Radiation, Facial, or Alter Physical Body; Insect matched
+only unrelated Insect Powers rows. Multiple Lives was not distinguished
+from the Multiple rows returned. No `super_abilities` row cites this book.
+
+### gear (5966 rows): 41 missing, 0 false gaps
+
+`node scripts/catalog-diff.mjs --remote --table gear --entries gear.json`
+returns **matched 0, missing 41**. Near-matches hand-checked:
+
+| the book prints | nearest held row | verdict |
+|---|---|---|
+| VK-441 Vibro-Knife | Vibro-Knife (rifts, Rifts Ultimate Edition p.259) | new row; a model-coded Fabricators item |
+| DT Psionic Communicator | Telepathic Communicator (rifts, Phase World p.128) | new row |
+| DT Particle Beam Rifle | Particle Beam Rifle (heroes-unlimited, Revised Heroes Unlimited p.209; nightbane, Nightbane RPG p.220) | new row; the DT prefix was added by this survey to keep the Dark Tribunal weapons apart, so read p.63 against the core row before importing |
+| DT Translator, DT Laser Pistol, DT Laser Rifle, DT Ion Blaster, DT Pulse Laser Rifle | TW or other-maker rows at distance 2-5 | new rows; different makers |
+| FW 61S and FW 62A Mini-Missile Launcher | TX-10 Mini-Missile Launcher | new rows |
+
+The five Dark Tribunal weapons carry generic names in the book; a prefix or
+a maker note is needed so they do not merge with the core book's rows of the
+same name.
+
+### vehicles (1032 rows): 13 missing, 1 false gap
+
+`node scripts/catalog-diff.mjs --remote --table vehicles --entries vehicles.json`
+returns **matched 0, missing 14**.
+
+| the book prints | held row | verdict |
+|---|---|---|
+| AH-1G Huey Cobra Helicopter (S.C.R.E.T., 44-45) | AH-1G Huey Cobra (heroes-unlimited, Revised Heroes Unlimited p.225) | **false gap**: the same aircraft; compare the two blocks and add nothing unless this book's differs |
+| Wave-Rider | Wingrider (distance 4) | new row; unrelated |
+| FSR-200 Sentry Robot | DV-15 Sentry-Bot | new row |
+
+EX-7 Equalizer and EX-9 Super Exoskeleton and the Wave-Rider were entered
+in both the gear and the vehicles file; neither table holds them, and
+ruling 7 decides which table takes them.
+
+### creatures (1074 rows): 6 missing, 0 false gaps
+
+`node scripts/catalog-diff.mjs --remote --table creatures --entries creatures.json`
+returns **matched 0, missing 6** (Terlin, Toogarthian, DT-Alien, Experiment
+Created Vampire, Zylik, Entity). No near-match is the same being (Ki-Lin,
+Loogaroo, Bogie are unrelated).
+
+### Rows citing this book: none
+
+`source_book LIKE` either spelling of the title returns 0 rows in each of
+`gear`, `vehicles`, `creatures`, `notable_npcs` and `super_abilities`
+(`q.mjs --remote`, 2026-12-18).
+
+## Extraction plan
+
+Phase 4 costs money; everything above was free. One batch is one PR. All
+NPC batches go through `bestiary-sql.mjs` into `notable_npcs` with
+`system` `heroes-unlimited`.
+
+1. **The Jury, 8 NPCs** (26-33). The 2nd-Edition blocks; keep them apart.
+2. **Brotherhood of Armageddon and Dark Tribunal, 10 NPCs** (46-61).
+   Glyph page cache p047; digits on p047.
+3. **Fabricators Inc. and JP Gang, 8 NPCs** (72-76, 89-91). Digits on
+   cache p070, p071, p076.
+4. **Dread Micro Wizards and Masters of Speed, 14 NPCs** (94-118). Digits
+   on cache p096, p105, p106, p110.
+5. **Sentinels of Liberty and Justice, 7 NPCs** (119-127). Digits on cache
+   p121, p122, p126.
+6. **Villains A to F, 20 NPCs** (128-156: Aggressor through the Ghost).
+   Glyph pages cache p132, p143, p147; digits on p130, p143, p151, p156.
+7. **Villains G to P, 16 NPCs** (157-179: Glaciator through the Poseur).
+   Glyph page cache p167; digits on p176.
+8. **Villains P to V, 18 NPCs** (179-209: Primal Force through Vehement).
+   Glyph pages cache p187, p198.
+9. **Adventure NPCs, 9** (212-222).
+10. **Fabricators catalogue, about 23 gear rows** (80-86) via `rows-sql.mjs`,
+    after the gear diff is run.
+11. **Dark Tribunal and S.C.R.E.T. gear, about 12 gear rows** (44-45, 62-63).
+12. **Vehicles and robots, about 12** (the 3 S.C.R.E.T. vehicles, DT
+    Hovercraft, FW-501WS Jet Cycle, FVR-12B Battle-Bot, FSR-200 Sentry
+    Robot, the Masters of Speed truck, the Usurper's three robots) via
+    `vessel-sql.mjs`, after the vehicle diff is run.
+
+What is deliberately left, with the reason for each:
+
+- Combat clarifications and optional damage rules (10-17) - rules prose and
+  small tables; no table holds them.
+- Organisation creation rules (34-41) - a points system for building an
+  agency; no table holds it.
+- Organisation lore, bases and floor plans (the Byrne Building, the two
+  Masters of Speed bases, the Temple) - lore.
+- The 9 generic blocks - recommended left (ruling 2).
+- The 15 new super abilities - not defined in this printing; nothing to
+  transcribe.
+- Personal items inside a villain's entry - they ride in the NPC row's
+  equipment text.
+- The three adventures (211-222) - scenario prose; only their NPCs go in.
+- The character sheet and the house ads.
+
+## Rulings this import needs from Nate
+
+1. **Import the roster at all.** Recommended: yes, as `notable_npcs` rows
+   with `system` `heroes-unlimited`; the catalog holds five such rows from
+   the core book, and this would be the first large set. Not taken: mark
+   the book `excluded` as an NPC-only book.
+2. **Generic blocks** (typical agent, average alien, typical liaison and so
+   on). Recommended: leave them; they are ranges, not characters. Not
+   taken: `creatures` rows.
+3. **Heroes in the roster** (the Sentinels, the Jury, the anti-heroes).
+   Recommended: import them with the villains; the table has no villain
+   flag and the alignment says it. Not taken: villains only.
+4. **Blocks that name an ability the book no longer defines.** Recommended:
+   store the ability name as printed in the block's powers text and link
+   nothing; where production holds the power under a Skraypers name, say so
+   in the PR, not in the row. Not taken: creating stub `super_abilities`
+   rows with no description.
+5. **The Terror Triplets.** Recommended: one row for the three, as printed.
+   Not taken: three identical rows.
+6. **Triple Threat.** Recommended: four rows (the host William B. Stone and
+   the three entities), each naming the others. Not taken: one row.
+7. **Robots and exoskeletons: vehicles or gear.** Recommended: machines
+   with their own speed and weapon systems as `vehicles`; worn exoskeletons
+   and body armor as `gear`, following how the core book's rows are held
+   (check two of them first).
+8. **Fabricators prices.** Recommended: the monetary value as the cost and
+   the purchase level in `cost_note`. Not taken: null cost.
+9. **`published` year.** Registered as 1992, the first copyright year; the
+   text is the 2005 revision in a 2017 PDF. Say if 2005 is wanted.
+
+## What the schema may not express
+
+Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+
+- An organisation (name, size, feature build, point total, members) has no
+  table; ten of them are the spine of this book.
+- A team or duo relation between NPC rows (Medusa and Razor, the three
+  entities of Triple Threat) exists only as text in `allies`.
+- A price stated as a service level, not money (Fabricators, 79).
+- A block shared by several named characters (the Terror Triplets).
+- A `notable_npcs` row cannot say it is a hero, a villain or an anti-hero
+  apart from its alignment text.
+
+## Not verified
+
+- `source-coverage.mjs --remote` was not run; the book has no line there
+  until a row cites it.
+- The entry names in the gear, vehicle and creature diffs come from heading
+  lines in the cache, not from renders.
+- No stat figure was read. Blocks were located and counted; pages are the
+  cache page of the first stat line, and names come from the Quick Find and
+  the block's own alias line.
+- Voltaic and Bellicose were paired with their real names by inference.
+- The cache gives Jackhammer (89) and Pinpoint (177) the same real name;
+  not read on a render.
+- The second FV 220 code (84) and the small-table list under *Zero of
+  these* are from the cache, not a render.
+- The Jury section being the 2005 addition rests on its Contents typeface,
+  the missing new-abilities section and the copyright years; the book does
+  not say so on the pages read.
+- Item counts for the Dark Tribunal and S.C.R.E.T. gear are from heading
+  lines in column-ordered text, not from a render.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-18 | `pal/docs/aliens-unlimited-and-two-more-surveys` | cache built (232 pp, text layer), registered in books.json, survey written |
+
+### What remains
+
+Everything in the extraction plan. `source-coverage.mjs --remote` was not run on the
+survey date; the book has no per-book line until a row cites it.
