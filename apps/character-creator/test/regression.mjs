@@ -3109,6 +3109,10 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 // Rifts China 2 joined on 2026-10-02: its 29 Chi-Gung powers are `Special`,
 // reached only by the Chi-Gung Seng Ren naming them - Africa's case exactly -
 // and ~070-china-2-chi-gung-systems.sql restores the tag the untags clear.
+//
+// Aliens Unlimited joined on 2026-12-19: a Heroes Unlimited book, so its two
+// powers (~653-aliens-unlimited-psionics-skills.sql) carry heroes-unlimited,
+// and that file sorts after both untags, so a rebuild keeps the tag.
 {
   const q = (sql) => {
     const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json',
@@ -3127,7 +3131,7 @@ check('a hit on armour the character does not have is refused', noArmor.status =
   catch (e) { err = e.message; }
   check('psionic powers are readable for the game-tag check', rows.length > 0, err || 'no rows');
 
-  const gameOf = (book, category) => (/^(Powers Unlimited |Revised Heroes Unlimited)/.test(book || '') ? 'heroes-unlimited'
+  const gameOf = (book, category) => (/^(Powers Unlimited |Revised Heroes Unlimited|Aliens Unlimited )/.test(book || '') ? 'heroes-unlimited'
     : /^Nightbane RPG/.test(book || '') ? 'nightbane'
       : /^Rifts Dimension Book 2: Phase World/.test(book || '') ? 'rifts'
         : /^Rifts World Book 12: Psyscape/.test(book || '') && ['Mind Bleeder', 'Super'].includes(category) ? 'rifts'
