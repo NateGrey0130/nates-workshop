@@ -1,8 +1,8 @@
 # Villains Unlimited — survey
 
-**Status:** `importing` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33); batch 2a shipped: the Brotherhood of Armageddon's 2 and the Dark Tribunal's first 3 notable NPCs (printed 46-47, 52-56); batch 2b shipped: the Dark Tribunal's next 5 notable NPCs (printed 56-61). About 90 more named hero and villain stat blocks, about 45 gear rows and about 12 vehicles and robots remain; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
+**Status:** `importing` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33); batch 2a shipped: the Brotherhood of Armageddon's 2 and the Dark Tribunal's first 3 notable NPCs (printed 46-47, 52-56); batch 2b shipped: the Dark Tribunal's next 5 notable NPCs (printed 56-61); batch 3 shipped: Fabricators Inc.'s 4 and the JP Gang's 4 notable NPCs (printed 71-77, 89-92). About 85 more named hero and villain stat blocks, about 45 gear rows and about 12 vehicles and robots remain; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
 
-**Rows citing this book:** notable_npcs 18
+**Rows citing this book:** notable_npcs 26
 
 Slug `villains-unlimited`. Cached 2026-12-18 from
 `HU - Villians Unlimited - 2E - PAL501P.pdf` (the file name misspells the
@@ -480,10 +480,11 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-19 | `pal/data/villains-unlimited-jury` | `~629-villains-unlimited-jury.sql`: 8 notable NPCs (Robert Colling, Doctor George Crocker, Judge Richard Mailer, Overman, The Goddess, Black Sapphire, Space Warder, Captain Noble; printed 25-33) and their 14 `stat_attacks`; none held by production (`catalog-diff --remote` 2026-12-19: 0 of 15 names and real names matched). Applied `--remote` before the merge. Power categories as printed in `race`; abilities by printed name in `super_powers`, nothing linked; the Goddess's Manipulate Kinetic Energy is the name production holds from Skraypers p.141. Space Warder's flight figures and Overman's hands-only natural A.R. 12 ride in `bonuses_note`. No differing figures recorded; no app gap filed |
 | 2026-12-19 | `pal/data/villains-unlimited-armageddon-tribunal-a` | `~630-villains-unlimited-armageddon-tribunal-a.sql`: 5 notable NPCs (Adolf Hoffmeijer 46-47, Death Witch (Hilda Hertz) 47, Divine Master 52-53, Phantom Panther 53-54, Gemstone 54-56) and their 12 `stat_attacks`; none held by production (`catalog-diff --remote` 2026-12-19: 0 matched, 5 missing). Applied `--remote` before the merge. Cache p047 (printed 46) is glyph-corrupt and digit-substituted, so Adolf's block was read off a render; Death Witch's bonuses and Phantom Panther's stats were checked against renders. Abilities by printed name in `super_powers`, nothing linked: Divine Aura is the name production holds from Skraypers p.149; Multiple Lives and Gem Power are not held. The rest of batch 2 (the Dark Tribunal's remaining blocks, 57-60) is a later row; the Average DT-Alien block (61) and the Dark Tribunal gear (62-63) are not in it. No app gap filed |
 | 2026-12-19 | `pal/data/villains-unlimited-tribunal-b` | `~631-villains-unlimited-tribunal-b.sql`: 5 notable NPCs (Holo 56-57, Plexor 57-58, The Grand Inquisitor 58-60, Quo 60-61, Big Gun 61) and their 1 `stat_attacks` row (the Inquisitor's surgical short sword); none held by production (`catalog-diff --remote` 2026-12-19: 0 matched, 5 missing). Applied `--remote` before the merge. No page of cache p058-p062 is flagged; every stat figure was still checked against renders of printed 57, 59, 60 and 61. Abilities by printed name in `super_powers`, nothing linked: Multiple Beings is the ability production holds as Multiple Beings/Selves from Skraypers p.153; Holographic Memory Projection and Extraordinary Hearing are not held. The Average DT-Alien block (61) and the Dark Tribunal gear (62-63) are not in it. No app gap filed |
+| 2026-12-19 | `pal/data/villains-unlimited-fabricators-jp-gang` | `~632-villains-unlimited-fabricators-jp-gang.sql`: 8 notable NPCs (The Fabricator 71-72, Damon Lazaris 72-73, Voltaic 73-75, Bellicose 75-77, Jackhammer 89-90, Ping 90-91, Pong 91, The Reader 91-92) and their 3 `stat_attacks` (Voltaic's electrical expulsion, Jackhammer's auto mag and manriki-gusari); none held by production (`catalog-diff --remote` 2026-12-19: none of the eight; `q.mjs --remote` 2026-12-19: no slug or name taken). Applied `--remote` before the merge. Cache p076 (printed 75) carries letters in digit slots and was read off a render whole; printed 76, 89 and 90 were read off renders too. Abilities by printed name in `super_powers`, nothing linked; none is one production holds under a Skraypers name. The Drop Team and Liaison blocks (68-70) and the catalogue (79-88) are not in it. No app gap filed |
 
 ### What remains
 
-Extraction plan batches 2-12. `source-coverage.mjs --remote` was not run.
+Extraction plan batches 4-12. `source-coverage.mjs --remote` was not run.
 
 ### Facts from the batches, for a later ruling
 
@@ -503,3 +504,10 @@ Extraction plan batches 2-12. `source-coverage.mjs --remote` was not run.
   introduction put him in charge of security at the Vancouver compound; his
   Occupation line prints the California compound. `title` carries the
   heading, `occ` the Occupation line, and the description says so.
+- **Jackhammer and Pinpoint share a printed real name** (89, 177). Both
+  blocks print Jonathan Lewis. Jackhammer's row stores it as printed and
+  says so in `bonuses_note`; Pinpoint is a later batch.
+- **Fabricators Inc.'s two armors print different figures** (71, 73). The
+  Fabricator's FA-70FF is A.R. 14, S.D.C. 150; Lazaris' FA-70 is A.R. 15,
+  S.D.C. 200. Each row keeps its own; the catalogue entry (79-88) is a later
+  batch and may settle which is which.
