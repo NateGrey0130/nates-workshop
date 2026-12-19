@@ -1,8 +1,8 @@
 # Mutant Underground — survey
 
-**Status:** `importing` — 8 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-18)
+**Status:** `importing` — 12 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-18)
 
-**Rows citing this book:** notable_npcs 8
+**Rows citing this book:** notable_npcs 12
 
 Slug `mutant-underground`. Cached 2026-12-18 from
 `HU - Mutant Underground - PAL520P.pdf`, 104 PDF pages, **text layer**.
@@ -393,6 +393,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/docs/aliens-unlimited-and-two-more-surveys` | cache built (104 pp, text layer), registered in books.json, survey written |
 | 2026-12-18 | `pal/data/mutant-underground-mtf-savage-hunt` | `~623-mutant-underground-mtf-lost-company.sql`: 4 notable NPCs (T-Luv, DC, Savage, Hunt; printed 41-43, 47-50) and their 14 `stat_attacks`, every figure off a render; notable_npcs 1209 to 1213 in production. Applied `--remote` before the merge. Savage's night state and Hunt's were-form ride in `bonuses_note` |
 | 2026-12-18 | `pal/data/mutant-underground-lost-company-a` | `~624-mutant-underground-lost-company-a.sql`: 4 notable NPCs (Amador, Lone Shark, Ballista, The Bard; printed 50-58) and their 17 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge. Lone Shark's were-form rides in `bonuses_note`; Amador's four devices ride in his equipment text and attacks, not gear rows. No app gap filed |
+| 2026-12-18 | `pal/data/mutant-underground-lost-company-b` | `~625-mutant-underground-lost-company-b.sql`: 4 notable NPCs (Rampage, Minion, Frostbite, Foresight; printed 58-64) and their 7 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge; notable_npcs 1221 in production after it. Rampage's berserk state and Frostbite's ice form ride in `bonuses_note`. No app gap filed |
 
 Facts from this batch for a later ruling: Lone Shark's block marks one set
 of figures with an asterisk and explains it twice, as underwater figures at
@@ -401,8 +402,7 @@ row follows the bonuses' reading and records both.
 
 ### What remains
 
-The rest of the extraction plan: Rampage, Minion, Frostbite and Foresight
-from batch 2, then batches 3 and 4. `source-coverage.mjs --remote` (run
+The rest of the extraction plan: batches 3 and 4. `source-coverage.mjs --remote` (run
 2026-12-18, before the registration) lists `mutant-underground` among the
 caches not in the registry, so it has no per-book line until a row cites
 it. That run's BACKLOG block, none of it this book's:
