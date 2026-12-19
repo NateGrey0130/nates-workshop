@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~630-villains-unlimited-fabricators-weapons.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~647-villains-unlimited-fabricators-weapons.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -32,4 +32,4 @@ SELECT 'all 15 gear rows are in' AS assertion, count(*) AS got, 15 AS want
   FROM gear WHERE slug IN ('vk-421-vibro-blade-claw-gloves', 'vk-431-vibro-sabre', 'vk-441-vibro-knife', 'fw-135-neural-stun-dart-pistol', 'fw-120-electranet-pistol', 'fw-220-electranet-rifle', 'fw-220-a-electranet-bow-and-arrow', 'fw-255-plume-cannon', 'fw-168-air-densifier-barrier-pistol', 'fw-170-air-densifier-barrier-shield-wrist-band', 'fw-270-orbiting-anti-grav-jet-ball-lasers', 'fw-24-mini-laser-turrets', 'fwi-1000-internal-laser-defense-system', 'fw-61s-mini-missile-launcher', 'fw-62a-mini-missile-launcher') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~630-villains-unlimited-fabricators-weapons.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~647-villains-unlimited-fabricators-weapons.sql');
