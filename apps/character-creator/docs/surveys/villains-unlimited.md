@@ -1,8 +1,8 @@
 # Villains Unlimited — survey
 
-**Status:** `importing` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33); batch 2a shipped: the Brotherhood of Armageddon's 2 and the Dark Tribunal's first 3 notable NPCs (printed 46-47, 52-56); batch 2b shipped: the Dark Tribunal's next 5 notable NPCs (printed 56-61); batch 3 shipped: Fabricators Inc.'s 4 and the JP Gang's 4 notable NPCs (printed 71-77, 89-92); batch 4a shipped: the Dread Micro Wizards of Chaos's 5 notable NPCs and the Terlin race as 1 creature (printed 94-99); batch 4b shipped: the Masters of Speed's first 4 notable NPCs (printed 100-107). About 76 more named hero and villain stat blocks, about 45 gear rows and about 12 vehicles and robots remain; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
+**Status:** `importing` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33); batch 2a shipped: the Brotherhood of Armageddon's 2 and the Dark Tribunal's first 3 notable NPCs (printed 46-47, 52-56); batch 2b shipped: the Dark Tribunal's next 5 notable NPCs (printed 56-61); batch 3 shipped: Fabricators Inc.'s 4 and the JP Gang's 4 notable NPCs (printed 71-77, 89-92); batch 4a shipped: the Dread Micro Wizards of Chaos's 5 notable NPCs and the Terlin race as 1 creature (printed 94-99); batch 4b shipped: the Masters of Speed's first 4 notable NPCs (printed 100-107); batch 4c shipped: the Masters of Speed's last 3 and their 2 connected characters, 5 notable NPCs (printed 107-110, 117-118). About 71 more named hero and villain stat blocks, about 45 gear rows and about 12 vehicles and robots remain; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
 
-**Rows citing this book:** notable_npcs 35, creatures 1
+**Rows citing this book:** notable_npcs 40, creatures 1
 
 Slug `villains-unlimited`. Cached 2026-12-18 from
 `HU - Villians Unlimited - 2E - PAL501P.pdf` (the file name misspells the
@@ -483,10 +483,11 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-19 | `pal/data/villains-unlimited-fabricators-jp-gang` | `~632-villains-unlimited-fabricators-jp-gang.sql`: 8 notable NPCs (The Fabricator 71-72, Damon Lazaris 72-73, Voltaic 73-75, Bellicose 75-77, Jackhammer 89-90, Ping 90-91, Pong 91, The Reader 91-92) and their 3 `stat_attacks` (Voltaic's electrical expulsion, Jackhammer's auto mag and manriki-gusari); none held by production (`catalog-diff --remote` 2026-12-19: none of the eight; `q.mjs --remote` 2026-12-19: no slug or name taken). Applied `--remote` before the merge. Cache p076 (printed 75) carries letters in digit slots and was read off a render whole; printed 76, 89 and 90 were read off renders too. Abilities by printed name in `super_powers`, nothing linked; none is one production holds under a Skraypers name. The Drop Team and Liaison blocks (68-70) and the catalogue (79-88) are not in it. No app gap filed |
 | 2026-12-19 | `pal/data/villains-unlimited-micro-wizards` | `~633-villains-unlimited-micro-wizards.sql`: 5 notable NPCs (The Terror Triplets 94-95, one row for Billy, Bobby and Bud as printed; Mikey 95-96; Big Goobler 96-97; Little Foobie 97-98; Debbie Lou 98) and their 7 `stat_attacks`, plus the Terlin race block (98-99) as 1 `creatures` row, `playable` 0; none held by production (`catalog-diff --remote` 2026-12-19: none matched; `q.mjs --remote` 2026-12-19: no slug or name taken). Applied `--remote` before the merge. Cache p096 (printed 95) carries letters in digit slots and was read off a render whole; printed 94, 96 and 98 were checked on renders. Spells by printed name in `magic`, nothing linked; no super ability here is one production holds under a Skraypers name. Gremlin, which the diff matched, is a separate race and gets no row; the other beings named on 92-99 have no race block. The Masters of Speed (100-118) are a later batch. No app gap filed |
 | 2026-12-19 | `pal/data/villains-unlimited-masters-of-speed-a` | `~634-villains-unlimited-masters-of-speed-a.sql`: the Masters of Speed's first 4 notable NPCs (Hellbent 100-102, Cheetah 102-104, Fullbore 104-106, Whiplash 106-107) and their 8 `stat_attacks`; none held by production (`catalog-diff --remote` 2026-12-19: none matched; the four slugs free in production). Applied `--remote` before the merge. Folio 104 confirmed on a render of PDF page 105; cache p105 and p106 (printed 104-105) carry letters in digit slots and were read off renders whole, and Hellbent's block (101) was checked on a render. Speed is printed in mph, never as a Spd attribute, so it rides in `bonuses_note` and `super_powers`. Abilities by printed name in `super_powers`, nothing linked: Hellbent's Sonic Speed and Bio-Ghost Touch are not held; Fullbore's block names manipulate kinetic energy (held under that name from Skraypers) only as a counter to him, not as his power. The rest of the team (108-110, 117-118) and both bases (110-116) are not in it. No app gap filed |
+| 2026-12-19 | `pal/data/villains-unlimited-masters-of-speed-b` | `~635-villains-unlimited-masters-of-speed-b.sql`: 5 notable NPCs (Whirligig 107-108, The Blur 108-109, Slo-Mo 109-110, George Celski 117-118, Spike the Monkey 118) and their 6 `stat_attacks`; none held by production (`catalog-diff --remote` 2026-12-19: none matched; the five slugs free in production). Applied `--remote` before the merge. Folio 109 confirmed on a render of PDF page 110; cache p110 (printed 109, The Blur) carries letters in digit slots and was read off a render whole, and Slo-Mo's block (110) was checked on a render. Abilities by printed name in `super_powers`, nothing linked: Spin at Extraordinary Speed and Slow-Motion Control are not held; none of the five names a power production holds under a Skraypers name. Whirligig's and The Blur's speeds are printed in mph, so they ride in `bonuses_note`. Neither base (110-116) is in it. No app gap filed |
 
 ### What remains
 
-Extraction plan batch 4's rest of the Masters of Speed (108-110, 117-118), and batches 5-12.
+Extraction plan batches 5-12.
 `source-coverage.mjs --remote` was not run.
 
 ### Facts from the batches, for a later ruling
@@ -526,3 +527,11 @@ Extraction plan batch 4's rest of the Masters of Speed (108-110, 117-118), and b
 - **Cheetah's height and weight do not convert** (102). Her block prints
   5 ft 8 in as 1.6 m and her weight as 58.5 m. The row keeps the height as
   printed and says so, and reads the weight as kg.
+- **Whirligig's height does not convert either** (108). His block prints
+  5 ft 8 in as 1.65 m; the row keeps it as printed and says so.
+- **George Celski's and Spike's weights are printed in m** (117, 118):
+  67.5 m and 6.8 m. Both rows read them as kg and say so.
+- **Two blocks repeat another block's lines** (117-118). Celski's
+  occupation line and most of his skill list repeat Cheetah's block nearly
+  word for word; Spike's vehicle and body armor lines repeat Celski's. Both
+  rows store them as printed and say so.
