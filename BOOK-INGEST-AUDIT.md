@@ -8137,3 +8137,35 @@ the frontmatter reference above, read 2026-12-18.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a Pact Witch player records the four
 abilities or the bonus power, and their numbers, by hand from the description.
+
+### F173 - low - a robot's own attributes, attacks and combat bonuses have no shape in vehicles, so the Usurper's three robots fight from prose
+
+Villains Unlimited, printed 206-209, prints the Usurper's Mark II Vanquisher,
+Mark I Destroyer and H.D. Android as self-directed machines: each has its own
+P.S., P.P. and Spd, an I.Q., a number of attacks per melee, bonuses to
+initiative, strike, parry, dodge, damage and roll, a punch and kick damage
+list, a critical strike range and a skill program at fixed percentages. The
+same book's FVR-12B Battle-Bot and FSR-200 Sentry Robot (87-89) print the
+same shape.
+
+`vehicles` (`db/schema.sql`, read 2026-12-19) holds speed, size, S.D.C. or
+M.D.C., A.R., cost and a `description`, and `vehicle_weapons` holds weapon
+systems; nothing holds a machine's own attributes or combat figures, because
+the vessel shape was built for a machine a pilot drives. So
+`apps/character-creator/db/~651-villains-unlimited-vehicles-robots-b.sql`
+(branch `pal/data/villains-unlimited-vehicles-robots-b`), like `~650-` before
+it, writes every one of those figures into `description`. A G.M. running a
+Vanquisher reads its attacks and bonuses out of a paragraph, and nothing can
+roll its strike or count its attacks. Production holds 160 `vehicles` rows of
+class `robot`, 2 of them Heroes Unlimited, and 31 of the 160 whose description says
+`attacks per melee` (`q.mjs --remote`, 2026-12-19, a pattern count); how many
+of the Rifts ones are autonomous rather than piloted was **not read**.
+
+**Proposal:** none to build now. If wanted, an autonomous machine could be a
+`notable_npcs` row linked to its vehicle row, using the stat block shape that
+already carries attributes, attacks and `stat_attacks`. **Posture:**
+documentation only; no schema, no data, no code, no new gate. **Evidence:**
+the schema, the script and the counts above, read 2026-12-19.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. runs a robot from its description.

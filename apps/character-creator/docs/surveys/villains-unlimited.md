@@ -1,8 +1,8 @@
 # Villains Unlimited — survey
 
-**Status:** `importing` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33); batch 2a shipped: the Brotherhood of Armageddon's 2 and the Dark Tribunal's first 3 notable NPCs (printed 46-47, 52-56); batch 2b shipped: the Dark Tribunal's next 5 notable NPCs (printed 56-61); batch 3 shipped: Fabricators Inc.'s 4 and the JP Gang's 4 notable NPCs (printed 71-77, 89-92); batch 4a shipped: the Dread Micro Wizards of Chaos's 5 notable NPCs and the Terlin race as 1 creature (printed 94-99); batch 4b shipped: the Masters of Speed's first 4 notable NPCs (printed 100-107); batch 4c shipped: the Masters of Speed's last 3 and their 2 connected characters, 5 notable NPCs (printed 107-110, 117-118); batch 5 shipped: the Sentinels of Liberty and Justice's 7 notable NPCs (printed 119-127); batch 6a shipped: the villains' first 5 notable NPCs, the Aggressor to Black Scorpion (printed 128-134); batch 6b shipped: the villains' next 5 notable NPCs, Chiang Six to Eclipse (printed 137-145); batch 6c shipped: the villains' next 7 notable NPCs, Earthmover to the Iron Golem (printed 145-154); batch 6d shipped: the villains' next 7 notable NPCs, Winston Jefferies to Hellhound (printed 154-164); batch 6e shipped: the villains' next 7 notable NPCs, Lethalis to the Negator (printed 164-173); batch 6f shipped: the villains' next 8 notable NPCs, Nightwalker to Magna (printed 173-181); batch 6g shipped: the villains' next 5 notable NPCs, Psike-Out to Sgt. Toocarth (printed 183-190); batch 6h shipped: the villains' next 6 notable NPCs, Triple Threat as four rows, Tyrano-Rex and Vukubbu (printed 190-199); batch 6i shipped: the villains' last 4 notable NPCs, U235 to Vehement (printed 199-209); batch 9 shipped: the adventures' 9 notable NPCs, Doctor Morrisey to Little Tom (printed 212-222); batch 10a shipped: the Fabricators catalogue's 15 weapons, VK-421 to FW 62A, as 15 gear rows (printed 80-83); batch 10b shipped: the Fabricators catalogue's vehicle systems, special equipment, body armor and small robots, FV 200 to FVR-12A, as 11 gear rows (printed 83-87); batch 11 shipped: the Dark Tribunal's 10 items and weapons and the S.C.R.E.T. agency's 2 KLS exoskeletons as 12 gear rows (printed 45, 62-63); batch 12a shipped: the S.C.R.E.T. agency's 3 vehicles, the DT Hovercraft and the Fabricators catalogue's jet cycle and 2 robots as 7 vehicles rows (printed 44-45, 62, 85-89). Every named hero and villain stat block is in; the rest of batch 12's vehicles and robots remain; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
+**Status:** `imported` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33); batch 2a shipped: the Brotherhood of Armageddon's 2 and the Dark Tribunal's first 3 notable NPCs (printed 46-47, 52-56); batch 2b shipped: the Dark Tribunal's next 5 notable NPCs (printed 56-61); batch 3 shipped: Fabricators Inc.'s 4 and the JP Gang's 4 notable NPCs (printed 71-77, 89-92); batch 4a shipped: the Dread Micro Wizards of Chaos's 5 notable NPCs and the Terlin race as 1 creature (printed 94-99); batch 4b shipped: the Masters of Speed's first 4 notable NPCs (printed 100-107); batch 4c shipped: the Masters of Speed's last 3 and their 2 connected characters, 5 notable NPCs (printed 107-110, 117-118); batch 5 shipped: the Sentinels of Liberty and Justice's 7 notable NPCs (printed 119-127); batch 6a shipped: the villains' first 5 notable NPCs, the Aggressor to Black Scorpion (printed 128-134); batch 6b shipped: the villains' next 5 notable NPCs, Chiang Six to Eclipse (printed 137-145); batch 6c shipped: the villains' next 7 notable NPCs, Earthmover to the Iron Golem (printed 145-154); batch 6d shipped: the villains' next 7 notable NPCs, Winston Jefferies to Hellhound (printed 154-164); batch 6e shipped: the villains' next 7 notable NPCs, Lethalis to the Negator (printed 164-173); batch 6f shipped: the villains' next 8 notable NPCs, Nightwalker to Magna (printed 173-181); batch 6g shipped: the villains' next 5 notable NPCs, Psike-Out to Sgt. Toocarth (printed 183-190); batch 6h shipped: the villains' next 6 notable NPCs, Triple Threat as four rows, Tyrano-Rex and Vukubbu (printed 190-199); batch 6i shipped: the villains' last 4 notable NPCs, U235 to Vehement (printed 199-209); batch 9 shipped: the adventures' 9 notable NPCs, Doctor Morrisey to Little Tom (printed 212-222); batch 10a shipped: the Fabricators catalogue's 15 weapons, VK-421 to FW 62A, as 15 gear rows (printed 80-83); batch 10b shipped: the Fabricators catalogue's vehicle systems, special equipment, body armor and small robots, FV 200 to FVR-12A, as 11 gear rows (printed 83-87); batch 11 shipped: the Dark Tribunal's 10 items and weapons and the S.C.R.E.T. agency's 2 KLS exoskeletons as 12 gear rows (printed 45, 62-63); batch 12a shipped: the S.C.R.E.T. agency's 3 vehicles, the DT Hovercraft and the Fabricators catalogue's jet cycle and 2 robots as 7 vehicles rows (printed 44-45, 62, 85-89); batch 12b shipped: the Masters of Speed travelling base and the Usurper's 3 robots as 4 vehicles rows (printed 110-114, 206-209). Every named hero and villain stat block, and every item, vehicle and robot the extraction plan names, is in; what was left by choice is under *What remains*; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
 
-**Rows citing this book:** gear 38, vehicles 7, notable_npcs 110, creatures 1
+**Rows citing this book:** gear 38, vehicles 11, notable_npcs 110, creatures 1
 
 Slug `villains-unlimited`. Cached 2026-12-18 from
 `HU - Villians Unlimited - 2E - PAL501P.pdf` (the file name misspells the
@@ -441,7 +441,9 @@ What is deliberately left, with the reason for each:
 
 ## What the schema may not express
 
-Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
+Candidates for `BOOK-INGEST-AUDIT.md`; none of these five filed. One gap
+found in the last vehicles batch is filed there: a robot's own attributes,
+attacks and combat bonuses have no shape in `vehicles`.
 
 - An organisation (name, size, feature build, point total, members) has no
   table; ten of them are the spine of this book.
@@ -500,17 +502,52 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-19 | `pal/data/villains-unlimited-fabricators-equipment` | `~648-villains-unlimited-fabricators-equipment.sql`: the Fabricators catalogue's vehicle systems, special equipment, body armor and small robots as 11 `gear` rows (FV 200 Vehicle Caltrop Dispenser 83-84; FV 220 Vehicle Smoke Screen Dispenser, FV 220 Vehicle Oil Slick Dispenser, FS-34 Stealth Boots and WS-12 High Velocity Mini Jet Pack 84; WS-12MC Mentally Controlled Mini Jet Pack 85; FA-70FF and FA-70 Ultra-Lite Flexi-Steel Body Armor, WS-53 Anti-Grav Surveillance Ball 86; WS-53A Mini-Spy Robot 86-87; FVR-12A Armored Virtual Reality Suit 87); none held by production (`catalog-diff --remote` 2026-12-19: 11 missing, every nearest a different item; a keyword sweep for jet packs, caltrops and the product codes found no same item). Applied `--remote` before the merge. Per the 2026-12-18 rulings each row's `cost` is its printed monetary value with the purchase level and PRD plan in `cost_note`, and the surveillance ball, mini-spy robot and control suit are gear while the FW-501WS Jet Cycle, FVR-12B Battle-Bot and FSR-200 Sentry Robot are left for the vehicles batch. The two armors are category `armor` with the catalogue's A.R. and S.D.C. The caltrop result table is not a row. Differing figures: the two FV 220 codes, and the armors' A.R. against the Fabricators NPC blocks (below). No app gap filed |
 | 2026-12-19 | `pal/data/villains-unlimited-tribunal-scret-gear` | `~649-villains-unlimited-tribunal-scret-gear.sql`: 12 `gear` rows, the Dark Tribunal's 5 items (DT Psionic Communicator, DT Translator, DT Anti-Gravity Flight Harness, DT Robes of Judgement, DT Power Gloves, 62) and 5 weapons (DT Ion Blaster, DT Laser Pistol, DT Laser Rifle (light), DT Pulse Laser Rifle (heavy), DT Particle Beam Rifle (heavy), 63), and the S.C.R.E.T. agency's two KLS exoskeletons (EX-7 Equalizer and EX-9 Super Exoskeleton, 45); none held by production (`catalog-diff --remote` 2026-12-19: 0 matched, 12 missing, each nearest another maker's item; a name search for Equalizer, EX-7, EX-9, Judgement and DT found nothing in gear or vehicles). Applied `--remote` before the merge. Folios confirmed on renders of cache p046 and p064. Per the 2026-12-18 rulings the Dark Tribunal rows carry a `DT ` prefix and `dt-` slug, and the worn exoskeletons and the Robes are category `armor`. The weapons' printed "not generally available" cost line rides in `cost_note` with `cost` NULL. The three armor rows keep their printed A.R. and S.D.C. in `ar` and `sdc`; their built-in weapons (the Robes' sickle and bolts, the exoskeletons' blasters, spikes and blades) ride in their descriptions with `damage` NULL, because regression reads dice in `damage` beside `sdc` as a weapon's damage taken for durability. The DT Hovercraft, the three S.C.R.E.T. vehicles (44-45) and the DT bionics note are not in it. Differing figures: the DT Particle Beam Rifle against the core book's (below). No app gap filed |
 | 2026-12-19 | `pal/data/villains-unlimited-vehicles-robots-a` | `~650-villains-unlimited-vehicles-robots-a.sql`: 7 `vehicles` rows with 32 `vehicle_locations` and 17 `vehicle_weapons` (Verne Corp. Dragoon Armored Personnel Carrier 44, Cyberworks Network Thunderclap Sonic Cannon Tank 44-45, AH-1G Huey Cobra (S.C.R.E.T.) 45, DT Hovercraft 62, FW-501WS Armored Jet Cycle 85, FVR-12B Virtual Reality Battle-Bot 87-88, FSR-200 Sentry Robot 88-89); none held by production (`catalog-diff --remote` 2026-12-19: every nearest a different machine; `q.mjs --remote` 2026-12-19: the seven slugs free and no vehicle name carrying Dragoon, Thunderclap, Hovercraft, Jet Cycle, Battle-Bot or Sentry Robot). Applied `--remote` before the merge. Per the 2026-12-18 rulings the machines with their own speed and weapons are `vehicles` rows, the two robots `vehicle_class` `robot`; the Fabricators rows carry the monetary value as `cost` and the purchase level and PRD plan in `cost_note`. Every figure is S.D.C. (`is_mega_damage` 0, the 49 Heroes Unlimited vehicles' convention). The modified Huey Cobra gets its own row because its printed figures differ from the held `ah-1g-huey-cobra` (below). The robots' attributes, combat bonuses and skill programs ride in their descriptions. Differing figures: the S.C.R.E.T. Huey Cobra against the core book's (below). No app gap filed |
+| 2026-12-19 | `pal/data/villains-unlimited-vehicles-robots-b` | `~651-villains-unlimited-vehicles-robots-b.sql`: 4 `vehicles` rows with 31 `vehicle_locations` and 11 `vehicle_weapons` (the Masters of Speed Travelling Base 110-114, printed 112-113 art; the Usurper's Mark II Vanquisher Combat Robot 206-207, Mark I Destroyer Combat Robot prototype 207-208 and H.D. Android prototype 208-209); none held by production (`catalog-diff --remote` 2026-12-19: every nearest a different machine; a name search for Vanquisher, Destroyer, Android, Semi and Masters found only unrelated rows and the generic Semi-Truck (Cab only)). Applied `--remote` before the merge. Per the 2026-12-18 rulings all four are `vehicles` rows, the three machines `vehicle_class` `robot`; every figure is S.D.C. (`is_mega_damage` 0). The semi prints no single main body, so `mdc_main_body` is NULL and the cab and both trailers carry their S.D.C. as locations. The robots' attributes, attacks, combat bonuses and skill programs ride in their descriptions (filed as a finding in `BOOK-INGEST-AUDIT.md`). The home base (114-116), the Usurper's own XLR-5 power armor (in his NPC row) and the Legion officer block (206) are not in it. Differing figures: the Destroyer's and the Android's two kick figures and the Android's speed (below) |
 
 ### What remains
 
-Extraction plan batch 12 (every named stat block, batches 1-9, is in;
-of batch 10 the catalogue's 15 weapons, 80-83, and its 11 vehicle systems,
-special equipment, body armor and small robots, 83-87, are in; batch 11's
-12 Dark Tribunal and S.C.R.E.T. gear rows, 45 and 62-63, are in; of
-batch 12 the S.C.R.E.T. vehicles, the DT Hovercraft, the FW-501WS Armored
-Jet Cycle, the FVR-12B Battle-Bot and the FSR-200 Sentry Robot, 44-45, 62
-and 85-89, are in; the rest of batch 12's vehicles and robots remain).
-`source-coverage.mjs --remote` was not run.
+Nothing the extraction plan names. Every batch, 1 to 12, is in, and the
+book is `imported` (2026-12-19). `source-coverage.mjs --remote` was not run.
+
+**Not imported, by choice** (the reason for each is under *Extraction
+plan*): the combat clarifications and optional damage rules (10-17); the
+organisation creation rules (34-41); organisation lore, bases and floor
+plans (the Byrne Building, the Masters of Speed's home base 114-116, the
+Usurper's nation, the Temple of the Dragon King); the 9 generic blocks; the
+15 super abilities the book names as new and this printing does not define;
+the Toogarthian, DT-Alien, Zylik, Entity and Experiment Created Vampire as
+creatures (no race block is printed for any of them); personal items inside
+a villain's entry (they ride in the NPC row's `weapons_and_equipment`); the
+three adventures' prose; the character sheet and the house ads.
+
+**Choices taken** (Nate, 2026-12-18: every open ruling taken on its
+recommendation):
+
+- Ruling 1: the roster imported as `notable_npcs`, `system`
+  `heroes-unlimited`; not taken, marking the book `excluded`.
+- Ruling 2: the generic blocks left out; not taken, `creatures` rows.
+- Ruling 3: heroes and anti-heroes imported with the villains; not taken,
+  villains only.
+- Ruling 4: an ability the book no longer defines is stored by its printed
+  name and linked to nothing; where production holds it under a Skraypers
+  name the ledger says so; not taken, stub `super_abilities` rows.
+- Ruling 5: the Terror Triplets as one row; not taken, three rows.
+- Ruling 6: Triple Threat as four rows naming each other; not taken, one.
+- Ruling 7: a machine with its own speed and weapon systems is a `vehicles`
+  row, a worn exoskeleton or body armor a `gear` row (production held no
+  Heroes Unlimited exoskeleton or robot row to follow, and its 49 Heroes
+  Unlimited vehicles were all class `vehicle`); not taken, every machine as
+  a vehicle.
+- Ruling 8: Fabricators prices as the monetary value in `cost` with the
+  purchase level in `cost_note`; not taken, a NULL cost.
+- Ruling 9: `published` stays 1992; not taken, 2005.
+- A personal item printed inside a villain's entry rides in that NPC row's
+  `weapons_and_equipment`; not taken, gear or vehicle rows for them.
+- The Dark Tribunal's items carry a `DT ` prefix and `dt-` slug, so they
+  cannot merge with the core book's rows of the same name.
+- The per-batch choices (partial armor in `bonuses_note` not `ar`, figures
+  stored as printed and noted, slugs renamed where taken) are in each
+  ledger row above.
 
 ### Facts from the batches, for a later ruling
 
@@ -554,6 +591,16 @@ and 85-89, are in; the rest of batch 12's vehicles and robots remain).
   machine prints A.R. 12, S.D.C. 500, 110mph cruising, 4.1 tons and a
   different armament. It is its own row, `ah-1g-huey-cobra-scret`; the core
   row is unchanged.
+- **The Destroyer and the H.D. Android each print two kick figures**
+  (208, 209). The Destroyer's damage list prints a 5D6 kick and its bonuses
+  line a kick attack of 4D6; the Android's prints 3D6 and 4D6. Each row
+  stores the damage list's figure and notes the other in its description.
+- **The H.D. Android's speed is the Destroyer's** (208). It prints Spd 34
+  as 22mph/36km, the conversion the Destroyer prints for Spd 33. Stored as
+  printed and said so.
+- **The Masters of Speed's semi prints no main body** (110-114). The cab
+  and each trailer carry their own S.D.C., so the row's `mdc_main_body` is
+  NULL and the three sit among its locations.
 - **The FSR-200 block runs onto printed 89** (88-89), so the Sentry Robot
   cites p.88-89 and the Battle-Bot, whose block starts on 87, p.87-88.
 - **The S.C.R.E.T. pages hold no gear before printed 45** (44-45). The
