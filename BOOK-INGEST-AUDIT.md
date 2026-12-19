@@ -8169,3 +8169,30 @@ the schema, the script and the counts above, read 2026-12-19.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. runs a robot from its description.
+
+### F174 - low - a psionic power made of several separately costed abilities has one I.S.P. cost, so the sheet's use button spends Electrokinesis's lowest cost for all five
+
+Aliens Unlimited, printed 22-23, prints Electrokinesis as five abilities, each
+with its own I.S.P. cost, range and duration: Electrical Resistance 4,
+Electrical Discharge 2, Electric Bolt 6, Manipulate Electrical Devices 6 and
+Sense Electricity 2. A `psionic_powers` row has one `isp` integer (the per-use
+cost the sheet's use button spends: `apps/character-sheet/sheet.js`,
+`powerPool` and the buttons' `data-cost`, read 2026-12-19) and a free-text
+`isp_note`. By Nate's ruling of 2026-12-18 the book's version went in as its own
+row, `Electrokinesis (Aliens Unlimited)`, in
+`apps/character-creator/db/~653-aliens-unlimited-psionics-skills.sql` (branch
+`pal/data/aliens-unlimited-psionics-skills`), with the lowest cost, 2, in `isp`
+and all five in `isp_note`. So pressing its use button for an Electric Bolt
+takes 2 I.S.P. from the pool, not 6, and the player corrects the pool by hand.
+How many held psionic rows carry more than one cost in `isp_note` was **not
+measured**.
+
+**Proposal:** none to build now. If wanted, a power's abilities could be a JSON
+list of `{name, isp}` on `psionic_powers` (`schema-change`: five places), with
+the sheet drawing one use button per ability. **Posture:** documentation only;
+no schema, no data, no code, no new gate. **Evidence:** the script above, its
+render of printed 22-23, and `sheet.js`, read 2026-12-19.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player spending a costlier ability adjusts
+the I.S.P. pool by hand.
