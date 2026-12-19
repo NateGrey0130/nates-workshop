@@ -1,8 +1,8 @@
 # Mutant Underground — survey
 
-**Status:** `importing` — 16 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight, Nevermind, Arista, Kenny, Ossie); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-19)
+**Status:** `importing` — 19 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight, Nevermind, Arista, Kenny, Ossie, Skyscraper, Grenadier Ghost, The Spook); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-19)
 
-**Rows citing this book:** notable_npcs 16
+**Rows citing this book:** notable_npcs 19
 
 Slug `mutant-underground`. Cached 2026-12-18 from
 `HU - Mutant Underground - PAL520P.pdf`, 104 PDF pages, **text layer**.
@@ -409,6 +409,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/mutant-underground-lost-company-a` | `~624-mutant-underground-lost-company-a.sql`: 4 notable NPCs (Amador, Lone Shark, Ballista, The Bard; printed 50-58) and their 17 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge. Lone Shark's were-form rides in `bonuses_note`; Amador's four devices ride in his equipment text and attacks, not gear rows. No app gap filed |
 | 2026-12-18 | `pal/data/mutant-underground-lost-company-b` | `~625-mutant-underground-lost-company-b.sql`: 4 notable NPCs (Rampage, Minion, Frostbite, Foresight; printed 58-64) and their 7 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge; notable_npcs 1221 in production after it. Rampage's berserk state and Frostbite's ice form ride in `bonuses_note`. No app gap filed |
 | 2026-12-19 | `pal/data/mutant-underground-notable-a` | `~626-mutant-underground-notable-a.sql`: 4 notable NPCs (Nevermind, Arista, Kenny, Ossie; printed 65-71) and their 5 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote` 2026-12-18: 6 missing over four code names and two real names). Applied `--remote` before the merge. Arista's crystal armor state rides in `bonuses_note`; Kenny's and Ossie's After the Bomb animal powers and disadvantages ride in `natural_abilities`, no animal trait gets a row. Matter Expulsion: Crystal compared against the held row: no figure differs, no `variant_note`. No app gap filed |
+| 2026-12-19 | `pal/data/mutant-underground-notable-b` | `~627-mutant-underground-notable-b.sql`: 3 notable NPCs (Skyscraper, Grenadier Ghost, The Spook; printed 71-77) and their 1 `stat_attacks` row (The Spook's karate kick), every figure off a render; none held by production (`catalog-diff --remote` 2026-12-19: 7 missing over three code names, Spook alone and three real names). Applied `--remote` before the merge. Skyscraper's flight bonuses, Grenadier Ghost's night-only +50 S.D.C. and Bio-Armor, and The Spook's conditional Horror Factor 14 ride in `bonuses_note`. No app gap filed |
 
 Facts from this batch for a later ruling: Lone Shark's block marks one set
 of figures with an asterisk and explains it twice, as underwater figures at
@@ -417,8 +418,7 @@ row follows the bonuses' reading and records both.
 
 ### What remains
 
-The rest of the extraction plan: batch 3's last three (Skyscraper,
-Grenadier Ghost, The Spook) and batch 4. `source-coverage.mjs --remote` (run
+The rest of the extraction plan: batch 4 (Knightfall, Warhawk, Old Beth). `source-coverage.mjs --remote` (run
 2026-12-18, before the registration) lists `mutant-underground` among the
 caches not in the registry, so it has no per-book line until a row cites
 it. That run's BACKLOG block, none of it this book's:
