@@ -1,8 +1,8 @@
 # Aliens Unlimited (Revised) — survey
 
-**Status:** `importing` — the 8 spells (printed 21-22), 2 psionic powers (22-23) and the 5 space skills (10: 3 new rows, 2 held ones given Heroes Unlimited bases) shipped 2026-12-19, and 9 of the 11 bionic items (printed 20-21) the same day; the rest is still to import. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
+**Status:** `importing` — the 8 spells (printed 21-22), 2 psionic powers (22-23) and the 5 space skills (10: 3 new rows, 2 held ones given Heroes Unlimited bases) shipped 2026-12-19, and 9 of the 11 bionic items (printed 20-21) the same day, and 5 of the 9 named NPCs (the two agency directors and three Lock Down Alpha agents, printed 25-33) after them; the rest is still to import. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
 
-**Rows citing this book:** gear 9, skills 3, skill_system_bases 2, spells 8, psionic_powers 2
+**Rows citing this book:** gear 9, skills 3, skill_system_bases 2, spells 8, psionic_powers 2, notable_npcs 5
 
 Slug `aliens-unlimited`. Cached 2026-12-18 from
 `HU - Aliens Unlimited - Revised.pdf`, 216 PDF pages, **text layer**.
@@ -550,6 +550,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`. Filed: the Electrokinesis item, as F174
 | 2026-12-19 | `pal/data/aliens-unlimited-spells` | `~652-aliens-unlimited-spells.sql`: the 8 spells, printed 21-22, read off a render. Magic Armor and Create Gravity Well go in as `Heroes Unlimited: Magic Armor` and `Heroes Unlimited: Create Gravity Well` (the bare names are held by Nightbane's and Fleets' spells, untouched); Breathable Air carries no `same_spell_as` (Breathe Without Air differs in duration and effect); Energy Fist's Rifts figures (3D6 M.D., 20 P.P.E., level 7) are kept in its description. No figure differed from a held row, and no app gap was found |
 | 2026-12-19 | `pal/data/aliens-unlimited-psionics-skills` | `~653-aliens-unlimited-psionics-skills.sql`: 2 psionic powers (printed 22-23) and 3 Pilot skills (printed 10), read off renders. `Electrokinesis (Aliens Unlimited)` is its own row (the held Rifts Ultimate Edition Electrokinesis untouched), its five ability costs in `isp_note` and the lowest, 2, in `isp`; that gap is F174. Resist Heat, Space Transport and Cargo Craft, Medium Class Military Vessels and Large Military Vessels are new. `~654-aliens-unlimited-space-skill-bases.sql`: the held `Space: Spacecraft Mechanics` and `Space: Space Fighter` get a `heroes-unlimited` row in `skill_system_bases` with this book's base, and `heroes-unlimited` in their `systems`. Applied `--remote` before the merge |
 | 2026-12-19 | `pal/data/aliens-unlimited-bionics` | `~655-aliens-unlimited-bionics.sql`: 9 `cybernetics` gear rows (printed 20-21), each `heroes-unlimited` with a `-hu` slug, costs in dollars and the human prototype price in `cost_note`. Compared figure by figure with the held Rifts rows (ruling of 2026-12-18): the Extendible Hydraulic Hands/Arm and the Finger Camera print the same figures as Triax's and are skipped; seven differ (below) and get their own row; Energy Melee Weapons and the Gill-to-Lung Switching Mechanism were not held. No app gap was found. Applied `--remote` before the merge |
+| 2026-12-19 | `pal/data/aliens-unlimited-npcs-a` | `~656-aliens-unlimited-npcs-a.sql`: 5 `notable_npcs` rows (printed 25-33) with 4 `stat_attacks`, every stat line read off a render: Special Agent Fores (Project Tyche), Special Agent Sinder (Project Secure), and Ego, Komodo and Tinker of Lock Down Alpha. None held in production by slug or name (`q.mjs --remote`, 2026-12-19). Fores and Sinder print their hit points under the label Hand to Hand; the figure is stored as hit points and each row says so. Washington (33-34) is left for the next batch. No figure differed from a held row and no app gap was found. Applied `--remote` before the merge |
 
 ### Figures that differ from a held row
 
@@ -574,6 +575,7 @@ Facts for a later ruling; no held row was changed (production wins).
 ### What remains
 
 The per-table catalog diff is done (2026-12-18); the spells, psionic powers
-and skills shipped (2026-12-19), and the bionics the same day. What remains
-is the rest of the extraction plan: the races, monsters, NPCs and equipment.
+and skills shipped (2026-12-19), and the bionics and the first 5 NPCs the
+same day. What remains is the rest of the extraction plan: the races,
+monsters, the other 4 NPCs and equipment.
 `source-coverage.mjs --remote` was not run in the survey session.
