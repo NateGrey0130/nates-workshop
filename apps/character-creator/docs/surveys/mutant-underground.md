@@ -1,8 +1,8 @@
 # Mutant Underground — survey
 
-**Status:** `importing` — 19 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight, Nevermind, Arista, Kenny, Ossie, Skyscraper, Grenadier Ghost, The Spook); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-19)
+**Status:** `imported` — all 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight, Nevermind, Arista, Kenny, Ossie, Skyscraper, Grenadier Ghost, The Spook, Knightfall, Warhawk, Old Beth); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. What was left and why is under *Import closed*. (2026-12-19)
 
-**Rows citing this book:** notable_npcs 19
+**Rows citing this book:** notable_npcs 22
 
 Slug `mutant-underground`. Cached 2026-12-18 from
 `HU - Mutant Underground - PAL520P.pdf`, 104 PDF pages, **text layer**.
@@ -410,15 +410,64 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/mutant-underground-lost-company-b` | `~625-mutant-underground-lost-company-b.sql`: 4 notable NPCs (Rampage, Minion, Frostbite, Foresight; printed 58-64) and their 7 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge; notable_npcs 1221 in production after it. Rampage's berserk state and Frostbite's ice form ride in `bonuses_note`. No app gap filed |
 | 2026-12-19 | `pal/data/mutant-underground-notable-a` | `~626-mutant-underground-notable-a.sql`: 4 notable NPCs (Nevermind, Arista, Kenny, Ossie; printed 65-71) and their 5 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote` 2026-12-18: 6 missing over four code names and two real names). Applied `--remote` before the merge. Arista's crystal armor state rides in `bonuses_note`; Kenny's and Ossie's After the Bomb animal powers and disadvantages ride in `natural_abilities`, no animal trait gets a row. Matter Expulsion: Crystal compared against the held row: no figure differs, no `variant_note`. No app gap filed |
 | 2026-12-19 | `pal/data/mutant-underground-notable-b` | `~627-mutant-underground-notable-b.sql`: 3 notable NPCs (Skyscraper, Grenadier Ghost, The Spook; printed 71-77) and their 1 `stat_attacks` row (The Spook's karate kick), every figure off a render; none held by production (`catalog-diff --remote` 2026-12-19: 7 missing over three code names, Spook alone and three real names). Applied `--remote` before the merge. Skyscraper's flight bonuses, Grenadier Ghost's night-only +50 S.D.C. and Bio-Armor, and The Spook's conditional Horror Factor 14 ride in `bonuses_note`. No app gap filed |
+| 2026-12-19 | `pal/data/mutant-underground-underground` | `~628-mutant-underground-underground.sql`: 3 notable NPCs (Knightfall, Warhawk, Old Beth; printed 90-95) and their 14 `stat_attacks` (Knightfall's karate kick; Warhawk's hand to hand and gimmick weapons), every figure off a render; none held by production (`catalog-diff --remote` 2026-12-19: 9 missing over three code names, three real names and their aliases). Applied `--remote` before the merge. Knightfall's and Warhawk's night-only +50 S.D.C., Warhawk's night-only Horror Factor 13, his flight bonuses and Alter Metabolism states ride in `bonuses_note`. No app gap filed. The book's last batch |
+
+Facts from the last batch for a later ruling: Old Beth's combat bonuses and
+saving throws (printed 95) are printed word for word as Warhawk's (printed
+94), down to his acrobatics figures, although her Hand to Hand is Basic and
+her level 13. The row stores them as printed and its note says so; whether
+the book meant to reprint them was not ruled.
 
 Facts from this batch for a later ruling: Lone Shark's block marks one set
 of figures with an asterisk and explains it twice, as underwater figures at
 his attributes and as were-form figures at his bonuses (printed 53-54). The
 row follows the bonuses' reading and records both.
 
-### What remains
+## Import closed
 
-The rest of the extraction plan: batch 4 (Knightfall, Warhawk, Old Beth). `source-coverage.mjs --remote` (run
+All four batches of the extraction plan shipped: 22 notable NPCs and their
+`stat_attacks`, nothing else.
+
+Rulings taken, on the recommendation (Nate, 2026-12-18: "create plan rows for
+the books, merge when green"; every open ruling taken on its recommendation):
+
+- Ruling 1: the 22 named characters are imported as `notable_npcs` rows
+  although the book is written for the 2nd Edition. Not taken: excluding the
+  book, as Powers Unlimited Two was.
+- Ruling 2: Human MTF Agents is not a row. Not taken: a 23rd row of ranges.
+- Ruling 3: the three reprinted powers keep their Powers Unlimited One rows;
+  no row added. Not taken: re-citing them to this book. Batches 1 and 3
+  compared the figures (tables above); no `variant_note` was written.
+- Ruling 4: the 19 animal traits A.1 defines are not rows; Kenny and Ossie
+  carry theirs in their own row's text. Not taken: 19 `super_abilities` rows.
+- Ruling 5: `printed_pages` is 95. Not taken: 96.
+- Ruling 6: the code name is the row name and the real name goes in
+  `real_name`. Not taken: real names as row names.
+- The planner's two-state rule (the survey gave none): the everyday state is
+  in the figure columns and the other state (night, power on, a second form)
+  is a fact in `bonuses_note`. Not taken: two rows per character. Applied to
+  Savage, Hunt, Lone Shark, Rampage, Frostbite, Arista, Grenadier Ghost, The
+  Spook, Knightfall and Warhawk (the ledger names each).
+
+Not imported, with the reason in *Extraction plan*:
+
+- the lore and morality chapters (7-18);
+- the five random mutation tables and their sub-tables (19-32);
+- the 19 animal traits table A.1 defines;
+- Human MTF Agents (39-40), a creation recipe;
+- the three power write-ups, held from Powers Unlimited One;
+- the organisations, factions, gangs and the bio-tech and sanctuary lists
+  (33-46, 79-92), and the Great Lakes chapter text and rumours (91-92);
+- William Monant (33) and the Grotesk (85), named with no stat block;
+- the house ads (96 and the unnumbered pages after it).
+
+No app gap was filed from any batch: every two-state figure fit
+`bonuses_note`, and the candidates under *What the schema may not express*
+stay candidates.
+
+### Coverage at the survey
+
+`source-coverage.mjs --remote` (run
 2026-12-18, before the registration) lists `mutant-underground` among the
 caches not in the registry, so it has no per-book line until a row cites
 it. That run's BACKLOG block, none of it this book's:
