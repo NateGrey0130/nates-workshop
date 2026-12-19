@@ -1,8 +1,8 @@
 # Mutant Underground — survey
 
-**Status:** `importing` — 12 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-18)
+**Status:** `importing` — 16 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt, Amador, Lone Shark, Ballista, The Bard, Rampage, Minion, Frostbite, Foresight, Nevermind, Arista, Kenny, Ossie); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-19)
 
-**Rows citing this book:** notable_npcs 12
+**Rows citing this book:** notable_npcs 16
 
 Slug `mutant-underground`. Cached 2026-12-18 from
 `HU - Mutant Underground - PAL520P.pdf`, 104 PDF pages, **text layer**.
@@ -277,6 +277,20 @@ Read off renders of printed 48 and 50 against the held rows, 2026-12-18
 | Danger Sense (48) | minor, Savage's block | id 86, Powers Unlimited One p.19 | initiative: this book +2, held row +1; dodge: this book +6, held row +2. The +1D4 to M.E., +1 to parry and no surprise attacks agree |
 | Precognition (50) | psionic, Hunt's block | id 184, Powers Unlimited One p.92-93 | none: Range Self, Duration 2 melee rounds, 8 I.S.P., Sensitive agree |
 
+### The two printings compared, batch 3
+
+Read off renders of printed 68-69 against the held row (production,
+2026-12-18), ruling 3. No `variant_note` was written.
+
+| power | this book | held row | figures that differ |
+|---|---|---|---|
+| Matter Expulsion: Crystal (68-69) | major, Arista's block | id 223, Powers Unlimited One p.77 | none: the armor (A.R. 15, a third of light and laser damage, +10 P.S./P.P./P.E., +40 Spd, +10 Hit Points, +120 S.D.C., +3 strike/parry/dodge, +4 damage), the blast (20 ft +5 ft per level, 1D6 per level, fades after 30 minutes), the encasements (A.R. 15/14/12 by time taken, 20 S.D.C. +10 per level, touch or 6 ft per level, suffocation in 1D6+3 minutes, 30 minutes per level) agree |
+
+What this printing has that the held row does not: Arista's current figures
+in parentheses, and a Game Design Note for Matter Expulsion: Stone (69).
+Inside this book, Arista's block prints P.E. 21 and 30 with the armor on,
+one less than the write-up's +10.
+
 ### gear (5966 rows): 5 named, 0 held, 0 planned
 
 `--table gear --entries gear.json` returns **matched 0, missing 5**. The
@@ -381,7 +395,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
   on a render.
 - The Contents and Quick Find line counts are counts of cache lines.
 - Whether this book's three power write-ups match the Powers Unlimited One
-  text was not compared.
+  text was compared figure by figure only (batches 1 and 3), not word by word.
 - Shapechange against the held Shape Change, and the other seven HU2
   abilities the diff reports missing, were not opened in production.
 - The print run behind the PDF is not stated in the book.
@@ -394,6 +408,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | 2026-12-18 | `pal/data/mutant-underground-mtf-savage-hunt` | `~623-mutant-underground-mtf-lost-company.sql`: 4 notable NPCs (T-Luv, DC, Savage, Hunt; printed 41-43, 47-50) and their 14 `stat_attacks`, every figure off a render; notable_npcs 1209 to 1213 in production. Applied `--remote` before the merge. Savage's night state and Hunt's were-form ride in `bonuses_note` |
 | 2026-12-18 | `pal/data/mutant-underground-lost-company-a` | `~624-mutant-underground-lost-company-a.sql`: 4 notable NPCs (Amador, Lone Shark, Ballista, The Bard; printed 50-58) and their 17 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge. Lone Shark's were-form rides in `bonuses_note`; Amador's four devices ride in his equipment text and attacks, not gear rows. No app gap filed |
 | 2026-12-18 | `pal/data/mutant-underground-lost-company-b` | `~625-mutant-underground-lost-company-b.sql`: 4 notable NPCs (Rampage, Minion, Frostbite, Foresight; printed 58-64) and their 7 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote`: 4 missing). Applied `--remote` before the merge; notable_npcs 1221 in production after it. Rampage's berserk state and Frostbite's ice form ride in `bonuses_note`. No app gap filed |
+| 2026-12-19 | `pal/data/mutant-underground-notable-a` | `~626-mutant-underground-notable-a.sql`: 4 notable NPCs (Nevermind, Arista, Kenny, Ossie; printed 65-71) and their 5 `stat_attacks`, every figure off a render; none held by production (`catalog-diff --remote` 2026-12-18: 6 missing over four code names and two real names). Applied `--remote` before the merge. Arista's crystal armor state rides in `bonuses_note`; Kenny's and Ossie's After the Bomb animal powers and disadvantages ride in `natural_abilities`, no animal trait gets a row. Matter Expulsion: Crystal compared against the held row: no figure differs, no `variant_note`. No app gap filed |
 
 Facts from this batch for a later ruling: Lone Shark's block marks one set
 of figures with an asterisk and explains it twice, as underwater figures at
@@ -402,7 +417,8 @@ row follows the bonuses' reading and records both.
 
 ### What remains
 
-The rest of the extraction plan: batches 3 and 4. `source-coverage.mjs --remote` (run
+The rest of the extraction plan: batch 3's last three (Skyscraper,
+Grenadier Ghost, The Spook) and batch 4. `source-coverage.mjs --remote` (run
 2026-12-18, before the registration) lists `mutant-underground` among the
 caches not in the registry, so it has no per-book line until a row cites
 it. That run's BACKLOG block, none of it this book's:
