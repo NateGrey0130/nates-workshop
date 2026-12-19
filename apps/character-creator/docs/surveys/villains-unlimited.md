@@ -1,8 +1,8 @@
 # Villains Unlimited — survey
 
-**Status:** `surveyed` — nothing shipped yet; about 110 named hero and villain stat blocks as notable NPCs are the bulk, with about 45 gear rows and about 12 vehicles and robots behind them; no super ability, spell, psionic power, skill or class is defined here. (2026-12-18)
+**Status:** `importing` — batch 1 shipped: the Jury's 8 notable NPCs (printed 25-33). About 100 more named hero and villain stat blocks, about 45 gear rows and about 12 vehicles and robots remain; no super ability, spell, psionic power, skill or class is defined here. (2026-12-19)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 8
 
 Slug `villains-unlimited`. Cached 2026-12-18 from
 `HU - Villians Unlimited - 2E - PAL501P.pdf` (the file name misspells the
@@ -477,8 +477,20 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-18 | `pal/docs/aliens-unlimited-and-two-more-surveys` | cache built (232 pp, text layer), registered in books.json, survey written |
+| 2026-12-19 | `pal/data/villains-unlimited-jury` | `~629-villains-unlimited-jury.sql`: 8 notable NPCs (Robert Colling, Doctor George Crocker, Judge Richard Mailer, Overman, The Goddess, Black Sapphire, Space Warder, Captain Noble; printed 25-33) and their 14 `stat_attacks`; none held by production (`catalog-diff --remote` 2026-12-19: 0 of 15 names and real names matched). Applied `--remote` before the merge. Power categories as printed in `race`; abilities by printed name in `super_powers`, nothing linked; the Goddess's Manipulate Kinetic Energy is the name production holds from Skraypers p.141. Space Warder's flight figures and Overman's hands-only natural A.R. 12 ride in `bonuses_note`. No differing figures recorded; no app gap filed |
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` was not run on the
-survey date; the book has no per-book line until a row cites it.
+Extraction plan batches 2-12. `source-coverage.mjs --remote` was not run.
+
+### Facts from the batches, for a later ruling
+
+- **The Jury blocks cite 2nd Edition pages.** Overman, the Goddess, Black
+  Sapphire and Space Warder send their bonuses to Heroes Unlimited 2nd Ed.
+  pages (181, 233, 236, 240, 255, 284) and to Powers Unlimited One and Two;
+  the catalog's core book is the Revised first edition, so those references
+  are stored as printed and resolve against nothing held.
+- **The Jury section starts on printed 25, not 26.** Robert Colling's
+  heading is on printed 25 and his stat block on 26, so each row cites from
+  the heading to the end of the block (Colling p.25-26 through Noble
+  p.32-33).
