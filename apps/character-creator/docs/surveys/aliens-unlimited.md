@@ -1,8 +1,8 @@
 # Aliens Unlimited (Revised) — survey
 
-**Status:** `surveyed` — nothing shipped; 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
+**Status:** `importing` — the 8 spells (printed 21-22) shipped 2026-12-19; the rest is still to import. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
 
-**Rows citing this book:** none
+**Rows citing this book:** spells 8
 
 Slug `aliens-unlimited`. Cached 2026-12-18 from
 `HU - Aliens Unlimited - Revised.pdf`, 216 PDF pages, **text layer**.
@@ -546,10 +546,11 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-18 | `pal/docs/aliens-unlimited-and-two-more-surveys` | cache built (216 pp, text layer), registered in books.json, survey written |
+| 2026-12-19 | `pal/data/aliens-unlimited-spells` | `~652-aliens-unlimited-spells.sql`: the 8 spells, printed 21-22, read off a render. Magic Armor and Create Gravity Well go in as `Heroes Unlimited: Magic Armor` and `Heroes Unlimited: Create Gravity Well` (the bare names are held by Nightbane's and Fleets' spells, untouched); Breathable Air carries no `same_spell_as` (Breathe Without Air differs in duration and effect); Energy Fist's Rifts figures (3D6 M.D., 20 P.P.E., level 7) are kept in its description. No figure differed from a held row, and no app gap was found |
 
 ### What remains
 
-The per-table catalog diff is done (2026-12-18). What remains is the
-rulings, then the extraction plan. `source-coverage.mjs --remote` was not run in the survey
-session; no production row cites the book, so its per-book line will read
-zero until a batch ships.
+The per-table catalog diff is done (2026-12-18) and the spells shipped
+(2026-12-19). What remains is the rest of the extraction plan: the psionic
+powers, skills, bionics, races, monsters, NPCs and equipment.
+`source-coverage.mjs --remote` was not run in the survey session.
