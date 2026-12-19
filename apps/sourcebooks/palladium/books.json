@@ -5,6 +5,20 @@
  "unit": "rows",
  "books": [
   {
+   "slug": "mutant-underground",
+   "title": "Mutant Underground",
+   "code": "mutant-underground",
+   "status": "imported",
+   "date": "2026-12-19",
+   "added": [
+    [
+     "Notable NPCs",
+     22
+    ]
+   ],
+   "total": 22
+  },
+  {
    "slug": "nightbane-core",
    "title": "Nightbane RPG",
    "code": "nightbane-core",
@@ -2513,11 +2527,6 @@
   {
    "slug": "villains-unlimited",
    "title": "Villains Unlimited",
-   "line": "Heroes Unlimited"
-  },
-  {
-   "slug": "mutant-underground",
-   "title": "Mutant Underground",
    "line": "Heroes Unlimited"
   },
   {
