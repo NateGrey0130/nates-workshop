@@ -2321,6 +2321,32 @@
     ]
    ],
    "total": 153
+  },
+  {
+   "slug": "villains-unlimited",
+   "title": "Villains Unlimited",
+   "code": "villains-unlimited",
+   "status": "imported",
+   "date": "2026-12-19",
+   "added": [
+    [
+     "Creatures",
+     1
+    ],
+    [
+     "Gear",
+     38
+    ],
+    [
+     "Notable NPCs",
+     110
+    ],
+    [
+     "Vehicles",
+     11
+    ]
+   ],
+   "total": 160
   }
  ],
  "missing": [
@@ -2522,11 +2548,6 @@
   {
    "slug": "aliens-unlimited-galaxy-guide",
    "title": "Aliens Unlimited Galaxy Guide",
-   "line": "Heroes Unlimited"
-  },
-  {
-   "slug": "villains-unlimited",
-   "title": "Villains Unlimited",
    "line": "Heroes Unlimited"
   },
   {
