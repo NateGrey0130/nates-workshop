@@ -1,8 +1,8 @@
 # Mutant Underground — survey
 
-**Status:** `surveyed` — nothing shipped yet; 22 named character stat blocks as notable NPCs are the whole import, the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-18)
+**Status:** `importing` — 4 of the 22 named characters shipped as notable NPCs (T-Luv, DC, Savage, Hunt); the book's three power write-ups are already held from Powers Unlimited One, and its five random mutation tables have no table to go to. (2026-12-18)
 
-**Rows citing this book:** none
+**Rows citing this book:** notable_npcs 4
 
 Slug `mutant-underground`. Cached 2026-12-18 from
 `HU - Mutant Underground - PAL520P.pdf`, 104 PDF pages, **text layer**.
@@ -267,6 +267,16 @@ Physical Structure: Crystal (id 197) is a different ability.
 Precognition, id 184, Sensitive, 8 I.S.P., Powers Unlimited One p.92-93.
 This book prints Sensitive and 8 I.S.P. as well (cache p051, text).
 
+### The two printings compared, batch 1
+
+Read off renders of printed 48 and 50 against the held rows, 2026-12-18
+(ruling 3). Facts for a later ruling; no `variant_note` was written.
+
+| power | this book | held row | figures that differ |
+|---|---|---|---|
+| Danger Sense (48) | minor, Savage's block | id 86, Powers Unlimited One p.19 | initiative: this book +2, held row +1; dodge: this book +6, held row +2. The +1D4 to M.E., +1 to parry and no surprise attacks agree |
+| Precognition (50) | psionic, Hunt's block | id 184, Powers Unlimited One p.92-93 | none: Range Self, Duration 2 melee rounds, 8 I.S.P., Sensitive agree |
+
 ### gear (5966 rows): 5 named, 0 held, 0 planned
 
 `--table gear --entries gear.json` returns **matched 0, missing 5**. The
@@ -381,10 +391,12 @@ Candidates for `BOOK-INGEST-AUDIT.md`; none filed.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-18 | `pal/docs/aliens-unlimited-and-two-more-surveys` | cache built (104 pp, text layer), registered in books.json, survey written |
+| 2026-12-18 | `pal/data/mutant-underground-mtf-savage-hunt` | `~623-mutant-underground-mtf-lost-company.sql`: 4 notable NPCs (T-Luv, DC, Savage, Hunt; printed 41-43, 47-50) and their 14 `stat_attacks`, every figure off a render; notable_npcs 1209 to 1213 in production. Applied `--remote` before the merge. Savage's night state and Hunt's were-form ride in `bonuses_note` |
 
 ### What remains
 
-Everything in the extraction plan. `source-coverage.mjs --remote` (run
+The rest of the extraction plan: Amador and Lone Shark from batch 1, then
+batches 2 to 4. `source-coverage.mjs --remote` (run
 2026-12-18, before the registration) lists `mutant-underground` among the
 caches not in the registry, so it has no per-book line until a row cites
 it. That run's BACKLOG block, none of it this book's:
