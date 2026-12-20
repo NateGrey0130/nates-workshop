@@ -683,7 +683,7 @@
       "source_pdf_dir": "C:\\Users\\natha\\Downloads",
       "printed_pages": 159,
       "page_offset": 1,
-      "note": "A sourcebook for the nightbane system (core: nightbane-core). The copyright page calls it Nightbane World Book 5 although the PDF's file name says Sourcebook 1. Copyright 2009, first printing July 2009. Cached 2026-12-20 from its TEXT LAYER, 162 PDF pages. Offset +1 verified by folio off the cache text at cache p010 (9), p050 (49), p101 (100), p140 (139), p160 (159) - one region. printed_pages is 159, the last numbered folio (cache p160); cache p161-p162 are an ad and the back cover. welded_pages 2, corrupt_pages 0, substituted_digits 28 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-survival-guide.md."
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). The copyright page calls it Nightbane World Book 5 although the PDF's file name says Sourcebook 1. Copyright 2009, first printing July 2009. Cached 2026-12-20 from its TEXT LAYER, 162 PDF pages. Offset +1 verified by folio off the cache text at cache p010 (9), p050 (49), p101 (100), p140 (139), p160 (159) - one region. printed_pages is 159, the last numbered folio (cache p160); cache p147 (printed 146) is a full-page illustration with no text; cache p161 is a Rifter subscription ad and p162 the blank back cover. welded_pages 2, corrupt_pages 0, substituted_digits 28 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-survival-guide.md."
     },
 
     "nightbane-through-the-glass-darkly": {
