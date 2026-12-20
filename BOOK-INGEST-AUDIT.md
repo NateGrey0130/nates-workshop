@@ -8196,3 +8196,42 @@ render of printed 22-23, and `sheet.js`, read 2026-12-19.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player spending a costlier ability adjusts
 the I.S.P. pool by hand.
+
+### F175 - low - a playable alien race chosen under a Heroes Unlimited power category has no home but a creature row the creator does not read, so a player cannot build an Axolotl
+
+Aliens Unlimited prints 87 alien races, each an optional player race: attribute
+dice, hit points and S.D.C., natural abilities, and a power category the race
+fixes or limits (the Cameroon has Shrink and Item Reduction and nothing else;
+the Sorinam may take only Physical Training, Hardware, Bionics or Magic). Heroes
+Unlimited builds a character from a race plus a power category, not from an
+R.C.C. and an O.C.C., and the creator has no race step for that game. By Nate's
+ruling of 2026-12-18 the races go in as `creatures` rows, `playable` 1,
+`category` `alien`, with the power category written into `occ_note`; the first
+batch is `apps/character-creator/db/~662-aliens-unlimited-races-amphibian.sql`
+(branch `pal/data/aliens-unlimited-races-amphibian`, 7 races, printed 52-60).
+
+What reads a creature row (grep of `apps/` and `functions/`, 2026-12-19): the
+Codex (`functions/api/character-creator/codex.js`, and `apps/codex/codex.js`,
+which only labels a row `playable`), the catalog editor
+(`js/catalog-fields.js`, where `playable` is the checkbox "Optional player
+race"), and the G.M.'s roll of creatures into a campaign
+(`js/creature-roll.js`, `js/npc-sheets.js`). The character wizard reads
+`imported_classes`, never `creatures`, and nothing reads `playable` as anything
+but a label. So a player who wants an Axolotl hero gets no attribute dice, no
+amphibian swimming or soak rule and no limit on power category from the app;
+the G.M. reads them off the Codex. Production holds 3 `heroes-unlimited`
+creature rows with `playable` 1 before this batch (and 276 `rifts`, 29
+`palladium-fantasy`, 9 `nightbane`; `q.mjs --remote`, 2026-12-19); the Rifts
+ones mostly also have an R.C.C. class, which was **not counted**.
+
+**Proposal:** none to build now. If wanted, a Heroes Unlimited character could
+take a race step that reads a `playable` creature row for attribute dice, pools
+and natural abilities and an allowed-power-category list (a new column or a
+parsed `occ_note`), ahead of the power category step. The option not taken by
+the ruling was 87 R.C.C. classes, which the blocks cannot fill (no skills, no
+O.C.C. pairing). **Posture:** documentation only; no schema, no data, no code,
+no new gate. **Evidence:** the script and the grep above, read 2026-12-19.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, every Aliens Unlimited race is a G.M.'s
+reference in the Codex, and a player builds an alien hero by hand.
