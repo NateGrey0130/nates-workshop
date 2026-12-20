@@ -368,9 +368,9 @@
       ],
       "source_pdf": "Dead Reign - Endless Dead.pdf",
       "source_pdf_dir": "C:\\Users\\natha\\Downloads",
-      "printed_pages": 95,
+      "printed_pages": 96,
       "page_offset": 1,
-      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its title page prints Dead Reign Sourcebook 3. Copyright 2012; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 98 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 49, 94 and 95 - one region. printed_pages is 95, the last folio (cache p096); cache p097 is an unnumbered credits-and-art page and p098 the back cover. welded_pages 1 (p098, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-endless-dead.md."
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its title page prints Dead Reign Sourcebook 3. Copyright 2012; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 98 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 49, 94 and 95 - one region. printed_pages is 96: cache p097 carries content (the last animal stat block and an art key) but no folio, and p098 is the back cover. welded_pages 1 (p098, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-endless-dead.md."
     },
     "dead-reign-fear-the-reaper": {
       "title": "Dead Reign Sourcebook 4: Fear the Reaper",
