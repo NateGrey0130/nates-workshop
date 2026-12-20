@@ -477,6 +477,73 @@
       ],
       "note": "Cached 2026-12-16 from a SCAN (no text layer; Tesseract, 300 dpi), 193 PDF pages. Year 2002 from the credits page (printed 3); the printing is unknown, because the copyright page (printed 2) is MISSING from the scan. Cache p001 is the cover and p002 the Warning page, which prints folio 1 (+1, the one exception, touching no content); from printed 3 to 192 cache page = folio (0); cache p193 is the back cover (Cat. No. 852, 192 pages). Folios read off renders at printed 1, 3, 4, 5, 7, 45, 85, 100, 102, 120, 150, 160, 178 and 192, and about 35 more off the cache text. Median 5,370 chars/page; stat-block labels survived. Layout analysis failed on the Contents (p004-p005): read it off a render. Art-only: p006, p085, p102, p160, p178. Read from a render at extraction: p017, p019, p072, p089, p110, p112, p116, p131, p176. See apps/character-creator/docs/surveys/dark-conversions.md."
     },
+    "dead-reign": {
+      "title": "Dead Reign",
+      "published": 2008,
+      "aliases": [
+        "Dead Reign",
+        "Dead Reign RPG",
+        "Dead Reign Core",
+        "Dead Reign: The Zombie Apocalypse",
+        "Dead Reign The Zombie Apocalypse"
+      ],
+      "source_pdf": "Dead Reign - Core.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 223,
+      "page_offset": 1,
+      "note": "A COMPLETE ROLE-PLAYING GAME of its own (printed 1 says so), not a sourcebook for Rifts, Nightbane or Heroes Unlimited: a modern-day zombie apocalypse on the Palladium engine with no magic and no psionics (printed 187-188), S.D.C. only. Copyright 2008; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 226 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 2, 3, 49, 119, 199, 222 and 223 - one region. printed_pages is 223, the last folio (cache p224); cache p001 is the cover and p225-p226 are unnumbered back matter. welded_pages 1 (p226, back matter), corrupt_pages 0, substituted_digits 1 page (p038). See apps/character-creator/docs/surveys/dead-reign.md."
+    },
+    "dead-reign-dark-places": {
+      "title": "Dead Reign Sourcebook 2: Dark Places",
+      "published": 2009,
+      "aliases": [
+        "Dark Places",
+        "Dead Reign Dark Places",
+        "Dead Reign: Dark Places",
+        "Dead Reign Sourcebook 2",
+        "Dead Reign Sourcebook Two",
+        "Dead Reign Sourcebook 2: Dark Places"
+      ],
+      "source_pdf": "Dead Reign - Dark Places.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 64,
+      "page_offset": 1,
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its cover prints Sourcebook Two. Copyright 2009; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 66 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 29 and 63 - one region. printed_pages is 64: cache p065 carries content but no folio, and p066 is the back cover. welded_pages 2 (p015, p066), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-dark-places.md."
+    },
+    "dead-reign-endless-dead": {
+      "title": "Dead Reign Sourcebook 3: Endless Dead",
+      "published": 2012,
+      "aliases": [
+        "Endless Dead",
+        "Dead Reign Endless Dead",
+        "Dead Reign: Endless Dead",
+        "Dead Reign Sourcebook 3",
+        "Dead Reign Sourcebook Three",
+        "Dead Reign Sourcebook 3: Endless Dead"
+      ],
+      "source_pdf": "Dead Reign - Endless Dead.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 96,
+      "page_offset": 1,
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its title page prints Dead Reign Sourcebook 3. Copyright 2012; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 98 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 49, 94 and 95 - one region. printed_pages is 96, the last folio (cache p097, the last animal stat block and an art key; its folio sits inside the art key rather than at the foot); p098 is the back cover. welded_pages 1 (p098, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-endless-dead.md."
+    },
+    "dead-reign-fear-the-reaper": {
+      "title": "Dead Reign Sourcebook 4: Fear the Reaper",
+      "published": 2013,
+      "aliases": [
+        "Fear the Reaper",
+        "Dead Reign Fear the Reaper",
+        "Dead Reign: Fear the Reaper",
+        "Dead Reign Sourcebook 4",
+        "Dead Reign Sourcebook Four",
+        "Dead Reign Sourcebook 4: Fear the Reaper"
+      ],
+      "source_pdf": "Dead Reign - Fear the Reaper.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 48,
+      "page_offset": 1,
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign), about the Road Reapers. Copyright 2013; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 50 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 24, 47 and 48 - one region. printed_pages is 48, the last folio (cache p049, which carries content); p050 is the back cover. welded_pages 1 (p050, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-fear-the-reaper.md."
+    },
     "dimensional-outbreak": {
       "title": "Rifts Dimension Book 12: Dimensional Outbreak",
       "published": 2010,
@@ -817,6 +884,39 @@
       "printed_pages": 240,
       "page_offset": 1,
       "note": "Cached 2026-09-12 from its TEXT LAYER, median 3,925 chars/page. Offset verified by folio at three points rather than taken from the vote - cache p005 reads 4, p121 reads 120, p241 reads 240. printed_pages is 240, the last NUMBERED folio, and the book's own content ends well before it: printed 233 is the Experience Tables and 234-240 are blank character record sheets and a trademark page. Cache p242-p248 are Palladium house ads the book does not number. THE FIRST BOOK HERE THAT IS NEITHER RIFTS NOR PALLADIUM FANTASY - Nightbane is its own game. THIS SENTENCE USED TO SAY no catalog row could cite it until `system` accepted a third value; that stopped being true with the 2026-09-16 gear import, and measured --remote on 2026-09-22 production holds 963 catalog rows - 663 gear, 173 morphus characteristics, 39 spells, 35 vehicles, 25 talents, 15 creatures, 6 skills, 4 psionic powers and 3 skill system bases - plus 19 published classes (BOOK-INGEST-AUDIT F104). See apps/character-creator/docs/surveys/nightbane-core.md. substituted_digits is 45 PAGES, the third fault class in book-survey 0 - a render does not fix it, the damage is in the ink - and it lands on cache p036-p193 - the Morphus tables and the Money: lines of the class entries - and on NONE of the equipment chapter. CORRECTED 2026-09-16 by the gear import: printed 204-232 carries a digit cipher in its TEXT LAYER (`$ 1 1 00.00`, `l 6lbs`, `I l Omph`) that this detector does not flag, and 150-220 dpi renders of every one of those pages read it clean. welded_pages is 8 and corrupt_pages 12 pages, four of them (205, 206, 209, 216) inside the weapons chapter. source_pdf_dir was Downloads and NOT the workshop books directory every OTHER entry here names; the PDF was MOVED there on 2026-09-12 in PR #992 and this field was repointed with it, so all twenty-three entries now name one directory and every recorded source_pdf resolves to a file on disk. A count is still deliberately not stated, because it moves with the next book."
+    },
+
+    "nightbane-nightlands": {
+      "title": "Nightbane World Book Two: Nightlands",
+      "published": 1996,
+      "aliases": ["Nightlands", "Nightbane Nightlands", "Nightbane: Nightlands", "Nightbane World Book Two", "Nightbane World Book 2", "World Book Two: Nightlands", "nightbane-nightlands"],
+      "source_pdf": "Nightbane - World Book 2 - Nightlands.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 144,
+      "page_offset": 1,
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). Copyright 1996; the copyright page prints a printing of October 1999. Written by C.J. Carella. Cached 2026-12-20 from its TEXT LAYER, 146 PDF pages. Offset +1 verified by folio off the cache text at cache p101 (100), p140 (139), p145 (144) - one region. printed_pages is 144, the last numbered folio (cache p145); cache p146 is the back cover. welded_pages 1, corrupt_pages 3 (p13 1, p14 3, p22 6), substituted_digits 52 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-nightlands.md."
+    },
+
+    "nightbane-survival-guide": {
+      "title": "Nightbane Survival Guide",
+      "published": 2009,
+      "aliases": ["Nightbane Survival Guide", "Nightbane: Survival Guide", "Survival Guide", "Nightbane World Book 5", "Nightbane World Book Five", "nightbane-survival-guide"],
+      "source_pdf": "Nightbane - Sourcebook 1 - Survival Guide.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 159,
+      "page_offset": 1,
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). The copyright page calls it Nightbane World Book 5 although the PDF's file name says Sourcebook 1. Copyright 2009, first printing July 2009. Cached 2026-12-20 from its TEXT LAYER, 162 PDF pages. Offset +1 verified by folio off the cache text at cache p010 (9), p050 (49), p101 (100), p140 (139), p160 (159) - one region. printed_pages is 159, the last numbered folio (cache p160); cache p147 (printed 146) is a full-page illustration with no text; cache p161 is a Rifter subscription ad and p162 the blank back cover. welded_pages 2, corrupt_pages 0, substituted_digits 28 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-survival-guide.md."
+    },
+
+    "nightbane-through-the-glass-darkly": {
+      "title": "Nightbane World Book Three: Through the Glass Darkly",
+      "published": 1997,
+      "aliases": ["Through the Glass Darkly", "Nightbane: Through the Glass Darkly", "Nightbane Through the Glass Darkly", "Nightbane World Book Three", "Nightbane World Book 3", "nightbane-through-the-glass-darkly"],
+      "source_pdf": "Nightbane - World Book 3 - Through the Glass Darkly.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 151,
+      "page_offset": 1,
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). Copyright 1997; the copyright page prints a printing of June 2000. Written by Kevin Hassall. Cached 2026-12-20 from its TEXT LAYER, 154 PDF pages. Offset +1 verified by folio off the cache text at cache p050 (49), p140 (139), p152 (151) - one region. printed_pages is 151, the last numbered folio (cache p152); cache p153-p154 are an ad and the back cover. Cache p101 is a full-page illustration whose text layer is noise. welded_pages 0, corrupt_pages 6 pages of one glyph each, substituted_digits 21 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-through-the-glass-darkly.md."
     },
 
     "northern-gun-1": {

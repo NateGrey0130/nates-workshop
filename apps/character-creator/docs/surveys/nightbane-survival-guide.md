@@ -1,0 +1,221 @@
+# Nightbane Survival Guide — survey
+
+**Status:** `surveyed` — inventoried and diffed against production on 2026-12-20; nothing extracted. A sourcebook for the existing `nightbane` system. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `nightbane-survival-guide`. Cached 2026-12-20 from
+`Nightbane - Sourcebook 1 - Survival Guide.pdf`, 162 PDF pages, **text layer**.
+Copyright 2009, first printing July 2009. The copyright line calls it World
+Book 5 and the credits page World Book Five (printed 2-3); the PDF's file name
+says Sourcebook 1, the book never does. Written by Irvin Jackson and Mark
+Oberle, additional text by Kevin Siembieda; the Morphus tables are credited to
+Siembieda, drawing on Rifter articles.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+`page_offset: 1` (from `scripts/books.json`) — cache file page = printed folio
++ 1, so printed folio F is `p<F+1>.txt` and `read-columns.py <F+1>`. Verified by
+folio off the cache text from cache p010 (9) to p160 (159); one region, no
+exceptions. The trailing numbers on the contents pages (cache p005-p006) are
+contents entries, not folios. Cache p147 (printed 146) is a full-page
+illustration with no text; cache p161 is a Rifter subscription ad; cache p162
+is the blank back cover.
+
+Cache health: welded_pages cache p003 and p121 (printed 2, the copyright page,
+and 120, faction options), both read whole; corrupt_pages none; substituted
+digits on 28 pages, densest at printed 83 (9 substitutions), all in the
+Morphus section (`lD6` is 1D6). The text layer scrambles column order on most
+Morphus and Talent pages: use `read-columns.py`, and render the page when a
+cost could belong to either of two Talents (printed 102, 104 and 106 were
+rendered for this survey). The text layer drops Gorgon's Touch from the Elite
+Talent list on printed 103; the rendered page has it. The 36-40 education
+heading is cut off in the text layer after its first words; the rest is
+inferred from the package text.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 5 | *Quick Find* | an alphabetical index of sections with pages |
+| 71-72 | Morphus table index | each new Morphus table and its page |
+
+**There are no experience tables in this book**, and no classes that would
+need one. Nothing is printed twice, so every value is a single transcription.
+
+## Inventory
+
+Counted by structure over all 162 cached pages.
+
+| section | printed | what is there |
+|---|---|---|
+| Fiction and setting; espionage tradecraft | 6-20 | prose; tradecraft methods (13-16) |
+| Allies & Contacts | 21-24 | contact rules: thirteen motives, three level tiers, examples |
+| Theories of origin, by faction | 24-31 | prose |
+| Quest for Truth, origin subplots | 32-44 | eight adventure-hook artifacts and places |
+| The Becoming; young and older Nightbane | 45-49 | prose |
+| Transformation rules | 49-50 | optional M.E. save to keep the Facade under stress |
+| Random character detail tables (optional) | 50-54 | 12 tables (sex, age, witnesses, alignment, height, birth order, aptitude bonuses, disposition and others) |
+| New skills | 54-60 | 42 skill descriptions in 9 categories |
+| Education table | 60-64 | 12 percentile skill packages for the Nightbane R.C.C. |
+| Psychology; optional insanity table | 65-67 | one insanity table with Phobia (20) and Obsession (20) sub-tables |
+| Anatomy of a Morphus; bonus caps | 68-70 | rules |
+| Morphus tables | 70-101 | 28 tables and sub-tables, 252 rows; a 37-option Gimmick Toy Switches pick-list (83-84) |
+| New Talents | 101-107 | 7 common + 15 Elite = 22 |
+| Nightbane factions | 108-115 | prose on seven factions |
+| Creating NPC factions | 115-124 | point-buy: 6 size templates, 14 feature categories, about 89 priced options |
+| Sample factions | 125-127 | four factions built with the system |
+| Nightbane Arbitration | 128-130 | Arbiter rank ladder, 9 levels |
+| A Dangerous Life; anti-Nightbane operations | 130-137 | prose; named tactics |
+| NPCs | 137-140 | Balashi, Victor DuBois |
+| Dark Adventures (two-part scenario) | 142-157 | adventure with four stat blocks |
+| Ads | 158-160 | |
+
+Totals: 0 classes, 22 Talents, 28 Morphus tables (252 rows), 42 skills, 12
+education packages, 1 spell (inside an NPC block), 0 psionic powers, 1
+creature, 5 NPC stat blocks (6 names), 9 gear items, 0 vehicles.
+
+### Zero of these, and how that was checked
+
+- **Classes:** `Attribute Requirement` 0 hits; `experience table` 0 hits;
+  `O.C.C. Skills` only in NPC blocks (139, 140, 157). The `R.C.C.` hits are the
+  education packages, Morphus text and NPC blocks.
+- **Spells:** `Spell Level` / `Level N Spell` 0 hits; `Range:` and `Duration:`
+  hit only Talents (102-107) and W.P. Shotgun (60). Machinemerge (level 9, 200
+  P.P.E., 157) is described in one sentence inside Doctor Heron's block, not as
+  a spell entry.
+- **Psionic powers:** `I.S.P.` in 5 files, every one an NPC block or the
+  copyright page.
+- **Vehicles:** `Crew:` 1 hit, a faction size.
+- **Prices:** `$` followed by a digit on 13 pages, none an item price.
+
+## Rules it adds or changes
+
+Paraphrased, with the printed page:
+
+- **New Appearance and Nightbane Characteristics tables replace the core
+  ones** (70-71, replacing core printed 92). Every other new table extends the
+  generator.
+- **Numbered sequels.** Alien Shape II, Biomechanical III, Mineral II (Table I
+  is in *Nightlands* printed 142), Stigmata III, Unusual Facial Features II and
+  Unnatural Appendages & Limbs (the book's own note calls it Unnatural Limbs
+  II). The player or G.M. may pick among numbered variants; the Aquatic tables
+  may stand in for Animal Form (69).
+- **Morphus bonus caps** (69-70): an attribute bonus total above +6 is halved,
+  rounded up, Spd excepted; combat and Horror Factor bonuses are halved,
+  rounded down; S.D.C. above 180 is cut to the greater of 180 or half.
+- **Transformation under stress** (49-50): an optional M.E. save keeps the
+  Facade, with stepped penalties; the same check governs changing back.
+- **Education packages** (60-64): an optional replacement for the core Basic
+  Nightbane Skill Package (core printed 89); each sets R.C.C. skills, related
+  picks and secondary picks.
+- **Undercover Ops replaces Fieldcraft** (55).
+- **Talents:** visuals vary by Nightbane, mechanics do not (101). Most Elite
+  Talents require a Morphus trait from a named table.
+- **Contacts** (21-24), **faction point-buy** (115-124), **Arbiter levels**
+  (129-130), optional insanity (65-67) and character-detail tables (50-54):
+  G.M. systems, nothing a catalog row carries.
+
+## Catalog diff
+
+Run against **production** (`--remote`) on 2026-12-20 with
+`node scripts/catalog-diff.mjs --remote --table <t> --entries <file>`.
+
+| table | book | matched | disagree | missing | verdict |
+|---|---|---|---|---|---|
+| imported_classes | 0 | — | — | — | no classes in the book |
+| talents (30 rows), `--compare acquire_ppe,ppe` | 22 | 0 | 0 | 22 | all new |
+| morphus_characteristics (173 rows) | 252 | 14 | 0 | 238 | **all 252 new**: the 14 matches are same-named rows of other tables (below) |
+| skills (528 rows) | 42 | 38 | 0 | 4 | 4 real gaps; 38 reprints held |
+| spells (1,574 rows), `--compare level,ppe` | 1 | 0 | 0 | 1 | Machinemerge new |
+| gear (6,182 rows) | 9 | 0 | 0 | 9 | 8 new; the MP5 is held (below) |
+| creatures (1,175 rows) | 1 | 0 | 0 | 1 | new, adventure-only |
+| notable_npcs | 5 blocks | — | — | — | not diffed by name; none cite this book |
+
+**Morphus: the 14 matches are other tables' rows.** The diff matches by name
+across the whole table. Marred Beauty, Lycanthrope and Monstrous Lycanthrope
+match core `Appearance` rows; Unusual Facial Features, Biomechanical and
+Unnatural Limbs match core `Nightbane Characteristics` rows; Biomechanical
+also matches rows inside the core Stigmata and Unusual Facial Features tables.
+The New Appearance and New Characteristics tables replace the core tables
+rather than adding to them, so these are replacement rows, not reuse. Production
+holds 19 Morphus tables; none of this book's 28 is among them. Biomechanical
+III and Stigmata III presuppose a Table II that is neither in this book nor in
+the catalog.
+
+**Skills.** Missing and hand-checked: **Netwise**, **Business & Finance**,
+**Construction** (only Tracked & Construction Vehicles and Trap Construction
+are held) and **Lore: Factions**. The 38 matches agree with the publisher's
+note on 54 that most are reprints; Boats: Paddle Types/Canoe/Kayak matched only
+by alias to the held Boat: Paddle Types/Canoe/Kayak.
+
+**Gear.** The book's H&K MP5 is the held `9mm MP5 Heckler & Koch` (two rows);
+a false gap. The three shotguns inside W.P. Shotgun have no exact match; the
+held sawed-off and police shotguns are specific named models from other books.
+The cybermagic implants, the Echelon chamber and the Scarab Armband are new and
+belong to NPCs.
+
+## Extraction plan
+
+Nothing is extracted by this survey. Proposed, in order:
+
+1. 22 Talents (7 common, 15 Elite), with their Morphus-trait requirements in
+   the description.
+2. 28 Morphus tables (252 rows), once the replacement question is settled.
+3. 4 new skills (Netwise, Business & Finance, Construction, Lore: Factions) and
+   a second citation on the 38 held reprints.
+4. The 12 education packages, once the package question is settled.
+5. 5 NPC stat blocks to `notable_npcs`, with Balashi's Scarab Armband and
+   Heron's implants riding with them.
+
+Left: Machinemerge (one sentence, NPC-only), Heron's Attack Mastiffs
+(adventure-only), the three generic shotguns (stats live in the W.P. text), the
+Gimmick Toy Switches pick-list (no dice ranges), faction point-buy, contacts,
+Arbiter levels, insanity and character-detail tables (G.M. systems), lore.
+
+## Gaps to file
+
+Not filed in `BOOK-INGEST-AUDIT.md` by this session (parallel surveys would
+collide on numbers); for the importing session:
+
+- `morphus_characteristics` has no way to say a table **replaces** another
+  (New Appearance and New Characteristics over the core printed 92 tables), or
+  that a numbered sequel is an alternative to its Table I.
+- No carrier for the Morphus bonus caps (69-70): the generator would need to
+  halve stacked bonuses above a threshold.
+- A Talent's Morphus-trait prerequisite (most Elite Talents) has no column.
+- Biomechanical II and Stigmata II, which Tables III presuppose, are in no
+  registered book.
+
+## Questions for Nate
+
+- **Replace or add the core Appearance and Characteristics tables?** The book
+  says replace. Recommend adding them as a second table pair the generator can
+  choose between, so the core generator still works.
+- **Education packages:** the core survey imported its four skill packages as
+  package O.C.C.s. Recommend the same shape for these twelve, as an option
+  beside the core Basic package rather than a replacement.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
+
+### What remains
+
+`node scripts/source-coverage.mjs --remote` (2026-12-20) lists no line for this
+book: no row cites it. Its BACKLOG block on that run, for comparison after an
+import:
+
+```
+  gear stubs            13
+  skill stubs            6
+  spell stubs           58
+  psionic stubs          3
+  spell text missing     1
+  psionic text missing   0
+```
