@@ -185,9 +185,16 @@ collide on numbers); for the importing session:
 - **Ladders for Sword Bearer and Geo-Immortal** (none printed). Recommend the
   core Nightbane & Guardian ladder for the Sword Bearer and the Ashmedai,
   Psychic & Sorcerer ladder for the Geo-Immortal, each stated in
-  `extraction_notes` as an assumption.
+  `extraction_notes` as an assumption. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 - **Morphus route** for the two new tables. Recommend: reachable by G.M.
-  choice only, recorded in `route_rule`, rather than inventing a die roll.
+  choice only, recorded in `route_rule`, rather than inventing a die roll. **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **Sword Bearer takes the core Nightbane & Guardian ladder and Geo-Immortal the Ashmedai, Psychic & Sorcerer ladder** (Q1, the first question). Each class states the ladder in `extraction_notes` as an assumption, since the book prints none.
+- **The two new Morphus tables are reachable by G.M. choice only** (Q2, the second question), recorded in `route_rule`; no die roll is invented.
 
 ## Ledger
 

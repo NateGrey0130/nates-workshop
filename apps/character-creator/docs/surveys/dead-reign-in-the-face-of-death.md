@@ -377,7 +377,14 @@ Left, with the reason:
 
 Question for Nate: the Zombie Researcher ladder (142) repeats the Masked Lunatic numbers.
 Recommended: import it as printed with a note, and use it for the Endless Dead Zombie Researcher
-until an errata says otherwise.
+until an errata says otherwise. **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **The Zombie Researcher ladder (142) is imported as printed, with a note that it repeats the Masked Lunatic numbers** (the question above). It serves the Endless Dead Zombie Researcher until an errata says otherwise; `dead-reign-endless-dead.md` gap 1 was ruled to the nearest core table, so that import reconciles the two.
+- **The kid age bands and +30% XP stay prose** (gap 3) until the creator can express them.
 
 ## Ledger
 

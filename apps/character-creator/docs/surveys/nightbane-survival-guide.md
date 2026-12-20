@@ -194,10 +194,17 @@ collide on numbers); for the importing session:
 
 - **Replace or add the core Appearance and Characteristics tables?** The book
   says replace. Recommend adding them as a second table pair the generator can
-  choose between, so the core generator still works.
+  choose between, so the core generator still works. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 - **Education packages:** the core survey imported its four skill packages as
   package O.C.C.s. Recommend the same shape for these twelve, as an option
-  beside the core Basic package rather than a replacement.
+  beside the core Basic package rather than a replacement. **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **The Appearance and Characteristics tables are added as a second table pair** (Q1, the first question). The generator can choose between them and the core pair, so the core generator still works.
+- **The twelve education packages are package O.C.C.s, as the core's four are** (Q2, the second question), offered beside the core Basic package rather than replacing it.
 
 ## Ledger
 

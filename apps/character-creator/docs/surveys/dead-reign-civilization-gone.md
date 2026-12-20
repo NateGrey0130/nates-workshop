@@ -376,6 +376,13 @@ What is deliberately left, with the reason for each:
    Killing Maniac) needs whatever shape the core import gives Survivor
    occupations; recorded so that shape is chosen with these in view.
 
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **The `creatures.system` CHECK is widened by the core import** (gap 2); this book's three zombies wait on that migration.
+- **The 7 bandit and raider packages become a note on the core occupation, not rows** (extraction plan 3), carrying each alignment limit.
+
 ## Ledger
 
 | date | branch | what went in |

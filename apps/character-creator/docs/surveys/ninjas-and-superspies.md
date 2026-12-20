@@ -593,7 +593,7 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
    wordings), and widening would give one game the other's numbers. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 3. **Should Prowl's base be checked on a render before any skill row moves?**
    **Recommend yes**: this book and production's HU override disagree on the
-   per-level figure, and the same render settles both. *Still open.*
+   per-level figure, and the same render settles both. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 
 ## Rulings
 
@@ -601,8 +601,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 
 - **System value `ninjas-and-superspies`, with Mystic China under it** (Q1). The import adds the value to `GAME_SYSTEMS` and the system CHECKs; Mystic China needs no value of its own.
 - **Own martial-art rows tagged `ninjas-and-superspies`** (Q2). The Rifts China 2 and Japan rows are not widened; this system gets its own S.D.C. rows with its own stats.
-
-Q3 (Prowl's base) is not covered by these rulings and stays open.
+- **Prowl's base is checked on a render before any skill row moves** (Q3). The same render settles this book's figure and production's HU override.
 
 ## Ledger
 

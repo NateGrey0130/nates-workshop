@@ -583,16 +583,26 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 1. **Present Splicers as its own system?** Recommended: yes, `splicers`, as
    Nightbane and Heroes Unlimited are. The alternative, tagging it `rifts`,
    would put Rifts gear and Rifts skills in front of a character the
-   Nanobot Plague forbids them to.
+   Nanobot Plague forbids them to. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 2. **Import before the builder exists?** Recommended: yes — skills, gear,
    machines, mounts and the ten classes first, pools as prose; the Bio-E
-   catalog table and the builder as their own findings.
+   catalog table and the builder as their own findings. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 3. **Horror Factor**: p.210 (penalty ends by round 2) or p.212 (re-roll each
-   round until saved)? Quick Find points to p.210.
+   round until saved)? Quick Find points to p.210. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 4. **Native Language skills**: reuse `Language: Native Tongue` and
    `Literacy: Native Language` with the catalog's numbers, or add
-   Splicers-distinguished rows with the book's 88%/1% and 80%/2%?
-5. **War Mounts in `creatures` or `vehicles`?**
+   Splicers-distinguished rows with the book's 88%/1% and 80%/2%? **Ruled 2026-12-20: as recommended, see *Rulings*.**
+5. **War Mounts in `creatures` or `vehicles`?** **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 2026-12-20 batch summary, since the questions above print none):
+
+- **System value `splicers`** (Q1). The import adds `splicers` to `GAME_SYSTEMS` and the system CHECKs, as Nightbane and Heroes Unlimited have; nothing is tagged `rifts`.
+- **Data before the builder** (Q2). Skills, gear, machines, mounts and the ten classes are imported first with the Bio-E pools as prose; the Bio-E catalog table and the builder are their own findings.
+- **Horror Factor follows p.210** (Q3). A failed save costs initiative, one attack and the defence against the first attack, recovered by round 2; p.212's wording goes in a note.
+- **Native language skills reuse the held rows** (Q4). `Language: Native Tongue` and `Literacy: Native Language` keep the catalog's numbers, and a note records the book's 88%/1% and 80%/2%.
+- **War Mounts go in `creatures`** (Q5), as Rifts living mounts do; the Horse is plain stock.
 
 ## Ledger
 

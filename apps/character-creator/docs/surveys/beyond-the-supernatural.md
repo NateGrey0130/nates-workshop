@@ -509,27 +509,39 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 1. **Present Beyond the Supernatural as its own system,
    `beyond-the-supernatural`?** Recommended: yes, as Nightbane, Heroes
    Unlimited and Splicers are. Its class shape, P.P.E. purchases and magic
-   fit none of the four existing values.
+   fit none of the four existing values. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 2. **1st edition and a future 2nd edition?** Recommended: keep this 1e
    distinct; a 2nd edition gets its own slug and, if its rules differ as far
-   as expected, its own system value. The bare alias stays unclaimed.
+   as expected, its own system value. The bare alias stays unclaimed. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 3. **Spell P.P.E. and psionic I.S.P. that disagree with Rifts rows?**
    Recommended: per-system values (separate rows or per-system costs), never
-   corrections to the Rifts rows; they are edition differences.
+   corrections to the Rifts rows; they are edition differences. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 4. **Import before the P.P.E.-purchase and education code exists?**
    Recommended: data first (skills, spells, psionics, gear, vehicles,
    creatures, then the nine classes with their purchases as prose), the code
-   needs G2-G17 as findings.
+   needs G2-G17 as findings. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 5. **Two attacks to start**: does p.46's two base attacks stack with the H2H
    tables' level-1 two attacks? Recommended: no — read the tables' level 1 as
    restating the base, since the Assassin's level 1 alone says one attack and
-   adds two at level 2 (pp.45-46). A ruling, then one note on the sheet.
+   adds two at level 2 (pp.45-46). A ruling, then one note on the sheet. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 6. **The three list/description cost slips and Impervious to Poison**:
    Recommended: the description heading wins (it was render-checked for two
    of them) and Impervious to Poison is imported as described; note the list
-   figure.
+   figure. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 7. **Suggestion (Hypnosis)**: alias to an existing power or a new row?
-   Recommended: a new row; its cost and category match neither candidate.
+   Recommended: a new row; its cost and category match neither candidate. **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **System value `beyond-the-supernatural`** (Q1). The import adds it to `GAME_SYSTEMS` and the system CHECKs; the book is not folded into Dead Reign or Nightbane.
+- **This 1st edition stays distinct from a future 2nd** (Q2). A 2nd edition gets its own slug and, if its rules differ, its own system value; the bare alias stays unclaimed.
+- **Spell P.P.E. and psionic I.S.P. are per-system values** (Q3). Where they disagree with Rifts rows the import adds separate rows or per-system costs and never corrects the Rifts rows.
+- **Data before code** (Q4). Skills, spells, psionics, gear, vehicles, creatures, then the nine classes with their purchases as prose; G2-G17 are findings of their own.
+- **p.46's two base attacks do not stack with the Hand to Hand tables' level-1 attacks** (Q5). The tables' level 1 restates the base, and one note on the sheet says so.
+- **The description heading wins on the three cost slips** (Q6). Impervious to Poison is imported as described, and each row notes the list figure.
+- **Suggestion (Hypnosis) is a new row** (Q7), not an alias; its cost and category match neither candidate.
 
 ## Ledger
 
