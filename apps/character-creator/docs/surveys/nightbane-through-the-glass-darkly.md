@@ -1,0 +1,217 @@
+# Nightbane World Book Three: Through the Glass Darkly — survey
+
+**Status:** `surveyed` — inventoried and diffed against production on 2026-12-20; nothing extracted. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
+`Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
+**text layer**. Copyright 1997; the copyright page prints a second printing of
+June 2000. Written by Kevin Hassall, game system and additional text by Kevin
+Siembieda.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+`page_offset: 1` (from `scripts/books.json`) — cache file page = printed folio
++ 1, so printed folio F is `p<F+1>.txt` and `read-columns.py <F+1>`. Verified by
+folio off the cache text at cache p050 (49), p140 (139) and p152 (151); one
+region. Cache p153-p154 are an ad and the back cover.
+
+Cache health: welded_pages 0; corrupt_pages one glyph each on cache p004, p007,
+p048, p069, p101, p138 (printed 3, 6, 47, 68, 100, 137). Printed 68 garbles one
+spell name (Remove Tumor); printed 100 is a full-page illustration whose text
+layer is noise. Substituted digits on 21 pages (`!D6xlO` is 1D6x10). The
+Paralysis spell (66) has its P.P.E. line over the page; the level-5 index entry
+gives 12.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| **152** | *Experience Tables* | 8 ladders: Acolyte, Channeller, Cybermage, Fleshsculptor, Mystic, Mirrormage, Nemesis R.C.C., Sorcerer |
+| 56 | Sorcery spell index | the 22 Sorcery spells by level |
+| 64 | Fleshsculptor spell index | the 37 Fleshsculptor spells by level |
+| 71 | Mirror magic index | the 19 Mirror spells by level (none at 11 or 13) |
+| 5 | *Quick Find* | Denizens of the Nightlands and their pages |
+
+**Spell levels and costs are printed twice** (index and description), so they
+are reconciled, not transcribed. **The Sorcerer and Mystic get ladders of their
+own on 152** although the core book (printed 233) puts the Sorcerer on a shared
+Ashmedai, Psychic & Sorcerer ladder and the Mystic on Snakebird & Mystic: compare
+the numbers before deciding whether the held classes change.
+
+## Inventory
+
+Counted by structure over all 154 cached pages.
+
+| section | printed | what is there |
+|---|---|---|
+| Magic After Dark Day | 7-9 | setting; nothing importable |
+| New skills | 9-10 | 3 new descriptions + Principles of Magic restated with per-class bases |
+| Magic O.C.C.s | 10-24 | **8 class entries**: Sorcerer and Mystic reprinted from core; Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage O.C.C.s new; Nemesis R.C.C. new |
+| Optional tables | 14-36 | Channeller Source (11 rows), Sorcerous Proficiencies (10), Sorcerous Limitations (11), Multiple Personalities (4 sub-tables), Random Manifestations of Magic (21), Failed Spell Invention (14, on 38) |
+| Cybermagic rules | 17-21 | construction rules, 4 sample devices, Bionic-Grotesque implants (1 example) |
+| Familiars | 45-53 | 20 familiar powers with P.P.E. costs; 14 Earth-animal stat blocks; 5 Nightlands familiars |
+| Divination | 53-55 | method list; Random Divinations (10 rows) |
+| **New spells** | 56-75 | **78**: 22 Sorcery, 37 Fleshsculptor, 19 Mirror |
+| Shadowleague | 76-87 | organisation; rumour table (18 rows); 2 NPC blocks |
+| Brotherhoods | 87-100 | 7 organisations; 1 restricted spell (93) |
+| Magical sites | 101-108 | about 10 places; 1 NPC quick block |
+| Arcane Echoes | 108-120 | 8 intelligent artifacts, 4 voodoo charms, rings and talismans, 6 sample historical rituals (one with mechanics) |
+| Story plots, adventures | 121-150 | 10 NPC blocks, 4 creature blocks, 1 ritual spell (144) |
+| The Mirrorwall | 150-151 | cosmology |
+| **Experience Tables** | **152** | 8 ladders |
+
+Totals: 8 classes (6 new), 81 spells (78 in the spell chapter + 3 elsewhere:
+The Masters' Syrem 93, The Puppet-Slaves Ritual 144, Making Clear the Unseen
+Spirits 118), 4 skills, 23 creatures, 14 named NPC entries, 22 gear items.
+
+### Zero of these, and how that was checked
+
+- **Talents:** `talent` on 15 pages, every one a mention.
+- **Morphus tables:** 5 mentions on 4 pages, no table.
+- **Psionic powers:** 4 `I.S.P.:` lines, all class or NPC blocks.
+- **Vehicles and priced equipment:** none; the 17 `$` lines are Cybermagic build
+  costs and flavour.
+
+## Rules it adds or changes
+
+- **Three magic traditions** (56-75). Fleshsculptor magic (63) is cast only by
+  Fleshsculptors, is physical and permanent so dispels do not undo it, and is
+  usually by touch. Mirror magic (71) costs the printed P.P.E. for a Mirrormage,
+  who draws half from the Mirrorwall (21); **any other class pays double**.
+  Heavy casting in one place weakens the Wall.
+- **Mystic change** (12): from 4th level a Mystic may take spells from any list,
+  including Fleshsculptor and Mirror.
+- **Principles of Magic bases per class** (9-10): non-mages, mages, the Acolyte
+  and the Sorcerer's class ability each start at a different base.
+- **Optional Sorcerous Proficiencies and Limitations** (24-28), taken in place
+  of secondary skills; a **Multiple Personalities** generator (28-30).
+- **Living Magic** (33-34): a long-lived spell of level 8+ can become a being,
+  with H.P., S.D.C. and P.P.E. scaled from the spell.
+- **Spell invention, variants and conversion** (36-39): percentage rolls built
+  from I.Q. plus M.E., with a failure table.
+- **Familiars** (45-49): permanent P.P.E. buys powers from a list of 20; one
+  familiar at a time; Nightlands familiars cost a fifth more and cannot be made
+  loyal.
+- **Cybermagic** (17-21): one spell per part-living device, running
+  indefinitely, P.P.E. locked until the device is destroyed, build cost scaling
+  tenfold per spell level; Bionic-Grotesque implants are smaller, slower and
+  dearer, up to ten per body with a P.B. penalty.
+- **Channeller** (15-16): intuitive spells from level 2, Sorcery levels 1-6
+  only; under stress any spell level 1-15 can fire at half cost.
+- **Nemesis R.C.C.** (23-24): a Nightlands double built on a core race
+  (Ba'al-Zebul, Night Prince, Hound Master, Great Hound, Ashmedai, Snake Bird,
+  Doppleganger, Night Gnome, Beautiful People); it has no skills and no stat
+  block of its own, but a ladder on 152. Nightbane have no Nemesis (24).
+
+## Classes
+
+| class | printed | status | ladder (152) |
+|---|---|---|---|
+| Sorcerer O.C.C. | 10-11 | reprint of core; held as `nb-sorcerer` | own Sorcerer table |
+| Mystic O.C.C. | 12-13 | reprint with the 4th-level rule change; held as `nb-mystic` | own Mystic table |
+| Acolyte O.C.C. | 13-14 | new, playable | yes |
+| Channeller O.C.C. | 14-16 | new, playable | yes |
+| Cybermage O.C.C. | 17-18 | new; playable with a balance warning | yes |
+| Fleshsculptor O.C.C. | 20-21 | new, playable; must be at least a minor psionic | yes |
+| Mirrormage O.C.C. | 21-23 | new, playable | yes |
+| Nemesis R.C.C. | 23-24 | new template; offered for players and NPCs (9) | yes |
+
+The contents list a "Cybermagic O.C.C." on 19: it is the Cybermagic rules
+section, not a ninth class.
+
+## Catalog diff
+
+Run against **production** (`--remote`) on 2026-12-20.
+
+| table | book | matched | disagree | missing | verdict |
+|---|---|---|---|---|---|
+| imported_classes (nightbane, 19 published) | 8 | 2 | — | 6 | Sorcerer and Mystic held; six new |
+| spells (1,574 rows), `--compare level,ppe` | 81 | 0 | 2 | 79 | all new; the 2 disagreements are name collisions |
+| skills (528 rows) | 4 | 0 | 0 | 4 | 3 real gaps, 1 near-reuse |
+| creatures (1,175 rows) | 23 | 0 | 0 | 23 | all new |
+| gear (6,182 rows) | 22 | 0 | 0 | 22 | all new |
+
+**Spells: the two "disagreements" are other books' spells.** Create Zombie in
+the catalog is *Rifts Book of Magic* (level 12, 250); Age is the *Palladium
+Fantasy* main book (level 9). This book's are different spells. Three names
+also repeat **inside** this book across traditions (Reanimate Flesh, Destroy
+Dead Flesh, Destroy Undead Flesh, at different levels or costs). The catalog
+already namespaces traditions as `Tradition: Name` (a `Nightbane:` prefix
+exists), so the import should name these `Fleshsculptor: …` and `Mirror: …`,
+and the colliding Sorcery ones `Nightbane: …`, linked with `same_spell_as` where
+a pair is the same spell. No near-miss under distance 4 is a real match
+(Life Plant ~ Lifeblast, Replace Limb ~ Restore Limb are different spells).
+
+**Skills.** Divination and Principles of Magic are absent from the catalog. The
+core book's magic classes name Principles of Magic (core printed 115, 118) but
+its skill list never describes it; this book does, so it fills a core gap.
+Sculpting & Whittling is the catalog's **Whittling & Sculpting** (*Rifts
+Ultimate Edition*) by another name: reuse with an alias, not a new row.
+Imitate Voices & Impersonation combines two held skills (Imitate Voices &
+Sounds, Impersonation); it is a new Nightbane row unless Nate wants it folded.
+
+**Creatures.** The 14 Earth animals are excerpted from *Monsters & Animals*;
+none are catalog rows under these names (Brown Bat ~ Brown Bear is not a
+match). The 5 Nightlands familiars and 4 adventure creatures are new. The
+typical Hunter (143) restates a core creature and should be skipped.
+
+## Extraction plan
+
+1. 78 chapter spells in three batches by tradition (indexes 56, 64, 71), each
+   with its tradition prefix; plus The Masters' Syrem and The Puppet-Slaves
+   Ritual. Mirror spells carry the Mirrormage price, with the double cost for
+   others in the note.
+2. Divination, Principles of Magic, Imitate Voices & Impersonation (3 skills);
+   an alias for Sculpting & Whittling.
+3. Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage as `nightbane`
+   O.C.C.s with the 152 ladders; the Mystic rule change onto `nb-mystic`.
+4. 22 creatures (skip the restated Hunter).
+5. 22 gear rows (artifacts, charms, Cybermagic samples; no prices).
+6. 14 named NPCs.
+
+Left: the optional tables (Proficiencies, Limitations, Personalities,
+Manifestations, Divinations) — G.M. tools with no carrier; the five folklore
+rituals with no mechanics; organisations and sites (lore).
+
+## Gaps to file
+
+- Mirror magic's price depends on the caster's class (double for non-Mirrormages):
+  `spells.ppe` holds one number.
+- A tradition restricted to one class (Fleshsculptor magic) is not enforced by
+  any picker filter known to this survey.
+- Nemesis R.C.C. is a template laid over another race: no class shape for it.
+- Familiars bought with permanent P.P.E. have no table.
+
+## Questions for Nate
+
+- **Nemesis R.C.C.:** import as a playable class? Recommend **no** for now: it
+  has no skills or stats of its own, so leave it as lore and revisit with a
+  template mechanism.
+- **Sorcerer and Mystic ladders:** if 152 differs from the core ladders,
+  recommend keeping the core ladder on the held classes and recording this
+  book's in `extraction_notes` (the core is the system's rulebook).
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
+
+### What remains
+
+`node scripts/source-coverage.mjs --remote` (2026-12-20) lists no line for this
+book: no row cites it. Its BACKLOG block on that run:
+
+```
+  gear stubs            13
+  skill stubs            6
+  spell stubs           58
+  psionic stubs          3
+  spell text missing     1
+  psionic text missing   0
+```

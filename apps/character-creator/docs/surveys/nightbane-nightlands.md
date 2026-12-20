@@ -1,0 +1,211 @@
+# Nightbane World Book Two: Nightlands — survey
+
+**Status:** `surveyed` — inventoried and diffed against production on 2026-12-20; nothing extracted. A sourcebook for the existing `nightbane` system. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `nightbane-nightlands`. Cached 2026-12-20 from
+`Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
+Copyright 1996; the copyright page prints a second printing of October 1999.
+Written by C.J. Carella, game system and additional text by Kevin Siembieda;
+the Artifacts, Skinners, Demon Lords and new Morphus tables carry a joint
+byline.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+`page_offset: 1` (from `scripts/books.json`) — cache file page = printed folio
++ 1, so printed folio F is `p<F+1>.txt` and `read-columns.py <F+1>`. Verified by
+folio off the cache text at cache p101 (100), p140 (139) and p145 (144); one
+region, no exceptions. Cache p146 is the back cover.
+
+Cache health: welded_pages 1 (cache p086, printed 85: one NPC block and the
+start of Jagged Tooth); corrupt_pages cache p013, p014, p022 (printed 12, 13,
+21), of which only printed 21 has a garbled sentence, in lore; substituted
+digits on about 50 pages (`!D6xlO` is 1D6x10, `104x100` on printed 112 and 115
+is 1D4x100, `406x10` on 136 is 4D6x10). Read every dice expression as the one it
+can only be.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| contents, cache p005-p006 | *Quick Find* | the five O.C.C./R.C.C.s and the Nightlords and minions, with pages |
+
+**There are no experience tables in this book.** Each class points back to a
+core ladder (core printed 233) or names none; see *Classes*. Nothing is printed
+twice, so every value here is a single transcription.
+
+## Inventory
+
+Counted by structure (`Alignment:`, `Attribute Requirements`, `O.C.C. Skills`,
+`Range`/`Duration`/`Saving Throw`) over all 146 cached pages.
+
+| section | printed | what is there |
+|---|---|---|
+| Introduction, lore, physics, geography, factions | 7-17 | rules on how the Nightlands work (12-13); nothing importable |
+| Artifacts of Power | 18-20 | a three-tier build-your-own artifact system: Lesser 7 powers, Greater 12, Greatest 4 base abilities + 16 special; 6 armor variants |
+| Sword Bearer O.C.C. | 20 | 1 O.C.C. |
+| Lords of Night (Moloch, Lilith, Magog) | 21-44 | 11 NPC stat blocks (3 Nightlords, 8 avatars) |
+| City-states: Doom's Harbor, Devil's City, Typhoon | 45-84 | 18 NPC stat blocks; Darkblade weapon table (8 weapons, 77); the Horn of Destiny (77) |
+| Other communities: Jagged Tooth, the Warcamp, Mu-Talan, Atlantis Foundation | 85-105 | 11 NPC stat blocks; Flint People R.C.C. (100); Mu-Talan patrol gear (100) |
+| Denizens of the Nightlands | 106-127 | 11 creature stat blocks; Doppleganger Warlord variant; Shadow Warlock O.C.C. (113-114); Hell Rider O.C.C. (122-123); Geo-Immortal O.C.C. (125-127); 2 NPC stat blocks |
+| Demons of the Netherworld | 128-141 | 8 demon stat blocks; 4 NPC stat blocks |
+| The Nightbane: new Morphus tables and Talents | 141-142 | 2 Morphus tables (8 rows each), 6 Talents |
+| More scenario ideas | 143 | adventure seeds |
+
+Totals: 5 classes plus 1 variant, 6 Talents, 2 Morphus tables (16 rows), 19
+creatures, 45 named NPC stat blocks, 18 fixed gear items plus the artifact
+system (35 powers, 6 armors), 0 spells, 0 psionic powers, 0 skills, 0 vehicles.
+
+### Zero of these, and how that was checked
+
+- **Spells:** `^Range|^Duration|^Saving Throw` over cache p008-p145, 0 hits.
+  Shadow Warlocks and NPCs use core spells by name.
+- **Psionic powers:** `new psionic` 0 hits; every `I.S.P.:` line is a class or
+  NPC block.
+- **Skills:** `new skill` hits only the new-skills-start-at boilerplate (4).
+  The classes use `Lore: Nightlands` and `Lore: Geomancy`, both already rows
+  from the core (printed 57).
+- **Vehicles:** Hell Rider tanks, jeeps and helicopters are prose (120-121);
+  the Living Chariot is a creature.
+- **Prices:** about 30 `$`/`dollars` hits, every one a Money line or prose.
+
+## Rules it adds or changes
+
+Paraphrased, with the printed page:
+
+- **The Nightlands' physics** (12-13): magic, technology, gravity and time work
+  as on Earth; perpetual twilight, no seasons. A Mirror Walk always arrives
+  within 100 ft of land or water, never inside a solid or in mid-air (13).
+- **Artifacts of the Lost Race** (18-20): three tiers, all indestructible,
+  assembled from power lists rather than fixed items; an anti-magic reservoir
+  absorbs P.P.E. aimed at the wearer and halves what it cannot cover (18). On
+  Rifts Earth they deal mega-damage at double range.
+- **Sword Bearer** (20): bonds to a Greatest Artifact, keeps only 1D4 P.P.E.,
+  and the player builds the weapon from three Greatest powers.
+- **Shadow Warlock** (113): the only humans who can use Nightbane Talents — one
+  at level 1 and one per level after, level gates applying, never bought with
+  permanent P.P.E.; Mirror Walk costs them 6 P.P.E. This is the first non-Nightbane
+  class granted Talents.
+- **Darkblades** (77): ignore A.R. except magic armor and a Nightlord's armor;
+  damage by weapon size. The pole arm is 6D6 on 77 but 5D6 in two NPC entries
+  (112, 124): an internal conflict, the table should win.
+- **Hell Rider O.C.C.** (122): the experience table depends on the race taking
+  it (humans and Dopplegangers the core Nemtar/Hollow Men ladder; Nightbane and
+  Flint People keep their own).
+- **Geo-Immortal initiation** (126): a 1D4 roll — fail and lose magic, death, or
+  success; ley line powers on 127.
+- **Talents default to one minute per level** unless a Talent says otherwise
+  (142).
+- **New Morphus tables have no route from the core generator** (141-142): the
+  book never says which core roll sends a character to the Mineral or Plant
+  Life table. The Plant Life table carries a whole-table rule (fire double,
+  cold half).
+
+## Classes
+
+| class | printed | playable | ladder |
+|---|---|---|---|
+| Sword Bearer O.C.C. | 20 | yes, no restriction stated | none named |
+| Flint People R.C.C. | 99-100 | yes | core Ashmedai, Psychic & Sorcerer |
+| Shadow Warlock O.C.C. | 113-114 | yes | core Nightbane & Guardian |
+| Hell Rider O.C.C. | 122-123 | yes; NPCs at 1D4+3 | by race (see above) |
+| Geo-Immortal O.C.C. | 125-127 | **optional**, G.M.'s leave, starts at level 1-2 | none named |
+| Doppleganger Warlord | 106-107 | a variant of the core Doppleganger R.C.C.; renegades playable with G.M.'s leave | none named |
+
+Sword Bearer and Geo-Immortal name no ladder at all; an import must choose one
+(see *Questions for Nate*).
+
+## Catalog diff
+
+Run against **production** (`--remote`) on 2026-12-20 with
+`node scripts/catalog-diff.mjs --remote --table <t> --entries <file>`.
+
+| table | book | matched | missing | verdict |
+|---|---|---|---|---|
+| imported_classes (system nightbane, 19 published) | 6 | 0 | 6 | all six new; the Warlord would be a variant of `nb-doppleganger` |
+| talents (30 rows), `--compare acquire_ppe,ppe` | 6 | 5 | 1 | **Mark of the Nightbane** is the only gap |
+| creatures (1,175 rows) | 19 | 16 | 3 | **the 16 matches are false matches** (below) |
+| morphus_characteristics (173 rows) | 16 | 0 | 16 | two new tables, Mineral and Plant Life |
+| gear (6,182 rows) | 54 | 0 | 54 | all new (8 Darkblades, Mu-Talan kit, artifact armor and powers, Horn of Destiny) |
+| notable_npcs | 45 | — | — | not diffed by name; none cite this book |
+
+**Talents: reuse.** Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear
+and Shadow Storm are already rows tagged `nightbane`, imported from *Rifts
+Conversion Book 3: Dark Conversions* (printed 168-170 there, script
+`~622-dark-conversions-talents.sql`), and both costs agree with this book. An
+import adds this book as a second citation, not new rows.
+
+**Creatures: the 16 matches are the wrong system.** Every one (Doppleganger
+Warlord, Flesh Lamprey, Gauntsteed, Giant Scorpion, Great Hound, Living
+Chariot, Shadow Scorpion, Emperor Crab, Dakini Demon Women, and the plural
+Skinners, Slitherers, Trappers, Demonlings, Soul Trackers, Asurk-Demonians,
+Blood Dancers, Demongoyles) is a Dark Conversions row tagged `rifts` with
+M.D.C. stats. This book prints the S.D.C. originals. `creatures` is keyed by
+`slug`, not name, so a `nightbane` row beside each is possible; they are
+**true gaps for the nightbane system**. Dakini Demon Woman vs Dakini Demon
+Women is the same creature. Dream Seller and Demon Lord are new to both.
+Geo-Immortal and Hell Rider are also Dark Conversions creature rows; here they
+are O.C.C.s.
+
+## Extraction plan
+
+Nothing is extracted by this survey. Proposed, in order:
+
+1. Mark of the Nightbane (1 talent) and a second citation on the five held
+   Talents.
+2. Mineral and Plant Life Morphus tables (16 rows), once the route question is
+   settled.
+3. Sword Bearer, Flint People, Shadow Warlock, Hell Rider, Geo-Immortal as
+   `nightbane` classes, after the ladder question; Doppleganger Warlord as a
+   variant of `nb-doppleganger`.
+4. 19 creatures as `nightbane` rows with S.D.C. stats (`bestiary-sql.mjs`).
+5. Darkblades, Mu-Talan kit, artifact armor (gear; no prices, NULL is right).
+6. 45 named NPCs to `notable_npcs`, in two or three batches.
+
+Left: the artifact power lists as gear rows (a build system, not items; keep in
+the class text), the ~9 one-off NPC artifacts (they ride with their NPC), lore.
+
+## Gaps to file
+
+Not filed in `BOOK-INGEST-AUDIT.md` by this session (parallel surveys would
+collide on numbers); for the importing session:
+
+- A class granted Nightbane Talents (Shadow Warlock, one per level) has no
+  carrier: Talents are picked only by the Nightbane R.C.C. today.
+- `morphus_characteristics.routes` has no way to say a table is reached by G.M.
+  choice or by an unstated roll.
+- A build-your-own artifact (Sword Bearer's three Greatest powers) has no model.
+
+## Questions for Nate
+
+- **Ladders for Sword Bearer and Geo-Immortal** (none printed). Recommend the
+  core Nightbane & Guardian ladder for the Sword Bearer and the Ashmedai,
+  Psychic & Sorcerer ladder for the Geo-Immortal, each stated in
+  `extraction_notes` as an assumption.
+- **Morphus route** for the two new tables. Recommend: reachable by G.M.
+  choice only, recorded in `route_rule`, rather than inventing a die roll.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
+
+### What remains
+
+`node scripts/source-coverage.mjs --remote` (2026-12-20) lists no line for this
+book: no row cites it. Its BACKLOG block on that run, for comparison after an
+import:
+
+```
+  gear stubs            13
+  skill stubs            6
+  spell stubs           58
+  psionic stubs          3
+  spell text missing     1
+  psionic text missing   0
+```
