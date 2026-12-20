@@ -1,0 +1,538 @@
+# Mystic China — survey
+
+**Status:** `surveyed` — surveyed 2026-12-20; nothing imported; content for the ninjas-and-superspies system. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
+pages, **text layer** (median 4,682 characters per cached page). First
+printing February 1995 (cache p003).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+This is the 1995 Ninjas & Superspies sourcebook, **not** Rifts World Books 24
+and 25 (China 1 and China 2), which adapt much of it to Rifts and are surveyed
+as `china-1` and `china-2`. No production row cited this book on 2026-12-20.
+
+## Page offset
+
+**Read from `scripts/books.json`.** The registry entry:
+
+`page_offset: 1` — cache file page = printed folio + 1, so printed folio F is
+`p<F+1>.txt` and `read-columns.py <F+1>`. `printed_pages: 208`, the reading
+list on the last numbered page; cache `p210` is the unnumbered back cover
+(an advertisement).
+
+Verified by folio, with no region disagreeing and no
+`page_offset_exceptions`:
+
+| cache page | folio printed on it | offset |
+|---|---|---|
+| `p005` | 4 | +1 |
+| `p030` | 29 | +1 |
+| `p150` | 149 | +1 |
+| `p207` | 206 | +1 |
+| `p208` | 207 | +1 |
+| `p209` | 208 | +1 |
+
+Cache health, from the manifest: `welded_pages` 13 (the Contents and Quick
+Find among them), `corrupt_pages` 8, `substituted_digits` 10 pages.
+
+**The text layer drops bold glyphs.** Every I.Q. figure in the classes'
+attribute requirements is missing from the text, as are some costs (two of
+the mudra Chi costs, 12 and 16, were recovered only from a render of printed
+103). Any figure printed in bold must be read off a render on import; see G5.
+
+## The book's authority tables
+
+| printed | table | settles |
+|---|---|---|
+| **4-5** | *Contents* | chapter ranges |
+| **6** | *Quick Find* | a second index, clean enough to use. It lists 11 geomantic spells by page where the spell chapter holds 13 (two are not in the Quick Find) |
+| **71-72** | *alphabetical list of Chi spells by level* | **the 86 Chi spells**, levels 1-15. 86 description blocks follow in the same order; positions agree. A spell-learning and conversion table for Western mages is on 71 |
+| **103-104** | *List of all Mudra by Type* | **the 35 mudra** in four types (10/10/10/5), with the Chi cost of each. The description headings agree with the list |
+| **149** | *master list of martial art powers* | **13 power categories**: 7 from N&S named but not reprinted, 6 marked NEW by the book (39 powers). Activate Negative Chi (155) is described but not on the list |
+| **165** | *listing of the 29 forms* | **the 29 martial art forms** described 171-203 |
+| **207** | *Experience Tables* | **8 ladders for all 13 classes**; the Reformed Demon's stops at 10th level, then Special |
+
+The spell list and the descriptions are two readings of each spell's name and
+level; the cost is printed once, in the description. The mudra costs are
+printed twice (list and heading). The power master list carries no costs;
+each new power's cost is printed once, in its description, and was **not
+extracted** by this survey (see G2).
+
+Book-internal slips, recorded so nobody chases them: printed 165 counts 41 N&S
+forms, printed 166 counts 37 plus 4 basic; Hsing-I's 14th level grants Crane
+Fist bonuses to a form that has no Crane Fist.
+
+## Inventory
+
+Counted by structure over all 210 cached pages.
+
+| section | printed | what is there |
+|---|---|---|
+| Character creation | 7 | 8 steps, pointing to Revised N&S, BTS, Revised HU and TMNT for detail |
+| Attribute bonus chart | 8 | the standard 16-30 chart |
+| Taoist alignment (optional) | 8 | 1 alignment, 12 numbered behaviours |
+| Skills | 9-13 | **23 non-W.P. skills** in 6 categories (15 marked new) and **18 W.P.s** (6 new). 4 more appear only inside class or weapon text: W.P. Demon Snare and Arm Wrestling (42), Read/Acquire Magic (68), W.P. Shen Biau (34). 45 in all |
+| GM section | 13-23 | lore: hours, astrological calendar, naming, a 129-character name table, the Hundred Family Names, glossary. No stats |
+| Money | 24-26 | 4 exchange rates, a d100 fluctuation table in 9 bands, 8 cost-of-living rows, 10 trade goods |
+| Documents, clothing, electronics | 26-28 | 7 documents, 8 outfits, 6 clothing gimmicks, 10 electronics, 3 medical, 5 optics, 11 miscellaneous |
+| Vehicles | 28 | 17, price only, no statistics |
+| Modern weapons | 29-30 | 4 ammunition rows; 24 guns (7 Chinese military, 13 imported, 3 tube guns and derringers, the Throw-Away pistol) |
+| Weapons of Ancient China | 30-35 | 31 headed entries, several combining 2-4 variants |
+| Martial art O.C.C.s | 36-49 | 5 O.C.C.s |
+| Other O.C.C.s | 49-54 | 2 O.C.C.s; the Antiquarian's mansion (51-52) |
+| R.C.C.s | 54-58 | 2 R.C.C.s, both marked optional |
+| P.C.C.s | 58-68 | 4 P.C.C.s; the Blind Mystic's Third Eye (7 abilities, 61); Celestial Calligraphy (65-67) |
+| Chi Magic | 68-97 | rules 68-71, **86 spells** (58 general, 13 geomantic, 15 Living Chi) |
+| Chinese Alchemy | 98-103 | 10 known and 10 lost books of alchemy, 20 + 20 ingredients, 10 terms, 10 legendary elixirs, 6 side effects. No stats, no prices, no formulas |
+| Mudra | 103-112 | **35 mudra** in 4 types |
+| Immortals | 113-133 | 10 immortality templates (the Enlightened has 9 refinement stages). NPC-only by the book's own rule (114). No stat blocks |
+| Infernals | 134-148 | 3 wandering and 6 servitor stat blocks; 3 typical demon blocks (Infernal, Horned Usher, Demon Overlord); a rank list of 10; strengths and weaknesses tables. 3 Yama Kings named without stats; all ten are deferred to a later book (147) |
+| Martial art powers | 149-164 | the master list (149) and **39 new powers** in 6 categories, plus Activate Negative Chi |
+| Compendium of martial arts | 165-203 | the listing (165), a format note and refresher of N&S-only moves (166-167), a damage table (170), **29 form descriptions** (171-203) |
+| Introductory scenario | 204-207 | 3 stat blocks (Ko, Bo Nan Mihn, Jiang the laboratory cat in 3 forms) and 4 NPCs without stats |
+| Experience tables | 207 | 8 ladders |
+| Reading list | 208 | |
+
+### Things this book has zero of, checked rather than assumed
+
+- **Psionics.** No psionic power list. A grep for I.S.P. over all 210 cached
+  pages hits only cache p013, p105 (meditation and mudra recovery) and
+  p142-p143 (two demon blocks). The Blind Mystic's Third Eye is its own
+  ability set, not psionics.
+- **M.D.C.** No stat block carries M.D.C. Mega-Damage appears only in the
+  one-line Rifts conversion notes listed under *Which system*.
+- **P.P.E. outside Chi Magic.** P.P.E. exists here only to fuel Chi spells.
+
+## Classes
+
+### Playable (13) — printed 36-68, ladders on printed 207
+
+| class | kind | printed | XP ladder (207) | Rifts China 2 counterpart |
+|---|---|---|---|---|
+| Chun Tzu | O.C.C. | 36-38 | Chun Tzu & Jian Shih | `chun-tzu` |
+| Demon Hunter | O.C.C. | 38-43 | Demon Hunter & Wai Chia Wu Shih | none by name; nearest `fu-yao-da-chia`, whose Body Hardening list is this class's exercises |
+| Jian Shih | O.C.C. | 43-45 | Chun Tzu & Jian Shih | `jian-shih` |
+| Nei Chia Wu Shih | O.C.C. | 45-47 | Nei Chia Wu Shih | `nei-chia-wu-shih` |
+| Wai Chia Wu Shih | O.C.C. | 47-49 | Demon Hunter & Wai Chia Wu Shih | `wai-chia-wu-shih` |
+| Antiquarian | O.C.C. | 49-52 | Antiquarian & Capitalist | none |
+| Capitalist Entrepreneur | O.C.C. | 52-54 | Antiquarian & Capitalist | none |
+| Fox Spirit | R.C.C. (optional) | 54-56 | Fox Spirit | none as a class; a China 1 creature row |
+| Reformed Demon | R.C.C. (optional) | 56-58 | Reformed Demon (to 10th, then Special) | `enlightened-demon`, probable |
+| Mang Wu (Blind Mystic) | P.C.C. | 58-61 | Blind Mystic | `blind-mystic` |
+| Fang Shih (Geomancer) | P.C.C. | 61-63 | Fang Shih, Tao Shih & Wu Shih | none |
+| Tao Shih (Immortalist) | P.C.C. | 63-67 | Fang Shih, Tao Shih & Wu Shih | none |
+| Wu Shih (Chi Arcanist) | P.C.C. | 67-68 | Fang Shih, Tao Shih & Wu Shih | none |
+
+Notes the import needs, by class:
+
+- **Martial art access is a list of forms**, not a skill pick: Chun Tzu one of
+  14, Nei Chia Wu Shih one of 17, Wai Chia Wu Shih a primary of 10 and a
+  secondary of 10, Jian Shih one of four (Gui Long, Liang Hsiung, Shih Ba Ban
+  Wu Yi, Triad Assassin) or optionally Zanji Shinjinken from Revised N&S (44),
+  Fang Shih one of four, Tao Shih Hsien Hsia only, Blind Mystic any form
+  offering the Blind Man's Kata.
+- **The Demon Hunter takes no form**: its own advancement table, Demon
+  Wrestling, one Demon Hunter Body Hardening exercise, the Sword Chi
+  Technique and a Demon Hunter Sword kata (38-43).
+- **The Antiquarian and the Wu Shih are retired martial artists** whose form
+  is fixed at a level and never advances: the Antiquarian rolls the level
+  once from one of 6 forms, the Wu Shih's is frozen at 3rd (see G3).
+- **The Capitalist Entrepreneur** takes Hand to Hand: Basic, upgradeable to
+  Commando or Martial Arts at the N&S price of two related skills.
+- **Chi Magic users**: the Fang Shih learns geomantic spells only, at fixed
+  gains by level (P.P.E. 3D6+10); the Tao Shih learns Chi Magic by a
+  percentile table, five mudra, and Celestial Calligraphy (P.P.E. 6D6); the Wu
+  Shih starts with 15 spells by percentile table, no geomantic ones, and
+  Read/Acquire Magic (P.P.E. 6D6+10). The Nei Chia Wu Shih gains one mudra at
+  most levels from 2nd.
+- **The two R.C.C.s** are made of Chi. The Fox Spirit has three forms, Base
+  Chi 5D6+50, no hit points and no P.P.E. The Reformed Demon is pure
+  Negative Chi, fights as Liang Hsiung at 10th level without its body
+  hardening, and loses its skills on becoming human (see G4).
+- Starting money runs from under $300 (Nei Chia Wu Shih) to $250,000 plus
+  $150,000 (Capitalist). The Blind Mystic's figure is not legible in the text
+  layer; read a render.
+- No class id collides with a live class once the N&S rows carry their own
+  ids; the five China 2 counterparts above already hold the bare ids
+  (`chun-tzu`, `jian-shih`, `nei-chia-wu-shih`, `wai-chia-wu-shih`,
+  `blind-mystic`), so the N&S versions need distinct ids (a `ns-` or
+  `mc-` prefix; Q3).
+
+### NPC-only, excluded by the book's own rule (printed 114)
+
+The 10 immortal templates (Yin, Sleep, Undead/Living-Dead, Alchemical,
+Possessed, Heartless, Damned, Ginseng, Companion, Enlightened). The book
+reserves them for the GM, and they carry no stat blocks.
+
+## Martial art forms (29) — listing printed 165, descriptions 171-203
+
+Every entry follows one format (166-167): entrance requirements, costume,
+stance, character bonuses, combat skills, abilities and powers, and a level
+1-15 advancement table. **14 are new; 15 are N&S forms reprinted with light
+revisions.** "Catalog" is production on 2026-12-20.
+
+| form | printed | attacks | new or N&S | catalog |
+|---|---|---|---|---|
+| An Yin Kung Fu (Meditative/Mudra) | 171 | 2 | new | missing |
+| Ba Gua Kung Fu (Eight Trigrams) | 172 | 2 | new | missing |
+| Bak Mei Kung Fu (White Eyebrow) | 173-174 | 1 | new | missing |
+| Bok Pai Kung Fu (Crane Style) | 174-175 | 2 | N&S, revised: +4 Spd and +10 S.D.C. added, Chi Katas allowed | missing |
+| Chao Ta Kung Fu (Performance) | 175-177 | 2 | new | missing |
+| Chi Hsuan Men (White Jade Fan), exclusive | 177-178 | 2 | N&S, light: Advanced Atemi and Demon Hunter options at level picks | China 2 `Hand to Hand: Jade Fan (Chi Hsuan Men)` |
+| Ch'in-Na (Seizing) | 178-179 | 2 | N&S, light | missing |
+| Choy-Li-Fut Kung Fu (Boxing) | 179-180 | 2 | N&S, light | missing |
+| Drunken Style (Pu Kung Fu) | 180-181 | 2 | N&S, light | China 2 `Hand to Hand: Drunken Style Kung Fu` |
+| Fu-Chiao Pai Kung Fu (Tiger Claw) | 181-182 | 2 | N&S, revised: Demon Hunter option | missing |
+| Gui Long Kung Fu (Dragon Spirit) | 182-183 | 3 | new | missing |
+| Han Yu Kung Fu (Chi Katas) | 183-184 | 2 | new | missing |
+| Hsien Hsia Kung Fu (Immortality) | 184-185 | 1 | new | missing |
+| Hsing-I Kung Fu (Mind Shaping) | 185-186 | 2 | new | missing |
+| Kuo-Ch'uan Kung Fu (Dog Boxing) | 186-187 | 2 | N&S, light: Demon Hunter at level picks | China 2 `Hand to Hand: Dog Boxing Kung Fu (Kuo-Ch'uan)` |
+| Lee Kwan Choo (Non-Violent) | 187-188 | 1 | N&S, light | missing |
+| Liang Hsiung Kung Fu (Demon Combat) | 188-190 | 3 | new | missing; **not** Lemuria's `Hand to Hand: Demon Combat`, a different form sharing the subtitle |
+| Mien-Ch'uan Kung Fu (Cotton Fist) | 190-191 | 1 | N&S, light | missing |
+| Monkey Style Kung Fu (Monkey Katas) | 191-192 | 2 | N&S, light | China 2 `Hand to Hand: Monkey Style Kung Fu (Tai Sing Pek Kwar)` |
+| Pao Chih (Animus Development) | 192-193 | 1 | new | missing |
+| Shan Tung Kung Fu (Black Tiger) | 193-194 | 2 | new | missing |
+| Shih Ba Ban Wu Yi (Eighteen Weapons) | 194-196 | 3 | new | China 2 `Hand to Hand: Eighteen Weapons Kung Fu (Shih Ba Ban Wu Yi)` |
+| Pao Pat Mei Kung Fu (Leopard Style) | 196-197 | 3 | N&S, light | missing |
+| Shao-Lin Kung Fu (Classic Style) | 197 | 3 | N&S, light: Chi Katas and Demon Hunter added | China 2 `Hand to Hand: Shao-Lin Kung Fu` |
+| Snake Style Kung Fu (She Shen) | 198 | 1 | N&S, light | missing |
+| Tai-Chi Ch'uan (Exercise Style) | 198-199 | 2 | N&S, revised: 3 powers where N&S gives 2 | China 2 `Hand to Hand: Tai-Chi Ch'uan` |
+| Tien-Hsueh Kung Fu (Touch Mastery), exclusive | 199-200 | 1 | N&S, light: Long-Distance Dim Mak option | missing |
+| Tong Lun Kung Fu (Praying Mantis) | 200-201 | 3 | new | missing |
+| Triad Assassin Training (Automatic Pistols) | 201-203 | 2 | new | missing |
+
+Production held 7 of the 29, all from China 2 (`SELECT name, source_book FROM
+skills WHERE name LIKE 'Hand to Hand%'` --remote, 22 rows). Those 7 are Rifts
+adaptations, so for N&S play all 29 are gaps. The Triad Assassin's level table
+restates the full bonuses at each level rather than adding to the last.
+
+## Martial art powers by category — master list printed 149
+
+**No per-power Chi or other costs were extracted.** The descriptions print
+them once; an import reads them off the page (G2).
+
+| category | printed | new? | powers |
+|---|---|---|---|
+| Arts of Invisibility | — | N&S, not reprinted | 6: Stealth, Hiding, Vanishing, Disguise, Escape, Mystic Invisibility (N&S's Evasion is not listed) |
+| Atemi | — | N&S, not reprinted | 7 |
+| Advanced Atemi (Tien Hsueh) | 150-152 | **NEW, 7** | Enlightenment Strike, Blindness, Chi Block, Tien Hsueh Amnesia, Finger-Snap Tien Hsueh, Puppet Dance Tien Hsueh, Long-Distance Dim Mak |
+| Chi Mastery | — | N&S, not reprinted | 12 |
+| Advanced Chi Mastery | 153-156 | **NEW, 9 + 1** | Radiate Positive Chi, Heal the Mind, Chi Weight Control, Chi Overcharge, Fill Object with Chi, Divert Incoming Chi, Control Negative Chi, Negative Chi Polarity, Inflict Negative Chi Illness (several named illnesses, 156); and Activate Negative Chi (155), off the master list |
+| Body Hardening | — | N&S, not reprinted | 7 |
+| Demon Hunter Body Hardening Exercises | 156-157 | **NEW, 8** | Ao, Control Revulsion, Demon Wrestling, Eternal Clarity (Yung Chin), Feign Death/Coma/Unconscious, Laugh at Pain, Resist Chi Influence, Dab Jong |
+| Special Katas | — | N&S, not reprinted | 6 |
+| Chi Katas | 157-159 | **NEW, 6** | Blind Man's Kata, Chi Ball Kata, Chi Defense Kata, Dragon Line Kata, Mending Chi Kata, Yin-Yang Kata |
+| Martial Art Techniques | — | N&S, not reprinted | 6 |
+| Additional Martial Art Techniques | 159-161 | **NEW, 6** | Eight Horse Stomp, Light Body Climbing, Sword Chi Technique, Sung Chi, Shift Internal Organs, Vital Harmony |
+| Zenjoriki | — | N&S, not reprinted | 4 |
+| Additional Zenjoriki (Xian Chi) | 161-163 | **NEW, 3** | Discorporate, Mind Walk (expanded), Spirit Burst |
+
+39 on the list plus Activate Negative Chi: **40 new**. The 48 N&S powers the
+list names belong to the N&S survey; they are N&S's 49 less Evasion. Cache
+p150 is welded (both columns in one block), so the N&S category counts above
+were read by name against the N&S survey, not by position. Hsing-I also grants Hua Chin, a Chi
+ability defined inside the form (185-186), not on the list.
+
+## Rules it adds or changes
+
+- **Character creation (7).** 3D6 per attribute with an extra 1D6 on a 16-18;
+  P.P.E. 2D6 unless the class says otherwise; hit points are P.E. plus 1D6;
+  **Chi equals P.E.** after bonuses unless the class says otherwise. Any
+  Revised N&S O.C.C. may be taken, BTS P.C.C.s with the GM's leave;
+  alignments from N&S, BTS or any Palladium book except Revised Recon.
+- **Chi Magic (68-71).** Spells fuelled by **P.P.E.**, like invocation, but a
+  separate tradition: 15 levels with fixed costs; P.P.E. cannot be drawn from
+  living beings, and there is no group or ritual casting (69); ley-line
+  nexus points and calendar surges give little (69); P.P.E. can be bought and
+  stored in containers. **Living Chi** spells (15) spend the caster's own Chi
+  and risk losing it; **geomantic** spells (13) work on the flow of Chi in
+  places and are the Fang Shih's only magic. Two conversion spells trade
+  between the pools at 1 P.P.E. to 6 Chi. Against N&S, where Chi is only a
+  martial artist's pool, this adds a spell system on top of it. Against
+  Rifts spell magic, it shares the P.P.E. currency and nothing else: Western
+  mages (BTS Arcanist, Rifts Ley Line Walker and the like) learn it at a third
+  of the speed and rarely past 6th level, by the table on 71 (70).
+- **Celestial Calligraphy (65-67).** A spell written on paper or jade is stored
+  for anyone to release by burning it. The Tao Shih creates it; the
+  Antiquarian can use and decipher it but not create it.
+- **Alchemy and mudra (98-112).** Alchemy is lore with no statistics; its
+  elixirs are plot devices. Mudra are 35 hand gestures, each costing Chi (0 to
+  20), gated by the Meditation skill (12, 104). The Nei Chia Wu Shih, the Tao
+  Shih, and forms listing mudra (An Yin) grant them. Freeze Mudra and Inflict
+  Mudra of Immobility are Chi spells, not mudra.
+- **Taoist alignment (8), optional.** A good alignment defined by 12
+  behaviours, among them keeping one's word, cheating when necessary,
+  refusing leadership and ignoring the law.
+- **Money (24-26).** Prices in three currencies (US $, Yuan, HK $), four
+  exchange rates, and a d100 world-economy table in 9 bands that moves them.
+  Starting cash is per class.
+- **The R.C.C.s (54-58).** Two playable beings made of Chi, both marked
+  optional. Their pools replace hit points and P.P.E.
+- **New power categories (149-163).** Advanced Atemi (Tien Hsueh), Advanced
+  Chi Mastery, Demon Hunter Body Hardening, Chi Katas, and two extensions
+  (Techniques, Zenjoriki). Several existing N&S forms gain level picks into
+  them.
+- **The forms' format against N&S.** The same structure as Revised N&S
+  (cache `.cache/books/ninjas-and-superspies`, p083-p115), with three
+  omissions: **no skill-cost line** (years of study, primary and secondary),
+  no list of forms learned faster, and no clause trading powers for skill
+  programs. The powers block is renamed *Martial Art Abilities and Powers*.
+  Forms here are taken from class lists, not bought.
+- **The XP tables (207).** Eight ladders shared by 13 classes; the three
+  Chi-magic P.C.C.s share one, and the Reformed Demon's ends at 10th with a
+  Special entry.
+
+### Which system this content belongs to
+
+**ninjas-and-superspies is primary.** The book is written for Revised Ninjas &
+Superspies: creation defers to it (printed 7), the Jian Shih's optional form
+is a Revised N&S form (44), every power not reprinted is in N&S (149), and some
+combat moves exist only in N&S (167).
+
+HU, BTS and Rifts appear only in references and conversion notes:
+
+- **HU**: named as one creation source (7) and a W.P. source (12); cited for
+  comparison only, for the Special Training character (54), invisibility
+  (110) and intangibility (161).
+- **BTS**: Archaeology (10), P.C.C. background (58), possession rules (136).
+- **Rifts**: one-line notes only. Spell damage in M.D. (83); Hun Tun's Rifts
+  effect (97); a 5,000 S.D.C. object is 50 M.D.C. (106); immortal powers in
+  S.D.C. or M.D. (129-130); demon P.S. becomes supernatural (141-142); Chi
+  Katas do M.D. to supernatural beings (159); weapon damage against the
+  supernatural doubles in Rifts, BTS and HU (160); Western mages learning Chi
+  Magic (70).
+
+**No stat block uses an HU-only mechanic**, and none uses M.D.C.
+
+Recommendation: every row from this book carries `system`
+`ninjas-and-superspies`. HU can be admitted where a row is system-neutral,
+for example skills through their `systems` list. **The catalog has no
+ninjas-and-superspies system** (the values present on 2026-12-20 are rifts,
+heroes-unlimited, nightbane, palladium-fantasy and both), so nothing here can
+be imported before that system exists, and **the N&S survey is a
+prerequisite**. The Rifts adaptations of this book's content already live
+under `china-1` and `china-2`.
+
+## Catalog diff
+
+Run against **production** (`--remote`) on 2026-12-20, each table with
+`node scripts/catalog-diff.mjs --remote --table <t> --entries <file>`,
+near-matches hand-checked with one-line `q.mjs --remote` SELECTs. Verdicts:
+**reuse** = the catalog row is the same thing; **Rifts only** = only a China
+1/2 or other Rifts counterpart exists (M.D. or I.S.P. scaled, or reshaped),
+which is a gap for S.D.C. play; **gap** = nothing.
+
+| table | book holds | matched by the tool | reuse | Rifts only | true gaps |
+|---|---|---|---|---|---|
+| `imported_classes` | 13 | 4 | 0 | 8 | 5 (all 13 for N&S play) |
+| `skills` | 45 | 28 | 35 | — | 10 |
+| `spells` (Chi) | 86 | 1 (a false match) | 0 | 0 | 86 |
+| `spells` (mudra) | 35 | 0 | 0 | 0 | 35 |
+| `skills` (forms) | 29 | — | 0 | 7 | 22 (all 29 for N&S play) |
+| martial art powers (class markdown) | 40 | — | 0 | 7 | 33 |
+| `gear` | 127 | 2 | 25 (21 firm, 4 candidates) | — | 101, 1 disputed |
+| `vehicles` | 17 | 1 | 14 | — | 3 |
+| `creatures` / `notable_npcs` | 21 entries | 1 | 0 | 4 | 13; 4 have no stats |
+
+### Classes
+
+All 13 missing for N&S. Rifts-only counterparts: Chun Tzu, Jian Shih, Nei
+Chia Wu Shih, Wai Chia Wu Shih, Blind Mystic (a false gap by name: the
+catalog has `Blind Mystic (Mang Wu)`), Demon Hunter (`fu-yao-da-chia`,
+confirm), Reformed Demon (`enlightened-demon`, confirm), Fox Spirit (a China 1
+creature, no class). True gaps: Fang Shih, Tao Shih, Wu Shih, Antiquarian,
+Capitalist Entrepreneur.
+
+### Skills: 35 reuse, 10 gaps
+
+Of the 28 tool matches, 11 are China 2 rows; the other 17 come from RUE, Rifts
+Japan and the Rifts Skill List. Most are tagged `systems ["rifts"]` only, so
+reuse means adding `ninjas-and-superspies` to `systems`. Four bases disagree:
+Begging (book 8%+1%, catalog 30/3), Fasting (54%+4% vs 40/3), Archaeology
+(35%+5% vs 20/5), Chinese Antiquarianism (35% vs 30%).
+
+True gaps: Oriental Philosophies, Chinese Language & Literacy (4 stages),
+Chinese Calligraphic Codes & Code Breaking, W.P. Large Sword, W.P. Short Sword,
+W.P. Weapon Improvisation, W.P. Demon Snare, Arm Wrestling, Read/Acquire Magic,
+W.P. Shen Biau.
+
+### Spells and mudra: 121 gaps
+
+China 1 and 2 stored no Chi Magic and no mudra; the only spells citing them
+are China 1's 24 demonic curses. `markdown LIKE '%Mudra%'` over live classes
+returns nothing. Mudra were run both bare and as `Mudra: <name>`: 0 matches.
+
+### Gear, vehicles, creatures
+
+China 2's 97 gear rows are all M.D. magic, Geofront or Green Scarf gear; none
+of this book's ancient weapons or modern guns is there. Of the 101 gear gaps,
+22 are guns, 2 ammunition, 28 ancient weapons, and **about 25 are price-list
+lore** (cost of living, trade goods, Hell Money, visas) that may not belong in
+`gear` at all (Q6). Vehicle gaps: Mountain Bicycle, Junk or Small Cargo Ship,
+Cargo Aircraft. Creature gaps: Angry Po Spirit; Brass Snakes, Iron Dogs,
+Quicksilver Monkeys, Copper Pigeons, Black Steel Centipede, White Lead
+Leopards; Typical Infernal, Horned Usher, Demon Overlord; William Davis Ko and
+Bo Nan Mihn (`notable_npcs`); Jiang the laboratory cat.
+
+### False gaps and false matches
+
+| book prints | catalog holds | action |
+|---|---|---|
+| Mang Wu (Blind Mystic) | `Blind Mystic (Mang Wu)` (China 2, Rifts) | Rifts counterpart; N&S row is new |
+| Artistic Calligraphy | Calligraphy (RUE) | reuse; the book says it is N&S Calligraphy renamed |
+| Wei Qi or Go | Go (Rifts Japan) | reuse |
+| Chemistry - Chinese Alchemical | Chinese Alchemy (China 2) | reuse |
+| Chinese History | History, Chinese (China 2, 40/5; book 45/5) | reuse; base disagrees |
+| W.P. Polearm / W.P. Crossbow | W.P. Pole Arm / W.P. Cross Bow | reuse |
+| Language (Other Oriental) | Language: Other (50/5; book 55/5) | reuse, a judgement call |
+| Exorcism (Chi, L8, 28 P.P.E.) | Exorcism (RUE invocation, L8, 30 P.P.E.) | **false match**: a different tradition; new row |
+| Medical Aid Kit | First-Aid Kit | reuse |
+| Portable Bio-Lab | Portable Laboratory | reuse, probable |
+| Nightsight | Night Sight Goggles | reuse, probable |
+| Backpack, Nylon / Sleeping Bag, Basic / Flashlight, Utility | Back Pack / Sleeping Bag / Flashlight (HU) | reuse |
+| Handcuffs, Standard / Lock Pick Set, Basic | Handcuffs - Regular / Basic Lock Pick Set (HU) | reuse |
+| Video Camera / Ear Mike Radio / Two-Way Field Radio | Video Camera with Tripod / Ear Mike Radio Receiver and Transmitter / Field Radio | reuse |
+| Micro-Cassette Tape Recorder / 35 mm Camera, Tourist Quality | Tape Recorder / 35mm Camera | reuse |
+| Smoke Grenade/Generator | Smoke Grenade | reuse |
+| Standard Pistol / Rifle Ammunition | the HU 9mm, 5.56mm, 7.62mm rows | reuse; the book's rows are generic |
+| Browning High Power 9 mm | Browning GP 35 (HU) | reuse, the same pistol |
+| Colt .45 Automatic Pistol (Used) | .45 Colt (HU, 4D6; extract read 2D6) | **disputed**: render printed 29-30 first |
+| Gen (Sai) / Mei Far Chen (Blowpipe) | Jitte or Sai / Blow Gun (HU) | reuse |
+| Shao Tzu (Flail) | Flail (HU) | reuse candidate |
+| Fake Civilian I.D. / Fake Wound Capsules | Fake Identification (Psyscape) / Fake Wounding (Japan), Rifts-tagged | reuse candidates |
+| Compact Car / Luxury Car / Four-Wheel Drive / Quarter Ton Truck / Motorbike / airplanes / Private Jet | Compact / Luxury Sedan / Jeep / .25 Ton Truck / Motorcycle - Light/Medium / Single and Twin Engine / Small Jet (HU) | reuse |
+| Utility Van | Mini Van or Full-Size Van (HU) | reuse; pick one |
+| Street Bicycle / Rowboat / Sailboat or Yacht | Rifts-tagged gear rows (RUE, Underseas) | reuse candidates |
+| Shan Gieh Kun (2D4+2) | Nunchaku (HU 1D8) | **not** the same: a three-section staff; new row |
+| Jiu Long Bar (3D6+1) | Trident (HU 1D8) | new row |
+| Liang Hsiung Kung Fu (Demon Combat) | `Hand to Hand: Demon Combat` (Lemuria) | **not** the same form; new row |
+| Fox Spirit (R.C.C.) | Fox Spirit creature (China 1, M.D.C.) | Rifts counterpart; new class |
+| Yen Lo Wang, Tai Shan Chun Wang | Yen Lo, Tai Shan Chun (`notable_npcs`, China 1) | nothing to import: no stats here |
+
+**Conventions this import would establish:** the first `ninjas-and-superspies`
+rows; the first spells costed partly in Chi (Convert Chi to P.P.E., 1 P.P.E. or
+6 Chi); the first mudra; the first forms with no skill cost.
+
+## Extraction plan
+
+**Proposed, and gated on the ninjas-and-superspies system existing** (the N&S
+survey and its system rows first). Nothing below runs before that.
+
+1. **Skills**: the 10 gaps, and `ninjas-and-superspies` added to `systems` on
+   the 35 reused rows, settling the four base disagreements first.
+2. **Martial art forms**: the 14 new forms as skills with their level 1-15
+   tables; the 15 N&S reprints belong to the N&S import, with this book's
+   revisions recorded against them (Bok Pai, Tai-Chi, the Demon Hunter and
+   Chi Kata options).
+3. **Martial art powers**: the 40 new powers, costs read off the page (G2),
+   wherever the N&S import puts power definitions.
+4. **Classes**: all 13, with ids distinct from the China 2 rows (Q3).
+5. **Chi spells and mudra**: 86 spells and 35 mudra, once the tradition and
+   the Chi cost have a home (G1, Q2).
+6. **Gear and vehicles**: about 76 gear rows (101 gaps less the price-list
+   lore) and 3 vehicles, after the Colt .45 render.
+7. **Creatures**: Angry Po Spirit, the 6 servitors, the 3 typical demons; and
+   the three Rifts-only infernals as N&S rows if Q5 says so.
+
+Every bold figure (I.Q. requirements, some costs) is read from a render, not
+the text layer (G5).
+
+What is deliberately left, with the reason for each:
+
+- **The 10 immortal templates** (113-133) — NPC-only by the book's rule (114),
+  no stat blocks.
+- **The introductory scenario** (204-207), its 3 stat blocks and 4 NPCs —
+  adventure content (Q7).
+- **The Yama Kings** (147) — named without stats; all ten are deferred to a
+  later book.
+- **Chinese Alchemy** (98-103) — lore with no stats, prices or formulas.
+- **The GM section and money tables** (13-26) — lore and price lists; the d100
+  economy table is a rule, not a row.
+- **The 48 N&S powers** named on the master list — the N&S survey's.
+
+## Gaps to file
+
+1. **G1. Chi Magic is a separate tradition fuelled by P.P.E.** Its spells cost
+   P.P.E. but follow other rules (no draw from the living, no ritual casting,
+   15 levels; 68-71). The catalog has no tradition for it, and an unprefixed
+   row collides (Exorcism: RUE L8 30 P.P.E., Chi L8 28 P.P.E.). It needs a
+   `Chi Magic:` namespace or tradition, like the other spell traditions.
+2. **G2. Chi spell and power costs.** Convert Chi to P.P.E. costs 1 P.P.E. or 6
+   Chi, and Living Chi spells spend the caster's Chi on top of P.P.E.; the
+   spells table carries P.P.E. only. The 35 mudra cost Chi alone (0-20,
+   103-104). The 40 new powers' costs were not extracted.
+3. **G3. A frozen martial-art level.** The Antiquarian rolls a fixed form level
+   once (49-52) and the Wu Shih's form stays at 3rd (67-68); neither
+   advances. The creator advances a form with the class.
+4. **G4. R.C.C.s on an O.C.C.-only system.** N&S has O.C.C.s only; this book
+   adds two optional R.C.C.s made of Chi, with no hit points or P.P.E. (Fox
+   Spirit) or skills lost on a change of state (Reformed Demon, 54-58). It
+   also adds P.C.C.s.
+5. **G5. Text-layer bold-glyph loss.** Every I.Q. in the attribute
+   requirements and some costs are absent from the text layer (mudra 12 and
+   16 were found only on a render of printed 103; the Blind Mystic's money is
+   illegible). An import must read those figures off renders.
+6. **G6. Forms with no skill cost.** None of the 29 forms prints the N&S years
+   of study; forms come from class lists. A form row here has no cost to
+   carry.
+7. **G7. No ninjas-and-superspies system in the catalog** (2026-12-20). Every
+   row here waits on it.
+
+Not filed in `BOOK-INGEST-AUDIT.md` by this survey.
+
+## Questions for Nate
+
+1. **Tag this book `ninjas-and-superspies`, with HU only through `systems` on
+   neutral rows?** Recommend yes; it is written for Revised N&S and uses no
+   HU-only mechanic.
+2. **Chi spells and mudra: rows in `spells` under `Chi Magic:` and `Mudra:`
+   namespaces, with the Chi cost in the description until a column exists?**
+   Recommend yes; a Chi cost column is a `schema-change` worth its own PR
+   once both N&S and this book need it.
+3. **Class ids for the five classes China 2 already holds?** Recommend an
+   `ns-` prefix (`ns-chun-tzu`), and the same for all 13 so the book reads as
+   one set.
+4. **The 15 reprinted forms: N&S rows citing N&S, with this book's revisions
+   as notes?** Recommend yes; this book adds only the 14 new forms.
+5. **Fox Spirit, Bodiless Ghosts, Possessive Entities: new S.D.C. rows beside
+   the Rifts M.D.C. ones?** Recommend yes, citing this book; the Rifts rows
+   stay as they are.
+6. **Price-list lore (cost of living, trade goods, Hell Money, visas) in
+   `gear`?** Recommend leaving it out, as with other books' price tables.
+7. **The scenario's three stat blocks?** Recommend leaving them with the
+   scenario.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
+
+### What remains
+
+`node scripts/source-coverage.mjs --remote` (2026-12-20,
+`WORKSHOP_OCR_CACHE=C:/Users/natha/Projects/nates-apps/.cache/books`) prints
+**no per-book line for `mystic-china`**: no production row cites it. Its cache
+is listed as present.
+
+```
+caches:       84 of 86 registered books present; ... mystic-china (210), ...
+```
+
+```
+BACKLOG       rows an importer created and nobody finished
+  gear stubs            13   description still says STUB — created by class import
+  skill stubs            6   created by an import and never given a base %, a bonus or a note
+  spell stubs           58   level 0 and 0 P.P.E.
+  psionic stubs          3   0 I.S.P.
+  spell text missing     1   nothing for the codex to show
+  psionic text missing   0   nothing for the codex to show
+```
+
+Nothing here moved any of these counts; nothing was imported.
