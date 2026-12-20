@@ -4454,11 +4454,14 @@ function itemStatsHtml(it) {
 // as missing data.
 function itemCost(it) {
   if (it.item_cost == null) return null;
-  // Three systems, three coins; the fallback stays credits because a NULL or
-  // `both` system is overwhelmingly Rifts here. Same fix as codex.js's
-  // money(), and for the same reason - BOOK-INGEST-AUDIT F73.
+  // Three coins across the games; the fallback stays credits because a NULL or
+  // `both` system is overwhelmingly Rifts here, and Splicers' micro-disc
+  // credits (p.129) fall to it too. Dead Reign prints pre-apocalypse dollar
+  // prices (p.107). Same rule as codex.js's money(), and for the same reason -
+  // BOOK-INGEST-AUDIT F73.
+  const dollars = ['nightbane', 'heroes-unlimited', 'dead-reign', 'beyond-the-supernatural', 'ninjas-and-superspies'];
   const unit = it.item_system === 'palladium-fantasy' ? 'gold'
-    : it.item_system === 'nightbane' || it.item_system === 'heroes-unlimited' ? 'dollars' : 'cr.';
+    : dollars.includes(it.item_system) ? 'dollars' : 'cr.';
   return `${Number(it.item_cost).toLocaleString('en-US')}${it.item_cost_note ? '+' : ''} ${unit}`;
 }
 

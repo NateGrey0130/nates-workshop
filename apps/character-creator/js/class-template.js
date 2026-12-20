@@ -24,7 +24,7 @@
   // of your own edits broke it.
   const shared = ({ id, name, system, sourceBook }) => `id: ${id}
 name: ${name}
-system: ${system}                 # rifts | palladium-fantasy | nightbane | heroes-unlimited
+system: ${system}                 # rifts | palladium-fantasy | nightbane | heroes-unlimited | dead-reign | splicers | beyond-the-supernatural | ninjas-and-superspies
 source_book: "${sourceBook}"`;
 
   const skillsBlock = `skills:

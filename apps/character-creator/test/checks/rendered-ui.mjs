@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { appDir, repoRoot, check, section, wantSection, appPath } from '../harness.mjs';
 import { fixedFormulaValue } from '../../js/dice.js';
 import { parseClassMarkdown } from '../../js/parser.js';
+import { GAME_SYSTEMS } from '../../js/class-keys.js';
 import { buildProposal, spellTraditionAllowed, spellTraditionsAllowed } from '../../js/leveling.js';
 
 // Every @media print block's body, brace-matched and concatenated.
@@ -1679,21 +1680,64 @@ export async function run() {
       /\.pick \.pick-title\s*\{[^}]*font-stretch:\s*75%/.test(css), '.pick .pick-title has no font-stretch: 75%');
   }
 
-  // The four system cards on step 1 are <button>s with the same shape the class
-  // card had: an <h3> and a <p>. Same fix, same classes.
+  // The system cards on step 1 are <button>s with the same shape the class
+  // card had: an <h3> and a <p>. Same fix, same classes. One card per game in
+  // GAME_SYSTEMS, derived, so the next game moves no number here.
   {
+    const nGames = GAME_SYSTEMS.length;
     const app = readFileSync(join(appDir, 'app.js'), 'utf8');
     const code = (src) => src && src.replace(/^\s*\/\/.*$/gm, '');
     const sys = code(functionBody(app, 'function renderSystem('));
     check('renderSystem is found', !!sys, 'functionBody could not cut renderSystem out of app.js');
     const phrasing = new Set(['span', 'b', 'i', 'em', 'strong', 'small', 'abbr', 'code', 'img', 'br', 'svg', 'mark', 'sup', 'sub']);
     const cards = sys ? [...sys.matchAll(/<button\b[^>]*onclick="pickSystem\([^]*?<\/button>/g)].map((m) => m[0]) : [];
-    check('renderSystem writes the four system cards as buttons', cards.length === 4, cards.length + ' cards found');
+    check('renderSystem writes one system card per game, as buttons', cards.length === nGames, `${cards.length} cards found, ${nGames} games`);
     const flow = [...new Set(cards.flatMap((c) => [...c.matchAll(/<([a-z][a-z0-9]*)\b/g)].map((m) => m[1])).filter((t) => t !== 'button' && !phrasing.has(t)))];
-    check('the system cards hold phrasing content only', cards.length === 4 && !flow.length,
+    check('the system cards hold phrasing content only', cards.length === nGames && !flow.length,
       flow.length ? 'a <button> may not contain: ' + flow.map((t) => '<' + t + '>').join(', ') : 'no cards read');
-    check('each system card uses .pick-title and .pick-blurb', cards.length === 4 && cards.every((c) => c.includes('class="pick-title"') && c.includes('class="pick-blurb muted"')),
+    check('each system card uses .pick-title and .pick-blurb', cards.length === nGames && cards.every((c) => c.includes('class="pick-title"') && c.includes('class="pick-blurb muted"')),
       'a system card lost its pick-title / pick-blurb span');
+  }
+
+  // A game offered before any of its classes is imported: the Race step says
+  // so, by the game's name, where it used to say "Nothing matches that
+  // filter." with no filter typed. Run, not read: renderRace() is cut out of
+  // app.js and called with an empty catalog for each game, in both modes.
+  {
+    const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+    const body = functionBody(app, 'function renderRace() {');
+    const labels = /const SYSTEM_LABEL = (\{[\s\S]*?\});/.exec(app)?.[1];
+    check('renderRace() and SYSTEM_LABEL are found', !!body && !!labels);
+    if (body && labels) {
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const run = (system, mode) => {
+        const el = { innerHTML: '' };
+        const S = { classes: [{ system: system === 'rifts' ? 'nightbane' : 'rifts', name: 'Other' }],
+          system, classMode: mode, classFilter: '', classTagFilter: [], quiz: [null, null, null], rcc: null };
+        try {
+          new Function('S', '$', 'esc', 'SYSTEM_LABEL', 'classBlocker', 'classDetail', 'variantPicker',
+            'raceBriefing', 'abilityPicker', 'Picker', 'QUIZ', 'tagChips', 'hasAllTags', 'classGroups',
+            'classCard', 'quizScore', 'ST', `${body}\n}\nrenderRace();`)(
+            S, () => el, esc, new Function(`return ${labels};`)(), () => 'Pick a class first.', () => '',
+            () => '', () => '', () => '', { filter: (l) => l, inputHtml: () => '' }, [],
+            () => '', () => true, () => [], () => '', () => 0, { SYSTEM: 0, RACE: 1 });
+        } catch (e) { return `threw: ${e.message}`; }
+        return el.innerHTML;
+      };
+      const SYSTEM_LABEL = new Function(`return ${labels};`)();
+      const wrong = [];
+      for (const g of GAME_SYSTEMS) {
+        for (const mode of ['browse', 'guided']) {
+          const html = run(g, mode);
+          const want = `No ${esc(SYSTEM_LABEL[g] || g)} classes are in the catalog yet.`;
+          if (!html.includes(want) || html.includes('Nothing matches that filter')) {
+            wrong.push(`${g}/${mode}${html.startsWith('threw') ? ` (${html})` : ''}`);
+          }
+        }
+      }
+      check('a game with no classes says so on the Race step, by name, in both modes',
+        !wrong.length, wrong.join(', '));
+    }
   }
 
   // ---------- The GM dashboard ----------

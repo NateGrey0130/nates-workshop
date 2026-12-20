@@ -291,13 +291,18 @@ check('required field rejects blank', !!coerceField(req, '').error);
 // THIS PIN MOVES EVERY TIME A SYSTEM IS ADDED, and that is the point rather
 // than a maintenance cost: `coerceField` stores NULL when the picked set is
 // the WHOLE allowlist, so all-three stopped meaning "all" the moment Heroes
-// Unlimited became the fourth. A pin that did not move would be asserting a
-// meaning the code no longer has.
+// Unlimited became the fourth, and all-four stopped the day Dead Reign,
+// Splicers, Beyond the Supernatural and Ninjas & Superspies made it eight. A
+// pin that did not move would be asserting a meaning the code no longer has.
 const sysField = CATALOGS.skills.fields.find((f) => f.name === 'systems');
-check('systems: empty and all-FOUR-selected both store NULL',
+check('systems: empty and all-EIGHT-selected both store NULL',
   coerceField(sysField, []).value === null
   && coerceField(sysField, ['rifts', 'palladium-fantasy', 'nightbane',
-    'heroes-unlimited']).value === null);
+    'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural',
+    'ninjas-and-superspies']).value === null);
+check('systems: all-FOUR older games is now a RESTRICTION, because eight exist',
+  coerceField(sysField, ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited']).value
+    === '["rifts","palladium-fantasy","nightbane","heroes-unlimited"]');
 check('systems: all-THREE is now a RESTRICTION, because a fourth system exists',
   coerceField(sysField, ['rifts', 'palladium-fantasy', 'nightbane']).value
     === '["rifts","palladium-fantasy","nightbane"]');

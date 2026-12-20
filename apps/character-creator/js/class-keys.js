@@ -26,7 +26,10 @@
 // cross-reference each typed it out. A NEW GAME ALSO NEEDS the SQLite CHECK
 // constraints widened (db/schema.sql and a migration): this list does not
 // reach those, and the app refuses a system the database does not accept.
-export const GAME_SYSTEMS = ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited'];
+export const GAME_SYSTEMS = [
+  'rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited',
+  'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies',
+];
 
 export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',

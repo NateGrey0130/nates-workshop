@@ -385,11 +385,18 @@ const SYSTEM_LABEL = {
   'palladium-fantasy': 'Palladium Fantasy',
   nightbane: 'Nightbane',
   'heroes-unlimited': 'Heroes Unlimited',
+  'dead-reign': 'Dead Reign',
+  splicers: 'Splicers',
+  'beyond-the-supernatural': 'Beyond the Supernatural',
+  'ninjas-and-superspies': 'Ninjas & Superspies',
 };
 
 // Credits in Rifts, gold in Palladium Fantasy, dollars in Nightbane AND in
 // Heroes Unlimited — both are set on present-day Earth and price everything in
-// them. A row marked `both`
+// them — and in Beyond the Supernatural and Ninjas & Superspies for the same
+// reason, and in Dead Reign, whose prices are pre-apocalypse reference prices
+// (p.107; its play is barter). Splicers' micro-disc credits are `cr.` (p.129).
+// A row marked `both`
 // or left NULL is unrestricted, and the overwhelming bulk of this catalog is
 // Rifts, so it still reads as credits — the same reading every picker already
 // applies to a NULL system. `cost` is a range's LOW end and `cost_note` carries
@@ -399,10 +406,12 @@ const SYSTEM_LABEL = {
 // should have named: the fallback here is credits, not a neutral word, so a
 // dollar price read as a Rifts price. `js/rules.js` — which F73 blamed instead
 // — already had a third arm. See F73's outcome note.
+const DOLLAR_GAMES = ['nightbane', 'heroes-unlimited', 'dead-reign',
+  'beyond-the-supernatural', 'ninjas-and-superspies'];
 function money(cost, system, note) {
   if (cost == null) return '';
   const unit = system === 'palladium-fantasy' ? 'gold'
-    : system === 'nightbane' || system === 'heroes-unlimited' ? 'dollars' : 'cr.';
+    : DOLLAR_GAMES.includes(system) ? 'dollars' : 'cr.';
   return `${Number(cost).toLocaleString('en-US')}${note ? '+' : ''} ${unit}`;
 }
 
@@ -1051,10 +1060,8 @@ function listHtml(sec) {
         value="${escHtml(S.filter)}" autocomplete="off">
       <select id="codex-system">
         <option value=""${S.system ? '' : ' selected'}>All systems</option>
-        <option value="rifts"${S.system === 'rifts' ? ' selected' : ''}>Rifts</option>
-        <option value="palladium-fantasy"${S.system === 'palladium-fantasy' ? ' selected' : ''}>Palladium Fantasy</option>
-        <option value="nightbane"${S.system === 'nightbane' ? ' selected' : ''}>Nightbane</option>
-        <option value="heroes-unlimited"${S.system === 'heroes-unlimited' ? ' selected' : ''}>Heroes Unlimited</option>
+        ${Object.entries(SYSTEM_LABEL).map(([v, label]) =>
+          `<option value="${v}"${S.system === v ? ' selected' : ''}>${escHtml(label)}</option>`).join('')}
       </select>
       <select id="codex-book" aria-label="Only one book">
         <option value="">All books</option>
@@ -1312,7 +1319,8 @@ window.addEventListener('hashchange', applyHash);
   const p = new URLSearchParams(location.search);
   S.filter = p.get('q') || '';
   const sys = p.get('system') || '';
-  S.system = ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited'].includes(sys) ? sys : '';
+  S.system = ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited',
+    'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies'].includes(sys) ? sys : '';
   const book = p.get('book') || '';
   S.book = /^[a-z0-9-]+$/.test(book) ? book : '';
   S.group = p.get('group') || '';

@@ -70,6 +70,12 @@
     if (system === 'palladium-fantasy') return 'Gold';
     if (system === 'rifts') return 'Credits';
     if (system === 'nightbane' || system === 'heroes-unlimited') return 'Dollars';
+    // Beyond the Supernatural and Ninjas & Superspies are present-day Earth
+    // too. Splicers pays in micro-disc credits (p.129). Dead Reign has no money
+    // after the fall: what passes for pay is barter (its survey).
+    if (system === 'beyond-the-supernatural' || system === 'ninjas-and-superspies') return 'Dollars';
+    if (system === 'splicers') return 'Credits';
+    if (system === 'dead-reign') return 'Barter';
     return 'Money';
   }
 
