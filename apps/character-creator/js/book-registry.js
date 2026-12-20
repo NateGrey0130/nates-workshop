@@ -20,6 +20,7 @@ export const BOOKS = {
   "atlantis": { title: "Rifts World Book 2: Atlantis", aliases: ["Atlantis","Rifts Atlantis","Rifts World Book Two: Atlantis","Rifts World Book 2 Atlantis"] },
   "australia": { title: "Rifts World Book 19: Australia", aliases: ["Australia","Rifts Australia","Rifts World Book Nineteen: Australia","Rifts World Book 19 Australia"] },
   "baalgor-wastelands": { title: "Palladium Fantasy RPG Book 9: The Baalgor Wastelands", aliases: ["The Baalgor Wastelands","Baalgor Wastelands"] },
+  "beyond-the-supernatural": { title: "Beyond the Supernatural RPG (1st edition)", aliases: ["Beyond the Supernatural 1st Edition","Beyond the Supernatural RPG 1st Edition","Beyond the Supernatural (1st edition)"] },
   "bionics": { title: "Rifts Sourcebook Five: Bionics Sourcebook", aliases: ["Bionics Sourcebook","Rifts Bionics Sourcebook"] },
   "bom": { title: "Rifts Book of Magic", aliases: [] },
   "canada": { title: "Rifts World Book 20: Canada", aliases: ["Rifts Canada","Rifts World Book 20: Rifts Canada"] },
