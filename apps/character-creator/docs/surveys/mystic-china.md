@@ -490,7 +490,7 @@ Not filed in `BOOK-INGEST-AUDIT.md` by this survey.
 
 1. **Tag this book `ninjas-and-superspies`, with HU only through `systems` on
    neutral rows?** Recommend yes; it is written for Revised N&S and uses no
-   HU-only mechanic.
+   HU-only mechanic. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 2. **Chi spells and mudra: rows in `spells` under `Chi Magic:` and `Mudra:`
    namespaces, with the Chi cost in the description until a column exists?**
    Recommend yes; a Chi cost column is a `schema-change` worth its own PR
@@ -507,6 +507,15 @@ Not filed in `BOOK-INGEST-AUDIT.md` by this survey.
    `gear`?** Recommend leaving it out, as with other books' price tables.
 7. **The scenario's three stat blocks?** Recommend leaving them with the
    scenario.
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **System value `ninjas-and-superspies`; this book sits under it** (Q1). No separate value for Mystic China.
+- **Ninjas & Superspies gets its own martial-art rows**, not the Rifts China 2 / Japan ones (ruled on the core survey's Q2). This book's 29 forms and its new martial-art powers join those `ninjas-and-superspies` rows.
+
+Q2-Q7 are not covered by these rulings and stay open.
 
 ## Ledger
 

@@ -264,6 +264,15 @@ super abilities; Lightning Rider (210, no table).
 4. Skills held under a Rifts tag. Recommended: tag and base per system,
    as `aliens-unlimited` did.
 
+## Rulings
+
+Nate, 2026-12-20, all four taken as recommended above:
+
+- **Same line as `aliens-unlimited`** (1): the self-contained blocks only; HU2's creation and construction rules are not imported.
+- **Four Riathenor types become four new rows named by type** (2); the held Riathenors row stays.
+- **Skill programs are left out** (3) until HU2 education is modelled.
+- **Skills held under a Rifts tag are tagged for `heroes-unlimited` and given per-system bases** (4), not duplicated.
+
 ## Gaps to file
 
 Not filed in `BOOK-INGEST-AUDIT.md` by this survey: HU2 skill programs
