@@ -8235,3 +8235,54 @@ no new gate. **Evidence:** the script and the grep above, read 2026-12-19.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, every Aliens Unlimited race is a G.M.'s
 reference in the Codex, and a player builds an alien hero by hand.
+
+### F176 - low - a weapon modification or special ammunition priced against the weapon it is bought for has no shape, so Aliens Unlimited's advanced weapon features and special rounds are not rows
+
+Aliens Unlimited prints three kinds of priced add-on in its equipment section,
+each meaning nothing without a weapon to fit it to:
+
+- **Special ammunition** (printed 180): six kinds (exploding mercury tipped,
+  exploding plastique tipped, hollow point, Glaser, armor piercing, microjet),
+  each with a damage change and a price per 100 rounds that differs by weapon
+  class (pistol, rifle, shotgun slug), and some with a jam or detonation
+  chance on burst fire.
+- **Advanced weapon features** (printed 181-182): six modifications, among
+  them Weapon Balancing (its heading falls in a welded part of cache p182; ACE
+  names it), Mercury Bead Recoil Diminishers (+1 to strike on bursts), Ammunition
+  Caliber Expansion (-2 to strike unless a balancing feature is also fitted,
+  20% burst jam), Additional Ammunition Capacity (four priced levels, belt
+  feed among them) and the H&M Microcomps and HUD Feed targeting systems (+1 to
+  +3 to strike by fire mode, each excluding every other feature but ACE).
+  Unless an entry says otherwise, none may go on shotguns, machineguns,
+  mini-guns, rail guns or plasma ejectors.
+- **Gel pellet ammunition, fuel packs and plasma ejector fuel canisters**
+  (printed 183): a refill priced by pistol or rifle, doubled for a backpack.
+
+A `gear` row is one item with one `damage`, `cost` and `payload`
+(`db/schema.sql`, read 2026-12-20), and a `character_items` line carries an
+`enchantments` list and `ammo_current` but nothing that adds a bonus, a
+damage change or a capacity to the carried weapon. As separate rows these
+entries would have no damage or price of their own to store (the price
+depends on the weapon class) and nothing to attach to; by Nate's ruling of
+2026-12-18 they are left, with the gap filed here. The weapons themselves
+shipped in `apps/character-creator/db/~675-aliens-unlimited-firearms.sql` and
+`~676-aliens-unlimited-bows-incendiary-cold.sql` (branch
+`pal/data/aliens-unlimited-bows-incendiary-cold`), and the refill prices
+already printed in a weapon's own entry (the Dragon Pistol's and Rifle's) ride
+in that row's `cost_note`. `F160` is the armor half of the same shape (priced
+options on a suit); this book's armor special features, in a later batch, are
+the same gap again.
+
+**Proposal:** none to build now. If wanted, the shape that matches the
+enchantments precedent is a `weapon_mods` catalog (name, allowed weapon
+classes, price by class, bonuses in the block shape `validateBonuses()`
+reads, exclusions) and a JSON list of mod slugs on the `character_items`
+line, as `enchantments` is; `schema-change` counts a new table at nine
+places. **Posture:** documentation only; no schema, no data, no code, no new
+gate. **Evidence:** the schema and the two scripts above, and the cache text
+of printed 180-183, read 2026-12-20. How many other held books print priced
+weapon modifications or per-class special ammunition is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player who buys a modification or special
+rounds notes them on the inventory line and applies the bonus by hand.
