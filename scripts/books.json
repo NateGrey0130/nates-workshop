@@ -755,6 +755,39 @@
       "note": "Cached 2026-09-12 from its TEXT LAYER, median 3,925 chars/page. Offset verified by folio at three points rather than taken from the vote - cache p005 reads 4, p121 reads 120, p241 reads 240. printed_pages is 240, the last NUMBERED folio, and the book's own content ends well before it: printed 233 is the Experience Tables and 234-240 are blank character record sheets and a trademark page. Cache p242-p248 are Palladium house ads the book does not number. THE FIRST BOOK HERE THAT IS NEITHER RIFTS NOR PALLADIUM FANTASY - Nightbane is its own game. THIS SENTENCE USED TO SAY no catalog row could cite it until `system` accepted a third value; that stopped being true with the 2026-09-16 gear import, and measured --remote on 2026-09-22 production holds 963 catalog rows - 663 gear, 173 morphus characteristics, 39 spells, 35 vehicles, 25 talents, 15 creatures, 6 skills, 4 psionic powers and 3 skill system bases - plus 19 published classes (BOOK-INGEST-AUDIT F104). See apps/character-creator/docs/surveys/nightbane-core.md. substituted_digits is 45 PAGES, the third fault class in book-survey 0 - a render does not fix it, the damage is in the ink - and it lands on cache p036-p193 - the Morphus tables and the Money: lines of the class entries - and on NONE of the equipment chapter. CORRECTED 2026-09-16 by the gear import: printed 204-232 carries a digit cipher in its TEXT LAYER (`$ 1 1 00.00`, `l 6lbs`, `I l Omph`) that this detector does not flag, and 150-220 dpi renders of every one of those pages read it clean. welded_pages is 8 and corrupt_pages 12 pages, four of them (205, 206, 209, 216) inside the weapons chapter. source_pdf_dir was Downloads and NOT the workshop books directory every OTHER entry here names; the PDF was MOVED there on 2026-09-12 in PR #992 and this field was repointed with it, so all twenty-three entries now name one directory and every recorded source_pdf resolves to a file on disk. A count is still deliberately not stated, because it moves with the next book."
     },
 
+    "nightbane-nightlands": {
+      "title": "Nightbane World Book Two: Nightlands",
+      "published": 1996,
+      "aliases": ["Nightlands", "Nightbane Nightlands", "Nightbane: Nightlands", "Nightbane World Book Two", "Nightbane World Book 2", "World Book Two: Nightlands", "nightbane-nightlands"],
+      "source_pdf": "Nightbane - World Book 2 - Nightlands.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 144,
+      "page_offset": 1,
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). Copyright 1996; the copyright page prints a printing of October 1999. Written by C.J. Carella. Cached 2026-12-20 from its TEXT LAYER, 146 PDF pages. Offset +1 verified by folio off the cache text at cache p101 (100), p140 (139), p145 (144) - one region. printed_pages is 144, the last numbered folio (cache p145); cache p146 is the back cover. welded_pages 1, corrupt_pages 3 (p13 1, p14 3, p22 6), substituted_digits 52 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-nightlands.md."
+    },
+
+    "nightbane-survival-guide": {
+      "title": "Nightbane Survival Guide",
+      "published": 2009,
+      "aliases": ["Nightbane Survival Guide", "Nightbane: Survival Guide", "Survival Guide", "Nightbane World Book 5", "Nightbane World Book Five", "nightbane-survival-guide"],
+      "source_pdf": "Nightbane - Sourcebook 1 - Survival Guide.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 159,
+      "page_offset": 1,
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). The copyright page calls it Nightbane World Book 5 although the PDF's file name says Sourcebook 1. Copyright 2009, first printing July 2009. Cached 2026-12-20 from its TEXT LAYER, 162 PDF pages. Offset +1 verified by folio off the cache text at cache p010 (9), p050 (49), p101 (100), p140 (139), p160 (159) - one region. printed_pages is 159, the last numbered folio (cache p160); cache p147 (printed 146) is a full-page illustration with no text; cache p161 is a Rifter subscription ad and p162 the blank back cover. welded_pages 2, corrupt_pages 0, substituted_digits 28 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-survival-guide.md."
+    },
+
+    "nightbane-through-the-glass-darkly": {
+      "title": "Nightbane World Book Three: Through the Glass Darkly",
+      "published": 1997,
+      "aliases": ["Through the Glass Darkly", "Nightbane: Through the Glass Darkly", "Nightbane Through the Glass Darkly", "Nightbane World Book Three", "Nightbane World Book 3", "nightbane-through-the-glass-darkly"],
+      "source_pdf": "Nightbane - World Book 3 - Through the Glass Darkly.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 151,
+      "page_offset": 1,
+      "note": "A sourcebook for the nightbane system (core: nightbane-core). Copyright 1997; the copyright page prints a printing of June 2000. Written by Kevin Hassall. Cached 2026-12-20 from its TEXT LAYER, 154 PDF pages. Offset +1 verified by folio off the cache text at cache p050 (49), p140 (139), p152 (151) - one region. printed_pages is 151, the last numbered folio (cache p152); cache p153-p154 are an ad and the back cover. Cache p101 is a full-page illustration whose text layer is noise. welded_pages 0, corrupt_pages 6 pages of one glyph each, substituted_digits 21 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-through-the-glass-darkly.md."
+    },
+
     "ninjas-and-superspies": {
       "title": "Revised Ninjas & Superspies",
       "published": 1990,
