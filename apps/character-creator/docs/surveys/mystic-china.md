@@ -494,19 +494,19 @@ Not filed in `BOOK-INGEST-AUDIT.md` by this survey.
 2. **Chi spells and mudra: rows in `spells` under `Chi Magic:` and `Mudra:`
    namespaces, with the Chi cost in the description until a column exists?**
    Recommend yes; a Chi cost column is a `schema-change` worth its own PR
-   once both N&S and this book need it.
+   once both N&S and this book need it. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 3. **Class ids for the five classes China 2 already holds?** Recommend an
    `ns-` prefix (`ns-chun-tzu`), and the same for all 13 so the book reads as
-   one set.
+   one set. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 4. **The 15 reprinted forms: N&S rows citing N&S, with this book's revisions
-   as notes?** Recommend yes; this book adds only the 14 new forms.
+   as notes?** Recommend yes; this book adds only the 14 new forms. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 5. **Fox Spirit, Bodiless Ghosts, Possessive Entities: new S.D.C. rows beside
    the Rifts M.D.C. ones?** Recommend yes, citing this book; the Rifts rows
-   stay as they are.
+   stay as they are. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 6. **Price-list lore (cost of living, trade goods, Hell Money, visas) in
-   `gear`?** Recommend leaving it out, as with other books' price tables.
+   `gear`?** Recommend leaving it out, as with other books' price tables. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 7. **The scenario's three stat blocks?** Recommend leaving them with the
-   scenario.
+   scenario. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 
 ## Rulings
 
@@ -514,8 +514,12 @@ Nate, 2026-12-20, each taken as this survey recommended:
 
 - **System value `ninjas-and-superspies`; this book sits under it** (Q1). No separate value for Mystic China.
 - **Ninjas & Superspies gets its own martial-art rows**, not the Rifts China 2 / Japan ones (ruled on the core survey's Q2). This book's 29 forms and its new martial-art powers join those `ninjas-and-superspies` rows.
-
-Q2-Q7 are not covered by these rulings and stay open.
+- **Chi spells and mudra are `spells` rows under the `Chi Magic:` and `Mudra:` namespaces** (Q2). The Chi cost goes in the description until a Chi cost column lands in its own `schema-change` PR.
+- **All 13 class ids take an `ns-` prefix** (Q3), such as `ns-chun-tzu`, so the five China 2 already holds do not collide and the book reads as one set.
+- **The 15 reprinted forms are the N&S rows citing N&S, with this book's revisions as notes** (Q4). This book adds only its 14 new forms.
+- **Fox Spirit, Bodiless Ghosts and Possessive Entities get new S.D.C. rows citing this book** (Q5). The Rifts M.D.C. rows stay as they are.
+- **Price-list lore stays out of `gear`** (Q6): cost of living, trade goods, Hell Money and visas, as with other books' price tables.
+- **The scenario's three stat blocks stay with the scenario** (Q7) and are not imported.
 
 ## Ledger
 

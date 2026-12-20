@@ -367,6 +367,13 @@ What is deliberately left, with the reason for each:
 6. **Drone attacks per melee follow the operator** and drones are built from
    tables; neither a vehicle nor a gear row can express that.
 
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **The Dead Reign Naturalist takes the id `dead-reign-naturalist`** (gap 3), since `naturalist` is the Rifts class.
+- **The Federal Emergency Manager ladder is transcribed as printed** (authority tables), with the likely L13/L14 misprint recorded in the class's notes rather than the core's figure substituted.
+
 ## Ledger
 
 | date | branch | what went in |

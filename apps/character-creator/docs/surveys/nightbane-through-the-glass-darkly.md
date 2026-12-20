@@ -191,10 +191,17 @@ rituals with no mechanics; organisations and sites (lore).
 
 - **Nemesis R.C.C.:** import as a playable class? Recommend **no** for now: it
   has no skills or stats of its own, so leave it as lore and revisit with a
-  template mechanism.
+  template mechanism. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 - **Sorcerer and Mystic ladders:** if 152 differs from the core ladders,
   recommend keeping the core ladder on the held classes and recording this
-  book's in `extraction_notes` (the core is the system's rulebook).
+  book's in `extraction_notes` (the core is the system's rulebook). **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **The Nemesis R.C.C. is not imported as a playable class** (Q1, the first question). It stays lore until a template mechanism exists.
+- **The held Sorcerer and Mystic keep the core ladders** (Q2, the second question). Where p.152 differs, this book's ladder goes in `extraction_notes`.
 
 ## Ledger
 
