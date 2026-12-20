@@ -14,6 +14,7 @@ export const BOOKS = {
   "adventures-in-dinosaur-swamp": { title: "Rifts World Book 27: Adventures in Dinosaur Swamp", aliases: ["Adventures in Dinosaur Swamp","Rifts Adventures in Dinosaur Swamp"] },
   "africa": { title: "Rifts World Book 4: Africa", aliases: ["Africa","Rifts Africa","Rifts World Book Four: Africa"] },
   "aliens-unlimited": { title: "Aliens Unlimited", aliases: ["Aliens Unlimited","Revised Aliens Unlimited","Aliens Unlimited Revised","Aliens Unlimited (Revised)","Heroes Unlimited Aliens Unlimited","Heroes Unlimited: Aliens Unlimited","HU Aliens Unlimited"] },
+  "aliens-unlimited-galaxy-guide": { title: "Aliens Unlimited Galaxy Guide", aliases: ["Aliens Unlimited Galaxy Guide","Aliens Unlimited: Galaxy Guide","The Aliens Unlimited Galaxy Guide","Galaxy Guide","Heroes Unlimited Galaxy Guide","HU Galaxy Guide"] },
   "anvil-galaxy": { title: "Rifts Dimension Book 5: The Anvil Galaxy", aliases: ["The Anvil Galaxy","Anvil Galaxy"] },
   "arzno": { title: "Rifts World Book 28: Arzno - Vampire Incursion", aliases: ["Arzno","Rifts Arzno","Arzno: Vampire Incursion"] },
   "atlantis": { title: "Rifts World Book 2: Atlantis", aliases: ["Atlantis","Rifts Atlantis","Rifts World Book Two: Atlantis","Rifts World Book 2 Atlantis"] },

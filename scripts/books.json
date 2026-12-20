@@ -122,6 +122,17 @@
       "note": "A sourcebook for Heroes Unlimited 2ND EDITION, NOT for the Revised first edition registered as heroes-unlimited-core: printed 7 says its alien creation section is reprinted from the Second Edition rule book, printed 8 cites Second Edition page 18, and it cites core pages up to 339 where the Revised core has 238. Copyright 1994, revisions 1999; the copyright page prints PDF Edition - January 2018 and no printing number. Title page prints Revised over Aliens Unlimited. Cached 2026-12-18 from its TEXT LAYER, 216 PDF pages. Offset +1 verified by folio at sixteen points - one region: off renders at printed 2, 4, 5, 32, 55, 78, 110, 117, 175, 197, 201, 204, 205, 207 and 208, and off the cache text on every folio-bearing page p002-p209. printed_pages is 206, the last page with content (the tail of the Index of Aliens, cache p207); ocr-book.py measured 208, which is the last folio and sits on a house ad. Cache p001 is the cover, p033 and p205 are art with no text, p210-p215 unnumbered ads, p216 the back cover. welded_pages 9 (content: 64, 128, 176, 182, 191, 192; ads: 210, 212, 213), corrupt_pages 3 (p81 3, p30 1, p92 1), substituted_digits 2 pages (113, 32) - AND THAT LAST COUNT IS FAR TOO LOW: the layer prints the dice letter D as 0 throughout (306 is 3D6, 1 04 is 1D4), splits numbers after a leading 1 (1 0 is 10), and prints I.Q. as La. and A.R. as A.A. Read every dice expression as the one it can only be. Not to be confused with the Aliens Unlimited Galaxy Guide, a separate book. See apps/character-creator/docs/surveys/aliens-unlimited.md."
     },
 
+    "aliens-unlimited-galaxy-guide": {
+      "title": "Aliens Unlimited Galaxy Guide",
+      "published": 2001,
+      "aliases": ["Aliens Unlimited Galaxy Guide", "Aliens Unlimited: Galaxy Guide", "The Aliens Unlimited Galaxy Guide", "Galaxy Guide", "Heroes Unlimited Galaxy Guide", "HU Galaxy Guide"],
+      "source_pdf": "Aliens Unlimited - Galaxy Guide_text.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 224,
+      "page_offset": 1,
+      "note": "A Heroes Unlimited 2ND EDITION sourcebook (the copyright page says so, and it cites HU2 pages up to 351), NOT for the Revised first edition registered as heroes-unlimited-core. First Printing May 2001, copyright 2001. Written by Wayne Breaux Jr. A companion to aliens-unlimited (the Revised Aliens Unlimited), which it cites by page. Cached from its TEXT LAYER, 226 PDF pages. Offset +1 verified by folio: off renders at printed 36, 110 and 224, and off the cache text on 207 of the 225 pages p002-p226 that carry a folio line (the rest are art, a welded folio or a folio read as letters, e.g. Ill for 111). printed_pages 224 is the last folio and the last content page; it ends mid-entry in the Space Super Abilities and New Magic section, so the PDF may lack a closing page. Cache p001 is the cover, p007 (printed 6) art, p226 the back cover. welded_pages 10 (content: 52, 63, 74, 177, 195), corrupt_pages 2 (p85 1, p180 1), substituted_digits none detected. Unlike the aliens-unlimited layer, dice are printed as dice (3D6, not 306); letters in digit slots still occur (xIO is x10). Not to be confused with Aliens Unlimited (Revised), a separate book. See apps/character-creator/docs/surveys/aliens-unlimited-galaxy-guide.md."
+    },
+
     "anvil-galaxy": {
       "title": "Rifts Dimension Book 5: The Anvil Galaxy",
       "published": 2002,
