@@ -306,7 +306,6 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 6. Improvised vehicle armor and mods (34-37) as modifications to a vehicle: no
    picker exists; gear rows until one does.
 7. (Resolved in this PR: the registry note now records that p097 carries folio 96 inside its art key.)
-   Correct the note in `scripts/books.json` in a later PR.
 8. Survival Knife (1D6+1 here, 1D6 in RUE) and Rifle Launched Grenade (15 ft
    here, 20 ft in HU/Nightbane): differing figures to record when the Dead
    Reign rows are written.
