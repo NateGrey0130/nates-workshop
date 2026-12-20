@@ -1155,7 +1155,8 @@ export function restockShop(city, shopId, gear) {
 export const FLESH_KINDS = ['district', 'place', 'shop', 'npc'];
 const MAX_FLESH = 2400;
 const SETTING_NAMES = { 'palladium-fantasy': 'Palladium Fantasy', rifts: 'Rifts', nightbane: 'Nightbane',
-  'heroes-unlimited': 'Heroes Unlimited' };
+  'heroes-unlimited': 'Heroes Unlimited', 'dead-reign': 'Dead Reign', splicers: 'Splicers',
+  'beyond-the-supernatural': 'Beyond the Supernatural', 'ninjas-and-superspies': 'Ninjas & Superspies' };
 
 function fleshEntry(city, id) {
   const kind = String(id).split('-')[0];

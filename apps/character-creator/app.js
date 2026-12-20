@@ -661,7 +661,9 @@ const stepNum = (i) => `<span class="n">${String(i + 1).padStart(2, "0")}</span>
 // SQLite CHECK this change does not widen. Offering a third button would give
 // the player a system they cannot create a campaign in.
 // BOOK-INGEST-AUDIT F73.
-const SYSTEM_LABEL = { 'palladium-fantasy': 'Palladium Fantasy', rifts: 'Rifts', nightbane: 'Nightbane', 'heroes-unlimited': 'Heroes Unlimited' };
+const SYSTEM_LABEL = { 'palladium-fantasy': 'Palladium Fantasy', rifts: 'Rifts', nightbane: 'Nightbane', 'heroes-unlimited': 'Heroes Unlimited',
+  'dead-reign': 'Dead Reign', splicers: 'Splicers', 'beyond-the-supernatural': 'Beyond the Supernatural',
+  'ninjas-and-superspies': 'Ninjas & Superspies' };
 
 // What the character is so far, under the rail. Every value is read from S
 // at render - nothing is stored for this - and every settled one is a button
@@ -1208,6 +1210,18 @@ function renderSystem() {
       <button type="button" class="pick ${S.system === 'nightbane' ? 'sel' : ''}" onclick="pickSystem('nightbane')">
         <span class="pick-title">☾ Nightbane</span><span class="pick-blurb muted">The Nightlands, and what wears a human face.</span>
       </button>
+      <button type="button" class="pick ${S.system === 'dead-reign' ? 'sel' : ''}" onclick="pickSystem('dead-reign')">
+        <span class="pick-title">🧟 Dead Reign</span><span class="pick-blurb muted">Survivors and scavengers after the dead rose.</span>
+      </button>
+      <button type="button" class="pick ${S.system === 'splicers' ? 'sel' : ''}" onclick="pickSystem('splicers')">
+        <span class="pick-title">🧬 Splicers</span><span class="pick-blurb muted">Living armour and bio-weapons against the machines.</span>
+      </button>
+      <button type="button" class="pick ${S.system === 'beyond-the-supernatural' ? 'sel' : ''}" onclick="pickSystem('beyond-the-supernatural')">
+        <span class="pick-title">👁 Beyond the Supernatural</span><span class="pick-blurb muted">Psychics and investigators against what hides in the dark.</span>
+      </button>
+      <button type="button" class="pick ${S.system === 'ninjas-and-superspies' ? 'sel' : ''}" onclick="pickSystem('ninjas-and-superspies')">
+        <span class="pick-title">🥋 Ninjas &amp; Superspies</span><span class="pick-blurb muted">Martial arts, gadgets and espionage.</span>
+      </button>
     </div>
   </div>`;
   // The character and campaign lists that sat here moved to the home view
@@ -1254,7 +1268,12 @@ function renderRace() {
   const list = S.classes.filter((c) => c.system === S.system);
   const mode = S.classMode;
   let inner;
-  if (mode === 'browse') {
+  if (!list.length) {
+    // A game the picker offers before any of its books is imported. "Nothing
+    // matches that filter" was wrong here, with no filter typed, and a quiz
+    // over no classes asks three questions to rank nothing.
+    inner = `<p class="muted small race-empty">No ${esc(SYSTEM_LABEL[S.system] || S.system)} classes are in the catalog yet.</p>`;
+  } else if (mode === 'browse') {
     // The longest list in the application was the one picker without a filter:
     // 120 cards for Rifts, and the primary button twelve screens below them at
     // desktop, thirty-one at phone. Same input, same `N of M` count and the same

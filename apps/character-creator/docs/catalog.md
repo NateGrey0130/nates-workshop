@@ -82,14 +82,14 @@ spell lists.
 | Catalog | Column | Shape |
 |---|---|---|
 | skills | `systems` | JSON array — `["rifts"]` |
-| spells, psionics, enchantments | `system` | one of `rifts`, `palladium-fantasy`, `nightbane`, `heroes-unlimited`, `both` |
-| gear, vehicles | `system` | one of `rifts`, `palladium-fantasy`, `nightbane`, `heroes-unlimited`, `both` — **these two carry a SQLite CHECK** (widened by migrations 059 and 060) |
+| spells, psionics, enchantments | `system` | one of `GAME_SYSTEMS` (`js/class-keys.js`, eight games), or `both` |
+| gear, vehicles | `system` | one of `GAME_SYSTEMS`, or `both` — **these two carry a SQLite CHECK** (widened by migrations 059 and 060, and to the eight by 094) |
 
 **NULL means unrestricted, everywhere.** That is how `skills.systems` has always
 read, and it is the honest answer when the book covers every system — `both`
 and *unset* both store NULL rather than inventing a restriction. For skills it
 is no longer the answer for "the operator does not know": an untagged skill is
-offered to all four games, and `regression.mjs` counts them.
+offered to every game (eight since 2026-12-20), and `regression.mjs` counts them.
 
 **There are FOUR systems as of 2026-09-13, and the last row above is why they
 are split.** `gear.system` and `vehicles.system` are the only two catalog
@@ -115,6 +115,13 @@ dropdowns and the wizard picker untouched. Its survey is
 `docs/surveys/heroes-unlimited-core.md`. A fourth value changed one thing
 rather than extending it - picking three systems used to store NULL because
 three WAS all of them, and now stores a restriction.
+
+**Dead Reign, Splicers, Beyond the Supernatural and Ninjas & Superspies joined
+on 2026-12-20**, before any of their books was imported: migration 094 widened
+every system CHECK, `GAME_SYSTEMS` names all eight, and the wizard offers a
+card for each. A game with no classes yet says so on the Race step. Every untagged
+skill, and every NULL row, now reads as offered to these four too;
+their import plans tag what they print.
 
 Starting an import asks which system the book is for. Every row confirmed out of
 that session inherits it, with two deliberate limits:

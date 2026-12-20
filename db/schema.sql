@@ -53,11 +53,12 @@ CREATE INDEX IF NOT EXISTS idx_claude_usage_email ON claude_usage (email, create
 CREATE TABLE IF NOT EXISTS campaigns (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
-  -- FOUR games, not two. `parser.js` has admitted `nightbane` and
+  -- EIGHT games. `parser.js` has admitted `nightbane` and
   -- `heroes-unlimited` since PR #996; migration 058 is the table catching up,
   -- and it had to rebuild sixteen tables to do it because SQLite cannot alter
-  -- a CHECK in place and `campaigns` is referenced six deep.
-  system TEXT NOT NULL CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited')),
+  -- a CHECK in place and `campaigns` is referenced six deep. Migration 094
+  -- added the last four with every other system CHECK, thirty tables rebuilt.
+  system TEXT NOT NULL CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies')),
   gm_email TEXT NOT NULL,
   description TEXT,
   gm_notes TEXT,                        -- GM-only; stripped from non-GM API responses
@@ -358,7 +359,7 @@ CREATE TABLE IF NOT EXISTS npc_library (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   owner_email TEXT NOT NULL,
   name TEXT NOT NULL,
-  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited')),
+  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies')),
   sheet TEXT NOT NULL,                   -- JSON { version, character, skill_picks, power_picks, grants, items, vehicles }
   source TEXT NOT NULL CHECK (source IN ('notable', 'creature', 'generated', 'campaign')),
   notes TEXT,                            -- the G.M.'s note on the ENTRY, not the sheet's own notes
@@ -383,7 +384,7 @@ CREATE TABLE IF NOT EXISTS cities (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited')),
+  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies')),
   data TEXT NOT NULL,                    -- JSON: the whole generated city, its `reveal` and `public` included
   show_map INTEGER NOT NULL DEFAULT 0,   -- 1 = the campaign's players may see the map
   created_by TEXT NOT NULL,
@@ -405,7 +406,7 @@ CREATE TABLE IF NOT EXISTS city_themes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   owner_email TEXT NOT NULL,
   name TEXT NOT NULL,
-  system TEXT NOT NULL CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited')),
+  system TEXT NOT NULL CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies')),
   prompt TEXT NOT NULL,
   pack TEXT NOT NULL,                    -- JSON, the theme pack
   adapted_from INTEGER REFERENCES city_themes(id) ON DELETE SET NULL,  -- the theme this was adapted from, for another game
@@ -600,7 +601,7 @@ CREATE TABLE IF NOT EXISTS gear (
                                         -- the same reason: '' satisfies both and joins to
                                         -- nothing too.
   name TEXT NOT NULL,
-  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'both')),   -- migration 059
+  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies', 'both')),   -- migrations 059, 094
   category TEXT,                        -- weapon | armor | vehicle | cybernetics | gear
   weight_lbs REAL,
   cost INTEGER,                         -- credits (rifts) or gold (palladium-fantasy).
@@ -708,7 +709,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   slug          TEXT NOT NULL UNIQUE,   -- the portable key, as gear.slug is
   name          TEXT NOT NULL,
-  system        TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'both')),  -- migration 060
+  system        TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies', 'both')),  -- migrations 060, 094
   vehicle_class TEXT,                   -- power-armor | robot | drone | borg |
                                         -- vehicle | ship | other. Free text: a
                                         -- CHECK would reject a book rather than
@@ -977,7 +978,7 @@ CREATE TABLE IF NOT EXISTS skill_system_bases (
   skill_name TEXT NOT NULL
     REFERENCES skills(name) ON DELETE CASCADE ON UPDATE CASCADE,
   system TEXT NOT NULL
-    CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited')),
+    CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies')),
   base INTEGER,                           -- NULL = this game does not change it
   per_level INTEGER,                      -- NULL = same
   -- A W.P.'s own schedule in this game, REPLACING skills.level_bonuses (migration
@@ -1108,7 +1109,7 @@ CREATE TABLE IF NOT EXISTS psionic_system_costs (
   power_name TEXT NOT NULL
     REFERENCES psionic_powers(name) ON DELETE CASCADE ON UPDATE CASCADE,
   system TEXT NOT NULL
-    CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited')),
+    CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies')),
   isp INTEGER,                            -- NULL = this game charges the catalog's price
   isp_note TEXT,                          -- NULL = same
   note TEXT,
@@ -1270,7 +1271,7 @@ CREATE TABLE IF NOT EXISTS notable_npcs (
   name TEXT NOT NULL,                   -- what the book calls them: "Power Master"
   real_name TEXT,
   title TEXT,                           -- "Mayor", "Prime Minister of Free Quebec"
-  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'both')),
+  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies', 'both')),
   race TEXT,
   occ TEXT,                             -- as printed: "24th level Lord Magus"
   level INTEGER,
@@ -1336,7 +1337,7 @@ CREATE TABLE IF NOT EXISTS creatures (
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   category TEXT,                        -- free text: animal, monster, demon, faerie...
-  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'both')),
+  system TEXT CHECK (system IN ('rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies', 'both')),
   playable INTEGER NOT NULL DEFAULT 0,  -- the book offers it as an optional player race
   alignment TEXT,
   attributes TEXT,                      -- JSON: sheet key -> formula, or "N/A"
@@ -1754,3 +1755,20 @@ WHERE EXISTS (SELECT 1 FROM pragma_table_info('spells') WHERE name = 'ppe_perman
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '085-drop-moved-group-tables.sql'
 WHERE NOT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name IN ('ff_brands', 'ff_filaments', 'ff_config', 'ff_history', 'ff_presets', 'ff_custom_filaments', 'media_items', 'media_shares', 'msh_power_text', 'msh_heroes'));
+
+-- 094 widens a CHECK on ten tables, which pragma_table_info cannot see, so like
+-- 058-060 its guard reads sqlite_master.sql. It needs ALL TEN tables to carry
+-- ALL FOUR new values: one table or one value short is a half-migrated database.
+-- At the foot of this file, after the last of the ten CREATEs (creatures), so a
+-- database built from this file in one pass records it.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '094-system-check-four-new-games.sql'
+WHERE EXISTS (SELECT count(*) FROM sqlite_master
+               WHERE type = 'table'
+                 AND name IN ('campaigns', 'npc_library', 'cities', 'city_themes', 'skill_system_bases',
+                              'psionic_system_costs', 'gear', 'vehicles', 'notable_npcs', 'creatures')
+                 AND instr(sql, '''dead-reign''') > 0
+                 AND instr(sql, '''splicers''') > 0
+                 AND instr(sql, '''beyond-the-supernatural''') > 0
+                 AND instr(sql, '''ninjas-and-superspies''') > 0
+              HAVING count(*) = 10);

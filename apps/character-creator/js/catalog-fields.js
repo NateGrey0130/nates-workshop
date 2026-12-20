@@ -666,14 +666,14 @@ export function coerceField(field, raw) {
       // "applies to none", which is never what anyone intends.
       //
       // This read "both systems" until Nightbane made it three
-      // (BOOK-INGEST-AUDIT F73) and Heroes Unlimited made it FOUR, and the
-      // rule below changes meaning every time one is added: picking rifts and
-      // palladium-fantasy used to be all of them and stored NULL, and now
-      // stores the pair, because it has become a real restriction that
-      // excludes the others. Existing NULL rows are NOT migrated and now read
-      // as "all four" — deliberate, and inert today because the wizard's
-      // system picker still offers two, so nothing resolves a skill against
-      // `nightbane` or `heroes-unlimited` yet.
+      // (BOOK-INGEST-AUDIT F73), Heroes Unlimited made it four and Dead
+      // Reign, Splicers, Beyond the Supernatural and Ninjas & Superspies made
+      // it EIGHT, and the rule below changes meaning every time one is added:
+      // picking rifts and palladium-fantasy used to be all of them and stored
+      // NULL, and now stores the pair, because it has become a real
+      // restriction that excludes the others. Existing NULL rows are NOT
+      // migrated and now read as "every game", the four new ones included:
+      // deliberate, and the data plans for those games tag their skills.
       if (!Array.isArray(raw) || raw.length === 0) return { value: null };
       const allowed = [...GAME_SYSTEMS];
       const picked = raw.filter((s) => allowed.includes(s));

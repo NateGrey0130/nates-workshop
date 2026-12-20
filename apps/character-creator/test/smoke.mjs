@@ -948,7 +948,7 @@ check('the persisted key list is found', DRAFT_KEYS.length > 0);
     ['charName', 'campaignId', 'newCampaign', 'bio'].every((k) => DRAFT_KEYS.includes(k)));
 }
 
-// ---------- The eight attributes and the four games ----------
+// ---------- The eight attributes and the eight games ----------
 // Each was typed out wherever it was needed: the attributes in nine files, the
 // games in about eighteen places. The modules import one list of each now. The
 // three classic scripts that cannot import keep a copy, and the SQL CHECK
@@ -959,7 +959,8 @@ section('One list of attributes and one of games');
   const { ATTRIBUTES } = await import('../js/dice.js');
   const { GAME_SYSTEMS } = await import('../js/class-keys.js');
   check('eight attributes, in the order the books list them', ATTRIBUTES.join() === 'IQ,ME,MA,PS,PP,PE,PB,Spd');
-  check('four games', GAME_SYSTEMS.join() === 'rifts,palladium-fantasy,nightbane,heroes-unlimited');
+  check('eight games', GAME_SYSTEMS.join() === 'rifts,palladium-fantasy,nightbane,heroes-unlimited,'
+    + 'dead-reign,splicers,beyond-the-supernatural,ninjas-and-superspies');
 
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : []));
@@ -983,7 +984,7 @@ section('One list of attributes and one of games');
   for (const f of [appPath('sheet.js'), join(appDir, 'js', 'npc-sheets.js')]) {
     check(`${rel(f)} keeps the same eight`, listIn(f, /const ATTRS = \[([^\]]+)\]/).join() === ATTRIBUTES.join());
   }
-  check('the Codex keeps the same four',
+  check('the Codex keeps the same games',
     listIn(join(appDir, '..', 'codex', 'codex.js'), /S\.system = \[([^\]]+)\]\.includes/).join() === GAME_SYSTEMS.join());
 
   // The database's half. A game the app offers and a CHECK refuses is a 500 on

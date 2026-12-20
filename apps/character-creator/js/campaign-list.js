@@ -53,7 +53,9 @@ window.campaignList = {
   // works the same on both pages that show this list.
   createHtml() {
     const systems = [['palladium-fantasy', 'Palladium Fantasy'], ['rifts', 'Rifts'],
-      ['nightbane', 'Nightbane'], ['heroes-unlimited', 'Heroes Unlimited']];
+      ['nightbane', 'Nightbane'], ['heroes-unlimited', 'Heroes Unlimited'],
+      ['dead-reign', 'Dead Reign'], ['splicers', 'Splicers'],
+      ['beyond-the-supernatural', 'Beyond the Supernatural'], ['ninjas-and-superspies', 'Ninjas &amp; Superspies']];
     return `<details class="camp-create" style="margin-top:12px">
       <summary class="btn btn-sm btn-primary">+ Create a campaign</summary>
       <form class="panel-inset" style="margin-top:10px" onsubmit="return campaignList.create(this)">

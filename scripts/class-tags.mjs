@@ -32,7 +32,7 @@ if (!out) die('--out <path> is required');
 
 if (argv.includes('--suggest')) {
   const system = arg('--system');
-  if (!system || !/^[a-z-]+$/.test(system)) die('--suggest needs --system <rifts|palladium-fantasy|heroes-unlimited|nightbane>');
+  if (!system || !/^[a-z-]+$/.test(system)) die('--suggest needs --system <a GAME_SYSTEMS value, e.g. rifts|palladium-fantasy|dead-reign>');
   const target = targetFromArgv(process.argv);
   const rows = d1Query(
     `SELECT class_id, markdown FROM imported_classes WHERE status = 'published' AND deleted_at IS NULL AND system = '${system}'`,

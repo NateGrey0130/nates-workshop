@@ -135,6 +135,7 @@ function inputFor(f, value) {
         <input type="checkbox" data-systems="${sys}"${picked.includes(sys) ? ' checked' : ''}> ${label}</label>`;
       return `<div class="sys-picker">
         ${box('rifts', 'Rifts')}${box('palladium-fantasy', 'Palladium Fantasy')}${box('nightbane', 'Nightbane')}${box('heroes-unlimited', 'Heroes Unlimited')}
+        ${box('dead-reign', 'Dead Reign')}${box('splicers', 'Splicers')}${box('beyond-the-supernatural', 'Beyond the Supernatural')}${box('ninjas-and-superspies', 'Ninjas &amp; Superspies')}
         <span class="muted small">none ticked = all systems</span>
       </div>`;
     }
