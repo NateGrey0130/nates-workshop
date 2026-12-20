@@ -288,12 +288,18 @@ What is deliberately left, with the reason for each:
 - **The 13 civilian vehicle reprints** — the core's rows.
 - **Named people** — quote attributions only, no stats.
 
+## Rulings
+
+Nate, 2026-12-20, taken as the Dead Reign survey batch recommended:
+
+- **Each of the five O.C.C.s uses the nearest core XP table**, and its class notes say which table and that the book prints none (gap 1). The import picks the table from the core O.C.C. each class most resembles.
+
 ## Gaps to file
 
 Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 
 1. No XP table for the five O.C.C.s, and no pointer to a core table: a ruling
-   on which of the core's seven each uses (data once ruled).
+   on which of the core's seven each uses (data once ruled). **Ruled 2026-12-20: as recommended, see *Rulings*.**
 2. `Lore: Zombies` is missing from `skills` and the core survey's diff missed
    it; add it to the core's import (core p.77).
 3. The Wheelman occupation (24-26) and the Researcher's profession (28-30) are

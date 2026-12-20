@@ -586,14 +586,23 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
 1. **Should the system value be `ninjas-and-superspies`, with Mystic China
    under it?** Mystic China is registered beside this book and is its
    sourcebook. **Recommend yes**: one value for the game, the slug already
-   names it, and its sourcebooks hang off it the way Nightbane's do.
+   names it, and its sourcebooks hang off it the way Nightbane's do. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 2. **For the ten forms Rifts China 2 and Japan already hold, widen those rows
    or give this system its own?** **Recommend own S.D.C. rows tagged
    `ninjas-and-superspies`**: the stats differ (attacks, tables, Rifts M.D.
-   wordings), and widening would give one game the other's numbers.
+   wordings), and widening would give one game the other's numbers. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 3. **Should Prowl's base be checked on a render before any skill row moves?**
    **Recommend yes**: this book and production's HU override disagree on the
-   per-level figure, and the same render settles both.
+   per-level figure, and the same render settles both. *Still open.*
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **System value `ninjas-and-superspies`, with Mystic China under it** (Q1). The import adds the value to `GAME_SYSTEMS` and the system CHECKs; Mystic China needs no value of its own.
+- **Own martial-art rows tagged `ninjas-and-superspies`** (Q2). The Rifts China 2 and Japan rows are not widened; this system gets its own S.D.C. rows with its own stats.
+
+Q3 (Prowl's base) is not covered by these rulings and stays open.
 
 ## Ledger
 

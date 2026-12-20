@@ -375,12 +375,20 @@ What is deliberately left, with the reason for each:
    (Mechanical p.202, Military p.204), both 40/5; the catalog holds RUE's one
    combined Field Armorer & Munitions Expert. Map both to that row, or add two
    rows tagged `dead-reign`? **Recommend two rows tagged `dead-reign`**: a
-   class granting both would otherwise get one.
+   class granting both would otherwise get one. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 2. **The system value.** `dead-reign`, or a shared value for the Beyond the
    Supernatural family (p.189 says the rules are BtS2's)? **Recommend
    `dead-reign`**: `book-registry.js` already registers that slug, the
    sourcebooks hang off it, and BtS2 itself has magic and psionics this game
-   rules out.
+   rules out. **Ruled 2026-12-20: as recommended, see *Rulings*.**
+
+## Rulings
+
+Nate, 2026-12-20, each taken as this survey recommended:
+
+- **System value `dead-reign`** (Q2). The import adds `dead-reign` to `GAME_SYSTEMS` and the system CHECKs; Beyond the Supernatural is not folded into it.
+- **Munitions Expert and Field Armorer are two `dead-reign` skill rows** (Q1). RUE's combined row is left alone; a class granting both gets both.
+- **Endless Dead's five O.C.C.s use the nearest core XP table**, noted on each class (see `dead-reign-endless-dead.md`).
 
 ## Ledger
 
