@@ -322,6 +322,73 @@
       ],
       "note": "Cached 2026-12-16 from a SCAN (no text layer; Tesseract, 300 dpi), 193 PDF pages. Year 2002 from the credits page (printed 3); the printing is unknown, because the copyright page (printed 2) is MISSING from the scan. Cache p001 is the cover and p002 the Warning page, which prints folio 1 (+1, the one exception, touching no content); from printed 3 to 192 cache page = folio (0); cache p193 is the back cover (Cat. No. 852, 192 pages). Folios read off renders at printed 1, 3, 4, 5, 7, 45, 85, 100, 102, 120, 150, 160, 178 and 192, and about 35 more off the cache text. Median 5,370 chars/page; stat-block labels survived. Layout analysis failed on the Contents (p004-p005): read it off a render. Art-only: p006, p085, p102, p160, p178. Read from a render at extraction: p017, p019, p072, p089, p110, p112, p116, p131, p176. See apps/character-creator/docs/surveys/dark-conversions.md."
     },
+    "dead-reign": {
+      "title": "Dead Reign",
+      "published": 2008,
+      "aliases": [
+        "Dead Reign",
+        "Dead Reign RPG",
+        "Dead Reign Core",
+        "Dead Reign: The Zombie Apocalypse",
+        "Dead Reign The Zombie Apocalypse"
+      ],
+      "source_pdf": "Dead Reign - Core.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 223,
+      "page_offset": 1,
+      "note": "A COMPLETE ROLE-PLAYING GAME of its own (printed 1 says so), not a sourcebook for Rifts, Nightbane or Heroes Unlimited: a modern-day zombie apocalypse on the Palladium engine with no magic and no psionics (printed 187-188), S.D.C. only. Copyright 2008; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 226 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 2, 3, 49, 119, 199, 222 and 223 - one region. printed_pages is 223, the last folio (cache p224); cache p001 is the cover and p225-p226 are unnumbered back matter. welded_pages 1 (p226, back matter), corrupt_pages 0, substituted_digits 1 page (p038). See apps/character-creator/docs/surveys/dead-reign.md."
+    },
+    "dead-reign-dark-places": {
+      "title": "Dead Reign Sourcebook 2: Dark Places",
+      "published": 2009,
+      "aliases": [
+        "Dark Places",
+        "Dead Reign Dark Places",
+        "Dead Reign: Dark Places",
+        "Dead Reign Sourcebook 2",
+        "Dead Reign Sourcebook Two",
+        "Dead Reign Sourcebook 2: Dark Places"
+      ],
+      "source_pdf": "Dead Reign - Dark Places.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 64,
+      "page_offset": 1,
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its cover prints Sourcebook Two. Copyright 2009; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 66 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 29 and 63 - one region. printed_pages is 64: cache p065 carries content but no folio, and p066 is the back cover. welded_pages 2 (p015, p066), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-dark-places.md."
+    },
+    "dead-reign-endless-dead": {
+      "title": "Dead Reign Sourcebook 3: Endless Dead",
+      "published": 2012,
+      "aliases": [
+        "Endless Dead",
+        "Dead Reign Endless Dead",
+        "Dead Reign: Endless Dead",
+        "Dead Reign Sourcebook 3",
+        "Dead Reign Sourcebook Three",
+        "Dead Reign Sourcebook 3: Endless Dead"
+      ],
+      "source_pdf": "Dead Reign - Endless Dead.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 95,
+      "page_offset": 1,
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its title page prints Dead Reign Sourcebook 3. Copyright 2012; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 98 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 49, 94 and 95 - one region. printed_pages is 95, the last folio (cache p096); cache p097 is an unnumbered credits-and-art page and p098 the back cover. welded_pages 1 (p098, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-endless-dead.md."
+    },
+    "dead-reign-fear-the-reaper": {
+      "title": "Dead Reign Sourcebook 4: Fear the Reaper",
+      "published": 2013,
+      "aliases": [
+        "Fear the Reaper",
+        "Dead Reign Fear the Reaper",
+        "Dead Reign: Fear the Reaper",
+        "Dead Reign Sourcebook 4",
+        "Dead Reign Sourcebook Four",
+        "Dead Reign Sourcebook 4: Fear the Reaper"
+      ],
+      "source_pdf": "Dead Reign - Fear the Reaper.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 48,
+      "page_offset": 1,
+      "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign), about the Road Reapers. Copyright 2013; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 50 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 24, 47 and 48 - one region. printed_pages is 48, the last folio (cache p049, which carries content); p050 is the back cover. welded_pages 1 (p050, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-fear-the-reaper.md."
+    },
     "dimensional-outbreak": {
       "title": "Rifts Dimension Book 12: Dimensional Outbreak",
       "published": 2010,
