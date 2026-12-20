@@ -1,8 +1,8 @@
 # Aliens Unlimited (Revised) — survey
 
-**Status:** `importing` — the 8 spells (printed 21-22), 2 psionic powers (22-23) and the 5 space skills (10: 3 new rows, 2 held ones given Heroes Unlimited bases) shipped 2026-12-19, and 9 of the 11 bionic items (printed 20-21) the same day, and 5 of the 9 named NPCs (the two agency directors and three Lock Down Alpha agents, printed 25-33) after them, then the other 4 (Washington, Arthur Harding, Shatter and Ander Michaels, printed 33-38 and 43-44), then the Triton Industries and S.H.O.C.K. armor and weapons (12 gear rows, printed 40 and 44-45) and the two S.H.O.C.K. mobile headquarters (2 vehicles, 45-46), then the first 7 of the 14 monster blocks (printed 158-165), then the other 7 (printed 165-174), then the 7 amphibian races (printed 52-60), then the 7 aquatic races and the Darclon (printed 38-39 and 60-68), then the 7 ape races (printed 68-76), then the 7 avian races (printed 76-84), then the 7 canine races (printed 84-93), then the 7 feline races (printed 94-103), then the first 7 human and humanoid races (printed 103-113), then the last 8 (printed 113-122), then the 7 insect races (printed 122-132), then the 7 mineral races (printed 132-140), then the 7 reptile races (printed 141-149), then the 7 vegetation races (printed 149-157), then the melee weapon tables (34 gear rows, printed 175-176), then the conventional, gimmick, special large caliber and rapid fire firearms (23 gear rows, printed 176-180), then the advanced bows, incendiary weapons and cold weapons (25 gear rows, printed 180-184), then the energy, stun and sonic weapons (31 gear rows, printed 185-187), then the body armor, exoskeletons and power armor (24 gear rows, printed 188-191), then the environmental armor, shields and other equipment (15 gear rows, printed 191-193), then the 7 humanoid robot and android types (7 vehicles rows of class drone, printed 194-196), then the 16 civilian vehicles (trucks, hover cycles, hover cars, the A.T.V. Hover Vehicle and the Hover Platform, printed 198-199), then the 5 worn personal flight items (5 gear rows, printed 199-200), then the 6 military vehicles and VTOL aircraft (6 vehicles rows, printed 200-201); the other races and the spacecraft (printed 202-203) are still to import. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
+**Status:** `imported` — the 8 spells (printed 21-22), 2 psionic powers (22-23) and the 5 space skills (10: 3 new rows, 2 held ones given Heroes Unlimited bases) shipped 2026-12-19, and 9 of the 11 bionic items (printed 20-21) the same day, and 5 of the 9 named NPCs (the two agency directors and three Lock Down Alpha agents, printed 25-33) after them, then the other 4 (Washington, Arthur Harding, Shatter and Ander Michaels, printed 33-38 and 43-44), then the Triton Industries and S.H.O.C.K. armor and weapons (12 gear rows, printed 40 and 44-45) and the two S.H.O.C.K. mobile headquarters (2 vehicles, 45-46), then the first 7 of the 14 monster blocks (printed 158-165), then the other 7 (printed 165-174), then the 7 amphibian races (printed 52-60), then the 7 aquatic races and the Darclon (printed 38-39 and 60-68), then the 7 ape races (printed 68-76), then the 7 avian races (printed 76-84), then the 7 canine races (printed 84-93), then the 7 feline races (printed 94-103), then the first 7 human and humanoid races (printed 103-113), then the last 8 (printed 113-122), then the 7 insect races (printed 122-132), then the 7 mineral races (printed 132-140), then the 7 reptile races (printed 141-149), then the 7 vegetation races (printed 149-157), then the melee weapon tables (34 gear rows, printed 175-176), then the conventional, gimmick, special large caliber and rapid fire firearms (23 gear rows, printed 176-180), then the advanced bows, incendiary weapons and cold weapons (25 gear rows, printed 180-184), then the energy, stun and sonic weapons (31 gear rows, printed 185-187), then the body armor, exoskeletons and power armor (24 gear rows, printed 188-191), then the environmental armor, shields and other equipment (15 gear rows, printed 191-193), then the 7 humanoid robot and android types (7 vehicles rows of class drone, printed 194-196), then the 16 civilian vehicles (trucks, hover cycles, hover cars, the A.T.V. Hover Vehicle and the Hover Platform, printed 198-199), then the 5 worn personal flight items (5 gear rows, printed 199-200), then the 6 military vehicles and VTOL aircraft (6 vehicles rows, printed 200-201), then the 6 spacecraft packages (6 vehicles rows, printed 202-203), which closed the import on 2026-12-20; what was deliberately left is listed under *What was not imported*. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
 
-**Rows citing this book:** gear 178, vehicles 31, skills 3, skill_system_bases 2, spells 8, psionic_powers 2, notable_npcs 9, creatures 100
+**Rows citing this book:** gear 178, vehicles 37, skills 3, skill_system_bases 2, spells 8, psionic_powers 2, notable_npcs 9, creatures 100
 
 Slug `aliens-unlimited`. Cached 2026-12-18 from
 `HU - Aliens Unlimited - Revised.pdf`, 216 PDF pages, **text layer**.
@@ -511,7 +511,8 @@ Candidates for `BOOK-INGEST-AUDIT.md`. Filed: the Electrokinesis item, as F174
 (2026-12-19, with the psionic powers), the playable-race item, as F175
 (2026-12-19, with the amphibian races), and the weapon modification and
 special ammunition item, as F176 (2026-12-20, with the bows, incendiary and
-cold weapons). The rest are not filed.
+cold weapons), and the vehicle location A.R. item, as F177 (2026-12-20,
+with the spacecraft). The rest are not filed.
 
 - A playable race chosen under a Heroes Unlimited power category: attribute
   dice, S.D.C., natural abilities and a fixed or limited power category per
@@ -589,6 +590,7 @@ cold weapons). The rest are not filed.
 | 2026-12-20 | `pal/data/aliens-unlimited-civilian-vehicles` | `~681-aliens-unlimited-civilian-vehicles.sql`: 16 `vehicles` rows of class `vehicle`, `heroes-unlimited`, S.D.C. with each machine's A.R., costs in galactic credits (printed 198-199): the Terrain Rover 4x4 and Survivor 4x4, the One-Man, Two-Man and Four-Man Hover Cycles and the Two-Man Hover-Jet Cycle, the One-Man, Two-Man and Full-Sized Hover Cars, the A.T.V. Hover Vehicle, the Sporty Hover Car (one-man and two-man models), the Exotic Two-Man Hover Car, the Two-Man Hover-Jet Car, its armored police version (its own row) and the Hover Platform, no locations and no weapons. The book names no maker, so every row carries `Galactic` (ruling of 2026-12-18). Hover heights ride in the speed text; dodge and stunt bonuses and range ride in the description, as earlier vehicles rows of this book did, so no app gap was filed. The worn flight items (printed 199-200) are gear and still to import, as are the military vehicles (printed 200-201). None held in production by slug or name in vehicles or gear (`catalog-diff --remote` and `q.mjs --remote`, 2026-12-20). Applied `--remote` before the merge |
 | 2026-12-20 | `pal/data/aliens-unlimited-personal-flight` | `~682-aliens-unlimited-personal-flight.sql`: 5 `gear` rows, `heroes-unlimited`, S.D.C., costs in galactic credits (printed 199-200): the Detachable Jet Pack, Micro-Jet Boots, Antigravity Disks and Antigravity Jewelry, category `gear`, and the Antigravity Suit, category `armor` with A.R. 8 and 30 S.D.C. (worn items being gear, ruling of 2026-12-18; no `vehicles` rows). Each keeps its printed name: the held Revised Heroes Unlimited `jet-pack` is a different item with other figures (below), and the Detachable Jet Pack's printed name is not held. The jet pack's three speed models are one row, the standard price in `cost` and the other two in `cost_note`; the jewelry and the suit are priced apart from the disks, so they are rows of their own. The pack's, boots' and disks' own A.R. and S.D.C. protect the device, not the wearer, so they ride in the description; speed, hover ceiling, dodge bonus and range ride there too, as the `~678-` jet packs did, so no app gap was filed. None held in production by slug or name (`catalog-diff --remote` and a name sweep, 2026-12-20). Applied `--remote` before the merge |
 | 2026-12-20 | `pal/data/aliens-unlimited-military-vehicles` | `~683-aliens-unlimited-military-vehicles.sql`: 6 `vehicles` rows of class `vehicle`, `heroes-unlimited`, S.D.C. with each machine's A.R., costs in galactic credits (printed 200-201): the Military Hover APC, the One-Man Fan Jet (VTOL), the One-Man Gyrocopter (VTOL), the Assault Rotor-Jet, the Atorian Sonic Hover Tank and the book's Typical Energy Weapon Tanks (one row, `Galactic Energy Weapon Tank`), with 8 `vehicle_weapons` rows and no locations. The Atorian tank keeps its maker-named printed name; the book names no maker for the other five, so each carries `Galactic` (ruling of 2026-12-18). The Fan Jet and Gyrocopter print just above the Military Vehicles heading and were left to this row by `~681-`; the two-man Fan Jet (identical stats) is in the one-man row's `cost_note`. The Rotor-Jet's three weapons print no damage, so `damage` is NULL and the note says so. Dodge and strike bonuses and range ride in the description, as the earlier vehicles rows of this book did, so no app gap was filed. Figures read off the text layer of cache p201-p202 and checked against a render of both pages. None held in production by slug or name in vehicles or gear (`catalog-diff --remote`, 2026-12-20, as the extraction script records). No figure differed from a held row. Applied `--remote` before the merge |
+| 2026-12-20 | `pal/data/aliens-unlimited-spacecraft` | `~684-aliens-unlimited-spacecraft.sql`: the 6 spacecraft packages as 6 `vehicles` rows of class `ship` (ruling of 2026-12-18), `heroes-unlimited`, S.D.C. with each ship's A.R., costs in galactic credits (printed 202-203): the Shuttle, Cargo Shuttle, Space Fighter Craft, Medium Assault Craft, Heavy Assault Craft and Battleship, with 4 `vehicle_locations` rows (each armed ship's turret class, its S.D.C. in `mdc` and its A.R. in `mdc_note`) and 25 `vehicle_weapons` rows. The book names no maker and production's shuttles and battleships are maker-named Rifts rows, so every row carries `Galactic` (ruling of 2026-12-18). Space speed is stored in `speed_air`, as the Rifts ships store it. Weapon damage and range are the book's general spacecraft weapon ratings (printed 202), which are not rows of their own; the packages print no missile damage, so those entries carry NULL and say so. The Cargo Shuttle runs from 202 onto 203 and cites 202. Figures read off the text layer of cache p203-p204 and checked against a render of both pages (folio 202 confirmed). App gap filed: a location's A.R. has no column and the Codex and sheet show `mdc_note` only where `mdc` is NULL, so each turret's A.R. is repeated in its ship's description (F177). None held in production by slug or name in vehicles or gear (`catalog-diff --remote`, 2026-12-20, as the extraction script records). No figure differed from a held row. Applied `--remote` before the merge |
 
 ### Figures that differ from a held row
 
@@ -657,6 +659,49 @@ other 7 (printed 165-174), then the amphibian, aquatic (with the Darclon),
 ape, avian, canine and feline races (printed 38-39 and 52-103), then the
 first 7 human and humanoid races (printed 103-113), then the last 8 (printed
 113-122), then the 7 insect races (printed 122-132), then the 7 mineral
-races (printed 132-140), then the 7 reptile races (printed 141-149), then the 7 vegetation races (printed 149-157), then the melee weapon tables (printed 175-176), then the firearms (printed 176-180), then the advanced bows, incendiary and cold weapons (printed 180-184), then the energy, stun and sonic weapons (printed 185-187), then the body armor, exoskeletons and power armor (printed 188-191), then the environmental armor, shields and other equipment (printed 191-193), then the 7 humanoid robot and android types (printed 194-196), then the 16 civilian vehicles (printed 198-199), then the 5 worn personal flight items (printed 199-200), then the 6 military vehicles (printed 200-201). What remains is the rest of the extraction plan:
-the other races and the rest of the equipment section (the spacecraft, printed 202-203; printed 197 is an illustration).
-`source-coverage.mjs --remote` was not run in the survey session.
+races (printed 132-140), then the 7 reptile races (printed 141-149), then the 7 vegetation races (printed 149-157), then the melee weapon tables (printed 175-176), then the firearms (printed 176-180), then the advanced bows, incendiary and cold weapons (printed 180-184), then the energy, stun and sonic weapons (printed 185-187), then the body armor, exoskeletons and power armor (printed 188-191), then the environmental armor, shields and other equipment (printed 191-193), then the 7 humanoid robot and android types (printed 194-196), then the 16 civilian vehicles (printed 198-199), then the 5 worn personal flight items (printed 199-200), then the 6 military vehicles (printed 200-201), then the 6 spacecraft
+packages (printed 202-203). Every batch of the extraction plan has shipped
+(printed 197 is an illustration). `source-coverage.mjs --remote` was not run
+in the survey session.
+
+### Choices taken (2026-12-18 rulings, on the recommendation)
+
+- The self-contained blocks are imported although the book is written for
+  the 2nd Edition; the creation rules and random tables are not. Not taken:
+  waiting for a 2nd Edition core.
+- Races and monsters are `creatures` rows (races `playable` 1, `category`
+  `alien`); the playable-race gap is F175. Not taken: classes per race.
+- The 6 spacecraft and 6 military vehicles are `vehicles` rows; the 7 robot
+  types are `vehicles` rows of class `drone`. Not taken: `creatures` rows for
+  the robots.
+- An item whose printed name production holds for a different item, or a
+  bare weapon type, carries its maker (`Kisentite`, `Atorian`) or `Galactic`
+  in front; a maker- or model-named item keeps its printed name. Not taken:
+  bare names.
+- A held name for the same thing is skipped and production wins on a value
+  difference; where the figures differ, the book's item is its own row and
+  the difference is listed under *Figures that differ from a held row*.
+- Weapon modifications, armor special features and special ammunition are
+  left (F176, and `F160` for armor options). Not taken: gear rows with no
+  stats of their own.
+- Each batch's own choices are in its ledger row above.
+
+### What was not imported
+
+- The creation steps and every random generation table (printed 7-20).
+- The Pilot and Rogue/Smuggler alien education ranges (printed 9-10): no
+  class on production, and not added unasked (ruling 3).
+- The organisation write-ups (printed 24-50); their named NPCs and gear are
+  rows.
+- The Standard TST Field Team (printed 35), a generic team template.
+- The weapon feature modifications (printed 181-182) and the armor special
+  features (printed 191-192).
+- The special ammunition and the incendiary fuel and refill entries
+  (printed 180, 182-184).
+- The cloned-parts price list and the alien bionics note (printed 193-194).
+- The spacecraft weapon classes (printed 202), a damage scale and not items;
+  the packages' weapon entries carry those ratings.
+- The per-race armor and vehicle lines, which ride in each race's row.
+- Every item held in production by name with the same figures (the
+  Extendible Hydraulic Hands/Arm and Finger Camera, Resist Cold).
+- The Index of Aliens (printed 205-206) and the house advertisements.

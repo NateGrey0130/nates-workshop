@@ -8286,3 +8286,34 @@ weapon modifications or per-class special ammunition is **not measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player who buys a modification or special
 rounds notes them on the inventory line and applies the bonus by hand.
+
+### F177 - low - a vehicle location's own A.R. has no column, and a note beside a printed S.D.C. is never shown, so an Aliens Unlimited spacecraft turret's A.R. is invisible in the Codex and on the sheet
+
+Aliens Unlimited's spacecraft packages (printed 203) put every weapon in a
+light, medium or heavy armored turret, and each turret class prints its own
+A.R. and S.D.C. (A.R. 12 and 100, A.R. 13 and 200, A.R. 15 and 300), apart
+from the ship's own A.R. `vehicle_locations` has `location`, `mdc`,
+`mdc_note` and `ordinal` and no A.R. (`db/schema.sql`, read 2026-12-20), so
+`apps/character-creator/db/~684-aliens-unlimited-spacecraft.sql` (branch
+`pal/data/aliens-unlimited-spacecraft`) stores the turret's S.D.C. in `mdc`
+and its A.R. in `mdc_note`. Both readers show `mdc_note` only when `mdc` is
+NULL: `locationsHtml` in `apps/codex/codex.js` and `vesselLocationHtml` in
+`apps/character-sheet/sheet.js`, read 2026-12-20. A note beside a printed
+number is therefore stored and never displayed. The batch works around it by
+repeating each turret's A.R. in the ship's `description`. No earlier data
+script puts an A.R. in a location's `mdc_note` (a grep of
+`apps/character-creator/db/` for `'A.R. <n>` found only creature and magic
+item rows, 2026-12-20), so this is the first row the gap touches.
+
+**Proposal:** none to build now. The smaller fix is display only: show
+`mdc_note` beside `mdc` when both are set, in the two functions above. The
+larger is an `ar` column on `vehicle_locations` (`schema-change` counts a
+column at five places), which `vessel-sql.mjs` would then write.
+**Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the schema, the two functions and the data script above, read
+2026-12-20. How many held books print a per-location A.R. for an S.D.C.
+vehicle is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a location's A.R. has to be repeated in its
+vehicle's description to be seen.
