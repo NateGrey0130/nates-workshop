@@ -84,6 +84,7 @@ export const BOOKS = {
   "south-america-2": { title: "Rifts World Book 9: South America 2", aliases: ["South America 2","South America Two","Rifts World Book 9: South America Two","Rifts South America 2"] },
   "sovietski": { title: "Rifts World Book 36: Sovietski", aliases: ["Sovietski","Rifts Sovietski","Rifts World Book 36: Sovietski","Rifts World Book 36 Sovietski"] },
   "spirit-west": { title: "Rifts World Book 15: Spirit West", aliases: [] },
+  "splicers": { title: "Splicers Role-Playing Game", aliases: ["Splicers","Splicers RPG","Splicers Core","Splicers Role-Playing Game"] },
   "splynn": { title: "Rifts World Book 21: Splynn Dimensional Market", aliases: ["Splynn Dimensional Market","Rifts Splynn Dimensional Market","Rifts Atlantis Two","Rifts World Book 21 Splynn Dimensional Market"] },
   "three-galaxies": { title: "Rifts Dimension Book 6: The Three Galaxies", aliases: ["The Three Galaxies"] },
   "thundercloud-galaxy": { title: "Rifts Dimension Book 14: The Thundercloud Galaxy", aliases: ["The Thundercloud Galaxy","Thundercloud Galaxy"] },
