@@ -1,0 +1,387 @@
+# Dead Reign Sourcebook 7: In the Face of Death — survey
+
+**Status:** `surveyed` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; nothing imported. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `dead-reign-in-the-face-of-death`. Cached from
+`866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf`, 166 PDF pages, **text layer**.
+Copyright 2020; the copyright page (printed 2, cache p003) prints PDF Edition - October 2020 and no
+printing number. Cat. No. 237 on the back cover. Written by Kevin Siembieda. A sourcebook for the
+Dead Reign game; the core book is `dead-reign`, surveyed separately as `dead-reign.md`, which owns
+the game-system question.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this line.*
+
+## Page offset
+
+From `scripts/books.json`: `page_offset: 1`, `printed_pages: 160`. Printed folio F is cache
+`p<F+1>.txt` and `read-columns.py <F+1>`.
+
+Verified off the cache text: a folio line agrees at +1 on every page from p002 to p161 that carries
+one. One constant offset, no exception region.
+
+- Cache p001 is the cover. Cache p162-p165 are unnumbered house advertisements and p166 the back
+  cover.
+- Folio-only pages (art or blank): printed 30, 126, 147 and 160 (cache p031, p127, p148, p161).
+  Printed 159 is the New & Coming Titles advertisement.
+- Welded pages (columns run together): cache p005 (the Contents, printed 4, out of order; its end
+  and the Quick Find Index are on p006) and cache p110 (printed 109: the Lore: Zombies base of 30%
+  +5% per level is printed after the Metalworking text, and the Masked Lunatic introduction prose is
+  interleaved; the base was assigned by context). The registry's other two welded pages, p162 and
+  p163, are advertisements.
+- `corrupt_pages 0`, `substituted_digits 0` per the registry.
+- The Contents gives the Notable Bad Guys as 151-160; the material ends on printed 158.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents (welded on cache p005) | section start pages; names the Villain Survivors/Ordinary People O.C.C. at 146 twice |
+| 5 | Quick Find Index (cache p006) | a second list of start pages, clean |
+| 12-29 | City Adventures & Zombies encounter table | d100 in single percents, 100 hooks; entries 52-94 are zombie vignettes that point to other books for stats |
+| 28-29 | Reference Guide: Zombies, Villains and O.C.C.s by Sourcebook | which Dead Reign book and page holds each zombie, villain and O.C.C. (in full below) |
+| 76 | Typical S.D.C. Values of Common Structures | 32 rows: doors, fences, locks, beams, walls, windows |
+| 76-78 | Perimeter Breach Encounter Table | d100, 21 bands; the 85-88 band rolls again for who leads armored zombies |
+| 80 | CPR revival odds | chance by minutes dead |
+| 107 | Wiggle and Squirm Free | chance by age band |
+| 111 | Age table | d100: 10-12, 13-15, 16-18, 19-21 |
+| 113 | Youngster alignment | d100, six alignments |
+| 114-116 | Kid Personality Traits | d100, 11 traits with attribute, skill and Perception modifiers |
+| 116 | Family/Survivor Status | d100, 10 entries |
+| 129 | Masked Lunatic Hand to Hand | d100 in quarters: Basic, Expert, Martial Arts, Commando |
+| 131 | Super Abilities Random Table | d100, 19 entries, three rolls |
+| 133 | Crazed Look fear reaction | d100, 5 entries |
+| 141-142 | Experience tables | 7 ladders (below) |
+
+### Experience ladders, printed 141-142
+
+| ladder | level 2 starts | level 15 starts |
+|---|---|---|
+| Bandit/Thief, Flesh Peddler, Gutter Rat, Cannibal | 1,931 | 350,001 |
+| Masked Lunatic (Hero or Villain) | 2,121 | 342,401 |
+| Survivalist, Wheelman, Skinner, Zombie Nerd | 2,001 | 329,401 |
+| Rat Runner | 1,876 | 286,501 |
+| Urban Explorer & Sentinel | 1,926 | 300,001 |
+| Zombie Hunter & Raider | 2,051 | 354,501 |
+| Zombie Researcher Scientist | 2,121 | 342,401 |
+
+**Possible misprint:** the Zombie Researcher Scientist ladder (cache p143) repeats the Masked
+Lunatic numbers (cache p142) at every level, which reads as a copy-paste. The book says these
+ladders also supply the missing tables for the Endless Dead O.C.C.s (Survivalist, Wheelman,
+Sentinel, Zombie Hunter, Zombie Researcher). Each ladder is printed once; transcribed, not
+reconciled.
+
+### Reference Guide, printed 28-29 (cache p029-p030)
+
+Four headers as printed: 37 zombies, 28 villains, 11 deranged hero O.C.C.s, 21 survivor and hero
+O.C.C.s. The first three counts match their lines. The O.C.C. block prints 23 lines: the core's
+Survivor/Ordinary People is listed twice (both 85) and the Military Personnel Table is a table, so
+21 distinct. Graveyard Earth appears with no zombie (a random-encounter and world book, no page).
+Road Reaper is listed as a core O.C.C.; Impersonator (Dark Places) and Terror Zombie (Fear the
+Reaper) are not core zombies.
+
+Zombies (page in that book):
+
+| book | zombies |
+|---|---|
+| Dead Reign RPG (core) | general zombie rules and the Moan 22 (not a zombie), Slouchers 38, Crawlers 40, Fast Attack 43, Flesh-Eating 45, Thinkers 47, Mock 50, Pattern 53 |
+| Civilization Gone | Juggernaut 39, Trash Crawler 40, Pretty Zombie 42 |
+| Dark Places | Bug Boy 14, Worm Meat 19, Sewer Crawlers 23, Impersonator 25, Blow Fish 28 |
+| Endless Dead | Fast-Slow 7, Fused 8, Chained 9, Multi-Zombies 9, Parasite Juggernaut 11, Silent Sloucher 13, Spare-Parts Thinker 14, Twin Speedster 16, Walking Grave 17, Live Wire/Wailing Wall 63 |
+| Fear the Reaper | Terror Zombie 46 |
+| Hell Followed | Armored Brute 86, Cannibal Muncher 91, Dead Mound Giant 93, Dead Weight 97, Kidnapper 100, Screamer 102, Seeker 105, Shopper 108, Swimmer 114, Toxic 117, Vandal 121 |
+
+Villains:
+
+| book | villains |
+|---|---|
+| Dead Reign RPG (core) | Retro-Savages 60, Terror Cults 62, Random Terror Cult Leader Table 63, Death Cults 64, Death Priest 68 |
+| Civilization Gone | Backstabbing Cretin 10, Messianic Leaders 11, God's Avenger 12, Doomsayer 13, God's Chosen People 13, Zombie Master 14, Zombie Lover 15, Zombie Lover (Deluded) 16, Psychopathic Killer 18, Zombie Deathbringer 19, Paranoid 22, Paranoid Survivalist 23, Bandits 26, Bandit: Con Artist 27, Bandit: Thief 27, Bandit: Thug 27, Raiders 28, Raider: Assassin 29, Raider: Driver 29, Raider: Thug/Gang Banger 29, Raider: Militia 30 |
+| Hell Followed | Mr. Bananas & Mr. Kong 72, Skull Rider 75; also the 23 Disasters 30 (not a villain, not counted) |
+
+Deranged hero O.C.C.s:
+
+| book | entries |
+|---|---|
+| Civilization Gone | Ghost Walker (Hermits) 8, Zombie Killing Maniac 20 |
+| Endless Dead | Hermit Random Encounter Table 73 |
+| Hell Followed | Masked Lunatics (NPCs) 55, Brimstone 55, Fire 59, Dead Rats Gang (NPCs) 61, Dead Rats (player characters) 63, Snoose 66, Zombie Cop 70, Mr. I Am No More 156 (out of page order as printed) |
+
+Survivor and hero O.C.C.s:
+
+| book | O.C.C.s |
+|---|---|
+| Dead Reign RPG (core) | Half-Living 70, Hound Master 72, Road Reaper 75, Scrounger 78, Shepherd of the Damned 80, Soldier 82, Survivor/Ordinary People 85 (listed twice) |
+| Civilization Gone | Street Gang Protectors 30 |
+| Endless Dead | Sentinel 20, Survivalist 22, Wheelman 24, Zombie Hunter 26, Zombie Researcher 28 |
+| Fear the Reaper | Road Reapers, throughout the book (no page) |
+| Hell Followed | Military Personnel Table 21 (a table), Drone Master 124, Federal Emergency Manager 131, Free Spirit 133, Naturalist 135, One-Man-Army 138, One-Percenter 141, Zombie Prophet 145 |
+
+The Reference Guide is the most valuable table here: it is the only cross-book map of which Dead
+Reign book defines which zombie and O.C.C., and it settles where each `dead-reign-*` import should
+look.
+
+## Inventory
+
+Counted by structure over all 166 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-5 | cover art, copyright, Contents, Quick Find Index |
+| Rethinking the Zombie Apocalypse | 6-11 | setting essay, no mechanics |
+| City Adventures and Encounters | 12-29 | one d100 table, 100 hooks; no stat blocks |
+| Reference Guide | 28-29 | cross-book index (above); 30 folio only |
+| City Survival in the Zombie Apocalypse | 31-57 | high-rises, underground, Rat Runs 43-46, signs 47, suburbia, preppers 50-55, Retro-Savages 55, Death Cults 56 |
+| Survivor Community People & Businesses | 58-65 | business and people types, barter; prose |
+| City Survival Considerations | 66-77 | noise, silent weapons 70, perimeters and barriers 72-73, guard animals 74, towers 75, S.D.C. table 76, breach table 76-78 |
+| Traps | 78-85 | 24 trap headings (7 chemical), 28 trap entries with variants |
+| Resource Acquisition | 85-101 | water, food, hunting, medicine 94-96, power and fuel 96-99, shelter 100, navigation 101 |
+| New Skills | 102-109 | 8 skills |
+| Kids as Player Characters | 110-116 | rules and 4 tables |
+| Kid O.C.C.s | 117-125 | a list of 13 O.C.C.s suited to youngsters (9 marked), then Rat Runner, Urban Explorer, Zombie Nerd |
+| Masked Lunatics as Player Characters | 127-141 | the O.C.C. 129, 19 super abilities 131-139, Deadly Weakness 139-140, a Heroes Unlimited crossover idea 140-141 |
+| Experience Tables | 141-142 | 7 ladders |
+| Cults and Bad Guys | 142-146 | prose; Retro-Savages as the worked example 144 |
+| Human Predators | 146-151 | Villain Survivor variant, 7 archetypes |
+| Notable Bad Guys | 151-158 | 4 NPC villain templates |
+| advertisements | 159 and unnumbered | not content |
+
+### Skills (8), printed 102-109
+
+| skill | category | base | page |
+|---|---|---|---|
+| Parkour | Physical, supplemental | 50% +5% | 102-103 |
+| Zombie Survival Training | Physical, supplemental combat | none (tactics) | 103-106 |
+| Military Fortification, Defenses and Traps | Military | 30% +5% | 107 |
+| Bicycling (Expanded) | Piloting | 50% +5% | 107 |
+| Skateboard (Expanded) | Piloting | 40% +5% | 107-108 |
+| Civil Engineer | Science | 25% +5% | 108 |
+| Lore: Zombies | Technical | 30% +5% (welded page) | 108-109 |
+| Metalworking | Technical | 40% +5% | 109 |
+
+### Masked Lunatic super abilities (19), printed 131-139
+
+Rolled on the d100 table at 131, three rolls. Berserker Rage 132, Climbing 133, Crazed Look/Wild
+Eyes 133, Danger Sense 134, Fearless 134, Fighting 135, Human Insect 135, Lightning Reflexes 135,
+Lunatic Yell 135, Mind Reading (not really) 136, Mind Over Matter Resistance to Pain 136, Resistant
+to Mind Control & Drugs 137, Reversible Amnesia 137, Run Fast 137, Signature Melee Weapon 137,
+Signature Modern Weapon (Gun) 138, Stealth 138, Superhuman Strength 139, Zombie Imposter 139. None
+is a power in the Heroes Unlimited sense: each is a trained or psychological edge with attribute,
+S.D.C., combat or skill bonuses.
+
+### Gear (38)
+
+- **Traps and barriers, 72-85 (32):** barbed wire and razor wire 72, Dragon's Teeth 72-73, palisades
+  73; caltrops (personnel and vehicle) 78-79, crossbow/firearm trap and automated weapon system 79,
+  dye pack, knockout gas, smoke, tear gas, neurotoxin, suffocation 80, toxic gas 80-81, deadfall,
+  drop-fall small and large, explosive, fire 81, high-voltage 81-82, net, noisemaker 82, pendulum
+  82-83, three pit traps 83-84, snare, spring-back, trapdoor, tripwire 84, bear trap 84-85. Damage,
+  dodge and save numbers printed; no prices.
+- **Kits, 102-158 (6 with a number):** pocket knife or box cutter 1D4 (119), large survival knife
+  1D6+1 and machete 1D6 (152), bicycle and skateboard speeds (107-108), road flare 3D6+30 minutes
+  (119). No prices.
+
+### Zero of these, and how that was checked
+
+- **Zombie stat blocks: zero.** The encounter table's zombie entries (52-94) point to other books;
+  Lore: Zombies (108) names nine zombies (Fused, Juggernaut, Pretty Zombie, Trash Crawlers, Dead
+  Mound Giant, Bug Boy, Worm Meat, Blow Fish, Swimmer) without stats. All are defined in the books
+  the Reference Guide names.
+- **Named NPCs with stats: zero.** The bad guys are templates; the Mind Reading example names are
+  flavour.
+- **Spells, psionics, magic items, vehicles with stats: zero.** No P.P.E. or I.S.P. cost line and no
+  vehicle stat block in the cache.
+
+### Not verified
+
+- The equipment lists of the O.C.C.s and templates in 102-160 were not read line by line; only the
+  six items above with a damage or time number were recorded.
+- The high-voltage trap's higher-voltage effect (81-82) runs past the lines read.
+- Medicine 94-96 and power 96-99 were read by grep; there may be more percentages there.
+
+## Rules it adds or changes
+
+- **Kids as characters, age bands (revises core character creation, 111-112):** for ages 10-21 the
+  band replaces the normal attribute dice and skill grant. 10-12: mental 1D6+1, physical 1D6+2, all
+  O.C.C. skills -20% but one, no Elective or Secondary, H.P. P.E.+1D6, S.D.C. 1D6, P.P.E. 4D6.
+  13-15: mental 2D6 (+1 to one), physical 1D6+3 (+1D4 to one), -15% but two, no Elective or
+  Secondary, S.D.C. 1D6+2, P.P.E. 3D6. 16-18: mental 2D6+2, physical 1D6+6 with extra dice, -10% but
+  three, half the Electives and one Secondary, S.D.C. 2D6, P.P.E. 2D6. 19-21: mental 2D6+3, physical
+  2D6+3, all skills, O.C.C. skills -5% but six, S.D.C. 2D6+4. A 22-30 reference band. Females -10%
+  height and -20% weight.
+- **Kids need +30% XP (revises the XP rule, 111 and 117):** characters aged 18 and under need 30%
+  more experience for every level.
+- **Kid options (113-116):** optional extra 1D6 P.B., youngster alignment, 11 personality traits
+  with modifiers (a trait skill the O.C.C. already has is halved and added), family status. Ages 19+
+  may take any O.C.C.
+- **Parkour (adds, 102-103):** a supplemental skill that stacks with one Hand to Hand and with
+  Zombie Survival Training; dodges cost no attack; melee attacks convert to non-combat actions; its
+  own level 1/3/6/8/10 progression for a character with no Hand to Hand (revises core p.176 No Hand
+  to Hand for that character). Fall and leap damage by height.
+- **Zombie Survival Training (adds, 103-106):** tactics against zombies (cut loose, go low, slip
+  out, wiggle free); Wiggle and Squirm chance by age 107.
+- **Bicycling and Skateboard expanded (revise core piloting, 107-108):** new bases (50/40 +5)
+  against the core's 60+3 and 40+5; speed by P.E. or by Rat Runner/Urban Explorer level.
+- **Lore: Zombies (revises the core, 108-109):** becomes a general Technical skill at 30% +5; in the
+  core it is only an O.C.C. grant.
+- **Military Fortification, Civil Engineer, Metalworking (add, 107-109).**
+- **Structure S.D.C. (adds, 76):** doors 50 to 5,000, fences 60-175, locks 25-100, beams, walls
+  120-400, windows 20-75.
+- **Barbed and razor wire (adds, 72):** speed penalties, damage per 6 ft, balance rolls every 3 ft,
+  no Prowl, noise that draws 1D4x1,000 zombies.
+- **High-rises and Rat Runs (adds, 38, 44):** first 1D6+4 floors hold mobs; plank bridges and the
+  fall chance per zombie type.
+- **Secret panels (adds, 46):** detection chances for zombies and humans.
+- **Traps subsystem (adds, 78-85):** dodge targets, knockdown, poison saves (nonlethal 16+, lethal
+  14+), electricity 1D4 per 50 V, indoor falls to Hit Points for humans and S.D.C. first for
+  zombies, smashed zombies become Dead Weight Zombies, movement and piloting penalties; noise from
+  traps draws zombies in numbers.
+- **Animals vs zombies (adds, 92-93):** dodge and grip-break rules.
+- **Medicine and fuel shelf life (adds, 94-98):** expired antibiotics lose strength by year;
+  makeshift medicine -10% (major procedures -30%) to medical skills; gasoline spoils in 2D6 months.
+- **Masked Lunatic super abilities (adds, 131-139)**, **Deadly Weakness** (139-140: -2 attacks and
+  halved bonuses and skills when it applies), and **Pushed Beyond the Limit** (136-137: fight on to
+  -12 H.P.).
+- **Villain Survivor variant (adds, 146-151):** an Anarchist or evil core Survivor whose Elective
+  and Secondary skills are replaced by an archetype list, skills starting at level 1-3.
+- **New XP ladders (adds, 141-142)**, including tables for five Endless Dead O.C.C.s.
+- **Something Completely Different (140-141):** a crossover idea with Heroes Unlimited; no
+  mechanics.
+
+## Classes
+
+### Playable O.C.C.s (4), printed 117-141
+
+| class | pages | XP ladder (141-142) |
+|---|---|---|
+| Rat Runner (kid) | 117-120 | Rat Runner |
+| Urban Explorer (kid) | 120-123 | Urban Explorer & Sentinel |
+| Zombie Nerd (kid) | 123-125 | Survivalist, Wheelman, Skinner, Zombie Nerd |
+| Masked Lunatic Hero | 129-141 | Masked Lunatic (Hero or Villain) |
+
+The Masked Lunatic is built on the core Survivor's occupation package with a random Hand to Hand
+(129) and three super ability rolls. The three kid O.C.C.s carry the +30% XP rule for ages 18 and
+under.
+
+**The Villain Survivors/Ordinary People O.C.C. (146) has no stat block.** The heading opens two
+pages of prose that send the reader to build a core Survivor (core p.85) with an evil or Anarchist
+alignment; the mechanics are in the seven archetypes. `scripts/books.json` counts it as a fifth
+O.C.C.; this survey counts it as a variant of the core class.
+
+### Villain archetypes and templates
+
+- **Human Predator archetypes (7), 148-151**, each a Survivor with an alignment split and a
+  replacement skill list: Lone Hunter 148, Lions and Wolves 148, Jackals/Hyenas/Coyotes 149, Rats
+  149-150, Vipers 150, Vultures 150, Weasels 150-151. No XP ladder of their own.
+- **NPC villain templates (4), 151-158**, each labelled an NPC villain and built on a Survivor at
+  1D6+1 levels: Cannibal 151-153, Flesh Peddler 152-154, Gutter Rat/Snitch 154-156, Skinner 156-158
+  (P.S. 14+). Cannibal, Flesh Peddler and Gutter Rat share the Bandit/Thief ladder; Skinner uses the
+  Survivalist ladder. NPC-only by the book's own labelling.
+
+## Catalog diff
+
+Run against **production** (`--remote`) on 2026-12-20.
+
+| table | entries | matched | missing |
+|---|---|---|---|
+| skills | 87 (82 names from grant lists and the 8 new skills, 3 shared) | 67 (3 by alias) | 20 |
+| super_abilities | 19 | 3 | 16 |
+| gear | 38 | 4 (2 by alias) | 34 |
+| creatures | 15 class names | 0 | 15 |
+| notable_npcs | 15 class names | 0 | 15 |
+| imported_classes | 15 class names | 0 | 15 |
+
+### skills: 20 missing, 5 true gaps
+
+| book prints | catalog holds | verdict |
+|---|---|---|
+| Climb, Climb/Rappel | Climbing | false gap, reuse |
+| Swim | Swimming | false gap, reuse |
+| TV/Video | T.V./Video | false gap, reuse |
+| Gambling | Gambling (Standard) | false gap, reuse |
+| Body Building & Weightlifting | Body Building & Weight Lifting | false gap, reuse |
+| Bicycling Expanded | Bicycling (Pilot) | reuse; needs a Dead Reign base 50+5 |
+| Military Fortification, Defenses and Traps | Military Fortification | reuse; needs a Dead Reign base 30+5 |
+| Metalworking | Metalwork and Forge (Technical) | probable reuse; decide at import |
+| Zombie Lore | (Lore: Zombies) | the Zombie Imposter's misprint of Lore: Zombies |
+| Skateboard | (Skateboard Expanded) | same skill as the new one |
+| W.P., W.P. Ancient, W.P. Modern, Transportation Skill | - | category placeholders in grant lists, not skills |
+| Parkour, Zombie Survival Training, Skateboard (Expanded), Civil Engineer, Lore: Zombies | none | **true gaps, new rows** |
+
+Alias-only matches (naming drift): Tracking to Tracking (people), I.D. Undercover Agents to I.D.
+Undercover Agent, Athletics to Athletics (general). The 67 matched are reuse of rows held from the
+Rifts, Nightbane and Heroes Unlimited imports.
+
+### super_abilities: 3 held by name, none the same ability
+
+Danger Sense (held from Powers Unlimited One p.19), Lightning Reflexes (Powers Unlimited One p.34)
+and Superhuman Strength (Skraypers p.142) match by name, but the Masked Lunatic versions are
+different mechanics (microexpression reading; an initiative and auto-dodge package; an adrenaline
+surge of +12 P.S. for 1D6+3 rounds). They are name collisions, not reuse. The other 16 have no near
+match (nearest Battle Rage for Berserker Rage, Feral for Fearless: different abilities).
+
+### gear: 34 missing, 3 false gaps
+
+Large survival knife = Survival Knife, pocket knife = Pocket Knife, Wild Game Trap/Bear Trap = Bear
+Trap: reuse, compare damage at import. Exact or alias matches: Barbed Wire, Bicycle (basic),
+Machete, Knockout Gas. Dragon's Teeth is not the held Dragon teeth (an animal part). The other
+traps, Skateboard and the road flare are new.
+
+### creatures, notable_npcs, imported_classes: all missing
+
+0 matched of 15 in each, as expected: no Dead Reign rows exist.
+
+## Extraction plan
+
+**Waits on the system decision** in `dead-reign.md`: nothing below can carry a `dead-reign` system
+value until it exists. Then:
+
+1. 5 new skills (Parkour, Zombie Survival Training, Skateboard, Civil Engineer, Lore: Zombies) from
+   102-109, and Dead Reign bases for Bicycling, Military Fortification and (if reused) Metalworking.
+2. 4 O.C.C.s: Rat Runner, Urban Explorer, Zombie Nerd (117-125), Masked Lunatic Hero (129-141), each
+   with its XP ladder from 141-142; after the core Survivor exists, since the Masked Lunatic builds
+   on it.
+3. 19 Masked Lunatic super abilities (131-139) as Dead Reign rows distinct from the three
+   held-name collisions.
+4. 32 traps and barriers (72-85) as gear, if Nate wants traps in gear.
+5. The 7 predator archetypes as variants of the core Survivor, and the 4 NPC villain templates
+   (151-158) wherever the core's NPC villains go.
+
+Left, with the reason:
+
+- The kid age bands and +30% XP: the creator cannot express them (gap 3).
+- The d100 tables (encounters, breach, traits, family, fear): no home for random tables (as
+  `dead-reign-graveyard-earth.md` records).
+- The Reference Guide: an index to other books, used to route their imports.
+- Structure S.D.C., trap, medicine and fuel rules: GM prose.
+- The XP ladders for the five Endless Dead O.C.C.s: import with those classes.
+
+## Gaps to file
+
+1. **No `dead-reign` game system** (`GAME_SYSTEMS`, `apps/character-creator/js/class-keys.js`);
+   filed once in `dead-reign.md`.
+2. **System CHECK constraints** in `db/schema.sql` allow only the four systems on
+   `skill_system_bases` (Dead Reign bases for held skills), `gear` (traps), `notable_npcs` (villain
+   templates) and `creatures`; each needs widening before this book's rows can be written.
+3. **Age-banded creation.** The creator cannot express age-dependent attribute dice, per-band skill
+   penalties and Elective/Secondary limits, or a +30% XP multiplier for ages 18 and under (111-112,
+   117). Mechanic the schema cannot express.
+4. **Supplemental martial skills.** Parkour and Zombie Survival Training stack with one Hand to Hand
+   and Parkour has its own no-Hand-to-Hand progression; they must be modelled as skills, not as a
+   second Hand to Hand style. Check at import.
+5. **Super ability name collisions.** Three Masked Lunatic abilities share a name with a held row
+   (Powers Unlimited One, Skraypers) and differ in mechanics; `super_abilities` needs a system or variant split before
+   they can coexist.
+6. **No home for Deadly Weakness or Pushed Beyond the Limit** (136-140).
+
+Question for Nate: the Zombie Researcher ladder (142) repeats the Masked Lunatic numbers.
+Recommended: import it as printed with a note, and use it for the Endless Dead Zombie Researcher
+until an errata says otherwise.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-in-the-face-of-death registered in books.json, cache verified, survey written; nothing imported |
+

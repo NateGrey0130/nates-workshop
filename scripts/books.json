@@ -349,6 +349,16 @@
       "page_offset": 1,
       "note": "A COMPLETE ROLE-PLAYING GAME of its own (printed 1 says so), not a sourcebook for Rifts, Nightbane or Heroes Unlimited: a modern-day zombie apocalypse on the Palladium engine with no magic and no psionics (printed 187-188), S.D.C. only. Copyright 2008; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 226 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 2, 3, 49, 119, 199, 222 and 223 - one region. printed_pages is 223, the last folio (cache p224); cache p001 is the cover and p225-p226 are unnumbered back matter. welded_pages 1 (p226, back matter), corrupt_pages 0, substituted_digits 1 page (p038). See apps/character-creator/docs/surveys/dead-reign.md."
     },
+    "dead-reign-civilization-gone": {
+      "title": "Dead Reign Sourcebook 1: Civilization Gone",
+      "published": 2009,
+      "aliases": ["Civilization Gone", "Dead Reign Civilization Gone", "Dead Reign: Civilization Gone", "Dead Reign Sourcebook One", "Dead Reign Sourcebook 1"],
+      "source_pdf": "Dead Reign - Civilization Gone.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 63,
+      "page_offset": 1,
+      "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): villain and madman types, bandits and raiders, illnesses, 3 new zombies, home-search resource tables. Written by Kevin Siembieda. Copyright 2009; the copyright page (printed 2) prints PDF Edition - September 2015; Cat. No. 231 on the back cover. Cached from its TEXT LAYER, 66 PDF pages (the manifest names the PDF DeadReign-CivilizationGone.pdf; the copy in Downloads is the file named here). Offset +1 verified by folio on every page p002-p064 off the cache text, one region. Cache p001 is the cover, p065 carries no folio, p066 is the back cover. welded_pages 1 (p066, the back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-civilization-gone.md."
+    },
     "dead-reign-dark-places": {
       "title": "Dead Reign Sourcebook 2: Dark Places",
       "published": 2009,
@@ -399,6 +409,36 @@
       "printed_pages": 48,
       "page_offset": 1,
       "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign), about the Road Reapers. Copyright 2013; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 50 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 24, 47 and 48 - one region. printed_pages is 48, the last folio (cache p049, which carries content); p050 is the back cover. welded_pages 1 (p050, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-fear-the-reaper.md."
+    },
+    "dead-reign-graveyard-earth": {
+      "title": "Dead Reign Sourcebook 5: Graveyard Earth",
+      "published": 2014,
+      "aliases": ["Graveyard Earth", "Dead Reign Graveyard Earth", "Dead Reign: Graveyard Earth", "Dead Reign Sourcebook Five", "Dead Reign Sourcebook 5"],
+      "source_pdf": "Dead Reign - Graveyard Earth.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 64,
+      "page_offset": 1,
+      "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): a world overview, regional and travel random tables, no new O.C.C.s. Written by Matthew Clements. Copyright 2014; the copyright page (printed 2) prints PDF Edition - September 2015; Cat. No. 235 on the back cover. Cached from its TEXT LAYER, 66 PDF pages. Offset +1 verified by folio on every page p002-p065 off the cache text, one region. Cache p001 is the cover, p066 the back cover. welded_pages 1 (p066, the back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-graveyard-earth.md."
+    },
+    "dead-reign-hell-followed": {
+      "title": "Dead Reign Sourcebook 6: Hell Followed",
+      "published": 2016,
+      "aliases": ["Hell Followed", "Dead Reign Hell Followed", "Dead Reign: Hell Followed", "Dead Reign Sourcebook Six", "Dead Reign Sourcebook 6"],
+      "source_pdf": "Dead Reign - Hell Followed.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 1,
+      "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): 7 survivor O.C.C.s, 11 zombies, 22 disasters (its Contents and Types list; In the Face of Death printed 2 advertises 23), masked lunatic NPCs. Written by Taylor White and Kevin Siembieda. Copyright 2016; the copyright page (printed 2) prints PDF Edition - January 2018; Cat. No. 236 on the back cover. Cached from its TEXT LAYER, 168 PDF pages. Offset +1 verified by folio on every page p002-p161 off the cache text, one region. Cache p001 is the cover; p161 (printed 160) carries only its folio; p162-p167 are unnumbered house advertisements and p168 the back cover. welded_pages 6 (content: p092, p151; ads and cover: p162, p164, p165, p168), corrupt_pages 0, substituted_digits 0; the ads print ligatures as odd glyphs (Ō, Ɵ). See apps/character-creator/docs/surveys/dead-reign-hell-followed.md."
+    },
+    "dead-reign-in-the-face-of-death": {
+      "title": "Dead Reign Sourcebook 7: In the Face of Death",
+      "published": 2020,
+      "aliases": ["In the Face of Death", "Dead Reign In the Face of Death", "Dead Reign: In the Face of Death", "Dead Reign Sourcebook Seven", "Dead Reign Sourcebook 7"],
+      "source_pdf": "866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 160,
+      "page_offset": 1,
+      "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): city survival, 8 new skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) plus a Villain Survivor variant with no stat block (printed 146), and a cross-book Reference Guide of zombies and O.C.C.s by sourcebook (printed 28-30). Written by Kevin Siembieda. Copyright 2020; the copyright page (printed 2) prints PDF Edition - October 2020; Cat. No. 237 on the back cover. Cached from its TEXT LAYER, 166 PDF pages. Offset +1 verified by folio on every page p002-p161 off the cache text, one region. Cache p001 is the cover; p161 (printed 160) carries only its folio; p162-p165 are unnumbered house advertisements and p166 the back cover. welded_pages 4 (content: p005 the Contents, p110; ads: p162, p163), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-in-the-face-of-death.md."
     },
     "dimensional-outbreak": {
       "title": "Rifts Dimension Book 12: Dimensional Outbreak",
