@@ -1,8 +1,8 @@
 # Aliens Unlimited (Revised) — survey
 
-**Status:** `importing` — the 8 spells (printed 21-22), 2 psionic powers (22-23) and the 5 space skills (10: 3 new rows, 2 held ones given Heroes Unlimited bases) shipped 2026-12-19, and 9 of the 11 bionic items (printed 20-21) the same day, and 5 of the 9 named NPCs (the two agency directors and three Lock Down Alpha agents, printed 25-33) after them, then the other 4 (Washington, Arthur Harding, Shatter and Ander Michaels, printed 33-38 and 43-44), then the Triton Industries and S.H.O.C.K. armor and weapons (12 gear rows, printed 40 and 44-45) and the two S.H.O.C.K. mobile headquarters (2 vehicles, 45-46), then the first 7 of the 14 monster blocks (printed 158-165), then the other 7 (printed 165-174); the races and the equipment section are still to import. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
+**Status:** `importing` — the 8 spells (printed 21-22), 2 psionic powers (22-23) and the 5 space skills (10: 3 new rows, 2 held ones given Heroes Unlimited bases) shipped 2026-12-19, and 9 of the 11 bionic items (printed 20-21) the same day, and 5 of the 9 named NPCs (the two agency directors and three Lock Down Alpha agents, printed 25-33) after them, then the other 4 (Washington, Arthur Harding, Shatter and Ander Michaels, printed 33-38 and 43-44), then the Triton Industries and S.H.O.C.K. armor and weapons (12 gear rows, printed 40 and 44-45) and the two S.H.O.C.K. mobile headquarters (2 vehicles, 45-46), then the first 7 of the 14 monster blocks (printed 158-165), then the other 7 (printed 165-174), then the 7 amphibian races (printed 52-60); the other races and the equipment section are still to import. Surveyed as: 87 alien race blocks, 14 monster blocks, 9 named NPCs, 8 spells, 3 psionic powers, 5 skills, 11 bionic items and a 30-page equipment section are the candidate import; the catalog diff found nearly all of it new. (2026-12-18)
 
-**Rows citing this book:** gear 21, vehicles 2, skills 3, skill_system_bases 2, spells 8, psionic_powers 2, notable_npcs 9, creatures 14
+**Rows citing this book:** gear 21, vehicles 2, skills 3, skill_system_bases 2, spells 8, psionic_powers 2, notable_npcs 9, creatures 21
 
 Slug `aliens-unlimited`. Cached 2026-12-18 from
 `HU - Aliens Unlimited - Revised.pdf`, 216 PDF pages, **text layer**.
@@ -143,7 +143,7 @@ Rifts note.
 
 | group | count | races |
 |---|---|---|
-| Amphibian | 8 | Axolotl 52, Caecil 53, Cameroon 54, Darkith 55, Deurycans 56, Mantella 57, Sorinam 58, Xenopus 59 |
+| Amphibian | 7 | Axolotl 52, Caecil 53, Cameroon 54, Darkith 55 (no block), Deurycans 56, Mantella 57, Sorinam 58, Xenopus 59 |
 | Aquatic | 7 | Cherion 60, Errasa 61, Inennsi 62, Nattereri 63, Salar 65, Salvelinus 66, Tinalis 67 |
 | Ape | 7 | Anubios 68, Capucis 69, Cebus 70, Dyteens 72, Maeus 73, Thropo 74, Trogolo 75 |
 | Avian | 7 | Elecians 76, Gallopas 77, Gymoy 78, Struthios 80, Tagonicans 81, Threskians 82, Timneh 83 |
@@ -156,7 +156,10 @@ Rifts note.
 | Vegetation | 7 | Camleans 150, Chianas 151, Erythros 152, Kisent 153, Lachinelians 154, Sprekalians 155, Tedeschians 157 |
 
 With the Darclons (38-39, a race block inside the Triton Industries section)
-that is **87 race blocks**. The book's own totals do not agree with that or
+that is **87 race blocks** as surveyed. Corrected 2026-12-19 with the
+amphibian races: the Darkith (55-56) is a crime syndicate of renegade
+Cameroons with no stat block, so the count of blocks is 86 and the amphibian
+row above says 7. The book's own totals do not agree with that or
 with each other: printed 7 says 84 specific races, printed 7 and 20 also say
 80 or more, and the back cover says 85.
 
@@ -505,7 +508,8 @@ What is deliberately left, with the reason for each:
 ## What the schema may not express
 
 Candidates for `BOOK-INGEST-AUDIT.md`. Filed: the Electrokinesis item, as F174
-(2026-12-19, with the psionic powers). The rest are not filed.
+(2026-12-19, with the psionic powers), and the playable-race item, as F175
+(2026-12-19, with the amphibian races). The rest are not filed.
 
 - A playable race chosen under a Heroes Unlimited power category: attribute
   dice, S.D.C., natural abilities and a fixed or limited power category per
@@ -557,6 +561,7 @@ Candidates for `BOOK-INGEST-AUDIT.md`. Filed: the Electrokinesis item, as F174
 | 2026-12-19 | `pal/data/aliens-unlimited-triton-shock-gear` | `~658-aliens-unlimited-triton-shock-gear.sql`: 12 `gear` rows, `heroes-unlimited`, S.D.C., costs in dollars as printed for these Earth firms: the A.W.A.E.S., the FRDE MK-III and MK-IV-Super exoskeletons (armor rows, a worn exoskeleton being gear), the BSEVA-1, three TI ammunitions, the TI .50ACE, Multi-Cal Rifle, Laser Wrist Band or Gauntlets and Plasma Ejector (printed 40), and the S.H.O.C.K. A4 armor (44-45). `~659-aliens-unlimited-shock-mobile-hq.sql`: 2 `vehicles` rows, the S.H.O.C.K. Mobile Headquarters and S.H.O.C.K. Prime (45-46, speed and S.D.C. printed), with Prime's one weapon entry. The items the book calls identical to another (TKO .50, Riproar, the TI energy weapons, the TI riot armors) print no figures of their own and are not rows. The FRDE MK-IV-Super and the S.H.O.C.K. Armor carry their built-in weapons' damage in the description and none in `damage`, because a row with both S.D.C. and dice damage reads to regression as a weapon given its own damage as durability. None held in production by slug or name (`q.mjs --remote`, 2026-12-19). No figure differed from a held row and no app gap was found. Applied `--remote` before the merge |
 | 2026-12-19 | `pal/data/aliens-unlimited-monsters-a` | `~660-aliens-unlimited-monsters-a.sql`: the first 7 monster blocks as `creatures` rows (printed 158-165), `heroes-unlimited`, S.D.C., with 4 `stat_attacks`, every figure read off a render (folio 158 confirmed): Brakkana, Cyklops-Serpentmen, Dark Breeze, Devourer Mound, and the three Dopplegangers under their own names, Dop-elpoep, Reipoc and Erishik. None held in production (`catalog-diff --remote`, 2026-12-19). `playable` 1 only for the Cyklops-Serpentmen and the Reipoc, the two of these blocks the book marks; the inventory's player-character note, which put those marks one block early, is corrected above. An attribute a block does not print is absent; the Erishik copies its victim, so it rolls no attributes, hit points, S.D.C. or I.S.P. and `pools_note` carries the printed wording. No figure differed from a held row and no app gap was found. Applied `--remote` before the merge |
 | 2026-12-19 | `pal/data/aliens-unlimited-monsters-b` | `~661-aliens-unlimited-monsters-b.sql`: the other 7 monster blocks as `creatures` rows (printed 165-174), `heroes-unlimited`, S.D.C., with 21 `stat_attacks`, every figure read off a render (folio 166 confirmed): Dragonoid, Lotha, Mendoline, Morphos, Riathenors, Vacuum Ghoul and the Lilliamok (the Vampyres heading on 173 introduces it and is not a second row). None held in production (`catalog-diff --remote`, 2026-12-19; the nearest names, Dragonmen, Morphworms and Grave Ghoul, are other creatures). `playable` 1 only for the Dragonoid, the one block here the book marks as an optional player race. The Mendoline prints two life spans (200+ and 80 years), and both are kept. No figure differed from a held row and no app gap was found. Applied `--remote` before the merge |
+| 2026-12-19 | `pal/data/aliens-unlimited-races-amphibian` | `~662-aliens-unlimited-races-amphibian.sql`: the amphibian races as 7 `creatures` rows (printed 52-60, folio 52 confirmed on a render; the group's shared traits are printed 51), `heroes-unlimited`, S.D.C., `playable` 1, `category` `alien`, every stat line read off a render: Axolotl, Caecil, Cameroon, Deurycan, Mantella, Sorinam and Xenopus. The plan counted eight; the Darkith (printed 55-56) is a crime syndicate of renegade Cameroons with no stat block, so it is named in the Cameroon row and is not a row. The shared amphibian traits are written into each race's `natural_abilities`, and each race's weapon, vehicle and armor lines ride in its description (ruling of 2026-12-18). The Caecil prints its I.Q. blank, so none is stored; hit points per level are stored at first level. None held in production by slug or name (`catalog-diff --remote` and `q.mjs --remote`, 2026-12-19). No figure differed from a held row. App gap filed: F175, a playable race under a Heroes Unlimited power category has no home the creator reads. Applied `--remote` before the merge |
 
 ### Figures that differ from a held row
 
