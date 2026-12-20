@@ -1,0 +1,374 @@
+# Dead Reign Sourcebook 6: Hell Followed — survey
+
+**Status:** `surveyed` — 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables; nothing imported. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
+168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
+page (printed 2, cache p003) prints PDF Edition - January 2018 and no printing
+number. Cat. No. 236 on the back cover. Written by Taylor White and Kevin
+Siembieda. A sourcebook for the Dead Reign game; the core book is `dead-reign`,
+surveyed separately as `dead-reign.md`, which owns the game-system question.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this line.*
+
+## Page offset
+
+From `scripts/books.json`: `page_offset: 1`, `printed_pages: 160`. Printed
+folio F is cache `p<F+1>.txt` and `read-columns.py <F+1>`.
+
+The registry note records the offset as verified by folio on every page from
+cache p002 to p161, one region, no exception. Re-checked for this survey across
+cache p050-p080 and p087-p161, and at p151 (folio 150, the XP tables).
+
+- Cache p001 is the cover; p161 (printed 160) carries only its folio; p162-p167
+  are unnumbered house advertisements and p168 the back cover.
+- `welded_pages 6`: content pages p092 (printed 91, Cannibal Muncher sidebar
+  prose runs into the main column, narrative only) and p151 (printed 150:
+  Zombie Prophet skills, electives and secondaries, two XP ladders and the
+  equipment lines interleave; separable by content); the other four are ads
+  and the back cover. `corrupt_pages 0`, `substituted_digits 0`. The ads print
+  ligatures as odd glyphs.
+- Image-only or art pages: printed 10, 56, 76, the comic *An Unlikely Rescue*
+  (title on 79, 80-85 empty in the cache) and 159-160.
+- Kidnapper Zombie bonus line (printed 102) breaks after the strike bonus and
+  the next line was not captured; the rest of the block is clean.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents | every section and sub-section with a start page |
+| 5 | Quick Find Index | about 60 topic lines with pages |
+| 16 | Government Staff Composition (d100) | an enclave's majority staff, and which O.C.C. each type is rolled as (Survivor variants; Soldier for military) |
+| 17-19 | Goals or Standing Orders (d100) | 11 enclave goals, CDC to Covert Zombie Research |
+| 19-21 | Enclave Location (d100) | 11 locations, aerial sanctuary to halls of government |
+| 21-24 | Military Personnel; Recruitment Policies; Attitude Toward Civilian Groups; Authority and Recognition; Mediating Civil Affairs | 4, 4, 5, 5 and 6 results |
+| 27-29 | Random Equipment Table (Abandoned Relief Centers, d100) | 01-00 finds, some with sub-rolls |
+| 32-50 | disaster sub-rolls | avalanche burial depth (d100, 32); trapped (d20, 36-37, 43); zombie fate (d20, 37, 44); landslide depth (45); tornado size (d100, 49) and F1-F5 bands (49-50); hurricane categories (42-43) |
+| 51-52 | Random Illness Table from Exposure to Contamination, Toxins and Toxic Zombies | save 15+ with P.E. bonuses, else d100 over 10 illnesses, each 1D6 days; the book says it is reprinted from *Dark Places* |
+| 88-90 | Armored Brute's Body Armor (d100, 21 results); Favorite Killing Weapon (d100, 16 results) | armor A.R., S.D.C. and penalties; weapon and damage |
+| 95-96 | Dead Mound Giant Personality/Type of Zombie in Control (d100, 12 results) | the controlling type; starred types command 3D6+6 lesser zombies |
+| 110-113 | Random Shopping Cart Items (d100, 87 results) | the Shopper Zombie's cart |
+| 119-121 | Save vs Illness/Disease/Poison; Infection; Infection Symptoms and Penalties; permanent side effects | 14+ save; 6, 6 and 7 results; 91-00 on the last becomes a Half-Living |
+| 128-130 | Drone Construction Tables a-g | power, movement, controls, sensors, armor, weapons and IEDs, cargo |
+| 139-140 | One-Man-Army Bonus Gear (pick one, a-f) | |
+| 144-145 | One-Percenter Powerful Backing (pick one, a-d) | NPC considerations |
+| 150 | Experience Point Tables | 5 ladders for the 7 O.C.C.s (below) |
+
+**The Contents is off by a page in both halves, in opposite directions.** For
+the lunatics it runs one page late: Brimstone Stats is listed 58 and starts
+57, Dead Rats Stats 65 starts 64, Chainsaw Combat 65 is on 64, Secret Sign
+Language 66 is on 65. For the O.C.C.s it gives each heading, and the stat
+blocks sit later in each entry: Drone Master 130-131, Federal Emergency
+Manager 132-133, Free Spirit 134-135, Naturalist 137-138, One-Man-Army
+140-141, One-Percenter 143-144, Zombie Prophet 149-150. The Quick Find Index
+lists a comic *Shells and Snoose* at 156; printed 156 is Mock Zombie prose,
+and the only comic pages near it (159-160) carry no text.
+
+**Disaster count.** The Contents and the Types of Disasters list (31) both
+give 22; the registry note records that *In the Face of Death* (printed 2)
+advertises 23 for this book. 22 is the count here.
+
+### Experience tables (150), compared with the core
+
+| ladder | L2 starts | L15 starts | against the core |
+|---|---|---|---|
+| Drone Master & Naturalist | 1,901 | 288,001 | no core ladder; between Survivor (1,876) and Scrounger (1,926). Identical figures to the held Rifts Naturalist (Dinosaur Swamp) |
+| Federal Emergency Manager | 2,001 | 329,401 | the core Hound Master ladder, except L13 is printed 229,201-238,300 and L14 238,301-329,400 where the core has 279,300 / 279,301. **Likely misprint**: the L13 band is 9,100 wide between bands of about 50,000 |
+| Free Spirit | 1,876 | 286,501 | identical to Survivor / Ordinary People |
+| One-Man-Army | 2,101 | 342,401 | L1-3 follow Soldier; L4 8,401-17,200 is a hybrid; L5-15 match Shepherd of the Damned |
+| One-Percenter & Zombie Prophet | 2,121 | 329,961 | L1-4 near Shepherd (L4 ends 16,960, not 17,200), then a new ladder ending in ...960 |
+
+An import transcribes the FEM ladder as printed and records the misprint in
+the class's notes; it does not substitute the core's figure.
+
+## Inventory
+
+Counted by structure over all 168 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter, Contents, Quick Find | 1-5 | credits (2), Contents (4-5) |
+| Nowhere to Go; Continuity of Operations | 6-9 | setting prose |
+| Conspiracy Theories, Rumors & Fairy Tales | 9-15 | GM note and 8 theories, prose |
+| Government Enclaves & Enclave Creation Tables | 15-24 | 8 tables |
+| Relief Centers | 25-29 | what an abandoned center holds; 1 d100 table |
+| Disasters | 30-53 | general effects, 22 types, illness table, Nature Reshaping the Landscape (53) |
+| Hell Followed ... and so did Madness; The Good | 54-55 | prose |
+| Masked Lunatics | 55-78 | 7 stat blocks (8 NPCs; one block is a split personality) |
+| Comic *An Unlikely Rescue* | 79-85 | images |
+| New Zombies | 86-124 | 11 zombie types, full stat blocks |
+| Survivors: New Survivor O.C.C.s | 124-150 | 7 O.C.C.s, drone subsystem, XP tables |
+| Urban Survivors | 151-153 | prose |
+| Cults; The Safekeepers | 153-156 | prose; Death's Hand named with level, class, alignment only |
+| Mock Zombies; Mr. I Am No More | 155-158 | 1 stat block |
+
+### Zombies (11 + 1)
+
+| zombie | printed | Horror Factor |
+|---|---|---|
+| Armored Brute | 86-90 | 14 |
+| Cannibal Muncher | 91-93 | 13 (15 feeding) |
+| Dead Mound Giant | 93-96 | 17 |
+| Dead Weight Zombie | 97-99 | 8 (10 a pile) |
+| Kidnapper Zombie | 100-102 | 13 (16 in its lair) |
+| Screamer Zombie | 102-105 | 13 (15 screaming) |
+| Seeker Zombie | 105-108 | 14 |
+| Shopper Zombie | 108-114 | 12 |
+| Swimmer Zombie | 114-117 | 13 |
+| Toxic Zombie | 117-121 | 14 |
+| Vandal Zombie | 121-124 | 13, 17 in a mob of 40+ |
+| Mr. I Am No More (a Mock Zombie) | 156-158 | 13 |
+
+### Notable NPCs
+
+| NPC | printed | level / occupation |
+|---|---|---|
+| Brimstone | 55-58 | 7 |
+| Fire (Brimstone's sidekicks, eight people) | 58-60 | occupation and alignment only per person; the block repeats Brimstone's attribute line, probably a copy error in the book |
+| Dead Rat (generic gang member) | 61-65 | 1D6; a template, see *Rules* |
+| Snoose (Jared Lancaster) | 65-69 | 5 |
+| Zombie Cop (Sgt. William Robert Hubner) | 70-71 | 9; a Half-Living, the only lunatic not on a Survivor occupation |
+| Mr. Bananas / Mr. Kong (Tom Popek) | 72-75 | one block, two attribute, skill and bonus lines |
+| Skull Rider / Wicked-Pisser (Blake Giles) | 75-78 | 8 |
+| Mr. I Am No More | 156-158 | no level; W.P. and Hand to Hand proficiencies at 4th-5th |
+
+Named without stats: Death's Hand (155, level 6), Brad Ashley (narrator
+sidebars 86-97; his stats are in the core).
+
+### Gear
+
+21 named items in the lunatic blocks (55-78): pitchfork, switchblade, 9mm and
+10mm pistols, automatic pistol, Point-Blank and standard bulletproof vests,
+padded leather jacket, motorcycle helmet, riot armor, chainsaw, three baseball
+bats (aluminum, wood, composite), heavy knife or machete, large shovel,
+survival and pocket knives, police baton, brass knuckles, road flares (28).
+The 9mm pistol is given three different damage figures (55, 68, 71).
+
+52 lines in the second half are mostly table results, not catalog items: 21
+improvised armors and 16 favorite weapons from the Armored Brute tables
+(89-90); drone parts by construction table (128-130) including three IED sizes
+and drone weapons; the Point-Blank vest (A.R. 11, S.D.C. 70, 133); the
+One-Man-Army Weaponized Deathmobile and Tricked Out Personal Weapons
+modifications (140). No item in the book has a price.
+
+### Zero of these, and how that was checked
+
+Every cache page was grepped for `I.S.P.`, `Psionic`, `Spell`, `Spell
+Strength`, `Cost:`, `R.C.C.`, `M.D.C.`/`Mega-Damage` and `$` followed by a
+digit. `I.S.P.` and `M.D.C.` hit only the trademark list (cache p003);
+`Spell` hits are ordinary English, and printed 146 says the Zombie Prophet is
+not a spell caster; `$` hits are O.C.C. trade-goods lines and the ads. So:
+
+- **psionics 0, spells 0** — no power or spell list, no I.S.P. or P.P.E. costs.
+- **R.C.C.s 0** — every class is an O.C.C.
+- **M.D.C. 0** — the book is S.D.C. throughout.
+- **gear prices 0** — trade-goods dice on the O.C.C.s only.
+
+## Rules it adds or changes
+
+Core page numbers are given only where the inventory checked them against the
+core cache.
+
+1. **Disasters subsystem (adds, 30-53).** 22 types: Avalanche, Blizzard,
+   Coastal Surge/Tidal Wave, Crashing Space Debris, Drought, Dust or
+   Sandstorm, Earthquake, Extreme Temperatures, Fire: Urban, Forest
+   Fire/Wildfire, Flooding, Flash Flood, Hurricane, Landslide/Mudslide,
+   Nuclear Explosion, Power Plant Failure, Rain and Thunderstorms, Sinkhole,
+   Structure Collapse, Tornado, Toxic Leakage, Volcano. Each gives duration,
+   damage to people, structures and vehicles, penalties, effects on zombies
+   and common companions; chained disasters are GM discretion (31). The
+   numbers that matter: save vs extreme temperatures 14+ (37; failure is -20%
+   skills, half Spd, half combat, 2D6 every 1D6+12 hours); smoke -5 combat and
+   1D4 per round, catching fire 4D6 per melee, four fire sizes 1D6 to 1D6x10
+   (38-40); dust storm -2 combat, grit -7 (35-36); earthquake dodge 14+ or
+   4D6 (36-37); flood Swim -20% to -45% and drowning in 1D6 minutes (40-41);
+   radiation sickness -1 attack, -2 combat, half Spd (46); lightning 6D6+6
+   direct to Hit Points (47); sinkhole fall 6D6 (48); volcano 2D6x10 per
+   melee (52); toxic leakage 1D6 per minute, acids 2D6 per minute to zombies,
+   and saturation can make a Toxic Zombie (51).
+2. **Random Illness Table (adds to the core, 51-52).** 10 illnesses; reprinted
+   from *Dark Places*, so an import cites whichever book is imported first and
+   does not hold two copies.
+3. **Cleaning-supply fumes (adds, 29).** Save vs non-lethal poison 16+ or gag
+   and lose actions.
+4. **Enclave creation (adds, 15-24).** Eight tables build a government
+   enclave; player characters in an enclave (16) roll as Survivor variants or
+   Soldier.
+5. **Chainsaw Combat (new skill, 64).** The core (116) prices the chainsaw at
+   3D6 with no combat rule. Trained: +1 strike, +2 disarm, 3D6+3 damage, but
+   -1 parry/dodge and -1 attack; untrained: -1 strike, -3 parry/dodge, two
+   attacks lost, no bonuses. Horror Factor 14 to humans and 15 to smart
+   zombies; zombies hesitate before several saws.
+6. **Secret Sign Language (new skill, 65).** 72% +2% per level; Dead Rats only.
+7. **Dead Rat template (adds, 63-65).** Not an O.C.C.: any O.C.C. joins, most
+   are Survivors. Adds Radio: Basic, Chainsaw Combat, W.P. Blunt and Secret
+   Sign Language, plus flat Perception, initiative, damage, disarm and Horror
+   Factor bonuses; organised as blind cells of 5-12.
+8. **Zombie body armor (adds, 88).** Armor sets the zombie's A.R.; armor S.D.C.
+   absorbs first; Called Shots bypass it.
+9. **Eleven zombie types (adds, 86-124)**, with their rules: Cannibal Muncher
+   absorbs P.P.E. from destroyed zombies and regenerates faster (93); Dead
+   Weight falls 5+ stories for 1D6 per story and survives 1-4 stories at half
+   damage (99, and Quick Find's zombies falling from heights 97); Seeker
+   marks one target (105-107); Toxic Zombie contamination by bite, touch and
+   a 15 ft aura, stench save vs lethal poison or lose 1D4 actions, double
+   damage from fire (118-121); Dead Mound Giant changes controlling type every
+   2D6+10 hours (95-96); Vandal Horror Factor scales with mob size (121-124).
+10. **Drone subsystem (adds, 124-130).** Drones act with their operator's
+    attacks per melee (two if automated); build times by size; construction
+    tables a-g; three new O.C.C. skills (Repair/Upgrade Drone 60/4,
+    Pilot/Control Drones 60/4, Design and Build a Drone 46/4).
+11. **Zombie Mode (adds, 146-148).** The Zombie Prophet's trance makes zombies
+    treat him as one of them, with heavy penalties while in it; combat or
+    exertion breaks it. Influence the Dead (148) and Shield the Living (149)
+    are further Prophet abilities.
+12. **Zombie Lore (148)** is the core Road Reaper skill (30/5); the Prophet
+    takes it at +50% and adds an unnamed identify-zombie-type ability 88/1.
+13. **O.C.C. special abilities as percentiles (adds):** Crisis Mitigation 30/5
+    (FEM, 132), Empathy with Nature 83/1 and 50/2 (Naturalist, 137).
+14. **Naturalist +1 melee attack without Hand to Hand (adds, 137).**
+15. **Insanity on a schedule (adds, Zombie Prophet 149):** phobia rolls at
+    levels 2, 6 and 12.
+
+## Classes
+
+### Playable O.C.C.s (7) — pages 124-150
+
+| class | pages | stat block | XP ladder (150) |
+|---|---|---|---|
+| Drone Master | 124-131 | 130-131 | Drone Master & Naturalist |
+| Federal Emergency Manager | 131-133 | 132-133 | Federal Emergency Manager |
+| Free Spirit | 133-135 | 134-135 | Free Spirit |
+| Naturalist | 135-138 | 137-138 | Drone Master & Naturalist |
+| One-Man-Army | 138-141 | 140-141 | One-Man-Army |
+| One-Percenter | 141-145 | 143-144 | One-Percenter & Zombie Prophet |
+| Zombie Prophet | 145-150 | 149-150 | One-Percenter & Zombie Prophet |
+
+- **One-Percenter is titled an NPC O.C.C. (141)** but carries a full block and
+  an XP ladder, and 144 gives NPC considerations (assets multiplied, a
+  Powerful Backing pick). Importable; flag it as NPC-leaning in its notes.
+- **Id collision:** `naturalist` is held by the Rifts Naturalist (Dinosaur
+  Swamp 50-52). This one needs a distinct id such as `dead-reign-naturalist`.
+- **Trade goods the inventory missed:** Drone Master 3D4x1,000 (131) and
+  Federal Emergency Manager 1D4x1000 (133) do have trade-goods lines.
+- **Printed oddities:** Free Spirit Performance prints no plus sign;
+  One-Percenter prints Swimming where the core skill is Swim; One-Man-Army
+  titles its block Special Considerations, not Special Abilities, and cites
+  *Endless Dead* p.31 for vehicles.
+- **The Dead Rat is not a class** (63-65); it is a template over any O.C.C.
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-20.
+
+| table | book entries | matched | missing |
+|---|---|---|---|
+| skills | 92 distinct names | 74 (3 by alias) | 18 |
+| gear | 73 | 5 (1 by alias) | 68 |
+| creatures | 12 | 0 | 12 |
+| notable_npcs | 11 | 0 | 11 |
+| imported_classes (`--name-key name`) | 7 | 1 | 6 |
+
+### skills: 11 true gaps, 5 false gaps
+
+The skill list was the distinct names from both halves' skill references plus
+the O.C.C. percentile abilities, with category placeholders ("two of
+choice", "Military (category)") dropped and bonuses stripped. Alias matches:
+History (American) to History, Law (General) to Law, Automotive Mechanic to
+Automotive Mechanics.
+
+| book prints | catalog holds | action |
+|---|---|---|
+| Swim | Swimming | reuse |
+| Climb | Climbing | reuse |
+| I.D. Plants & Fruits | Identify Plants & Fruit | reuse |
+| W.P. Rifle | W.P. Rifles | reuse |
+| S.C.U.B.A. | SCUBA | reuse |
+
+True gaps, by where the row should come from:
+
+- **This book's new skills:** Chainsaw Combat, Secret Sign Language (`Sign
+  Language` is a different, held skill), Repair/Upgrade Drone, Pilot/Control
+  Drones, Design and Make/Build a Drone from Scratch.
+- **O.C.C. abilities, probably not skills rows:** Crisis Mitigation, Empathy
+  with Nature (two percentiles), Identify Zombie Type.
+- **Core Dead Reign skills this book only references:** Technical Writing,
+  Business & Finance, Zombie Lore. These belong to the core import, not this
+  one.
+
+The other 74 are reuse: names already held from Rifts, Heroes Unlimited and
+Nightbane. Whether a Dead Reign class may reference them without per-system
+bases is the core survey's question.
+
+### gear, creatures, NPCs, classes
+
+- **gear:** the 5 matches are generic names held under other systems (Survival
+  Knife, Knife, Pocket Knife, Brass Knuckles; Axe only by alias to a SteelTree
+  tool). Riot Armor and Chain show a distance-0 nearest because the book's
+  name carries a suffix; both are held under HU or Nightbane. Any Dead Reign
+  gear is a new row under its own system.
+- **creatures, notable_npcs:** nothing held; the near names (Void Zombie,
+  Gemstone, Forge, Salome) are unrelated.
+- **imported_classes:** the one match is the Rifts Naturalist, a different
+  class (see the id collision above). Drone Master's nearest, Stone Master, is
+  unrelated.
+
+## Extraction plan
+
+The import waits on the Dead Reign system decision taken in `dead-reign.md`,
+and on the core book's zombies and skills landing first (this book's classes
+reference core skills; its zombie rules reference core zombie types). Once a
+`dead-reign` system exists:
+
+1. 7 O.C.C.s from 124-150, with the five XP ladders of 150 (the FEM misprint
+   kept as printed, noted). One-Percenter flagged NPC-leaning; Naturalist
+   under a non-colliding id.
+2. 5 new skills: Chainsaw Combat, Secret Sign Language and the three drone
+   skills (the drone skills may be O.C.C. abilities rather than skills rows;
+   follow whatever the core import decides for Road Reaper's Zombie Lore).
+3. 12 creatures from 86-124 and 156-158, after `creatures.system` accepts
+   `dead-reign`.
+4. 8 notable NPCs from 55-78 and Mr. I Am No More, after `notable_npcs.system`
+   accepts it. Fire is one row for eight people; Mr. Bananas/Mr. Kong one row
+   with both personalities in its notes; the Dead Rat as a generic NPC.
+5. Gear with numbers: the 21 lunatic items and the Point-Blank vest, where
+   they carry damage or A.R./S.D.C.
+
+What is deliberately left, with the reason for each:
+
+- The 22 disasters, the illness table, enclave and relief-center tables, the
+  Armored Brute, Dead Mound Giant and Shopping Cart tables, and the Toxic
+  Zombie infection tables: no home for random tables or situational rules.
+- Drone construction tables a-g and the drone parts: a build system, not
+  catalog gear.
+- The Dead Rat template as a class: it is not one; its skill grants could ride
+  as a template note if the creator ever gains templates.
+- Conspiracy theories, urban survivors, cults, the comic: prose and images.
+
+## Gaps to file
+
+1. **No `dead-reign` game system.** Shared with the core survey, filed once
+   there.
+2. **`creatures.system` CHECK** (`db/schema.sql` line 1339) and
+   **`notable_npcs.system` CHECK** (line 1273) allow only the four systems
+   plus `both`; `gear.system` (line 603) the same. All three block this
+   book's rows until widened.
+3. **Class id collision:** `naturalist` is taken by the Rifts class; the
+   creator has no per-system id namespace, so the Dead Reign Naturalist needs
+   a prefixed id.
+4. **No template mechanic.** The Dead Rat adds skills and bonuses on top of
+   any O.C.C.; nothing in the class schema expresses an add-on over another
+   class.
+5. **No home for random tables or situational GM rules** (disasters,
+   illnesses, enclave creation). Same gap as the Graveyard Earth survey.
+6. **Drone attacks per melee follow the operator** and drones are built from
+   tables; neither a vehicle nor a gear row can express that.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-hell-followed registered in books.json, cache verified, survey written; nothing imported |
