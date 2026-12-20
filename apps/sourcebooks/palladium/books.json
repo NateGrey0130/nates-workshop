@@ -5,6 +5,48 @@
  "unit": "rows",
  "books": [
   {
+   "slug": "aliens-unlimited",
+   "title": "Aliens Unlimited",
+   "code": "aliens-unlimited",
+   "status": "imported",
+   "date": "2026-12-18",
+   "added": [
+    [
+     "Creatures",
+     100
+    ],
+    [
+     "Gear",
+     178
+    ],
+    [
+     "Notable NPCs",
+     9
+    ],
+    [
+     "Psionic powers",
+     2
+    ],
+    [
+     "Skill system bases",
+     2
+    ],
+    [
+     "Skills",
+     3
+    ],
+    [
+     "Spells",
+     8
+    ],
+    [
+     "Vehicles",
+     37
+    ]
+   ],
+   "total": 339
+  },
+  {
    "slug": "mutant-underground",
    "title": "Mutant Underground",
    "code": "mutant-underground",
@@ -2539,11 +2581,6 @@
    "slug": "mysteries-of-magic-1",
    "title": "Mysteries of Magic Book One: The Heart of Magic",
    "line": "Palladium Fantasy"
-  },
-  {
-   "slug": "aliens-unlimited",
-   "title": "Aliens Unlimited",
-   "line": "Heroes Unlimited"
   },
   {
    "slug": "aliens-unlimited-galaxy-guide",
