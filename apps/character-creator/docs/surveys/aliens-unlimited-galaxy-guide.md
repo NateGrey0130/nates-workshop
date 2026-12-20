@@ -1,0 +1,286 @@
+# Aliens Unlimited Galaxy Guide — survey
+
+**Status:** `surveyed` — surveyed 2026-12-20; nothing imported. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `aliens-unlimited-galaxy-guide`. Cached from
+`Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
+The copyright page (printed 2, cache p003) prints First Printing May 2001
+and copyright 2001. Written by Wayne Breaux Jr., with additional text and
+concepts by Kevin Siembieda and Bill Coffin (title page, printed 3, cache
+p004, cache text only).
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## This book is written for Heroes Unlimited 2nd Edition
+
+It belongs to the existing `heroes-unlimited` system, but like its sibling
+`aliens-unlimited` it is not written for the Revised first edition the
+catalog holds as `heroes-unlimited-core`:
+
+- The copyright page (printed 2) and the warning page (printed 1) both call
+  it a Heroes Unlimited 2nd Edition sourcebook.
+- It cites HU2 pages throughout: 94 and 95 (printed 19-21, 36), 152 (63),
+  190 (85), 207-208 (81), 234 (119) and 340-351 (78). The Revised core has
+  238 printed pages.
+- It cites Aliens Unlimited Revised by page as its companion: 103-121 (113),
+  108 (35), 153 (64), 159 (107), 175-203 (78), 187 (36) and 190-191 (211).
+
+Its races, monsters, gear, robots and vehicles are self-contained blocks,
+as in `aliens-unlimited`. The creation tables, skill programs and the
+spacecraft construction rules lean on HU2's own steps.
+
+## Page offset
+
+Registered in `scripts/books.json` in this PR: `page_offset: 1`,
+`printed_pages: 224`. Printed folio F is cache `p<F+1>.txt` and
+`read-columns.py <F+1>`.
+
+- Checked off renders at printed 36, 110 and 224 (bottom strips of cache
+  p037, p111, p225), and off the cache text: a bare folio line equal to the
+  cache page minus one is on 207 of p002-p226. The other 18 carry no folio
+  line (art pages, a welded folio, or a folio read as letters, such as Ill
+  for 111). One constant offset; no exception region.
+- `printed_pages` 224 is both the last folio and the last content page, and
+  the manifest measured the same. Cache p001 is the cover, p007 (printed 6)
+  is art with a bare folio, p226 the back cover.
+- **Printed 224 ends partway through a level 3 spell** in the Space Super
+  Abilities and New Magic section, and the next PDF page is the back cover.
+  The PDF may lack the book's closing page or pages; see *Not verified*.
+- Welded pages (both columns in one block), content only: cache p052, p063,
+  p074, p177, p195 (printed 51 Krakyt, 62 Pherridax, 73 Perola, 176
+  spacecraft armor, 194 skill programs). Front matter p001-p004 and the back
+  cover p226 are welded too.
+- Glyph-corrupt pages: cache p085 (1) and p180 (1), printed 84 and 179.
+  Read their numbers off a render.
+- **Unlike the `aliens-unlimited` layer, dice are printed as dice** (3D6,
+  1D4x10+33), not with the D as a 0. Letters in digit slots do still occur
+  and the detector found none: `xIO` is x10 (printed 124), `Ill` is 111.
+  Read every multiplier as the number it can only be.
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| 4-5 | Contents (cache p005-p006) | about 230 lines with start pages, from the Introduction (7) to Space Super Abilities and New Magic (219) |
+| 5 | Quick Find (cache p006) | about 60 topic lines with pages; a second reading of the equipment and setting start pages |
+
+The Contents is clean in the cache text (one name line then one page line),
+with letter-for-digit faults on two lines (Ill for 111). Two disagree with
+the pages: it gives Organization of the TMC as 80, between entries at 88 and
+89 (88 or 89 is meant). The Mull race's name reads Mull Tiaii Fassinae in
+the Contents and on its heading (108) but Mull Tiqii Lassmae in the
+copyright page's trademark list; the spelling is not settled (*Not
+verified*).
+
+There is no index of races, spells or powers and no experience table. Start
+pages are printed twice (Contents and Quick Find) for the equipment
+chapters and once for everything else.
+
+## Inventory
+
+Counted by structure over all 226 cached pages, not by reading prose.
+`Alignment` opens 18 stat blocks (one each on cache p037, 051, 055-057,
+064, 073, 086, 109, 112, 121, 124, 125, 126, 128, 129, 131, 132); the
+Heretshi block (cache p119) opens at `Attributes:`.
+
+| section | printed pages | what is there |
+|---|---|---|
+| front matter | 1-6 | warning, copyright, credits, Contents and Quick Find, art |
+| Introduction and the galactic setting | 7-16 | the Milky Way's quadrants (Les Iban, Liloqua, Ilta, Titrana), a galaxy map (10), travel within and beyond the galaxy |
+| Landing on a planet | 17-18 | Planet-Fall skill modifiers (17), a secret-visits table and stealth landing modifiers (18) |
+| Unearthly environments | 18-22 | environment types with their effect on characters (thermal, frozen, radiation, toxic, abrasive, aquatic and others) |
+| Planetary magic | 21-23 | Planet Magic Levels table (22): multipliers to P.P.E. by world |
+| Planetary settings | 23-27 | Steps 1-5: world classification, ground terrain, atmosphere, tech level, architecture, alien race (27) |
+| Culture shock, time-line | 28-31 | prose and a galactic time-line |
+| Worlds of Interest | 32-108 | one entry per world or race; race blocks for Bwadenn (36), Krakyt (50), Kaech Ne Tobru (63), Perola (72), Toke Tuul (85), Mull Tiaii Fassinae (108); three dinosaurs on Jerrick 7 (54-57); the FAR (37-45), TGE (72-84) and TMC (88-106) with their gear |
+| Galactic Monsters | 109-133 | the Riathenor (109-124: Warrior, Heretshi, Dagotte, Kilm'aktro, with their own magic at 117); six other monsters (124-133) |
+| Equipment | 133-152 | bionics (134-138), robotics (139-141), genetics (144-147), weapons, computers and devices (147-153) |
+| Space Travel and spacecraft | 153-189 | travel, speed, damage and crash tables (153-166), construction with 96 priced options (167-182), 20 standard designs (183-190) |
+| Alien Education and Skills | 190-208 | 16 skill programs (191-200), 35 skills (201-206), 2 spells (209), Lightning Rider (210) |
+| Space Survival, zero gravity, space combat | 211-218 | rules prose and tables |
+| Space Super Abilities and New Magic | 219-224 | 6 super abilities (219-223), 6 spells (224) |
+
+### Race and creature stat blocks (19)
+
+| block | printed | kind |
+|---|---|---|
+| Bwadenn | 36 | race; super beings use the HU2 random power category table |
+| Krakyt | 50 | race; fixed super abilities (Multiple Limbs, resistance to heat and cold) and limited psionics |
+| Velociraptor, Tyrannosaurus Rex, Plesiosaur | 54-57 | animal predators of Jerrick 7, with M.D.C. conversion notes |
+| Kaech Ne Tobru | 63 | race; Mystic Study power category, with a Summon Ally Spirit natural ability statted at 63 |
+| Perola | 72 | race; Magic power category with the Karmic Power major ability, peaceful spells only |
+| Toke Tuul | 85 | race; latent psionics with a fixed starting set |
+| Mull Tiaii Fassinae | 108 | race; Chameleon and Alter Metabolism as natural major abilities |
+| Riathenor Warrior, Heretshi, Dagotte, Kilm'aktro | 111, 118, 120, 123 | monsters, P.P.E. vampires with hit points by level |
+| Asteropids, Bontu, Gari-Goma, Gammorites, Gorgons, Void Whales | 124, 125, 127, 129, 130, 131 | monsters |
+
+No named NPC carries a full stat block. The Gallery of Rogues (67-70) is
+criminal types in prose.
+
+### Organisation gear, robots and vehicles, printed 43-106 (67 rows)
+
+Inventoried by a read of cache p044-p109; names with printed page, kind,
+damage unit and whether a price is printed:
+
+- **FAR** (43-45): laser rifle and pistol, four body armors (Half Suit,
+  Light EBA, Standard Battle, Heavy Battle), Production Line Power Armor.
+- **Krakyt** (50-52): the Kiktikti forearm blade and its energy version,
+  light body armor plating.
+- **Mogomian** (58-59): Robian Healing Elixir, Florasteel (a material that
+  triples an item's price for a speed and dodge bonus).
+- **Kisentite** (65): a rule converting Kisentite melee weapons to M.D.
+- **TGE** (78-83): four armors (Light Security, Standard Security, Heavy
+  Battle, Augmented Battle), the Targesspa XS-4 and winged XS-6 security
+  power armor with three built-in weapons, the Class One Security Robot and
+  its taser.
+- **Toke Tuul** (86-87): Kisentite knife, the Robot Guard and its weapons
+  package.
+- **TMC** (95-106): 10 sidearms and rifles (laser, ion, particle beam,
+  automatic, sonic stunner, stun club, strap gun, sniper laser, pulse laser,
+  heavy ion, particle beam rifle), handcuffs in several kinds, two detectors
+  and dampers, three radios and locators, helmet and four armors (Light,
+  Standard, Heavy Battle, Heavy Assault), the Combat Support Power Armor
+  with two weapons, the Robot Assault Trooper with four, the Comet Hovercycle
+  and Armored Hover Car with their turrets and missiles.
+
+Built-in weapons were counted as their own rows (unpriced). No spacecraft is
+statted in this range: the TGE (83) and TMC (106) both defer to standard
+designs.
+
+### Printed 133-224
+
+96 items, 20 standard spacecraft designs (183-190), 35 skills (201-206), 16 skill programs (191-200), 8 spells (209, 224), 6 super abilities (219-223), 0 psionic powers, 20 rules tables. Every damage figure in this range is S.D.C.
+
+### Zero of these, and how that was checked
+
+- **O.C.C.s and R.C.C.s: 0** in the Rifts sense: no `O.C.C. Skills`,
+  `R.C.C. Skills` or `Attribute Requirement` line.
+- **Experience tables: 0.** `Level of Experience` appears once (cache p131),
+  inside a monster block.
+- **Named NPC stat blocks: 0** (see above).
+- **M.D.C. machines: 0** as `Model Type` blocks with `M.D.C. by Location`;
+  the six `Model Type` hits (cache p081, 083, 087, 099, 101, 102) are S.D.C.
+  robots and power armor that state an M.D.C. conversion.
+
+## Rules it adds or changes
+
+All of it is Heroes Unlimited 2nd Edition rules; none of it changes a rule
+the catalog's creator applies today.
+
+- **Alien races.** Six new playable races (36, 50, 63, 72, 85, 108), each
+  with attribute dice, hit points, natural abilities and a power category
+  fixed or limited by race, in the same shape as `aliens-unlimited`'s
+  catalog. Kaech Ne Tobru learn spells in dreams and pay half P.P.E. for
+  summoning (63); Perola lose their powers if they fight (72).
+- **Planet creation tables** (23-27): five random steps from world type to
+  dominant alien race, plus Planet Magic Levels (22) that multiply P.P.E. by
+  world, and environment effects on characters (18-22).
+- **Planet-fall** (17-18): skill modifiers for landing and stealth landing.
+- **Bionics, robotics and genetic engineering** (134-147): back-street
+  bionics side effects and a bionic insanity table pointing to HU2's
+  insanity tables (135), repair rules, optional robot construction rules
+  (142), limb and organ replacement and genetic weapons (144-147).
+- **Spacecraft** (153-189): STL and FTL travel methods, speed and
+  acceleration, FTL combat, a random damage chart (165) and crash table
+  (166), construction in five steps with a secondhand malfunction table
+  (167-181), standard designs (182-189).
+- **Education** (190-200): 16 new scholastic skill programs for HU2's
+  education step.
+- **Space survival and zero gravity** (211-218): vacuum, suffocation and
+  depressurization, breach and repair, zero-gravity combat penalties,
+  passive and active sensors in ship combat.
+- **New skills, spells and super abilities** (201-224), listed above.
+- **Prices**: the TGE sells level 1 and 2 spells and runs a magic school
+  (77); TMC prices are officer prices, three to five times that on the open
+  market (95); TGE retail robots have less S.D.C. and cost less (82).
+
+## Catalog diff
+
+Run against **production** (`--remote`), 2026-12-20, names only, one run per
+table as `node scripts/catalog-diff.mjs --remote --table T --entries T.json`.
+The entries were built from the inventory above and are not in the repo.
+The `aliens-unlimited` import has landed, so this diff already sees it.
+
+| table | production rows | entries | matched | missing | after the hand-check |
+|---|---|---|---|---|---|
+| creatures | 1,175 | 19 | 1 | 18 | 19 real gaps; the match is the Rifts New West T-Rex |
+| gear | 6,182 | 158 (62 organisation, 96 equipment) | 6 | 152 | 4 held under Rifts tags, 2 false alias matches, 154 to plan |
+| vehicles | 1,080 | 25 (5 robots and vehicles, 20 spacecraft) | 0 | 25 | 25 real gaps |
+| skills | 528 | 35 | 3 | 32 | 2 held under another name or tag, 1 false, 33 to plan |
+| spells | 1,574 | 8 | 1 | 7 | the match is false; 8 to plan |
+| super_abilities | 491 | 6 | 6 | 0 | all 6 held from Powers Unlimited Three |
+
+**creatures.** Production holds **Riathenors** (Aliens Unlimited
+p.170-172), one block, where this book gives four Riathenor types with
+level-based hit points (111-124). Tyrannosaurus Rex matched New West
+p.166-167, another block; Gorgons is near the Rifts Dyval demons, and
+Krakyt the Rifts Krak: different creatures.
+
+**gear.** Held by name under Rifts tags: Video Communicator (Rifts
+Ultimate Edition), Sonar (Underseas p.191), Stinger (Atlantis p.110),
+Bionic Jet Pack (Bionics Sourcebook p.87); figures not compared. Tail and
+Tentacles matched other rows by alias, falsely. The 62 organisation rows
+carry maker prefixes (FAR, TGE, TMC, Targesspa) no held row shares.
+
+**skills.** Computer Hacking is held (Rifts Ultimate Edition p.320).
+Spacecraft Mechanics is the held Space: Spacecraft Mechanics, already
+tagged heroes-unlimited; this book prints 30% + 5%, `aliens-unlimited`
+35%. Zero Gravity Combat: Elite to Fighter Combat: Elite is false.
+Cyberjacking is held as a Rifts row; this book adds Military, Rogue and
+Construction and Repair versions.
+
+**spells.** Metamorphosis: Energy to Condition: Energy is a false alias
+match; all 8 are new.
+
+**super_abilities.** Five held from Powers Unlimited Three (p.13, 20, 47,
+74, 99) and Superluminal Flight as Superluminal Flight (FTL).
+
+## Extraction plan
+
+Proposed, pending the rulings; one batch per PR:
+
+1. Races and monsters: 19 creatures (36-133), two batches.
+2. Spells and skills: 8 spells, about 33 skills (201-224).
+3. Organisation gear: about 60 rows (43-106).
+4. Equipment: about 90 rows (137-153), two batches.
+5. Robots and vehicles: 5 rows (82-106).
+6. Spacecraft: 20 standard designs (183-190).
+
+Left, with reasons: the planet, travel and space-combat rules and their 20
+tables (G.M. rules, no table holds them); the 96 construction options
+(parts of a designed ship); the 16 skill programs (ruling 3); the 6 held
+super abilities; Lightning Rider (210, no table).
+
+## Rulings this import needs from Nate
+
+1. Same line as `aliens-unlimited`? Recommended: the self-contained blocks
+   only, not the HU2 creation and construction rules.
+2. Four Riathenor types beside the held Riathenors row. Recommended: four
+   new rows named by type; keep the held row.
+3. Skill programs. Recommended: leave until HU2 education is modelled.
+4. Skills held under a Rifts tag. Recommended: tag and base per system,
+   as `aliens-unlimited` did.
+
+## Gaps to file
+
+Not filed in `BOOK-INGEST-AUDIT.md` by this survey: HU2 skill programs
+(191-200); spacecraft built from priced parts (167-182); augmentations
+and precision weapons priced as a percentage (144-148); playable races
+(the gap `aliens-unlimited` filed).
+
+## Not verified
+
+- Whether the PDF lacks pages after printed 224, which ends mid-spell.
+- The Mull race's spelling; the skill counts of two programs.
+- No figure of a held row was compared; names only.
+- Equipment names come from the cache text, not renders.
+- `source-coverage.mjs --remote` was not run: no row cites the book.
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/aliens-unlimited-galaxy-guide-survey` | `aliens-unlimited-galaxy-guide` registered in `books.json`; survey written. Nothing imported. |

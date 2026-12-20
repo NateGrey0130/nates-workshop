@@ -1,0 +1,617 @@
+# Splicers Role-Playing Game (core book) — survey
+
+**Status:** `surveyed` — surveyed 2026-12-20; nothing imported. (2026-12-20)
+
+**Rows citing this book:** none
+
+Slug `splicers`. Cached 2026-12-20 from `Splicers - Core.pdf`, 226 PDF pages,
+**text layer** (no OCR). Palladium, copyright 2004, First Printing October
+2004 (printed 2). **Splicers is its own game**, not a Rifts world book: same
+engine family, its own setting (a future Earth ruled by the machine
+intelligence N.E.X.U.S.), its own ten O.C.C.s, its own skill list and a
+character-building currency, Bio-E, that no other system in the catalog has.
+Like `nightbane-core`, the import question is first a *system* question.
+
+*Facts about this book, not prose from it — see `book-survey` §7. Keep this
+line.*
+
+## Page offset
+
+From `scripts/books.json` → `splicers`: `page_offset: 1`, `printed_pages: 223`,
+no `page_offset_exceptions`. Cache file page = printed folio + 1, so printed
+folio F is `p<F+1>.txt`.
+
+- **+1 verified 2026-12-20 by folio on every folio-bearing cache page
+  p003-p225** — one region, no exceptions. Spot readings: cache p003 reads 2,
+  p101 reads 100, p170 reads 169, p224 reads 223.
+- Cache p001 is the cover, p226 the back cover. Contents and Quick Find are
+  printed 4-5 (cache p005-p006).
+- **`printed_pages` is 223, not 224.** `ocr-book.py` measured 224 (the
+  manifest still says so): 224 is the last folio, but it sits on a Beyond the
+  Supernatural house ad (cache p225). Printed 223 (cache p224, the robot
+  damage and missile tables) is the last page with game content.
+- **Blank in the cache** (art pages, no text): printed 14, 22, 23, 69, and 144
+  (cache p145, the art page between the O.C.C. list and the Archangel).
+
+### Cache health
+
+| measure | value | what it means |
+|---|---|---|
+| welded_pages | 5: cache p071, p075, p111, p188, p224 | two columns run together; read those pages off a render before trusting column order |
+| corrupt_pages | 7 pages at 1 glyph each: cache p088, p092, p130, p149, p168, p193, p219 | one unmapped glyph per page; harmless to counts |
+| substituted_digits | 78 pages; worst p224 (20) and p123 (12) | the digit cipher below |
+
+**The digit cipher.** The text layer swaps glyphs inside numbers: `S` stands
+for 8 or 5, `0` for D inside a dice expression (`106` is 1D6), `l` and `I`
+for 1, `O` for 0. Read every figure as the dice expression it can only be:
+`2D4xlO` is 2D4x10, `SOOmph` is 500 mph. The worst trap is on Host Armor's
+per-level main body gain, printed 71: the layer reads `208+8`, and the
+render-checked reading is **2D8+8**. The S=8 reading was confirmed against
+renders of printed 133 and 139. Search with GLOB, not LIKE, when a number
+matters (`text-layer-caches-carry-a-digit-cipher` memory).
+
+## The book's authority tables
+
+| page | table | states |
+|---|---|---|
+| **4-5** | *Contents* | the section map below |
+| **5** | *Quick Find* | topic pointers to the body; settles which page is the canonical one for a topic printed twice (Bio-Comms 80 and 129; crossing over 13 and 167; Dreadguard 15 and 149; Horror Factor **210**) |
+| **11** | *Hostile Response Table* | the Nanobot Plague's d100 result table, 15 bands 01-10 to 141-150, plus the four exposure classes that add 0/+10/+30/+50 |
+| **78-107** | *Bio-E catalog* (Step Four) | every Host Armor enhancement with its Bio-E cost and prerequisite; 135 rows; the only price list for the build currency |
+| **143** and **177** | the O.C.C. list | both name exactly ten playable O.C.C.s; neither names the Engineer or the Librarian |
+| **183** | *Splicer O.C.C. Experience Tables* | seven ladders, levels 1-15, some shared by two O.C.C.s |
+| **184-185** | O.C.C. Skill Programs | 41 named programs, each taken once |
+| **187-188** | *Skill List* | the 12 categories and every skill in them; a few skills listed under two categories |
+| **213** | saving throws | the standard Palladium save table |
+
+The Contents section map, condensed (printed pages):
+
+| pages | section |
+|---|---|
+| 6-23 | The Rebellion Against the Machine; Nanobot Plague 9; game mechanics for it 11; Crossing Dimensions 13; Bio-Technology 13; Engineers, Saints, Biotics, Dreadguard, Librarians 15-16; world overview 16 (Boneyards 17, Ghost Towns 18, Retro-Villages 19) |
+| 24-28 | Know Your Enemy: the mind of the Machine; The Seven Personalities 25 |
+| 29-64 | Robots of N.E.X.U.S.: drones 29-36, robots 36-62 (common features 36, targeting 38), robot weapons 62-64, typical patrols 64 |
+| 65-69 | The Human Resistance; Great House of the Barren Marsh 66; Splicer Society 67; Ralph "the Red" Bellamy 67 |
+| 70-108 | Splicer Technology: Host Armor & Bio-Tech Construction Rules — Step One 70, basic statistics 71, Step Two (metabolism) 72, Step Three (customization) 76, unspent Bio-E 77, Step Four (enhancements) 77, ranged weapon upgrades 107, worked example 107 |
+| 109-128 | War Mounts: common features 109, Behemoth 110, Dracos 113, Gorehounds 116, Grendel 118, Horses 121, Mega-Horses 122, Leviathan 122, Strider 124, Zephyr 127 |
+| 129-142 | Equipment & Bio-Weapons: currency 129, misc Bio-Tech 129, melee 130, ranged 132, explosives 137, conventional armor 137, Living Body Armor 138, Proto-Host Armor 140, Wing Packs 141 |
+| 143-168 | Splicer O.C.C.s: Archangel 143 … Technojacker 164; Characters from other Palladium games 167 |
+| 168-223 | The Game Mechanics: creation steps 1-5 169-178, experience 181-183, skills 184-206 (list 187, Espionage 190, Physical 195, W.P. 203), combat 207, Horror Factor 210, Hand to Hand 214, guns 216-218, missile combat 219, robot damage tables 221-223 |
+
+**Printed once or twice.** Bio-E costs are printed once (Step Four), so they
+are transcribed. Horror Factor is printed twice, and the two passages disagree
+(see *Game system*). The no-Hand-to-Hand attack schedule is printed twice
+(p.210 and p.214) and disagrees too.
+
+## Inventory
+
+Counted by structure over all 226 cached pages, not by reading prose.
+
+| section | printed pages | what is there |
+|---|---|---|
+| Setting | 6-23 | history, the Nanobot Plague and its two tables (pp.9-12), crossing dimensions (p.13), Bio-Tech and its keepers (pp.13-16), terrain types (pp.16-22) |
+| The Machine | 24-28 | N.E.X.U.S. and its **7 personalities** (Eve, Freya, Gaia, Hecate, Ishtar, Kali, Lilith), each with I.Q./M.A./M.E., alignment and an AI level — lore, not player material |
+| Robots | 29-64 | **21 machines**: 1 android, 4 drones, 16 robots (the Mini-Transport Platform has no block of its own, it is half the Transport Platform); **7 robot weapons** (pp.63-64); patrol tables (pp.64-65) |
+| The Resistance | 65-69 | Great Houses, the Barren Marsh, society; **4 stat-blocked NPCs** (Ralph "the Red" Bellamy, Dreadguard 8; Brian Paquette, Skinjob 7; John LaCount, Archangel 3; Kevin Solima, Biotic 1, block ends on printed 70) |
+| Host Armor construction | 70-108 | the four-step build: base statistics, **8 metabolisms**, Bio-E, **135 enhancements** in 11 groups (pp.78-107); a worked example (Ralph's armor, pp.107-108) |
+| War Mounts | 109-128 | **9 entries**: 6 true War Mounts (Behemoth, Dracos, Grendel, Leviathan, Strider, Zephyr), the Gorehound (a Packmaster's dog, not a full War Mount), the ordinary Horse and the Mega-Horse (an M.D.C. animal, not a War Mount) |
+| Equipment & Bio-Weapons | 129-142 | **52 gear rows**: equipment 5 (incl. the standard Wing Pack), melee 18, ranged 14, explosives 6, conventional armor 4, living armor 5 (incl. Proto-Host Armor) |
+| O.C.C.s | 143-167 | **10 playable O.C.C.s**; rules for characters from other Palladium games (pp.167-168) |
+| Rules | 167-223 | creation, attributes, strength, H.P./S.D.C./M.D.C., **168 skills** in 12 categories, **41 skill programs**, alignments, **7 XP ladders**, combat, 5 Hand to Hand styles, saves, Horror Factor, guns, missiles, robot critical tables |
+
+Skills by category (the 168): Communication 11, Domestic 10, Espionage 14,
+Medical 13, Military 13, Physical 22, Rogue 11, Science 9, Technical 11,
+Transportation 10, Wilderness 12, Weapon Proficiencies 32.
+
+Named without a stat block: Warlord David Anhorn (p.66), Augustus the Third
+Librarian (narrator), Christina Marchetti (p.8); Sewer Crawlers (p.21),
+generic Hunter-Killer robots (p.30), and the Nature Preserve wildlife (p.18),
+which the book defers to later sourcebooks.
+
+### Zero of these, and how that was checked
+
+**No spells, no psionic powers, no P.P.E. or I.S.P. for player characters.**
+A whole-cache grep, p001-p226:
+
+| term | hits | where |
+|---|---|---|
+| `P.P.E.` | 4 | all on p.167, the import rules for outside mages |
+| `I.S.P.` | 2 | p.158 (a Saint power that costs none) and p.167 (import rules) |
+| `psionic` | 22 on 16 pages | save-bonus wording, immunity notes, conversion notes |
+| `magic` | 52 on 22 pages | the same, plus p.13 and p.167-168 |
+| `psychic` | 18 on 8 pages | conversion notes; one hint of latent ability, p.148 |
+
+pp.167-168 make the world a magic dead zone with no ley lines; an imported
+mage keeps half permanent P.P.E., at half effect, double cost, triple
+recovery; an imported psychic pays double I.S.P. and recovers at half speed;
+natives have neither. p.13 adds that imported magic and psionics do S.D.C./H.P.
+damage only. No stat block in the book carries a spell list, a psionic list,
+a P.P.E. base or an I.S.P. base. The Saint's healing powers (p.157) are
+innate O.C.C. abilities with unlimited uses, not psionics.
+
+No R.C.C.s, no P.C.C.s, no racial classes: every playable class starts as a human.
+
+## Classes
+
+### Playable O.C.C.s (10) — pages 143-167
+
+Multi-class and dual-class are forbidden (p.143, again p.177). Nine of the
+ten are born in the Resistance. A G.M. may waive an attribute requirement
+missed by 1-2 points (p.177).
+
+| class | pages | XP table (p.183) | base S.D.C. or M.D.C. | living gear and its Bio-E |
+|---|---|---|---|---|
+| Archangel | 143-146 | Archangel | S.D.C. 40 + Physical | personal Wing Pack (Radar; 2D10+20 for sensory, 3D10+35 for ranged weapons, +12 per level); Living Body Armor 5D10+45, limited groups; no Host Armor, no mount |
+| Biotic | 146-149 | Biotic & Packmaster | **M.D.C. being**: P.E. x10, +1D8 per level from 2 | its OWN body: 3D4x10+50 Bio-E from the full Step Four menu; Warlord grants (usually 3D10+25) at about 3, 6, 9; Living Body Armor 2D6+22; Biotic Insanities table (pp.148-149, 20 entries) at levels 1, 5, 10, 15 |
+| Dreadguard | 149-151 | Dreadguard | S.D.C. 45 + Physical | **full Host Armor**, unrestricted, +1D4x10 Bio-E per level; Living Body Armor 5D10+50; Code of Duty (pp.149-150) |
+| Outrider | 151-153 | Roughneck & Outrider | S.D.C. 30 + Physical | personal War Mount 2D4x10+20, +12 per level; restricted Host Armor (4 metabolisms; M.E.+P.E.+1D6x10+20, +2D8 per level); Living Body Armor 2D10+30 |
+| Packmaster | 153-155 | Biotic & Packmaster | S.D.C. 25 + Physical | Gorehounds: 3 at level 1, +1 at 3, 5, 7, 9, 12, 14; each 6D6+36 Bio-E, +1D10+20 per level split among them; special Heavy Hide armor with two small pools |
+| Roughneck | 155-156 | Roughneck & Outrider | S.D.C. 60 + Physical | restricted Host Armor (4 metabolisms; M.E.+P.E.+1D8x10+35, +2D10 per level); Living Body Armor 3D10+40, limited groups |
+| Saint | 156-159 | Scarecrow & Saint | **M.D.C. being**: 4D4x10 + P.E., +1D8 per level from 2 | no Bio-E pool; six tentacles and seven innate healing powers; standard light Leatherback, no enhancements |
+| Scarecrow | 159-162 | Scarecrow & Saint | **M.D.C. being**: 1D6x10 + P.E., +2D6 per level from 2 | no Bio-E pool; Supernatural P.S., super-abilities, Horror Factor 9 rising; Elixir addiction with a detox exit that re-rolls the character; two standard armors |
+| Skinjob | 162-164 | Skinjob | **M.D.C. being**: skin 3D6x10+60, +2D8 per level from 2 | no living armor; Chameleon Skin, Stealth Field, Silent Prowl, Feign Death |
+| Technojacker | 164-167 | Technojacker | S.D.C. 40 + Physical | **barred from all Bio-Tech**; Nanobot Armor 1D8x10+25 or scrap armor 1D4x100+40 as an O.C.C. power; Meld with Machines; Jury-Rigging special skill |
+
+Four O.C.C.s are M.D.C. beings (Biotic, Saint, Scarecrow, Skinjob). The
+Technojacker is an S.D.C. being whose armor is a power, not his body.
+
+Every O.C.C. block carries: alignment, requirements, attribute bonuses, O.C.C.
+bonuses, S.D.C. or M.D.C., Common Skills modifier, 2-5 Skill Programs (fixed
+plus "of choice" with a forbidden list), an Elective table by category, a
+Secondary count with level steps, equipment and two-part starting money.
+
+### NPC-only: Engineer and Librarian (pp.15-16)
+
+Described only in the in-world lecture of pp.15-16: the Engineer is rooted
+for life to a Gene-Pool, the Librarian is fused to a Brain-Pool (its
+knowledge-stab, 6D6 S.D.C./1D6 M.D., is its only stat). No stat block, no
+requirements, no skills; the O.C.C. lists of p.143 and p.177 exclude both.
+The Saint becomes an Engineer 3D8+50 years on (p.159). Not missing classes.
+
+## Game system
+
+Compared against the three Palladium systems the creator already runs. Pages
+are printed folios.
+
+| subsystem | verdict |
+|---|---|
+| Attributes and rolling | **same as rifts**: eight attributes on 3D6, exceptional 16-18 adds 1D6 (and another on a 6), initial roll only (p.169) |
+| Attribute bonus chart | **same as rifts** for 17-30 (p.170); the 16 column is scrambled in the text layer and unread (render printed 170, cache p171); beyond-30 rules match Rifts Ultimate (pp.170-171); Speed chart to Spd 293 = 200 mph (p.170) |
+| Strength categories | **differs**: three categories, ordinary, **Robot** and Supernatural (pp.170-173). There is no Augmented. Splicers use the Robot table **only while wearing Host Armor** (p.171); Robot P.S. 16-20 does 1 M.D. full punch, up to 51-60 at 6D6 M.D. full / 2D6x10 power punch; carry 25 x P.S. Supernatural for War Mounts, the Scarecrow, Proto-Host Armor (carry 50 x P.S. from 18) (p.172) |
+| H.P. and S.D.C. | **same as rifts**: H.P. = P.E. + 1D6, +1D6 per level (p.173, again p.212); base S.D.C. per O.C.C., Physical skills add; recovery and coma rules standard (pp.174-175); A.R. exists but marked rarely used (p.174) |
+| M.D.C. | **same as rifts** in arithmetic (100 S.D.C. = 1 M.D., p.175), **differs** in who has it: humans are S.D.C., four O.C.C.s are M.D.C. beings, all Bio-Tech and every machine is M.D.C. (pp.175-177); armor with 2+ M.D.C. left absorbs up to 20 M.D. (p.207) |
+| Skill system | **differs**: four types, Common / O.C.C. Skill Programs / Electives / Secondary (pp.178, 184-186) — the Heroes Unlimited program shape, not the Rifts O.C.C./Related shape. See below |
+| Skill list | **differs**: 168 skills in 12 categories (pp.187-188); no Computer, Electrical, Mechanical or Pilot categories; Splicers-only skills (Host Armor Combat, War Mount Combat, Pilot Wing Packs, Bio-Comms, Operate Bio-Equipment, Machine Lore, Machine Technology, W.P. Bio-Weapons Light/Heavy, W.P. Armor) |
+| O.C.C. structure | **differs**: Common Skills modifier + Skill Programs + Electives table + Secondary steps (each O.C.C., pp.143-167); no O.C.C. Related; four O.C.C.s M.D.C.; most carry a Bio-E pool |
+| Hand to Hand and combat | **same as rifts**: Basic, Expert, Martial Arts, Assassin, Commando with level 1-15 tables (pp.214-216); cost 1/2/3/3/3 selections; only one style (p.184); strike 1-4 misses, defender wins ties (p.207); modern-gun W.P.s exist for the Technojacker only (pp.216-217). Book slips: p.195 says four choices and lists five; no-H2H gets extra actions at levels 3, 6, 9 on p.214 but 1, 6, 12 on p.210 |
+| Saving throws | **same as rifts** (p.213): disease 14, lethal poison 14, non-lethal 16, drugs 15, insanity 12, psionics 12/10/15, magic 12/16; Horror Factor a separate d20 |
+| P.P.E./I.S.P./magic/psionics | **differs**: none for natives (pp.167-168); see *Zero of these* |
+| Horror Factor | **same as rifts** in shape (d20, first round only); **the book disagrees with itself**: p.210 makes a failed save cost initiative, one attack and the defence against the first attack, recovered by round 2; p.212 makes it cost initiative and one attack, act last, and re-roll each round until saved. Quick Find points to p.210 |
+| Money | **differs**: credits as colour-coded micro-discs, white 1 / coloured 10 / metallic 100 / black 1,000 (p.129); every price is a Trade Value; starting money is two parts per O.C.C. (goods worth NdNx100 + cash) |
+| Experience tables | **same as rifts** in shape: seven ladders to level 15 on p.183 (level 2 at 1,926-2,151; level 15 at 300,001-365,001); award guide p.182 |
+| Alignment | **same as rifts**: seven alignments in three groups, no neutral (pp.178-181) |
+| Nanobot Plague | **new subsystem** (pp.9-12) |
+| Bio-E and Host Armor | **new subsystem** (pp.70-108) |
+| War Mounts | **new subsystem** (pp.109-128) |
+| Per-class Bio-E pools | **new subsystem** (per O.C.C., pp.143-164; Living Body Armor pp.138-139; Wing Packs p.141) |
+| Machine control | **new subsystem**: Technojacker's Meld with Machines (p.164) |
+
+### The skill system in detail
+
+- **Common Skills** (p.184): Basic Mathematics, Speak Native Language, Read &
+  Write Native Language; each O.C.C. adds a flat modifier (-10% to +5%).
+- **O.C.C. Skill Programs** (pp.184-185): 41 named bundles (Basic Military,
+  Bio-Technology, Host Pilot, War Mount Rider, Wingman, Infantryman, Support
+  Man, Saboteur, Medical Doctor, Espionage …), each taken once, each with a
+  per-O.C.C. % bonus. Assassination needs an evil alignment. Some O.C.C.s swap
+  one skill inside a program (Packmaster's Hunter/Trapper trades Zoology for
+  Breed Dogs; Biotic's Domestic trades Wardrobe & Grooming for Bio-Comms).
+- **Electives**: a per-O.C.C. table by category (Any / named skills only /
+  None, with a bonus), count plus level steps; learned only through O.C.C.
+  training.
+- **Secondary** (p.186): base %, no bonus, and a fixed ban list by category —
+  no Espionage at all; Medical, Military, Rogue and Science only a named few;
+  no Acrobatics, Gymnastics, Boxing, Kick Boxing, Wrestling or Hand to Hand;
+  no Machine Technology, Machine Lore, Masonry, Operate Bio-Equipment; no Host
+  Armor Combat, Pilot Wing Packs, War Mount Combat; no W.P. Bio-Weapons,
+  Paired, Lance, Siege; no Bio-Comms or Cryptography; Holistic Medicine costs
+  two picks.
+- **Nanobot-Plague bans**: Machine Technology understands a machine but cannot
+  operate one (p.199); Pick Locks excludes electronic locks (p.191); metal
+  weapons are usable by the Technojacker only (pp.203-204, 216).
+- Skills cap at 98%; new skills start at level 1 (p.186). Penalties:
+  machine/alien tech -30/-40%, bio-tech only -10/-20%, pressure -5 to -30%.
+
+### The Nanobot Plague (pp.9-12)
+
+All metal carries dormant nanobots that wake when a mammal holds or uses it.
+Exempt: precious metals, glass, ceramics, plastics, and the Technojacker
+(pp.10-11). Live N.E.X.U.S. machines are safe to touch; wrecks and salvage
+are not.
+
+- **Four exposure classes** (p.11) set the contact time and a roll bonus:
+  simple metal 1D4+1 melee rounds (+0), complex metal 1D4 rounds (+10%),
+  simple powered one round (+30%), complex powered 4-7 seconds (+50%).
+- **Hostile Response Table** (pp.11-12): d100 + bonus, 15 bands from the item
+  warping (01-10) to a vehicle or robot ejecting its crew and becoming a
+  permanent Machine robot (141-150).
+- **What it forbids a player character**: metal weapons, metal armor, tools,
+  electronics, computers, vehicles, power armor, robot salvage. A player
+  carries Bio-Tech, wood, stone, ceramic, plastic and precious metal only.
+- **Crossing over** (p.13): sealed visitors are safe until opened; cyborgs and
+  bionics suffer worst; non-mammal beings are immune; magic and psionics drop
+  to S.D.C.; rune and enchanted weapons are immune; Techno-Wizard items fall
+  at half speed. Robots and A.I. brought in are subverted in 1D4 minutes
+  (p.168).
+
+**It governs the creator.** The plague is the reason the skill list has no
+Pilot, Computer, Electrical or Mechanical categories, why the Secondary bans
+exist, why the Technojacker is the only class with W.P. Modern Weapons, and why
+the 7 robot weapons and every Rifts gear row are off limits to nine of ten
+O.C.C.s. A Splicers gear picker must offer Splicers gear only, plus the
+Technojacker's robot salvage.
+
+### Bio-E and Host Armor construction (pp.70-108)
+
+Host Armor is a living, bonded suit of M.D.C. armor built by the player for
+the Dreadguard, Outrider and Roughneck. Four steps:
+
+- **Step One, base statistics** (pp.70-72): main body 4D6x10+60, +2D8+8 per
+  level from 2 (render-checked; the layer reads `208+8`); arms 2D6x10+10,
+  legs 3D6x10+10, head 2D6x10+20, each +5 per level; run 60+1D6x10 mph;
+  P.S. 4D6+10 on the Robot table; +1 strike, parry, dodge; no mind of its own.
+- **Step Two, metabolism** (pp.72-76) — eight, each a Bio-E bonus and its own
+  feeding and sleep rules: Carnivore 40, Parasitic 40, Omnivore 30, Vampiric
+  30, Herbivore 20, Lithovore 20, Photosynthetic 15, Thermosynthetic 10.
+- **Step Three, Bio-E** (p.76): M.E. + P.E. + 3D6x10 + the metabolism bonus
+  (the Dreadguard's full armor; Outrider and Roughneck have their own smaller
+  formulas). +1D4x10 per level. Unspent Bio-E is banked but spent only at the
+  next level (p.77). An Engineer may grant 1D4x10; a Librarian at most 10. A
+  destroyed armor means re-rolling it and losing the Bio-E gained by level.
+- **Step Four, enhancements** (pp.77-107): the 135-item catalog.
+
+| group | items | printed pages | with a prerequisite |
+|---|---|---|---|
+| sensory | 23 | 78-82 | 7 |
+| defense | 19 | 82-85 | 6 |
+| anatomical | 19 | 85-88 | 6 |
+| limb | 13 | 89-94 | 3 |
+| legs | 6 | 91 | 1 |
+| flight | 3 | 93 | 0 |
+| tail | 4 | 94-95 | 3 |
+| melee bio-weapon | 9 | 95-103 | 4 |
+| ranged bio-weapon | 33 | 98-106 | 21 |
+| light cell | 2 | 104-105 | 2 |
+| ranged weapon upgrade | 4 | 107 | 4 |
+| **total** | **135** | 78-107 | 57 |
+
+**The shape of a catalog row**, which is what any table must hold:
+
+- a base cost, often a step cost and a cap (5 per pair of eyes; 20 per
+  attribute point, max +6; 15, +5 per extra pair of limbs);
+- a per-location or per-instance count (per hand, per blade, one per arm,
+  max 1 tail);
+- **which constructs may buy it** (Advanced Senses is free on Host Armor and
+  bought by Biotics, Gorehounds and Wing Packs; Enhanced Mental Attributes is
+  Biotics and Gorehounds only);
+- **two prerequisite kinds**: *requires* (Enhanced Hearing needs Advanced
+  Senses; Regeneration Basic → Enhanced → Super) and *replaces*, a growth
+  chain where the new item consumes the old (Casting Thrower 5 → Launcher 10 →
+  Rifle 20 → Cannon 40; Light → Medium → Heavy Bore Cannon; Prehensile Tail →
+  Combat, Stinger or Whip Tail; Chameleon Skin → Stealth Field);
+- **metabolism gates** (Butcher's Organ needs Carnivore; the Casting guns
+  exclude Parasitic, Photosynthetic, Thermosynthetic, Vampiric);
+- anatomical gates (must have a mouth, hand and fingers);
+- damage dice for the weapons, and derived stat changes for the rest (M.D.C.
+  by location, speed, P.S., bonuses).
+
+**Per-level ledger.** Each level rolls new Bio-E; the player spends or banks
+it; a chain advances one step per item per level; nothing is upgraded at
+creation. The worked example (Ralph's armor, pp.107-108) walks all four steps
+and is the natural test fixture.
+
+### War Mounts (pp.109-128)
+
+A War Mount is a living M.D.C. creature with Supernatural P.S., its own
+attacks and bio-weapons, and a Bio-E pool of about 2D10+15 on a generic mount.
+A mount may buy only eyes, other senses, anatomical features, limbs/legs/feet,
+tails and melee bio-weapons from the Host Armor catalog (p.109). Rider and
+mount combine attacks and bonuses. The Outrider's personal mount gets 2D4x10+20
+Bio-E and +12 per level (p.151).
+
+| entry | pages | main body M.D.C. | note |
+|---|---|---|---|
+| Behemoth | 110-113 | 680 | walking artillery, herbivore |
+| Dracos | 113-116 | 880 (three heads 210) | flying troop transport, carnivore |
+| Gorehound | 116-118 | 4D10+180 + P.E. | the Packmaster's dog; lacks War Mount features 1, 4, 6 |
+| Grendel | 118-121 | 420 | bipedal close-combat mount |
+| Horse | 121-122 | none: H.P. 4D6+6, S.D.C. 6D6+12 | ordinary animal, no Bio-E |
+| Mega-Horse | 122 | 2D6x10+50 | M.D.C. animal, not a true War Mount |
+| Leviathan | 122-124 | 750 | amphibious crab, swims 300 mph |
+| Strider | 124-126 | 280 | bipedal raptor, 330 mph |
+| Zephyr | 127-128 | 290 | dragonfly, VTOL, 500 mph |
+
+### Living Body Armor, Wing Packs, Gorehounds and the Biotic's body
+
+The same catalog, bought from **different pools with different group
+limits**, set per O.C.C.:
+
+| construct | pool | groups it may buy |
+|---|---|---|
+| Living Body Armor (pp.138-139) | per O.C.C., 2D6+22 (Biotic) to 5D10+50 (Dreadguard); 1 in 100 production suits carries 2D10+20 | per O.C.C.; typically eyes, other senses, defenses, offensive and ranged weapons, ranged upgrades, Extra M.D.C. (10 Bio-E per 2D6+18) |
+| Archangel's Wing Pack (p.143, p.141) | 2D10+20 sensory + 3D10+35 ranged, +12 per level; a replacement standard pack 5D6+6 | sensory; ranged |
+| Gorehound (p.153) | 6D6+36 each, +1D10+20 per level shared | per the Packmaster block |
+| Biotic's own body (p.146) | 3D4x10+50, then Warlord grants | all Step Four groups |
+| Proto-Host Armor (p.140) | 4D10+40 once | three categories |
+| Outrider/Roughneck Host Armor | class formulas | any Step Four group; four metabolisms only |
+
+### M.D.C.-being O.C.C.s
+
+Biotic, Saint, Scarecrow and Skinjob have **no S.D.C. and no H.P. track of the
+usual kind**: their body is an M.D.C. pool with a per-level gain and a
+regeneration rate. The creator's `mdc_base` field exists, but whether a class
+with M.D.C. *and* H.P. (the book still rolls H.P. for everyone, p.173) renders
+correctly is unverified.
+
+### Technojacker's machine control (p.164)
+
+Meld with Machines: a 25-M.D.C. cable links him to a robot or vehicle, with a
+time limit by size, +2 initiative/strike/parry/disarm with the linked machine,
+88% piloting, +20% speed/leap/range. Plus Nanobot Armor, salvage armor (up to
+six suits a day), Self-Regeneration and Jury-Rigging (56% +3% per level with a
+duration table). This is ordinary O.C.C. ability prose for the creator: it
+fits `special_abilities` and needs no code.
+
+### The Machine as the enemy
+
+The seven N.E.X.U.S. personalities (pp.24-29) grant attacks and bonuses to
+robots under them; the 21 machines and 7 weapons are bestiary. None of it is
+player material except as salvage for the Technojacker. It belongs in the
+Codex (`vehicles`, `gear`), not in any picker.
+
+### How a build-from-parts system fits the creator
+
+**Honest assessment: Bio-E is a points-buy builder the creator does not have.**
+The creator today picks a class, picks skills from pools, picks a Hand to Hand
+style, rolls attributes and lists gear. Nothing in it spends a rolled pool on
+priced parts with prerequisites. The closest catalog shapes do not fit:
+`talents` has one acquire cost and a prerequisite but prices in P.P.E. and is
+Nightbane's; `gear` category `cybernetics` (467 bionic parts) is the closest
+in content but prices in credits with no chain; `morphus_characteristics` is
+a roll table.
+
+A Bio-E builder needs:
+
+1. **Catalog rows** (a new table): name, group, base cost, step cost and cap,
+   per-instance unit, which constructs may buy it, metabolism gates, a
+   `requires` list, a `replaces` link, damage, stat effects, page.
+2. **Pools per construct**: Host Armor, Living Body Armor, Wing Pack,
+   War Mount, each Gorehound, a Biotic's body — each with its own starting
+   dice, per-level gain and group limits, read from the class.
+3. **A per-level ledger**: rolled / spent / banked per level, one chain step
+   per item per level, no upgrades at creation.
+4. **Derived stats**: the construct's M.D.C. by location, speed, P.S. and
+   bonuses after the purchases.
+
+**Order that works**: import the catalog as rows first (it shows in the Codex
+and costs nothing to the builder), and build the builder UI later as its own
+finding. The ten classes can ship before the builder: each states its pools
+as prose in `special_abilities`, exactly as a Rifts class states a bionic
+allowance today.
+
+**What works unchanged**: the attributes roller (3D6, exceptional bonus, the
+standard chart), H.P./S.D.C., alignment, the skill picker over skill rows,
+Hand to Hand (five standard styles), XP ladders through `level_progression`,
+starting money as dice, gear lists for equipment, `special_abilities` and
+`bonuses` for O.C.C. powers.
+
+**What needs code**: the `system` value; the Robot strength table (only in
+Host Armor); skill programs as named bundles (a `skill_programs` key exists
+for Heroes Unlimited, `combine.js` F23(b), but it carries a pick count and a
+bonus, not named contents — whether it can name a bundle is unverified); the
+Secondary ban list; the Bio-E builder; M.D.C.-being classes on the sheet.
+
+### What the creator would need to present Splicers as its own game system
+
+- **G1 — a `splicers` system value.** `GAME_SYSTEMS` in
+  `apps/character-creator/js/class-keys.js` is `['rifts', 'palladium-fantasy',
+  'nightbane', 'heroes-unlimited']`. `db/schema.sql` carries the same list in
+  **ten** CHECK constraints: `campaigns`, `npc_library`, `cities`,
+  `city_themes`, `skill_system_bases`, `psionic_system_costs` (four values)
+  and `gear`, `vehicles`, `notable_npcs`, `creatures` (four plus `both`).
+  `splicers-diff.md` confirmed gear, vehicles and creatures refuse it today.
+  SQLite cannot alter a CHECK: table rebuilds, a `schema-change` job. The
+  `nightbane-core` survey lists the other places a system value lives
+  (labels, pickers, `catalog-fields.js` options, the campaigns route).
+- **Pickers that work unchanged once G1 lands**: attributes, alignment, Hand
+  to Hand, skills (`skills.systems` is free text), gear and vehicles as lists,
+  XP ladders.
+- **G2 — skill programs and the Secondary ban list** (unless the HU block
+  already expresses named bundles).
+- **G3 — Robot P.S. while in Host Armor**: a second strength category that
+  applies only to one construct.
+- **G4 — the Bio-E catalog table** (a schema change).
+- **G5 — the Bio-E builder** (pools, ledger, derived stats).
+- **G6 — M.D.C.-being O.C.C.s** on the sheet.
+- **G7 — Nanobot-Plague gear filter**: a Splicers character's gear picker
+  must refuse metal gear except for the Technojacker.
+
+## Catalog diff
+
+Run against **production** (`--remote`) 2026-12-20, read-only, from this
+worktree with `WORKSHOP_OCR_CACHE` pointing at the shared cache. No
+`--compare`: matched means matched by name; numbers were not diffed.
+
+**Rows citing Splicers in D1: 0** in skills, gear, vehicles, creatures,
+talents, morphus_characteristics, spells, psionic_powers and super_abilities.
+`imported_classes` has no `source_book`; 17 classes mention "Splicer", every
+one as Gene-Splicer (Phase World and HU aliens). No Splicers class is in D1.
+
+| book entries | table | matched (real) | true gaps |
+|---|---|---|---|
+| skills 168 | skills (528) | 135 + 10 false gaps = 145 | 23 |
+| gear 52 | gear (6,182) | 0 | 52 |
+| robots 21 | vehicles (1,080) / creatures (1,175) | 0 / 0 | 21 |
+| robot weapons 7 | gear | 0 | 7 |
+| war mounts 9 | creatures / vehicles | 0 (1 false) / 0 | 9 |
+| classes 10 | imported_classes (979) | 0 | 10 |
+| Bio-E 135 | gear / talents | 0 (6 false) / 0 | 135, no table |
+
+### skills: 135 reuse, 10 false gaps, 23 true gaps
+
+`catalog-diff.mjs --remote --table skills` matched 135 (3 by alias: Tracking,
+Trap & Mine Detection, Identify Plants & Fruits) and missed 33. The 135 are
+reuse of existing Rifts/HU/Nightbane/PF rows; their percentages were not
+compared.
+
+| book prints | catalog holds | verdict |
+|---|---|---|
+| Bartering | Barter | same, 30%/4% |
+| Card Shark | Cardsharp | same, 24%/4% |
+| Gambling | Gambling (Standard) | same, 30%/5% |
+| Breaking Horses | Breaking/Taming Wild Horse | same, 20%/5% |
+| Horsemanship | Horsemanship: General | same, 40%/4% |
+| Herding | Herding Cattle | same, 30%/5% |
+| Brewing: Basic | Brewing | same, 25%/5% |
+| Kayaking & Canoes | Boat: Paddle Types/Canoe/Kayak | same; per level 4% vs 5% disagrees |
+| Speak Native Language | Language: Native Tongue | same concept; 88%/1% vs 98%/0 — **needs a ruling** |
+| Read & Write Native Language | Literacy: Native Language | same concept; 80%/2% vs 40%/5% — **needs a ruling** |
+
+**True gaps (23):** Bio-Comms, Vital Points, Dentistry, Blind Fighting,
+Resist Torture, Sleight of Hand (Palming is different), Use & Recognize
+Poison, Genetics (Genetic Engineering is 20%/5%, the book 30%/3%), Machine
+Lore, Machine Technology, Operate Bio-Equipment, Horsemanship: Racing, Host
+Armor Combat, Pilot Wing Packs, Seamanship, Teamster, War Mount Combat, W.P.
+Armor, W.P. Battle Axe, W.P. Bio-Weapons: Heavy, W.P. Bio-Weapons: Light, W.P.
+Modern Weapons (Guns), W.P. Reverse Stroke.
+
+**Three need a page read before they are rows:** Horsemanship: Racing may be a
+sub-option of Horsemanship (read p.200); W.P. Battle Axe against the existing
+W.P. Axe (read p.203); Genetics against Genetic Engineering (numbers differ).
+
+### gear: 52 + 7, all new
+
+Equipment chapter: matched 0, missing 52. Near names that are different
+items: Shard Pistol/Rifle vs the Techno-Wizard TW Shard guns; TNT vs Dynamite;
+Dragon Scale Armor vs Dragon-Skin Armor; Plastic Armor vs Plastic Plated
+Armor. The 7 robot weapons: matched 0, missing 7.
+
+### machines: 21 new, and they belong in `vehicles`
+
+Rifts robots and drones live in `vehicles` (`vehicle_class` robot 163, drone
+65, borg 57); `creatures` holds one robot. 21 missing from both. Near names
+(Nex-Android / H.D. Android, Assault Slayer / CS Slayer, Land Dominator /
+Dominator) are different machines.
+
+### war mounts: 9 new
+
+`creatures` matched 1 — **false**: Leviathan matched the Lemuria Leviathan
+(Rifts World Book 32, pp.208-210), a different creature. `vehicles` matched 0.
+Real result 9 gaps. The Warlords of Russia True Megahorse is not the Splicers
+Mega-Horse; production has no plain Horse creature row.
+
+### classes 10, Bio-E 135
+
+All ten O.C.C.s are gaps; nearest names (Bionics, Dreadlor, Techno-Wizard) are
+unrelated. The Bio-E catalog matched 6 gear rows by name, **all false**
+(Motion Detection, Sonar, Prehensile Tail, Nightvision Eyes, Underwater Eyes,
+Horns — Rifts bionics and gear), and 0 talents. No table can hold a
+points-buy row: 135 gaps behind a schema change.
+
+## Extraction plan
+
+**Proposed, not agreed.** Nothing below is armed; each batch waits on Nate.
+
+1. **Registry** — done in this branch (`books.json` `splicers`, offset +1,
+   223 printed pages, and its `book-registry.js` entry).
+2. **Schema: the `splicers` system value** (G1) — first, because gear,
+   vehicles and creatures refuse it today. A `schema-change` PR on its own.
+3. **Skills**: the 23 true gaps (after the three page reads), with the two
+   Native Language rulings; the 145 matches get `splicers` added to
+   `skills.systems`.
+4. **Gear**: the 52 equipment-chapter rows (pp.129-142) and the 7 robot
+   weapons (pp.63-64), system `splicers`.
+5. **Machines into `vehicles`**: the 21 (pp.29-62), following the Rifts
+   robot convention.
+6. **War Mounts**: the 9 (pp.109-128) — `creatures` or `vehicles` is a ruling
+   (Rifts living mounts are creatures); the Horse is plain stock.
+7. **The ten O.C.C.s** (pp.143-167): skill programs written per G2's answer;
+   Bio-E pools in `special_abilities` prose until the builder exists; the
+   four NPCs of pp.67-70 as notable NPCs with them.
+8. **The Bio-E catalog** (135, pp.78-107) — once G4's table exists.
+
+Deliberately left:
+
+- Setting prose (pp.6-23, 65-69) — lore, not catalog rows; the Codex can
+  point at the pages.
+- The seven Machine personalities (pp.24-29) — lore, no player use.
+- Patrol tables (pp.64-65), robot critical-damage and missile tables
+  (pp.219-223) — GM tables.
+- The Host Armor builder UI — waits on its own finding (G5).
+- Engineer and Librarian — NPC-only by the book's own list.
+
+## Gaps to file
+
+For `BOOK-INGEST-AUDIT.md` (not edited here):
+
+1. **A `splicers` system value** — `GAME_SYSTEMS` plus ten CHECK constraints;
+   a table-rebuild schema change.
+2. **A points-buy catalog table** for Bio-E items — cost, step, cap, unit,
+   construct list, metabolism gate, requires, replaces, damage, effects.
+3. **A Bio-E builder** — pools per construct, per-level ledger (rolled /
+   spent / banked, one chain step per level, no creation upgrades), derived
+   stats.
+4. **Per-class Bio-E pools** — Wing Pack, War Mount, Gorehounds (a growing
+   count with a shared per-level pool), the Biotic's own body, Living Body
+   Armor; each with its own group limits.
+5. **M.D.C.-being O.C.C.s on the sheet** — four classes whose body is an
+   M.D.C. pool with regeneration, while H.P. is still rolled.
+6. **Skill programs as named bundles, and the Secondary ban list** — only if
+   the HU `skill_programs` block cannot name a bundle's contents; check first.
+7. **Robot P.S. as a construct-bound strength category** — applies only while
+   the pilot wears Host Armor.
+8. **P.E.-fuelled weapons and the Electro-Pulse impairment tables** — the
+   Bio-Energy guns add the shooter's P.E. to damage and drain the user; the
+   Electro-Pulse Gun does no damage but rolls on robot-impairment tables
+   (pp.132-136). Neither has a gear field.
+9. **Horror Factor wording** — the book prints two different failure
+   penalties (p.210 vs p.212); a ruling, then a note on whichever the sheet
+   shows.
+
+## Open questions for Nate
+
+1. **Present Splicers as its own system?** Recommended: yes, `splicers`, as
+   Nightbane and Heroes Unlimited are. The alternative, tagging it `rifts`,
+   would put Rifts gear and Rifts skills in front of a character the
+   Nanobot Plague forbids them to.
+2. **Import before the builder exists?** Recommended: yes — skills, gear,
+   machines, mounts and the ten classes first, pools as prose; the Bio-E
+   catalog table and the builder as their own findings.
+3. **Horror Factor**: p.210 (penalty ends by round 2) or p.212 (re-roll each
+   round until saved)? Quick Find points to p.210.
+4. **Native Language skills**: reuse `Language: Native Tongue` and
+   `Literacy: Native Language` with the catalog's numbers, or add
+   Splicers-distinguished rows with the book's 88%/1% and 80%/2%?
+5. **War Mounts in `creatures` or `vehicles`?**
+
+## Ledger
+
+| date | branch | what went in |
+|---|---|---|
+| 2026-12-20 | `pal/docs/splicers-survey` | registered in books.json (offset +1, 223 printed pages), survey written; nothing imported |
+
+### What remains
+
+Nothing is imported, so `source-coverage.mjs` has no rows citing this book.
+The backlog it reports is the whole catalog's, and **none of it is this
+book's**:
+
+```text
+BACKLOG       rows an importer created and nobody finished
+  gear stubs            13   description still says STUB — created by class import
+  skill stubs            6   created by an import and never given a base %, a bonus or a note
+  spell stubs           58   level 0 and 0 P.P.E.
+  psionic stubs          3   0 I.S.P.
+  spell text missing     1   nothing for the codex to show
+  psionic text missing   0   nothing for the codex to show
+```
