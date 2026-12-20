@@ -618,6 +618,19 @@
       "note": "A sourcebook for Heroes Unlimited 2ND EDITION by its own cover, copyright page (cache p003) and title page (cache p004), NOT for the Revised first edition registered as heroes-unlimited-core; every rules pointer in it is a page of HU2. Copyright 2003, Cat. No. 520; the copyright page prints PDF Edition November 2017 and no printing line. Cached 2026-12-18 from its TEXT LAYER, 104 PDF pages. Offset +1 verified by folio, one region: off renders at printed 2, 19, 47, 68 and 95, and off the cache text on every text page from p002 to p097 (folios 10-19 are spaced in the layer, as 1 0 to 1 9). printed_pages is 95, the last page of content (cache p096); ocr-book.py measured 96, which is a numbered house ad (cache p097), and cache p098-p103 are unnumbered ads and an order form, p104 the back cover. Cache p001 is the cover; p007 and p079 (printed 6 and 78) are full-page art with no text. welded_pages 5 (1, 3, 98, 100, 101), none of them content; corrupt_pages 1 (p97, the ad); substituted_digits reports none BUT the layer writes the D of a dice expression as 0 or O (2D6 as 206, 1D4+2 as 1 0 4+2), spaces digits apart (1 0 0 for 100) and writes I.Q. as La. or 1.0. - the ink is clean, so read any number off a render. See apps/character-creator/docs/surveys/mutant-underground.md."
     },
 
+    "mystic-china": {
+      "title": "Mystic China",
+      "published": 1995,
+      "aliases": [
+        "Mystic China (Ninjas & Superspies sourcebook)"
+      ],
+      "source_pdf": "Mystic China.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 208,
+      "page_offset": 1,
+      "note": "Cached 2026-12-20 from its TEXT LAYER (210 cache pages, median 4,682 chars/page). First printing February 1995 (cache p003). A sourcebook for Ninjas & Superspies and Heroes Unlimited, with Beyond the Supernatural and Rifts named as compatible on its cover (cache p002); NOT Rifts World Book 24/25 China, which adapt much of it to Rifts and are registered separately as china-1 and china-2. Offset +1 verified by folio - cache p005 reads 4, p150 reads 149, p207 reads 206 - with no region disagreeing. printed_pages is 208, the reading list on the last numbered page; cache p210 is the back cover. welded_pages 13 (the contents and quick find among them), corrupt_pages 8, substituted_digits 10 pages. No production row cited this book on 2026-12-20. See apps/character-creator/docs/surveys/mystic-china.md."
+    },
+
     "mystic-russia": {
       "title": "Rifts World Book 18: Mystic Russia",
       "published": 1998,
@@ -662,6 +675,21 @@
       "printed_pages": 240,
       "page_offset": 1,
       "note": "Cached 2026-09-12 from its TEXT LAYER, median 3,925 chars/page. Offset verified by folio at three points rather than taken from the vote - cache p005 reads 4, p121 reads 120, p241 reads 240. printed_pages is 240, the last NUMBERED folio, and the book's own content ends well before it: printed 233 is the Experience Tables and 234-240 are blank character record sheets and a trademark page. Cache p242-p248 are Palladium house ads the book does not number. THE FIRST BOOK HERE THAT IS NEITHER RIFTS NOR PALLADIUM FANTASY - Nightbane is its own game. THIS SENTENCE USED TO SAY no catalog row could cite it until `system` accepted a third value; that stopped being true with the 2026-09-16 gear import, and measured --remote on 2026-09-22 production holds 963 catalog rows - 663 gear, 173 morphus characteristics, 39 spells, 35 vehicles, 25 talents, 15 creatures, 6 skills, 4 psionic powers and 3 skill system bases - plus 19 published classes (BOOK-INGEST-AUDIT F104). See apps/character-creator/docs/surveys/nightbane-core.md. substituted_digits is 45 PAGES, the third fault class in book-survey 0 - a render does not fix it, the damage is in the ink - and it lands on cache p036-p193 - the Morphus tables and the Money: lines of the class entries - and on NONE of the equipment chapter. CORRECTED 2026-09-16 by the gear import: printed 204-232 carries a digit cipher in its TEXT LAYER (`$ 1 1 00.00`, `l 6lbs`, `I l Omph`) that this detector does not flag, and 150-220 dpi renders of every one of those pages read it clean. welded_pages is 8 and corrupt_pages 12 pages, four of them (205, 206, 209, 216) inside the weapons chapter. source_pdf_dir was Downloads and NOT the workshop books directory every OTHER entry here names; the PDF was MOVED there on 2026-09-12 in PR #992 and this field was repointed with it, so all twenty-three entries now name one directory and every recorded source_pdf resolves to a file on disk. A count is still deliberately not stated, because it moves with the next book."
+    },
+
+    "ninjas-and-superspies": {
+      "title": "Revised Ninjas & Superspies",
+      "published": 1990,
+      "aliases": [
+        "Ninjas & Superspies",
+        "Ninjas and Superspies",
+        "N&S"
+      ],
+      "source_pdf": "NinjasSuperspies Revised.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 176,
+      "page_offset": 1,
+      "note": "Cached 2026-12-20 from its TEXT LAYER (184 cache pages, median 5,435 chars/page). Revised Edition copyright 1990, PDF Edition July 2017 (cache p003). ITS OWN PALLADIUM GAME, a fifth beside Rifts, Palladium Fantasy, Nightbane and Heroes Unlimited, which the cover declares compatible with Heroes Unlimited and After the Bomb. Offset +1 verified by folio at the start, middle and tail - cache p010 reads 9, p100 reads 99, p150 reads 149, p170 reads 169, p176 reads 175, p177 reads 176 - and no region disagrees. The book's own content ends at printed 172 (glossary); printed 173 (cache p174) is the character sheet and printed 174-176 are house ads the book numbers. printed_pages is 176, the last numbered folio, and the manifest's 175 is one short. Cache p178-p184 are unnumbered 2012-2017 Palladium ads, an order form and the back cover. welded_pages 11, corrupt_pages 9 (mostly the weapons chapter, printed 143-158), substituted_digits 16 pages. No production row cited this book on 2026-12-20. See apps/character-creator/docs/surveys/ninjas-and-superspies.md."
     },
 
     "northern-gun-1": {
