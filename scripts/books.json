@@ -1045,6 +1045,22 @@
       "note": "Cached 2026-08-28 from its TEXT LAYER, median 5,468 chars/page. Offset verified by folio: 190 pages agree, the 2 that do not are contents pages. Surveyed 2026-09-10; apps/character-creator/docs/surveys/spirit-west.md is the record of what cites it."
     },
 
+    "splicers": {
+      "title": "Splicers Role-Playing Game",
+      "published": 2004,
+      "aliases": [
+        "Splicers",
+        "Splicers RPG",
+        "Splicers Core",
+        "Splicers Role-Playing Game"
+      ],
+      "source_pdf": "Splicers - Core.pdf",
+      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "printed_pages": 223,
+      "page_offset": 1,
+      "note": "ITS OWN PALLADIUM GAME, not a Rifts book: copyright 2004, First Printing October 2004 (printed 2). Cached from its TEXT LAYER, 226 PDF pages. Offset +1 verified 2026-12-20 by folio on every folio-bearing cache page p003-p225 - one region, no exceptions (cache p003 reads 2, p101 reads 100, p170 reads 169, p224 reads 223). printed_pages is 223, the last page with content (robot damage and missile tables, cache p224); ocr-book.py measured 224, which is the last folio and sits on a Beyond the Supernatural house ad (cache p225). Cache p001 is the cover, p226 the back cover; contents and Quick Find are printed 4-5 (cache p005-p006). welded_pages 5 (p071, p075, p111, p188, p224), corrupt_pages 7 pages at 1 glyph each, substituted_digits 78 pages, worst p224 (20) and p123 (12): read every figure as the dice expression it can only be (2D4xlO is 2D4x10, SOOmph is 500mph). See apps/character-creator/docs/surveys/splicers.md."
+    },
+
     "splynn": {
       "title": "Rifts World Book 21: Splynn Dimensional Market",
       "published": 1999,
