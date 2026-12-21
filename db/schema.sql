@@ -514,7 +514,15 @@ CREATE TABLE IF NOT EXISTS pending_power_picks (
   -- 6, 9, 12 and 15. Its option list rides in `from_names`, which already
   -- existed, so this too is a CHECK widening and not a new column. A kind of
   -- its own because it is spent into `characters.abilities`, not `powers`.
-  kind TEXT NOT NULL CHECK (kind IN ('spell', 'psionic', 'talent', 'talent_purchase', 'ability')),
+  --
+  -- `martial_art_power` arrived with migration 100 (plan sys-04 row 12): the
+  -- Martial Art Power picks a Ninjas & Superspies form grants at set levels
+  -- (printed 82-113; the Worldly martial artist's extras at 6 and 10). A kind
+  -- of its own rather than an `ability` with `from_names`, because it is spent
+  -- into `characters.powers` (type `martial_art`), not `abilities`. Quoted in
+  -- backticks here, never single quotes: this comment is part of the CREATE's
+  -- text in sqlite_master, which the seed guard below searches.
+  kind TEXT NOT NULL CHECK (kind IN ('spell', 'psionic', 'talent', 'talent_purchase', 'ability', 'martial_art_power')),
   -- JSON array of SPELL levels this grant may draw from; NULL is unrestricted,
   -- and always NULL for a psionic grant. Copied from the class at grant time,
   -- as pending_skill_picks copies its categories.
@@ -571,6 +579,12 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '090-pending-power-picks-ability.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pending_power_picks'
                 AND instr(sql, '''ability''') > 0);
+
+-- 100 the same way, on its own value.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '100-pending-power-picks-martial-art-power.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pending_power_picks'
+                AND instr(sql, '''martial_art_power''') > 0);
 
 -- Things a table hands out that no class schedule granted: a patron teaches a
 -- skill, an artefact confers a power, an implant adds S.D.C. The G.M. usually

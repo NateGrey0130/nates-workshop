@@ -5783,7 +5783,54 @@ section('A class ability picked at set levels (BOOK-INGEST-AUDIT F116)');
     /const want = abilityGroupAllowance\(g, 1\);/.test(npcSrc));
   const schemaSrc = readFileSync(join(appDir, '..', '..', 'db', 'schema.sql'), 'utf8');
   check('schema.sql admits the kind a fresh database needs',
-    /kind TEXT NOT NULL CHECK \(kind IN \('spell', 'psionic', 'talent', 'talent_purchase', 'ability'\)\)/.test(schemaSrc));
+    /kind TEXT NOT NULL CHECK \(kind IN \('spell', 'psionic', 'talent', 'talent_purchase', 'ability', 'martial_art_power'\)\)/.test(schemaSrc));
+}
+
+// A Ninjas & Superspies form grants Martial Art Power picks at set levels, and
+// each banks in `pending_power_picks` as kind 'martial_art_power' (migration
+// 100, plan sys-04 row 12). Run, not read: a fresh database built from
+// schema.sql must take the row and still refuse a kind nobody declared, and the
+// migration must carry an existing table's rows across its rebuild.
+section('pending_power_picks admits a Martial Art Power pick (migration 100)');
+{
+  const dbDir = join(appDir, '..', '..', 'db');
+  const bank = (db, kind) => {
+    try {
+      db.prepare('INSERT INTO pending_power_picks (character_id, granted_at_level, count, kind) VALUES (1, 6, 1, ?)').run(kind);
+      return true;
+    } catch { return false; }
+  };
+  const fresh = new DatabaseSync(':memory:');
+  fresh.exec(readFileSync(join(dbDir, 'schema.sql'), 'utf8'));
+  fresh.exec('PRAGMA foreign_keys = OFF');
+  check('a database built from schema.sql banks a martial_art_power pick', bank(fresh, 'martial_art_power'));
+  check('and still refuses a kind nobody declared', !bank(fresh, 'martial_art'));
+  check('and records migration 100 as applied, by its guarded seed line',
+    fresh.prepare("SELECT count(*) AS n FROM schema_migrations WHERE filename = '100-pending-power-picks-martial-art-power.sql'").get().n === 1);
+  fresh.close();
+
+  // The table as 090 left it, holding rows, then 100 applied over it.
+  const old = new DatabaseSync(':memory:');
+  old.exec('PRAGMA foreign_keys = OFF');
+  old.exec(`CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY);
+    CREATE TABLE pending_power_picks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, character_id INTEGER NOT NULL, granted_at_level INTEGER NOT NULL,
+      count INTEGER NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('spell', 'psionic', 'talent', 'talent_purchase', 'ability')),
+      spell_levels TEXT, spell_traditions TEXT, categories TEXT, slot INTEGER NOT NULL DEFAULT 0,
+      from_names TEXT, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), claimed_at TEXT);
+    INSERT INTO pending_power_picks (character_id, granted_at_level, count, kind, spell_levels, from_names)
+      VALUES (1, 2, 2, 'spell', '[1,2]', NULL), (1, 4, 1, 'talent', NULL, NULL), (2, 3, 1, 'ability', NULL, '["Vanish"]');`);
+  check('before migration 100 the old table refuses the kind', !bank(old, 'martial_art_power'));
+  old.exec("DELETE FROM pending_power_picks WHERE kind = 'martial_art_power'");
+  const dump = () => JSON.stringify(old.prepare('SELECT * FROM pending_power_picks ORDER BY id').all());
+  const before = dump();
+  old.exec(readFileSync(join(dbDir, 'migrations', '100-pending-power-picks-martial-art-power.sql'), 'utf8'));
+  check('migration 100 carries every existing row across the rebuild, unchanged', dump() === before, dump());
+  check('and the rebuilt table banks a martial_art_power pick', bank(old, 'martial_art_power'));
+  check('and the index came back',
+    old.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'index' AND name = 'idx_pending_power_picks_character'").get().n === 1);
+  old.close();
 }
 
 // The sheet's banked panel draws the wizard's Roll d100 for a band-named
