@@ -165,6 +165,9 @@ export function freshState() {
     martialFormCatalog: [],
     // The `martial_art_powers` rows (migration 097), as catalogs.js sends them.
     martialPowerCatalog: [],
+    // The `bio_e_items` rows (migration 101) the Bio-E step offers, as
+    // catalogs.js sends them.
+    bioECatalog: [],
     // The catalogs as fetched, before a game system's own numbers are applied.
     skillCatalogRaw: [], psiCatalogRaw: [], skillSystemBases: [], psionicSystemCosts: [],
     // Picker filter text. Transient view state, never persisted in a draft —
@@ -219,7 +222,7 @@ export const SESSION_KEYS = [
   'classMissing', 'classes', 'rcc', 'traitTables', 'traitError', 'savedId', 'saving',
   'skillCatalog', 'items', 'campaigns', 'existing', 'itemRedirects', 'spellCatalog',
   'psiCatalog', 'superCatalog', 'me', 'isAdmin', 'talentCatalog', 'totemCatalog', 'martialFormCatalog',
-  'martialPowerCatalog',
+  'martialPowerCatalog', 'bioECatalog',
   'skillCatalogRaw', 'psiCatalogRaw', 'skillSystemBases', 'psionicSystemCosts', 'gearFilter',
   'relatedFilter', 'secondaryFilter', 'spellFilter', 'psiFilter', 'superFilter', 'talentFilter',
   'classFilter', 'classTagFilter', 'occTagFilter',

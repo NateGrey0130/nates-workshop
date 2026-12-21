@@ -447,7 +447,7 @@ th {
    not .rail: .sheet-grid.rail is a different thing on the sheet. */
 .stepper { margin: 0; }
 .stepper .step-rail {
-  display: grid; grid-template-columns: repeat(12, 1fr);
+  display: grid; grid-template-columns: repeat(13, 1fr);
   gap: 2px 6px;
 }
 .stepper .step-rail .st {
@@ -2055,6 +2055,21 @@ input.class-boosted { border-bottom-width: 2px; }
    would cut it off. */
 .review-forms { margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .review-forms li { padding: 2px 0; }
+
+/* The Bio-E step: one table per enhancement group, so the cost and button
+   columns are fixed or each group lines them up somewhere else. */
+.bio-e-construct + .bio-e-construct { margin-top: 18px; }
+.bio-e-items { table-layout: fixed; width: 100%; }
+.bio-e-items td:nth-child(2) { width: 5em; text-align: right; }
+.bio-e-items td:nth-child(3) { width: 8em; text-align: right; }
+/* At phone width those two took 169 of 280px and wrapped an item's name to
+   five lines; "Give back" is 65px and its cell's padding 20, so 7em holds
+   it on one line. */
+@media (max-width: 620px) {
+  .bio-e-items td:nth-child(2) { width: 3.5em; }
+  .bio-e-items td:nth-child(3) { width: 7em; }
+  .bio-e-items button { white-space: nowrap; }
+}
 #review-age { margin-top: 6px; }
 
 /* The specific rules a failed save broke, under the summary. */
