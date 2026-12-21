@@ -2,6 +2,7 @@
 
 import { getUserEmail, unauthorized } from './_lib/auth.js';
 import { jsonWithEtag } from './_lib/etag.js';
+import { systemsSeenBy } from '../../../apps/character-creator/js/class-keys.js';
 
 export async function onRequestGet({ request, env }) {
   if (!getUserEmail(request)) return unauthorized();
@@ -16,8 +17,13 @@ export async function onRequestGet({ request, env }) {
   // book is for, so every one of the 34 items from the first real import landed
   // NULL and was invisible here, while the wizard (which passes no system at
   // all) showed them. Same catalog, two different answers.
+  //
+  // A game may also see another game's gear (ALSO_SEES in js/class-keys.js):
+  // Dead Reign, Beyond the Supernatural and Ninjas & Superspies reuse Heroes
+  // Unlimited's and Nightbane's equipment by name, and no row is retagged.
+  const seen = system ? systemsSeenBy(system) : [];
   const stmt = system
-    ? env.DB.prepare(`SELECT ${cols} FROM gear WHERE system IS NULL OR system = ? OR system = 'both' ORDER BY name`).bind(system)
+    ? env.DB.prepare(`SELECT ${cols} FROM gear WHERE system IS NULL OR system IN (${seen.map(() => '?').join(', ')}) OR system = 'both' ORDER BY name`).bind(...seen)
     : env.DB.prepare(`SELECT ${cols} FROM gear ORDER BY name`);
   const { results } = await stmt.all();
 
