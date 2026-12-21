@@ -448,7 +448,7 @@ th {
 .stepper { margin: 0; }
 .stepper .step-rail {
   display: grid; grid-template-columns: repeat(12, 1fr);
-  gap: 2px;
+  gap: 2px 6px;
 }
 .stepper .step-rail .st {
   display: block; width: 100%; text-align: left;
@@ -457,7 +457,7 @@ th {
   border-bottom: 3px solid transparent;
   border-radius: 0;
   font-family: var(--font-display); font-stretch: 75%;
-  font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: clamp(10px, 1vw, 12px); letter-spacing: 0.02em; text-transform: uppercase;
   font-weight: 300; color: var(--text-muted);
 }
 /* The step number, which was already in the label as "1. System" and could not
@@ -494,6 +494,11 @@ th {
    mismatch: it closes because family and size now match, not because this
    declaration survives. */
 .stepper .step-rail button.st { line-height: inherit; }
+/* A <button> centres its content vertically and a <span> does not, so once
+   MARTIAL ARTS wrapped to two lines and made the rail taller, every reached
+   step (a button) sat lower than every unreached one (a span). A column flex
+   box starts the button's number and label at its top, as the span's are. */
+.stepper .step-rail button.st { display: flex; flex-direction: column; justify-content: flex-start; }
 .stepper .step-rail .st.done {
   font-weight: 600; color: var(--text-primary);
   border-bottom-color: var(--border-strong); cursor: pointer;
@@ -579,13 +584,16 @@ th {
 
    font-size: 0 hides the text without display:none, so the <button> keeps
    its accessible name and a screen reader still reads the step. */
-/* ELEVEN steps since the Morphus joined (survey D5), and the longest label -
-   ADVANCEMENT - measured exactly its 86px column at a 1024px viewport, 2px from
-   touching DETAILS, and past it below that. Between here and the phone rail
-   the labels step down a size rather than run into each other. */
-@media (min-width: 901px) and (max-width: 1100px) {
-  .stepper .step-rail .st { font-size: 13px; letter-spacing: 0.02em; }
-}
+/* TWELVE steps since Martial Arts joined (plan sys-04 row 10), and the label
+   size above is set by the longest single word, ADVANCEMENT, in the current
+   step's 900 weight. Measured 2026-12-21: about 6.9px per pixel of font, so
+   15px wanted 103px against a 91px column at the wizard's 1180px cap, and 13px
+   overran a 78px column at a 1024px viewport, and with a 2px gap a label that
+   filled its column read as one word with the next (MARTIAL ARTS EQUIPMENT).
+   So the columns are 6px apart and clamp(10px, 1vw, 12px) keeps ADVANCEMENT
+   inside its column from about 1000px up, and within the gap at 901px (the
+   phone rail below hides the text). MARTIAL ARTS is two words and wraps
+   when it must; see button.st below. */
 @media (max-width: 900px) {
   .stepper .step-rail { gap: 3px; }
   /* Every bar needs a track, or the pattern is not ten bars - it is however
@@ -2032,6 +2040,13 @@ input.class-boosted { border-bottom-width: 2px; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 @media (max-width: 620px) { .review-col { min-width: 100%; } }
+/* Review's martial art forms, one per line with its combat line under it. Set
+   like the lists beside it: no bullet hanging past the panel's edge, the list
+   lists' 13px, and the combat line allowed to wrap where a .review-col li
+   would cut it off. */
+.review-forms { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.review-forms li { padding: 2px 0; }
+#review-age { margin-top: 6px; }
 
 /* The specific rules a failed save broke, under the summary. */
 .err-list { margin: 6px 0 0 18px; font-size: 13px; color: var(--danger); }

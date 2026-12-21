@@ -332,7 +332,7 @@ function validQuiz(answers) {
 }
 
 // ---------- draft persistence ----------
-// Eleven steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
+// Twelve steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
 // it, and a roll is the one thing you cannot honestly redo — you either accept
 // different numbers or re-roll until you like them.
 //
@@ -604,7 +604,7 @@ function renderHome() {
     </div>
     <p class="muted">${S.existing.length
       ? `You have <a href="/apps/character-sheet/">${S.existing.length} character${S.existing.length === 1 ? '' : 's'}</a> to play.`
-      : 'Eleven steps, and the dice decide most of them.'}</p>
+      : `${STEPS.length} steps, and the dice decide most of them.`}</p>
     ${S.isAdmin ? `<h3>Admin</h3>
     <p class="small"><a href="/apps/codex/catalog.html">✏️ Edit catalogs</a>
       <span class="muted">— fix skills, spells, psionics and gear by hand</span></p>` : ''}

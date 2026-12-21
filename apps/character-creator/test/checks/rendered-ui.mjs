@@ -1213,6 +1213,30 @@ export async function run() {
     check('it is marked by a dashed rule instead',
       /border-bottom-style: dashed/.test(naRule), '.na has lost its dashed border');
 
+    // Twelve columns since Martial Arts (plan sys-04 row 10b, seen 2026-12-21):
+    // at 15px ADVANCEMENT ran past its column at the wizard's widest, with 2px
+    // between labels MARTIAL ARTS and EQUIPMENT read as one phrase, and a
+    // wrapped label left every reached step (a <button>, which centres) lower
+    // than every unreached one (a <span>). The measurements are in the CSS
+    // comment above the phone rail.
+    const stRule = css.match(/\.stepper \.step-rail \.st \{[^}]*\}/)?.[0] || '';
+    const maxFont = Number(stRule.match(/font-size: clamp\([^,]+,[^,]+,\s*(\d+)px\)/)?.[1]);
+    check('the rail labels are capped at 12px, so ADVANCEMENT fits a twelfth of the wizard',
+      maxFont > 0 && maxFont <= 12, `the label rule is ${stRule.match(/font-size:[^;]*/)?.[0] || 'missing'}`);
+    check('and the columns are at least 6px apart',
+      Number(css.match(/\.stepper \.step-rail \{[^}]*gap: \d+px (\d+)px/)?.[1]) >= 6,
+      'the rail column gap is under 6px');
+    check('and a reached step starts its label at the top, as an unreached one does',
+      /\.stepper \.step-rail button\.st \{[^}]*flex-direction: column;[^}]*justify-content: flex-start/.test(css),
+      'button.st centres its content again');
+    // The home page said "Eleven steps" after the twelfth joined.
+    check('the home page counts the steps from STEPS, not in a word',
+      /\$\{STEPS\.length\} steps, and the dice/.test(app), 'the home sentence hardcodes a step count');
+    // Review's forms were a browser-default <ul>: a bullet past the panel's
+    // edge and text larger than the lists beside it.
+    check('Review lists its martial art forms without a bullet',
+      /\.review-forms \{[^}]*list-style: none/.test(css), '.review-forms has no rule');
+
     // The strip carries what used to be two paragraphs under the stepper.
     check('the greyed-step sentence lives in the summary strip',
       /class="ws-note"/.test(app) && !/class="attr-note"[^`]*does not apply/.test(app),
