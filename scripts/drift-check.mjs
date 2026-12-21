@@ -258,9 +258,12 @@ console.log(`caches:       ${presentSlugs.length} of ${registeredSlugs.length} r
 // heading the book prints over the species' stat block - "Feathered Death".
 // `martial_art_powers` too (migration 097): its `name` is the heading the book
 // prints over each power's entry, as a Talent's is. `martial_art_forms` too
-// (migration 098): a form's `name` is the heading over its entry.
+// (migration 098): a form's `name` is the heading over its entry. And
+// `bio_e_items` (migration 101): an enhancement's `name` is the heading Splicers
+// prints over its entry.
 const CITATION_TABLES = ['spells', 'psionic_powers', 'skills', 'super_abilities', 'talents',
-  'martial_art_powers', 'martial_art_forms','morphus_characteristics', 'notable_npcs', 'creatures'];
+  'martial_art_powers', 'martial_art_forms', 'bio_e_items', 'morphus_characteristics', 'notable_npcs',
+  'creatures'];
 const citationRows = new Map();   // slug -> [{ table, name }]
 for (const table of CITATION_TABLES) {
   for (const r of d1(`SELECT name, source_book FROM ${table} WHERE source_book IS NOT NULL`)) {

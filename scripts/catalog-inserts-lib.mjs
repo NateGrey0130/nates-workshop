@@ -26,7 +26,7 @@ import { statements } from './sql-statements.mjs';
 // The UNIQUE key of each catalog table, read from db/schema.sql on 2026-09-24.
 export const CATALOG_KEYS = {
   gear: ['slug'], vehicles: ['slug'], creatures: ['slug'], notable_npcs: ['slug'],
-  enchantments: ['slug'], totems: ['slug'],
+  enchantments: ['slug'], totems: ['slug'], bio_e_items: ['slug'],
   skills: ['name'], spells: ['name'], psionic_powers: ['name'],
   super_abilities: ['name'], talents: ['name'], martial_art_powers: ['name'],
   martial_art_forms: ['name', 'system'],

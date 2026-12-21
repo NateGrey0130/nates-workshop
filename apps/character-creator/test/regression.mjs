@@ -6334,6 +6334,7 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     talents: ['talents', 'name'],
     martialArtPowers: ['martial_art_powers', 'name'],
     martialArtForms: ['martial_art_forms', 'name'],
+    bioEItems: ['bio_e_items', 'slug'],
     // Keyed on `key`, not `name`: a Morphus entry's name repeats across tables
     // (migration 068), so a retired name would match rows in other tables.
     morphus: ['morphus_characteristics', 'key'],
