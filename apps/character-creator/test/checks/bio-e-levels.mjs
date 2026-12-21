@@ -37,16 +37,18 @@ const CATALOG = [
     constructs: null, metabolisms: null, requires: null, replaces: null },
   { slug: 't-gun', name: 'T Gun', grp: 'ranged', cost: 30, step_cost: null, cap: null,
     constructs: '["host-armor"]', metabolisms: null, requires: '["t-eyes"]', replaces: null },
-  { slug: 't-gun2', name: 'T Gun II', grp: 'ranged-upgrade', cost: 15, step_cost: null, cap: null,
+  { slug: 't-gun2', name: 'T Gun II', grp: 'ranged-upgrade', cost: 10, step_cost: null, cap: null,
     constructs: '["host-armor"]', metabolisms: null, requires: null, replaces: 't-gun' },
 ];
 const by = (slug) => CATALOG.find((r) => r.slug === slug);
 
 // A Dreadguard's full Host Armor (M.E.+P.E.+3D6x10, +1D4x10 per level, p.149)
-// and, to watch a construct join, a Gorehound added at level 3.
+// and, to watch a construct join, one Gorehound from the start and a second
+// added at level 3 (a pool's `count` is 1 or more: js/parser.js
+// validateBioEPools).
 const DREADGUARD = { id: 'test-dreadguard', name: 'Test Dreadguard', system: 'splicers', bio_e_pools: [
   { construct: 'host-armor', dice: 'M.E.+P.E.+3D6x10', per_level: '1D4x10' },
-  { construct: 'gorehound', dice: '2D6x10', per_level: null, count: 0, count_at: { 3: 1 } },
+  { construct: 'gorehound', dice: '2D6x10', per_level: null, count: 1, count_at: { 3: 1 } },
 ] };
 const ATTRS = { ME: 10, PE: 10 };
 
@@ -56,8 +58,8 @@ export function run() {
 section('Bio-E level by level (Splicers pp.76-77)');
 {
   // ── A level-up rolls a row per level crossed (buildProposal) ──
-  const one = withDice(0, () => rollBioE({ ...DREADGUARD, bio_e_pools: [DREADGUARD.bio_e_pools[0]] }, ATTRS, 1));
-  const stored = bioEStored([{ ...one[0], metabolism: 'Carnivore' }]);
+  const one = withDice(0, () => rollBioE(DREADGUARD, ATTRS, 1));
+  const stored = bioEStored([{ ...one[0], metabolism: 'Carnivore' }, one[1]]);
   const character = { level: 1, skills: [], attributes: ATTRS, bio_e: stored };
   const prop = withDice(0, () => buildProposal(character, DREADGUARD, 3));
   const armor = prop.bio_e?.find((e) => e.construct === 'host-armor');
@@ -67,10 +69,11 @@ section('Bio-E level by level (Splicers pp.76-77)');
   check('and every new row banks what it rolled, nothing spent',
     armor?.ledger[1].spent === null && armor.ledger[1].banked === 60 && armor.ledger[2].banked === 70
       && armor.metabolism === 'Carnivore', JSON.stringify(armor?.ledger));
-  const hound = prop.bio_e?.find((e) => e.construct === 'gorehound');
+  const hounds = prop.bio_e?.filter((e) => e.construct === 'gorehound') || [];
   check('a construct the class adds at a crossed level joins with its first roll',
-    hound?.ledger.length === 1 && hound.ledger[0].level === 3 && hound.ledger[0].rolled === 20,
-    JSON.stringify(hound));
+    hounds.length === 2 && JSON.stringify(hounds[0].ledger.map((r) => r.level)) === '[1]'
+      && hounds[1].ledger.length === 1 && hounds[1].ledger[0].level === 3 && hounds[1].ledger[0].rolled === 20,
+    JSON.stringify(hounds));
   check('the stored JSON text is read as the array', JSON.stringify(withDice(0,
     () => buildProposal({ ...character, bio_e: JSON.stringify(stored) }, DREADGUARD, 3)).bio_e) === JSON.stringify(prop.bio_e));
   check('the rows the character already held are kept as they were',
@@ -107,7 +110,9 @@ section('Bio-E level by level (Splicers pp.76-77)');
   check('a chain step at a later level consumes the item it grows out of',
     gun2.ok && !gun2.entry.items.some((h) => h.slug === 't-gun') && gun2.entry.items.some((h) => h.slug === 't-gun2'),
     JSON.stringify(gun2.entry?.items || gun2));
-  check('and not in the level that bought it', !buy(gun.entry, 't-gun2', 2).ok);
+  const sameLevel = buy(gun.entry, 't-gun2', 2);
+  check('and not in the level that bought it',
+    !sameLevel.ok && /t-gun has already grown a step at level 2/.test(sameLevel.reason), JSON.stringify(sameLevel));
   const broke = buy(gun.entry, 't-plates', 2);
   check('a level cannot spend past its roll and the bank: level 2 spent its 10 and the 20 banked',
     !broke.ok && /level 2 has 0 Bio-E left; this costs 5/.test(broke.reason), JSON.stringify(broke));
@@ -171,8 +176,11 @@ section('Bio-E level by level (Splicers pp.76-77)');
     tamper((e) => { e.ledger[2].spent = 0; }).some((m) => /level 3 says 0 Bio-E spent; its purchases cost 30/.test(m)));
   check('a ledger past the character\'s level is refused',
     judge(sent, 3).some((m) => /runs to level 4, past the character's 3/.test(m)), judge(sent, 3).join(' | '));
+  // The gun bought at level 2 takes all 30 there, so level 3 has its own 10:
+  // the T Gun II (10) fits and the plates' step (5) does not.
+  const overspent = tamper((e) => { e.ledger[1].bought = ['t-gun']; e.ledger[2].bought = ['t-gun2', 't-plates']; });
   check('a record spending past a level\'s roll and bank is refused',
-    tamper((e) => { e.ledger[3].bought = ['t-gun2', 't-plates']; }).some((m) => /level 4/.test(m)));
+    overspent.some((m) => /level 3 has 0 Bio-E left; this costs 5/.test(m)), overspent.join(' | '));
   check('a construct without a record keeps the creation-only rules',
     bioEViolations({ cls, rows: CATALOG, level: 4, entries: [{ construct: 'host-armor', metabolism: 'Carnivore',
       ledger: [{ level: 1, rolled: 50 }, { level: 2, rolled: 10 }], items: [{ slug: 't-eyes', count: 1, level: 2 }] }] })
