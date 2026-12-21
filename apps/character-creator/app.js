@@ -30,7 +30,7 @@ import { isChoiceGroup, isGearChoice, applyVariant,
          abilityRollBands, abilityRollMatches, abilityOffersPsionics, rollAbilityTable, abilityGroupOwed,
          abilityGroupAllowance, abilityGroupLevels, applyAbilities,
          occAllowedForRace, raceAllowedForOcc, relatedFloorStatus, pairedSkillCounts,
-         bonusesFromSkills, sumBonusGroups, abilityTouchesPool, mosList,
+         bonusesFromSkills, sumBonusGroups, abilityTouchesPool, mosList, mosHeading,
          CLASS_TAGS, classTags, classTagInfo, skillOptionName, skillGroupForPick,
          occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted } from './js/parser.js';
 import { composeClass } from './js/compose.js';
@@ -3606,7 +3606,7 @@ function skillsMosHtml(mosCfg) {
   const mosHeld = (S.mos || []).length;
   return !mosCfg ? '' : `
     <div class="block">
-      <h3>Military Occupational Specialt${mosWant > 1 ? 'ies' : 'y'}</h3>
+      <h3>${esc(mosHeading(mosCfg, mosWant))}</h3>
       <div class="attr-note">${esc(mosCfg.note || (mosWant > 1
         ? `Select ${mosWant} areas of specialty. Every skill under each one is granted `
           + 'on top of the O.C.C. skills.'

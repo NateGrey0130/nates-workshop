@@ -46,7 +46,7 @@
 import { abilityGroupAllowance } from '../../../../apps/character-creator/js/parser.js';
 import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupation, relatedFloorStatus,
          isAbilityChoice, isAbilityDefinition, abilityOptions, normalizeAbilities, abilityOccOptions,
-         applyAbilities, mosList, skillOptionName,
+         applyAbilities, mosList, mosHeading, skillOptionName,
          occSkillPenalty, occPenaltyExemptWanted } from '../../../../apps/character-creator/js/parser.js';
 
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
@@ -171,7 +171,12 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
         options: mosCfg.options.map((o) => o.name),
         chosen: known.length,
         want,
-        message: want === 1
+        // A class naming its choice (`skills.mos.label`) is told about it by
+        // that name; every other class keeps its message word for word.
+        message: mosCfg.label
+          ? `${cls.name || 'This class'}: ${mosHeading(mosCfg, want)}, ${known.length} of ${want} chosen, `
+            + `so ${want - known.length === 1 ? 'a skill package is' : 'skill packages are'} missing.`
+          : want === 1
           ? `${cls.name || 'This class'} offers a Military Occupational Specialty `
             + 'and none is chosen, so its skill package is missing.'
           : `${cls.name || 'This class'} grants ${want} Military Occupational Specialties `
