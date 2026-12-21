@@ -261,6 +261,62 @@ export function categoryAllows(categories, skill) {
   return realCategoryEntry(categories, skill).admits;
 }
 
+// ─── the Secondary skills a GAME allows ───
+//
+// Secondary picks are unrestricted by the class (validate-character.js says
+// so), but a game can restrict them for every class at once. Splicers printed
+// 186 lists what may be taken as a Secondary skill, once, for every O.C.C.:
+// "the average person cannot self-teach Espionage or Medical skills". So the
+// list is a system-level constant read by the game, never a key on each class
+// (Nate, 2026-12-20; not taken: each class's `secondary_skills.categories`).
+//
+// Written in the same entry shape as a class's related categories, so
+// categoryAllows reads it unchanged, and with the same consequence: a category
+// the list does not name is refused whole. Espionage ("None") is therefore
+// simply absent. The book's names are mapped onto the catalog's:
+// Communication is `Communications`, Transportation is `Pilot` and
+// `Pilot Related` (and `Horsemanship`, the catalog's home for riding), W.P.s
+// are `Weapon Proficiencies`. Where the book names a skill the catalog files
+// under another name, both are listed (Advanced Mathematics is
+// `Mathematics: Advanced`; Gambling is two rows, `Gambling (...)`).
+//
+// Holistic Medicine "counts as two skill selections"; that stays a note in
+// the picker, not a per-skill pick cost (Nate, 2026-12-20).
+//
+// A system with no entry here is unrestricted, as every game was before.
+export const SECONDARY_SKILL_CATEGORIES = Object.freeze({
+  splicers: Object.freeze([
+    { name: 'Communications', except: ['Bio-Comms', 'Cryptography'] },
+    'Domestic',
+    { name: 'Medical', only: ['Animal Husbandry', 'Brewing', 'First Aid', 'Holistic Medicine'] },
+    { name: 'Military', only: ['Camouflage', 'Recognize Weapon Quality'] },
+    { name: 'Physical', except: ['Acrobatics', 'Gymnastics', 'Boxing', 'Kick Boxing', 'Wrestling'],
+      except_prefix: ['Hand to Hand'] },
+    { name: 'Rogue', only: ['Card Shark', 'Sleight of Hand', 'Streetwise'], only_prefix: ['Gambling'] },
+    { name: 'Science', only: ['Astronomy & Navigation', 'Advanced Mathematics', 'Mathematics: Advanced'] },
+    { name: 'Technical', except: ['Machine Technology', 'Machine Lore', 'Masonry', 'Operate Bio-Equipment'] },
+    { name: 'Pilot', except: ['Host Armor Combat', 'Pilot Wing Packs', 'War Mount Combat'] },
+    { name: 'Pilot Related', except: ['Host Armor Combat', 'Pilot Wing Packs', 'War Mount Combat'] },
+    'Horsemanship',
+    { name: 'Wilderness', except: ['Boat Building', 'Spelunking'] },
+    { name: 'Weapon Proficiencies',
+      except: ['W.P. Paired Weapons', 'W.P. Lance', 'W.P. Siege Weapons'],
+      except_prefix: ['W.P. Bio-Weapons'] },
+  ]),
+});
+
+// The note the Secondary picker shows beside a restricted game's list.
+export const SECONDARY_SKILL_NOTES = Object.freeze({
+  splicers: 'Splicers limits what can be self-taught (printed 186): no Espionage, and only some '
+    + 'Medical, Military, Rogue and Science skills. Holistic Medicine counts as two selections.',
+});
+
+// The category list a character of `system` draws its Secondary picks from,
+// or null when the game sets none.
+export function secondaryCategoriesFor(system) {
+  return Object.hasOwn(SECONDARY_SKILL_CATEGORIES, system ?? '') ? SECONDARY_SKILL_CATEGORIES[system] : null;
+}
+
 export function validateCategories(where, categories, errors) {
   if (!Array.isArray(categories)) return;
   for (const c of categories) {

@@ -8,7 +8,8 @@
 // Deliberately narrow. It checks what a PLAYER CHOOSES:
 //
 //   - how many related and secondary skills they took
-//   - whether those skills are in the categories the class allows
+//   - whether those skills are in the categories the class allows, and the
+//     secondary ones in the categories the game allows (Splicers)
 //   - whether their attributes meet the class's minimums
 //   - whether choice-groups in occ_skills look satisfied (advisory only)
 //   - when the caller supplies `powers`: the spells and psionic powers the
@@ -47,7 +48,7 @@ import { abilityGroupAllowance } from '../../../../apps/character-creator/js/par
 import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupation, relatedFloorStatus,
          isAbilityChoice, isAbilityDefinition, abilityOptions, normalizeAbilities, abilityOccOptions,
          applyAbilities, mosList, mosHeading, skillOptionName,
-         occSkillPenalty, occPenaltyExemptWanted } from '../../../../apps/character-creator/js/parser.js';
+         occSkillPenalty, occPenaltyExemptWanted, secondaryCategoriesFor } from '../../../../apps/character-creator/js/parser.js';
 
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
@@ -307,9 +308,25 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
   }
 
   // ─── categories ───
-  // Secondary skills are deliberately unrestricted; only related picks are
-  // bounded by the class's category list. A skill explicitly marked as an
-  // override was allowed by a human and is legal — that is what the flag means.
+  // Secondary skills are deliberately unrestricted BY THE CLASS; only related
+  // picks are bounded by the class's category list. A GAME can bound them for
+  // every class at once - Splicers printed 186 - and that list is
+  // secondaryCategoriesFor's (js/categories.js), the one the wizard's picker
+  // and the level-up grants read. The campaign's game decides, as it does for
+  // powers below; the class's own `system` stands in when no campaign is
+  // given. A skill explicitly marked as an override was allowed by a human
+  // and is legal — that is what the flag means.
+  const secondaryAllowed = secondaryCategoriesFor(system ?? cls.system);
+  if (secondaryAllowed) {
+    for (const s of secondary) {
+      if (s.override) continue;
+      const cat = categoryOf(s);
+      if (!categoryAllows(secondaryAllowed, { name: s.name, category: cat })) {
+        violations.push({ rule: 'secondary_category', skill: s.name, category: cat ?? null,
+          message: `${s.name} cannot be taken as a Secondary skill in this game` });
+      }
+    }
+  }
   const allowed = cls.skills?.occ_related_skills?.categories;
   if (Array.isArray(allowed) && allowed.length) {
     for (const s of related) {

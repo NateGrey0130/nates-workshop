@@ -17,7 +17,7 @@
 
 import { evalDice, rollPoolFormula, poolFormulaBounds, diceBounds } from './dice.js';
 import { skillBase } from './skill-base.js';
-import { categoryBonus } from './parser.js';
+import { categoryBonus, secondaryCategoriesFor } from './parser.js';
 import { systemAllows } from './class-keys.js';
 
 const DEFAULT_XP_TABLE = [
@@ -307,11 +307,13 @@ export function skillGrantsFor(cls, fromLevel, toLevel) {
   const secondary = cls?.skills?.secondary_skills;
 
   // Related picks are bounded by the class's categories; secondary picks are
-  // not — the books draw them "from the previous list" without restriction, and
-  // the validator has always treated them as unbounded.
+  // not by the class — the books draw them "from the previous list" — but a
+  // game may bound them for every class it has (Splicers printed 186,
+  // js/categories.js). So a secondary grant carries its GAME's list, or null.
   const relatedCats = Array.isArray(related?.categories) && related.categories.length
     ? related.categories
     : null;
+  const secondaryCats = secondaryCategoriesFor(cls?.system);
 
   const from = (schedule, categories, kind) =>
     (Array.isArray(schedule) ? schedule : [])
@@ -331,7 +333,7 @@ export function skillGrantsFor(cls, fromLevel, toLevel) {
   // perLevelGrants uses for spells and psionics, so all three families key the
   // same way. BOOK-INGEST-AUDIT.md F72.
   const sorted = [...from(related?.schedule, relatedCats, 'related'),
-                  ...from(secondary?.schedule, null, 'secondary')]
+                  ...from(secondary?.schedule, secondaryCats, 'secondary')]
     .sort((a, b) => a.level - b.level);
   const slots = new Map();
   for (const g of sorted) {

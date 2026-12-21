@@ -32,7 +32,8 @@ import { isChoiceGroup, isGearChoice, applyVariant,
          occAllowedForRace, raceAllowedForOcc, relatedFloorStatus, pairedSkillCounts,
          bonusesFromSkills, sumBonusGroups, abilityTouchesPool, mosList, mosHeading,
          CLASS_TAGS, classTags, classTagInfo, skillOptionName, skillGroupForPick,
-         occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted } from './js/parser.js';
+         occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted,
+         secondaryCategoriesFor, SECONDARY_SKILL_NOTES } from './js/parser.js';
 import { composeClass } from './js/compose.js';
 import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCategoriesForGrant,
          spellNamesForGrant, grantNote,
@@ -3334,6 +3335,15 @@ function catalogFor(categories) {
     categoryAllows(categories, sk) &&
     (!sk.systems || sk.systems.includes(S.system) || namedByOnly(categories, sk)));
 }
+// The Secondary picks: unbounded by the class, bounded by the GAME where it
+// says so (Splicers printed 186, js/categories.js). Filtered after catalogFor
+// rather than handed to it: an `only` list there would let another game's row
+// past the game filter (namedByOnly), and this list only ever narrows.
+// test/checks/character-validation.mjs cuts this and catalogFor out of the file.
+function secondaryCatalog() {
+  const cats = secondaryCategoriesFor(S.system);
+  return catalogFor(null).filter((sk) => categoryAllows(cats, sk));
+}
 // Single definition, shared with the server-side validator — the two copies
 // drifted once already.
 const isGroup = isChoiceGroup;
@@ -4028,7 +4038,8 @@ function renderSkills() {
   const pickList = skillPickListFor(ctx);
 
   const relatedPool = catalogFor(relatedCfg.categories);
-  const secondaryPool = catalogFor(null);
+  const secondaryCats = secondaryCategoriesFor(S.system);
+  const secondaryPool = secondaryCatalog();
 
   const programsHtml = skillsProgramsHtml(sk.skill_programs || null);
   const penaltyWhy = penaltyBlocker();
@@ -4061,7 +4072,9 @@ function renderSkills() {
       </div>
       <div>
         <h3>Secondary skills — ${S.secondary.length}/${secondaryCfg.count}</h3>
-        <p class="muted small">Any category, base % only.</p>
+        <p class="muted small">${secondaryCats
+          ? esc(SECONDARY_SKILL_NOTES[S.system] || 'Limited by this game.') + ' Base % only.'
+          : 'Any category, base % only.'}</p>
         ${Picker.inputHtml({ id: 'secondary-filter', value: S.secondaryFilter,
           placeholder: 'Filter…', label: 'Filter secondary skills', shown: Picker.filter(secondaryPool, S.secondaryFilter).length,
           total: secondaryPool.length })}
