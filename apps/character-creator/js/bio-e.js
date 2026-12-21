@@ -233,3 +233,132 @@ export function replay(ledger, catalog, { pool = null, metabolism = null, judge 
   }
   return { ok: !reason, reason, items: held, spentAt, ledger: bank(reason ? rows : spentRows) };
 }
+
+// ─── A construct's statistics after its purchases (row 16) ───
+//
+// Host Armor's base statistics as printed, Splicers pp.70-72 ("Basic
+// Statistics for All Host Armors"). Ruling of 2026-12-20, taken on the
+// recommendation: constants here, read off the page; not taken, a constructs
+// table. Dice stay dice: the book has the player roll them, and nothing stores
+// what they came up, so a stat is its printed dice plus what Bio-E added.
+// Every other construct's base is printed with its O.C.C. or item, so it has
+// none here and shows only what its purchases add.
+export const CONSTRUCT_BASE = {
+  'host-armor': {
+    page: '70-72',
+    locations: [
+      { key: 'main_body', label: 'Main body', dice: '4D6x10+60', per_level: '+2D8+8 per level from 2nd' },
+      { key: 'head', label: 'Head', dice: '2D6x10+20', per_level: '+5 per level from 2nd' },
+      { key: 'arms', label: 'Arms (2)', dice: '2D6x10+10', per_level: '+5 per level from 2nd' },
+      { key: 'hands', label: 'Hands (2)', dice: '1D6x10+10', per_level: '+10 at 7th and 14th' },
+      { key: 'legs', label: 'Legs (2)', dice: '3D6x10+10', per_level: '+5 per level from 2nd' },
+      { key: 'feet', label: 'Feet (2)', dice: '1D8x10+10', per_level: '+12 at 7th and 14th' },
+    ],
+    // Running, in mph: "60 mph + 1D6x10 mph".
+    speed: '60+1D6x10',
+    // "4D6+10 - Splicer P.S. is equal to Robotic Strength."
+    ps: '4D6+10',
+    // The instinct-driven reflexes: +1 to strike, parry and dodge.
+    combat: { strike: 1, parry: 1, dodge: 1 },
+  },
+};
+
+// A location as an `effects.mdc_by_location` key may spell it: "Main Body",
+// "main_body", "arm". Plural for the paired ones, as the book prints them.
+const PAIRED = { arm: 'arms', leg: 'legs', hand: 'hands', foot: 'feet' };
+function locationKey(k) {
+  const key = String(k).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  return PAIRED[key] || key;
+}
+
+// One stat: its printed base (dice text or null), the flat Bio-E added, and
+// any dice an effect adds that cannot be summed.
+const stat = (base = null) => ({ base, add: 0, dice: [] });
+function addTo(s, v, times) {
+  if (typeof v === 'number' && Number.isFinite(v)) s.add += v * times;
+  else if (typeof v === 'string' && v.trim()) for (let i = 0; i < times; i += 1) s.dice.push(v.trim());
+}
+
+// A construct's statistics: its base (CONSTRUCT_BASE) plus the `effects` of
+// every item it holds, each counted once per step held. `construct` is one
+// entry of `characters.bio_e` ({ construct, metabolism, items }); `catalog` is
+// the `bio_e_items` rows (any that hold its slugs).
+//
+// An item's `effects` is the class `bonuses` shape plus `mdc_by_location`
+// (migration 101): `mdc_by_location` adds to a location, `attributes.PS` to
+// the construct's P.S. (on the Robot table, p.72), `attributes.Spd` to its
+// running speed in mph, and every other bonus is summed by group.
+//
+// Returns { construct, metabolism, page, items: [{ slug, name, count, damage }],
+// unknown: [slugs not in the catalog], locations: [{ key, label, per_level,
+// ...stat }], speed: stat, ps: stat, bonuses: { group: { key: stat } } }, where
+// a stat is { base, add, dice }. A stat with nothing in it is null.
+export function deriveConstruct(construct, catalog) {
+  const who = construct?.construct ?? null;
+  const base = CONSTRUCT_BASE[who] || null;
+  const bySlug = new Map((Array.isArray(catalog) ? catalog : []).filter((r) => r && r.slug).map((r) => [r.slug, r]));
+  const locations = (base?.locations || []).map((l) => ({ key: l.key, label: l.label, per_level: l.per_level, ...stat(l.dice) }));
+  const speed = stat(base?.speed ?? null);
+  const ps = stat(base?.ps ?? null);
+  const bonuses = {};
+  const bonus = (group, key) => {
+    bonuses[group] = bonuses[group] || {};
+    return (bonuses[group][key] = bonuses[group][key] || stat());
+  };
+  for (const [k, v] of Object.entries(base?.combat || {})) bonus('combat', k).add += v;
+
+  const items = [];
+  const unknown = [];
+  for (const h of Array.isArray(construct?.items) ? construct.items : []) {
+    if (!h || typeof h.slug !== 'string') continue;
+    const times = Number.isInteger(h.count) && h.count >= 1 ? h.count : 1;
+    const row = bySlug.get(h.slug);
+    if (!row) { unknown.push(h.slug); continue; }
+    items.push({ slug: h.slug, name: row.name || h.slug, count: times, damage: row.damage || null });
+    const fx = parsed(row.effects);
+    if (!fx || typeof fx !== 'object') continue;
+    for (const [k, v] of Object.entries(fx.mdc_by_location || {})) {
+      const key = locationKey(k);
+      let loc = locations.find((l) => l.key === key);
+      if (!loc) {
+        loc = { key, label: String(k).trim(), per_level: null, ...stat() };
+        locations.push(loc);
+      }
+      addTo(loc, v, times);
+    }
+    for (const group of ['attributes', 'combat', 'saves', 'pools']) {
+      for (const [k, v] of Object.entries(fx[group] || {})) {
+        if (group === 'saves' && k === 'other') continue;
+        const target = group === 'attributes' && k === 'PS' ? ps
+          : group === 'attributes' && k === 'Spd' ? speed : bonus(group, k);
+        addTo(target, v, times);
+      }
+    }
+  }
+  const some = (s) => (s.base || s.add || s.dice.length ? s : null);
+  for (const g of Object.keys(bonuses)) {
+    for (const k of Object.keys(bonuses[g])) if (!some(bonuses[g][k])) delete bonuses[g][k];
+    if (!Object.keys(bonuses[g]).length) delete bonuses[g];
+  }
+  return {
+    construct: who,
+    metabolism: construct?.metabolism ?? null,
+    page: base?.page ?? null,
+    items,
+    unknown,
+    locations: locations.filter(some),
+    speed: some(speed),
+    ps: some(ps),
+    bonuses,
+  };
+}
+
+// A stat as a player reads it: "4D6x10+60 +30 +1D6x10", "+2", or null.
+export function statText(s) {
+  if (!s) return null;
+  const parts = [];
+  if (s.base) parts.push(s.base);
+  if (s.add) parts.push((s.add > 0 ? '+' : '') + s.add);
+  for (const d of s.dice || []) parts.push(/^[+-]/.test(d) ? d : '+' + d);
+  return parts.length ? parts.join(' ') : null;
+}

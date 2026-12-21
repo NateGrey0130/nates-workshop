@@ -242,7 +242,7 @@ async function load() {
     C.nextThreshold = res.next_threshold ?? null;
     C.levelUpReady = !!res.level_up_ready;
 
-    const [journal, catalog, catalogs, me] = await Promise.all([
+    const [journal, catalog, catalogs, me, , bioERules] = await Promise.all([
       api(`journal?campaign_id=${C.data.campaign_id}&character_id=${id}&include_campaign=1`),
       api('items?system=' + encodeURIComponent(C.data.campaign_system)),
       // The skill picker needs the catalog to offer choices and to show what a
@@ -265,7 +265,17 @@ async function load() {
       // The category matcher the pickers use (sheet.html's bridge). Awaited
       // HERE, beside the catalogs, so no picker can draw before it is set.
       globalThis.skillCatsReady,
+      // A Splicer's constructs are drawn through js/bio-e.js deriveConstruct
+      // (plan sys-03-splicers-code, row 16). A module, so imported here, and
+      // only for a character holding one; without it the box says so.
+      (Array.isArray(C.data.bio_e) && C.data.bio_e.length
+        ? Promise.all([import('/apps/character-creator/js/bio-e.js'),
+          import('/apps/character-creator/js/bio-e-builder.js')])
+          .then(([rules, builder]) => ({ ...rules, constructLabel: builder.constructLabel }))
+          .catch(() => null)
+        : null),
     ]);
+    C.bioERules = bioERules;
     if (me) C.me = me.email ?? null;
     C.journal = journal.entries; C.catalog = catalog.items;
     // THIS CHARACTER'S GAME MAY PRINT DIFFERENT PERCENTAGES
@@ -292,6 +302,8 @@ async function load() {
     // An inventory row stores enchantment SLUGS; without the definitions a
     // slug renders as a slug.
     C.enchantCatalog = catalogs.enchantments || [];
+    // What a construct's held Bio-E slugs are, and what each one adds.
+    C.bioECatalog = catalogs.bioEItems || [];
     // Kept so the sheet can say when it is showing fewer entries than exist,
     // rather than quietly ending the log at the page boundary.
     C.journalTotal = journal.total ?? journal.entries.length;
@@ -3287,6 +3299,9 @@ function render() {
         <p class="muted small">Power armour, robots, borgs, vehicles and ships. The catalog list
           loads when you open it.</p></div>` : ''}`,
       '<span class="muted small">M.D.C. BY LOCATION</span>')}
+
+    ${(Array.isArray(c.bio_e) && c.bio_e.length)
+      ? box('Constructs', constructsHtml(c.bio_e), '<span class="muted small">AFTER BIO-E</span>') : ''}
   </section>
 
   <section class="tabpanel${C.tab === 'bio' ? ' on' : ''}" data-tab="bio">
@@ -4626,6 +4641,44 @@ function vesselHtml(v) {
       ${v.vehicle_source_book ? `<p class="muted small">${escHtml(v.vehicle_source_book)}</p>` : ''}
     </div>
   </div>`;
+}
+
+// A Splicer's constructs (`characters.bio_e`), each with what its Bio-E bought
+// and its statistics after those purchases: js/bio-e.js deriveConstruct sums
+// the printed base (Host Armor, Splicers pp.70-72) and every held item's
+// `effects`. Dice stay dice: nothing stores what the base came up. DISPLAY
+// ONLY: a construct's M.D.C. is not a pool tracked in play.
+function constructsHtml(list) {
+  const R = C.bioERules;
+  if (!R) return '<p class="muted small">The construct rules did not load, so its statistics are not shown.</p>';
+  const seen = {};
+  return list.map((e, i) => {
+    const d = R.deriveConstruct(e, C.bioECatalog || []);
+    const copies = list.filter((x) => x?.construct === e?.construct).length;
+    seen[d.construct] = (seen[d.construct] || 0) + 1;
+    const name = R.constructLabel(d.construct) + (copies > 1 ? ' ' + seen[d.construct] : '');
+    const text = R.statText;
+    const sign = (s) => text(s)?.replace(/^(?=\d)/, '+') ?? '';
+    const items = d.items.map((it) => `${escHtml(it.name)}${it.count > 1 ? ` ×${it.count}` : ''}${
+      it.damage ? ` <span class="muted">(${escHtml(it.damage)})</span>` : ''}`)
+      .concat(d.unknown.map((s) => `${escHtml(s)} <span class="muted">(not in the catalog)</span>`)).join(', ');
+    // Splicer P.S. is Robotic Strength (p.72).
+    const stats = [['P.S.', d.ps ? `${escHtml(text(d.ps))} <span class="muted small">Robot</span>` : null],
+                   ['Running', d.speed ? `${escHtml(text(d.speed))} mph` : null]]
+      .filter(([, v]) => v);
+    const bonusRows = Object.entries(d.bonuses).flatMap(([group, keys]) =>
+      Object.entries(keys).map(([k, s]) => `${escHtml(k)} ${escHtml(sign(s))}${group === 'combat' ? '' : ` <span class="muted small">${escHtml(group)}</span>`}`));
+    return `<div class="construct"${i > 0 ? ' style="margin-top:14px"' : ''}>
+      <div class="codex-sub">${escHtml(name)}${d.metabolism ? ` <span class="muted small">${escHtml(d.metabolism)}</span>` : ''}</div>
+      ${d.locations.length ? `<table class="construct-mdc"><thead><tr><th>Location</th><th>M.D.C.</th><th>Per level</th></tr></thead>
+        <tbody>${d.locations.map((l) => `<tr><td>${escHtml(l.label)}</td><td>${escHtml(text(l))}</td>
+          <td class="muted small">${escHtml(l.per_level || '')}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${stats.length ? `<dl class="codex-stats">${stats.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
+      ${bonusRows.length ? `<p class="small"><b>Bonuses:</b> ${bonusRows.join(', ')}</p>` : ''}
+      <p class="small"><b>Bio-E items:</b> ${items || '<span class="muted">none bought</span>'}</p>
+      ${d.page ? `<p class="muted small">Base statistics: Splicers pp.${escHtml(d.page)}; dice as printed, plus Bio-E.</p>` : ''}
+    </div>`;
+  }).join('');
 }
 
 function vesselsHtml() {

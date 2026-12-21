@@ -594,6 +594,7 @@ import { run as bioEPoolChecks } from './checks/bio-e-pools.mjs';
 import { run as bioERuleChecks } from './checks/bio-e-rules.mjs';
 import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
 import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
+import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
@@ -5484,6 +5485,9 @@ bioEStepChecks();
 
 // And each level after creation rolls, spends and banks it: checks/bio-e-levels.mjs.
 bioELevelChecks();
+
+// And what its purchases make of each construct, Splicers pp.70-72: checks/bio-e-derive.mjs.
+bioEDeriveChecks();
 
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 martialArtChecks();
