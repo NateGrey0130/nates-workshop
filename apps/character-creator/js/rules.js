@@ -347,6 +347,110 @@
              [98, 'Peacemaker: hates discord and helps others mend fences'],
              [100, 'Schemer/Dreamer: always looking ahead, tends to miss the obvious']],
     },
+
+    // ─── Dead Reign sourcebooks: Fear the Reaper, Endless Dead, In the Face of Death ───
+    //
+    // Optional tables the sourcebooks print for one kind of character (a Road
+    // Reaper, a Survivalist, a youngster), labelled with that character and
+    // the book so a player knows which apply. Same rules as the core's: a
+    // grant carries only what is unconditional and lands in attributes,
+    // combat or saves. A bonus that applies only in some fights (the Avenger's
+    // strike and parry, the Psycho-Biker's berserk bonuses, the Untrusting
+    // rider's Perception against traps), hit points, disarm and every skill
+    // bonus stay text. A printed penalty is a negative grant. A kid trait's
+    // skill the O.C.C. already has is halved and added (IFoD p.114): text,
+    // with the rest of the skill arithmetic (the ruling of 2026-12-20).
+    dr_reaper_personality: {
+      label: 'Road Reaper Personality (Fear the Reaper)',
+      systems: ['dead-reign'], source: 'Dead Reign: Fear the Reaper p.23-24',
+      rows: [[20, 'Soldier Looking for Orders: a loyal grunt who carries out orders rather than giving them; +1 P.E., +1D6 Spd, +1D6 Hit Points',
+               { attributes: { PE: 1, Spd: '1D6' } }],
+             [40, 'Looking for Redemption: atones for a pre-Wave or post-Wave wrong (optional pre-Wave alignment 01-35 Diabolic, 36-70 Miscreant, 71-90 Aberrant, 91-00 Anarchist; now 01-35 Principled, 36-75 Scrupulous, 76-00 Unprincipled); +1 Perception, +1 M.A., +1 M.E., +2 pull punch',
+               { attributes: { MA: 1, ME: 1 }, combat: { perception: 1, pull_punch: 2 } }],
+             [50, 'Grim to the Grave: expects to die and means to take as many zombies as he can first; +1 initiative, +2 parry, +3 save vs Horror Factor',
+               { combat: { initiative: 1, parry: 2 }, saves: { horror_factor: 3 } }],
+             [60, 'Grinning Reaper: wisecracking, devil-may-care bravado that hides real fear; +1 parry, +1 roll with impact, +2 save vs Horror Factor',
+               { combat: { parry: 1, roll: 1 }, saves: { horror_factor: 2 } }],
+             [70, 'Untrusting: trusts no one outside the Road Reapers and prefers solo missions; +2 Perception against traps, ambush and treachery, giving +1 dodge and roll with impact; +10% Detect Ambush and Tailing if known'],
+             [75, 'Avenger: lost everything and avenges injustice done to the innocent; +1 strike and parry when so driven, +1 save vs Horror Factor',
+               { saves: { horror_factor: 1 } }],
+             [80, 'Free Spirit: honest, optimistic idealist who lives by the spirit of the Code, not the letter of the law; +1 dodge, +1 disarm, +2 pull punch',
+               { combat: { dodge: 1, pull_punch: 2 } }],
+             [85, 'Rebel with a Cause: a maverick who likes the thrill of the hero role and may ignore orders to save lives; +1 M.A. and M.E., +1 initiative, +1 strike',
+               { attributes: { MA: 1, ME: 1 }, combat: { initiative: 1, strike: 1 } }],
+             [95, 'Natural Leader: charismatic and confident, a quick planner others follow; +2 I.Q., +1D4 M.A., +1 Perception, +1 initiative, +2 save vs Horror Factor',
+               { attributes: { IQ: 2, MA: '1D4' }, combat: { perception: 1, initiative: 1 }, saves: { horror_factor: 2 } }],
+             [100, 'Psycho-Biker: a raging zombie killer; only against zombies and Death Cultists or saving the innocent or a fellow rider, +1 attack per melee, +1 strike, +1 parry, +3 save vs Horror Factor']],
+    },
+    dr_survivalist_blame: {
+      label: 'Survivalist: Who Is to Blame (Endless Dead)',
+      systems: ['dead-reign'], source: 'Dead Reign: Endless Dead p.23',
+      rows: [[10, 'The United Nations: the long-feared one-world government is making its move'],
+             [20, 'The US Government: germ warfare; distrusts soldiers, police and federal agents'],
+             [30, 'The Russians: a Cold War biological weapon, or a rogue scientist'],
+             [40, 'The Chinese Government: loosed the plague to become the only superpower'],
+             [50, 'Aliens: the zombies are only the first step of an invasion'],
+             [60, 'The Devil: a holy war; great respect for clergy and holy places; +1 save vs Horror Factor',
+               { saves: { horror_factor: 1 } }],
+             [70, 'The Illuminati: a worldwide web of power unleashed the plague to rule'],
+             [80, 'Corporate America: corporate greed, perhaps the Benford Group and its Altrucure vaccine'],
+             [90, 'The Death Cults: they are the cause, not a symptom'],
+             [100, 'Other off-the-wall theory: a celebrity, a fringe group, a curse or interdimensional travelers']],
+    },
+    dr_survivalist_belief: {
+      label: 'Survivalist: Depth of Belief (Endless Dead)',
+      systems: ['dead-reign'], source: 'Dead Reign: Endless Dead p.23',
+      rows: [[33, 'Hobbyist: hunter, hiker or camper; sees only the down-to-earth theories as possible'],
+             [66, 'Moderate: prepared for the end times but sane, reasonable and open to new ideas'],
+             [100, 'Total Whackjob: the apocalypse proves everything; preaches and tries to convert everyone']],
+    },
+    dr_kid_alignment: {
+      label: 'Youngster Alignment (In the Face of Death)',
+      systems: ['dead-reign'], source: 'Dead Reign: In the Face of Death p.113',
+      // Unlike the core's table this one prints two evil rows, "young enough to change".
+      rows: [[40, 'Principled'], [70, 'Scrupulous'], [88, 'Unprincipled'], [97, 'Anarchist'],
+             [99, 'Aberrant'], [100, 'Miscreant']],
+    },
+    dr_kid_trait: {
+      label: 'Kid Personality Trait (In the Face of Death)',
+      systems: ['dead-reign'], source: 'Dead Reign: In the Face of Death p.114-116',
+      rows: [[9, 'Bookworm/Nerd: +2 I.Q. and M.E., +1 Perception, +5% Communications, Electrical, Science and Technical skills; -2 P.S., -1 P.P., -5% Physical and Wilderness skills',
+               { attributes: { IQ: 2, ME: 2, PS: -2, PP: -1 }, combat: { perception: 1 } }],
+             [18, 'Brave and Quick to Action: +1 M.E. and P.P., +2 P.S., +1 strike and parry, +2 save vs Horror Factor, bonus skill Athletics (General) or Kick Boxing; -1 Perception',
+               { attributes: { ME: 1, PP: 1, PS: 2 }, combat: { strike: 1, parry: 1, perception: -1 }, saves: { horror_factor: 2 } }],
+             [27, 'Gentle and Kind: always a good alignment; +1 I.Q. and M.E., +2 M.A., +1 Perception (+2 to notice someone in distress); -1 P.S., -1 save vs Horror Factor',
+               { attributes: { IQ: 1, ME: 1, MA: 2, PS: -1 }, combat: { perception: 1 }, saves: { horror_factor: -1 } }],
+             [36, 'Hothead: +1 P.S., +2 Spd, +1 initiative, +1 strike, bonus skill Kick Boxing or Wrestling; -1 M.E. and M.A., -1 Perception',
+               { attributes: { PS: 1, Spd: 2, ME: -1, MA: -1 }, combat: { initiative: 1, strike: 1, perception: -1 } }],
+             [45, 'Impatient and Distracted: +1 P.S., +1 Perception to notice strangers, clues and secrets, +5% Wilderness skills, bonus skill Tailing (+10%); -5% all skills but Physical and Wilderness',
+               { attributes: { PS: 1 } }],
+             [54, 'Show Off: +1 M.A. and P.P., +2 Spd, +1 initiative, +1 dodge, +1 save vs Horror Factor, bonus skills Climb (+10%) and Escape Artist (+10%); -1 M.E., -2 Perception',
+               { attributes: { MA: 1, PP: 1, Spd: 2, ME: -1 }, combat: { initiative: 1, dodge: 1, perception: -2 }, saves: { horror_factor: 1 } }],
+             [63, 'Shy and Slow to Action: +1 I.Q., M.E. and P.E., +1 Perception, bonus skills Detect Concealment (+10%) and Intelligence (+10%); -1 initiative, -1 dodge, -1 save vs Horror Factor',
+               { attributes: { IQ: 1, ME: 1, PE: 1 }, combat: { perception: 1, initiative: -1, dodge: -1 }, saves: { horror_factor: -1 } }],
+             [72, 'Street Urchin: +1 I.Q. and M.A., +1D4 Spd, bonus skills Find Contraband (+10%), Roadwise (+20%) and Streetwise (+20%); -5% Electrical, Medical, Science and Technical skills',
+               { attributes: { IQ: 1, MA: 1, Spd: '1D4' } }],
+             [81, 'Tall and Lanky: 2D4+4 inches taller, looks 1D4 years older; +1 P.P., +1D6 Spd, +1 strike, one Ancient W.P. of choice; -1 dodge, -5% Prowl',
+               { attributes: { PP: 1, Spd: '1D6' }, combat: { strike: 1, dodge: -1 } }],
+             [90, 'Tiny but Wiry: a third smaller and lighter; +2 P.P., +1 dodge, bonus skills Acrobatics (+5%) and Prowl (+10%); -2 P.S. and Spd, not physically intimidating',
+               { attributes: { PP: 2, PS: -2, Spd: -2 }, combat: { dodge: 1 } }],
+             [100, 'Tough Bruiser: 1D4+2 inches taller and 40% heavier; +1D6 P.S., +1 P.E., +1 strike and disarm, bonus skills Body Building & Weightlifting and Hand to Hand: Expert or Martial Arts; -1 M.E., M.A. and Spd, -1 Perception',
+               { attributes: { PS: '1D6', PE: 1, ME: -1, MA: -1, Spd: -1 }, combat: { strike: 1, perception: -1 } }]],
+    },
+    dr_kid_family: {
+      label: 'Kid Family Survivor Status (In the Face of Death)',
+      systems: ['dead-reign'], source: 'Dead Reign: In the Face of Death p.116',
+      rows: [[10, 'Lucked out: the whole immediate family survived and lives in the city'],
+             [20, 'Lost father; the rest of the immediate family survived in the city'],
+             [30, 'Lost mother; the rest of the immediate family survived in the city'],
+             [40, 'Lost both parents; the oldest, responsible for 1D4 younger siblings'],
+             [50, 'Lost both parents; the youngest of 1D4 siblings, longing to be taken seriously'],
+             [60, 'Lost everyone except 1D4 siblings or cousins, who rely on each other'],
+             [70, 'Alone: separated from family and still searching, sure some survived'],
+             [80, 'The two of us: only the character and a brother, sister or cousin survived'],
+             [90, 'Me and my best friend: both lost their families and have only each other'],
+             [100, 'Completely alone: lost everyone; fiercely loyal to new friends, untrusting of strangers']],
+    },
   };
 
   // The entry a given percentile lands on. Out of range returns null rather
