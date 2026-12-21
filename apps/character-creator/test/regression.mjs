@@ -2451,6 +2451,48 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('the M.D.C.-being-with-hit-points fixture is unpublished again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
 
+// ── Chi and the martial art forms studied (migration 099) ──
+//
+// Ninjas & Superspies' third pool and the forms a character studies are four
+// `characters` columns. A character is created carrying all four and read back
+// through the sheet endpoint, so the INSERT, the column list and the JSON
+// decode are proved together; one created without them reads `[]` and NULL.
+{
+  const chiBody = (extra) => ({
+    campaign_id: campaignId, name: 'Chi Probe', class_id: cls.id, attributes: attrs, skills: occSkills,
+    abilities: [], pools: { hp: 30, sdc: 40, ppe: 20, isp: 0, chi: 18 }, ...extra,
+  });
+  const forms = [{ name: 'Tai-Chi Ch\'uan', role: 'primary', form_level: null },
+                 { name: 'Jujitsu', role: 'secondary', form_level: 3 }];
+  const made = await api('POST', '/characters', chiBody({ chi_polarity: 'positive', martial_arts: forms }));
+  check('a character with Chi and two forms is created', made.status === 201, JSON.stringify(made.body).slice(0, 300));
+  let c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
+  check('and it reads back: Chi 18 of 18, positive, both forms in order',
+    c?.chi_max === 18 && c?.chi_current === 18 && c?.chi_polarity === 'positive'
+    && JSON.stringify(c?.martial_arts) === JSON.stringify(forms),
+    JSON.stringify({ max: c?.chi_max, cur: c?.chi_current, pol: c?.chi_polarity, ma: c?.martial_arts }));
+  await api('PATCH', `/characters/${made.body.id}`, { chi_current: 99 });
+  c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
+  check('a Chi spend is written by the PATCH, clamped to chi_max', c?.chi_current === 18, JSON.stringify(c?.chi_current));
+  await api('PATCH', `/characters/${made.body.id}`, { chi_current: 5 });
+  c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
+  check('and a spend below the maximum sticks', c?.chi_current === 5, JSON.stringify(c?.chi_current));
+
+  const plain = await api('POST', '/characters', chiBody({ name: 'No Chi', pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 } }));
+  const p = (await api('GET', `/characters/${plain.body.id}`)).body?.character;
+  check('a character without them reads no Chi and an EMPTY ARRAY of forms',
+    plain.status === 201 && p?.chi_max === null && p?.chi_polarity === null
+    && Array.isArray(p?.martial_arts) && p.martial_arts.length === 0,
+    JSON.stringify({ status: plain.status, max: p?.chi_max, ma: p?.martial_arts }));
+
+  const badPol = await api('POST', '/characters', chiBody({ chi_polarity: 'neutral' }));
+  check('create refuses a Chi polarity that is neither positive nor negative', badPol.status === 400,
+    JSON.stringify(badPol.body).slice(0, 200));
+  const badRole = await api('POST', '/characters', chiBody({ martial_arts: [{ name: 'Jujitsu', role: 'tertiary' }] }));
+  check('create refuses a form whose role is not primary or secondary', badRole.status === 400,
+    JSON.stringify(badRole.body).slice(0, 200));
+}
+
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
 //
 // Nightbane survey D5. A fixture class states a `second_form`; a character is

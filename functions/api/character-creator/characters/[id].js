@@ -289,7 +289,7 @@ export async function onRequestGet({ request, env, params }) {
   });
 }
 
-const PATCHABLE = ['hp_current', 'sdc_current', 'mdc_current', 'ppe_current', 'isp_current', 'notes'];
+const PATCHABLE = ['hp_current', 'sdc_current', 'mdc_current', 'ppe_current', 'isp_current', 'chi_current', 'notes'];
 // Sheet sections stored as JSON. Sent as objects/arrays and re-serialised here,
 // so a malformed section can't corrupt the column.
 const JSON_SECTIONS = { bio: 'object', combat: 'object', saves: 'object', armor: 'array' };
@@ -305,7 +305,7 @@ export async function onRequestPatch({ request, env, params }) {
   // current and max together, and this is the only route that could otherwise
   // leave them inconsistent (e.g. 9999 / 24 on the sheet).
   const current = await env.DB.prepare(
-    'SELECT hp_max, sdc_max, mdc_max, ppe_max, isp_max, ppe_base_spent FROM characters WHERE id = ? AND deleted_at IS NULL'
+    'SELECT hp_max, sdc_max, mdc_max, ppe_max, isp_max, chi_max, ppe_base_spent FROM characters WHERE id = ? AND deleted_at IS NULL'
   ).bind(params.id).first();
 
   const sets = [], binds = [];
