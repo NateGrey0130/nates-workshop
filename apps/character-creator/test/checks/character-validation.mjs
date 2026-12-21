@@ -17,7 +17,8 @@
 
 import { relatedAllowance, validateCharacter, storedNumberProblems }
   from '../../../../functions/api/character-creator/_lib/validate-character.js';
-import { categoryAllows, namedByOnly, secondaryCategoriesFor } from '../../js/parser.js';
+import { categoryAllows, namedByOnly, secondaryCategoriesFor, parseClassMarkdown, combineClasses }
+  from '../../js/parser.js';
 import { skillGrantsFor } from '../../js/leveling.js';
 import { generateNpc } from '../../js/npc-generate.js';
 import { evalDice, rollAttribute, poolFormulaBounds, diceBounds, attributeCeiling, isAttributeExpr,
@@ -32,7 +33,7 @@ import { join } from 'node:path';
 import { appDir, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['Character validation', 'Creation validation', 'Games without psionics or magic',
-  'Secondary skills a game bars'];
+  'Secondary skills a game bars', 'Gear a game closes'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -744,6 +745,87 @@ section('Secondary skills a game bars');
   } catch (err) { npcSecondary = `threw: ${err.message}`; }
   check('splicers: a generated NPC\'s Secondary skills, level one and level two, are all allowed ones',
     npcSecondary === names([...ALLOWED, row('Sing', 'Domestic')]), npcSecondary);
+}
+
+section('Gear a game closes');
+{
+  // A catalog of every shape the rule tells apart: own-game metal and not,
+  // 'both' and NULL rows, metal among them, and two other games' gear.
+  const gear = (id, slug, system, metal = 0) => ({ id, slug, name: slug, system, metal });
+  const CATALOG = [
+    gear(1, 'bone-blade', 'splicers'), gear(2, 'rail-gun', 'splicers', 1),
+    gear(3, 'rope', 'both'), gear(4, 'iron-pot', 'both', 1), gear(5, 'canteen', null),
+    gear(6, 'nails', null, 1), gear(7, 'vibro-blade', 'rifts'), gear(8, 'longsword', 'palladium-fantasy'),
+  ];
+  const ids = (rows) => rows.map((r) => r.slug).sort().join(', ');
+  const plagued = { id: 'splicer-occ', name: 'Splicer', system: 'splicers' };
+  const immune = { ...plagued, id: 'technojacker', name: 'Technojacker', nanobot_immune: true };
+  const { gearOffered, grantedGearSlugs, CLOSED_GEAR_SYSTEMS } = classKeys;
+
+  check('splicers is the one closed-gear game', JSON.stringify(CLOSED_GEAR_SYSTEMS) === '["splicers"]');
+  check('splicers: a plague-bound class is offered its own, both and NULL gear, none of it metal',
+    ids(CATALOG.filter((r) => gearOffered(r, plagued))) === 'bone-blade, canteen, rope',
+    ids(CATALOG.filter((r) => gearOffered(r, plagued))));
+  check('splicers: a nanobot_immune class is offered the metal rows as well, still no other game\'s',
+    ids(CATALOG.filter((r) => gearOffered(r, immune))) === 'bone-blade, canteen, iron-pot, nails, rail-gun, rope',
+    ids(CATALOG.filter((r) => gearOffered(r, immune))));
+  check('every other game is offered the whole catalog, as before',
+    ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'beyond-the-supernatural',
+      'ninjas-and-superspies', undefined].every((system) => CATALOG.every((r) => gearOffered(r, { system }))));
+
+  // The wizard's picker: gearOnOffer cut out of app.js and run.
+  const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+  const from = app.indexOf('function gearOnOffer()');
+  const end = from === -1 ? -1 : app.indexOf('\n}', from);
+  const src = end === -1 ? null : app.slice(from, end + 2);
+  const offer = (cls) => (src
+    ? new Function('S', 'gearOffered', `${src}\nreturn gearOnOffer();`)({ items: CATALOG, cls }, gearOffered)
+    : []);
+  check('the wizard\'s gear picker can be cut out of app.js', !!src);
+  check('splicers: the wizard\'s Equipment picker offers no other game\'s gear and no metal',
+    ids(offer(plagued)) === 'bone-blade, canteen, rope', ids(offer(plagued)));
+  check('rifts: the wizard\'s Equipment picker is unchanged', offer({ system: 'rifts' }).length === CATALOG.length);
+  check('the Equipment step lists, filters and adds from that picker, not the raw catalog',
+    /const offered = gearOnOffer\(\);/.test(app) && /lone: only\(Picker\.filter\(gearOnOffer\(\)/.test(app)
+    && /function addCatalog\(\) \{\n  const item = gearOnOffer\(\)\.find/.test(app.replace(/\r\n/g, '\n')));
+  check('and granted gear still resolves against the whole catalog (findItem)',
+    /function findItem\(slug\) \{[^}]*S\.items\.find/.test(app));
+
+  // The create validator.
+  const picked = (...slugs) => slugs.map((s) => ({ item_id: CATALOG.find((r) => r.slug === s).id, qty: 1 }));
+  const refused = (cls, items, gearRedirects = {}) => validateCharacter({ ...legal, cls: { ...vCls, ...cls },
+    items, gearRows: CATALOG, gearRedirects }).violations
+    .filter((v) => v.rule === 'gear_not_offered').map((v) => v.slug).sort().join(', ');
+  const ALL = CATALOG.map((r) => r.slug);
+  check('splicers: the validator refuses another game\'s gear and metal, and nothing else',
+    refused(plagued, picked(...ALL)) === 'iron-pot, longsword, nails, rail-gun, vibro-blade',
+    refused(plagued, picked(...ALL)));
+  check('splicers: a nanobot_immune class may hold metal, never another game\'s gear',
+    refused(immune, picked(...ALL)) === 'longsword, vibro-blade', refused(immune, picked(...ALL)));
+  const granting = { ...plagued, equipment_starting: [{ item_id: 'rail-gun' }, { choose: 1, from: ['old-sword', 'rope'] }] };
+  check('gear the class grants passes, a fixed item or a choice\'s option through a redirect',
+    refused(granting, picked('rail-gun', 'vibro-blade'), { 'old-sword': 'vibro-blade' }) === '',
+    refused(granting, picked('rail-gun', 'vibro-blade'), { 'old-sword': 'vibro-blade' }));
+  check('grantedGearSlugs names fixed items, choice options and their redirect targets',
+    [...grantedGearSlugs(granting, { 'old-sword': 'vibro-blade' })].sort().join(', ')
+      === 'old-sword, rail-gun, rope, vibro-blade');
+  check('rifts: the validator refuses no gear', refused({ system: 'rifts' }, picked(...ALL)) === '');
+  check('and judges nothing when the caller sends no gear rows',
+    validateCharacter({ ...legal, cls: { ...vCls, ...plagued }, items: picked(...ALL) }).violations
+      .every((v) => v.rule !== 'gear_not_offered'));
+
+  // The flag itself.
+  const md = (lines) => parseClassMarkdown(['---', 'id: x', 'name: X', 'system: splicers',
+    'source_book: B p.1', 'category: occ', ...lines, '---', ''].join('\n'));
+  const ok = md(['nanobot_immune: true']);
+  check('nanobot_immune parses as a flag', ok.ok && ok.data.nanobot_immune === true, ok.errors.join('; '));
+  check('and may only be true', md(['nanobot_immune: yes']).errors.some((e) => /^nanobot_immune is a flag/.test(e)));
+  check('and warns on a game that closes no gear',
+    parseClassMarkdown('---\nid: x\nname: X\nsystem: rifts\nsource_book: B p.1\ncategory: occ\nnanobot_immune: true\n---\n')
+      .warnings.some((w) => /^nanobot_immune is read only in splicers/.test(w)));
+  check('an immune occupation makes its race-and-occupation pair immune',
+    combineClasses({ id: 'r', name: 'R', category: 'rcc', system: 'splicers' },
+      { id: 'o', name: 'O', category: 'occ', system: 'splicers', nanobot_immune: true }).nanobot_immune === true);
 }
 
 }

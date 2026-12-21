@@ -816,6 +816,10 @@ export function combineClasses(rcc, occ) {
   // `out` starts as the race spread, so it is carried (BOOK-INGEST-AUDIT F62).
   // An M.D.C. race still keeps its own pool: convertsToMdc yields to mdc_base.
   if (occ.mdc_from_hp_sdc === true) out.mdc_from_hp_sdc = true;
+  // Immunity to the Nanobot Plague (Splicers p.164) is the Technojacker's, an
+  // occupation, and `out` starts as the race spread, so it is carried here:
+  // either half immune lets the pair be offered metal gear (gearOffered).
+  if (occ.nanobot_immune === true) out.nanobot_immune = true;
   // `psionics_allowed: false` is carried from the occupation the same way
   // (BOOK-INGEST-AUDIT F118). The race's rides the spread; an occupation's was
   // dropped, so a class stating it in the occupation slot - its own psionics
