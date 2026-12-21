@@ -194,7 +194,8 @@ variants:
 A variant may override **only** the keys in `VARIANT_OVERRIDES`: `attribute_dice`,
 `attribute_requirements`, `attribute_maximums`, the four pool bases (`hit_points_base`, `sdc_base`,
 `mdc_base`, `ppe_base`), `starting_money`, `bonuses`, `skill_overrides`,
-`skills_additional`, `related_skills_count`, `horror_factor` and `xp_table`.
+`skills_additional`, `related_skills_count`, `secondary_skills_count`,
+`horror_factor` and `xp_table`.
 
 `xp_table` is on that list for an option that levels on its own chart: Rifts
 World Book 29 printed 79 gives the Madhaven Mutant Shaman the Gateway Knight &
@@ -203,7 +204,9 @@ Haven Mutants (`BOOK-INGEST-AUDIT` F108). It replaces the parent's ladder; an
 O.C.C.'s ladder still wins a pairing, unless the race states `keeps_xp_table`
 (`BOOK-INGEST-AUDIT` F122), which keeps whichever ladder the race's variant left
 it with. A variant still cannot take a skill away,
-so the Shaman's lost Secondary, Piloting and modern W.P. skills stay prose.
+so the Shaman's lost Piloting and modern W.P. skills stay prose; its lost
+Secondary Skills could now be `secondary_skills_count: 0`, and the class has not
+been changed to say so.
 
 `horror_factor` is on that list for classes that print "none normally, N if
 revealed". It was first argued from the Nightbane, which projects none in its
@@ -242,6 +245,12 @@ The union is `combineClasses`' policy, reused rather than reinvented: named
 entries dedupe by name with the higher `base` winning, and choice groups never
 collapse. `related_skills_count` is **the same key an ability grant uses**, for
 the same mechanic. `BOOK-INGEST-AUDIT.md` F31.
+`secondary_skills_count` is its twin for Secondary Skills: it moves only the
+number, keeping the parent's categories and any `schedule`, so a scheduled pick
+still lands on top. In the Face of Death's age bands (printed 111-112) are its
+case: a 10-15 year old takes no Secondary Skills and a 16-18 year old one, each
+band a variant of a kid O.C.C. A parent with no `secondary_skills` block gets
+none made for it.
 Setting anything else warns and is ignored.
 
 Note what the last two are *not*. `starting_money` is there because a stage of a

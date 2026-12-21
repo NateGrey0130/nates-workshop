@@ -139,9 +139,9 @@ Optional — include only what the page actually states:
     attribute_dice, attribute_requirements and attribute_maximums merge per
     attribute, so a variant naming only P.S. keeps the others from the top
     level. The rest replace.
-    Three more keys exist ONLY inside a variant - skill_overrides,
-    skills_additional and related_skills_count - for a stage that changes the
-    skills it shares. Do not write them: say in extraction_notes what the book
+    Four more keys exist ONLY inside a variant - skill_overrides,
+    skills_additional, related_skills_count and secondary_skills_count - for
+    a stage that changes the skills it shares. Do not write them: say in extraction_notes what the book
     prints for the stage's skills and a person will add them.
     If a stat differs between stages, put it in the variants and NOT at the top
     level. If the page describes only one form, omit variants entirely.
