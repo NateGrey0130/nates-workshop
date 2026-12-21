@@ -1,8 +1,8 @@
 # Dead Reign — survey
 
-**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for Communication to Military; the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for every category of the list (Communication to Wilderness); the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 11, skill_system_bases 22
+**Rows citing this book:** skills 11, skill_system_bases 50
 
 Slug `dead-reign`. Cached 2026-12-20 from `Dead Reign - Core.pdf`, 226 PDF pages,
 **text layer**. Copyright 2008; the copyright page prints PDF Edition - September
@@ -398,10 +398,11 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/dead-reign-survey` | registered; survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-new-skills` | `~685-dead-reign-new-skills.sql`: the eleven skills no game held, each `systems` `["dead-reign"]` - Genetics, Parapsychology, Business & Finance, Technical Writing, Skateboard (list p.194, descriptions p.210-214), the Reaper's Lore: Zombies, Lore: Death Cults, Motorcycle Combat, Motorcycle Mechanics (p.76-77), and Munitions Expert and Field Armorer as two rows (p.193, 202, 204; Q1 ruling). Motorcycle Combat prints no percentage and is stored 0/0. Skills 528 -> 539 in production; applied `--remote` before the merge. No app gap found in this batch. |
 | 2026-12-21 | `pal/data/dead-reign-skill-bases-a` | `~686-dead-reign-skill-bases-a.sql`: 22 `skill_system_bases` rows, system `dead-reign`, for the Communication to Military categories (list p.192-193). Of the 83 names printing a percentage there, 61 equal the catalog base row and get nothing; the 22 that differ are listed below. Catalog base rows untouched. `skill_system_bases` for `dead-reign` 0 -> 22 in production; applied `--remote` before the merge. App gap filed: BOOK-INGEST-AUDIT.md F178 (17 of the 22 skills are not offered to a Dead Reign character outside a class grant). |
+| 2026-12-21 | `pal/data/dead-reign-skill-bases-b` | `~687-dead-reign-skill-bases-b.sql`: 28 `skill_system_bases` rows, system `dead-reign`, for the Physical, Rogue, Science, Technical, Transportation and Wilderness categories (list p.193-195). Of the 94 names printing a percentage there, 66 equal the catalog base row and get nothing; the 28 that differ are listed below. Catalog base rows untouched. `skill_system_bases` for `dead-reign` 22 -> 50 in production; applied `--remote` before the merge. No new app gap: the batch falls under F178, 24 of the 28 skills naming other games only in `skills.systems` (`--remote`, 2026-12-21) and the other 4 (Biology, Botany, both Mathematics) NULL. |
 
 ### Skill bases that differ from the catalog
 
-Facts for a later ruling, read off the list (p.192-193) and production's
+Facts for a later ruling, read off the list (p.192-195) and production's
 `skills` rows (`--remote`, 2026-12-21). Catalog figure first, then Dead
 Reign's; each Dead Reign figure is now a `skill_system_bases` row.
 
@@ -429,6 +430,34 @@ Reign's; each Dead Reign figure is now a `skill_system_bases` row.
 | Medical Doctor | 60/5 | 60/4 (prints 60%/50%) | 193 |
 | Military: Jet Fighters (printed Aircraft: Jet Fighters) | 40/4 | 50/3 | 193 |
 | Military: Tanks & APCs (printed APCs & Tanks) | 36/4 | 50/3 | 193 |
+| Computer Hacking | 15/5 | 20/5 | 193 |
+| Anthropology | 20/5 | 40/5 | 194 |
+| Archaeology | 20/5 | 40/5 (prints 40%/20%) | 194 |
+| Astrophysics | 30/5 | 35/5 | 194 |
+| Biology | 30/5 | 40/5 | 194 |
+| Botany | 25/5 | 40/5 | 194 |
+| Chemistry | 30/5 | 50/5 | 194 |
+| Chemistry - Analytical (printed Chemistry: Analytical) | 25/5 | 35/5 | 194 |
+| Chemistry: Pharmaceutical | 30/5 | 40/5 | 194 |
+| Mathematics: Basic | 45/5 | 72/3 | 194 |
+| Mathematics: Advanced | 45/5 | 64/2 | 194 |
+| Computer Operation | 40/5 | 60/3 | 194 |
+| Computer Programming | 30/5 | 50/3 | 194 |
+| Excavation | 40/5 | 30/5 | 194 |
+| Firefighting | 30/5 | 40/5 | 194 |
+| General Repair & Maintenance | 35/5 | 45/5 | 194 |
+| History | 30/5 | 60/4 (prints 60%/40%) | 194 |
+| Leather Working | 40/5 | 45/5 | 194 |
+| Meditation | 0/0 | 30/5 | 194 |
+| Philosophy | 30/5 | 40/5 | 194 |
+| Helicopter (printed Aircraft: Helicopter) | 35/5 | 52/3 | 194 |
+| Jet Aircraft (printed Aircraft: Jet) | 40/4 | 60/3 | 194 |
+| Automobile | 60/2 | 60/3 | 194 |
+| Bicycling | 44/4 | 60/3 | 194 |
+| Truck | 40/4 | 56/4 | 194 |
+| Boat: Ships (printed Boat: Ships/Seamanship) | 45/5 | 35/5 (prints 35%/20%) | 194 |
+| Tracked & Construction Vehicles (printed Tracked Vehicles) | 40/4 | 54/4 | 194 |
+| Preserve Food | 25/5 | 30/5 | 195 |
 
 Language: Native Tongue and Literacy: Native Language are the two the
 *Skills* section flags as possible catalog oddities; the catalog rows are left
