@@ -2464,8 +2464,30 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   });
   const forms = [{ name: 'Tai-Chi Ch\'uan', role: 'primary', form_level: null },
                  { name: 'Jujitsu', role: 'secondary', form_level: 3 }];
-  const made = await api('POST', '/characters', chiBody({ chi_polarity: 'positive', martial_arts: forms }));
+  // Since row 10 the create endpoint judges each form against the class and
+  // the `martial_art_forms` catalog (js/martial-forms.js), which has no rows
+  // yet. So the forms are held by a fixture class that studies two, from two
+  // fixture catalog rows, all three removed again below.
+  const maMd = ['---', 'id: ma-probe', 'name: MA Probe', 'system: ninjas-and-superspies', 'source_book: fixture',
+    'category: occ', 'tags: []', 'martial_arts: { forms: 2, from: any }',
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const maFixture = join(state, 'ma-fixture.sql');
+  writeFileSync(maFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + "VALUES ('ma-probe', 'MA Probe', 'ninjas-and-superspies', 'published', '" + maMd.replace(/'/g, "''")
+    + "', 'regression', datetime('now'));\n"
+    + "INSERT INTO martial_art_forms (name, system, years, secondary_years, source, source_book) VALUES "
+    + "('Tai-Chi Ch''uan', 'ninjas-and-superspies', 4, 2, 'regression', 'fixture'), "
+    + "('Jujitsu', 'ninjas-and-superspies', 3, 2, 'regression', 'fixture');\n", 'utf8');
+  const maSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', maFixture]);
+  check('the martial-arts fixture class and forms are seeded', maSeeded.status === 0,
+    cleanErr(maSeeded.stderr || maSeeded.stdout || ''));
+  const made = await api('POST', '/characters', chiBody({ class_id: 'ma-probe', skills: [],
+    chi_polarity: 'positive', martial_arts: forms }));
   check('a character with Chi and two forms is created', made.status === 201, JSON.stringify(made.body).slice(0, 300));
+  const refusedForms = await api('POST', '/characters', chiBody({ name: 'Forms Refused', martial_arts: forms }));
+  check('and the same forms on a class that studies none are refused', refusedForms.status === 422
+    && (refusedForms.body.violations || []).some((v) => v.rule === 'martial_arts_not_offered'),
+    JSON.stringify(refusedForms.body).slice(0, 300));
   let c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
   check('and it reads back: Chi 18 of 18, positive, both forms in order',
     c?.chi_max === 18 && c?.chi_current === 18 && c?.chi_polarity === 'positive'
@@ -2491,6 +2513,13 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const badRole = await api('POST', '/characters', chiBody({ martial_arts: [{ name: 'Jujitsu', role: 'tertiary' }] }));
   check('create refuses a form whose role is not primary or secondary', badRole.status === 400,
     JSON.stringify(badRole.body).slice(0, 200));
+
+  const maCleanup = join(state, 'ma-cleanup.sql');
+  writeFileSync(maCleanup, "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'ma-probe';\n"
+    + "DELETE FROM martial_art_forms WHERE source = 'regression';\n", 'utf8');
+  const maCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', maCleanup]);
+  check('the martial-arts fixture is unpublished and its forms removed', maCleaned.status === 0,
+    cleanErr(maCleaned.stderr || ''));
 }
 
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──

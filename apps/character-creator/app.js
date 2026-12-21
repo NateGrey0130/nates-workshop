@@ -4518,6 +4518,27 @@ function formCombatLine(c) {
     + ` · initiative ${sign(c.initiative)} · damage ${sign(c.damage_bonus)}`;
 }
 
+// Review's Martial Arts block: each held form with its own combat line (a
+// Primary and a Secondary never combine, so each is its own line), and the age
+// as it will be saved, the forms' years added (bioPayload). Nothing for a class
+// that studies no form.
+function reviewMartialArts() {
+  if (!classForms(S.cls)) return '';
+  const years = martialYears();
+  const typed = String(S.bio?.age ?? '').trim();
+  const saved = String(bioPayload()?.age ?? '').trim();
+  const forms = heldFormCombat().map((f) => `<li><b>${esc(f.name)}</b> <span class="muted small">${
+    f.role === 'secondary' ? 'Secondary' : 'Primary'}</span><br><span class="small">${esc(formCombatLine(f.combat))}</span></li>`);
+  const age = !years ? (typed ? `Age: <b>${esc(typed)}</b>` : '')
+    : saved !== typed ? `Age: <b>${esc(saved)}</b> <span class="muted">(${esc(typed)} + ${years} year${years === 1 ? '' : 's'} of study)</span>`
+      : `Age: <b>${esc(typed || 'not given')}</b> <span class="muted">(not a number, so the ${years} year${
+        years === 1 ? '' : 's'} of study are not added)</span>`;
+  return `<h3>Martial arts <span class="muted small">(${forms.length})</span></h3>
+    ${forms.length ? `<ul class="review-forms">${forms.join('')}</ul>`
+      : '<p class="small attr-note">No martial art form chosen. <button type="button" class="btn btn-sm btn-ghost" onclick="goStep(ST.MARTIAL_ARTS)">Go to Martial Arts</button></p>'}
+    ${age ? `<p class="small" id="review-age">${age}</p>` : ''}`;
+}
+
 function renderMartialArts() {
   const ma = classForms(S.cls);
   const rows = martialRows();
@@ -5754,6 +5775,7 @@ function renderReview() {
       </div>
     </div>
 
+    ${reviewMartialArts()}
     ${listSection('Skills', skillsPayload().map((s) => esc(s.name)
       + (s.pct ? ` <span class="muted">${s.pct}%</span>` : '')
       + (s.iq_bonus ? ` <span class="muted small">+${s.iq_bonus} I.Q.</span>` : '')))}

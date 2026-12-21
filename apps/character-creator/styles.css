@@ -447,7 +447,7 @@ th {
    not .rail: .sheet-grid.rail is a different thing on the sheet. */
 .stepper { margin: 0; }
 .stepper .step-rail {
-  display: grid; grid-template-columns: repeat(11, 1fr);
+  display: grid; grid-template-columns: repeat(12, 1fr);
   gap: 2px;
 }
 .stepper .step-rail .st {
@@ -662,6 +662,13 @@ th {
 }
 .pick .pick-tags { display: block; }
 .pick .pick-blurb { display: block; margin-top: 10px; line-height: 1.5; }
+/* A martial art form this character may not take (the Martial Arts step). Still
+   a button, so a click says why; dimmed, and it does not lift on hover. Not
+   written `.pick.pick-refused`: `.pick.sel` is the one chosen-.pick class
+   (checks/mos-totem.mjs), and this sits after `.pick:hover` to win at equal
+   specificity instead. */
+.pick-refused { opacity: 0.6; border-style: dashed; }
+.pick-refused:hover { transform: none; border-color: var(--border); }
 /* The system and class cards are <button>s. They were `<div onclick>`, which no
    keyboard can reach, and they are steps 1 and 2 — so the wizard could not be
    BEGUN without a mouse. A button brings its own defaults with it (centred
