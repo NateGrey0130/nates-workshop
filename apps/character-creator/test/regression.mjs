@@ -2469,15 +2469,24 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   // yet. So the forms are held by a fixture class that studies two, from two
   // fixture catalog rows, all three removed again below.
   const maMd = ['---', 'id: ma-probe', 'name: MA Probe', 'system: ninjas-and-superspies', 'source_book: fixture',
-    'category: occ', 'tags: []', 'martial_arts: { forms: 2, from: any }',
+    'category: occ', 'tags: []', 'martial_arts: { forms: 2, from: any, extra_power_picks: { 1: 1 } }',
     '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
   const maFixture = join(state, 'ma-fixture.sql');
   writeFileSync(maFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
     + "VALUES ('ma-probe', 'MA Probe', 'ninjas-and-superspies', 'published', '" + maMd.replace(/'/g, "''")
     + "', 'regression', datetime('now'));\n"
-    + "INSERT INTO martial_art_forms (name, system, years, secondary_years, source, source_book) VALUES "
-    + "('Tai-Chi Ch''uan', 'ninjas-and-superspies', 4, 2, 'regression', 'fixture'), "
-    + "('Jujitsu', 'ninjas-and-superspies', 3, 2, 'regression', 'fixture');\n", 'utf8');
+    + "INSERT INTO martial_art_forms (name, system, years, secondary_years, power_categories, power_picks, source, source_book) VALUES "
+    + "('Tai-Chi Ch''uan', 'ninjas-and-superspies', 4, 2, '[\"atemi\",\"chi_mastery\"]', '{\"1\":3}', 'regression', 'fixture'), "
+    + "('Jujitsu', 'ninjas-and-superspies', 3, 2, NULL, NULL, 'regression', 'fixture');\n"
+    // Row 11's fixture powers: three Atemi, one of them evil-only, and Chi
+    // Mastery's automatic Chi Awareness, granted with the category.
+    + "INSERT INTO martial_art_powers (name, category, polarity, chi_cost, system, source, source_book, description) VALUES "
+    + "('Fixture Blow', 'atemi', NULL, 2, 'ninjas-and-superspies', 'regression', 'fixture', 'A fixture.'), "
+    + "('Fixture Strike', 'atemi', NULL, 1, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
+    + "('Fixture Touch', 'atemi', NULL, 3, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
+    + "('Fixture Calm', 'chi_mastery', 'positive', 1, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
+    + "('Dim Mak Fixture', 'atemi', NULL, 4, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
+    + "('Chi Awareness Fixture', 'chi_mastery', 'automatic', NULL, 'ninjas-and-superspies', 'regression', 'fixture', NULL);\n", 'utf8');
   const maSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', maFixture]);
   check('the martial-arts fixture class and forms are seeded', maSeeded.status === 0,
     cleanErr(maSeeded.stderr || maSeeded.stdout || ''));
@@ -2500,6 +2509,36 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
   check('and a spend below the maximum sticks', c?.chi_current === 5, JSON.stringify(c?.chi_current));
 
+  // Row 11: the level-1 Martial Art Power picks. Tai-Chi grants three from
+  // Atemi and Chi Mastery and the class one more; Chi Mastery's automatic
+  // power is granted, not picked. They ride in `powers` as type martial_art.
+  const M = (name, extra = {}) => ({ type: 'martial_art', name, form: "Tai-Chi Ch'uan", cost: 2, ...extra });
+  const legalPowers = [M('Chi Awareness Fixture', { granted: true }), M('Fixture Blow'), M('Fixture Strike'),
+    M('Fixture Calm'), M('Fixture Touch', { pick: 'class' })];
+  const withPowers = (extra) => chiBody({ class_id: 'ma-probe', skills: [], martial_arts: forms,
+    bio: { alignment: 'Principled' }, ...extra });
+  const picked = await api('POST', '/characters', withPowers({ name: 'Powers Probe', powers: legalPowers }));
+  check('a character holding its four level-1 Martial Art Powers and the granted one is created',
+    picked.status === 201, JSON.stringify(picked.body).slice(0, 300));
+  const pc = (await api('GET', `/characters/${picked.body?.id}`)).body;
+  check('and its powers read back as martial_art, under the form, with the Chi cost and the description',
+    JSON.stringify((pc?.character?.powers || []).map((x) => [x.type, x.name, x.form])) === JSON.stringify(
+      legalPowers.map((x) => [x.type, x.name, x.form]))
+    && pc?.power_descriptions?.['fixture blow'] === 'A fixture.',
+    JSON.stringify({ powers: pc?.character?.powers, desc: pc?.power_descriptions }).slice(0, 400));
+  const overCount = await api('POST', '/characters', withPowers({ name: 'Too Many',
+    powers: [...legalPowers.slice(0, 4), M('Fixture Touch')] }));
+  check('one Martial Art Power more than the form grants at level 1 is refused', overCount.status === 422
+    && (overCount.body.violations || []).some((v) => v.rule === 'martial_power_count'),
+    JSON.stringify(overCount.body).slice(0, 300));
+  const evilOnly = await api('POST', '/characters', withPowers({ name: 'Not Evil', powers: [M('Dim Mak Fixture')] }));
+  check('Dim Mak on a character who is not evil is refused', evilOnly.status === 422
+    && (evilOnly.body.violations || []).some((v) => v.rule === 'martial_power_gate'),
+    JSON.stringify(evilOnly.body).slice(0, 300));
+  const evil = await api('POST', '/characters', withPowers({ name: 'Evil', bio: { alignment: 'Diabolic' },
+    powers: [M('Dim Mak Fixture')] }));
+  check('and on a Diabolic one it is not', evil.status === 201, JSON.stringify(evil.body).slice(0, 300));
+
   const plain = await api('POST', '/characters', chiBody({ name: 'No Chi', pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 } }));
   const p = (await api('GET', `/characters/${plain.body.id}`)).body?.character;
   check('a character without them reads no Chi and an EMPTY ARRAY of forms',
@@ -2516,7 +2555,8 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 
   const maCleanup = join(state, 'ma-cleanup.sql');
   writeFileSync(maCleanup, "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'ma-probe';\n"
-    + "DELETE FROM martial_art_forms WHERE source = 'regression';\n", 'utf8');
+    + "DELETE FROM martial_art_forms WHERE source = 'regression';\n"
+    + "DELETE FROM martial_art_powers WHERE source = 'regression';\n", 'utf8');
   const maCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', maCleanup]);
   check('the martial-arts fixture is unpublished and its forms removed', maCleaned.status === 0,
     cleanErr(maCleaned.stderr || ''));

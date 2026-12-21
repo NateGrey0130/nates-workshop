@@ -104,6 +104,11 @@ export function freshState() {
     // shape `characters.martial_arts` stores (migration 099), [{ name, role,
     // form_level }]. Empty for a class that studies none (js/martial-forms.js).
     martialArts: [],
+    // The level-1 Martial Art Powers picked on the same step (N&S p82-85):
+    // [{ name, bucket }], `bucket` being martialPowerBuckets' key - 'form:<name>'
+    // for a held form's picks, 'class' for the class's extra. The automatic ones
+    // are not here: they are granted, and powersPayload adds them.
+    martialPowers: [],
     // A character may start above level 1. Everything the levels earn is resolved
     // on the Advancement step, which exists only while this is above 1.
     level: 1,
@@ -153,6 +158,8 @@ export function freshState() {
     talentCatalog: [], totemCatalog: [],
     // The `martial_art_forms` rows (migration 098), as catalogs.js sends them.
     martialFormCatalog: [],
+    // The `martial_art_powers` rows (migration 097), as catalogs.js sends them.
+    martialPowerCatalog: [],
     // The catalogs as fetched, before a game system's own numbers are applied.
     skillCatalogRaw: [], psiCatalogRaw: [], skillSystemBases: [], psionicSystemCosts: [],
     // Picker filter text. Transient view state, never persisted in a draft —
@@ -183,6 +190,7 @@ export const BUILD_KEYS = [
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',
   'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt', 'martialArts',
+  'martialPowers',
 ];
 
 // Saved in a draft and KEPT across a class change: where the player is and
@@ -206,6 +214,7 @@ export const SESSION_KEYS = [
   'classMissing', 'classes', 'rcc', 'traitTables', 'traitError', 'savedId', 'saving',
   'skillCatalog', 'items', 'campaigns', 'existing', 'itemRedirects', 'spellCatalog',
   'psiCatalog', 'superCatalog', 'me', 'isAdmin', 'talentCatalog', 'totemCatalog', 'martialFormCatalog',
+  'martialPowerCatalog',
   'skillCatalogRaw', 'psiCatalogRaw', 'skillSystemBases', 'psionicSystemCosts', 'gearFilter',
   'relatedFilter', 'secondaryFilter', 'spellFilter', 'psiFilter', 'superFilter', 'talentFilter',
   'classFilter', 'classTagFilter', 'occTagFilter',

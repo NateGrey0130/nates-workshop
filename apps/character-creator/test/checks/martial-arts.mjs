@@ -20,12 +20,15 @@ import { oneHandToHand, holdsForm } from '../../js/hand-to-hand.js';
 import { rollStartingPools, rollStartingChi } from '../../js/leveling.js';
 import { CLASS_KEYS, CLASS_MERGE } from '../../js/class-keys.js';
 import { classForms, formsOfSystem, formRow, formYears, heldYears, requirementsUnmet, requirementsText,
-  formRefusal, primaryIsExclusive, martialArtsFindings } from '../../js/martial-forms.js';
+  formRefusal, primaryIsExclusive, martialArtsFindings, martialPowerBuckets, powerRefusal, grantedMartialPowers,
+  martialPowerFindings, isAutomaticPower, powerIsEvilOnly, isEvilAlignment, picksAtLevel } from '../../js/martial-forms.js';
+import { S as WS } from '../../js/wizard-state.js';
+import { martialPowersPayload } from '../../js/wizard-payload.js';
 import { validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
 import { appDir, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['Martial art forms: the class key', 'Martial art forms: combat per form',
-  'Martial art forms: what may be chosen'];
+  'Martial art forms: what may be chosen', 'Martial art powers: the level-1 picks'];
 
 // derive.js is a classic script: evaluated against a stand-in global, as
 // skill-rules.mjs does.
@@ -287,5 +290,138 @@ section('Martial art forms: what may be chosen');
     && same(vc(catalog, [P('Karate'), S2('Kung Fu')]), { v: [], w: [] })
     && same(vc(catalog, []), { v: [], w: ['martial_arts_unchosen'] }), JSON.stringify(vc(catalog, [P('Karate')], { PP: 9 })));
   check('and judges no form when it is handed no catalog', same(vc(null, [P('Boxing')]), { v: [], w: [] }));
+}
+
+section('Martial art powers: the level-1 picks');
+{
+  // Plan sys-04 row 11 (N&S p82-85, p116-120): each held form's power picks
+  // at level 1 from its categories, plus the class's extra; the gates a pick
+  // passes; Chi Mastery's automatic three granted, never picked. One module,
+  // js/martial-forms.js, for the wizard's cards and the create endpoint.
+  const sys = 'ninjas-and-superspies';
+  const karate = { name: 'Karate', system: sys, years: 4, secondary_years: 2, exclusive: 0,
+    power_categories: JSON.stringify(['atemi', 'chi_mastery']), power_picks: JSON.stringify({ 1: 3, 4: 1 }) };
+  const kungFu = { name: 'Kung Fu', system: sys, years: 4, secondary_years: 2, exclusive: 0,
+    power_categories: JSON.stringify(['body_hardening', 'special_kata']), power_picks: JSON.stringify({ 1: 1 }) };
+  const forms = [karate, kungFu];
+  const pw = (name, category, extra = {}) => ({ name, category, system: sys, polarity: null, chi_cost: 2,
+    form: null, alignment: null, min_level: null, ...extra });
+  const powers = [
+    pw('Death Blow', 'atemi'), pw('Paralysis Blow', 'atemi'), pw('Dim Mak', 'atemi'),
+    pw('Late Blow', 'atemi', { min_level: 3 }),
+    pw('Chi Awareness', 'chi_mastery', { polarity: 'automatic' }), pw('Chi Relaxation', 'chi_mastery'),
+    pw('Chi Combat', 'chi_mastery', { polarity: 'automatic' }),
+    pw('Negative Chi Blast', 'chi_mastery', { polarity: 'negative' }),
+    pw('Positive Chi Healing', 'chi_mastery', { polarity: 'positive' }),
+    pw('Iron Shirt', 'body_hardening'), pw('Stone Skin', 'body_hardening'), pw('Crane Kata', 'special_kata', { form: 'Kung Fu' }),
+    pw('Tiger Kata', 'special_kata', { form: 'Tai Chi' }),
+    pw('Death Blow', 'atemi', { system: 'heroes-unlimited' }),
+  ].filter((p, i, a) => a.findIndex((q) => q.name === p.name && q.system === p.system) === i);
+  const cls = { name: 'Worldly', system: sys, martial_arts: { forms: 2, from: 'any', extra_power_picks: { 1: 1, 3: 1 } } };
+  const held = [{ name: 'Karate', role: 'primary', form_level: null }, { name: 'Kung Fu', role: 'secondary', form_level: null }];
+  const ctx = { cls, held, formCatalog: forms, system: sys };
+
+  check('picksAtLevel reads a count at exactly that level, from JSON or an object',
+    picksAtLevel(karate.power_picks, 1) === 3 && picksAtLevel(karate.power_picks, 2) === 0
+    && picksAtLevel({ 1: { count: 2 } }, 1) === 2 && picksAtLevel('{bad', 1) === 0 && picksAtLevel(null, 1) === 0);
+  const buckets = martialPowerBuckets(ctx);
+  check('the level-1 picks are each held form\'s plus the class\'s extra, by category',
+    JSON.stringify(buckets.map((b) => [b.key, b.count, b.categories])) === JSON.stringify([
+      ['form:karate', 3, ['atemi', 'chi_mastery']], ['form:kung fu', 1, ['body_hardening', 'special_kata']],
+      ['class', 1, ['atemi', 'chi_mastery', 'body_hardening', 'special_kata']]]),
+    JSON.stringify(buckets));
+  check('so the wizard owes 3 + 1 + 1 = 5 picks, and none for later levels here',
+    buckets.reduce((n, b) => n + b.count, 0) === 5
+    && martialPowerBuckets({ ...ctx, level: 3 }).reduce((n, b) => n + b.count, 0) === 1);
+  check('a class extra naming categories draws from those only',
+    JSON.stringify(martialPowerBuckets({ ...ctx, cls: { ...cls, martial_arts: { forms: 2,
+      extra_power_picks: { 1: { count: 2, categories: ['atemi'] } } } } }).find((b) => b.key === 'class')?.categories)
+      === JSON.stringify(['atemi']));
+  check('no form held, or a class with no forms, owes no pick',
+    martialPowerBuckets({ ...ctx, held: [] }).length === 0
+    && martialPowerBuckets({ ...ctx, cls: { name: 'X', system: sys } }).length === 0);
+
+  const kb = buckets[0], fb = buckets[1], cb = buckets[2];
+  const by = (n) => powers.find((p) => p.name === n && p.system === sys);
+  const why = (n, b, alignment = 'Principled') => powerRefusal(by(n), b, { held, alignment, level: 1 });
+  check('a power in the bucket\'s categories is open', why('Death Blow', kb) === '' && why('Iron Shirt', fb) === ''
+    && why('Iron Shirt', cb) === '' && why('Positive Chi Healing', kb) === '');
+  check('a power outside the bucket\'s categories is refused, naming them',
+    /Iron Shirt is Body Hardening; Karate picks from Atemi, Chi Mastery/.test(why('Iron Shirt', kb)));
+  check('a power with `form` set belongs to that form only',
+    why('Crane Kata', fb) === '' && why('Crane Kata', cb) === ''
+    && /belongs to Tai Chi only/.test(why('Tiger Kata', fb)) && /belongs to Tai Chi only/.test(why('Tiger Kata', cb)));
+  check('min_level is read against level 1', /open from level 3/.test(why('Late Blow', kb)));
+  check('Dim Mak and a negative Chi Mastery power are for an evil character only (p116, p120)',
+    powerIsEvilOnly(by('Dim Mak')) && powerIsEvilOnly(by('Negative Chi Blast')) && !powerIsEvilOnly(by('Positive Chi Healing'))
+    && /evil character only/.test(why('Dim Mak', kb)) && /no alignment is chosen yet/.test(why('Dim Mak', kb, null))
+    && why('Dim Mak', kb, 'Diabolic') === '' && why('Negative Chi Blast', kb, 'Miscreant') === ''
+    && isEvilAlignment('aberrant') && !isEvilAlignment('Anarchist'));
+  check('the automatic Chi Mastery abilities are never a pick (p118)',
+    isAutomaticPower(by('Chi Awareness')) && isAutomaticPower(by('Chi Relaxation')) && !isAutomaticPower(by('Death Blow'))
+    && /granted with Chi Mastery, not picked/.test(why('Chi Awareness', kb)));
+  const granted = grantedMartialPowers({ ...ctx, powerCatalog: powers });
+  check('and are granted, under the form that opens Chi Mastery, when the category is held',
+    JSON.stringify(granted.map((g) => [g.row.name, g.form])) === JSON.stringify(
+      [['Chi Awareness', 'Karate'], ['Chi Relaxation', 'Karate'], ['Chi Combat', 'Karate']])
+    && grantedMartialPowers({ ...ctx, held: [held[1]], powerCatalog: powers }).length === 0,
+    JSON.stringify(granted.map((g) => g.row.name)));
+
+  const M = (name, form, extra = {}) => ({ type: 'martial_art', name, form, ...extra });
+  const legal = [M('Chi Awareness', 'Karate', { granted: true }), M('Death Blow', 'Karate'), M('Paralysis Blow', 'Karate'),
+    M('Positive Chi Healing', 'Karate'), M('Crane Kata', 'Kung Fu'), M('Iron Shirt', 'Kung Fu', { pick: 'class' }),
+    { type: 'spell', name: 'Blinding Flash' }];
+  const find = (chosen, alignment = 'Principled', c = cls) => {
+    const f = martialPowerFindings({ cls: c, held, formCatalog: forms, powerCatalog: powers, system: sys, alignment, chosen });
+    return { v: f.violations.map((x) => x.rule), w: f.warnings.map((x) => x.rule) };
+  };
+  const same = (x, want) => JSON.stringify(x) === JSON.stringify(want);
+  check('the full level-1 allowance, granted ones beside it, finds nothing', same(find(legal), { v: [], w: [] }),
+    JSON.stringify(find(legal)));
+  check('one pick more than a form grants is refused',
+    find([...legal, M('Stone Skin', 'Kung Fu')]).v.includes('martial_power_count')
+    && find([...legal.slice(0, 4), M('Dim Mak', 'Karate')], 'Diabolic').v.includes('martial_power_count'));
+  check('a gated pick is refused: wrong category, another form\'s kata, evil-only on a good character',
+    same(find([M('Iron Shirt', 'Karate')]).v, ['martial_power_gate'])
+    && same(find([M('Tiger Kata', 'Kung Fu')]).v, ['martial_power_gate'])
+    && same(find([M('Dim Mak', 'Karate')]).v, ['martial_power_gate'])
+    && same(find([M('Dim Mak', 'Karate')], 'Diabolic').v, []));
+  check('a power claimed as granted that no held category grants is refused, and an automatic one is never a pick',
+    same(find([M('Death Blow', 'Karate', { granted: true })]).v, ['martial_power_not_granted'])
+    && same(find([M('Chi Awareness', 'Karate')]).v, ['martial_power_gate']));
+  check('a pick of a form not held, of another game, or listed twice is refused',
+    same(find([M('Death Blow', 'Tai Chi')]).v, ['martial_power_no_pick'])
+    && same(find([M('Unheard Of', 'Karate')]).v, ['martial_power_unknown'])
+    && same(find([M('Death Blow', 'Karate'), M('Death Blow', 'Karate')]).v, ['martial_power_duplicate'])
+    && same(find([M('Death Blow', 'Karate')], 'Principled', { name: 'None', system: sys }).v, ['martial_power_no_pick']));
+  check('picks left unmade are a warning per bucket, not a refusal',
+    same(find([]), { v: [], w: ['martial_powers_unchosen', 'martial_powers_unchosen', 'martial_powers_unchosen'] }));
+
+  const vc = (powersHeld, martialPowerRows = powers, bio = { alignment: 'Principled' }) => {
+    const r = validateCharacter({ character: { martial_arts: held, bio }, cls, skills: [], attributes: {},
+      abilities: [], catalog: [], powers: powersHeld, pools: null, system: sys, formRows: forms, martialPowerRows });
+    return (r.violations || []).map((x) => x.rule).filter((x) => /^martial_power/.test(x));
+  };
+  check('validateCharacter refuses an over-count and a gated pick, given the power rows',
+    same(vc(legal), []) && same(vc([...legal, M('Stone Skin', 'Kung Fu')]), ['martial_power_count'])
+    && same(vc([M('Dim Mak', 'Karate')]), ['martial_power_gate'])
+    && same(vc([M('Dim Mak', 'Karate')], powers, { alignment: 'Aberrant' }), []));
+  check('and judges no power when it is handed no power rows', same(vc([M('Dim Mak', 'Karate')], null), []));
+
+  // The wizard's payload, from its own state: the granted three first, then
+  // the picks under the form each is listed with, the class extra marked.
+  Object.assign(WS, { cls, system: sys, martialArts: held, martialFormCatalog: forms, martialPowerCatalog: powers,
+    martialPowers: [{ name: 'Death Blow', bucket: 'form:karate' }, { name: 'Crane Kata', bucket: 'form:kung fu' },
+      { name: 'Iron Shirt', bucket: 'class' }, { name: 'Gone', bucket: 'form:karate' }, { name: 'Death Blow', bucket: 'class' }] });
+  const pay = martialPowersPayload();
+  check('the wizard saves { type: martial_art, name, form } with the Chi cost, granted first, unknown and repeated picks dropped',
+    same(pay.map((p) => [p.name, p.form, p.granted ? 'g' : p.pick || '']), [
+      ['Chi Awareness', 'Karate', 'g'], ['Chi Relaxation', 'Karate', 'g'], ['Chi Combat', 'Karate', 'g'],
+      ['Death Blow', 'Karate', ''], ['Crane Kata', 'Kung Fu', ''], ['Iron Shirt', 'Kung Fu', 'class']])
+    && pay.every((p) => p.type === 'martial_art' && p.cost === 2),
+    JSON.stringify(pay));
+  check('and the validator accepts what the wizard saves', same(vc(pay), []), JSON.stringify(vc(pay)));
+  Object.assign(WS, { cls: null, system: null, martialArts: [], martialFormCatalog: [], martialPowerCatalog: [], martialPowers: [] });
+  check('a class with no forms saves no martial-art power', martialPowersPayload().length === 0);
 }
 }

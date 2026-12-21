@@ -66,7 +66,7 @@ import { poolFormulaBounds, attributeCeiling } from '../../../../apps/character-
 import { psionicShape } from '../../../../apps/character-creator/js/psionics.js';
 import { powerGrantsFor } from './power-picks.js';
 import { secondFormViolations } from '../../../../apps/character-creator/js/second-form.js';
-import { martialArtsFindings } from '../../../../apps/character-creator/js/martial-forms.js';
+import { martialArtsFindings, martialPowerFindings } from '../../../../apps/character-creator/js/martial-forms.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -105,7 +105,7 @@ export function storedNumberProblems({ skills, attributes }) {
 
 export function validateCharacter({ character, cls, skills, attributes, abilities, catalog,
                                     powers, pools, system, powerCatalog,
-                                    secondForm, traitRows = null, formRows = null,
+                                    secondForm, traitRows = null, formRows = null, martialPowerRows = null,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -209,6 +209,20 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
   if (Array.isArray(formRows)) {
     const found = martialArtsFindings({ cls, held: character?.martial_arts, catalog: formRows,
       attributes, system });
+    violations.push(...found.violations);
+    warnings.push(...found.warnings);
+  }
+  // The level-1 Martial Art Powers (N&S p82-85, p116-120; plan sys-04 row 11),
+  // held in `powers` as type 'martial_art'. Judged only when the caller hands
+  // over both the form rows and the power rows (`martialPowerRows`), which the
+  // create endpoint does: one pick more than the held forms and the class
+  // grant at level 1, a pick outside its form's categories, another form's
+  // kata, a power above its level, an evil-only power on a character who is
+  // not evil, or a `granted` power nothing grants REFUSES. Picks left unmade
+  // warn.
+  if (Array.isArray(formRows) && Array.isArray(martialPowerRows)) {
+    const found = martialPowerFindings({ cls, held: character?.martial_arts, formCatalog: formRows,
+      powerCatalog: martialPowerRows, system, alignment: character?.bio?.alignment ?? null, chosen: powers });
     violations.push(...found.violations);
     warnings.push(...found.warnings);
   }

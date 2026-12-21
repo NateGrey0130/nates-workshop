@@ -5229,7 +5229,10 @@ export async function run() {
     check('and every power kind the sheet sorts has a codex section to link to',
       ['spell', 'psionic', 'super', 'talent'].every((k) =>
         new RegExp(`POWER_SECTION = \\{[^}]*\\b${k}: '`).test(sheet))
-        && /const KIND_ORDER = \{ spell: 0, psionic: 1, super: 2, talent: 3 \}/.test(sheet),
+        // A Martial Art Power (plan sys-04 row 11) is sorted and has no codex
+        // section yet, so its row carries no link: named here, not missed.
+        && /const KIND_ORDER = \{ spell: 0, psionic: 1, super: 2, talent: 3, martial_art: 4 \}/.test(sheet)
+        && !/POWER_SECTION = \{[^}]*\bmartial_art:/.test(sheet),
       'a power kind has no codex section, or the sheet sorts a kind this check does not know');
     // This pinned a literal `codex.html` anchor in both headers until the app
     // switcher replaced every page's ad-hoc links (shared/js/appnav.js). What

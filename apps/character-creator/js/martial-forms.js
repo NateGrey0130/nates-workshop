@@ -181,3 +181,223 @@ export function martialArtsFindings({ cls, held, catalog, attributes, system }) 
   }
   return { violations, warnings };
 }
+
+// ---------- Martial Art Powers at level 1 (plan sys-04 row 11) ----------
+//
+// N&S p82-85: a held form opens power categories (`power_categories`) and
+// grants picks from them on a schedule (`power_picks`, level -> count, usually
+// three at level 1); a class may add more (`martial_arts.extra_power_picks`,
+// a count or { count, categories }). The gates a pick passes: its category is
+// one the pick draws from; a power with `form` set belongs to that form only;
+// `min_level`; and Chi Mastery's negative powers and Dim Mak are for an evil
+// character only (p116, p120). Chi Mastery's three automatic abilities (Chi
+// Awareness, Relaxation, Combat, p118) are granted with the category, never
+// picked.
+//
+// What is chosen rides in `characters.powers` (ruling of 2026-12-20) as
+// { type: 'martial_art', name, form }: `form` is the held form the pick is
+// listed under, `pick: 'class'` marks one drawn from the class's extra, and
+// `granted: true` an automatic one. Only the level-1 picks are read here; the
+// later levels' are banked by another row.
+
+const EVIL_ALIGNMENTS = ['miscreant', 'aberrant', 'diabolic'];
+/** True for the three evil alignments (Palladium p23; js/rules.js). */
+export const isEvilAlignment = (a) => EVIL_ALIGNMENTS.includes(norm(a));
+
+function asList(v) {
+  if (Array.isArray(v)) return v;
+  if (typeof v !== 'string' || !v.trim()) return [];
+  try {
+    const a = JSON.parse(v);
+    return Array.isArray(a) ? a : [];
+  } catch { return []; }
+}
+
+/** A category key as the book prints it: chi_mastery -> Chi Mastery. */
+export const powerCategoryLabel = (c) => String(c ?? '').split('_').filter(Boolean)
+  .map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') || 'no category';
+
+/** A form row's power categories, normalised. */
+const formPowerCategories = (row) => asList(row?.power_categories)
+  .filter((c) => typeof c === 'string' && c.trim()).map(norm);
+
+/** How many picks a `level -> count` map grants at exactly `level`. */
+export function picksAtLevel(map, level) {
+  const v = asObject(map)?.[String(level)];
+  const n = v && typeof v === 'object' ? v.count : v;
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+/** The catalog's powers of one game. */
+export function powersOfSystem(catalog, system) {
+  return (Array.isArray(catalog) ? catalog : []).filter((r) => r && r.name && r.system === system);
+}
+
+const isChiMastery = (p) => /(^|_)chi_mastery$/.test(norm(p?.category));
+const AUTOMATIC_CHI = ['chi awareness', 'chi relaxation', 'chi combat', 'relaxation', 'combat'];
+
+/** Granted with its category, never picked: polarity `automatic`, or one of Chi Mastery's three (p118). */
+export function isAutomaticPower(p) {
+  return norm(p?.polarity) === 'automatic' || (isChiMastery(p) && AUTOMATIC_CHI.includes(norm(p?.name)));
+}
+
+/** Open to an evil character only: Chi Mastery's negative powers (p116), Dim Mak (p120), or a stated evil restriction. */
+export function powerIsEvilOnly(p) {
+  return /evil/i.test(String(p?.alignment ?? '')) || (isChiMastery(p) && norm(p?.polarity) === 'negative')
+    || /^dim mak\b/.test(norm(p?.name));
+}
+
+// The held entries' catalog rows, in held order.
+function heldFormRows(cls, held, formCatalog, system) {
+  const game = cls?.system ?? system ?? null;
+  return (Array.isArray(held) ? held : []).map((e) => ({ e, row: formRow(formCatalog, game, e?.name) }))
+    .filter((x) => x.row);
+}
+
+/**
+ * The level-`level` picks a character has to make: one bucket per held form
+ * that grants any, and one for the class's extra, each
+ * `{ key, form, label, count, categories }`. `form` is null on the class's
+ * bucket, which draws from the categories it names or, naming none, from
+ * every held form's. No form held, no picks.
+ */
+export function martialPowerBuckets({ cls, held, formCatalog, system, level = 1 }) {
+  const ma = classForms(cls);
+  if (!ma) return [];
+  const forms = heldFormRows(cls, held, formCatalog, system);
+  const out = [];
+  for (const { row } of forms) {
+    const count = picksAtLevel(row.power_picks, level);
+    if (count) out.push({ key: 'form:' + norm(row.name), form: row.name, label: row.name, count,
+      categories: formPowerCategories(row) });
+  }
+  const extra = ma.extra_power_picks && typeof ma.extra_power_picks === 'object'
+    ? ma.extra_power_picks[String(level)] : undefined;
+  const xc = picksAtLevel({ [level]: extra }, level);
+  if (xc && forms.length) {
+    const named = extra && typeof extra === 'object' && Array.isArray(extra.categories);
+    out.push({ key: 'class', form: null, label: `${cls?.name || 'The class'}'s extra`, count: xc,
+      categories: named ? extra.categories.map(norm)
+        : [...new Set(forms.flatMap(({ row }) => formPowerCategories(row)))] });
+  }
+  return out;
+}
+
+/**
+ * Why `power` cannot be a pick from `bucket`, or '' when it can. The same
+ * sentence the wizard prints beside a refused power and the validator puts in
+ * its violation.
+ */
+export function powerRefusal(power, bucket, { held = [], alignment = null, level = 1 } = {}) {
+  const name = power?.name || 'This power';
+  if (isAutomaticPower(power)) return `${name} is granted with ${powerCategoryLabel(power?.category)}, not picked.`;
+  if (!bucket) return `${name} is not a pick this character has.`;
+  if (!bucket.categories.includes(norm(power?.category))) {
+    return `${name} is ${powerCategoryLabel(power?.category)}; ${bucket.label} picks from `
+      + `${bucket.categories.map(powerCategoryLabel).join(', ') || 'no category'}.`;
+  }
+  if (power?.form) {
+    const ok = bucket.form ? norm(power.form) === norm(bucket.form)
+      : (held || []).some((e) => norm(e?.name) === norm(power.form));
+    if (!ok) return `${name} belongs to ${power.form} only.`;
+  }
+  if (Number.isInteger(power?.min_level) && power.min_level > level) {
+    return `${name} is open from level ${power.min_level}.`;
+  }
+  if (powerIsEvilOnly(power) && !isEvilAlignment(alignment)) {
+    return `${name} is for an evil character only (Miscreant, Aberrant or Diabolic); `
+      + (alignment ? `this character is ${alignment}.` : 'no alignment is chosen yet.');
+  }
+  return '';
+}
+
+/**
+ * The automatic powers the held forms' categories grant: `[{ row, form }]`,
+ * `form` being the first held form that opens the power's category.
+ */
+export function grantedMartialPowers({ cls, held, formCatalog, powerCatalog, system }) {
+  if (!classForms(cls)) return [];
+  const forms = heldFormRows(cls, held, formCatalog, system);
+  const game = cls?.system ?? system ?? null;
+  const out = [];
+  for (const p of powersOfSystem(powerCatalog, game)) {
+    if (!isAutomaticPower(p)) continue;
+    const by = forms.find(({ row }) => formPowerCategories(row).includes(norm(p.category))
+      && (!p.form || norm(p.form) === norm(row.name)));
+    if (by) out.push({ row: p, form: by.row.name });
+  }
+  return out;
+}
+
+/** The held form a power is listed under: its bucket's, or for a class pick the first form opening its category. */
+export function listedUnder(power, bucket, { cls, held, formCatalog, system }) {
+  if (bucket?.form) return bucket.form;
+  if (power?.form) return power.form;
+  const by = heldFormRows(cls, held, formCatalog, system)
+    .find(({ row }) => formPowerCategories(row).includes(norm(power?.category)));
+  return by ? by.row.name : null;
+}
+
+/**
+ * Everything wrong with the level-1 Martial Art Powers a character holds:
+ * `{ violations, warnings }`. An over-count, a gated pick, a pick from a form
+ * not held or granting none, a power not of this game, one listed twice, or a
+ * `granted` power the held categories do not grant REFUSES. Picks left
+ * unmade are a warning, as an unchosen form is.
+ */
+export function martialPowerFindings({ cls, held, formCatalog, powerCatalog, system, alignment, chosen }) {
+  const violations = [];
+  const warnings = [];
+  const list = (Array.isArray(chosen) ? chosen : [])
+    .filter((p) => p && p.type === 'martial_art' && typeof p.name === 'string' && p.name.trim());
+  const game = cls?.system ?? system ?? null;
+  const byName = new Map(powersOfSystem(powerCatalog, game).map((r) => [norm(r.name), r]));
+  const buckets = martialPowerBuckets({ cls, held, formCatalog, system });
+  const granted = new Set(grantedMartialPowers({ cls, held, formCatalog, powerCatalog, system })
+    .map((g) => norm(g.row.name)));
+  const used = new Map(buckets.map((b) => [b.key, 0]));
+  const seen = new Set();
+  for (const p of list) {
+    const name = p.name.trim();
+    if (seen.has(norm(name))) {
+      violations.push({ rule: 'martial_power_duplicate', name, message: `${name} is listed twice: a power is learned once.` });
+      continue;
+    }
+    seen.add(norm(name));
+    const row = byName.get(norm(name));
+    if (!row) {
+      violations.push({ rule: 'martial_power_unknown', name, message: `${name} is not a Martial Art Power of this game.` });
+      continue;
+    }
+    if (p.granted) {
+      if (!granted.has(norm(name))) {
+        violations.push({ rule: 'martial_power_not_granted', name,
+          message: `${name} is held as granted, and no form this character holds grants it.` });
+      }
+      continue;
+    }
+    const bucket = p.pick === 'class' ? buckets.find((b) => b.key === 'class')
+      : buckets.find((b) => b.form && norm(b.form) === norm(p.form));
+    if (!bucket) {
+      violations.push({ rule: 'martial_power_no_pick', name, form: p.form ?? null,
+        message: `${name} is chosen as a pick of ${p.pick === 'class' ? `${cls?.name || 'the class'}'s extra`
+          : (p.form || 'no form')}, which grants none at level 1.` });
+      continue;
+    }
+    used.set(bucket.key, used.get(bucket.key) + 1);
+    const why = powerRefusal(row, bucket, { held, alignment, level: 1 });
+    if (why) violations.push({ rule: 'martial_power_gate', name, message: why });
+  }
+  for (const b of buckets) {
+    const n = used.get(b.key);
+    if (n > b.count) {
+      violations.push({ rule: 'martial_power_count', bucket: b.key, have: n, allowed: b.count,
+        message: `${n} Martial Art Powers chosen from ${b.label}, which grants ${b.count} at level 1.` });
+    } else if (n < b.count) {
+      warnings.push({ rule: 'martial_powers_unchosen', bucket: b.key, have: n, allowed: b.count,
+        message: `${b.label} grants ${b.count} Martial Art Power${b.count === 1 ? '' : 's'} at level 1 `
+          + `and ${n} ${n === 1 ? 'is' : 'are'} chosen.` });
+    }
+  }
+  return { violations, warnings };
+}

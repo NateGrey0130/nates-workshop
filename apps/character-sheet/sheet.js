@@ -872,6 +872,9 @@ function rollD20(kind, name, bonus, target) {
 function powerPool(p) {
   if (p?.type === 'spell' || p?.type === 'talent') return 'ppe';
   if (p?.type === 'super') return null;
+  // A Martial Art Power's Chi is SHOWN and not spent from here: spending Chi
+  // belongs to the Chi combat rules, which are not built (plan sys-04 row 11).
+  if (p?.type === 'martial_art') return null;
   return 'isp';
 }
 
@@ -2667,12 +2670,12 @@ function render() {
   // sorted among the psionics and printed under a Psionics heading with an
   // I.S.P. column it has no cost for. Ordered rather than tested: spells first
   // by level, then psionics by category, then super abilities by tier.
-  const KIND_ORDER = { spell: 0, psionic: 1, super: 2, talent: 3 };
+  const KIND_ORDER = { spell: 0, psionic: 1, super: 2, talent: 3, martial_art: 4 };
   // NAMED, not left to the trailing 'psionic'. That fallback is what would
   // have filed a Talent among the psionics under an I.S.P. column it does not
   // spend - the exact failure the comment above records for super abilities.
   const kindOf = (x) => (x.type === 'spell' ? 'spell' : x.type === 'super' ? 'super'
-    : x.type === 'talent' ? 'talent' : 'psionic');
+    : x.type === 'talent' ? 'talent' : x.type === 'martial_art' ? 'martial_art' : 'psionic');
   // A held spell's TRADITION, read off the catalog the sheet already loaded -
   // the stored power carries none (BOOK-INGEST-AUDIT F123). A spell the catalog
   // no longer names by that spelling has none, and stays under "Spells".
@@ -2688,6 +2691,11 @@ function render() {
       if (byTradition) return byTradition;
       const la = A.level ?? Infinity, lb = B.level ?? Infinity;
       if (la !== lb) return la - lb;
+    } else if (ka === 'martial_art') {
+      // Under the form each is listed with (N&S p82-85), the granted ones first.
+      const fa = A.form || '', fb = B.form || '';
+      if (fa !== fb) return fa ? (fb ? fa.localeCompare(fb) : -1) : 1;
+      if (!!A.granted !== !!B.granted) return A.granted ? -1 : 1;
     } else if ((A.category || '') !== (B.category || '')) {
       // `category` carries the psionic category and the super-ability TIER -
       // one grouping key for both, so this comparison needs no third branch.
@@ -2719,6 +2727,8 @@ function render() {
       : kind === 'super'
         ? (p.category ? `Super abilities — ${TIER_LABEL[p.category] || p.category}`
                       : 'Super abilities')
+        : kind === 'martial_art'
+          ? (p.form ? `Martial art powers — ${p.form}` : 'Martial art powers')
         : kind === 'talent'
           ? (p.category ? `Talents — ${TIER_LABEL[p.category] || p.category}` : 'Talents')
           : (p.category ? `Psionics — ${p.category}` : 'Psionics');
@@ -2782,8 +2792,9 @@ function render() {
               ? `bought for ${p.acquire_cost} permanent P.P.E.`
               : `free (${p.acquire_cost} P.P.E. if bought)`}</span>` : ''}
         ${p.cost_note ? `<span class="muted small">— ${escHtml(p.cost_note)}</span>` : ''}
+        ${kind === 'martial_art' && p.granted ? '<span class="muted small">— granted with the category</span>' : ''}
         ${burnDice ? `<span class="muted small">— burns ${escHtml(burnDice)} P.P.E. from the base, when the spell says so</span>` : ''}</span>
-      <span class="cost">${cost != null ? cost + (p.cost_note && cost > 0 ? '+' : '') + (pool === 'ppe' ? ' P.P.E.' : ' I.S.P.') : '—'}${short ? ` <span class="short-by">short ${cost - left}</span>` : ''}</span>
+      <span class="cost">${cost != null ? cost + (p.cost_note && cost > 0 ? '+' : '') + (kind === 'martial_art' ? ' Chi' : pool === 'ppe' ? ' P.P.E.' : ' I.S.P.') : '—'}${short ? ` <span class="short-by">short ${cost - left}</span>` : ''}</span>
       ${burnBtn ? `<span class="power-btns">${useBtn}${burnBtn}</span>` : useBtn}
     </div>${desc ? `<div class="power-desc" id="pdesc-${i}"${open ? '' : ' hidden'}>${escHtml(desc)}</div>` : ''}`;
   }).join('');
@@ -3229,9 +3240,13 @@ function render() {
   </section>
 
   <section class="tabpanel${C.tab === 'powers' ? ' on' : ''}" data-tab="powers">
-    ${box(powers.some((x) => x.type === 'super' || x.type === 'talent') ? 'Powers' : 'Psionics &amp; Magic', (powers.length
+    ${box(powers.some((x) => x.type === 'super' || x.type === 'talent' || x.type === 'martial_art') ? 'Powers' : 'Psionics &amp; Magic', (powers.length
       ? powerRows
       : '<p class="muted small">None.</p>')
+      // N&S p9: a form's power may be traded for one skill program. A note,
+      // not a control (ruling of 2026-12-20): the trade is the G.M.'s to record.
+      + (powers.some((x) => x.type === 'martial_art')
+        ? '<p class="muted small" style="margin-top:10px">A martial art form\'s power may be traded for one skill program (N&amp;S p9); record a trade in the notes.</p>' : '')
       // The held powers carry their own text; everything this character does
       // NOT have lives in the codex. Marked noprint: a link is useless on paper.
       + `<p class="muted small noprint" style="margin-top:10px">
