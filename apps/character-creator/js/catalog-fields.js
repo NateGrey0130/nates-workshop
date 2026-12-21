@@ -286,7 +286,9 @@ export const CATALOGS = {
   // from every other NULL, so UNIQUE (name, system) would not hold.
   //
   // The JSON columns are `longtext` rather than `bonuses`: `validateBonuses`
-  // refuses `pools.chi`, which a form's one-time bonuses carry. The schema
+  // refused `pools.chi` when this was written, and still warns on the
+  // `chi_multiplier` a form's one-time bonuses carry (a class states none).
+  // leveling.js rollStartingChi reads both off a held form. The schema
   // CHECKs each one json_valid, and rows.js reports that refusal as a 422.
   martialArtForms: {
     table: 'martial_art_forms',

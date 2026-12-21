@@ -371,7 +371,7 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     attributes: b.attributes || {},
     catalog: cls ? await once(loads, 'skill-categories', () => loadSkillCategories(env)) : null,
     powers: b.powers || [],
-    pools: { hp_max: p.hp, sdc_max: p.sdc, mdc_max: p.mdc, ppe_max: p.ppe, isp_max: p.isp },
+    pools: { hp_max: p.hp, sdc_max: p.sdc, mdc_max: p.mdc, ppe_max: p.ppe, isp_max: p.isp, chi_max: p.chi },
     // The F2 hard cap, with the proposal's own tolerance: a pool maximum
     // outside what the class formulas can roll REFUSES the create — unless
     // the creator is the campaign's GM, whose ruling beats a computed number

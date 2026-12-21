@@ -79,6 +79,9 @@ export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',
   'attribute_requirements', 'attribute_maximums', 'attribute_dice',
   'hit_points_base', 'sdc_base', 'mdc_base', 'ppe_base',
+  // Chi, a formula like ppe_base, where a class's book overrides its game's
+  // default (leveling.js CHI_BY_SYSTEM; N&S p16, Mystic China printed 7).
+  'chi_base',
   // The book's O.C.C. grouping for a class that prints no S.D.C. formula:
   // compose.js rolls 3D6 for true and 1D6 for false. Since 2026-09-25; it was
   // a map in compose.js before that.
@@ -252,7 +255,7 @@ export const CLASS_MERGE = {
   // "<race> <occupation>".
   name: 'custom',
   attribute_dice: 'race-first', hit_points_base: 'race-first', sdc_base: 'race-first',
-  mdc_base: 'race-first', ppe_base: 'race-first', starting_money: 'race-first',
+  mdc_base: 'race-first', ppe_base: 'race-first', chi_base: 'race-first', starting_money: 'race-first',
   horror_factor: 'race-first', second_form: 'race-first',
   // A P.S. category is the body's, like the Horror Factor: a Splicers pilot
   // states it in the occupation, which a race stating none lets through.

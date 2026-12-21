@@ -79,7 +79,17 @@ mdc_from_hp_sdc: true                      # OR: S.D.C. + hit points become one 
                                            # on a chosen ability when only some choices convert (F64)
 ppe_base: "1d6x10+20, +2d6 per additional level starting at level two"
 starting_money: "2d4x1000"                 # coin only, never gear
+chi_base: "P.E. x 2"                       # only where the book overrides the game's Chi
 ```
+
+**Chi is a game default, not a key every class carries.** A
+`ninjas-and-superspies` class has Chi equal to P.E. after its bonuses without
+stating anything (`CHI_BY_SYSTEM` in `js/leveling.js`; N&S p16, Mystic China
+printed 7). Write `chi_base`, the same formula shapes as `ppe_base`, only for a
+class whose book prints a different figure; it replaces the default, and on a
+class of another game it is that class's only Chi. `bonuses.pools.chi` adds to
+it as `bonuses.pools.ppe` does to P.P.E. Chi is not I.S.P. or P.P.E. and never
+converts to either (N&S p166).
 
 **What a level-up adds is read out of the same string**, by `perLevelDiceOf`
 (`js/leveling.js`). It takes the amount written before `per level`,

@@ -10,7 +10,7 @@
 // those helpers, so no caller in the wizard changed. A helper is passed as a
 // function, and called where the body always called it, so nothing is
 // evaluated earlier, later or more often than it was.
-import { rollStartingPools, rollStartingMoney, withIqBonus, newPickPercent } from './leveling.js';
+import { rollStartingPools, rollStartingChi, rollStartingMoney, withIqBonus, newPickPercent } from './leveling.js';
 import { skillBase } from './skill-base.js';
 import { isFamilyName, otherRowFor } from './language-skills.js';
 import { isChoiceGroup, skillGroupForPick, applyOccSkillPenalty, occSkillPenalty } from './parser.js';
@@ -41,8 +41,9 @@ export function rollAttrBonuses(s, force, { rollDiceBonusesOf, rollOccBonuses, r
 // Only the button re-rolls what has already been rolled.
 //
 // deps: psiClass() - the composed class; rollAttrBonuses(force);
-//       rollAdvancement(force).
-export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancement }) {
+//       rollAdvancement(force); adjustedAttrs() - the attributes after their
+//       bonuses; heldForms() - the martial art form rows the character holds.
+export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs, heldForms }) {
   const c = s.cls;
   // I.S.P. may come from a tier the character rolled rather than from the
   // class, so the pool is read off the composed object.
@@ -56,6 +57,14 @@ export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancem
   // button on Review covers it, and stored in bio because it is a running
   // number the player edits rather than anything the rules derive.
   rollAttrBonuses(force);
+  // Chi after the bonuses, because it is rolled from P.E. AFTER them (N&S
+  // p16): `adjustedAttrs` reads the dice bonuses just rolled. `heldForms` is
+  // the martial art form rows the character studies, when the wizard holds any.
+  // A class with no Chi gets no key at all, so its pools are exactly what
+  // rollStartingPools rolled.
+  const chi = rollStartingChi(c, adjustedAttrs ? adjustedAttrs() : s.attrs,
+    heldForms ? heldForms() : []);
+  if (chi != null) s.pools.chi = chi;
   // Review's Reroll button re-rolls the whole character, and a character that
   // starts above level 1 includes the levels it climbed to get there.
   if (force) rollAdvancement(true);

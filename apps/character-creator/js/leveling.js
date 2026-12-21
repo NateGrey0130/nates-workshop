@@ -958,6 +958,63 @@ export function rollStartingPools(cls, attrs = {}, psionics = cls?.psionics) {
   }, attrs);
 }
 
+// CHI - Ninjas & Superspies' third pool beside P.P.E. and I.S.P., and never
+// either of them: it does not convert to or from them (N&S p166). The book
+// states it once for every character: Chi is the P.E. attribute after its
+// bonuses, plus whatever the martial art forms add, times at most ONE
+// multiplier (N&S p16). Mystic China says the same unless a class says
+// otherwise (printed 7).
+//
+// So a system default, with a class override. Ruling of 2026-12-20, taken on
+// the recommendation: a game this map names gives every class Chi from that
+// formula, and a class's own `chi_base` (a formula, as `ppe_base` is) replaces
+// it. Not taken: a `chi_base` written on every class. A game the map does not
+// name has no Chi unless a class states one.
+export const CHI_BY_SYSTEM = { 'ninjas-and-superspies': 'P.E.' };
+
+// The formula a class's Chi is rolled from, or null when it has none.
+export function chiBaseFor(cls) {
+  if (cls?.chi_base != null) return cls.chi_base;
+  return cls?.system && Object.hasOwn(CHI_BY_SYSTEM, cls.system) ? CHI_BY_SYSTEM[cls.system] : null;
+}
+
+// A held form's one-time bonuses. The catalog stores the column as JSON text
+// (`martial_art_forms.bonuses`), so a row read straight from D1 carries a
+// string; a parsed one carries the object.
+function formBonuses(form) {
+  const b = form?.bonuses;
+  if (b && typeof b === 'object') return b;
+  if (typeof b !== 'string' || !b.trim()) return null;
+  try {
+    const v = JSON.parse(b);
+    return v && typeof v === 'object' ? v : null;
+  } catch { return null; }
+}
+
+// The one multiplier Chi takes. N&S p16: forms that each multiply Chi do not
+// compound, so the largest stated wins. 1 when no held form states one.
+export function chiMultiplierOf(forms = []) {
+  let m = null;
+  for (const f of forms || []) {
+    const v = formBonuses(f)?.chi_multiplier;
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0 && (m == null || v > m)) m = v;
+  }
+  return m ?? 1;
+}
+
+// A character's starting Chi: the formula against the ADJUSTED attributes (the
+// caller passes them; this module cannot reach js/derive.js, a classic script),
+// plus the class's `bonuses.pools.chi` and each held form's
+// `bonuses.pools.chi`, times the one multiplier. null for a class with no Chi:
+// a bonus never conjures the pool, as rollPoolFormula has it for every other.
+// What a form does beyond these two keys is not read here.
+export function rollStartingChi(cls, attrs = {}, forms = []) {
+  const bonus = [cls?.bonuses?.pools?.chi, ...(forms || []).map((f) => formBonuses(f)?.pools?.chi)]
+    .filter((v) => v != null);
+  const base = rollPoolFormula(chiBaseFor(cls), attrs, bonus.length ? bonus : null);
+  return base == null ? null : Math.floor(base * chiMultiplierOf(forms));
+}
+
 // Step 5 is "Equipment AND Money" (p.22): the sum of coin a class starts with,
 // rolled from the same formula parser as the pools. A string, because it is
 // stored in bio as a running number the player edits; null when the class
