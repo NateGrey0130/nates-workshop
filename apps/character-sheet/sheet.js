@@ -2946,6 +2946,25 @@ function render() {
     ['body_flip', 'Body Flip/Throw'], ['automatic_dodge', 'Auto Dodge'],
     ['run_yards_per_melee', 'Run (yds/melee)'],
   ];
+  // A class whose P.S. is Robot or Supernatural (Splicers printed 171-172):
+  // the book's punch, kick and carry for the character's P.S., as a second
+  // line under the combat numbers, headed by the class's `while` ("In Host
+  // Armor") when it states one. Read-only: these are table cells, not
+  // bonuses, and the ordinary Damage line above still holds the P.S. bonus
+  // the book adds to S.D.C. attacks. Nothing for a class that states none.
+  const strengthLine = (s) => {
+    if (!s) return '';
+    const head = `${s.while ? escHtml(s.while) + ': ' : ''}${escHtml(s.label)} ${s.ps}`;
+    const cells = [['Restrained', s.restrained], ['Punch', s.punch], ['Power punch', s.power_punch],
+      ['Kick', s.kick], ['Leap kick', s.leap_kick],
+      ['Carry', s.carry_lbs.toLocaleString('en-US') + ' lbs'], ['Lift', s.lift_lbs.toLocaleString('en-US') + ' lbs']];
+    return `
+        <div class="strength-cat" style="margin-top:10px">
+          <p class="muted small" style="margin:0 0 4px">${head}</p>
+          ${cells.map(([l, v]) => `<div class="field"><span class="lbl">${l}</span><span class="dots"></span>
+            <span class="val dim" title="${escHtml(s.label)} table, Splicers p.171-172">${escHtml(v)}</span></div>`).join('')}
+        </div>`;
+  };
   // Short forms for the conditional-bonus list, which has no room for
   // '# of Attacks'-length labels beside a condition.
   //
@@ -3101,6 +3120,7 @@ function render() {
         // and a die on them would be an invitation to roll nothing.
         roll: ROLLABLE_COMBAT.has(k)
           ? { kind: 'combat', name: l, bonus: combat[k], target: null } : null })).join('')
+      + strengthLine(derive.strengthCategory(cls.strength, effAttrs.PS))
       // What the character's training grants that is not a number. Read-only:
       // these are capabilities the book confers at a level, not values anyone
       // edits, and every one of them is already earned by the level shown.

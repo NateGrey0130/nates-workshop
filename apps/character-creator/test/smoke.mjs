@@ -5149,7 +5149,7 @@ section('An O.C.C. is warned about what a race will discard (BOOK-INGEST-AUDIT F
   // twelve days. The warning is what would have caught the Kreeghor
   // Cosmo-Knight on the day it was imported.
   const cc = readFileSync(join(repoRoot, 'scripts', 'class-check.mjs'), 'utf8');
-  check('class-check knows the eight keys combineClasses hands to the race',
+  check('class-check knows the keys combineClasses hands to the race',
     // Not a copy of them any more: it asks the registry the merge loops over.
     /const LOST_TO_RACE = keysMergedBy\('race-first'\);/.test(cc));
   check('and warns only for an O.C.C. that has not claimed supersedes_race',
@@ -5163,9 +5163,12 @@ section('An O.C.C. is warned about what a race will discard (BOOK-INGEST-AUDIT F
   // The loop reads CLASS_MERGE's `race-first` keys since 2026-10-10, so the
   // eight are held where they are stated and the loop is held to reading them.
   const { keysMergedBy: mergedBy } = await import('../js/class-keys.js');
-  check('and the parser still hands exactly those eight to the race',
+  // `strength` joined them on 2026-12-21 (Splicers' Robot / Supernatural P.S.):
+  // a P.S. category is the body's, so an O.C.C. stating one beside a race that
+  // states another is warned, as for the Horror Factor.
+  check('and the parser still hands exactly those nine to the race',
     /for \(const key of keysMergedBy\('race-first'\)\) \{/.test(parser)
-    && mergedBy('race-first').join() === 'attribute_dice,hit_points_base,sdc_base,mdc_base,ppe_base,starting_money,horror_factor,second_form',
+    && mergedBy('race-first').join() === 'attribute_dice,hit_points_base,sdc_base,mdc_base,ppe_base,starting_money,horror_factor,second_form,strength',
     mergedBy('race-first').join());
   // `xp_table` rode that loop - and this list - until 2026-09-17, when an
   // occupation's ladder started winning a pairing (Nate's decision in
