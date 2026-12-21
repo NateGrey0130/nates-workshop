@@ -1002,6 +1002,17 @@ that was already right writes the bytes it always did. Nothing needs a backfill:
 production holds three characters and **none of them has an MOS**, measured when
 F82 was taken.
 
+### `label` names the choice
+
+The same shape - pick N named skill packages granted on top of the O.C.C.
+skills - is not always military. Splicers calls its packages O.C.C. Skill
+Programs, so a class may say `label: "O.C.C. Skill Programs"` beside `choose`.
+`mosHeading()` in `js/parser.js` prints it, as written, as the wizard's picker
+heading; the sheet uses it in place of `M.O.S.` and the validator's
+`mos_unchosen` warning names the choice by it. Singular or plural is the
+label's own. Without the key every class reads exactly as before. A label that
+is not a non-empty string is refused at parse.
+
 `mos_chosen` on the composed class is **always an array**, including for the
 one-pick classes that are all this key had until F82. A reader that has to test
 the shape before using it is how the single-value assumption would grow back.

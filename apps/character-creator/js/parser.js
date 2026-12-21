@@ -576,6 +576,14 @@ export function validateMos(mos, errors, warnings) {
   if (mos.choose !== undefined && (typeof mos.choose !== 'number' || mos.choose < 1)) {
     errors.push('skills.mos.choose must be a number >= 1');
   }
+  // `label` names the choice where the wizard, the sheet and the validator
+  // would otherwise say "Military Occupational Specialty". The same shape -
+  // pick N named skill packages granted on top of the O.C.C. skills - is what
+  // Splicers calls O.C.C. Skill Programs, and a Splicer is not military. The
+  // label is printed as written, so its singular or plural is the class's.
+  if (mos.label !== undefined && (typeof mos.label !== 'string' || !mos.label.trim())) {
+    errors.push('skills.mos.label must be a non-empty string');
+  }
   if (!Array.isArray(mos.options) || !mos.options.length) {
     errors.push('skills.mos needs a non-empty options list');
     return;
@@ -603,6 +611,15 @@ export function validateMos(mos, errors, warnings) {
     }
     validateSkillEntries(`skills.mos["${o.name || id}"]`, o.skills, errors, warnings);
   }
+}
+
+// What a class calls its `skills.mos` choice. A class that names it
+// (`label: "O.C.C. Skill Programs"`) gets that, as written; every other class
+// reads exactly as it did before the key existed, singular for one pick and
+// plural for several.
+export function mosHeading(mos, want = 1) {
+  if (mos && typeof mos.label === 'string' && mos.label.trim()) return mos.label.trim();
+  return `Military Occupational Specialt${want > 1 ? 'ies' : 'y'}`;
 }
 
 // Which specialties a character holds, out of whatever is carrying them.

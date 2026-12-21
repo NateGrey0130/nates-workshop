@@ -120,7 +120,7 @@ const PARSER_EXPORTS = ['ABILITY_GRANTS','CLASS_TAGS','MAX_AUTHORED_TAGS','OCC_G
   'abilityRollBands','abilityRollLimit','abilityRollMatches','abilityTouchesPool','applyAbilities',
   'applyAbilityPoolBases','applyOccSkillPenalty','applyVariant','bonusesFromSkills','categoryAllows','categoryBonus','categoryLabel',
   'categoryName','classTagInfo','classTags','combineClasses','isAbilityChoice','isAbilityDefinition',
-  'isChoiceGroup','isDiceBonus','isGearChoice','isSignedDiceBonus','levelGrants','locateMessage','mosList',
+  'isChoiceGroup','isDiceBonus','isGearChoice','isSignedDiceBonus','levelGrants','locateMessage','mosHeading','mosList',
   'namedByOnly','needsOccupation','normName','normalizeAbilities','occAllowedForRace',
   'occPenaltyEligible','occPenaltyExemptWanted','occSkillPenalty','pairedSkillCounts',
   'parseClassMarkdown','parseYaml','psionicsTableLeftRolling','raceAllowedForOcc','relatedFloorStatus',

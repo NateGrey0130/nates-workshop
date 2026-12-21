@@ -14,11 +14,12 @@ import { validateCharacter } from '../../../../functions/api/character-creator/_
 import { statements, expressionDepth, D1_MAX_EXPR_DEPTH } from '../../../../scripts/sql-statements.mjs';
 import { CATALOGS, coerceField } from '../../js/catalog-fields.js';
 import { composeClass } from '../../js/compose.js';
-import { validateMos, validateTotem, mosList, categoryLabel, parseClassMarkdown } from '../../js/parser.js';
+import { validateMos, validateTotem, mosList, mosHeading, categoryLabel, parseClassMarkdown } from '../../js/parser.js';
 import { freshState, freshBuild } from '../../js/wizard-state.js';
 import { appDir, repoRoot, check, section, appPath, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['MOS', 'MOS: choose more than one', 'Totem animals (BOOK-INGEST-AUDIT F56)'];
+const SECTIONS = ['MOS', 'MOS: choose more than one', 'MOS: a class names its choice',
+  'Totem animals (BOOK-INGEST-AUDIT F56)'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -394,6 +395,44 @@ section('MOS');
   validateMos(badGroup, gErrs, []);
   check('an over-asking choice group inside an MOS fails like one in occ_skills',
     gErrs.some((e) => /asks for 3 of only 2/.test(e)), gErrs.join('; '));
+
+  // ------------------------------------------------------------------
+  // `skills.mos.label` names the choice. Splicers' O.C.C. Skill Programs are
+  // this shape exactly - pick N named packages on top of the O.C.C. skills -
+  // and a Splicer is not military, so the heading cannot say it is.
+  section('MOS: a class names its choice');
+
+  const labelled = mk('    label: "O.C.C. Skill Programs"');
+  check('skills.mos.label parses', labelled.errors.length === 0
+    && labelled.data.skills.mos.label === 'O.C.C. Skill Programs', labelled.errors.join('; '));
+  for (const [what, bad] of [['a number', 5], ['a list', ['x']], ['a blank string', '  ']]) {
+    const lErrs = [];
+    validateMos({ ...twoCfg, label: bad }, lErrs, []);
+    check(`a label that is ${what} is refused`,
+      lErrs.some((e) => /skills\.mos\.label must be a non-empty string/.test(e)), lErrs.join('; '));
+  }
+  check('the heading prints the label as written, whatever the count',
+    mosHeading({ label: 'O.C.C. Skill Programs' }, 1) === 'O.C.C. Skill Programs'
+      && mosHeading({ label: 'O.C.C. Skill Programs' }, 3) === 'O.C.C. Skill Programs');
+  check('and without one the old heading stands, singular and plural',
+    mosHeading({}, 1) === 'Military Occupational Specialty'
+      && mosHeading(twoCfg, 2) === 'Military Occupational Specialties');
+  {
+    const appSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
+    const sheetSrc = readFileSync(appPath('sheet.js'), 'utf8');
+    check('the wizard\'s picker heading goes through mosHeading',
+      /<h3>\$\{esc\(mosHeading\(mosCfg, mosWant\)\)\}<\/h3>/.test(appSrc)
+        && !/Military Occupational Specialt\$\{/.test(appSrc));
+    check('the sheet labels the choice by the class\'s label when it has one',
+      /field\(\(typeof cls\.skills\?\.mos\?\.label === 'string'/.test(sheetSrc), 'sheet.js');
+  }
+  const lblClass = { id: 'l', name: 'L', skills: { occ_skills: [],
+    mos: { ...twoCfg, label: 'O.C.C. Skill Programs' } } };
+  const vLbl = validateCharacter({ character: { mos: ['a'] }, cls: lblClass, skills: [] });
+  const lblWarn = vLbl.warnings.find((w) => w.rule === 'mos_unchosen');
+  check('the validator names a short count by the label',
+    lblWarn && /O\.C\.C\. Skill Programs, 1 of 2 chosen/.test(lblWarn.message)
+      && !/Military/.test(lblWarn.message), lblWarn?.message);
 }
 
 section('Totem animals (BOOK-INGEST-AUDIT F56)');
