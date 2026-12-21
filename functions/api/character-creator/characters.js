@@ -12,7 +12,8 @@ import { validateCharacter, loadSkillCategories, storedNumberProblems } from './
 import { loadPowerCatalog, powerGrantsFor, insertPowerGrantStatements } from './_lib/power-picks.js';
 import { xpTableFor, thresholdFor, skillGrantsFor } from './_lib/leveling.js';
 import { insertGrantStatements, remainingGrants } from './_lib/skill-picks.js';
-import { parseClassMarkdown, occAllowedForRace, raceAllowedForOcc, mosList } from '../../../apps/character-creator/js/parser.js';
+import { parseClassMarkdown, occAllowedForRace, raceAllowedForOcc, mosList,
+         applyOccSkillPenalty, occSkillPenalty } from '../../../apps/character-creator/js/parser.js';
 import { rollSecondForm, isEmptySecondForm, secondFormView } from '../../../apps/character-creator/js/second-form.js';
 import { loadTraitRows, traitKeysOf } from './_lib/second-form.js';
 import { decodeCharacter } from './_lib/character-json.js';
@@ -314,6 +315,14 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   const traitRows = cls?.second_form && !isEmptySecondForm(secondForm)
     ? await loadTraitRows(env, cls.second_form, traitKeysOf(secondForm)) : null;
 
+  // A stage's O.C.C. skill penalty (In the Face of Death printed 111-112) is
+  // RE-APPLIED here from the stored choice - the rows flagged `penalty_exempt`
+  // keep their number and every other O.C.C. skill with a percentage is
+  // lowered. Idempotent: a row the wizard already lowered carries
+  // `occ_penalty` and passes through unchanged, so only a request that skipped
+  // the cut is changed by it. The count of kept rows is the validator's, below.
+  const skills = applyOccSkillPenalty(b.skills || [], occSkillPenalty(cls));
+
   const powerNames = [...new Set((b.powers || [])
     .map((pw) => String(pw?.name || '').trim()).filter(Boolean))];
   const { violations } = validateCharacter({
@@ -322,7 +331,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
                  hp_max: p.hp ?? null, sdc_max: p.sdc ?? null },
     secondForm, traitRows,
     cls,
-    skills: b.skills || [],
+    skills,
+    // Creation is where the kept skills are chosen, so a wrong number refuses.
+    enforcePenaltyExempt: true,
     abilities: b.abilities || [],
     attributes: b.attributes || {},
     catalog: cls ? await once(loads, 'skill-categories', () => loadSkillCategories(env)) : null,
@@ -359,7 +370,7 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     level, xp,
     JSON.stringify(b.attributes || {}), JSON.stringify(b.attribute_bonuses || {}),
     JSON.stringify(b.rolled_bonuses || {}),
-    JSON.stringify(b.skills || []), JSON.stringify(b.powers || []),
+    JSON.stringify(skills), JSON.stringify(b.powers || []),
     JSON.stringify(b.abilities || []),
     p.hp ?? null, p.hp ?? null, p.sdc ?? null, p.sdc ?? null, p.mdc ?? null, p.mdc ?? null,
     p.ppe ?? null, p.ppe ?? null, p.isp ?? null, p.isp ?? null,

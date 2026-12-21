@@ -47,6 +47,9 @@ export function freshState() {
     // Declared here since 2026-10-10: it used to exist only once resetBuild had
     // run, which a resumed draft never did.
     programs: [],
+    // The O.C.C. skills kept at full value under a stage's `occ_skill_penalty`
+    // (In the Face of Death printed 111-112), by name. The rest are lowered.
+    penaltyExempt: [],
     // Fold state of the skill pick groups, and how far the player has been.
     // Both belong to one class's build and neither is worth resuming.
     groupUi: {}, maxStep: 0,
@@ -173,7 +176,7 @@ export const BUILD_KEYS = [
   'attrBonuses', 'rolledBonuses', 'abilities', 'occAttrBonuses', 'occRolledBonuses',
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',
-  'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape',
+  'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt',
 ];
 
 // Saved in a draft and KEPT across a class change: where the player is and

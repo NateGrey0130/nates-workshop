@@ -195,7 +195,7 @@ A variant may override **only** the keys in `VARIANT_OVERRIDES`: `attribute_dice
 `attribute_requirements`, `attribute_maximums`, the four pool bases (`hit_points_base`, `sdc_base`,
 `mdc_base`, `ppe_base`), `starting_money`, `bonuses`, `skill_overrides`,
 `skills_additional`, `related_skills_count`, `secondary_skills_count`,
-`horror_factor` and `xp_table`.
+`occ_skill_penalty`, `horror_factor` and `xp_table`.
 
 `xp_table` is on that list for an option that levels on its own chart: Rifts
 World Book 29 printed 79 gives the Madhaven Mutant Shaman the Gateway Knight &
@@ -251,6 +251,18 @@ still lands on top. In the Face of Death's age bands (printed 111-112) are its
 case: a 10-15 year old takes no Secondary Skills and a 16-18 year old one, each
 band a variant of a kid O.C.C. A parent with no `secondary_skills` block gets
 none made for it.
+`occ_skill_penalty: { percent, exempt }` is the same age bands' other half:
+"all O.C.C. skills -20% but one" (10-12), -15% but two, -10% but three, -5%
+but six. Every O.C.C. skill with a percentage (fixed or a choice-group pick) is
+lowered by `percent`, floored at 0, except `exempt` of them the player keeps at
+full value on the Skills step, which will not continue until that many are
+chosen. The cut lands last, on the starting percentage with the I.Q. bonus in
+it. A kept row is stored with `penalty_exempt: true` and a lowered one with
+`occ_penalty`; the create endpoint re-applies the cut from those flags and
+refuses a different number kept (`occ_penalty_exempt`), and anywhere else the
+validator only warns, because changing stage on the sheet does not re-ask it.
+The NPC generator keeps a random choice of them. In a pairing the occupation's
+penalty is carried; it lowers every `occ` row, the race's included.
 Setting anything else warns and is ignored.
 
 Note what the last two are *not*. `starting_money` is there because a stage of a
