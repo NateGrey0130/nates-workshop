@@ -284,7 +284,7 @@ export function categoryAllows(categories, skill) {
 // the picker, not a per-skill pick cost (Nate, 2026-12-20).
 //
 // A system with no entry here is unrestricted, as every game was before.
-export const SECONDARY_SKILL_CATEGORIES = Object.freeze({
+const SECONDARY_SKILL_CATEGORIES = Object.freeze({
   splicers: Object.freeze([
     { name: 'Communications', except: ['Bio-Comms', 'Cryptography'] },
     'Domestic',
