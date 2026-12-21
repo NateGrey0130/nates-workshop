@@ -23,7 +23,7 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
-import { systemAllows } from './js/class-keys.js';
+import { systemAllows, gearOffered } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
          abilityOccOptions, abilityGroupCounts, abilityGroupIndexFor,
@@ -1075,7 +1075,7 @@ function wirePickers() {
 
   Picker.wire('cat-filter', {
     onInput: (v) => { S.gearFilter = v; render(); },
-    lone: only(Picker.filter(S.items, S.gearFilter)),
+    lone: only(Picker.filter(gearOnOffer(), S.gearFilter)),
     onEnter: (item) => {
       S.equipment.push({ item_id: item.id, name: item.name, qty: 1, source: 'catalog' });
       S.gearFilter = '';
@@ -4314,6 +4314,15 @@ function findItem(slug) {
   return to ? S.items.find((it) => it.slug === to) : null;
 }
 
+// The gear the "Add from item catalog" picker offers this class. A Splicers
+// character sees Splicers, 'both' and NULL rows only, and no metal unless its
+// class is immune to the Nanobot Plague; every other game sees the whole
+// catalog, as before (gearOffered in js/class-keys.js). findItem() above stays
+// on the whole catalog on purpose: gear the class GRANTS still resolves.
+function gearOnOffer() {
+  return S.items.filter((it) => gearOffered(it, S.cls));
+}
+
 // A class's starting gear is a mix of fixed items and "one energy pistol of
 // choice" groups. Fixed entries land in the inventory immediately; the choices
 // are held aside until the player resolves them, because picking for them would
@@ -4713,7 +4722,8 @@ function renderEquipment() {
   // Filtered rather than dumped: the gear catalog is 74 rows and grows with
   // every book imported, and picking one item out of a native dropdown that
   // long means scrolling past everything you did not want.
-  const gearMatches = Picker.filter(S.items, S.gearFilter);
+  const offered = gearOnOffer();
+  const gearMatches = Picker.filter(offered, S.gearFilter);
   const nameCount = new Map();
   for (const it of gearMatches) nameCount.set(it.name, (nameCount.get(it.name) || 0) + 1);
   const catalogOpts = gearMatches.map((it) => {
@@ -4763,10 +4773,10 @@ function renderEquipment() {
     ${choiceBlocks ? `<h3>Choose your starting gear</h3>
       <p class="muted small">Your class leaves these open.</p>${choiceBlocks}` : ''}
     <h3>Add from item catalog</h3>
-    ${S.items.length ? `
+    ${offered.length ? `
       ${Picker.inputHtml({ id: 'cat-filter', value: S.gearFilter,
         placeholder: 'Filter gear by name, category or book…',
-        shown: gearMatches.length, total: S.items.length })}
+        shown: gearMatches.length, total: offered.length })}
       <div class="rowline">
         <select id="cat-item" size="1" aria-label="Catalog item">${catalogOpts || '<option value="">— no match —</option>'}</select>
         <input type="number" id="cat-qty" value="1" min="1" aria-label="Quantity">
@@ -4799,7 +4809,7 @@ function undoRmEquip() {
   render();
 }
 function addCatalog() {
-  const item = S.items.find((it) => it.id === +$('cat-item').value);
+  const item = gearOnOffer().find((it) => it.id === +$('cat-item').value);
   if (item) S.equipment.push({ item_id: item.id, name: item.name, qty: Math.max(1, +$('cat-qty').value || 1), source: 'catalog' });
   render();
 }

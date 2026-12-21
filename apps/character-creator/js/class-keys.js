@@ -53,6 +53,47 @@ export function systemsSeenBy(system) {
   return [system, ...(Object.hasOwn(ALSO_SEES, system) ? ALSO_SEES[system] : [])];
 }
 
+// The games whose characters are offered their own gear and nothing else.
+// Splicers is its own game, so a plague-bound character is not handed Rifts
+// gear (Nate, 2026-12-20; not taken: tagging Splicers rifts). Only Splicers,
+// because every other game mixes gear across books today and its list is left
+// exactly as it was (sys-03 row 7; not taken: filtering every system).
+export const CLOSED_GEAR_SYSTEMS = ['splicers'];
+
+// Whether the wizard offers `item` (a gear row carrying `system` and `metal`)
+// to a character of class `cls`, and whether the create endpoint accepts it as
+// a pick. In a closed-gear game: its own rows, 'both' and NULL, and of those
+// only the ones that are not metal - the Nanobot Plague attacks metal
+// (Splicers pp.9-12) - unless the class is immune to it (`nanobot_immune:
+// true`, the Technojacker, p.164). Any other game: every row, as before.
+// Gear a class GRANTS in `equipment_starting` is not judged by this: the
+// book gave it, so the caller lets it through (grantedGearSlugs).
+export function gearOffered(item, cls) {
+  const system = cls?.system;
+  if (!CLOSED_GEAR_SYSTEMS.includes(system)) return true;
+  const own = item?.system == null || item.system === system || item.system === 'both';
+  return own && (!Number(item?.metal) || cls?.nanobot_immune === true);
+}
+
+// Every gear slug a class's `equipment_starting` names, fixed items and the
+// options of a choice alike, lowercased, with a retired slug also followed
+// through `redirects` (from_key -> to_slug, as /items returns it).
+export function grantedGearSlugs(cls, redirects = {}) {
+  const out = new Set();
+  const add = (slug) => {
+    if (typeof slug !== 'string' || !slug) return;
+    const k = slug.toLowerCase();
+    out.add(k);
+    const to = redirects && Object.hasOwn(redirects, k) ? redirects[k] : null;
+    if (to) out.add(String(to).toLowerCase());
+  };
+  for (const eq of cls?.equipment_starting || []) {
+    add(eq?.item_id);
+    for (const slug of eq?.from || []) add(slug);
+  }
+  return out;
+}
+
 // The games that have no psionics, and the games that have no magic, for
 // every class in them. Dead Reign (p.187-188) and Splicers (pp.167-168) rule
 // both out for the whole game, and the creator enforces it here rather than
@@ -218,6 +259,10 @@ export const CLASS_KEYS = [
   // groups. `form_level` and `extra_power_picks` are validated here and read
   // by the plan's later rows.
   'martial_arts',
+  // A Splicers class the Nanobot Plague does not attack - the Technojacker
+  // (Splicers p.164) - and so may be offered metal gear. A flag, validated in
+  // js/parser.js, carried by combineClasses and read by gearOffered above.
+  'nanobot_immune',
 ];
 
 // The categories `strength.category` may name. derive.js holds each one's
@@ -297,6 +342,8 @@ export const CLASS_MERGE = {
   overrides_race: 'race', yields_to_occupation: 'race', keeps_xp_table: 'race',
   pairing_skills: 'race', pairing_counts: 'race',
   supersedes_race: 'flag', ignores_style_attacks: 'flag', mdc_from_hp_sdc: 'flag',
+  // Either half immune is immune: a race or an occupation may state it.
+  nanobot_immune: 'flag',
   totem: 'occupation-first',
   // The forms a character studies are taught: the occupation's, as a totem.
   martial_arts: 'occupation-first',

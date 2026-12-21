@@ -8,7 +8,7 @@
 import { getUserEmail, unauthorized, json, readJson, campaignAccess, tooLong, TEXT_MAX } from './_lib/auth.js';
 import { paging, pagedQuery, pageBody } from './_lib/paging.js';
 import { loadCharacterClass } from './_lib/class-loader.js';
-import { validateCharacter, loadSkillCategories, storedNumberProblems } from './_lib/validate-character.js';
+import { validateCharacter, loadSkillCategories, storedNumberProblems, loadGearRows } from './_lib/validate-character.js';
 import { loadPowerCatalog, powerGrantsFor, insertPowerGrantStatements } from './_lib/power-picks.js';
 import { xpTableFor, thresholdFor, skillGrantsFor } from './_lib/leveling.js';
 import { insertGrantStatements, remainingGrants } from './_lib/skill-picks.js';
@@ -385,7 +385,11 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
 
   const powerNames = [...new Set((b.powers || [])
     .map((pw) => String(pw?.name || '').trim()).filter(Boolean))];
+  // The gear picked, for a Splicers class only (CLOSED_GEAR_SYSTEMS): another
+  // game's gear, or metal on a class the Nanobot Plague attacks, refuses.
+  const gear = await loadGearRows(env, cls, b.items);
   const { violations } = validateCharacter({
+    items: b.items || [], gearRows: gear.gearRows, gearRedirects: gear.gearRedirects,
     character: { level, psychic_shape: psychicShape, mos, totem: totemKept, occ_class_id: occId,
                  attribute_bonuses: b.attribute_bonuses || {}, rolled_bonuses: b.rolled_bonuses || {},
                  hp_max: p.hp ?? null, sdc_max: p.sdc ?? null, martial_arts: martial.list,

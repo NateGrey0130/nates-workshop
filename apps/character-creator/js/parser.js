@@ -1,6 +1,6 @@
 import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, ATTRIBUTES, POOL_KEYS } from './dice.js';
 import { isHandToHand } from './hand-to-hand.js';
-import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES } from './class-keys.js';
+import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS } from './class-keys.js';
 // Two rule families live in their own modules and are re-exported here, so
 // nothing that imports parser.js has to know they moved: the ability grants
 // (js/abilities.js) and the class tags (js/class-tags.js).
@@ -2033,6 +2033,17 @@ export function parseClassMarkdown(text) {
       errors.push('mdc_from_hp_sdc is a flag and may only be true; omit it otherwise');
     } else if (data.mdc_base != null) {
       warnings.push('mdc_from_hp_sdc is set beside an mdc_base, which wins; the flag does nothing');
+    }
+  }
+  // A class the Nanobot Plague does not attack (Splicers p.164, the
+  // Technojacker), so the Equipment step and the create endpoint let it have
+  // metal gear (gearOffered in js/class-keys.js). Opt-in; only a game that
+  // closes its gear list reads it, so elsewhere it would do nothing.
+  if (data.nanobot_immune !== undefined) {
+    if (data.nanobot_immune !== true) {
+      errors.push('nanobot_immune is a flag and may only be true; omit it otherwise');
+    } else if (!CLOSED_GEAR_SYSTEMS.includes(data.system)) {
+      warnings.push(`nanobot_immune is read only in ${CLOSED_GEAR_SYSTEMS.join(', ')}; on a ${data.system || 'system-less'} class the flag does nothing`);
     }
   }
   // Chi's own formula, replacing the game's default (leveling.js

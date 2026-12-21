@@ -67,6 +67,7 @@ import { psionicShape } from '../../../../apps/character-creator/js/psionics.js'
 import { powerGrantsFor } from './power-picks.js';
 import { secondFormViolations } from '../../../../apps/character-creator/js/second-form.js';
 import { martialArtsFindings, martialPowerFindings } from '../../../../apps/character-creator/js/martial-forms.js';
+import { gearOffered, grantedGearSlugs, CLOSED_GEAR_SYSTEMS } from '../../../../apps/character-creator/js/class-keys.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -74,6 +75,34 @@ const norm = (s) => String(s ?? '').trim().toLowerCase();
 export async function loadSkillCategories(env) {
   const { results } = await env.DB.prepare('SELECT name, category FROM skills').all();
   return new Map(results.map((r) => [norm(r.name), r.category]));
+}
+
+// The gear rows a create request picked, and the gear redirects, for the
+// validator's gear rule. Null - nothing read, nothing judged - unless the
+// class is of a closed-gear game (CLOSED_GEAR_SYSTEMS), because no other game
+// restricts what gear a character holds.
+export async function loadGearRows(env, cls, items) {
+  if (!cls || !CLOSED_GEAR_SYSTEMS.includes(cls.system)) return { gearRows: null, gearRedirects: null };
+  const ids = [...new Set((Array.isArray(items) ? items : [])
+    .map((it) => Number(it?.item_id)).filter((n) => Number.isInteger(n) && n > 0))];
+  if (!ids.length) return { gearRows: [], gearRedirects: {} };
+  // In chunks, because D1 binds at most 100 parameters to one statement.
+  const results = [];
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const r = await env.DB.prepare(
+      `SELECT id, slug, name, system, metal FROM gear WHERE id IN (${part.map(() => '?').join(', ')})`
+    ).bind(...part).all();
+    results.push(...r.results);
+  }
+  const { results: redirects } = await env.DB.prepare(
+    `SELECT r.from_key, g.slug AS to_slug FROM catalog_redirects r JOIN gear g ON g.id = r.to_id
+     WHERE r.catalog = 'gear'`
+  ).all();
+  return {
+    gearRows: results,
+    gearRedirects: Object.fromEntries(redirects.map((r) => [String(r.from_key).toLowerCase(), r.to_slug])),
+  };
 }
 
 // The numbers a character is created holding must BE numbers. `skills` and
@@ -106,6 +135,7 @@ export function storedNumberProblems({ skills, attributes }) {
 export function validateCharacter({ character, cls, skills, attributes, abilities, catalog,
                                     powers, pools, system, powerCatalog,
                                     secondForm, traitRows = null, formRows = null, martialPowerRows = null,
+                                    items = null, gearRows = null, gearRedirects = null,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -247,6 +277,30 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
         totem: String(chosen),
         message: `"${chosen}" is not a totem in the catalog, so none of its skills or bonuses `
           + 'are being granted.',
+      });
+    }
+  }
+
+  // ─── gear ───
+  // Judged only when the caller hands over the catalog rows of the items
+  // picked (`gearRows`), which the create endpoint does. In a closed-gear game
+  // (Splicers) an item from another game, or a metal one on a class the
+  // Nanobot Plague attacks, REFUSES - the wizard does not offer it, so only a
+  // crafted request or a stale draft sends one. Gear the class's
+  // `equipment_starting` names passes whatever it is: the book handed it over.
+  if (Array.isArray(gearRows)) {
+    const byId = new Map(gearRows.map((r) => [Number(r.id), r]));
+    const granted = grantedGearSlugs(cls, gearRedirects || {});
+    for (const it of Array.isArray(items) ? items : []) {
+      const row = it?.item_id != null ? byId.get(Number(it.item_id)) : null;
+      if (!row || granted.has(String(row.slug).toLowerCase()) || gearOffered(row, cls)) continue;
+      const metal = !!Number(row.metal);
+      const ownGame = row.system == null || row.system === 'both' || row.system === cls.system;
+      violations.push({
+        rule: 'gear_not_offered', item: row.name, slug: row.slug, system: row.system ?? null, metal,
+        message: !ownGame
+          ? `${row.name} is ${row.system} gear, and a ${cls.system} character takes only its own game's gear`
+          : `${row.name} is metal, and the Nanobot Plague bars metal gear to ${cls.name || 'this class'}`,
       });
     }
   }
