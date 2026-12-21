@@ -2054,7 +2054,7 @@ check('parts() separates the attribute half from the class half', (() => {
   // The level is app.js's wiring, so that half stays a text check; the rule
   // that applies the bonus is js/wizard-rules.js's and is run.
   check('and it is the I.Q. bonus on the skills held since level one, read with level-one skills',
-    /function skillsAtLevelOne\(\) \{[\s\S]{0,900}derive\.classBonuses\(skillBonusClass\(1\), 1, rolledAll\(\)\)\)\.iq_skill_bonus_pct[\s\S]{0,200}skillsAtLevelOneFor\(S, \{[^}]*\biq\b/.test(appText));
+    /function skillsAtLevelOne\(\) \{[\s\S]{0,900}derive\.classBonuses\(skillBonusClass\(1\), 1, rolledAll\(\)\), S\.system\)\.iq_skill_bonus_pct[\s\S]{0,200}skillsAtLevelOneFor\(S, \{[^}]*\biq\b/.test(appText));
   {
     const st = { cls: { skills: { occ_skills: [{ name: 'Lore: Demons', base: 40 }] } },
       groupPicks: {}, related: [], secondary: [], attrs: {} };
