@@ -12,16 +12,17 @@
 // banked }], items: [{ slug, count, level }] }. The CATALOG is the
 // `bio_e_items` rows catalogs.js boots with.
 //
-// The wizard spends at a construct's creation, its first ledger row; what the
-// levels after it roll banks, and spending that is the level-up's (row 15).
-// The items are the truth and the ledger's `spent` and `banked` are derived
-// from them (withSpending), because a re-roll of the pools (Review's Reroll,
-// an attribute moved) rolls the ledger afresh and keeps the items.
+// The Bio-E step spends at a construct's creation, its first ledger row; the
+// Advancement step spends each later level's (row 15), one step per item per
+// level. The PURCHASE RECORD is the truth, each ledger row's `bought`
+// (js/bio-e.js replay), and the items and the ledger's `spent` and `banked` are
+// derived from it (withSpending), because a re-roll of the pools (Review's
+// Reroll, an attribute moved) rolls the ledger afresh and keeps the record.
 //
 // Ruling of 2026-12-20, taken on the recommendation: unspent Bio-E banks, so
 // nothing here asks for the pool to be spent.
 
-import { allowed, price, spend, countHeld, isUpgrade, stepAllowed, applyReplaces } from './bio-e.js';
+import { allowed, price, countHeld, hasRecord, replay } from './bio-e.js';
 import { METABOLISM_BIO_E } from './class-keys.js';
 
 // The constructs that take a metabolism: Host Armor (pp.72-76).
@@ -56,112 +57,145 @@ function creationLevel(entry) {
 
 const bySlug = (catalog, slug) => (Array.isArray(catalog) ? catalog : []).find((r) => r && r.slug === slug) || null;
 
-// What the items bought at creation cost, first purchase each (a further step
-// is an upgrade, which creation may not buy, js/bio-e.js spend).
-function spentAtCreation(entry, catalog) {
-  const at = creationLevel(entry);
-  let total = 0;
-  for (const h of entry?.items || []) {
-    if (!h || h.level !== at) continue;
-    const row = bySlug(catalog, h.slug);
-    if (row && Number.isInteger(row.cost)) total += row.cost;
+/// The entry with its purchase record on its ledger (js/bio-e.js replay). One
+// saved before the record existed holds only `items`, each bought at its
+// `level`; those become that row's `bought`, `count` times. An entry with a
+// record, or with nothing held, comes back as it went in.
+export function recorded(entry) {
+  const ledger = entry?.ledger || [];
+  if (hasRecord(ledger) || !(entry?.items || []).length) return entry;
+  const at = new Map();
+  for (const h of entry.items) {
+    if (!h || typeof h.slug !== 'string') continue;
+    const n = Number.isInteger(h.count) && h.count > 0 ? h.count : 1;
+    const lvl = Number.isInteger(h.level) ? h.level : creationLevel(entry);
+    if (!at.has(lvl)) at.set(lvl, []);
+    for (let i = 0; i < n; i++) at.get(lvl).push(h.slug);
   }
-  return total;
+  return { ...entry, ledger: ledger.map((r) => (at.has(r.level) ? { ...r, bought: at.get(r.level) } : r)) };
 }
 
-// The ledger with no Bio-E spent anywhere.
-function cleared(entry) {
-  return (entry?.ledger || []).map((r) => ({ ...r, spent: null, banked: null }));
-}
-
-// The entry with its ledger's `spent` and `banked` written from its items.
-// When the items no longer fit (a re-roll came in lower) the ledger is left
-// unspent and bioEFindings says so; nothing is dropped behind the player.
+// The entry with its items and its ledger's `spent` and `banked` written from
+// the purchase record. When the record no longer fits (a re-roll came in
+// lower) the ledger is left unspent and bioEFindings says so; nothing is
+// dropped behind the player.
 export function withSpending(entry, catalog) {
-  const at = creationLevel(entry);
-  const ledger = cleared(entry);
-  if (at == null) return { ...entry, ledger };
-  const r = spend(ledger, at, spentAtCreation(entry, catalog));
-  return { ...entry, ledger: r.ok ? r.ledger : ledger };
+  const e = recorded(entry);
+  const r = replay(e?.ledger, catalog, { judge: false });
+  return { ...e, items: r.items, ledger: r.ledger };
 }
 
 // Rolled, spent and left at the construct's creation.
 export function creationTotals(entry, catalog) {
-  const first = entry?.ledger?.[0];
-  const rolled = Number.isInteger(first?.rolled) ? first.rolled : 0;
-  const spent = spentAtCreation(entry, catalog);
-  return { rolled, spent, left: rolled - spent };
+  return levelTotals(entry, catalog, creationLevel(entry));
 }
 
-// Buy one item for one construct at its creation. { ok: true, entry } with the
-// entry's ledger re-spent, or { ok: false, reason } in js/bio-e.js's words.
-export function buyBioE(entry, pool, item, catalog) {
-  const at = creationLevel(entry);
-  if (at == null) return { ok: false, reason: 'this construct has no Bio-E rolled yet' };
-  const held = entry.items || [];
-  const gate = allowed(item, pool, entry.metabolism, held);
-  if (!gate.ok) return gate;
-  const p = price(item, countHeld(held, item.slug));
-  if (!p.ok) return p;
-  const step = stepAllowed(held, item, at);
-  if (!step.ok) return step;
-  const base = withSpending(entry, catalog);
-  const s = spend(base.ledger, at, p.cost, { upgrade: isUpgrade(item, held) });
-  if (!s.ok) return s;
-  const items = applyReplaces(held, item);
-  const i = items.findIndex((h) => h.slug === item.slug);
-  if (i >= 0) items[i] = { ...items[i], count: (items[i].count ?? 1) + 1, level: at };
-  else items.push({ slug: item.slug, count: 1, level: at });
-  return { ok: true, entry: { ...entry, items, ledger: s.ledger } };
+// Rolled, banked from the level before, spent and left at one ledger level.
+// `left` is what that level banks; below 0 when the record overspends it.
+export function levelTotals(entry, catalog, level) {
+  const e = recorded(entry);
+  const { spentAt } = replay(e?.ledger, catalog, { judge: false });
+  let carried = 0;
+  for (const row of e?.ledger || []) {
+    const rolled = Number.isInteger(row.rolled) ? row.rolled : 0;
+    const spent = spentAt[row.level] || 0;
+    if (row.level === level) return { rolled, carried, spent, left: rolled + carried - spent };
+    carried = Math.max(0, rolled + carried - spent);
+  }
+  return { rolled: 0, carried: 0, spent: 0, left: 0 };
 }
 
-// Give back an item bought at creation. Refused while another held item
-// requires it.
-export function dropBioE(entry, slug, catalog) {
-  const held = entry?.items || [];
-  if (!held.some((h) => h && h.slug === slug)) return { ok: false, reason: `${slug} is not held` };
-  for (const h of held) {
-    if (!h || h.slug === slug) continue;
-    const row = bySlug(catalog, h.slug);
-    let req = row?.requires;
-    if (typeof req === 'string') { try { req = JSON.parse(req); } catch { req = null; } }
-    if (Array.isArray(req) && req.includes(slug)) {
-      return { ok: false, reason: `${row.name || h.slug} needs ${bySlug(catalog, slug)?.name || slug}; give that back first` };
+// The record with one slug added to, or its last purchase taken off, `level`.
+function rebought(entry, level, edit) {
+  return { ...entry, ledger: (entry.ledger || []).map((r) => (r.level === level
+    ? { ...r, bought: edit(Array.isArray(r.bought) ? [...r.bought] : []) } : r)) };
+}
+
+// Buy one item for one construct at `level` (its creation unless a later
+// ledger level is named: a level-up's spending). { ok: true, entry } with the
+// items and ledger replayed from the record, or { ok: false, reason } in
+// js/bio-e.js's words. Every rule applies, the one step per item per level and
+// no upgrade at creation among them.
+export function buyBioE(entry, pool, item, catalog, level = creationLevel(entry)) {
+  if (creationLevel(entry) == null) return { ok: false, reason: 'this construct has no Bio-E rolled yet' };
+  if (!(entry.ledger || []).some((r) => r.level === level)) {
+    return { ok: false, reason: `the construct has no Bio-E at level ${level}` };
+  }
+  const next = rebought(recorded(entry), level, (b) => [...b, item.slug]);
+  const r = replay(next.ledger, catalog, { pool, metabolism: entry.metabolism, judge: true });
+  if (!r.ok) return { ok: false, reason: r.reason.replace(/^level \d+: /, '') };
+  return { ok: true, entry: { ...next, items: r.items, ledger: r.ledger } };
+}
+
+// Give back the last of an item bought at `level` (the construct's creation
+// unless named). Refused while another held item requires it, and while a
+// later purchase grew out of it.
+export function dropBioE(entry, slug, catalog, level = creationLevel(entry)) {
+  const e = recorded(entry);
+  const row = (e?.ledger || []).find((r) => r.level === level);
+  if (!row || !(row.bought || []).includes(slug)) return { ok: false, reason: `${slug} was not bought at level ${level}` };
+  const held = e.items || [];
+  if (countHeld(held, slug) <= 1) {
+    for (const h of held) {
+      if (!h || h.slug === slug) continue;
+      const other = bySlug(catalog, h.slug);
+      let req = other?.requires;
+      if (typeof req === 'string') { try { req = JSON.parse(req); } catch { req = null; } }
+      if (Array.isArray(req) && req.includes(slug)) {
+        return { ok: false, reason: `${other.name || h.slug} needs ${bySlug(catalog, slug)?.name || slug}; give that back first` };
+      }
     }
   }
-  const items = held.filter((h) => h && h.slug !== slug);
-  return { ok: true, entry: withSpending({ ...entry, items }, catalog) };
+  const next = rebought(e, level, (b) => { b.splice(b.lastIndexOf(slug), 1); return b; });
+  // A later purchase that grew out of this one, or now costs what is not
+  // there: refused when the record was sound before and is not after. One
+  // already unsound (the metabolism moved) is the findings' to name.
+  const judged = (l) => replay(l, catalog, { pool: { construct: e.construct }, metabolism: e.metabolism, judge: true });
+  const after = judged(next.ledger);
+  if (!after.ok && judged(e.ledger).ok) {
+    return { ok: false, reason: `giving ${bySlug(catalog, slug)?.name || slug} back leaves ${after.reason}` };
+  }
+  const r = replay(next.ledger, catalog, { judge: false });
+  return { ok: true, entry: { ...next, items: r.items, ledger: r.ledger } };
 }
 
-// What the construct is offered, catalog order: every item its construct and
-// its pool's groups admit, each with whether it is held, what it costs and,
-// when it cannot be bought now, why.
-export function bioEOffer(entry, pool, catalog) {
+// What the construct is offered at `level` (its creation unless named),
+// catalog order: every item its construct and its pool's groups admit, each
+// with how many are held, how many were bought at this level, what the next
+// one costs and, when it cannot be bought here, why.
+export function bioEOffer(entry, pool, catalog, level = creationLevel(entry)) {
   const out = [];
+  const e = recorded(entry);
+  const here = ((e?.ledger || []).find((r) => r.level === level)?.bought) || [];
   for (const item of Array.isArray(catalog) ? catalog : []) {
     // The construct and group gates alone: an item this construct can never
     // buy is not listed. The metabolism, prerequisite and price refusals are,
     // with their reason, because the player can change those.
     const open = allowed({ ...item, metabolisms: null, requires: null, replaces: null }, pool, null, []);
     if (!open.ok) continue;
-    const held = countHeld(entry?.items, item.slug);
-    const cost = Number.isInteger(item.cost) ? item.cost : null;
-    const tryBuy = held ? null : buyBioE(entry, pool, item, catalog);
-    out.push({ item, held, cost, why: held ? '' : (tryBuy.ok ? '' : tryBuy.reason) });
+    const held = countHeld(e?.items, item.slug);
+    const boughtHere = here.filter((s) => s === item.slug).length;
+    const p = price(item, held);
+    const cost = p.ok ? p.cost : (Number.isInteger(item.cost) ? item.cost : null);
+    const tryBuy = buyBioE(e, pool, item, catalog, level);
+    out.push({ item, held, boughtHere, cost, why: tryBuy.ok ? '' : tryBuy.reason });
   }
   return out;
 }
 
 // What still stops the step, one sentence each: a Host Armor with no
 // metabolism, an item its construct may no longer hold (the metabolism moved),
-// and Bio-E spent past what was rolled (a re-roll came in lower).
+// Bio-E spent past what a level had (a re-roll came in lower), and any other
+// rule the purchase record breaks.
 export function bioEFindings(entries, cls, catalog) {
   const out = [];
   const list = Array.isArray(entries) ? entries : [];
   const counts = new Map();
   for (const e of list) counts.set(e.construct, (counts.get(e.construct) || 0) + 1);
-  for (const e of list) {
+  for (const raw of list) {
+    const e = recorded(raw);
     const name = constructLabel(e.construct) + (counts.get(e.construct) > 1 ? ` ${(e.copy ?? 0) + 1}` : '');
+    const before = out.length;
     if (takesMetabolism(e.construct) && !e.metabolism) out.push(`${name}: choose a metabolism.`);
     for (const h of e.items || []) {
       const row = bySlug(catalog, h.slug);
@@ -170,8 +204,17 @@ export function bioEFindings(entries, cls, catalog) {
       const gate = allowed({ ...row, replaces: null }, poolOf(cls, e), e.metabolism, others);
       if (!gate.ok) out.push(`${name}: ${gate.reason}.`);
     }
-    const t = creationTotals(e, catalog);
-    if (t.left < 0) out.push(`${name}: ${t.spent} Bio-E spent of ${t.rolled} rolled.`);
+    const first = creationLevel(e);
+    for (const row of e.ledger || []) {
+      const t = levelTotals(e, catalog, row.level);
+      if (t.left >= 0) continue;
+      out.push(row.level === first
+        ? `${name}: ${t.spent} Bio-E spent of ${t.rolled} rolled.`
+        : `${name}: ${t.spent} Bio-E spent at level ${row.level} of ${t.rolled + t.carried} it had.`);
+    }
+    if (out.length > before) continue;
+    const r = replay(e.ledger, catalog, { pool: poolOf(cls, e), metabolism: e.metabolism, judge: true });
+    if (!r.ok) out.push(`${name}: ${r.reason}.`);
   }
   return out;
 }

@@ -212,6 +212,12 @@ export function bioEProblem(value) {
       for (const k of ['rolled', 'spent', 'banked']) {
         if (!intOrNull(r[k])) return { error: `${at}.ledger[${j}].${k} must be a whole number or null` };
       }
+      // The purchase record (js/bio-e.js replay, plan sys-03 row 15): the
+      // slugs bought at that level, in order. Absent on a construct without one.
+      if (r.bought !== undefined && !(Array.isArray(r.bought)
+        && r.bought.every((s) => typeof s === 'string' && s.trim()))) {
+        return { error: `${at}.ledger[${j}].bought must be a list of bio_e_items slugs` };
+      }
     }
     const items = e.items ?? [];
     if (!Array.isArray(items)) return { error: `${at}.items must be a list` };
@@ -226,7 +232,8 @@ export function bioEProblem(value) {
     list.push({
       construct, metabolism,
       ledger: ledger.map((r) => ({ level: r.level, rolled: r.rolled ?? null,
-        spent: r.spent ?? null, banked: r.banked ?? null })),
+        spent: r.spent ?? null, banked: r.banked ?? null,
+        ...(Array.isArray(r.bought) ? { bought: r.bought.map((s) => s.trim()) } : {}) })),
       items: items.map((it) => ({ slug: it.slug.trim(), count: it.count ?? 1, level: it.level ?? null })),
     });
   }

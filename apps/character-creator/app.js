@@ -49,7 +49,7 @@ import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext,
          horrorPart } from './js/morphus.js';
 import { combatPerForm } from './js/combine.js';
 import { rollStartingChi, bioESlots, withBioEMetabolism } from './js/leveling.js';
-import { METABOLISMS, takesMetabolism, constructLabel, poolOf, withSpending, creationTotals,
+import { METABOLISMS, takesMetabolism, constructLabel, poolOf, withSpending, creationTotals, levelTotals,
          buyBioE, dropBioE, bioEOffer, bioEFindings } from './js/bio-e-builder.js';
 import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, requirementsText,
          primaryIsExclusive, martialPowerBuckets, powersOfSystem, powerRefusal, isAutomaticPower,
@@ -1065,12 +1065,17 @@ function rollForStep(step) {
     if (form && S.traitTables && !S.pools) computePools();
   }
   // A Splicer's constructs, rolled with the pools, brought to the starting
-  // level, and their ledgers re-spent from the items held (js/bio-e-builder.js
-  // withSpending: a re-roll keeps the items and rolls the ledger afresh).
+  // level, and their ledgers re-spent from the purchase record
+  // (js/bio-e-builder.js withSpending: a re-roll keeps the record and rolls the
+  // ledger afresh). Advancement spends the levels after creation, so it
+  // settles them too.
   if (step === ST.BIO_E) settleBioESpending();
   // Fixed gear lands, dice quantities are rolled, the choices are re-derived.
   if (step === ST.EQUIPMENT) initEquipment();
-  if (step === ST.ADVANCEMENT) rollAdvancement();
+  if (step === ST.ADVANCEMENT) {
+    rollAdvancement();
+    if (stepApplies(ST.BIO_E)) settleBioESpending();
+  }
   // Money is rolled with the pools, and Details is the first place it shows.
   if (step === ST.DETAILS && !S.pools) computePools();
   if (step === ST.REVIEW) {
@@ -3024,20 +3029,23 @@ function levelSections(skillGrants, spells, psionics) {
   let out = '';
   for (let lvl = 2; lvl <= S.level; lvl++) {
     const pools = S.levelPools[lvl] || {};
-    const rolled = Object.entries(pools).map(([f, v]) => `${poolLabel[f] || f} +${v}`).join(' · ');
+    const bioE = bioERolledAt(lvl);
+    const rolled = [...Object.entries(pools).map(([f, v]) => `${poolLabel[f] || f} +${v}`),
+      ...(bioE ? [`Bio-E +${bioE}`] : [])].join(' · ');
     const earned = [
       ...skillGrants.filter((g) => g.level === lvl)
         .map((g) => `${g.count} ${g.kind === 'secondary' ? 'secondary' : 'related'} skill ${g.count === 1 ? 'pick' : 'picks'}`),
       ...spells.grants.filter((g) => g.level === lvl).map((g) => `${g.count} new ${g.count === 1 ? 'spell' : 'spells'}`),
       ...psionics.grants.filter((g) => g.level === lvl).map((g) => `${g.count} new psionic ${g.count === 1 ? 'power' : 'powers'}`),
     ];
-    out += `<details class="lvl-row">
+    out += `<details class="lvl-row" id="lvl-row-${lvl}" ${advOpenLevel === lvl ? 'open' : ''}>
       <summary><b>Level ${lvl}</b> <span class="muted small">${esc(rolled || 'no pool growth')}${
         earned.length ? ' · ' + esc(earned.join(', ')) : ''}</span></summary>
       <div class="rowline" style="margin-top:8px">
         <button class="btn btn-sm btn-ghost" onclick="rerollAdvancement(${lvl})">🎲 Re-roll level ${lvl} only</button>
         <span class="muted small">Rolling one level leaves every other level exactly as it stands.</span>
       </div>
+      ${bioELevelHtml(lvl)}
     </details>`;
   }
   return out;
@@ -4731,6 +4739,9 @@ function renderMartialArts() {
 // what is left banks (ruling of 2026-12-20), so nothing here asks for the pool
 // to be spent. Saved as `characters.bio_e` (wizard-payload.js bioEPayload).
 let bioENote = '';
+// The Advancement level a Bio-E purchase was last made at, kept open across
+// the render that follows it.
+let advOpenLevel = null;
 
 // The constructs rolled and brought to the starting level, their ledgers
 // re-spent from the items they hold. rollForStep and the save both call it.
@@ -4760,11 +4771,15 @@ function setBioEMetabolism(i, value) {
 }
 
 // `k` is the item's index in S.bioECatalog, so no slug travels through markup.
-function buyBioEItem(i, k) {
+// `lvl` is the ledger level spent from: the construct's creation on the Bio-E
+// step, a later level on the Advancement step (bioELevelHtml), which keeps that
+// level's section open across the render.
+function buyBioEItem(i, k, lvl) {
   const e = S.bioE?.[i];
   const item = S.bioECatalog[k];
   if (!e || !item) return;
-  const r = buyBioE(e, poolOf(S.cls, e), item, S.bioECatalog);
+  const r = buyBioE(e, poolOf(S.cls, e), item, S.bioECatalog, lvl ?? undefined);
+  if (lvl != null) advOpenLevel = lvl;
   // Most of js/bio-e.js's reasons name the item already; the ledger's do not.
   if (!r.ok) {
     bioENote = `${String(r.reason).startsWith(item.name) ? '' : `${item.name}: `}${r.reason}.`;
@@ -4775,19 +4790,93 @@ function buyBioEItem(i, k) {
   render();
 }
 
-function dropBioEItem(i, k) {
+function dropBioEItem(i, k, lvl) {
   const e = S.bioE?.[i];
   const item = S.bioECatalog[k];
   if (!e || !item) return;
-  const r = dropBioE(e, item.slug, S.bioECatalog);
+  const r = dropBioE(e, item.slug, S.bioECatalog, lvl ?? undefined);
+  if (lvl != null) advOpenLevel = lvl;
   if (!r.ok) { bioENote = r.reason + '.'; render(); return; }
   S.bioE = S.bioE.map((x, j) => (j === i ? r.entry : x));
   bioENote = '';
   render();
 }
 
+// The offer table for one construct at one ledger level, grouped as the
+// catalog groups it. `lvl` null is the construct's creation (the Bio-E step).
+function bioEOfferHtml(e, i, lvl) {
+  const name = bioEName(e);
+  const offer = bioEOffer(e, poolOf(S.cls, e), S.bioECatalog, lvl ?? undefined);
+  const groups = new Map();
+  for (const o of offer) {
+    if (!groups.has(o.item.grp)) groups.set(o.item.grp, []);
+    groups.get(o.item.grp).push(o);
+  }
+  const index = new Map(S.bioECatalog.map((row, k) => [row, k]));
+  const at = lvl == null ? 'null' : String(lvl);
+  return [...groups].map(([grp, rows]) => {
+    const heldHere = rows.filter((o) => o.held).length;
+    const lines = rows.map((o) => {
+      const k = index.get(o.item);
+      const give = `Give back ${esc(o.item.name)} for ${esc(name)}${lvl == null ? '' : ` at level ${lvl}`}`;
+      const buy = `${o.held ? 'Grow' : 'Buy'} ${esc(o.item.name)} for ${esc(name)}${lvl == null ? '' : ` at level ${lvl}`}`;
+      // Give back what this level bought; buy (or grow a step) when the rules
+      // allow one here. Held from an earlier level and not growable: no button.
+      const buttons = [
+        o.boughtHere ? `<button type="button" class="btn btn-sm btn-ghost" aria-label="${give}" onclick="dropBioEItem(${i}, ${k}, ${at})">Give back</button>` : '',
+        !o.boughtHere && (!o.held || !o.why)
+          ? `<button type="button" class="btn btn-sm" aria-label="${buy}" ${o.why ? 'disabled' : ''} onclick="buyBioEItem(${i}, ${k}, ${at})">${o.held ? 'Grow' : 'Buy'}</button>` : '',
+      ].join(' ');
+      return `<tr><td>${esc(o.item.name)}${o.item.unit ? ` <span class="muted small">(${esc(o.item.unit)})</span>` : ''}${
+        o.held ? ` <span class="small muted">held ${o.held}</span>` : ''}${
+        o.why && !o.boughtHere && !o.held ? `<br><span class="small muted">${esc(o.why)}</span>` : ''}</td>
+        <td class="pct">${o.cost ?? '—'}</td>
+        <td>${buttons}</td></tr>`;
+    }).join('');
+    return `<details class="bio-e-group" ${heldHere ? 'open' : ''}><summary>${esc(grp)}
+      <span class="muted small">(${rows.length}${heldHere ? `, ${heldHere} held` : ''})</span></summary>
+      <table class="bio-e-items">${lines}</table></details>`;
+  }).join('');
+}
+
+// A construct's ledger, one row per level: rolled, spent, banked.
+function bioELedgerHtml(e) {
+  return (e.ledger || []).map((r) => `<tr><td>${r.level}</td><td>${r.rolled ?? '—'}</td>
+    <td>${r.spent ?? 0}</td><td>${r.banked ?? r.rolled ?? '—'}</td></tr>`).join('');
+}
+
+// What one level of the Advancement step does to the constructs: each one
+// with a ledger row at `lvl` (a per_level roll, or a Gorehound joining) says
+// what it rolled and has to spend, and offers what it may buy or grow there.
+// What is not spent banks to the next level (the 2026-12-20 ruling).
+function bioELevelHtml(lvl) {
+  if (!stepApplies(ST.BIO_E)) return '';
+  const parts = (S.bioE || []).map((e, i) => {
+    const row = (e.ledger || []).find((r) => r.level === lvl);
+    if (!row) return '';
+    const t = levelTotals(e, S.bioECatalog, lvl);
+    const name = bioEName(e);
+    const joined = e.ledger[0] === row;
+    return `<div class="bio-e-construct" id="bio-e-${i}-l${lvl}">
+      <p class="small"><b>${esc(name)}</b>${joined ? ' <span class="muted">(grown at this level)</span>' : ''}:
+        rolled <b>${t.rolled}</b>${t.carried ? `, banked from before <b>${t.carried}</b>` : ''},
+        spent <b>${t.spent}</b>, banks <b>${t.left}</b>.</p>
+      ${S.bioECatalog.length ? bioEOfferHtml(e, i, lvl) : ''}
+    </div>`;
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  return `<div class="bio-e-level"><h4>Bio-E <span class="muted small">— one step per item per level;
+    what is not spent banks</span></h4>
+    <p class="small warn" role="status">${advOpenLevel === lvl ? esc(bioENote) : ''}</p>${parts.join('')}</div>`;
+}
+
+// The Bio-E a level rolled, for its summary line: every construct's row there.
+function bioERolledAt(lvl) {
+  if (!stepApplies(ST.BIO_E)) return 0;
+  return (S.bioE || []).reduce((n, e) => n + ((e.ledger || []).find((r) => r.level === lvl)?.rolled || 0), 0);
+}
+
 function bioEConstructHtml(e, i) {
-  const pool = poolOf(S.cls, e);
   const t = creationTotals(e, S.bioECatalog);
   const name = bioEName(e);
   const metabolism = takesMetabolism(e.construct) ? `
@@ -4797,31 +4886,8 @@ function bioEConstructHtml(e, i) {
         ${METABOLISMS.map((m) => `<option value="${esc(m)}" ${
           String(e.metabolism || '').toLowerCase() === m.toLowerCase() ? 'selected' : ''}>${esc(m)}</option>`).join('')}
       </select></p>` : '';
-  const ledger = (e.ledger || []).map((r) => `<tr><td>${r.level}</td><td>${r.rolled ?? '—'}</td>
-    <td>${r.spent ?? 0}</td><td>${r.banked ?? r.rolled ?? '—'}</td></tr>`).join('');
-  const offer = bioEOffer(e, pool, S.bioECatalog);
-  const groups = new Map();
-  for (const o of offer) {
-    if (!groups.has(o.item.grp)) groups.set(o.item.grp, []);
-    groups.get(o.item.grp).push(o);
-  }
-  const index = new Map(S.bioECatalog.map((row, k) => [row, k]));
-  const groupHtml = [...groups].map(([grp, rows]) => {
-    const heldHere = rows.filter((o) => o.held).length;
-    const lines = rows.map((o) => {
-      const k = index.get(o.item);
-      const label = `${o.held ? 'Give back' : 'Buy'} ${esc(o.item.name)} for ${esc(name)}`;
-      return `<tr><td>${esc(o.item.name)}${o.item.unit ? ` <span class="muted small">(${esc(o.item.unit)})</span>` : ''}${
-        o.why ? `<br><span class="small muted">${esc(o.why)}</span>` : ''}</td>
-        <td class="pct">${o.cost ?? '—'}</td>
-        <td>${o.held
-          ? `<button type="button" class="btn btn-sm btn-ghost" aria-label="${label}" onclick="dropBioEItem(${i}, ${k})">Give back</button>`
-          : `<button type="button" class="btn btn-sm" aria-label="${label}" ${o.why ? 'disabled' : ''} onclick="buyBioEItem(${i}, ${k})">Buy</button>`}</td></tr>`;
-    }).join('');
-    return `<details class="bio-e-group" ${heldHere ? 'open' : ''}><summary>${esc(grp)}
-      <span class="muted small">(${rows.length}${heldHere ? `, ${heldHere} held` : ''})</span></summary>
-      <table class="bio-e-items">${lines}</table></details>`;
-  }).join('');
+  const ledger = bioELedgerHtml(e);
+  const groupHtml = bioEOfferHtml(e, i, null);
   return `<section class="bio-e-construct" id="bio-e-${i}">
     <h3>${esc(name)}</h3>
     ${metabolism}
