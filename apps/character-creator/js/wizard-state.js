@@ -82,6 +82,10 @@ export function freshState() {
     // The Age table's ×2 for long-lived races, and the percentile each field
     // last rolled — shown so a result can be checked against the book.
     longLived: false, bioRolls: {},
+    // What a background table's result GRANTS, by table key, rolled into
+    // numbers when the table is rolled (js/rules.js). Only a table whose rows
+    // carry a bonuses block puts anything here.
+    bgBonuses: {},
     // A class may state an attribute bonus as dice ("add 2D6 to P.S."). Rolled
     // once here and stored, because it cannot be re-evaluated on every render.
     attrBonuses: {},
@@ -165,7 +169,7 @@ export const S = freshState();
 export const BUILD_KEYS = [
   'variant', 'occ', 'occVariant', 'attrMethods', 'attrs', 'attrRolls', 'related', 'secondary',
   'groupPicks', 'gearPicks', 'mos', 'totem', 'programs', 'equipment', 'equipInit', 'moneyTyped', 'spells',
-  'psi', 'bio', 'pools', 'longLived', 'bioRolls', 'psiRoll', 'psiShape', 'psiCategory',
+  'psi', 'bio', 'pools', 'longLived', 'bioRolls', 'bgBonuses', 'psiRoll', 'psiShape', 'psiCategory',
   'attrBonuses', 'rolledBonuses', 'abilities', 'occAttrBonuses', 'occRolledBonuses',
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',

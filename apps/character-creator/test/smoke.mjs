@@ -3615,8 +3615,11 @@ section('Dice combat and save bonuses');
   // save sends is the SUM of the two. Sending S.rolledBonuses alone would drop
   // every dice bonus the occupation granted - the same loss combineClasses had
   // to be taught once already.
+  // Through rolledBonusesPayload since the background tables' grant joined
+  // the column (section Background tables); the two halves are its first two.
   check('stores what they came up, both halves',
-    /rolled_bonuses: \{ combat: rolled\.combat, saves: rolled\.saves \}/.test(appSrc));
+    /return \{ combat: rolled\.combat, saves: rolled\.saves[,} ]/.test(appSrc)
+    && /rolled_bonuses: rolledBonusesPayload\(rolled\)/.test(appSrc));
   check('and the attribute bonuses are the summed ones too',
     /attribute_bonuses: rolled\.attributes/.test(appSrc));
   // A third half since BOOK-INGEST-AUDIT F56: the totem animal's dice roll on
@@ -7591,6 +7594,8 @@ section('Variant skills & psionic penalty');
 
 // ---------- 1c28. Character background tables ----------
 // p.32-33. Nine percentile tables, all optional, nothing derived from them.
+// Below them, the two additions another game's tables need: a system tag and
+// a result that grants bonuses.
 section('Background tables');
 {
   // rules.js is a classic script, loaded by evaluating it against a stand-in
@@ -7638,6 +7643,82 @@ section('Background tables');
   ))());
   check('an unknown table returns nothing',
     R.backgroundResult('favourite_colour', 50) === null && R.rollBackground('favourite_colour') === null);
+
+  // A table can belong to one game, and a result can grant real bonuses
+  // (Dead Reign p.161-163). The nine above carry neither, so each rule is
+  // exercised on a fixture table added for the check and removed after it.
+  check('the nine untagged tables are offered in every system, as they always were',
+    ['palladium-fantasy', 'rifts', 'dead-reign', 'splicers', undefined].every((sys) =>
+      JSON.stringify(R.backgroundTablesFor(sys)) === JSON.stringify(keys)));
+  const stubDice = (expr) => (expr === '1D6+3' ? 7 : NaN);
+  R.BACKGROUND_TABLES.__fixture = { label: 'Fixture', systems: ['dead-reign'],
+    rows: [[50, 'Text only'],
+           [100, 'Granting', { attributes: { PS: '1D6+3' }, combat: { strike: 2, dodge: 1 },
+             saves: { magic: 1 }, skills: { count: 2 } }]] };
+  try {
+    check('a table tagged with a system is offered in that system',
+      R.backgroundTablesFor('dead-reign').includes('__fixture'));
+    check('and in no other',
+      ['palladium-fantasy', 'rifts', 'splicers', undefined].every((sys) => !R.backgroundTablesFor(sys).includes('__fixture')));
+    check('a result row\'s bonuses are rolled into numbers, attribute, combat and save only',
+      JSON.stringify(R.rollBonusBlock(R.backgroundRow('__fixture', 80)[2], stubDice))
+        === '{"attributes":{"PS":7},"combat":{"strike":2,"dodge":1},"saves":{"magic":1}}');
+    check('a text-only row grants nothing',
+      R.rollBonusBlock(R.backgroundRow('__fixture', 10)[2], stubDice) === null
+      && keys.every((k) => R.rollBackground(k).bonuses === null));
+    check('summed across tables, by key',
+      JSON.stringify(R.sumBackgroundBonuses({ a: { combat: { strike: 2 } }, b: { combat: { strike: 1 }, saves: { magic: 1 } } }))
+        === '{"attributes":{},"combat":{"strike":3},"saves":{"magic":1}}');
+  } finally {
+    delete R.BACKGROUND_TABLES.__fixture;
+  }
+
+  // derive sums the stored grant like a class bonus, whether or not the class
+  // has bonuses of its own, and a character with no grant derives as before.
+  const dGlobal = {};
+  new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(dGlobal, dGlobal);
+  const DB = dGlobal.derive;
+  const bgChar = { attribute_bonuses: {}, rolled_bonuses: { combat: {}, saves: {},
+    background: { attributes: { PS: 7 }, combat: { strike: 2 }, saves: { magic: 1 } } } };
+  const plain = { attribute_bonuses: {}, rolled_bonuses: { combat: {}, saves: {} } };
+  const classed = { bonuses: { combat: { strike: 1 } } };
+  check('derive sums a background grant like a class bonus', (() => {
+    const b = DB.classBonuses(classed, 1, DB.characterBonuses(bgChar));
+    return b.combat.strike === 3 && b.attributes.PS === 7 && b.saves.magic === 1
+      && DB.effective({ PS: 10 }, b).PS === 17;
+  })());
+  check('including on a class with no bonuses of its own',
+    DB.classBonuses({}, 1, DB.characterBonuses(bgChar)).combat.strike === 2);
+  check('and a character with no grant derives exactly as before',
+    JSON.stringify(DB.classBonuses(classed, 1, DB.characterBonuses(plain)))
+      === '{"attributes":{},"combat":{"strike":1},"saves":{},"attribute_minimums":{}}');
+
+  // Stored with the character: the wizard's state keeps it across a draft, its
+  // save sends it inside rolled_bonuses, a power pick writes the column back
+  // with it, and the sheet gives a system's own tables fields (its save
+  // rebuilds the bio from its inputs, so a result with no field is dropped).
+  const bgApp = readFileSync(join(appDir, 'app.js'), 'utf8');
+  check('the wizard keeps what a table granted across a draft', DRAFT_KEYS.includes('bgBonuses'));
+  check('and sums it into what it derives and saves',
+    /background: rules\.sumBackgroundBonuses\(S\.bgBonuses\)/.test(bgApp)
+    && /return \{ combat: rolled\.combat, saves: rolled\.saves, \.\.\.\(any \? \{ background: bg \} : \{\}\) \}/.test(bgApp)
+    && /rolled_bonuses: rolledBonusesPayload\(rolled\), abilities/.test(bgApp));
+  check('a roll keeps its grant and a typed result drops it',
+    /if \(r\.bonuses\) S\.bgBonuses\[key\] = r\.bonuses; else delete S\.bgBonuses\[key\]/.test(bgApp)
+    && /function setBio\(key, value\) \{[\s\S]{0,260}dropTypedGrant\(key\);/.test(bgApp)
+    && /function dropTypedGrant\(key\) \{\s+if \(!S\.bgBonuses\?\.\[key\]\) return;\s+delete S\.bgBonuses\[key\];/.test(bgApp));
+  check('the Details step offers only this system\'s tables',
+    /rules\.backgroundTablesFor\(S\.system\)\.includes\(key\)/.test(bgApp)
+    && /for \(const key of rules\.backgroundTablesFor\(S\.system\)\)/.test(bgApp));
+  check('a power pick writes the grant back with the column', (() => {
+    const fx = abilityPickEffects({ special_abilities: [{ name: 'Grit', bonuses: { combat: { strike: '1d4' } } }] },
+      ['Grit'], bgChar, () => 3);
+    return fx.rolled_bonuses?.combat?.strike === 3
+      && JSON.stringify(fx.rolled_bonuses.background) === JSON.stringify(bgChar.rolled_bonuses.background);
+  })());
+  check('the sheet gives a system\'s own tables a field',
+    /for \(const k of window\.rules\.backgroundTablesFor\(c\.campaign_system\)\)/.test(
+      readFileSync(appPath('sheet.js'), 'utf8')));
 
   // Age is the only numeric table, and the only one the ×2 note touches.
   check('age carries its unit', /years old$/.test(R.rollBackground('age').text));

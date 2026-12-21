@@ -83,7 +83,8 @@
   // ─── Character background (p.32–33) ───
   //
   // Nine percentile tables, and the book opens with "all the following tables
-  // are optional" — nothing here is required and nothing derives from it.
+  // are optional" — nothing here is required, and nothing derives from these
+  // nine (a result that grants bonuses is the addition described below).
   //
   // Each entry is [maxRoll, text], read as "roll <= max, first match wins" —
   // the same shape as the psionics table. Transcribed as printed, including
@@ -93,6 +94,20 @@
   // Land of Origin is the Palladium world's map. The tables are offered in
   // both systems anyway: a rift opens onto that map, and 97-00 on that very
   // table is "other world, dimension or time".
+  //
+  // Two optional additions, both for a book whose tables do more than this
+  // one's (Dead Reign's, p.161-163):
+  //
+  //   `systems: ['dead-reign']` on a table offers it in those systems only. A
+  //       table with no `systems` is offered everywhere, which is where the
+  //       nine below have always been offered.
+  //   a third member on a row, `[max, text, { attributes, combat, saves }]`,
+  //       is what that result grants, in the class `bonuses` shape. Rolled once
+  //       when the table is (dice included), stored with the character in
+  //       `rolled_bonuses.background`, and summed by derive.classBonuses like a
+  //       class bonus. Those three groups only: a result granting skills stays
+  //       text for the player to apply (the ruling of 2026-12-20).
+  const BONUS_GROUPS = ['attributes', 'combat', 'saves'];
   const BACKGROUND_TABLES = {
     birth_order: {
       label: 'Birth Order',
@@ -189,30 +204,97 @@
 
   // The entry a given percentile lands on. Out of range returns null rather
   // than clamping, so a bad roll is visible instead of silently becoming "01".
-  function backgroundResult(key, roll) {
+  function backgroundRow(key, roll) {
     const table = BACKGROUND_TABLES[key];
     const n = Number(roll);
     if (!table || !Number.isFinite(n) || n < 1 || n > 100) return null;
-    const row = table.rows.find(([max]) => n <= max);
+    return table.rows.find(([max]) => n <= max) || null;
+  }
+  function backgroundResult(key, roll) {
+    const row = backgroundRow(key, roll);
     return row ? row[1] : null;
   }
 
+  // The tables a character in `system` is offered, in their printed order. An
+  // untagged table is offered in every system, as all nine always were.
+  function backgroundTablesFor(system) {
+    return Object.keys(BACKGROUND_TABLES).filter((k) => {
+      const only = BACKGROUND_TABLES[k].systems;
+      return !Array.isArray(only) || only.includes(system);
+    });
+  }
+
+  // A row's bonuses block, rolled into plain numbers. `rollDice` turns "1D6+3"
+  // into a number; the page passes dice.js's evalDiceBonus, since this file is
+  // a classic script and cannot import it. A dice value with no roller, or one
+  // that does not parse, contributes nothing rather than a guess. Returns null
+  // for a row that grants nothing, so "text only" stays distinguishable.
+  function rollBonusBlock(block, rollDice) {
+    if (!block || typeof block !== 'object') return null;
+    const out = {};
+    for (const g of BONUS_GROUPS) {
+      for (const [k, v] of Object.entries(block[g] || {})) {
+        if (g === 'saves' && k === 'other') continue;
+        let val = null;
+        for (const one of [v].flat()) {
+          let x = null;
+          if (typeof one === 'number') x = one;
+          else if (typeof one === 'string' && typeof rollDice === 'function') x = Number(rollDice(one));
+          if (Number.isFinite(x)) val = (val ?? 0) + x;
+        }
+        if (val != null && val !== 0) (out[g] ||= {})[k] = val;
+      }
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  // Several tables' rolled blocks, summed into one { attributes, combat, saves }.
+  function sumBackgroundBonuses(blocks) {
+    const out = { attributes: {}, combat: {}, saves: {} };
+    for (const b of Object.values(blocks || {})) {
+      for (const g of BONUS_GROUPS) {
+        for (const [k, v] of Object.entries(b?.[g] || {})) {
+          if (typeof v === 'number' && Number.isFinite(v)) out[g][k] = (out[g][k] || 0) + v;
+        }
+      }
+    }
+    return out;
+  }
+
+  // "+2 strike, +1D6 P.S." for a rolled block, for the Details step and the
+  // sheet. Keys are shown as stored, attributes in their printed abbreviation.
+  const ATTR_ABBR = { IQ: 'I.Q.', ME: 'M.E.', MA: 'M.A.', PS: 'P.S.', PP: 'P.P.', PE: 'P.E.', PB: 'P.B.', Spd: 'Spd' };
+  function describeBonuses(block) {
+    const bits = [];
+    for (const g of BONUS_GROUPS) {
+      for (const [k, v] of Object.entries(block?.[g] || {})) {
+        const name = g === 'attributes' ? (ATTR_ABBR[k] || k)
+          : (g === 'saves' ? `save vs ${k.replace(/_/g, ' ')}` : k.replace(/_/g, ' '));
+        bits.push(`${v > 0 ? '+' : ''}${v} ${name}`);
+      }
+    }
+    return bits.join(', ');
+  }
+
   // `double` applies the Age table's note — twice the years for an elf, dwarf
-  // or changeling. It only means anything on a numeric table.
-  function rollBackground(key, { double = false } = {}) {
+  // or changeling. It only means anything on a numeric table. `bonuses` is the
+  // result's grant rolled into numbers, or null for a text-only result.
+  function rollBackground(key, { double = false, rollDice = null } = {}) {
     const table = BACKGROUND_TABLES[key];
     if (!table) return null;
     const roll = 1 + Math.floor(Math.random() * 100);
-    let text = backgroundResult(key, roll);
+    const row = backgroundRow(key, roll);
+    let text = row ? row[1] : null;
     if (text != null && table.numeric) {
       text = (Number(text) * (double ? 2 : 1)) + (table.suffix || '');
     }
-    return { roll, text };
+    return { roll, text, bonuses: rollBonusBlock(row?.[2], rollDice) };
   }
 
   global.rules = {
     ALIGNMENT_GROUPS, ALIGNMENTS, alignmentGroup, isAlignment, alignmentOptions,
     currencyLabel,
-    BACKGROUND_TABLES, backgroundResult, rollBackground,
+    BACKGROUND_TABLES, backgroundResult, backgroundRow, backgroundTablesFor, rollBackground,
+    rollBonusBlock, sumBackgroundBonuses, describeBonuses,
   };
 })(globalThis);

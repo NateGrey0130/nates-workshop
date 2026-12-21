@@ -180,7 +180,19 @@ const rolledAll = () => ({
     S.totemRolledBonuses?.combat),
   saves: sumRolled(sumRolled(S.rolledBonuses?.saves, S.occRolledBonuses?.saves),
     S.totemRolledBonuses?.saves),
+  // What the background tables granted, summed across tables and kept as its
+  // own group: derive.classBonuses adds it as it stands, and the save stores it
+  // as rolled_bonuses.background.
+  background: rules.sumBackgroundBonuses(S.bgBonuses),
 });
+// The stored rolled_bonuses: the class's dice halves, and the background's
+// grant only when a table granted something, so a character with none is
+// stored exactly as before.
+const rolledBonusesPayload = (rolled) => {
+  const bg = rolled.background || {};
+  const any = ['attributes', 'combat', 'saves'].some((g) => Object.keys(bg[g] || {}).length);
+  return { combat: rolled.combat, saves: rolled.saves, ...(any ? { background: bg } : {}) };
+};
 
 // Everything one class states as dice, rolled once. A list arrives when a class
 // grants the same attribute twice — a level-1 bonus and an `at_level` one — and
@@ -2535,13 +2547,12 @@ function morphusPreview(form) {
   const p = poolsPayload();
   const character = {
     level: S.level, attributes: S.attrs, attribute_bonuses: rolled.attributes,
-    rolled_bonuses: { combat: rolled.combat, saves: rolled.saves },
+    rolled_bonuses: rolledBonusesPayload(rolled),
     hp_max: p.hp ?? null, sdc_max: p.sdc ?? null, second_form: secondFormPayload(),
   };
   const view = secondFormView({ cls: S.cls, character, rows: S.traitTables.byKey });
   if (!view) return '';
-  const facade = derive.effective(S.attrs || {}, derive.classBonuses(S.cls, S.level,
-    { attributes: rolled.attributes, combat: rolled.combat, saves: rolled.saves }));
+  const facade = derive.effective(S.attrs || {}, derive.classBonuses(S.cls, S.level, rolled));
   const first = esc(form.first_name || 'first form');
   const second = esc(form.name || 'second form');
   const hf = view.horror_factor_parts;
@@ -5027,6 +5038,7 @@ function renderDetails() {
       <div>${BIO_FIELDS.slice(0, BIO_HALF).map(bioInput).join('')}</div>
       <div>${BIO_FIELDS.slice(BIO_HALF).map(bioInput).join('')}</div>
     </div>
+    ${systemTablesHtml()}
     <h3>Derived from attributes</h3>
     <p class="small">Invoke Trust/Intimidate <b>${d.invoke_trust_pct}%</b> (M.A. ${S.attrs.MA ?? '—'})
       &nbsp;·&nbsp; Charm/Impress <b>${d.charm_impress_pct}%</b> (P.B. ${S.attrs.PB ?? '—'})</p>
@@ -5050,8 +5062,12 @@ function bioInput([key, label]) {
     ? `<select id="${id}" onchange="setBio('alignment', this.value)" style="flex:1">${rules.alignmentOptions(S.bio.alignment)}</select>`
     : `<input type="text" id="${id}" value="${esc(S.bio[key] ?? '')}" onchange="setBio('${key}', this.value)" style="flex:1">`;
   // Every field the book prints a table for gets a die beside it. The rest are
-  // free text: there is no table for a character's name.
-  const rollable = !!rules.BACKGROUND_TABLES[key];
+  // free text: there is no table for a character's name. A table tagged with
+  // other systems is not this game's, so its field is plain text here.
+  const rollable = rules.backgroundTablesFor(S.system).includes(key);
+  // What this field's result granted, said beside it, since it moves numbers.
+  const grant = S.bgBonuses?.[key] ? rules.describeBonuses(S.bgBonuses[key]) : '';
+  const grantText = grant ? ` <span class="small muted" title="Counted on the sheet like a class bonus">grants ${esc(grant)}</span>` : '';
   const die = rollable ? ` <button class="btn btn-sm btn-ghost" title="Roll on the ${esc(rules.BACKGROUND_TABLES[key].label)} table"
     onclick="rollBio('${key}')">🎲</button>` : '';
   // The Age table's own note: double the years for an elf, dwarf or changeling.
@@ -5060,22 +5076,41 @@ function bioInput([key, label]) {
         <input type="checkbox" ${S.longLived ? 'checked' : ''} onchange="setLongLived(this.checked)"> long-lived race (×2)</label>` : '';
   return `<div class="rowline">
     <label class="small" for="${id}" style="min-width:132px">${esc(bioLabel([key, label]))}${key === 'alignment' ? ' <span class="req">*</span>' : ''}</label>
-    ${control}${die}${ageOpt}
+    ${control}${die}${ageOpt}${grantText}
   </div>`;
 }
-// The book's tables are optional and nothing derives from them, so a roll just
-// fills the field — no confirmation, and typing over it is always allowed.
+
+// The tables this game offers that are not one of the identity fields above:
+// a system's own tables (Dead Reign's, p.161-163) have no line on the printed
+// sheet's identity block. Each is a field of its own, rolled or typed, stored
+// in the bio under the table's key. Nothing at all when there are none.
+function systemTablesHtml() {
+  const listed = new Set(BIO_FIELDS.map(([k]) => k));
+  const extra = rules.backgroundTablesFor(S.system).filter((k) => !listed.has(k));
+  if (!extra.length) return '';
+  const rows = extra.map((k) => bioInput([k, rules.BACKGROUND_TABLES[k].label])).join('');
+  return `<h3>${esc(SYSTEM_LABEL[S.system] || 'This game')}'s background tables</h3>
+    <p class="muted small">Optional, like the rest. A result that grants a bonus is counted on the
+      sheet the way a class bonus is; one that grants skills is text for you to apply.</p>
+    <div>${rows}</div>`;
+}
+
+// The book's tables are optional, so a roll just fills the field — no
+// confirmation, and typing over it is always allowed. A result that grants
+// something has it rolled now and kept, replacing this table's last grant.
 function rollBio(key) {
-  const r = rules.rollBackground(key, { double: key === 'age' && S.longLived });
+  const r = rules.rollBackground(key, { double: key === 'age' && S.longLived, rollDice: evalDiceBonus });
   if (!r || r.text == null) return;
   S.bio[key] = r.text;
   S.bioRolls[key] = r.roll;
+  S.bgBonuses ||= {};
+  if (r.bonuses) S.bgBonuses[key] = r.bonuses; else delete S.bgBonuses[key];
   render();
 }
 
 // Fills only what is still blank, so a name and age already decided survive.
 function rollBioAll() {
-  for (const key of Object.keys(rules.BACKGROUND_TABLES)) {
+  for (const key of rules.backgroundTablesFor(S.system)) {
     if (S.bio[key]) continue;
     rollBio(key);
   }
@@ -5094,7 +5129,17 @@ function setBio(key, value) {
   if (v) S.bio[key] = v; else delete S.bio[key];
   // Clearing the box hands the sum back to the dice.
   if (key === 'money') S.moneyTyped = !!v;
+  dropTypedGrant(key);
   queueDraftSave();
+}
+
+// A typed result is not a roll, so it grants nothing: what the last roll on
+// this table granted goes with the text it was rolled with. Redrawn only
+// then, so the "grants" note does not outlive it.
+function dropTypedGrant(key) {
+  if (!S.bgBonuses?.[key]) return;
+  delete S.bgBonuses[key];
+  render();
 }
 
 // The fields a player TYPES, here and in setBio above, do not re-render: a
@@ -5513,7 +5558,7 @@ async function save() {
       // and banks the remainder, so this cannot over-grant.
       picks_spent: picksSpent(),
       attributes: S.attrs, attribute_bonuses: rolled.attributes,
-      rolled_bonuses: { combat: rolled.combat, saves: rolled.saves }, abilities: S.abilities,
+      rolled_bonuses: rolledBonusesPayload(rolled), abilities: S.abilities,
       skills: skillsPayload(), powers: powersPayload(), pools: poolsPayload(),
       // The generated Morphus (survey D5): the form's rolls and every table
       // result with its dice. Sent, so the create endpoint validates and stores
