@@ -118,10 +118,11 @@ const PARSER_EXPORTS = ['ABILITY_GRANTS','CLASS_TAGS','MAX_AUTHORED_TAGS','OCC_G
   'abilityGroupAllowance','abilityGroupCounts','abilityGroupIndexFor','abilityGroupLevels','abilityGroupOwed',
   'abilityLevelGrants','abilityOccOptions','abilityOffersPsionics','abilityOptions','abilityProgressionAt',
   'abilityRollBands','abilityRollLimit','abilityRollMatches','abilityTouchesPool','applyAbilities',
-  'applyAbilityPoolBases','applyVariant','bonusesFromSkills','categoryAllows','categoryBonus','categoryLabel',
+  'applyAbilityPoolBases','applyOccSkillPenalty','applyVariant','bonusesFromSkills','categoryAllows','categoryBonus','categoryLabel',
   'categoryName','classTagInfo','classTags','combineClasses','isAbilityChoice','isAbilityDefinition',
   'isChoiceGroup','isDiceBonus','isGearChoice','isSignedDiceBonus','levelGrants','locateMessage','mosList',
-  'namedByOnly','needsOccupation','normName','normalizeAbilities','occAllowedForRace','pairedSkillCounts',
+  'namedByOnly','needsOccupation','normName','normalizeAbilities','occAllowedForRace',
+  'occPenaltyEligible','occPenaltyExemptWanted','occSkillPenalty','pairedSkillCounts',
   'parseClassMarkdown','parseYaml','psionicsTableLeftRolling','raceAllowedForOcc','relatedFloorStatus',
   'relatedMinimums','rollAbilityTable','skillConditionalBonuses','skillGroupForPick','skillLevelNotes',
   'skillOptionName','suggestClassTags','sumBonusGroups','validateBonuses','validateMos','validateSkillEntries',
@@ -2198,7 +2199,8 @@ section('Class prompt covers the schema');
     check(`and offers no ${group} key the sheet has no field for`, unread.length === 0, unread.join(', '));
   }
   const variantSentence = prompt.match(/A variant may override ONLY([\s\S]*?)anything else in/)?.[1] || '';
-  const variantOnly = ['skill_overrides', 'skills_additional', 'related_skills_count', 'secondary_skills_count'];
+  const variantOnly = ['skill_overrides', 'skills_additional', 'related_skills_count', 'secondary_skills_count',
+    'occ_skill_penalty'];
   const unnamed = VARIANT_OVERRIDES.filter((k) => !variantOnly.includes(k) && !new RegExp(`\\b${k}\\b`).test(variantSentence));
   check('the prompt names every key a variant may override', unnamed.length === 0, unnamed.join(', '));
   check('and tells the model to leave the three variant-only skill keys to a person',
@@ -2397,6 +2399,103 @@ check('a class with no variants is unaffected',
   const badKid = (v) => parseClassMarkdown(kidMd.replace('secondary_skills_count: 0', `secondary_skills_count: ${v}`));
   check('secondary_skills_count must be a whole number',
     !badKid('"none"').ok && !badKid('-1').ok && !badKid('1.5').ok);
+}
+
+// ── a variant that lowers the O.C.C. skills but N the player keeps ──────────
+// In the Face of Death's age bands (printed 111-112): "all O.C.C. skills -20%
+// but one" (10-12), -15% but two, -10% but three, -5% but six. The player
+// names the kept ones on the Skills step; the rows carry `penalty_exempt`, the
+// create endpoint re-applies the cut and refuses a different number kept.
+{
+  const P = await import('../js/parser.js');
+  const WR = await import('../js/wizard-rules.js');
+  const kidMd = ['---', 'id: kid', 'name: Kid', 'system: dead-reign', 'source_book: b', 'category: occ',
+    'skills:', '  occ_skills:',
+    '    - { name: "Radio: Basic", base: 50 }', '    - { name: "Pilot: Automobile", base: 40 }',
+    '    - { name: "W.P. Knife" }', '    - { name: "Swim", base: 10 }',
+    '    - { choose: 1, from: ["Climbing", "Prowl"], base: 30 }',
+    'variants:', '  - { id: ten, name: "Kid (10-12)", occ_skill_penalty: { percent: 20, exempt: 1 } }',
+    '  - { id: thirteen, name: "Kid (13-15)", occ_skill_penalty: { percent: 15, exempt: 2 } }',
+    '---', '', '## Lore', '', 'x', ''].join(String.fromCharCode(10));
+  const kid = parseClassMarkdown(kidMd);
+  check('occ_skill_penalty parses on a variant without a warning',
+    kid.ok && !kid.warnings.some((w) => /occ_skill_penalty/.test(w)), JSON.stringify([kid.errors, kid.warnings]));
+  const badPenalty = (v) => parseClassMarkdown(kidMd.replace('{ percent: 20, exempt: 1 }', v));
+  check('occ_skill_penalty must be { percent: 1-100, exempt: a whole number }',
+    !badPenalty('20').ok && !badPenalty('{ percent: 0, exempt: 1 }').ok && !badPenalty('{ percent: 20 }').ok
+      && !badPenalty('{ percent: 20, exempt: -1 }').ok && !badPenalty('{ percent: 20, exempt: 1, why: x }').ok
+      && !badPenalty('{ percent: 2.5, exempt: 1 }').ok);
+  const ten = applyVariant(kid.data, 'ten');
+  check('applyVariant moves the penalty under skills, leaving the parent and the top level clean',
+    P.occSkillPenalty(ten)?.percent === 20 && P.occSkillPenalty(ten)?.exempt === 1
+      && ten.occ_skill_penalty === undefined && P.occSkillPenalty(kid.data) === null);
+  const human = { id: 'human', name: 'Human', category: 'rcc', skills: { occ_skills: [{ name: 'Lore: Local', base: 30 }] } };
+  check('composeClass carries it, alone and as the occupation of a race',
+    P.occSkillPenalty(composeClass({ rcc: kid.data, character: { class_variant: 'ten' } }))?.percent === 20
+      && P.occSkillPenalty(composeClass({ rcc: human, occ: kid.data,
+        character: { occ_class_variant: 'thirteen' } }))?.exempt === 2
+      && P.occSkillPenalty(composeClass({ rcc: kid.data, character: {} })) === null);
+
+  // The wizard's level-1 rows: every O.C.C. skill with a percentage is cut, the
+  // kept one is not, a W.P. is untouched, and the cut lands after the I.Q. bonus.
+  const rowsFor = (cls, exempt, iq = 0) => WR.skillsAtLevelOne(
+    { cls, groupPicks: { 4: ['Prowl'] }, related: [], secondary: [], attrs: {}, penaltyExempt: exempt },
+    { skillByName: () => new Map(), replaced: new Map(), iq, psiClass: () => cls,
+      resolveSkill: (n, sk) => ({ base: sk?.base ?? 0, per_level: sk?.per_level ?? 0 }),
+      programSkills: () => [], pairedWith: () => '' });
+  const byRow = (rows) => Object.fromEntries(rows.map((r) => [r.name, r]));
+  const kept = byRow(rowsFor(ten, ['Radio: Basic'], 5));
+  check('the composed O.C.C. skills carry the penalty and the kept one does not',
+    kept['Radio: Basic'].pct === 55 && kept['Radio: Basic'].penalty_exempt === true
+      && kept['Pilot: Automobile'].pct === 25 && kept['Pilot: Automobile'].occ_penalty === 20
+      && kept['Prowl'].pct === 15 && kept['Swim'].pct === 0 && kept['W.P. Knife'].pct === 0
+      && kept['W.P. Knife'].occ_penalty === undefined,
+    JSON.stringify(Object.values(kept).map((r) => [r.name, r.pct, r.penalty_exempt, r.occ_penalty])));
+  check('a class with no penalty is unaffected',
+    byRow(rowsFor(kid.data, ['Radio: Basic']))['Pilot: Automobile'].pct === 40
+      && byRow(rowsFor(kid.data, ['Radio: Basic']))['Radio: Basic'].penalty_exempt === undefined);
+  check('the count wanted is the class\'s, or every eligible row when there are fewer',
+    P.occPenaltyExemptWanted(P.occSkillPenalty(ten), Object.values(kept)) === 1
+      && P.occPenaltyExemptWanted({ percent: 5, exempt: 6 }, Object.values(kept)) === 4);
+  const once = Object.values(kept);
+  check('the server\'s re-apply is idempotent on the wizard\'s rows, and cuts rows that skipped it',
+    JSON.stringify(P.applyOccSkillPenalty(once, P.occSkillPenalty(ten))) === JSON.stringify(once)
+      && P.applyOccSkillPenalty([{ name: 'Radio: Basic', pct: 50, type: 'occ' },
+        { name: 'Swim', pct: 60, type: 'occ', penalty_exempt: true }, { name: 'Cook', pct: 40, type: 'secondary' }],
+        P.occSkillPenalty(ten)).map((r) => r.pct).join() === '30,60,40');
+
+  // The validator: a wrong number kept refuses where the character is made,
+  // and only warns anywhere else.
+  const exemptRule = (rows, enforce) => {
+    const r = validateCharacter({ character: { level: 1 }, cls: ten, skills: rows, enforcePenaltyExempt: enforce });
+    return { v: r.violations.some((x) => x.rule === 'occ_penalty_exempt'),
+             w: r.warnings.some((x) => x.rule === 'occ_penalty_exempt') };
+  };
+  const none = byRow(rowsFor(ten, []));
+  const two = byRow(rowsFor(ten, ['Radio: Basic', 'Prowl']));
+  check('the validator refuses a different number kept when creating, and warns otherwise',
+    !exemptRule(once, true).v && !exemptRule(once, true).w
+      && exemptRule(Object.values(none), true).v && exemptRule(Object.values(two), true).v
+      && !exemptRule(Object.values(none), false).v && exemptRule(Object.values(none), false).w);
+  check('and refuses a kept flag on a skill that is not an O.C.C. skill',
+    exemptRule([...once.map((r) => ({ ...r, penalty_exempt: undefined })),
+      { name: 'Cook', pct: 40, type: 'secondary', penalty_exempt: true }], true).v);
+
+  // The three places that are not a function a test can call: the create
+  // endpoint, the Skills step's gate and the draft.
+  const createSrc = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'characters.js'), 'utf8');
+  check('the create endpoint re-applies the penalty, validates and stores the re-applied rows',
+    /const skills = applyOccSkillPenalty\(b\.skills \|\| \[\], occSkillPenalty\(cls\)\)/.test(createSrc)
+      && /\r?\n    skills,\r?\n[\s\S]{0,120}enforcePenaltyExempt: true/.test(createSrc)
+      && /JSON\.stringify\(skills\), JSON\.stringify\(b\.powers/.test(createSrc)
+      && !/JSON\.stringify\(b\.skills/.test(createSrc));
+  const wizSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
+  check('the Skills step blocks until the kept skills are chosen, on its button and on the rail',
+    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\);/.test(wizSrc)
+      && /\$\{penaltyWhy \? 'disabled' : ''\} onclick="goStep\(ST\.EQUIPMENT\)"/.test(wizSrc)
+      && /\r?\n  togglePenaltyExempt,\r?\n/.test(wizSrc));
+  const { BUILD_KEYS } = await import('../js/wizard-state.js');
+  check('the kept skills are part of the draft', BUILD_KEYS.includes('penaltyExempt'));
 }
 
 const variantErr = (yaml) => parseClassMarkdown(dragonMd.replace(/variants:[\s\S]*?---/, yaml + '\n---'));

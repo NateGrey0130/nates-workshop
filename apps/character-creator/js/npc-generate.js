@@ -36,7 +36,8 @@
 import { rollAttribute, evalDice, evalDiceBonus, ATTRIBUTES } from './dice.js';
 import { skillBase } from './skill-base.js';
 import { isChoiceGroup, isAbilityChoice, rollAbilityTable, abilityGroupAllowance, categoryAllows, namedByOnly, categoryName,
-         relatedFloorStatus, skillOptionName, skillGroupForPick } from './parser.js';
+         relatedFloorStatus, skillOptionName, skillGroupForPick,
+         occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted, applyOccSkillPenalty } from './parser.js';
 import { relatedAllowance, secondaryAllowance, skillGrantsFor, rollStartingPools, rollStartingMoney, buildProposal,
          startingPicksFor, newPickPercent, classSkillNumbers, withIqBonus } from './leveling.js';
 import { isHandToHand } from './hand-to-hand.js';
@@ -186,6 +187,16 @@ export function generateNpc({ cls, level = 1, catalog, derive, system = null, ra
       taken.add(norm(n));
     }
   });
+
+  // A stage's O.C.C. skill penalty (In the Face of Death printed 111-112): the
+  // player's choice of which skills escape it is made here at random, as every
+  // other choice is, and the create endpoint refuses an NPC without one.
+  const penalty = occSkillPenalty(cls);
+  if (penalty) {
+    const kept = shuffle(skills.filter(occPenaltyEligible).map((r) => r.name))
+      .slice(0, occPenaltyExemptWanted(penalty, skills));
+    skills.splice(0, skills.length, ...applyOccSkillPenalty(skills, penalty, kept));
+  }
 
   // Related skills, bounded by the class's categories, FLOORS FIRST: "at least
   // two from Espionage" is met before the free picks are spent, so a floor can

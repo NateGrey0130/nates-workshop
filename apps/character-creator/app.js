@@ -31,7 +31,8 @@ import { isChoiceGroup, isGearChoice, applyVariant,
          abilityGroupAllowance, abilityGroupLevels, applyAbilities,
          occAllowedForRace, raceAllowedForOcc, relatedFloorStatus, pairedSkillCounts,
          bonusesFromSkills, sumBonusGroups, abilityTouchesPool, mosList,
-         CLASS_TAGS, classTags, classTagInfo, skillOptionName, skillGroupForPick } from './js/parser.js';
+         CLASS_TAGS, classTags, classTagInfo, skillOptionName, skillGroupForPick,
+         occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted } from './js/parser.js';
 import { composeClass } from './js/compose.js';
 import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCategoriesForGrant,
          spellNamesForGrant, grantNote,
@@ -1150,6 +1151,9 @@ function stepBlocker(i) {
   // The Occupation step's own gate (F125): without this the rail's forward
   // jump walked past a pick the step's Next button refuses to leave owed.
   if (i === ST.OCCUPATION) return occBlocker();
+  // A stage's O.C.C. skill penalty asks which skills escape it, and the save
+  // refuses a different number (`occ_penalty_exempt`).
+  if (i === ST.SKILLS) return penaltyBlocker();
   return '';
 }
 
@@ -4027,6 +4031,7 @@ function renderSkills() {
   const secondaryPool = catalogFor(null);
 
   const programsHtml = skillsProgramsHtml(sk.skill_programs || null);
+  const penaltyWhy = penaltyBlocker();
 
   $('app').innerHTML = `
   <div class="panel">
@@ -4035,6 +4040,7 @@ function renderSkills() {
     ${totemHtml}
     <h3>Class skills <span class="muted small">(automatic)</span></h3>
     ${occRows || '<p class="muted small">None listed.</p>'}
+    ${skillsPenaltyHtml()}
     ${programsHtml}
     <div class="cols" style="margin-top:14px">
       <div>
@@ -4064,7 +4070,73 @@ function renderSkills() {
     </div>
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
-  <button class="btn btn-primary" onclick="goStep(ST.EQUIPMENT)">Equipment &rarr;</button></div>`;
+  ${penaltyWhy ? `<span class="nav-why">${esc(penaltyWhy)}</span>` : ''}
+  <button class="btn btn-primary" ${penaltyWhy ? 'disabled' : ''} onclick="goStep(ST.EQUIPMENT)">Equipment &rarr;</button></div>`;
+}
+
+// ── a stage's O.C.C. skill penalty ──
+// In the Face of Death's age bands (printed 111-112): "all O.C.C. skills -20%
+// but one", and so on. Which ones escape is the player's to say, so the step
+// lists every O.C.C. skill the cut can lower and asks for that many. The cut
+// itself is applied by skillsAtLevelOne (js/wizard-rules.js); this only
+// chooses. The server re-applies it from the `penalty_exempt` flags and
+// refuses a different number of them.
+function penaltyState() {
+  const penalty = occSkillPenalty(psiClass());
+  if (!penalty) return null;
+  const rows = skillsAtLevelOne().filter(occPenaltyEligible);
+  const want = occPenaltyExemptWanted(penalty, rows);
+  const kept = rows.filter((r) => r.penalty_exempt === true).length;
+  return { penalty, rows, want, kept };
+}
+
+function penaltyBlocker() {
+  const st = penaltyState();
+  if (!st || st.kept === st.want) return '';
+  return st.kept < st.want
+    ? `Choose ${st.want - st.kept} more O.C.C. skill${st.want - st.kept === 1 ? '' : 's'} to keep at full value.`
+    : `Keep only ${st.want} O.C.C. skill${st.want === 1 ? '' : 's'} at full value.`;
+}
+
+function skillsPenaltyHtml() {
+  const st = penaltyState();
+  if (!st) return '';
+  const { penalty, rows, want, kept } = st;
+  const list = rows.map((r) => {
+    const on = r.penalty_exempt === true;
+    const full = kept >= want && !on;
+    // The number shown is the one the character will start with: the full
+    // percentage on a kept row, the lowered one on the rest.
+    const pct = on ? r.pct : `${r.pct} <span class="muted small">(−${penalty.percent})</span>`;
+    return `<div class="chkrow">
+      <label class="${full ? 'muted' : ''}">
+        <input type="checkbox" ${on ? 'checked' : ''} ${full ? 'disabled' : ''}
+          onchange="togglePenaltyExempt('${escJs(r.name)}')">
+        ${esc(r.name)}
+      </label>
+      <span class="pct">${pct}%</span></div>`;
+  }).join('');
+  return `<div style="margin-top:14px">
+    <h3>Kept at full value — ${kept}/${want}</h3>
+    <p class="muted small">This stage lowers every O.C.C. skill by ${esc(String(penalty.percent))}%
+      except ${want === 1 ? 'one' : esc(String(want))} you choose.</p>
+    ${list || '<p class="muted small">No O.C.C. skill has a percentage to lower.</p>'}
+  </div>`;
+}
+
+function togglePenaltyExempt(name) {
+  const st = penaltyState();
+  if (!st) return;
+  const key = String(name).toLowerCase();
+  // Only names still on the list count: a skill that left with a changed pick
+  // or stage is dropped here rather than held against the count.
+  const live = new Set(st.rows.map((r) => String(r.name).toLowerCase()));
+  const held = (S.penaltyExempt || []).filter((n) => live.has(String(n).toLowerCase()));
+  const i = held.findIndex((n) => String(n).toLowerCase() === key);
+  if (i >= 0) held.splice(i, 1);
+  else if (held.length < st.want) held.push(name);
+  S.penaltyExempt = held;
+  render();
 }
 // Every skill the CHOSEN programs grant, resolved through `catalogFor` so the
 // picker's count and the saved sheet cannot disagree (F23(b)).
@@ -5797,6 +5869,8 @@ Object.assign(window, {
   // every checkbox throws ReferenceError on click - which no test caught,
   // because nothing tests a click.
   toggleProgram,
+  // The same for the O.C.C. skills a stage's penalty lets the player keep.
+  togglePenaltyExempt,
   goHome, newCharacter, continueBuild,
   groupUi,
   // The Morphus step's buttons (survey D5).

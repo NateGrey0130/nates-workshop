@@ -13,7 +13,7 @@
 import { rollStartingPools, rollStartingMoney, withIqBonus, newPickPercent } from './leveling.js';
 import { skillBase } from './skill-base.js';
 import { isFamilyName, otherRowFor } from './language-skills.js';
-import { isChoiceGroup, skillGroupForPick } from './parser.js';
+import { isChoiceGroup, skillGroupForPick, applyOccSkillPenalty, occSkillPenalty } from './parser.js';
 
 // The race's dice bonuses.
 //
@@ -108,7 +108,7 @@ export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resol
       const r = resolveSkill(name, skillGroupForPick(sk, name));
       return { name, category: 'Class', pct: r.base, per_level: r.per_level, type: 'occ' };
     }));
-  return [
+  const rows = [
     ...occ.filter((sk) => !isChoiceGroup(sk)).map((sk) => {
       const r = resolveSkill(sk.name, sk);
       const row = { name: sk.name, category: 'Class', pct: r.base, per_level: r.per_level, type: 'occ' };
@@ -159,4 +159,9 @@ export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resol
     // character - so this is where it stops, which is every consumer at once:
     // the Review step, the level-up proposal, the draft and the save.
   ].filter((row) => !replaced.has(String(row.name).toLowerCase())).map(withIq);
+  // A stage's O.C.C. skill penalty (`occ_skill_penalty`, In the Face of Death
+  // printed 111-112), LAST: it lowers the percentage the character starts
+  // with, I.Q. bonus included, which is the number the server re-applies it to.
+  // The rows the player kept at full value are named on the Skills step.
+  return applyOccSkillPenalty(rows, occSkillPenalty(psiClass()), s.penaltyExempt || []);
 }

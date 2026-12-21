@@ -46,7 +46,8 @@
 import { abilityGroupAllowance } from '../../../../apps/character-creator/js/parser.js';
 import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupation, relatedFloorStatus,
          isAbilityChoice, isAbilityDefinition, abilityOptions, normalizeAbilities, abilityOccOptions,
-         applyAbilities, mosList, skillOptionName } from '../../../../apps/character-creator/js/parser.js';
+         applyAbilities, mosList, skillOptionName,
+         occSkillPenalty, occPenaltyExemptWanted } from '../../../../apps/character-creator/js/parser.js';
 
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
@@ -103,7 +104,7 @@ export function storedNumberProblems({ skills, attributes }) {
 export function validateCharacter({ character, cls, skills, attributes, abilities, catalog,
                                     powers, pools, system, powerCatalog,
                                     secondForm, traitRows = null,
-                                    enforcePools = false }) {
+                                    enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
   // purpose, and refusing here would undo it.
@@ -383,6 +384,30 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       violations.push({ rule: 'duplicate_skill', skill: s.name, message: `${s.name} is listed twice` });
     }
     seen.add(key);
+  }
+
+  // ─── a stage's O.C.C. skill penalty ───
+  // "All O.C.C. skills -20% but one" (In the Face of Death printed 111-112):
+  // the player keeps that many at full value, flagged `penalty_exempt` on the
+  // rows. A different number is a VIOLATION where the character is being made
+  // (`enforcePenaltyExempt`, which the create endpoint sets): that is where the
+  // choice is taken, and the wizard will not leave the Skills step without it.
+  // Anywhere else it is a warning, because nothing after creation re-asks it:
+  // moving a kid up an age band on the sheet changes the stage and not the
+  // skills, and refusing that would strand the character at its old band.
+  const penalty = occSkillPenalty(cls);
+  const flagged = list.filter((s) => s?.penalty_exempt === true);
+  if (penalty) {
+    const want = occPenaltyExemptWanted(penalty, list);
+    const misplaced = flagged.filter((s) => s.type !== 'occ');
+    const kept = flagged.length - misplaced.length;
+    if (kept !== want || misplaced.length) {
+      const finding = { rule: 'occ_penalty_exempt', have: kept, wanted: want,
+        message: misplaced.length
+          ? `Only O.C.C. skills can be kept at full value, not ${misplaced.map((s) => s.name).join(', ')}`
+          : `This stage keeps ${want} O.C.C. skill${want === 1 ? '' : 's'} at full value; ${kept} ${kept === 1 ? 'is' : 'are'} marked` };
+      (enforcePenaltyExempt ? violations : warnings).push(finding);
+    }
   }
 
   // ── chosen abilities ──────────────────────────────────────────────────────

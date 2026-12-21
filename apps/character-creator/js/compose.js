@@ -198,6 +198,18 @@ function applyTotem(cls, row) {
   };
 }
 
+// An occupation's O.C.C. skill penalty (`occ_skill_penalty`, which applyVariant
+// leaves under `skills`) survives the pairing. combineClasses rebuilds `skills`
+// from the race's block and names each occupation key it carries, so without
+// this a kid O.C.C. taken by a race would lose its age band's cut. The
+// penalty is the occupation's when it states one; a race's own rides the
+// race's block as before.
+function withOccPenalty(cls, job) {
+  const penalty = job?.skills?.occ_skill_penalty;
+  if (!cls || !penalty || cls.skills?.occ_skill_penalty === penalty) return cls;
+  return { ...cls, skills: { ...(cls.skills || {}), occ_skill_penalty: penalty } };
+}
+
 // `rcc` and `occ` are raw parsed classes, before any variant is applied.
 // `character` supplies class_variant, occ_class_variant, and the rolled psychic
 // tier; a plain object works, which is what the wizard passes mid-build.
@@ -234,7 +246,8 @@ export function composeClass({ rcc, occ = null, character = {}, skillRows = null
   const raceBased = applyAbilityPoolBases(race, character.abilities);
   const jobBased = job ? applyAbilityPoolBases(job, character.abilities) : null;
   const composed = applyTotem(applyMos(
-    withCorePools(jobBased ? combineClasses(raceBased, jobBased) : raceBased, jobBased, raceBased),
+    withOccPenalty(withCorePools(jobBased ? combineClasses(raceBased, jobBased) : raceBased, jobBased, raceBased),
+      jobBased),
     character.mos), totemRow);
 
   // Abilities are chosen FOR the character rather than contributed by either

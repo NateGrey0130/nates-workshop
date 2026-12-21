@@ -187,6 +187,14 @@ export const VARIANT_OVERRIDES = [
   // `schedule` of later picks, stay the parent's, so a scheduled pick still
   // lands on top of the overridden count.
   'secondary_skills_count',
+  // A flat cut to every O.C.C. skill but a few the PLAYER keeps at full value:
+  // `{ percent, exempt }`. In the Face of Death's age bands (printed 111-112)
+  // print "all O.C.C. skills -20% but one" for a 10-12 year old, -15% but two,
+  // -10% but three and -5% but six. Not a number on a named skill, so
+  // `skill_overrides` cannot say it: which skills escape is the player's choice,
+  // made on the Skills step and stored as `penalty_exempt` on those rows.
+  // applyVariant moves it under `skills`, where `occSkillPenalty` reads it.
+  'occ_skill_penalty',
 ];
 
 // These three are flat maps of INDEPENDENT per-attribute values, so a variant
@@ -303,11 +311,71 @@ export function applyVariant(cls, variantId) {
   }
   delete out.secondary_skills_count;
 
+  // The O.C.C. skill penalty rides under `skills`, beside the lists it acts on,
+  // so composeClass carries it with them and `occSkillPenalty` has one place to
+  // read. A parent with no O.C.C. skills has nothing for it to lower.
+  const penalty = out.occ_skill_penalty;
+  if (penalty && typeof penalty === 'object' && Number.isInteger(penalty.percent)
+      && Number.isInteger(penalty.exempt) && out.skills?.occ_skills) {
+    out.skills = {
+      ...out.skills,
+      occ_skill_penalty: { percent: penalty.percent, exempt: penalty.exempt },
+    };
+  }
+  delete out.occ_skill_penalty;
+
   // The variant's own name replaces the class's for display — "Dragon
   // Hatchling", not "Dragon" — while class_id keeps pointing at the one class.
   if (v.name) out.name = v.name;
   out.variant_id = v.id;
   return out;
+}
+
+// ─── the O.C.C. skill penalty ───
+//
+// A variant's `occ_skill_penalty` (above), read off the COMPOSED class, or null.
+export function occSkillPenalty(cls) {
+  const p = cls?.skills?.occ_skill_penalty;
+  return p && Number.isInteger(p.percent) && p.percent > 0 && Number.isInteger(p.exempt) && p.exempt >= 0
+    ? p : null;
+}
+
+// A row the penalty can lower, and so a row worth keeping at full value: one of
+// the class's own skills (`type: 'occ'`, fixed or a choice-group pick) that has
+// a percentage. A W.P. or a Hand to Hand style sits at 0 because it is not
+// percentile, and exempting one would spend the choice on nothing. A row
+// already through the penalty counts whatever it now holds.
+export function occPenaltyEligible(row) {
+  return row?.type === 'occ' && (row.penalty_exempt === true || row.occ_penalty != null
+    || (typeof row.pct === 'number' && row.pct > 0));
+}
+
+// How many rows the player must keep at full value: the class's number, or
+// every eligible row when there are fewer.
+export function occPenaltyExemptWanted(penalty, rows) {
+  if (!penalty) return 0;
+  return Math.min(penalty.exempt, (rows || []).filter(occPenaltyEligible).length);
+}
+
+// The rows with the penalty applied. `exemptNames` is the player's choice, by
+// name; omitted, the rows' own `penalty_exempt` flags are the choice - which is
+// how the server re-applies it to what was stored.
+//
+// IDEMPOTENT: a lowered row carries `occ_penalty`, and a row carrying it is not
+// lowered again, so the wizard's rows pass through the server unchanged and a
+// request that skipped the cut has it made. The floor is 0.
+export function applyOccSkillPenalty(rows, penalty, exemptNames = null) {
+  if (!penalty || !Array.isArray(rows)) return rows;
+  const keep = Array.isArray(exemptNames)
+    ? new Set(exemptNames.map((n) => String(n).trim().toLowerCase())) : null;
+  return rows.map((row) => {
+    if (!occPenaltyEligible(row)) return row;
+    const exempt = keep ? keep.has(String(row.name).trim().toLowerCase()) : row.penalty_exempt === true;
+    const { penalty_exempt: _flag, ...rest } = row;
+    if (exempt) return { ...rest, penalty_exempt: true };
+    if (rest.occ_penalty != null) return rest;
+    return { ...rest, pct: Math.max(0, (rest.pct || 0) - penalty.percent), occ_penalty: penalty.percent };
+  });
 }
 
 // An override restates a number on a skill the class already grants. Naming
@@ -686,6 +754,15 @@ function validateVariants(variants, errors, warnings, granted = null) {
     if (v.secondary_skills_count !== undefined
         && (!Number.isInteger(v.secondary_skills_count) || v.secondary_skills_count < 0)) {
       errors.push(`variant "${v.id}" secondary_skills_count must be a whole number`);
+    }
+    if (v.occ_skill_penalty !== undefined) {
+      const p = v.occ_skill_penalty;
+      const keys = p && typeof p === 'object' && !Array.isArray(p) ? Object.keys(p) : null;
+      if (!keys || keys.some((k) => k !== 'percent' && k !== 'exempt')
+          || !Number.isInteger(p.percent) || p.percent < 1 || p.percent > 100
+          || !Number.isInteger(p.exempt) || p.exempt < 0) {
+        errors.push(`variant "${v.id}" occ_skill_penalty must be { percent: 1-100, exempt: a whole number }`);
+      }
     }
 
     // A field a variant cannot override would silently do nothing, which is
