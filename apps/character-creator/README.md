@@ -322,7 +322,7 @@ database bookkeeping shared by all; the rest are this app.
 | `npc_sweeps` | Which entries the sweep has already read. Written only after a successful call, so a failed one is retried rather than skipped. |
 | `npc_proposals_dismissed` | Names a human has said are not people. Without it the sweep proposes `the guard` again every time and the button becomes noise. |
 
-`characters` stores eleven JSON columns rather than a very wide table — the list
+`characters` stores twelve JSON columns rather than a very wide table — the list
 lives in `_lib/character-json.js` as `CHARACTER_JSON_COLUMNS`:
 
 | Column | Shape |
@@ -338,11 +338,14 @@ lives in `_lib/character-json.js` as `CHARACTER_JSON_COLUMNS`:
 | `saves` | save vs magic, psionics, poison, insanity … — **overrides only** |
 | `armor` | `[{ name, ar, mdc_current, mdc_max, weight, cost, prowl }]` |
 | `second_form` | `{}`, or a second body's state (migration 069): `{ active: "first"\|"second", form_rolls, hp_rolls: [7, 9], results: [{ key, sub_choice, rolls }], sdc_current, hp_current }`. **Rolls, never totals** — see [A second body](docs/race-and-occupation.md#a-second-body) |
+| `martial_arts` | `[]`, or the martial art forms studied (migration 099, Ninjas & Superspies p47): `[{ name, role: "primary"\|"secondary", form_level: null\|int }]`. `name` is a `martial_art_forms.name`; `form_level` NULL advances with the character's level |
 
 `combat` and `saves` hold **only what a human typed**. A missing or blank key
 falls back to the value derived from the attributes, so nothing goes stale when
 an attribute changes. Paired `*_max` / `*_current` columns cover hp, sdc, mdc,
-ppe and isp — for the FIRST form; a second form's pools live in `second_form`.
+ppe, isp and chi — for the FIRST form; a second form's pools live in `second_form`.
+Chi (migration 099) is Ninjas & Superspies' third pool, which converts to
+neither P.P.E. nor I.S.P.; `chi_polarity` is `positive`, `negative` or NULL.
 
 **Content catalogs** — all editable at runtime
 

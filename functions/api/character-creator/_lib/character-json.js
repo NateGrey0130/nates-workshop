@@ -11,7 +11,7 @@
 // therefore reads as empty rather than as a string, which is what every caller
 // already assumed.
 
-const ARRAY_COLUMNS = new Set(['skills', 'powers', 'armor', 'abilities']);
+const ARRAY_COLUMNS = new Set(['skills', 'powers', 'armor', 'abilities', 'martial_arts']);
 
 // An inventory row's enchantments are a JSON ARRAY of slugs, and an item that
 // has never been enchanted has NULL in the column. Decoding to `[]` rather
@@ -63,7 +63,10 @@ export const CHARACTER_JSON_COLUMNS = ['attributes', 'attribute_bonuses', 'rolle
   // An OBJECT, and `{}` when the class has one body - never `[]`, which would
   // read as a form with no keys and still iterate, and never null, which
   // `state.results` would throw on.
-  'second_form'];
+  'second_form',
+  // The martial art forms studied (migration 099): an ARRAY, `[]` for a
+  // character with none - `{}` would read as a form list with no length.
+  'martial_arts'];
 
 // Parse, or fall back. Never throws — a malformed column should degrade to
 // empty, not take down the request.

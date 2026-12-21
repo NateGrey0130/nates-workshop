@@ -121,6 +121,14 @@ CREATE TABLE IF NOT EXISTS characters (
   -- erase it. Migration 065, BOOK-INGEST-AUDIT F101.
   ppe_base_spent INTEGER NOT NULL DEFAULT 0,
   isp_max INTEGER, isp_current INTEGER,
+  -- Chi, the Ninjas & Superspies pool that converts to neither of the two
+  -- above (N&S p16, p166), and which way it runs. Migration 099.
+  chi_max INTEGER, chi_current INTEGER,
+  chi_polarity TEXT CHECK (chi_polarity IS NULL OR chi_polarity IN ('positive', 'negative')),
+  -- JSON: the martial art forms studied, Primary and Secondary (N&S p47):
+  -- [{ "name", "role": "primary"|"secondary", "form_level": null|int }].
+  -- `[]` = none. Migration 099.
+  martial_arts TEXT NOT NULL DEFAULT '[]',
   -- Sheet sections stored as JSON rather than ~40 scalar columns, because the
   -- shapes are sparse and this file only ever CREATEs. See db/migrations/ for
   -- the one-shot ALTERs that add these to an existing database.
@@ -168,6 +176,11 @@ WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'kind')
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '091-characters-soft-delete.sql'
 WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'deleted_at');
+
+-- 099 the same way, on the last of its four columns.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '099-character-chi-and-forms.sql'
+WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'martial_arts');
 
 CREATE TABLE IF NOT EXISTS journal_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
