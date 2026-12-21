@@ -208,6 +208,16 @@ export const CLASS_KEYS = [
   // carried race-first by combineClasses, read off its table by
   // derive.strengthCategory and printed by the sheet's Combat box.
   'strength',
+  // How many martial art forms a class studies and from which forms (Ninjas &
+  // Superspies p47-55; the `martial_art_forms` catalog, migration 098):
+  // `martial_arts: { forms: 1|2, from, exclusive_allowed, secondary_from,
+  // agent_only, extra_power_picks, form_level }`. Validated by
+  // validateMartialArts in js/parser.js; a held form's numbers reach combat
+  // through bonusesFromSkills and combatPerForm (js/combine.js). Ruling of
+  // 2026-12-20: a class key over the catalog, not `special_abilities` choice
+  // groups. `form_level` and `extra_power_picks` are validated here and read
+  // by the plan's later rows.
+  'martial_arts',
 ];
 
 // The categories `strength.category` may name. derive.js holds each one's
@@ -288,6 +298,8 @@ export const CLASS_MERGE = {
   pairing_skills: 'race', pairing_counts: 'race',
   supersedes_race: 'flag', ignores_style_attacks: 'flag', mdc_from_hp_sdc: 'flag',
   totem: 'occupation-first',
+  // The forms a character studies are taught: the occupation's, as a totem.
+  martial_arts: 'occupation-first',
   // The race's page is the character's; the occupation's body is its own page.
   lore: 'race', gm_notes: 'race', sections: 'race',
 };

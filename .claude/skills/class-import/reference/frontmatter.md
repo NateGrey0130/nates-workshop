@@ -382,6 +382,38 @@ skills:
   a style by name, and the regression suite fails any skill row that states
   `attacks_base` under another spelling — it would stack.
 
+### `martial_arts` — the forms a Ninjas & Superspies class studies
+
+A top-level key, not under `skills`. How many martial art forms the class
+studies and from which (N&S p47-55). The forms themselves are rows of the
+`martial_art_forms` catalog (migration 098), never `Hand to Hand:` skills.
+One line:
+
+```yaml
+martial_arts: { forms: 2, from: any, secondary_from: [Karate, Kung Fu], extra_power_picks: { 3: 1, 6: { count: 1, categories: [atemi] } } }
+```
+
+- `forms` — **required**, 1 or 2: a Primary form, and a Secondary when 2.
+- `from` / `secondary_from` — `any`, or the form names the class's page lists.
+  `secondary_from` only with `forms: 2`. Names are not checked against the
+  catalog at parse time.
+- `exclusive_allowed`, `agent_only` — `true` or `false`, as the page states.
+- `extra_power_picks` — level to a count, or `{ count, categories }`: Martial
+  Art Power picks the class adds at that level. **Bare level keys** (`3`, not
+  `"3"`: a quoted key keeps its quotes and is refused) and bare lower-case
+  categories (`chi_mastery`).
+- `form_level` — `null` (the form advances with the character), a whole number,
+  or a formula on `level`: `level`, `level + N`, `level - N`, `level / N`
+  (rounded down). Never below 1 (`js/combine.js` `formLevelFrom`).
+- Every malformed key is a parse ERROR (`validateMartialArts`, `js/parser.js`).
+  A pairing takes the occupation's block, else the race's.
+- **A held form is the character's fighting style.** Its level table
+  (`attacks_base` the total, no automatic two, N&S p164-165) and one-time
+  `bonuses` give its combat numbers, and a Hand to Hand skill beside it is
+  dropped (`js/hand-to-hand.js` `oneHandToHand`). A Primary and a Secondary
+  never combine (N&S p81-83): `combatPerForm` gives one block per form. An
+  AGENT-only class teaches no form and keeps its `Hand to Hand:` skill.
+
 ## Equipment
 
 ```yaml

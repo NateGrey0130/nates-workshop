@@ -72,10 +72,22 @@ const isChosen = (row) => row?.type === 'related' || row?.type === 'secondary';
  *
  * Returns the list untouched (same array) when there is nothing to do, so a
  * caller can apply it unconditionally and compare by identity.
+ *
+ * A NAMED MARTIAL ART FORM IS A STYLE TOO. `forms` is the character's
+ * `martial_arts` list (migration 099; Ninjas & Superspies p47-55). A character
+ * holding a form fights with it, so every Hand to Hand row is dropped and
+ * `kept` is null: a skill and a form are never both held, and their schedules
+ * never stack (js/combine.js bonusesFromSkills reads the form alone). The
+ * form wins because studying one is the deliberate choice its class is built
+ * around; a class that teaches no form (an Agent's) keeps its Hand to Hand
+ * skill. Omitted or empty, nothing changes.
  */
-export function oneHandToHand(rows) {
+export function oneHandToHand(rows, forms = null) {
   const list = Array.isArray(rows) ? rows : [];
   const styles = list.filter((r) => isHandToHand(r?.name));
+  if (holdsForm(forms) && styles.length) {
+    return { skills: list.filter((r) => !isHandToHand(r?.name)), kept: null, dropped: styles };
+  }
   if (styles.length < 2) return { skills: list, kept: styles[0] || null, dropped: [] };
   const chosen = styles.filter(isChosen);
   const kept = (chosen.length ? chosen : styles).at(-1);
@@ -85,6 +97,10 @@ export function oneHandToHand(rows) {
     dropped: styles.filter((r) => r !== kept),
   };
 }
+
+/** Does a `martial_arts` list (migration 099) name at least one form? */
+export const holdsForm = (forms) => Array.isArray(forms)
+  && forms.some((f) => f && typeof f.name === 'string' && f.name.trim() !== '');
 
 /** "Hand to Hand: Martial Arts" -> "martial_arts", the key a class prices it under. */
 export const styleKey = (name) => String(name || '').trim()
@@ -259,6 +275,6 @@ export function noStyleBonuses(system, level) {
   return { combat };
 }
 
-globalThis.handToHand = { isHandToHand, oneHandToHand, replacePrompt, styleKey,
+globalThis.handToHand = { isHandToHand, oneHandToHand, holdsForm, replacePrompt, styleKey,
   handToHandCost, handToHandCondition, handToHandSurcharge, costLabel, handToHandBlock,
   noStyleBonuses };
