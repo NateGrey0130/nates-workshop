@@ -114,7 +114,7 @@ section('Parser');
 // list is pinned by name so a re-export nothing imports (the four merge*
 // helpers were one) cannot linger, and a new one has to be added here on purpose.
 const PARSER_EXPORTS = ['ABILITY_GRANTS','CLASS_TAGS','MAX_AUTHORED_TAGS','OCC_GROUPS','OVERRIDES_RACE_KEYS',
-  'POOL_BONUS_KEYS','RACE_NONE','SECOND_FORM_POOLS','SECOND_FORM_TRAIT_CATALOGS','VARIANT_OVERRIDES',
+  'POOL_BONUS_KEYS','RACE_NONE','SECOND_FORM_POOLS','SECOND_FORM_TRAIT_CATALOGS','SECONDARY_SKILL_NOTES','VARIANT_OVERRIDES',
   'abilityGroupAllowance','abilityGroupCounts','abilityGroupIndexFor','abilityGroupLevels','abilityGroupOwed',
   'abilityLevelGrants','abilityOccOptions','abilityOffersPsionics','abilityOptions','abilityProgressionAt',
   'abilityRollBands','abilityRollLimit','abilityRollMatches','abilityTouchesPool','applyAbilities',
@@ -124,7 +124,7 @@ const PARSER_EXPORTS = ['ABILITY_GRANTS','CLASS_TAGS','MAX_AUTHORED_TAGS','OCC_G
   'namedByOnly','needsOccupation','normName','normalizeAbilities','occAllowedForRace',
   'occPenaltyEligible','occPenaltyExemptWanted','occSkillPenalty','pairedSkillCounts',
   'parseClassMarkdown','parseYaml','psionicsTableLeftRolling','raceAllowedForOcc','relatedFloorStatus',
-  'relatedMinimums','rollAbilityTable','skillConditionalBonuses','skillGroupForPick','skillLevelNotes',
+  'relatedMinimums','rollAbilityTable','secondaryCategoriesFor','skillConditionalBonuses','skillGroupForPick','skillLevelNotes',
   'skillOptionName','suggestClassTags','sumBonusGroups','validateBonuses','validateMos','validateSkillEntries',
   'validateTotem'];
 {

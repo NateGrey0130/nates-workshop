@@ -90,6 +90,15 @@ sites keep them apart, or one unrestricted secondary grant would unrestrict the
 related picks with it. A pick inside the categories spends a related slot; one
 outside spends a secondary slot and is stored as a secondary skill.
 
+**A game can bound the secondary picks for every class.** Splicers (printed
+186) bars Espionage and most Medical, Military, Rogue and Science skills, the
+Hand to Hand styles and a few Physical, Technical, Transportation, Wilderness
+and W.P. skills from Secondary picks. That list is one constant per game,
+`SECONDARY_SKILL_CATEGORIES` in `js/categories.js`, written in the related
+categories' shape. The wizard's Secondary picker, a secondary grant from
+`skillGrantsFor`, the NPC generator and the server validator all read it. A
+game with no entry there leaves secondary picks unrestricted.
+
 **A related-skill category may be restricted.** Books state limits per
 category — "Espionage: Escape Artist only", "Physical: any except Acrobatics,
 Gymnastics and Wrestling", "Medical: none" — and a bare category name offered

@@ -33,7 +33,7 @@ import {
 // same way.
 export {
   normName, categoryName, categoryLabel, categoryBonus, namedByOnly,
-  categoryAllows, relatedMinimums, relatedFloorStatus
+  categoryAllows, relatedMinimums, relatedFloorStatus, secondaryCategoriesFor, SECONDARY_SKILL_NOTES
 } from './categories.js';
 import {
   validateCategories, refusePsionicBonus, validateRelatedMinimums

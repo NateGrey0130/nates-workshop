@@ -12,9 +12,14 @@
 //
 // A third since 2026-12-20: the games with no psionics and no magic, which is
 // the same question - what the server refuses - asked of a whole game system.
+// A fourth since 2026-12-21, the same question again: the Secondary skills a
+// game bars for every class (Splicers printed 186).
 
 import { relatedAllowance, validateCharacter, storedNumberProblems }
   from '../../../../functions/api/character-creator/_lib/validate-character.js';
+import { categoryAllows, namedByOnly, secondaryCategoriesFor } from '../../js/parser.js';
+import { skillGrantsFor } from '../../js/leveling.js';
+import { generateNpc } from '../../js/npc-generate.js';
 import { evalDice, rollAttribute, poolFormulaBounds, diceBounds, attributeCeiling, isAttributeExpr,
          isAbsentAttribute }
   from '../../js/dice.js';
@@ -26,7 +31,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { appDir, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['Character validation', 'Creation validation', 'Games without psionics or magic'];
+const SECTIONS = ['Character validation', 'Creation validation', 'Games without psionics or magic',
+  'Secondary skills a game bars'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -642,6 +648,102 @@ section('Games without psionics or magic');
     && (psiConfig ? psiConfig(careless('rifts'))?.count === 1 : false)
     && powerGrantsFor(careless('rifts'), 1, 3).filter((g) => g.kind === 'spell' || g.kind === 'psionic').length === 4
     && refused(careless('rifts')) === '', refused(careless('rifts')));
+}
+
+// The Secondary skills a whole game bars (Splicers printed 186): one list for
+// every class, read by the wizard's Secondary picker, the level-up grants, the
+// NPC generator and the validator. Every other game stays unrestricted.
+section('Secondary skills a game bars');
+{
+  const row = (name, category) => ({ name, category, systems: null, base: 30, per_level: 5 });
+  // Catalog names and categories as the catalog files them (read off --local
+  // 2026-12-21): Espionage, a Medical skill outside the named few, a Hand to
+  // Hand style, a barred W.P. family - and one allowed row from each of the
+  // categories the book narrows.
+  const BARRED = [row('Intelligence', 'Espionage'), row('Pick Locks', 'Espionage'),
+    row('Paramedic', 'Medical'), row('Hand to Hand: Expert', 'Physical'), row('Acrobatics', 'Physical'),
+    row('W.P. Bio-Weapons (Light)', 'Weapon Proficiencies'), row('W.P. Paired Weapons', 'Weapon Proficiencies'),
+    row('Cryptography', 'Communications'), row('Masonry', 'Technical'), row('Spelunking', 'Wilderness'),
+    row('Mathematics: Basic', 'Science'), row('Streetwise: Drugs', 'Rogue'), row('Sniper', 'Military')];
+  const ALLOWED = [row('First Aid', 'Medical'), row('Holistic Medicine', 'Medical'), row('Swimming', 'Physical'),
+    row('W.P. Knife', 'Weapon Proficiencies'), row('Radio: Basic', 'Communications'), row('Cook', 'Domestic'),
+    row('Mathematics: Advanced', 'Science'), row('Gambling (Standard)', 'Rogue'), row('Camouflage', 'Military'),
+    row('Land Navigation', 'Wilderness'), row('Computer Operation', 'Technical')];
+  const CATALOG = [...BARRED, ...ALLOWED];
+  const names = (rows) => rows.map((r) => r.name).sort().join(', ');
+  const admitted = (cats) => CATALOG.filter((r) => categoryAllows(cats, r));
+
+  const list = secondaryCategoriesFor('splicers');
+  check('splicers has a Secondary list, every other game none', !!list
+    && ['rifts', 'palladium-fantasy', 'heroes-unlimited', 'nightbane', 'dead-reign', null, undefined]
+      .every((s) => secondaryCategoriesFor(s) === null));
+  check('the Splicers list admits exactly the allowed rows', names(admitted(list)) === names(ALLOWED),
+    names(admitted(list)));
+
+  // The wizard: secondaryCatalog and catalogFor cut out of app.js and run.
+  const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+  const cut = (head) => {
+    const from = app.indexOf(head);
+    const end = from === -1 ? -1 : app.indexOf('\n}', from);
+    return end === -1 ? null : app.slice(from, end + 2);
+  };
+  const src = [cut('function catalogFor(categories)'), cut('function secondaryCatalog()')];
+  const wizardPool = (system) => (src.every(Boolean)
+    ? new Function('S', 'categoryAllows', 'namedByOnly', 'secondaryCategoriesFor',
+      `${src.join('\n')}\nreturn secondaryCatalog();`)({ system, skillCatalog: CATALOG },
+      categoryAllows, namedByOnly, secondaryCategoriesFor)
+    : []);
+  check('the wizard\'s Secondary picker can be cut out of app.js', src.every(Boolean));
+  check('splicers: the wizard\'s Secondary picker offers the allowed rows and none of the barred',
+    names(wizardPool('splicers')) === names(ALLOWED), names(wizardPool('splicers')));
+  check('rifts: the wizard\'s Secondary picker is unchanged', names(wizardPool('rifts')) === names(CATALOG));
+
+  // The level-up grants carry the game's list on a secondary grant only.
+  const sched = (system) => ({ ...vCls, system, skills: { ...vCls.skills,
+    secondary_skills: { count: 1, schedule: [{ level: 2, count: 1 }] } } });
+  const second = (system) => skillGrantsFor(sched(system), 1, 3).find((g) => g.kind === 'secondary');
+  check('splicers: a level-up Secondary grant admits the allowed rows and none of the barred',
+    names(admitted(second('splicers')?.categories)) === names(ALLOWED),
+    JSON.stringify(second('splicers')?.categories ?? null).slice(0, 80));
+  check('rifts: a level-up Secondary grant is unrestricted, its related grant unchanged',
+    second('rifts')?.categories === null
+    && JSON.stringify(skillGrantsFor(sched('splicers'), 1, 3).find((g) => g.kind === 'related')?.categories)
+      === JSON.stringify(vCls.skills.occ_related_skills.categories));
+
+  // The validator, by the campaign's game and by the class's own.
+  const secCls = { ...vCls, skills: { ...vCls.skills, secondary_skills: { count: 30 } } };
+  const sec = (rows) => [...legal.skills.filter((s) => s.type !== 'secondary'),
+    ...rows.map((r) => ({ name: r.name, category: r.category, type: 'secondary' }))];
+  const refusedNames = (o) => validateCharacter({ ...legal, cls: secCls, ...o }).violations
+    .filter((v) => v.rule === 'secondary_category').map((v) => v.skill).sort().join(', ');
+  check('splicers campaign: the validator refuses every barred Secondary skill and no allowed one',
+    refusedNames({ system: 'splicers', skills: sec(CATALOG) }) === names(BARRED),
+    refusedNames({ system: 'splicers', skills: sec(CATALOG) }));
+  check('a splicers class with no campaign given is judged by its own game',
+    refusedNames({ cls: { ...secCls, system: 'splicers' }, skills: sec(BARRED.slice(0, 1)) }) === 'Intelligence');
+  check('an override on a barred Secondary skill stands, as it does for a related one',
+    refusedNames({ system: 'splicers', skills: [...sec([]),
+      { name: 'Intelligence', category: 'Espionage', type: 'secondary', override: true }] }) === '');
+  check('rifts: the validator refuses no Secondary skill by category',
+    refusedNames({ system: 'rifts', skills: sec(CATALOG) }) === '');
+
+  // The NPC generator, or a generated Splicers NPC is refused on create.
+  const world = {};
+  new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(world, world);
+  const npcCls = { name: 'Test', system: 'splicers', attribute_requirements: {},
+    skills: { occ_skills: [], occ_related_skills: { count: 0, categories: [] },
+      secondary_skills: { count: ALLOWED.length, schedule: [{ level: 2, count: 1 }] } } };
+  let npcSecondary = null;
+  try {
+    // The level-2 pick has no row left to take once level 1 took every allowed
+    // one - so it is given one more, which only the right filter leaves alone.
+    const extra = row('Sing', 'Domestic');
+    const npc = generateNpc({ cls: npcCls, level: 2, catalog: [...CATALOG, extra], derive: world.derive,
+      system: 'splicers' });
+    npcSecondary = (npc.skills || []).filter((s) => s.type === 'secondary').map((s) => s.name).sort().join(', ');
+  } catch (err) { npcSecondary = `threw: ${err.message}`; }
+  check('splicers: a generated NPC\'s Secondary skills, level one and level two, are all allowed ones',
+    npcSecondary === names([...ALLOWED, row('Sing', 'Domestic')]), npcSecondary);
 }
 
 }

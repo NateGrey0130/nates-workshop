@@ -37,7 +37,8 @@ import { rollAttribute, evalDice, evalDiceBonus, ATTRIBUTES } from './dice.js';
 import { skillBase } from './skill-base.js';
 import { isChoiceGroup, isAbilityChoice, rollAbilityTable, abilityGroupAllowance, categoryAllows, namedByOnly, categoryName,
          relatedFloorStatus, skillOptionName, skillGroupForPick,
-         occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted, applyOccSkillPenalty } from './parser.js';
+         occSkillPenalty, occPenaltyEligible, occPenaltyExemptWanted, applyOccSkillPenalty,
+         secondaryCategoriesFor } from './parser.js';
 import { relatedAllowance, secondaryAllowance, skillGrantsFor, rollStartingPools, rollStartingMoney, buildProposal,
          startingPicksFor, newPickPercent, classSkillNumbers, withIqBonus } from './leveling.js';
 import { isHandToHand } from './hand-to-hand.js';
@@ -233,9 +234,12 @@ export function generateNpc({ cls, level = 1, catalog, derive, system = null, ra
       pct: newPickPercent(r, attributes, relatedCats), per_level: r.per_level || 0, type: 'related' }));
   }
 
-  // Secondary skills: unrestricted by category, the validator's reading.
+  // Secondary skills: unrestricted by the class, the validator's reading, and
+  // bounded by the game where it says so (Splicers printed 186) - or the
+  // create endpoint refuses the NPC.
   const secondaryAt1 = secondaryAllowance(cls, 1);
-  const secondaryPool = rows.filter((r) => pickable(r, taken));
+  const secondaryCats = secondaryCategoriesFor(system ?? cls?.system);
+  const secondaryPool = rows.filter((r) => pickable(r, taken) && categoryAllows(secondaryCats, r));
   const secondaryChosen = [];
   fill(secondaryChosen, secondaryAt1, secondaryPool, 'secondary', null);
   for (const r of secondaryChosen) {
@@ -260,9 +264,13 @@ export function generateNpc({ cls, level = 1, catalog, derive, system = null, ra
     const relatedAtLevel = relatedAllowance(cls, level);
     const gainedRelated = [];
     for (const g of skillGrantsFor(cls, 1, level)) {
+      // A secondary grant's categories are its GAME's list (skillGrantsFor), a
+      // narrowing only: it filters the rows and never widens the game filter.
       const cats = g.kind === 'secondary' ? null : g.categories;
+      const secCats = g.kind === 'secondary' ? g.categories : null;
       const pool = (cats ? usableCatalog(catalog, system, cats) : rows)
-        .filter((r) => pickable(r, taken) && (!cats || categoryAllows(cats, r)));
+        .filter((r) => pickable(r, taken) && (!cats || categoryAllows(cats, r))
+          && categoryAllows(secCats, r));
       const chosen = [];
       // Floors a trimmed count left unmet at level one are still owed, and the
       // validator counts every related pick against them at the level the NPC
