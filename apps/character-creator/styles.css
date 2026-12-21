@@ -2062,6 +2062,14 @@ input.class-boosted { border-bottom-width: 2px; }
 .bio-e-items { table-layout: fixed; width: 100%; }
 .bio-e-items td:nth-child(2) { width: 5em; text-align: right; }
 .bio-e-items td:nth-child(3) { width: 8em; text-align: right; }
+/* At phone width those two took 169 of 280px and wrapped an item's name to
+   five lines; "Give back" is 65px and its cell's padding 20, so 7em holds
+   it on one line. */
+@media (max-width: 620px) {
+  .bio-e-items td:nth-child(2) { width: 3.5em; }
+  .bio-e-items td:nth-child(3) { width: 7em; }
+  .bio-e-items button { white-space: nowrap; }
+}
 #review-age { margin-top: 6px; }
 
 /* The specific rules a failed save broke, under the summary. */
