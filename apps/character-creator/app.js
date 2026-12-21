@@ -5129,11 +5129,17 @@ function setBio(key, value) {
   if (v) S.bio[key] = v; else delete S.bio[key];
   // Clearing the box hands the sum back to the dice.
   if (key === 'money') S.moneyTyped = !!v;
-  // A typed result is not a roll, so it grants nothing: what the last roll on
-  // this table granted goes with the text it was rolled with. Redrawn only
-  // then, so the "grants" note does not outlive it.
-  if (S.bgBonuses?.[key]) { delete S.bgBonuses[key]; render(); return; }
+  dropTypedGrant(key);
   queueDraftSave();
+}
+
+// A typed result is not a roll, so it grants nothing: what the last roll on
+// this table granted goes with the text it was rolled with. Redrawn only
+// then, so the "grants" note does not outlive it.
+function dropTypedGrant(key) {
+  if (!S.bgBonuses?.[key]) return;
+  delete S.bgBonuses[key];
+  render();
 }
 
 // The fields a player TYPES, here and in setBio above, do not re-render: a

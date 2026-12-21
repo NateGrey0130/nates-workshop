@@ -7705,7 +7705,8 @@ section('Background tables');
     && /rolled_bonuses: rolledBonusesPayload\(rolled\), abilities/.test(bgApp));
   check('a roll keeps its grant and a typed result drops it',
     /if \(r\.bonuses\) S\.bgBonuses\[key\] = r\.bonuses; else delete S\.bgBonuses\[key\]/.test(bgApp)
-    && /if \(S\.bgBonuses\?\.\[key\]\) \{ delete S\.bgBonuses\[key\]/.test(bgApp));
+    && /function setBio\(key, value\) \{[\s\S]{0,260}dropTypedGrant\(key\);/.test(bgApp)
+    && /function dropTypedGrant\(key\) \{\s+if \(!S\.bgBonuses\?\.\[key\]\) return;\s+delete S\.bgBonuses\[key\];/.test(bgApp));
   check('the Details step offers only this system\'s tables',
     /rules\.backgroundTablesFor\(S\.system\)\.includes\(key\)/.test(bgApp)
     && /for \(const key of rules\.backgroundTablesFor\(S\.system\)\)/.test(bgApp));
