@@ -35,11 +35,13 @@ window.npcSheets = (function () {
     // on a form sends the roll there instead of into this campaign.
     lib: { open: false, entries: null, busy: false, msg: '', err: false },
     toLib: false,
+    seen: null,          // systemsSeenBy(host.system) for the creature pick; null until openPick loads it
   };
   const esc = (s) => escHtml(s == null ? '' : String(s));
   const cid = () => S.host.campaignId;
 
   function mount(host) {
+    if (S.host?.system !== host.system) S.seen = null;
     S.host = host;
     S.roster = host.roster || [];
     S.dossiers = host.dossiers || null;
@@ -249,14 +251,21 @@ window.npcSheets = (function () {
       note: 'Each one is rolled from the book\'s dice. Its attacks and abilities go in the sheet\'s notes. Changes to a creature never touch the book.' },
   };
 
+  const CLASS_KEYS = '/apps/character-creator/js/class-keys.js';
+
   // "Rifts Ultimate Edition p.328" is a book and a page; the filter wants the book.
   const bookOf = (s) => String(s || '').replace(/\s+p{1,2}\.\s*[\d\s,–-]+$/i, '').trim() || '(no book)';
-  const inGame = (r) => !r.system || r.system === 'both' || r.system === S.host.system;
+  // A creature from a game this one also sees counts as in the game: Dead Reign,
+  // Beyond the Supernatural and Ninjas & Superspies reuse Heroes Unlimited's and
+  // Nightbane's animals (ALSO_SEES in js/class-keys.js, loaded by openPick).
+  // Notable NPCs are named people of one game's setting and stay their own game's.
+  const inGame = (r, which) => !r.system || r.system === 'both'
+    || (which === 'beast' && S.seen ? S.seen : [S.host.system]).includes(r.system);
 
   function visibleRows(which) {
     const p = S[which];
     const q = p.q.trim().toLowerCase();
-    return (p.rows || []).filter((r) => (p.all || inGame(r))
+    return (p.rows || []).filter((r) => (p.all || inGame(r, which))
       && (!p.src || bookOf(r.source_book) === p.src)
       && (!q || [r.name, r.real_name, r.title, r.race, r.occ, r.category].some((v) => String(v || '').toLowerCase().includes(q))));
   }
@@ -274,7 +283,7 @@ window.npcSheets = (function () {
     const p = S[which];
     const cfg = PICK[which];
     if (!p.rows) return '<p class="muted small" style="margin-top:10px">Loading the books…</p>';
-    const books = [...new Set(p.rows.filter((r) => p.all || inGame(r)).map((r) => bookOf(r.source_book)))].sort();
+    const books = [...new Set(p.rows.filter((r) => p.all || inGame(r, which)).map((r) => bookOf(r.source_book)))].sort();
     const n = visibleRows(which).length;
     return `<div class="panel-inset" style="margin-top:10px">
       <div class="rowline" style="flex-wrap:wrap">
@@ -343,6 +352,13 @@ window.npcSheets = (function () {
   async function openPick(which) {
     S[which].open = true;
     render();
+    // The games this one's creatures come from. class-keys.js is an ES module
+    // and this is a classic script, so it is imported on first use; a failure
+    // leaves S.seen null and the list falls back to this game's own rows.
+    if (which === 'beast' && !S.seen) {
+      try { S.seen = (await import(CLASS_KEYS)).systemsSeenBy(S.host.system); } catch { S.seen = null; }
+      if (S[which].rows) render();
+    }
     if (S[which].rows) return;
     try {
       S[which].rows = (await api(`codex?section=${PICK[which].section}`))[PICK[which].section] || [];

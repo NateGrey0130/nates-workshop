@@ -139,6 +139,7 @@ const SECTIONS = [
   'Present mode shows without revealing',
   'The campaign views are shared, and style nothing',
   'Statted NPCs: one panel, two pages',
+  'A creature pick reaches the games this one also sees',
   'Transfer to player: one dialog, for a G.M. on their own character',
   'The name panel beside every Name box',
   'One tabs helper: roles, ids, roving tabindex and arrow keys',
@@ -5653,6 +5654,83 @@ export async function run() {
       /async function pull\(id, force = false\)/.test(pull)
         && /err\.status === 409 && err\.detail\?\.code === 'system_mismatch'\s*&& confirm\(/.test(pull)
         && /return pull\(id, true\)/.test(pull));
+  }
+
+  // ---------- A creature pick reaches the games this one also sees ----------
+  // Dead Reign, Beyond the Supernatural and Ninjas & Superspies reuse Heroes
+  // Unlimited's and Nightbane's animals (ALSO_SEES in js/class-keys.js, Nate
+  // 2026-12-20). The panel is driven here, not read: npc-sheets.js runs in a vm
+  // with a stubbed page and api(), its one dynamic import answered by the real
+  // class-keys.js, and the list it draws is read back. A notable NPC is a named
+  // person of one game's setting and is NOT widened.
+  section('A creature pick reaches the games this one also sees');
+  {
+    const { runInNewContext } = await import('node:vm');
+    const { pathToFileURL } = await import('node:url');
+    const src = readFileSync(join(appDir, 'js', 'npc-sheets.js'), 'utf8');
+    const spec = (src.match(/const CLASS_KEYS = '([^']+)';/) || [])[1];
+    check('the panel imports class-keys.js by a path that exists',
+      !!spec && existsSync(join(repoRoot, spec)) && (src.match(/\bimport\(CLASS_KEYS\)/g) || []).length === 1,
+      spec || 'no CLASS_KEYS');
+    const rows = {
+      creatures: [
+        { slug: 'own-beast', name: 'Own', system: 'dead-reign' },
+        { slug: 'hu-beast', name: 'HU', system: 'heroes-unlimited' },
+        { slug: 'nb-beast', name: 'NB', system: 'nightbane' },
+        { slug: 'rifts-beast', name: 'Rifts', system: 'rifts' },
+        { slug: 'pf-beast', name: 'PF', system: 'palladium-fantasy' },
+        { slug: 'any-beast', name: 'Any', system: null },
+      ],
+      notables: [
+        { slug: 'own-npc', name: 'Own', system: 'dead-reign' },
+        { slug: 'hu-npc', name: 'HU', system: 'heroes-unlimited' },
+        { slug: 'rifts-npc', name: 'Rifts', system: 'rifts' },
+      ],
+    };
+    // One fresh page per host game; returns the slugs each picker lists.
+    const listed = async (system) => {
+      const els = {};
+      const el = (id) => (els[id] ||= { id, innerHTML: '', textContent: '' });
+      const win = {
+        escHtml: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+        escJs: (s) => String(s),
+        document: { getElementById: el },
+        api: async (path) => {
+          const section = (path.match(/^codex\?section=(\w+)$/) || [])[1];
+          if (section) return { [section]: rows[section] };
+          return {};
+        },
+        __import: (s) => import(pathToFileURL(join(repoRoot, s)).href),
+        console,
+      };
+      win.window = win;
+      // The one change to the source: a vm script has no module loader, so its
+      // import() is answered by the real file through __import.
+      runInNewContext(src.replace('import(CLASS_KEYS)', '__import(CLASS_KEYS)'), win);
+      const p = win.npcSheets;
+      p.mount({ campaignId: 1, system, containerId: 'np', roster: [] });
+      const out = {};
+      for (const which of ['beast', 'book']) {
+        await p.openPick(which);
+        const html = el('np').innerHTML;
+        const at = html.indexOf(`id="np-${which}-list"`);
+        const sel = at < 0 ? '' : html.slice(at);
+        out[which] = [...sel.slice(0, sel.indexOf('</select>')).matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+        p.closePick(which);
+      }
+      return out;
+    };
+    const dr = await listed('dead-reign');
+    check('a Dead Reign G.M.\'s creature pick lists Heroes Unlimited and Nightbane creatures',
+      ['own-beast', 'hu-beast', 'nb-beast', 'any-beast'].every((s) => dr.beast.includes(s)), dr.beast.join(', '));
+    check('and no Rifts or Palladium Fantasy creature',
+      !dr.beast.includes('rifts-beast') && !dr.beast.includes('pf-beast'), dr.beast.join(', '));
+    check('a Dead Reign G.M.\'s notable-NPC pick is not widened',
+      dr.book.includes('own-npc') && !dr.book.includes('hu-npc') && !dr.book.includes('rifts-npc'), dr.book.join(', '));
+    const rifts = await listed('rifts');
+    check('a Rifts G.M.\'s creature pick drops the Heroes Unlimited creature',
+      rifts.beast.includes('rifts-beast') && rifts.beast.includes('any-beast')
+        && !rifts.beast.includes('hu-beast') && !rifts.beast.includes('own-beast'), rifts.beast.join(', '));
   }
 
   // ---------- Transfer to player: one dialog, for a G.M. on their own character ----------

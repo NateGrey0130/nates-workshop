@@ -652,6 +652,31 @@ check('and the forty totems, their JSON decoded',
 const items = await api('GET', '/items');
 check('/items returns the gear catalog', items.status === 200 && items.body.items.length > 0, items.body);
 
+// ?system= is what the sheet and the campaign page send. Dead Reign, Beyond the
+// Supernatural and Ninjas & Superspies also see Heroes Unlimited's and
+// Nightbane's gear (ALSO_SEES in js/class-keys.js, Nate 2026-12-20), with no
+// row retagged; Rifts and Palladium Fantasy stay out of their lists. Every
+// other game's list is exactly what it was: its own rows, NULL and 'both',
+// in the unfiltered list's order.
+{
+  const own = (s) => (it) => it.system == null || it.system === 'both' || it.system === s;
+  for (const s of ['dead-reign', 'beyond-the-supernatural', 'ninjas-and-superspies']) {
+    const r = await api('GET', `/items?system=${s}`);
+    const sys = new Set((r.body.items || []).map((it) => it.system));
+    check(`/items?system=${s} carries Heroes Unlimited and Nightbane gear`,
+      r.status === 200 && sys.has('heroes-unlimited') && sys.has('nightbane'), [...sys].join(', '));
+    check(`and no Rifts or Palladium Fantasy gear`,
+      !sys.has('rifts') && !sys.has('palladium-fantasy'), [...sys].join(', '));
+  }
+  for (const s of ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'splicers']) {
+    const r = await api('GET', `/items?system=${s}`);
+    const want = JSON.stringify(items.body.items.filter(own(s)));
+    const got = JSON.stringify(r.body.items);
+    check(`/items?system=${s} lists exactly its own, NULL and 'both' rows, as before`,
+      r.status === 200 && got === want, `${(r.body.items || []).length} rows, ${items.body.items.filter(own(s)).length} expected`);
+  }
+}
+
 // The codex: four catalogs WITH their description text and stat blocks, for
 // everything a character does NOT hold. Its own route rather than a wider
 // /catalogs, because that payload is paid on every wizard boot and every sheet

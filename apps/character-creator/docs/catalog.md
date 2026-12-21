@@ -60,7 +60,10 @@ says it once for the whole book rather than per page.
 them.** Clothing, gloves, a uniform, field rations, a riding horse, a hatchet
 and a skinning knife were all in the catalog tagged `rifts`, because a Rifts
 book was imported first — and the sheet loads its catalog as
-`items?system=<campaign>`, which returns NULL, that system, or `both`. So the
+`items?system=<campaign>`, which returns NULL, that system, or `both` (plus
+the games it also sees: Dead Reign, Beyond the Supernatural and Ninjas &
+Superspies also get Heroes Unlimited's and Nightbane's rows, by `ALSO_SEES` in
+`js/class-keys.js`, since 2026-12-20). So the
 Knight, who is granted clothing, gloves and a riding horse, held three items
 whose names its own sheet could not resolve.
 [`db/fix-pf-armor-and-cross-system-gear.sql`](../db/fix-pf-armor-and-cross-system-gear.sql)

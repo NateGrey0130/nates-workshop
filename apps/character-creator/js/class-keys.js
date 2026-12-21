@@ -31,6 +31,28 @@ export const GAME_SYSTEMS = [
   'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies',
 ];
 
+// The other games whose gear and creatures a character of one game sees, on
+// top of its own. No row is retagged or copied: the books reuse Heroes
+// Unlimited's and Nightbane's equipment and animals by name, and this list is
+// how a Dead Reign, Beyond the Supernatural or Ninjas & Superspies character
+// reaches them (Nate, 2026-12-20). Read by the gear list
+// (functions/api/character-creator/items.js) and the G.M.'s creature picker
+// (js/npc-sheets.js). Not by notable NPCs, powers or skills.
+// Not taken: `rifts` (M.D.C. scale; a handful of matches against thousands of
+// rows) and `palladium-fantasy` (its prices are in gold). Splicers sees
+// nothing extra. A game not named here sees only its own rows.
+export const ALSO_SEES = {
+  'dead-reign': ['heroes-unlimited', 'nightbane'],
+  'beyond-the-supernatural': ['heroes-unlimited', 'nightbane'],
+  'ninjas-and-superspies': ['heroes-unlimited', 'nightbane'],
+};
+
+// The systems whose rows a character of `system` sees: its own first, then
+// ALSO_SEES. 'both' and NULL rows are the caller's to add, as before.
+export function systemsSeenBy(system) {
+  return [system, ...(Object.hasOwn(ALSO_SEES, system) ? ALSO_SEES[system] : [])];
+}
+
 export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',
   'attribute_requirements', 'attribute_maximums', 'attribute_dice',
