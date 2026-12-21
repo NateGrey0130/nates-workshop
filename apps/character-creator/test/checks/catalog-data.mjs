@@ -329,6 +329,37 @@ check('two fighting styles take the better start, not the sum',
       .errors.some((e) => e.startsWith('ignores_style_attacks needs')));
 }
 
+// A Dead Reign character with NO style fights by the book's own schedule
+// (Dead Reign p.176): 1 attack and 2 non-combat melee actions at level 1, +1
+// attack, +1 dodge and +1 action at 3, +2 actions at 6, +1 attack and +1
+// action at 9. Any style replaces it, and another game keeps derive.js's two.
+{
+  const dr = { id: 'dr', name: 'DR', system: 'dead-reign', bonuses: {} };
+  const boxing = { name: 'Boxing', bonuses: { combat: { attacks: 1 } } };
+  const want = { 1: [1, 0, 2], 3: [2, 1, 3], 6: [2, 1, 5], 9: [3, 1, 6], 15: [3, 1, 6] };
+  for (const [lvl, [atk, dodge, acts]] of Object.entries(want)) {
+    const c = bonusesFromSkills([boxing], Number(lvl), dr)?.combat || {};
+    check(`Dead Reign with no style at level ${lvl}: ${atk} attacks, +${dodge} dodge, ${acts} non-combat actions (p.176)`,
+      c.attacks_base === atk && (c.dodge || 0) === dodge && c.non_combat_actions === acts && c.attacks === 1,
+      JSON.stringify(c));
+  }
+  check('and with no skills at all, still the schedule',
+    bonusesFromSkills([], 1, dr)?.combat?.attacks_base === 1, JSON.stringify(bonusesFromSkills([], 1, dr)));
+  const withExpert = bonusesFromSkills([expert], 9, dr).combat;
+  check('a Dead Reign character holding a style fights at the style, with no actions line',
+    withExpert.attacks_base === 4 && withExpert.non_combat_actions === undefined
+      && JSON.stringify(withExpert) === JSON.stringify(bonusesFromSkills([expert], 9).combat),
+    JSON.stringify(withExpert));
+  for (const system of ['rifts', 'heroes-unlimited', 'nightbane', 'splicers']) {
+    const other = bonusesFromSkills([boxing], 9, { ...dr, system });
+    check(`a ${system} character with no style is untouched`,
+      JSON.stringify(other) === JSON.stringify(bonusesFromSkills([boxing], 9)), JSON.stringify(other));
+  }
+  const composed = composeClass({ rcc: dr, character: { level: 3 }, skillRows: [] }).bonuses?.combat || {};
+  check('and composeClass carries it to the sheet',
+    composed.attacks_base === 2 && composed.non_combat_actions === 3, JSON.stringify(composed));
+}
+
 // ...and everything ELSE about two styles did stack - strike, parry, dodge and
 // damage were summed, because only attacks_base takes the larger. A character
 // holds ONE style (js/hand-to-hand.js): a class grants Basic or Expert, and the
