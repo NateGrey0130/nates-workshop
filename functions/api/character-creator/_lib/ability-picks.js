@@ -46,7 +46,10 @@ export function abilityPickEffects(cls, names, character, roll = evalDiceBonus) 
   const defs = new Map((cls?.special_abilities || []).filter(isAbilityDefinition)
     .map((d) => [norm(d.name), d]));
   const attribute_bonuses = { ...(character?.attribute_bonuses || {}) };
+  // Spread first, so what else the column holds - the background tables'
+  // grant (js/rules.js) - is written back as it was, not dropped by a pick.
   const rolled_bonuses = {
+    ...(character?.rolled_bonuses || {}),
     combat: { ...(character?.rolled_bonuses?.combat || {}) },
     saves: { ...(character?.rolled_bonuses?.saves || {}) },
   };

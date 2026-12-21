@@ -1019,6 +1019,37 @@ if (h2hChar.status === 200 || h2hChar.status === 201) {
 } else {
   check('a character can be created with a Hand to Hand skill', false, h2hChar.body);
 }
+
+// A background table's result can grant bonuses (js/rules.js): rolled once in
+// the wizard, sent inside rolled_bonuses, and summed by derive like a class
+// bonus. The create has to keep the block, and the sheet has to serve it back
+// where derive.characterBonuses reads it - a create that rebuilt the column
+// from its two class halves would drop it without an error.
+{
+  const background = { attributes: { PS: 5 }, combat: { strike: 2 }, saves: { magic: 1 } };
+  const bgChar = await api('POST', '/characters', {
+    campaign_id: campaignId, name: 'Background Grant', class_id: cls.id, level: 1,
+    attributes: attrs, skills: occSkills, abilities: [],
+    rolled_bonuses: { combat: {}, saves: {}, background },
+    bio: { alignment: 'Principled' },
+  });
+  const got = bgChar.status === 201 ? await api('GET', `/characters/${bgChar.body.id}`) : null;
+  const stored = got?.body?.character?.rolled_bonuses?.background;
+  check('a background table\'s grant is stored with the character it was rolled for',
+    JSON.stringify(stored) === JSON.stringify(background),
+    JSON.stringify({ status: bgChar.status, body: bgChar.status === 201 ? stored : bgChar.body }));
+  await import('../js/derive.js');  // a classic script: installs globalThis.derive
+  const D = globalThis.derive;
+  const c = got?.body?.character || {};
+  const k = got?.body?.class || {};
+  const withBg = D.classBonuses(k, c.level, D.characterBonuses(c));
+  const without = D.classBonuses(k, c.level, D.characterBonuses({ ...c, rolled_bonuses: { combat: {}, saves: {} } }));
+  check('and derive sums it into the served character\'s numbers like a class bonus',
+    withBg.attributes.PS === (without.attributes.PS || 0) + 5
+      && withBg.combat.strike === (without.combat.strike || 0) + 2
+      && withBg.saves.magic === (without.saves.magic || 0) + 1,
+    JSON.stringify({ withBg, without }));
+}
 check('and reports write permission for its owner', sheet.body.can_write === true, sheet.body.can_write);
 
 // the guard folded into requireCharacter, on a real request

@@ -218,6 +218,16 @@
   function classBonuses(cls, level = 1, rolled = null) {
     const src = cls?.bonuses;
     const out = { attributes: {}, combat: {}, saves: {}, attribute_minimums: {} };
+    // What the character's background tables granted (js/rules.js), already
+    // rolled into numbers and stored on the character, counted the way a flat
+    // class bonus is. Folded before the class is looked at, so a class with no
+    // bonuses of its own still carries them.
+    const bg = rolled && typeof rolled.background === 'object' ? rolled.background : null;
+    for (const group of ['attributes', 'combat', 'saves']) {
+      for (const [k, v] of Object.entries(bg?.[group] || {})) {
+        if (typeof v === 'number' && Number.isFinite(v)) out[group][k] = (out[group][k] || 0) + v;
+      }
+    }
     if (!src) return out;
 
     // `rolled` is either the legacy flat attribute map — { PS: 3 }, which is
@@ -277,11 +287,15 @@
   // the attribute half and rolled_bonuses the combat and save halves; either
   // may be missing on an older character, and each missing half is an empty
   // map. The wizard does not use this - it holds its rolls in its own state.
+  // `background` is what the background tables granted, stored beside the
+  // class's rolls in rolled_bonuses because it is the same kind of thing: a
+  // roll made once at creation and kept.
   function characterBonuses(c) {
     return {
       attributes: c?.attribute_bonuses || {},
       combat: c?.rolled_bonuses?.combat || {},
       saves: c?.rolled_bonuses?.saves || {},
+      background: c?.rolled_bonuses?.background || {},
     };
   }
 

@@ -2913,6 +2913,17 @@ function render() {
     // rather than fixed, so a Rifts sheet does not say "Gold".
     ['money', window.rules.currencyLabel(c.campaign_system)],
   ];
+  // The game's own background tables (Dead Reign's, p.161-163), each a field
+  // of its own after the printed block. They must be inputs here: the sheet's
+  // save rebuilds the bio from its inputs, so a result with no field would be
+  // dropped the first time anything else was typed.
+  for (const k of window.rules.backgroundTablesFor(c.campaign_system)) {
+    if (!BIO_FIELDS.some(([f]) => f === k)) BIO_FIELDS.push([k, window.rules.BACKGROUND_TABLES[k].label]);
+  }
+  // What those tables granted, rolled at creation and already inside every
+  // number below. Said once here, since the hover on a raised number names
+  // only the attributes, the class and the skills.
+  const bgGrant = window.rules.describeBonuses(c.rolled_bonuses?.background);
   // Even split, so adding a field does not lopside the block.
   const bioHalf = Math.ceil(BIO_FIELDS.length / 2);
   const COMBAT_FIELDS = [
@@ -3218,7 +3229,8 @@ function render() {
   <section class="tabpanel${C.tab === 'bio' ? ' on' : ''}" data-tab="bio">
   <div class="sheet-grid cols-2" style="margin-top:12px">
     ${box('Background', `
-      ${BIO_FIELDS.slice(0, bioHalf).map(([k, l]) => bioField(k, l, bio, c.bio)).join('')}`)}
+      ${BIO_FIELDS.slice(0, bioHalf).map(([k, l]) => bioField(k, l, bio, c.bio)).join('')}
+      ${bgGrant ? field('Background grants', escHtml(bgGrant)) : ''}`)}
     ${box('Bearing', `
       ${BIO_FIELDS.slice(bioHalf).map(([k, l]) => bioField(k, l, bio, c.bio)).join('')}
       ${editField('bio', 'invoke_trust_pct', 'Invoke Trust/Intimidate', bio.invoke_trust_pct, c.bio, { suffix: '%' })}
