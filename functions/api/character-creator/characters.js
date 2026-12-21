@@ -160,8 +160,9 @@ function createTooLarge(b) {
 // of { name, role: 'primary'|'secondary', form_level: null|int }. Returns the
 // list to store, or { error } naming what is wrong. Absent is `[]`, the
 // column's own empty value. The shape is checked here because the column is
-// JSON and nothing downstream would refuse a wrong one; whether the NAME is a
-// `martial_art_forms` row is not, since that catalog has no rows yet.
+// JSON and nothing downstream would refuse a wrong one. Whether each NAME is a
+// form the class may take is the validator's (js/martial-forms.js), against
+// the rows loadFormRows reads.
 function martialArtsProblem(value) {
   if (value === undefined || value === null) return { list: [] };
   if (!Array.isArray(value)) return { error: 'martial_arts must be a list' };
@@ -179,6 +180,18 @@ function martialArtsProblem(value) {
     list.push({ name, role: e.role, form_level: lvl });
   }
   return { list };
+}
+
+// The `martial_art_forms` rows a held list names, every game's: the validator
+// picks the class's game. [] when the list is empty, without a query.
+async function loadFormRows(env, list) {
+  const names = [...new Set(list.map((e) => e.name))];
+  if (!names.length) return [];
+  const { results } = await env.DB.prepare(
+    `SELECT name, system, exclusive, years, secondary_years, requirements FROM martial_art_forms
+      WHERE name IN (${names.map(() => '?').join(', ')})`
+  ).bind(...names).all();
+  return results || [];
 }
 
 export async function onRequestPost({ request, env }) {
@@ -361,8 +374,11 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   const { violations } = validateCharacter({
     character: { level, psychic_shape: psychicShape, mos, totem: totemKept, occ_class_id: occId,
                  attribute_bonuses: b.attribute_bonuses || {}, rolled_bonuses: b.rolled_bonuses || {},
-                 hp_max: p.hp ?? null, sdc_max: p.sdc ?? null },
+                 hp_max: p.hp ?? null, sdc_max: p.sdc ?? null, martial_arts: martial.list },
     secondForm, traitRows,
+    // The catalog rows of the forms held, so the validator can judge each one
+    // against the class (js/martial-forms.js). None held, none read.
+    formRows: cls ? await loadFormRows(env, martial.list) : null,
     cls,
     skills,
     // Creation is where the kept skills are chosen, so a wrong number refuses.
