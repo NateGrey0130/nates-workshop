@@ -590,6 +590,7 @@ import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs
 import { run as skillRuleChecks } from './checks/skill-rules.mjs';
 import { run as mosTotemChecks } from './checks/mos-totem.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
+import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
 // occ_related_skills.schedule recorded these for a long time and nothing read
 // them. The itemisation matters: a grant knows which level earned it.
@@ -3023,6 +3024,10 @@ section('Attribute bonus chart');
     return p.parry.attrs === 1 && p.parry.from_class === 4; // +1 via attribute, +3 direct
   })());
 }
+
+// A game's own chart (Ninjas & Superspies printed 17), and that every other
+// system still reads the one above: checks/attribute-bonus-charts.mjs.
+attributeChartChecks();
 
 // ---------- 1c18. Exceptional attribute rolls ----------
 // Palladium Fantasy 2nd Ed. p.14. Randomness is stubbed so these assert the

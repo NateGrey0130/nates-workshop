@@ -565,8 +565,9 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
 9. **G9 — super vehicle construction.** 51 frames, 70 speed-class rows, about
    90 components (p73-80).
 10. **G10 — the attribute bonus chart.** Starts at 16 and has different I.Q.,
-    M.A., P.E. coma/death and P.B. ladders (p17). The creator's chart is one
-    for every system.
+    M.A., P.E. coma/death and P.B. ladders (p17). Its one M.E. column also
+    stops at +7 rather than +8. Done 2026-12-21: `js/derive.js` holds it as
+    this game's entry in `CHARTS`.
 11. **G11 — saves and recovery text.** Pain 14 in, Magic 12 out (p132); S.D.C.
     at 5 per hour of rest (p15).
 12. **G12 — skills.** 36 missing; 29 matched rows exclude HU in `systems`;
