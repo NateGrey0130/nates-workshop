@@ -100,9 +100,10 @@ numbers are printed folios.
   5. **Special Aptitude Bonuses** and the Quick Creation archetypes (p.159-163)
      are optional tables with real bonuses; offering them is new code beside the
      Palladium Fantasy background tables.
-  6. **The no-psionics rule is system-wide**, not per class: today it is per
-     class (`psionics_allowed`). A system-level switch would stop a future
-     Dead Reign class from offering the Random Psionics Table by omission.
+  6. **The no-psionics rule is system-wide**, not per class. Built 2026-12-20:
+     `SYSTEMS_WITHOUT` in `js/class-keys.js` names Dead Reign under psionics
+     and magic, so a class that omits `psionics_allowed` is still offered
+     neither the Random Psionics Table nor a spell or psionic pick.
 - **Creatures:** zombies need per-location S.D.C. (hands, arms, legs, neck,
   head, main body) and a Natural A.R. The `creatures` table's fit is the diff's
   question; see *Catalog diff*.

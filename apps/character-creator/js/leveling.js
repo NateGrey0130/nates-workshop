@@ -18,6 +18,7 @@
 import { evalDice, rollPoolFormula, poolFormulaBounds, diceBounds } from './dice.js';
 import { skillBase } from './skill-base.js';
 import { categoryBonus } from './parser.js';
+import { systemAllows } from './class-keys.js';
 
 const DEFAULT_XP_TABLE = [
   0, 2000, 4000, 8000, 16000, 25000, 35000, 50000,
@@ -663,9 +664,21 @@ const STARTING_SPEC = {
 
 const nonEmpty = (v) => (Array.isArray(v) && v.length ? v : null);
 
+// A class's `magic` or `psionics` block, unless its game has none for anybody
+// (SYSTEMS_WITHOUT in js/class-keys.js): then there is no block to pick from,
+// whatever the class carries. Every starting pick and every per-level grant of
+// those two kinds is asked through here, so the wizard, the create endpoint's
+// validator and the level-up banking all read the one answer.
+function powerBlock(cls, blockKey) {
+  if (blockKey === 'magic' || blockKey === 'psionics') {
+    if (!systemAllows(cls?.system, blockKey)) return null;
+  }
+  return cls?.[blockKey];
+}
+
 export function startingGroups(cls, kind) {
   const spec = STARTING_SPEC[kind];
-  const block = spec && cls?.[spec.block];
+  const block = spec && powerBlock(cls, spec.block);
   if (!block) return [];
 
   const blockFrom = nonEmpty(block[spec.from])?.map(String) ?? null;
@@ -776,7 +789,7 @@ export function startingGroups(cls, kind) {
 // pick, and one way is the whole reason the `*_starting` keys exist.
 export function startingPicksFor(cls, kind) {
   const spec = STARTING_SPEC[kind];
-  const block = spec && cls?.[spec.block];
+  const block = spec && powerBlock(cls, spec.block);
   // `type: "none"` is a block that says the class is not a caster — the
   // Godling's, whose magic comes from the O.C.C. it picks alongside.
   if (!block || block.type === 'none') {
@@ -802,11 +815,11 @@ export function startingPicksFor(cls, kind) {
 }
 
 export function spellGrantsFor(cls, fromLevel, toLevel) {
-  return perLevelGrants(cls?.magic, 'spells_per_level', 'spells_schedule', fromLevel, toLevel);
+  return perLevelGrants(powerBlock(cls, 'magic'), 'spells_per_level', 'spells_schedule', fromLevel, toLevel);
 }
 
 export function psionicGrantsFor(cls, fromLevel, toLevel) {
-  return perLevelGrants(cls?.psionics, 'powers_per_level', 'powers_schedule', fromLevel, toLevel);
+  return perLevelGrants(powerBlock(cls, 'psionics'), 'powers_per_level', 'powers_schedule', fromLevel, toLevel);
 }
 
 // Nightbane Talents gained on the way up. The book's rule, printed 106: one
