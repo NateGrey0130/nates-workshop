@@ -126,6 +126,9 @@ const TABLES = [
   // what a second triple costs, every row compared twice and any difference
   // double-counted into `problems`, which is the number the exit code reads.
   ['talents', 'name', 'name'],
+  // Migration 097: `martial_art_powers.name` is NOT NULL UNIQUE with no slug,
+  // so it repeats its name column for talents' reason.
+  ['martial_art_powers', 'name', 'name'],
   // THE TENTH (migration 068). `key` for BOTH columns, and `name` would be
   // wrong for both: an entry's name repeats across tables - "Combination of
   // Two" is in four - so a SET of names collapses them and a name-keyed join
