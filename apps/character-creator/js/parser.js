@@ -1,6 +1,6 @@
 import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, ATTRIBUTES, POOL_KEYS } from './dice.js';
 import { isHandToHand } from './hand-to-hand.js';
-import { keysMergedBy, GAME_SYSTEMS } from './class-keys.js';
+import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES } from './class-keys.js';
 // Two rule families live in their own modules and are re-exported here, so
 // nothing that imports parser.js has to know they moved: the ability grants
 // (js/abilities.js) and the class tags (js/class-tags.js).
@@ -1966,6 +1966,27 @@ export function parseClassMarkdown(text) {
     if (!ok) {
       warnings.push('horror_factor should be a number or the phrase the book prints, '
         + 'and this one is neither; it will be shown as given');
+    }
+  }
+  // A P.S. CATEGORY - Splicers' Robot and Supernatural P.S. (printed 171-172).
+  // `strength: { category: robot|supernatural, while: "In Host Armor" }`.
+  // An unknown category is an ERROR, unlike horror_factor's warning: the
+  // sheet would otherwise print a strong class's punch as a human's with no
+  // sign anything was lost. `while` is optional display text.
+  if (data.strength !== undefined) {
+    const s = data.strength;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) {
+      errors.push('strength must be a map: { category: robot|supernatural, while: <text> }');
+    } else {
+      if (!STRENGTH_CATEGORIES.includes(s.category)) {
+        errors.push(`strength.category must be one of ${STRENGTH_CATEGORIES.join(', ')}; got ${JSON.stringify(s.category)}`);
+      }
+      if (s.while !== undefined && (typeof s.while !== 'string' || !s.while.trim())) {
+        errors.push('strength.while must be the text the sheet heads the line with, e.g. "In Host Armor"');
+      }
+      for (const k of Object.keys(s)) {
+        if (k !== 'category' && k !== 'while') warnings.push(`strength.${k} is not a key the app reads; it is ignored`);
+      }
     }
   }
   // A SECOND BODY - BOOK-INGEST-AUDIT F74, built by Nightbane survey D5. See

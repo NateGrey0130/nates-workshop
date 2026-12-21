@@ -8,6 +8,9 @@
 // of them held. No section reads state another one leaves.
 //
 // `needsOccupation` is used here and nowhere else in the suite.
+//
+// The last section, a class's Robot or Supernatural P.S., joined on
+// 2026-12-21: a race-first key, so its merge is this module's subject too.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +24,8 @@ const SECTIONS = ['R.C.C. + O.C.C.', 'Race and occupation', 'A class that supers
   'A race may yield its P.P.E. or money to an occupation (BOOK-INGEST-AUDIT F111)',
   'A race may name the few skills a pairing keeps (BOOK-INGEST-AUDIT F114)',
   'A race may trim the skill counts of a paired occupation (BOOK-INGEST-AUDIT F129)',
-  'A trimmed related count yields the floors it cannot hold (BOOK-INGEST-AUDIT F129)'];
+  'A trimmed related count yields the floors it cannot hold (BOOK-INGEST-AUDIT F129)',
+  'A Robot or Supernatural P.S.'];
 
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -787,6 +791,89 @@ section('A trimmed related count yields the floors it cannot hold (BOOK-INGEST-A
   check('and the occupation alone still gets its six, both floors met',
     alone.every((r) => r.n === 6 && r.refused === '' && (r.cats.match(/E/g) || []).length >= 2
       && (r.cats.match(/M/g) || []).length >= 2), JSON.stringify(alone.find((r) => r.n !== 6 || r.refused !== '')));
+}
+
+// ---------- A Robot or Supernatural P.S. ----------
+// Splicers printed 171-172: a pilot's P.S. counts as Robot P.S. only in Host
+// Armor, and the Scarecrow and War Mounts have Supernatural P.S. A class
+// states it as `strength: { category, while }`; derive.strengthCategory reads
+// the book's table; the sheet prints it under the combat numbers. The spot
+// values below are read off the rendered pages, not off derive.js.
+section('A Robot or Supernatural P.S.');
+{
+  const { CLASS_KEYS, CLASS_MERGE, STRENGTH_CATEGORIES } = await import('../../js/class-keys.js');
+  const mk = (id, cat, extra) => parseClassMarkdown(`---
+id: ${id}
+name: ${id}
+system: splicers
+source_book: B
+category: ${cat}
+${extra}
+---
+
+## Lore
+
+x
+`);
+  const pilot = mk('pilot', 'occ', 'strength: { category: robot, while: "In Host Armor" }');
+  check('a class key `strength` with a category and a `while` parses clean',
+    pilot.errors.length === 0 && pilot.data.strength?.category === 'robot'
+      && pilot.data.strength?.while === 'In Host Armor', JSON.stringify(pilot.errors));
+  check('`strength` is a class key, and merges race-first',
+    CLASS_KEYS.includes('strength') && CLASS_MERGE.strength === 'race-first');
+  const bad = mk('bad', 'occ', 'strength: { category: augmented }');
+  check('a category no table names is refused', bad.errors.some((e) => /strength\.category/.test(e)),
+    JSON.stringify(bad.errors));
+  const badWhile = mk('bad2', 'occ', 'strength: { category: robot, while: 3 }');
+  check('a `while` that is not text is refused', badWhile.errors.some((e) => /strength\.while/.test(e)),
+    JSON.stringify(badWhile.errors));
+
+  const human = mk('human', 'rcc', '').data;
+  const both = combineClasses(human, pilot.data);
+  check('a race stating none lets the occupation\'s P.S. category through',
+    both.strength?.category === 'robot' && both.strength?.while === 'In Host Armor', JSON.stringify(both.strength));
+  const mount = mk('mount', 'rcc', 'strength: { category: supernatural }').data;
+  check('a race stating one keeps it in a pairing', combineClasses(mount, pilot.data).strength?.category === 'supernatural');
+
+  const world = {};
+  new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(world, world);
+  const D = world.derive;
+  check('derive names the same categories class-keys.js does',
+    JSON.stringify(D.strengthCategories) === JSON.stringify(STRENGTH_CATEGORIES), JSON.stringify(D.strengthCategories));
+  // [category, P.S., restrained, punch, power punch, kick, leap kick, carry, lift]
+  const SPOT = [
+    ['robot', 12, '1D6 S.D.C.', '2D6 S.D.C.', '4D6 S.D.C.', '2D6 S.D.C.', '3D6 S.D.C.', 120, 120],
+    ['robot', 18, '2D6 S.D.C.', '1 M.D.', '1D6 M.D.', '1D4 M.D.', '2D4 M.D.', 450, 450],
+    ['robot', 28, '1D4 M.D.', '1D6 M.D.', '2D6 M.D.', '2D4 M.D.', '2D8 M.D.', 700, 700],
+    ['robot', 40, '1D4 M.D.', '2D6 M.D.', '4D6 M.D.', '3D8 M.D.', '5D8 M.D.', 1000, 1000],
+    ['robot', 55, '2D6 M.D.', '6D6 M.D.', '2D6x10 M.D.', '6D8 M.D.', '2D6x10 M.D.', 1375, 1375],
+    ['supernatural', 15, '1D6 S.D.C.', '4D6 S.D.C.', '1D4 M.D.', '4D6 S.D.C.', '1D4 M.D.', 150, 300],
+    ['supernatural', 24, '4D6 S.D.C.', '2D6 M.D.', '4D6 M.D.', '2D6 M.D.', '4D6 M.D.', 1200, 2400],
+    ['supernatural', 33, '5D6 S.D.C.', '4D6 M.D.', '1D4x10 M.D.', '4D6 M.D.', '1D4x10 M.D.', 1650, 3300],
+    ['supernatural', 45, '1D6x10 S.D.C.', '6D6 M.D.', '2D4x10 M.D.', '6D6 M.D.', '2D4x10 M.D.', 2250, 4500],
+  ];
+  for (const [category, ps, restrained, punch, power, kick, leap, carry, lift] of SPOT) {
+    const got = D.strengthCategory({ category }, ps);
+    check(`${category} P.S. ${ps} reads the printed row`,
+      got && got.restrained === restrained && got.punch === punch && got.power_punch === power
+        && got.kick === kick && got.leap_kick === leap && got.carry_lbs === carry && got.lift_lbs === lift,
+      JSON.stringify(got));
+  }
+  check('a P.S. above the printed 60 reads the 51-60 row',
+    D.strengthCategory({ category: 'robot' }, 70)?.punch === '6D6 M.D.');
+  check('`while` is carried for the sheet\'s heading',
+    D.strengthCategory(pilot.data.strength, 22)?.while === 'In Host Armor');
+  check('a class without the key gets nothing, and its combat block is unchanged',
+    D.strengthCategory(undefined, 22) === null && D.strengthCategory({}, 22) === null
+      && JSON.stringify(Object.keys(D.combat({ PS: 22 }, null, null))) === JSON.stringify(['attacks', 'initiative',
+        'strike', 'parry', 'dodge', 'roll', 'pull_punch', 'perception', 'damage_bonus', 'run_yards_per_melee'])
+      && D.combat({ PS: 22 }, null, null).damage_bonus === 7);
+
+  const sheetSrc = readFileSync(join(repoRoot, 'apps', 'character-sheet', 'sheet.js'), 'utf8');
+  check('the sheet prints the category line in its Combat box, from the effective P.S.',
+    /\+ strengthLine\(derive\.strengthCategory\(cls\.strength, effAttrs\.PS\)\)/.test(sheetSrc));
+  check('and heads it with the class\'s `while` when it states one',
+    /const head = `\$\{s\.while \? escHtml\(s\.while\)/.test(sheetSrc));
 }
 
 }

@@ -199,7 +199,18 @@ export const CLASS_KEYS = [
   // Race and Occupation steps filter on and the guided quiz scores. The
   // vocabulary and its validation are CLASS_TAGS in js/parser.js.
   'tags',
+  // A P.S. of another category than the ordinary chart - `strength: {
+  // category: robot|supernatural, while: "In Host Armor" }` - for Splicers'
+  // Robot and Supernatural P.S. (printed 171-172). Validated in js/parser.js,
+  // carried race-first by combineClasses, read off its table by
+  // derive.strengthCategory and printed by the sheet's Combat box.
+  'strength',
 ];
+
+// The categories `strength.category` may name. derive.js holds each one's
+// table (it is a classic script and cannot import this); smoke pins the two
+// lists equal. Splicers prints no Augmented category, so there is none.
+export const STRENGTH_CATEGORIES = ['robot', 'supernatural'];
 
 // Produced by the parser from the body, never written by hand. A class that
 // states one in its frontmatter is not refused for it - the body wins.
@@ -243,6 +254,9 @@ export const CLASS_MERGE = {
   attribute_dice: 'race-first', hit_points_base: 'race-first', sdc_base: 'race-first',
   mdc_base: 'race-first', ppe_base: 'race-first', starting_money: 'race-first',
   horror_factor: 'race-first', second_form: 'race-first',
+  // A P.S. category is the body's, like the Horror Factor: a Splicers pilot
+  // states it in the occupation, which a race stating none lets through.
+  strength: 'race-first',
   // The stricter of the two, key by key.
   attribute_requirements: 'custom', attribute_maximums: 'custom',
   // Read by compose.js off the occupation, then the race, before they combine.

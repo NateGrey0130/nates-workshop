@@ -58,6 +58,85 @@
     return r.cap == null ? out : Math.min(out, r.cap);
   }
 
+  // ─── Robot and Supernatural P.S. ───
+  //
+  // A class may state that its P.S. is of another CATEGORY than the ordinary
+  // chart above: `strength: { category: robot|supernatural, while: <text> }`
+  // (js/parser.js validates it). Those categories do not add to the damage
+  // bonus - they replace a human's punch with the book's per-band damage, in
+  // S.D.C. or M.D., and change how much the character can carry. The ordinary
+  // chart is untouched and still drives `damage_bonus`, which the book adds to
+  // S.D.C. attacks only.
+  //
+  // Read off Splicers printed 171 (Robot P.S.) and 172 (Supernatural P.S.),
+  // rendered rather than read off the text layer, which turns "18+" into "IS+".
+  // Where the book prints a die with no unit (Robot 26-30's full punch,
+  // Supernatural 51-60's punch and power punch), the unit is M.D.: every other
+  // cell of those rows and the rows either side is M.D. The book's tables stop
+  // at 60; a P.S. above that reads the 51-60 row rather than nothing.
+  // `kick` / `leap_kick` are the Robot rows' own; a Supernatural row prints
+  // "punch or kick" and "power punch or leap kick", so they are those cells.
+  const band = (min, max, restrained, punch, power_punch, kick, leap_kick) =>
+    ({ min, max, restrained, punch, power_punch, kick, leap_kick });
+  const STRENGTH_CATEGORIES = {
+    robot: {
+      label: 'Robot P.S.',
+      bands: [
+        band(0, 15, '1D6 S.D.C.', '2D6 S.D.C.', '4D6 S.D.C.', '2D6 S.D.C.', '3D6 S.D.C.'),
+        band(16, 20, '2D6 S.D.C.', '1 M.D.', '1D6 M.D.', '1D4 M.D.', '2D4 M.D.'),
+        band(21, 25, '6D6 S.D.C.', '1D4 M.D.', '2D4 M.D.', '1D6 M.D.', '2D4 M.D.'),
+        band(26, 30, '1D4 M.D.', '1D6 M.D.', '2D6 M.D.', '2D4 M.D.', '2D8 M.D.'),
+        band(31, 35, '1D4 M.D.', '1D6 M.D.', '4D4 M.D.', '2D8 M.D.', '4D8 M.D.'),
+        band(36, 40, '1D4 M.D.', '2D6 M.D.', '4D6 M.D.', '3D8 M.D.', '5D8 M.D.'),
+        band(41, 50, '1D6 M.D.', '3D6 M.D.', '1D6x10 M.D.', '5D8 M.D.', '1D8x10 M.D.'),
+        band(51, 60, '2D6 M.D.', '6D6 M.D.', '2D6x10 M.D.', '6D8 M.D.', '2D6x10 M.D.'),
+      ],
+      // "Robots with a P.S. of 18+ can lift and carry 25 times their P.S.
+      // attribute ... Robot P.S. below 18 is equivalent to normal human
+      // strength ... P.S. x10 in lbs." (printed 171). One figure for both.
+      carry: (ps) => ps * (ps >= 18 ? 25 : 10),
+      lift: (ps) => ps * (ps >= 18 ? 25 : 10),
+    },
+    supernatural: {
+      label: 'Supernatural P.S.',
+      bands: [
+        band(0, 15, '1D6 S.D.C.', '4D6 S.D.C.', '1D4 M.D.', '4D6 S.D.C.', '1D4 M.D.'),
+        band(16, 20, '3D6 S.D.C.', '1D6 M.D.', '2D6 M.D.', '1D6 M.D.', '2D6 M.D.'),
+        band(21, 25, '4D6 S.D.C.', '2D6 M.D.', '4D6 M.D.', '2D6 M.D.', '4D6 M.D.'),
+        band(26, 30, '5D6 S.D.C.', '3D6 M.D.', '6D6 M.D.', '3D6 M.D.', '6D6 M.D.'),
+        band(31, 35, '5D6 S.D.C.', '4D6 M.D.', '1D4x10 M.D.', '4D6 M.D.', '1D4x10 M.D.'),
+        band(36, 40, '6D6 S.D.C.', '5D6 M.D.', '1D6x10 M.D.', '5D6 M.D.', '1D6x10 M.D.'),
+        band(41, 50, '1D6x10 S.D.C.', '6D6 M.D.', '2D4x10 M.D.', '6D6 M.D.', '2D4x10 M.D.'),
+        band(51, 60, '1D6 M.D.', '1D6x10 M.D.', '2D6x10 M.D.', '1D6x10 M.D.', '2D6x10 M.D.'),
+      ],
+      // "those with a Supernatural P.S. of 18 or higher can carry 50 times
+      // their P.S. ... 17 or less are equal to humans; P.S. x10 in pounds",
+      // and lifting is TWICE carrying (printed 172-173: P.S. 24 carries 1200,
+      // lifts 2400).
+      carry: (ps) => ps * (ps >= 18 ? 50 : 10),
+      lift: (ps) => 2 * ps * (ps >= 18 ? 50 : 10),
+    },
+  };
+
+  // The book's numbers for `ps` on a category's table, or null for a category
+  // no table names or a P.S. that is not a number. `while` is passed through
+  // for the sheet's heading.
+  function strengthCategory(strength, ps) {
+    const category = strength?.category;
+    if (!Object.hasOwn(STRENGTH_CATEGORIES, category)) return null;
+    if (typeof ps !== 'number' || !Number.isFinite(ps)) return null;
+    const t = STRENGTH_CATEGORIES[category];
+    const v = Math.max(0, Math.floor(ps));
+    const hit = t.bands.find((b) => v >= b.min && v <= b.max) || t.bands[t.bands.length - 1];
+    const { min, max, ...damage } = hit;
+    return {
+      category, label: t.label, ps: v,
+      while: typeof strength.while === 'string' && strength.while.trim() ? strength.while.trim() : null,
+      ...damage,
+      carry_lbs: t.carry(v), lift_lbs: t.lift(v),
+    };
+  }
+
   // P.P. drives strike, parry, and dodge. P.S. drives damage.
   function deriveCombat(attrs = {}) {
     const pp = chart('pp_combat', attrs.PP);
@@ -537,6 +616,10 @@
       }
       return out;
     },
+    // A class's Robot or Supernatural P.S. read off its table (see
+    // STRENGTH_CATEGORIES); null for a class that states none.
+    strengthCategory,
+    strengthCategories: Object.keys(STRENGTH_CATEGORIES),
     // Shared so the powers picker gates on the same ordering the saves use.
     meetsTier,
     tiers: TIERS,
