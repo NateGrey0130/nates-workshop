@@ -216,8 +216,8 @@ export function handToHandBlock(cls, name, { kind = 'related', on = false, held 
 // actions, "That's it." A non-combat action is anything but fighting:
 // driving, locking a door, hiding, helping others.
 //
-// Keyed by the class's `system`, so another game that prints one adds an
-// entry here. Each entry is cumulative from the level it names, in the same
+// Splicers prints the same schedule (p.214). Keyed by the class's `system`,
+// so another game that prints one adds an entry here. Each entry is cumulative from the level it names, in the same
 // shape as a style's `level_bonuses`; `attacks_base` states the number the
 // way a style's does, and `non_combat_actions` is a combat key of its own that
 // the sheet prints only when it is there. Read by bonusesFromSkills
@@ -226,6 +226,15 @@ export function handToHandBlock(cls, name, { kind = 'related', on = false, held 
 // named "No Hand to Hand".
 const NO_STYLE_SCHEDULE = {
   'dead-reign': [
+    { level: 1, combat: { attacks_base: 1, non_combat_actions: 2 } },
+    { level: 3, combat: { attacks_base: 1, dodge: 1, non_combat_actions: 1 } },
+    { level: 6, combat: { non_combat_actions: 2 } },
+    { level: 9, combat: { attacks_base: 1, non_combat_actions: 1 } },
+  ],
+  // Splicers p.214 prints the same table word for word. Its p.210 prose gives
+  // the extra attacks at "levels 1, 6, and 12" instead; the table wins (taken
+  // 2026-12-20; not taken: the p.210 prose).
+  splicers: [
     { level: 1, combat: { attacks_base: 1, non_combat_actions: 2 } },
     { level: 3, combat: { attacks_base: 1, dodge: 1, non_combat_actions: 1 } },
     { level: 6, combat: { non_combat_actions: 2 } },
