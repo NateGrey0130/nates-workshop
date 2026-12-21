@@ -677,6 +677,10 @@ th {
    specificity instead. */
 .pick-refused { opacity: 0.6; border-style: dashed; }
 .pick-refused:hover { transform: none; border-color: var(--border); }
+/* The Martial Arts step's per-form power headings (plan sys-04 row 11). Each
+   follows the card grid of the form before it, which ends flush, so without a
+   top margin the heading reads as the last card's caption. */
+.martial-power-head { margin: 28px 0 12px; }
 /* The system and class cards are <button>s. They were `<div onclick>`, which no
    keyboard can reach, and they are steps 1 and 2 — so the wizard could not be
    BEGUN without a mouse. A button brings its own defaults with it (centred

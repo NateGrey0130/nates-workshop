@@ -4568,7 +4568,7 @@ function martialPowersHtml() {
           row.form ? ` · ${esc(row.form)} only` : ''}${row.min_level ? ` · level ${row.min_level}+` : ''}</span>
         ${why ? `<span class="pick-blurb warn">${esc(why)}</span>` : ''}</button>`;
     }).join('');
-    return `<h4>${esc(b.label)} <span class="muted small">${n} of ${b.count} · ${
+    return `<h4 class="martial-power-head">${esc(b.label)} <span class="muted small">${n} of ${b.count} · ${
       esc(b.categories.map(powerCategoryLabel).join(', ') || 'no category')}</span></h4>
       ${opts.length ? `<div class="grid">${cards}</div>`
         : '<p class="small attr-note">No power of these categories is in the catalog yet.</p>'}`;
