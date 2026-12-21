@@ -274,6 +274,53 @@ export const CATALOGS = {
       { name: 'source_book', label: 'Source book', type: 'text' },
     ],
   },
+  // Ninjas & Superspies' martial art forms and Mystic China's (migration 098,
+  // ruling of 2026-12-20). A catalog of its own rather than `skills` rows named
+  // `Hand to Hand: <Form>`, whose names collide with ten Rifts-only skills.
+  //
+  // THE TABLE IS UNIQUE (name, system) AND `uniqueField` IS ONE COLUMN, so it
+  // is `name`: the clash check, the rename redirect and the pair dismissal read
+  // a name. Nothing stores a form yet, so no redirect can be ambiguous; when one
+  // name is printed by two games, a stored `key` as morphus has is the fix.
+  // `system` is required here for the same reason: a NULL system is distinct
+  // from every other NULL, so UNIQUE (name, system) would not hold.
+  //
+  // The JSON columns are `longtext` rather than `bonuses`: `validateBonuses`
+  // refuses `pools.chi`, which a form's one-time bonuses carry. The schema
+  // CHECKs each one json_valid, and rows.js reports that refusal as a 422.
+  martialArtForms: {
+    table: 'martial_art_forms',
+    label: 'Martial art forms',
+    displayField: 'name',
+    uniqueField: 'name',
+    hasSource: true,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'system', label: 'System', type: 'select', options: [...GAME_SYSTEMS], required: true },
+      { name: 'exclusive', label: 'Exclusive', type: 'bool', blankAs: 0,
+        help: 'Ticked when the form allows no second form.' },
+      { name: 'years', label: 'Years of study', type: 'int',
+        help: 'As a primary form. Blank when the book does not say.' },
+      { name: 'secondary_years', label: 'Years as secondary', type: 'int',
+        help: 'Blank when the form is not offered as a secondary form.' },
+      { name: 'level_bonuses', label: 'Level table', type: 'longtext',
+        help: 'JSON, the skills level_bonuses shape: [{"level":1,"attacks_base":4,"parry":3}, ...]. '
+          + 'attacks_base is the TOTAL at level 1.' },
+      { name: 'bonuses', label: 'One-time bonuses', type: 'longtext',
+        help: 'JSON, a class bonuses block: {"attributes":{"PP":2},"pools":{"chi":10,"sdc":20},"chi_multiplier":2}.' },
+      { name: 'power_categories', label: 'Power categories', type: 'json_list', of: 'string',
+        help: 'JSON list of martial art power categories: ["atemi","chi_mastery"].' },
+      { name: 'power_picks', label: 'Power picks', type: 'longtext',
+        help: 'JSON, level to how many powers: {"1":2,"4":1}.' },
+      { name: 'requirements', label: 'Requirements', type: 'longtext',
+        help: 'JSON, on unmodified attributes: {"PP":12,"PE":10}.' },
+      { name: 'skills_included', label: 'Skills included', type: 'longtext' },
+      { name: 'description', label: 'Description', type: 'longtext' },
+      { name: 'variant_note', label: 'Variant note', type: 'longtext',
+        help: 'What a different book prints instead.' },
+      { name: 'source_book', label: 'Source book', type: 'text' },
+    ],
+  },
 
   // The Morphus tables: one row per ENTRY of Nightbane's 19 percentile tables
   // (printed 91-106), plus an `intro` row per table. Migration 068, survey D5.

@@ -29,6 +29,7 @@ export const CATALOG_KEYS = {
   enchantments: ['slug'], totems: ['slug'],
   skills: ['name'], spells: ['name'], psionic_powers: ['name'],
   super_abilities: ['name'], talents: ['name'], martial_art_powers: ['name'],
+  martial_art_forms: ['name', 'system'],
   morphus_characteristics: ['key'],
   skill_system_bases: ['skill_name', 'system'],
 };
