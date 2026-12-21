@@ -52,7 +52,7 @@ import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupa
 
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
-         convertsToMdc, convertedMdcBounds } from './leveling.js';
+         convertsToMdc, convertedMdcBounds, chiBaseFor } from './leveling.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
 // `js/leveling.js` so the wizard can read the same implementation - it cannot
@@ -809,6 +809,15 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
             + `at level ${level}` + (enforcePools ? ' - reroll it on the Review step' : '') };
         (enforcePools ? violations : warnings).push(finding);
       }
+    }
+    // Chi (N&S p16) is judged only for being there at all: a class whose game
+    // gives no Chi and that states no `chi_base` has no roll behind one. Its
+    // RANGE is not judged, because it is read off P.E. after bonuses and the
+    // forms held, which this validator is not handed.
+    if (pools.chi_max != null && Number.isFinite(Number(pools.chi_max)) && chiBaseFor(cls) == null) {
+      const finding = { rule: 'pool_out_of_range', field: 'chi_max', value: Number(pools.chi_max),
+        message: `chi_max is ${pools.chi_max}; this class has no Chi (its game gives none and it states no chi_base)` };
+      (enforcePools ? violations : warnings).push(finding);
     }
   }
 

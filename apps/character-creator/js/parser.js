@@ -811,7 +811,11 @@ const BONUS_ATTRS = ATTRIBUTES;
 // rolled once and stored as `*_max`, so the bonus is rolled with the base and
 // folded into that number. A dice bonus re-evaluated every render would change
 // the character's maximum under them.
-export const POOL_BONUS_KEYS = POOL_KEYS;
+//
+// Chi is a bonus key and not one of POOL_KEYS: a class or a martial art form
+// adds to it (N&S p16), and leveling.js rollStartingChi rolls it on its own
+// rather than beside the five.
+export const POOL_BONUS_KEYS = [...POOL_KEYS, 'chi'];
 
 // The three groups a bonus can land in. `combat` and `saves` deliberately do
 // not enumerate their keys: both are open sets that derive.js grows, and a
@@ -1937,6 +1941,16 @@ export function parseClassMarkdown(text) {
       errors.push('mdc_from_hp_sdc is a flag and may only be true; omit it otherwise');
     } else if (data.mdc_base != null) {
       warnings.push('mdc_from_hp_sdc is set beside an mdc_base, which wins; the flag does nothing');
+    }
+  }
+  // Chi's own formula, replacing the game's default (leveling.js
+  // CHI_BY_SYSTEM). Refused when no roll can be read from it, because the
+  // wizard would otherwise give the class no Chi at all, silently.
+  if (data.chi_base != null) {
+    const probe = { IQ: 10, ME: 10, MA: 10, PS: 10, PP: 10, PE: 10, PB: 10, Spd: 10 };
+    if (poolFormulaBounds(data.chi_base, probe) == null) {
+      errors.push(`chi_base ${JSON.stringify(data.chi_base)} is not a formula a roll can be read from `
+        + '(a number, dice, or an attribute plus dice, as ppe_base)');
     }
   }
   // A Horror Factor the character PROJECTS - BOOK-INGEST-AUDIT F75. NOT the
