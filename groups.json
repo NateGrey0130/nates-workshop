@@ -75,7 +75,7 @@
         "gear", "enchantments", "vehicles", "vehicle_locations", "vehicle_weapons", "totems",
         "character_items", "character_vehicles", "imported_classes", "skills",
         "skill_system_bases", "spells", "psionic_powers", "psionic_system_costs",
-        "super_abilities", "talents", "morphus_characteristics", "notable_npcs",
+        "super_abilities", "talents", "martial_art_powers", "morphus_characteristics", "notable_npcs",
         "stat_attacks", "creatures", "creature_locations", "catalog_redirects", "play_events", "data_script_runs",
         "catalog_pair_dismissals", "character_drafts", "table_sessions"
       ]

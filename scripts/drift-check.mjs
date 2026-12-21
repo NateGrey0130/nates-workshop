@@ -256,8 +256,10 @@ console.log(`caches:       ${presentSlugs.length} of ${registeredSlugs.length} r
 // a name absent from the cited book's text is a mistranscription worth seeing.
 // `creatures` is in for the same reason (migration 074): its `name` is the
 // heading the book prints over the species' stat block - "Feathered Death".
+// `martial_art_powers` too (migration 096): its `name` is the heading the book
+// prints over each power's entry, as a Talent's is.
 const CITATION_TABLES = ['spells', 'psionic_powers', 'skills', 'super_abilities', 'talents',
-  'morphus_characteristics', 'notable_npcs', 'creatures'];
+  'martial_art_powers', 'morphus_characteristics', 'notable_npcs', 'creatures'];
 const citationRows = new Map();   // slug -> [{ table, name }]
 for (const table of CITATION_TABLES) {
   for (const r of d1(`SELECT name, source_book FROM ${table} WHERE source_book IS NOT NULL`)) {

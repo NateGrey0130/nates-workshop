@@ -228,6 +228,52 @@ export const CATALOGS = {
       { name: 'source_book', label: 'Source book', type: 'text' },
     ],
   },
+  // Ninjas & Superspies' Martial Art Powers and Mystic China's (migration 096,
+  // ruling of 2026-12-20). A catalog of its own rather than `special_abilities`
+  // copies on every class, or rows in `super_abilities`, whose tier cannot say
+  // atemi or zenjoriki. No rows and no picker yet; the data plans fill it.
+  martialArtPowers: {
+    table: 'martial_art_powers',
+    label: 'Martial art powers',
+    displayField: 'name',
+    uniqueField: 'name',
+    hasSource: true,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      // allowOther for the reason talents' tier has it: a later book may print
+      // a division these do not cover, and a stored value must never be
+      // silently rewritten to fit the list.
+      { name: 'category', label: 'Category', type: 'select', allowOther: true,
+        options: ['invisibility', 'atemi', 'body_hardening', 'chi_mastery', 'techniques',
+          'special_kata', 'zenjoriki', 'advanced_atemi', 'advanced_chi_mastery',
+          'demon_hunter_body_hardening', 'chi_kata'] },
+      { name: 'polarity', label: 'Chi polarity', type: 'select', allowOther: true,
+        options: ['automatic', 'positive', 'negative', 'either'],
+        help: 'Blank when the book does not say.' },
+      { name: 'chi_cost', label: 'Chi', type: 'int',
+        help: 'Blank when the power costs no Chi.' },
+      { name: 'chi_note', label: 'Chi varies', type: 'text',
+        help: 'Blank for a flat cost. Otherwise the cost in a few words.' },
+      { name: 'form', label: 'Form', type: 'text',
+        help: 'Blank for any martial art form. A kata printed inside one form names it.' },
+      { name: 'alignment', label: 'Alignment', type: 'text',
+        help: 'A restriction the book prints, in its words. Blank for none.' },
+      { name: 'min_level', label: 'Minimum level', type: 'int',
+        help: 'Blank when the power has no level gate.' },
+      { name: 'system', label: 'System', type: 'select', options: [...GAME_SYSTEMS, 'both'],
+        help: 'Blank means unrestricted — offered to characters in any system.' },
+      // Same field names as talents and super abilities, so the sheet renders
+      // them the same way.
+      { name: 'range', label: 'Range', type: 'text' },
+      { name: 'duration', label: 'Duration', type: 'text' },
+      { name: 'damage', label: 'Damage', type: 'text' },
+      { name: 'saving_throw', label: 'Saving throw', type: 'text' },
+      { name: 'description', label: 'Description', type: 'longtext' },
+      { name: 'variant_note', label: 'Variant note', type: 'longtext',
+        help: 'What a different book prints instead.' },
+      { name: 'source_book', label: 'Source book', type: 'text' },
+    ],
+  },
 
   // The Morphus tables: one row per ENTRY of Nightbane's 19 percentile tables
   // (printed 91-106), plus an `intro` row per table. Migration 068, survey D5.

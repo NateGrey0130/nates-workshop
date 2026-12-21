@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   // ETag is a hash of the BODY, so the two answers cache apart on their own.
   const system = new URL(request.url).searchParams.get('system') || null;
 
-  const [skills, spells, psionics, supers, talents, enchantments, totems, systemBases, psionicCosts] = await Promise.all([
+  const [skills, spells, psionics, supers, talents, martialPowers, enchantments, totems, systemBases, psionicCosts] = await Promise.all([
     // source_book rides along in all three so the pickers can filter on it —
     // typing "rifts main" should narrow a list the same way a name does.
     // `bonuses` travels with the row so the wizard can apply what a skill grants
@@ -81,6 +81,17 @@ export async function onRequestGet({ request, env }) {
               form_required, prerequisite, system, source_book, range, duration
          FROM talents ORDER BY tier, name`
     ).all(),
+    // Martial Art Powers (migration 096): Ninjas & Superspies' and Mystic
+    // China's. NO `description`, for the reason the catalogs above give. The
+    // table is empty until the data plans fill it, and nothing picks from it
+    // yet; it boots with the other powers so the picker that comes later needs
+    // no change here. `category`, `polarity`, `form` and `min_level` are what
+    // such a picker would gate on, and the Chi cost what it would show.
+    env.DB.prepare(
+      `SELECT name, category, polarity, chi_cost, chi_note, form, alignment, min_level,
+              system, source_book, range, duration, damage
+         FROM martial_art_powers ORDER BY category, name`
+    ).all(),
     // Enchantments are small - 62 rows carrying about 5KB of description text,
     // production, 2026-09-05 - and the SHEET is what needs them: an item
     // carries slugs, and a slug without its definition renders as a slug.
@@ -133,6 +144,7 @@ export async function onRequestGet({ request, env }) {
     psionicSystemCosts: psionicCosts.results,
     superAbilities: supers.results,
     talents: talents.results,
+    martialArtPowers: martialPowers.results,
     // `bonuses` is stored as a JSON string, decoded here so every caller does
     // not have to remember to - the same courtesy `systems` gets above.
     enchantments: enchantments.results.map((e) => ({
