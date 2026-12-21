@@ -679,8 +679,13 @@ th {
 .pick-refused:hover { transform: none; border-color: var(--border); }
 /* The Martial Arts step's per-form power headings (plan sys-04 row 11). Each
    follows the card grid of the form before it, which ends flush, so without a
-   top margin the heading reads as the last card's caption. */
-.martial-power-head { margin: 28px 0 12px; }
+   top margin the heading reads as the last card's caption. It sits under the
+   step's own h3 (14px/600), so it is set at the h3's size, not the browser's
+   larger h4: seen in a browser (row 11b), the default made each form's heading
+   outrank the section it belongs to. The section title gets the larger gap,
+   so the powers read as one block apart from the forms above them. */
+.panel .martial-powers-title { margin-top: 32px; }  /* .panel, to outrank `.panel h3` */
+.martial-power-head { margin: 20px 0 10px; font-size: 14px; font-weight: 600; }
 /* The system and class cards are <button>s. They were `<div onclick>`, which no
    keyboard can reach, and they are steps 1 and 2 — so the wizard could not be
    BEGUN without a mouse. A button brings its own defaults with it (centred

@@ -4573,7 +4573,7 @@ function martialPowersHtml() {
       ${opts.length ? `<div class="grid">${cards}</div>`
         : '<p class="small attr-note">No power of these categories is in the catalog yet.</p>'}`;
   };
-  return `<h3>Martial Art Powers <span class="muted small">at level 1</span></h3>
+  return `<h3 class="martial-powers-title">Martial Art Powers <span class="muted small">at level 1</span></h3>
     ${granted.length ? `<p class="small">Granted with the category: ${granted.map((g) =>
       `<b>${esc(g.row.name)}</b> <span class="muted">(${esc(g.form)})</span>`).join(', ')}.</p>` : ''}
     ${buckets.map(grid).join('')}
