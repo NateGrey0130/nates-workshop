@@ -79,6 +79,9 @@ export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',
   'attribute_requirements', 'attribute_maximums', 'attribute_dice',
   'hit_points_base', 'sdc_base', 'mdc_base', 'ppe_base',
+  // Chi, a formula like ppe_base, where a class's book overrides its game's
+  // default (leveling.js CHI_BY_SYSTEM; N&S p16, Mystic China printed 7).
+  'chi_base',
   // The book's O.C.C. grouping for a class that prints no S.D.C. formula:
   // compose.js rolls 3D6 for true and 1D6 for false. Since 2026-09-25; it was
   // a map in compose.js before that.
@@ -205,6 +208,16 @@ export const CLASS_KEYS = [
   // carried race-first by combineClasses, read off its table by
   // derive.strengthCategory and printed by the sheet's Combat box.
   'strength',
+  // How many martial art forms a class studies and from which forms (Ninjas &
+  // Superspies p47-55; the `martial_art_forms` catalog, migration 098):
+  // `martial_arts: { forms: 1|2, from, exclusive_allowed, secondary_from,
+  // agent_only, extra_power_picks, form_level }`. Validated by
+  // validateMartialArts in js/parser.js; a held form's numbers reach combat
+  // through bonusesFromSkills and combatPerForm (js/combine.js). Ruling of
+  // 2026-12-20: a class key over the catalog, not `special_abilities` choice
+  // groups. `form_level` and `extra_power_picks` are validated here and read
+  // by the plan's later rows.
+  'martial_arts',
 ];
 
 // The categories `strength.category` may name. derive.js holds each one's
@@ -252,7 +265,7 @@ export const CLASS_MERGE = {
   // "<race> <occupation>".
   name: 'custom',
   attribute_dice: 'race-first', hit_points_base: 'race-first', sdc_base: 'race-first',
-  mdc_base: 'race-first', ppe_base: 'race-first', starting_money: 'race-first',
+  mdc_base: 'race-first', ppe_base: 'race-first', chi_base: 'race-first', starting_money: 'race-first',
   horror_factor: 'race-first', second_form: 'race-first',
   // A P.S. category is the body's, like the Horror Factor: a Splicers pilot
   // states it in the occupation, which a race stating none lets through.
@@ -285,6 +298,8 @@ export const CLASS_MERGE = {
   pairing_skills: 'race', pairing_counts: 'race',
   supersedes_race: 'flag', ignores_style_attacks: 'flag', mdc_from_hp_sdc: 'flag',
   totem: 'occupation-first',
+  // The forms a character studies are taught: the occupation's, as a totem.
+  martial_arts: 'occupation-first',
   // The race's page is the character's; the occupation's body is its own page.
   lore: 'race', gm_notes: 'race', sections: 'race',
 };

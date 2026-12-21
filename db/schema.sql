@@ -121,6 +121,14 @@ CREATE TABLE IF NOT EXISTS characters (
   -- erase it. Migration 065, BOOK-INGEST-AUDIT F101.
   ppe_base_spent INTEGER NOT NULL DEFAULT 0,
   isp_max INTEGER, isp_current INTEGER,
+  -- Chi, the Ninjas & Superspies pool that converts to neither of the two
+  -- above (N&S p16, p166), and which way it runs. Migration 099.
+  chi_max INTEGER, chi_current INTEGER,
+  chi_polarity TEXT CHECK (chi_polarity IS NULL OR chi_polarity IN ('positive', 'negative')),
+  -- JSON: the martial art forms studied, Primary and Secondary (N&S p47):
+  -- [{ "name", "role": "primary"|"secondary", "form_level": null|int }].
+  -- `[]` = none. Migration 099.
+  martial_arts TEXT NOT NULL DEFAULT '[]',
   -- Sheet sections stored as JSON rather than ~40 scalar columns, because the
   -- shapes are sparse and this file only ever CREATEs. See db/migrations/ for
   -- the one-shot ALTERs that add these to an existing database.
@@ -168,6 +176,11 @@ WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'kind')
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '091-characters-soft-delete.sql'
 WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'deleted_at');
+
+-- 099 the same way, on the last of its four columns.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '099-character-chi-and-forms.sql'
+WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'martial_arts');
 
 CREATE TABLE IF NOT EXISTS journal_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1218,6 +1231,82 @@ CREATE INDEX IF NOT EXISTS idx_talents_tier ON talents (tier);
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '063-talents.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'talents');
+
+-- Martial Art Powers: Ninjas & Superspies' powers and Mystic China's, a catalog
+-- of their own (ruling of 2026-12-20; not taken: `special_abilities` copies on
+-- every class, or rows in `super_abilities`). Migration 097 says what each
+-- column holds. `category` and `polarity` are free text with no CHECK, as
+-- `talents.tier` is.
+CREATE TABLE IF NOT EXISTS martial_art_powers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  category TEXT,                          -- invisibility | atemi | body_hardening | chi_mastery |
+                                          -- techniques | special_kata | zenjoriki, and Mystic
+                                          -- China's advanced_atemi | advanced_chi_mastery |
+                                          -- demon_hunter_body_hardening | chi_kata
+  polarity TEXT,                          -- automatic | positive | negative | either; NULL = not stated
+  chi_cost INTEGER,                       -- NULL = no Chi cost printed
+  chi_note TEXT,                          -- the cost in words when it is not one number
+  form TEXT,                              -- NULL = any form; a kata printed inside one form names it
+  alignment TEXT,                         -- a printed restriction; NULL = none
+  min_level INTEGER,                      -- NULL = no level gate
+  source TEXT NOT NULL DEFAULT 'seed',
+  source_book TEXT,
+  system TEXT,                            -- NULL = unrestricted, as everywhere else
+  -- Field names match `talents` and `super_abilities` on purpose, so the sheet
+  -- renders them the same way.
+  range TEXT,
+  duration TEXT,
+  damage TEXT,
+  saving_throw TEXT,
+  description TEXT,
+  variant_note TEXT                       -- what a different book prints instead
+);
+
+CREATE INDEX IF NOT EXISTS idx_martial_art_powers_category ON martial_art_powers (category);
+
+-- Guarded on the table 097 creates, and placed directly after its CREATE for
+-- the reason 063's line above gives.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '097-martial-art-powers.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_powers');
+
+-- Martial art forms: Ninjas & Superspies' and Mystic China's, a catalog of
+-- their own (ruling of 2026-12-20; not taken: `skills` rows named
+-- `Hand to Hand: <Form>`, whose names collide with ten Rifts-only skills and
+-- which have no place for power picks). Migration 098 says what each column
+-- holds. Keyed on (name, system): a form name may be printed by more than one
+-- game.
+CREATE TABLE IF NOT EXISTS martial_art_forms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  system TEXT,
+  exclusive INTEGER NOT NULL DEFAULT 0 CHECK (exclusive IN (0, 1)),
+  years INTEGER,                          -- as a primary form
+  secondary_years INTEGER,                -- NULL = not offered as a secondary form
+  -- JSON, the skills.level_bonuses shape; `attacks_base` is the TOTAL at level 1
+  level_bonuses TEXT CHECK (level_bonuses IS NULL OR json_valid(level_bonuses)),
+  -- JSON, the class `bonuses` shape, applied once: pools.chi, pools.sdc, chi_multiplier
+  bonuses TEXT CHECK (bonuses IS NULL OR json_valid(bonuses)),
+  -- JSON array of martial_art_powers.category values
+  power_categories TEXT CHECK (power_categories IS NULL OR json_valid(power_categories)),
+  -- JSON object, level -> count: {"1": 2, "4": 1}
+  power_picks TEXT CHECK (power_picks IS NULL OR json_valid(power_picks)),
+  -- JSON, on UNMODIFIED attributes
+  requirements TEXT CHECK (requirements IS NULL OR json_valid(requirements)),
+  skills_included TEXT,
+  source TEXT NOT NULL DEFAULT 'seed',
+  source_book TEXT,
+  description TEXT,
+  variant_note TEXT,                      -- what a different book prints instead
+  UNIQUE (name, system)
+);
+
+-- Guarded on the table 098 creates, and placed directly after its CREATE for
+-- the reason 063's line above gives.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '098-martial-art-forms.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_forms');
 
 -- The Morphus tables: the tenth catalog, one row per ENTRY of the 19 percentile
 -- tables Nightbane prints on 91-106 (154 entries), plus one `intro` row per

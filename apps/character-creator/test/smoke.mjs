@@ -589,7 +589,10 @@ import { run as talentChecks } from './checks/talents.mjs';
 import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs';
 import { run as skillRuleChecks } from './checks/skill-rules.mjs';
 import { run as mosTotemChecks } from './checks/mos-totem.mjs';
+import { run as chiPoolChecks } from './checks/chi-pool.mjs';
+import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
+import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
 // occ_related_skills.schedule recorded these for a long time and nothing read
 // them. The itemisation matters: a grant knows which level earned it.
@@ -1050,7 +1053,10 @@ section('One list of pool keys');
   const { POOL_KEYS } = await import('../js/dice.js');
   const { POOL_BONUS_KEYS: reExported } = await import('../js/parser.js');
   check('five pools, in the order every sheet prints them', POOL_KEYS.join() === 'hp,sdc,mdc,ppe,isp');
-  check('the parser re-exports that list under its old name', reExported === POOL_KEYS);
+  // Plus Chi (N&S p16), which a class or a form adds to and which is rolled on
+  // its own (js/leveling.js rollStartingChi), so it is not one of the five.
+  check('the parser re-exports that list under its old name, and Chi',
+    reExported.join() === [...POOL_KEYS, 'chi'].join(), reExported.join());
 
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : []));
@@ -2053,7 +2059,7 @@ check('parts() separates the attribute half from the class half', (() => {
   // The level is app.js's wiring, so that half stays a text check; the rule
   // that applies the bonus is js/wizard-rules.js's and is run.
   check('and it is the I.Q. bonus on the skills held since level one, read with level-one skills',
-    /function skillsAtLevelOne\(\) \{[\s\S]{0,900}derive\.classBonuses\(skillBonusClass\(1\), 1, rolledAll\(\)\)\)\.iq_skill_bonus_pct[\s\S]{0,200}skillsAtLevelOneFor\(S, \{[^}]*\biq\b/.test(appText));
+    /function skillsAtLevelOne\(\) \{[\s\S]{0,900}derive\.classBonuses\(skillBonusClass\(1\), 1, rolledAll\(\)\), S\.system\)\.iq_skill_bonus_pct[\s\S]{0,200}skillsAtLevelOneFor\(S, \{[^}]*\biq\b/.test(appText));
   {
     const st = { cls: { skills: { occ_skills: [{ name: 'Lore: Demons', base: 40 }] } },
       groupPicks: {}, related: [], secondary: [], attrs: {} };
@@ -3023,6 +3029,10 @@ section('Attribute bonus chart');
     return p.parry.attrs === 1 && p.parry.from_class === 4; // +1 via attribute, +3 direct
   })());
 }
+
+// A game's own chart (Ninjas & Superspies printed 17), and that every other
+// system still reads the one above: checks/attribute-bonus-charts.mjs.
+attributeChartChecks();
 
 // ---------- 1c18. Exceptional attribute rolls ----------
 // Palladium Fantasy 2nd Ed. p.14. Randomness is stubbed so these assert the
@@ -4659,8 +4669,8 @@ x
   check('a pool bonus at_level warns that nothing applies it',
     atLevel.warnings.some((w) => w.includes('is not applied')), atLevel.warnings.join('; '));
 
-  check('the documented pool keys are the five the character has',
-    POOL_BONUS_KEYS.join(',') === 'hp,sdc,mdc,ppe,isp');
+  check('the documented pool keys are the five the character has, and Chi',
+    POOL_BONUS_KEYS.join(',') === 'hp,sdc,mdc,ppe,isp,chi');
 
   // Rolling. Means rather than ranges: hitting both extremes at once is rare
   // enough that a range check would pass on a bonus applied twice.
@@ -5166,9 +5176,10 @@ section('An O.C.C. is warned about what a race will discard (BOOK-INGEST-AUDIT F
   // `strength` joined them on 2026-12-21 (Splicers' Robot / Supernatural P.S.):
   // a P.S. category is the body's, so an O.C.C. stating one beside a race that
   // states another is warned, as for the Horror Factor.
-  check('and the parser still hands exactly those nine to the race',
+  // `chi_base` joined them the same day (N&S p16): the race's where it states one.
+  check('and the parser still hands exactly those ten to the race',
     /for \(const key of keysMergedBy\('race-first'\)\) \{/.test(parser)
-    && mergedBy('race-first').join() === 'attribute_dice,hit_points_base,sdc_base,mdc_base,ppe_base,starting_money,horror_factor,second_form,strength',
+    && mergedBy('race-first').join() === 'attribute_dice,hit_points_base,sdc_base,mdc_base,ppe_base,chi_base,starting_money,horror_factor,second_form,strength',
     mergedBy('race-first').join());
   // `xp_table` rode that loop - and this list - until 2026-09-17, when an
   // occupation's ladder started winning a pairing (Nate's decision in
@@ -5421,6 +5432,12 @@ section('The queue flush runs one at a time');
 }
 
 mosTotemChecks();
+
+// Chi, N&S p16: checks/chi-pool.mjs.
+chiPoolChecks();
+
+// Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
+martialArtChecks();
 
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of

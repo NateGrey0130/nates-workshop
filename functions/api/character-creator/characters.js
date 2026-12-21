@@ -152,8 +152,33 @@ function createTooLarge(b) {
     // endpoints), so a section's size is the one bound on create too. The NPC
     // generator is not held to it: it calls createCharacter, not this, and
     // builds all five from the class and the skill/power catalogs.
-    ...['skills', 'powers', 'abilities', 'attributes', 'second_form'].map((s) => [`The ${s} list`, b[s], TEXT_MAX.section]),
+    ...['skills', 'powers', 'abilities', 'attributes', 'second_form', 'martial_arts'].map((s) => [`The ${s} list`, b[s], TEXT_MAX.section]),
     ['The item list', b.items, TEXT_MAX.section]]);
+}
+
+// The martial art forms a character studies (migration 099, N&S p47): a list
+// of { name, role: 'primary'|'secondary', form_level: null|int }. Returns the
+// list to store, or { error } naming what is wrong. Absent is `[]`, the
+// column's own empty value. The shape is checked here because the column is
+// JSON and nothing downstream would refuse a wrong one; whether the NAME is a
+// `martial_art_forms` row is not, since that catalog has no rows yet.
+function martialArtsProblem(value) {
+  if (value === undefined || value === null) return { list: [] };
+  if (!Array.isArray(value)) return { error: 'martial_arts must be a list' };
+  const list = [];
+  for (const [i, e] of value.entries()) {
+    const name = typeof e?.name === 'string' ? e.name.trim() : '';
+    if (!name) return { error: `martial_arts[${i}].name must be a form name` };
+    if (!['primary', 'secondary'].includes(e.role)) {
+      return { error: `martial_arts[${i}].role must be "primary" or "secondary"` };
+    }
+    const lvl = e.form_level ?? null;
+    if (lvl !== null && !Number.isInteger(lvl)) {
+      return { error: `martial_arts[${i}].form_level must be a whole number or null` };
+    }
+    list.push({ name, role: e.role, form_level: lvl });
+  }
+  return { list };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -195,6 +220,14 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   }
   const notNumbers = storedNumberProblems({ skills: b.skills, attributes: b.attributes });
   if (notNumbers.length) return out({ error: `Not a character: ${notNumbers.join('; ')}` }, 400);
+  // Chi's polarity and the forms studied (migration 099). Refused here rather
+  // than by the column's CHECK, which would surface as a 500.
+  const chiPolarity = b.chi_polarity ?? null;
+  if (chiPolarity !== null && !['positive', 'negative'].includes(chiPolarity)) {
+    return out({ error: 'chi_polarity must be "positive", "negative" or null' }, 400);
+  }
+  const martial = martialArtsProblem(b.martial_arts);
+  if (martial.error) return out({ error: martial.error }, 400);
   const campaign = await once(loads, 'campaign:' + b.campaign_id, () => env.DB
     .prepare('SELECT id, open, system, gm_email FROM campaigns WHERE id = ? AND deleted_at IS NULL').bind(b.campaign_id).first());
   if (!campaign) return out({ error: 'Campaign not found' }, 404);
@@ -338,7 +371,7 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     attributes: b.attributes || {},
     catalog: cls ? await once(loads, 'skill-categories', () => loadSkillCategories(env)) : null,
     powers: b.powers || [],
-    pools: { hp_max: p.hp, sdc_max: p.sdc, mdc_max: p.mdc, ppe_max: p.ppe, isp_max: p.isp },
+    pools: { hp_max: p.hp, sdc_max: p.sdc, mdc_max: p.mdc, ppe_max: p.ppe, isp_max: p.isp, chi_max: p.chi },
     // The F2 hard cap, with the proposal's own tolerance: a pool maximum
     // outside what the class formulas can roll REFUSES the create — unless
     // the creator is the campaign's GM, whose ruling beats a computed number
@@ -362,8 +395,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
        attributes, attribute_bonuses, rolled_bonuses, skills, powers, abilities,
        hp_max, hp_current, sdc_max, sdc_current, mdc_max, mdc_current,
        ppe_max, ppe_current, isp_max, isp_current,
+       chi_max, chi_current, chi_polarity, martial_arts,
        bio, combat, saves, armor, notes, second_form, kind
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id`
   ).bind(
     b.campaign_id, email, b.name, b.class_id, variant, occId, occVariant, mos, totemKept, tier, tier ? psychicShape : null,
@@ -374,6 +408,7 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     JSON.stringify(b.abilities || []),
     p.hp ?? null, p.hp ?? null, p.sdc ?? null, p.sdc ?? null, p.mdc ?? null, p.mdc ?? null,
     p.ppe ?? null, p.ppe ?? null, p.isp ?? null, p.isp ?? null,
+    p.chi ?? null, p.chi ?? null, chiPolarity, JSON.stringify(martial.list),
     JSON.stringify(b.bio || {}), JSON.stringify(b.combat || {}),
     JSON.stringify(b.saves || {}), JSON.stringify(b.armor || []), b.notes ?? null,
     JSON.stringify(secondForm), kind === 'npc' ? 'npc' : 'pc'

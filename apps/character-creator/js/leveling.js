@@ -947,15 +947,82 @@ export function convertedPools(cls, pools, attrs = {}) {
 // conversion is applied last. `psionics` is the block I.S.P. is rolled from:
 // the wizard passes the composed one, since a tier the character rolled can
 // carry it rather than the class.
-export function rollStartingPools(cls, attrs = {}, psionics = cls?.psionics) {
+//
+// `forms` are the martial art form rows the character holds (N&S p47-55): each
+// one's `bonuses.pools` adds ONCE, here at creation, beside the class's - a
+// form's S.D.C. above all. Chi is rollStartingChi's, below. Omitted, nothing
+// changes.
+export function rollStartingPools(cls, attrs = {}, psionics = cls?.psionics, forms = []) {
   const pb = cls?.bonuses?.pools || {};
+  const formPools = (forms || []).map((f) => formBonuses(f)?.pools).filter((p) => p && typeof p === 'object');
+  const with_ = (key) => {
+    const all = [pb[key], ...formPools.map((p) => p[key])].filter((v) => v != null);
+    return all.length ? (all.length === 1 ? all[0] : all) : undefined;
+  };
   return convertedPools(cls, {
-    hp: rollPoolFormula(cls.hit_points_base, attrs, pb.hp),
-    sdc: rollPoolFormula(cls.sdc_base, attrs, pb.sdc),
-    mdc: rollPoolFormula(cls.mdc_base, attrs, pb.mdc),
-    ppe: rollPoolFormula(cls.ppe_base, attrs, pb.ppe),
-    isp: psionics ? rollPoolFormula(psionics.isp_base, attrs, pb.isp) : null,
+    hp: rollPoolFormula(cls.hit_points_base, attrs, with_('hp')),
+    sdc: rollPoolFormula(cls.sdc_base, attrs, with_('sdc')),
+    mdc: rollPoolFormula(cls.mdc_base, attrs, with_('mdc')),
+    ppe: rollPoolFormula(cls.ppe_base, attrs, with_('ppe')),
+    isp: psionics ? rollPoolFormula(psionics.isp_base, attrs, with_('isp')) : null,
   }, attrs);
+}
+
+// CHI - Ninjas & Superspies' third pool beside P.P.E. and I.S.P., and never
+// either of them: it does not convert to or from them (N&S p166). The book
+// states it once for every character: Chi is the P.E. attribute after its
+// bonuses, plus whatever the martial art forms add, times at most ONE
+// multiplier (N&S p16). Mystic China says the same unless a class says
+// otherwise (printed 7).
+//
+// So a system default, with a class override. Ruling of 2026-12-20, taken on
+// the recommendation: a game this map names gives every class Chi from that
+// formula, and a class's own `chi_base` (a formula, as `ppe_base` is) replaces
+// it. Not taken: a `chi_base` written on every class. A game the map does not
+// name has no Chi unless a class states one.
+export const CHI_BY_SYSTEM = { 'ninjas-and-superspies': 'P.E.' };
+
+// The formula a class's Chi is rolled from, or null when it has none.
+export function chiBaseFor(cls) {
+  if (cls?.chi_base != null) return cls.chi_base;
+  return cls?.system && Object.hasOwn(CHI_BY_SYSTEM, cls.system) ? CHI_BY_SYSTEM[cls.system] : null;
+}
+
+// A held form's one-time bonuses. The catalog stores the column as JSON text
+// (`martial_art_forms.bonuses`), so a row read straight from D1 carries a
+// string; a parsed one carries the object.
+function formBonuses(form) {
+  const b = form?.bonuses;
+  if (b && typeof b === 'object') return b;
+  if (typeof b !== 'string' || !b.trim()) return null;
+  try {
+    const v = JSON.parse(b);
+    return v && typeof v === 'object' ? v : null;
+  } catch { return null; }
+}
+
+// The one multiplier Chi takes. N&S p16: forms that each multiply Chi do not
+// compound, so the largest stated wins. 1 when no held form states one.
+export function chiMultiplierOf(forms = []) {
+  let m = null;
+  for (const f of forms || []) {
+    const v = formBonuses(f)?.chi_multiplier;
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0 && (m == null || v > m)) m = v;
+  }
+  return m ?? 1;
+}
+
+// A character's starting Chi: the formula against the ADJUSTED attributes (the
+// caller passes them; this module cannot reach js/derive.js, a classic script),
+// plus the class's `bonuses.pools.chi` and each held form's
+// `bonuses.pools.chi`, times the one multiplier. null for a class with no Chi:
+// a bonus never conjures the pool, as rollPoolFormula has it for every other.
+// What a form does beyond these two keys is not read here.
+export function rollStartingChi(cls, attrs = {}, forms = []) {
+  const bonus = [cls?.bonuses?.pools?.chi, ...(forms || []).map((f) => formBonuses(f)?.pools?.chi)]
+    .filter((v) => v != null);
+  const base = rollPoolFormula(chiBaseFor(cls), attrs, bonus.length ? bonus : null);
+  return base == null ? null : Math.floor(base * chiMultiplierOf(forms));
 }
 
 // Step 5 is "Equipment AND Money" (p.22): the sum of coin a class starts with,
@@ -991,9 +1058,44 @@ export function convertedMdcBounds(cls, attrs = {}, level = 1) {
   return { min: min + (bonus?.min ?? 0), max: max + (bonus?.max ?? 0) };
 }
 
+// The P.E. a class's `bonuses.at_level` steps add for crossing (fromLevel,
+// toLevel]: the FLAT numbers only. A dice step is rolled once at creation and
+// stored folded into `attribute_bonuses` (derive.js diceBonuses), so the share
+// one level contributes cannot be read back out here.
+export function peGainedBetween(cls, fromLevel, toLevel) {
+  let gain = 0;
+  for (const step of cls?.bonuses?.at_level || []) {
+    if (typeof step?.level !== 'number' || step.level <= fromLevel || step.level > toLevel) continue;
+    for (const v of [step.attributes?.PE].flat()) {
+      if (typeof v === 'number' && Number.isFinite(v)) gain += v;
+    }
+  }
+  return gain;
+}
+
+// What a level-up adds to chi_max: the Chi formula read at the P.E. before and
+// after the crossed levels' bonuses (its floor both times, so any dice in it
+// cancel and only the attribute's share moves), times the held forms' one
+// multiplier. 0 for a character with no Chi or a level that moves no P.E.
+function chiGrowth(character, cls, fromLevel, toLevel, forms = []) {
+  if (character?.chi_max == null) return 0;
+  const gain = peGainedBetween(cls, fromLevel, toLevel);
+  if (!gain) return 0;
+  // A character holding Chi on a class that states none (a G.M.'s doing) reads
+  // the book's own rule, P.E.
+  const formula = chiBaseFor(cls) ?? CHI_BY_SYSTEM['ninjas-and-superspies'];
+  const pe = Number(character.attributes?.PE) || 0;
+  const before = poolFormulaBounds(formula, { PE: pe }, null);
+  const after = poolFormulaBounds(formula, { PE: pe + gain }, null);
+  if (!before || !after) return 0;
+  return Math.floor((after.min - before.min) * chiMultiplierOf(forms));
+}
+
 // Proposed (not yet applied) diff for character reaching toLevel.
-// `character` must carry parsed skills and the pool max columns.
-export function buildProposal(character, cls, toLevel) {
+// `character` must carry parsed skills and the pool max columns. `forms` is
+// the martial art form rows the character studies, read for Chi's multiplier
+// only; a caller without them gets the multiplier of none, which is 1.
+export function buildProposal(character, cls, toLevel, { forms = [] } = {}) {
   const fromLevel = character.level;
   const gained = toLevel - fromLevel;
   const proposal = { from_level: fromLevel, to_level: toLevel, pools: {}, skills: [], grants: [] };
@@ -1024,6 +1126,12 @@ export function buildProposal(character, cls, toLevel) {
     }
     if (add) proposal.pools.mdc_max = { from: character.mdc_max, to: character.mdc_max + add };
   }
+
+  // CHI FOLLOWS P.E. (N&S p16): it is the P.E. attribute after its bonuses,
+  // times the one multiplier the held forms give, so a level whose class bonus
+  // raises P.E. raises Chi with it. Chi has no per-level dice of its own.
+  const chi = chiGrowth(character, cls, fromLevel, toLevel, forms);
+  if (chi) proposal.pools.chi_max = { from: character.chi_max, to: character.chi_max + chi };
 
   // A SECOND FORM'S HIT POINTS GROW TOO, on their own dice (F74, survey D5).
   // Rolled HERE with the first form's, stored nowhere until the level is

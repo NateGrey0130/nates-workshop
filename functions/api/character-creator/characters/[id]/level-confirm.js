@@ -26,7 +26,9 @@ import { powerGrantsFor, resolvePowerPicks, remainingPowerGrants, insertPowerGra
 import { validateCharacter, loadSkillCategories } from '../../_lib/validate-character.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 
-const POOL_FIELDS = ['hp_max', 'sdc_max', 'mdc_max', 'ppe_max', 'isp_max'];
+// chi_max rises with a P.E. the crossed levels raise (buildProposal), and its
+// current value with it, as every pool here does.
+const POOL_FIELDS = ['hp_max', 'sdc_max', 'mdc_max', 'ppe_max', 'isp_max', 'chi_max'];
 
 export async function onRequestPost({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);

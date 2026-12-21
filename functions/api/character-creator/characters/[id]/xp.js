@@ -9,6 +9,19 @@ import { loadCharacterClass } from '../../_lib/class-loader.js';
 import { xpTableFor, levelForXp, thresholdFor, buildProposal } from '../../_lib/leveling.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 
+// The martial art form rows a character with Chi studies (`martial_arts`,
+// migration 099), for the one multiplier Chi takes (N&S p16). Read only when
+// there is Chi to grow; [] otherwise, which is a multiplier of 1.
+async function heldForms(env, character) {
+  const names = (Array.isArray(character.martial_arts) ? character.martial_arts : [])
+    .map((f) => f?.name).filter((n) => typeof n === 'string' && n);
+  if (character.chi_max == null || !names.length) return [];
+  const { results } = await env.DB.prepare(
+    `SELECT name, bonuses FROM martial_art_forms WHERE name IN (${names.map(() => '?').join(', ')})`
+  ).bind(...names).all();
+  return results || [];
+}
+
 export async function onRequestPost({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);
   if (guard.res) return guard.res;
@@ -39,7 +52,7 @@ export async function onRequestPost({ request, env, params }) {
   const earnedLevel = levelForXp(table, newXp);
   let proposal = null;
   if (earnedLevel > character.level) {
-    proposal = buildProposal(character, cls, earnedLevel);
+    proposal = buildProposal(character, cls, earnedLevel, { forms: await heldForms(env, character) });
   }
   return json({
     xp: newXp,

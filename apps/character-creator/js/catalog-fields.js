@@ -228,6 +228,101 @@ export const CATALOGS = {
       { name: 'source_book', label: 'Source book', type: 'text' },
     ],
   },
+  // Ninjas & Superspies' Martial Art Powers and Mystic China's (migration 097,
+  // ruling of 2026-12-20). A catalog of its own rather than `special_abilities`
+  // copies on every class, or rows in `super_abilities`, whose tier cannot say
+  // atemi or zenjoriki. No rows and no picker yet; the data plans fill it.
+  martialArtPowers: {
+    table: 'martial_art_powers',
+    label: 'Martial art powers',
+    displayField: 'name',
+    uniqueField: 'name',
+    hasSource: true,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      // allowOther for the reason talents' tier has it: a later book may print
+      // a division these do not cover, and a stored value must never be
+      // silently rewritten to fit the list.
+      { name: 'category', label: 'Category', type: 'select', allowOther: true,
+        options: ['invisibility', 'atemi', 'body_hardening', 'chi_mastery', 'techniques',
+          'special_kata', 'zenjoriki', 'advanced_atemi', 'advanced_chi_mastery',
+          'demon_hunter_body_hardening', 'chi_kata'] },
+      { name: 'polarity', label: 'Chi polarity', type: 'select', allowOther: true,
+        options: ['automatic', 'positive', 'negative', 'either'],
+        help: 'Blank when the book does not say.' },
+      { name: 'chi_cost', label: 'Chi', type: 'int',
+        help: 'Blank when the power costs no Chi.' },
+      { name: 'chi_note', label: 'Chi varies', type: 'text',
+        help: 'Blank for a flat cost. Otherwise the cost in a few words.' },
+      { name: 'form', label: 'Form', type: 'text',
+        help: 'Blank for any martial art form. A kata printed inside one form names it.' },
+      { name: 'alignment', label: 'Alignment', type: 'text',
+        help: 'A restriction the book prints, in its words. Blank for none.' },
+      { name: 'min_level', label: 'Minimum level', type: 'int',
+        help: 'Blank when the power has no level gate.' },
+      { name: 'system', label: 'System', type: 'select', options: [...GAME_SYSTEMS, 'both'],
+        help: 'Blank means unrestricted — offered to characters in any system.' },
+      // Same field names as talents and super abilities, so the sheet renders
+      // them the same way.
+      { name: 'range', label: 'Range', type: 'text' },
+      { name: 'duration', label: 'Duration', type: 'text' },
+      { name: 'damage', label: 'Damage', type: 'text' },
+      { name: 'saving_throw', label: 'Saving throw', type: 'text' },
+      { name: 'description', label: 'Description', type: 'longtext' },
+      { name: 'variant_note', label: 'Variant note', type: 'longtext',
+        help: 'What a different book prints instead.' },
+      { name: 'source_book', label: 'Source book', type: 'text' },
+    ],
+  },
+  // Ninjas & Superspies' martial art forms and Mystic China's (migration 098,
+  // ruling of 2026-12-20). A catalog of its own rather than `skills` rows named
+  // `Hand to Hand: <Form>`, whose names collide with ten Rifts-only skills.
+  //
+  // THE TABLE IS UNIQUE (name, system) AND `uniqueField` IS ONE COLUMN, so it
+  // is `name`: the clash check, the rename redirect and the pair dismissal read
+  // a name. Nothing stores a form yet, so no redirect can be ambiguous; when one
+  // name is printed by two games, a stored `key` as morphus has is the fix.
+  // `system` is required here for the same reason: a NULL system is distinct
+  // from every other NULL, so UNIQUE (name, system) would not hold.
+  //
+  // The JSON columns are `longtext` rather than `bonuses`: `validateBonuses`
+  // refused `pools.chi` when this was written, and still warns on the
+  // `chi_multiplier` a form's one-time bonuses carry (a class states none).
+  // leveling.js rollStartingChi reads both off a held form. The schema
+  // CHECKs each one json_valid, and rows.js reports that refusal as a 422.
+  martialArtForms: {
+    table: 'martial_art_forms',
+    label: 'Martial art forms',
+    displayField: 'name',
+    uniqueField: 'name',
+    hasSource: true,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'system', label: 'System', type: 'select', options: [...GAME_SYSTEMS], required: true },
+      { name: 'exclusive', label: 'Exclusive', type: 'bool', blankAs: 0,
+        help: 'Ticked when the form allows no second form.' },
+      { name: 'years', label: 'Years of study', type: 'int',
+        help: 'As a primary form. Blank when the book does not say.' },
+      { name: 'secondary_years', label: 'Years as secondary', type: 'int',
+        help: 'Blank when the form is not offered as a secondary form.' },
+      { name: 'level_bonuses', label: 'Level table', type: 'longtext',
+        help: 'JSON, the skills level_bonuses shape: [{"level":1,"attacks_base":4,"parry":3}, ...]. '
+          + 'attacks_base is the TOTAL at level 1.' },
+      { name: 'bonuses', label: 'One-time bonuses', type: 'longtext',
+        help: 'JSON, a class bonuses block: {"attributes":{"PP":2},"pools":{"chi":10,"sdc":20},"chi_multiplier":2}.' },
+      { name: 'power_categories', label: 'Power categories', type: 'json_list', of: 'string',
+        help: 'JSON list of martial art power categories: ["atemi","chi_mastery"].' },
+      { name: 'power_picks', label: 'Power picks', type: 'longtext',
+        help: 'JSON, level to how many powers: {"1":2,"4":1}.' },
+      { name: 'requirements', label: 'Requirements', type: 'longtext',
+        help: 'JSON, on unmodified attributes: {"PP":12,"PE":10}.' },
+      { name: 'skills_included', label: 'Skills included', type: 'longtext' },
+      { name: 'description', label: 'Description', type: 'longtext' },
+      { name: 'variant_note', label: 'Variant note', type: 'longtext',
+        help: 'What a different book prints instead.' },
+      { name: 'source_book', label: 'Source book', type: 'text' },
+    ],
+  },
 
   // The Morphus tables: one row per ENTRY of Nightbane's 19 percentile tables
   // (printed 91-106), plus an `intro` row per table. Migration 068, survey D5.

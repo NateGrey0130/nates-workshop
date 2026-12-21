@@ -50,8 +50,47 @@
     pb_charm:    row([30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 83, 86, 90, 92], 1, 2, 98),
   };
 
-  function chart(name, v) {
-    const r = CHART[name];
+  // ─── one chart per game system ───
+  //
+  // A game whose book prints its own attribute bonus chart has an entry here,
+  // keyed by the system id the creator and the campaigns use. A system with no
+  // entry, and a call that names no system, reads CHART above unchanged. An
+  // entry lists only the rows its book prints differently; every other row is
+  // CHART's, because the book agrees with it.
+  //
+  // P.S. damage and P.P. combat are deliberately never overridden: combat is
+  // derived without a system (the sheet, the wizard and The Table's server all
+  // call derive.combat(attrs, overrides, bonuses), and workers/table-room's
+  // suite holds those calls to one shape). The `attribute-bonus-charts` check
+  // fails an entry that overrides either, so a game whose P.S. or P.P. row
+  // differs has to thread the system through combat first.
+  const CHARTS = {
+    // Ninjas & Superspies, printed 17 (read off a render; the text layer of
+    // this book substitutes digits). It starts at 16 like CHART. P.S., P.P.
+    // and the P.E. save against toxins print exactly CHART's rows.
+    'ninjas-and-superspies': {
+      //                16  17  18  19  20  21  22  23  24  25  26  27  28  29  30
+      iq_skills:   row([ 3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17], 1, 1),
+      // The book prints ONE M.E. column, a bonus to save "against hypnosis,
+      // mental attacks and psychic phenomena" (printed 8). It stays at +4 from
+      // 22 to 24 and so ends at +7, not CHART's +8. It has no insanity row of
+      // its own, so the insanity save reads this same column rather than
+      // borrowing another game's.
+      me_psionic:  row([ 1,  1,  2,  2,  3,  3,  4,  4,  4,  5,  5,  6,  6,  7,  7], 2, 1),
+      me_insanity: row([ 1,  1,  2,  2,  3,  3,  4,  4,  4,  5,  5,  6,  6,  7,  7], 2, 1),
+      pe_coma_pct: row([ 5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 1, 1),
+      // M.A. 18 repeats 17's 50%: that is what the book prints.
+      ma_trust:    row([45, 50, 50, 60, 65, 70, 75, 80, 84, 88, 90, 92, 94, 96, 98], 1, 1, 98),
+      pb_charm:    row([40, 45, 50, 55, 60, 65, 70, 74, 78, 82, 86, 90, 92, 94, 96], 1, 2, 98),
+    },
+  };
+
+  // The row a system reads: its own if its book prints one, CHART's otherwise.
+  const rowFor = (name, system) =>
+    (system && Object.hasOwn(CHARTS, system) && CHARTS[system][name]) || CHART[name];
+
+  function chart(name, v, system = null) {
+    const r = rowFor(name, system);
     if (!r || typeof v !== 'number' || !Number.isFinite(v) || v < CHART_MIN) return 0;
     let out = r.values[Math.min(v, CHART_MAX) - CHART_MIN];
     if (v > CHART_MAX) out += Math.floor((v - CHART_MAX) / r.per) * r.gain;
@@ -236,9 +275,9 @@
   //
   // `psychicTier` is the character's own tier, used only for the psionic save
   // TARGET — the bonus stays purely M.E.
-  function deriveSaves(attrs = {}, psychicTier = null) {
-    const peMagic = chart('pe_magic', attrs.PE);
-    const mePsionic = chart('me_psionic', attrs.ME);
+  function deriveSaves(attrs = {}, psychicTier = null, system = null) {
+    const peMagic = chart('pe_magic', attrs.PE, system);
+    const mePsionic = chart('me_psionic', attrs.ME, system);
     return {
       spell_magic: peMagic,
       ritual_magic: peMagic,
@@ -246,7 +285,7 @@
       psionics_target: psionicSaveTarget(psychicTier),
       toxins_poisons: peMagic,
       harmful_drugs: peMagic,
-      insanity: chart('me_insanity', attrs.ME),
+      insanity: chart('me_insanity', attrs.ME, system),
       possession: mePsionic,
       horror_factor: mePsionic,
       illusionary_magic: peMagic,
@@ -255,7 +294,7 @@
       faerie_magic: peMagic,
       disease: peMagic,
       fatigue: peMagic,
-      coma_death_pct: chart('pe_coma_pct', attrs.PE),
+      coma_death_pct: chart('pe_coma_pct', attrs.PE, system),
       pain: peMagic,
     };
   }
@@ -264,11 +303,11 @@
   // The I.Q. row is a one-time bonus added to every skill percentage — exposed
   // here so the chart is complete in one place; applying it to a skill list is
   // the skill sheet's job, not this file's.
-  function deriveBio(attrs = {}) {
+  function deriveBio(attrs = {}, system = null) {
     return {
-      invoke_trust_pct: chart('ma_trust', attrs.MA),
-      charm_impress_pct: chart('pb_charm', attrs.PB),
-      iq_skill_bonus_pct: chart('iq_skills', attrs.IQ),
+      invoke_trust_pct: chart('ma_trust', attrs.MA, system),
+      charm_impress_pct: chart('pb_charm', attrs.PB, system),
+      iq_skill_bonus_pct: chart('iq_skills', attrs.IQ, system),
     };
   }
 
@@ -497,15 +536,15 @@
   // read against the second form's attributes and bonuses, less the same table
   // read against the first form's. An override that is not a number (a punch
   // typed as "1D4") is shown as typed.
-  function inForm(kind, attrs, stored, firstBonuses, formBonuses, psychicTier) {
+  function inForm(kind, attrs, stored, firstBonuses, formBonuses, psychicTier, system = null) {
     const both = sumBonuses(firstBonuses, formBonuses);
-    const read = (b) => (kind === 'saves' ? global.derive.saves(attrs, null, psychicTier, b)
-      : kind === 'bio' ? global.derive.bio(attrs, null, b)
+    const read = (b) => (kind === 'saves' ? global.derive.saves(attrs, null, psychicTier, b, system)
+      : kind === 'bio' ? global.derive.bio(attrs, null, b, system)
       : global.derive.combat(attrs, null, b));
     const first = read(firstBonuses);
     const second = read(both);
-    const shown = kind === 'saves' ? global.derive.saves(attrs, stored, psychicTier, firstBonuses)
-      : kind === 'bio' ? global.derive.bio(attrs, stored, firstBonuses)
+    const shown = kind === 'saves' ? global.derive.saves(attrs, stored, psychicTier, firstBonuses, system)
+      : kind === 'bio' ? global.derive.bio(attrs, stored, firstBonuses, system)
       : global.derive.combat(attrs, stored, firstBonuses);
     const out = { ...shown };
     for (const [k, v] of Object.entries(second)) {
@@ -554,10 +593,12 @@
       return merge(addBonus(base, adds), stored);
     },
     // psychicTier is optional — callers that do not know it get the 15+ target,
-    // which is correct for a non-psychic.
-    saves: (attrs, stored, psychicTier, bonuses) =>
-      merge(addBonus(deriveSaves(effective(attrs, bonuses), psychicTier), bonuses?.saves), stored),
-    bio: (attrs, stored, bonuses) => merge(deriveBio(effective(attrs, bonuses)), stored),
+    // which is correct for a non-psychic. `system` (here, in bio, parts and
+    // inForm) picks that game's own attribute bonus chart (CHARTS); omitted,
+    // or a game with none, reads the default chart exactly as before.
+    saves: (attrs, stored, psychicTier, bonuses, system) =>
+      merge(addBonus(deriveSaves(effective(attrs, bonuses), psychicTier, system), bonuses?.saves), stored),
+    bio: (attrs, stored, bonuses, system) => merge(deriveBio(effective(attrs, bonuses), system), stored),
 
     classBonuses,
     characterBonuses,
@@ -578,16 +619,16 @@
     // skills could grant anything. Splitting matters because Boxing is +1
     // attack per melee: attributing that to the class is simply wrong, and a
     // number the player cannot trace is the thing these tooltips exist against.
-    parts(kind, attrs, bonuses, psychicTier, classOnly) {
+    parts(kind, attrs, bonuses, psychicTier, classOnly, system = null) {
       const eff = effective(attrs, bonuses);
-      const table = kind === 'saves' ? deriveSaves(eff, psychicTier)
-        : kind === 'bio' ? deriveBio(eff)
+      const table = kind === 'saves' ? deriveSaves(eff, psychicTier, system)
+        : kind === 'bio' ? deriveBio(eff, system)
         : deriveCombat(eff);
       // The attribute half of a class bonus shows up inside `table`, because the
       // table was read against the boosted attribute — so compare against the
       // same table read against the raw one to separate them.
-      const raw = kind === 'saves' ? deriveSaves(attrs, psychicTier)
-        : kind === 'bio' ? deriveBio(attrs)
+      const raw = kind === 'saves' ? deriveSaves(attrs, psychicTier, system)
+        : kind === 'bio' ? deriveBio(attrs, system)
         : deriveCombat(attrs);
       const pick = (b) => (kind === 'combat' ? b?.combat : kind === 'saves' ? b?.saves : null) || {};
       const direct = pick(bonuses);
@@ -595,8 +636,8 @@
       // route as the total — so the two are comparable and the remainder is
       // what the skills added, with no second implementation to drift.
       const classTable = classOnly
-        ? (kind === 'saves' ? deriveSaves(effective(attrs, classOnly), psychicTier)
-          : kind === 'bio' ? deriveBio(effective(attrs, classOnly))
+        ? (kind === 'saves' ? deriveSaves(effective(attrs, classOnly), psychicTier, system)
+          : kind === 'bio' ? deriveBio(effective(attrs, classOnly), system)
           : deriveCombat(effective(attrs, classOnly)))
         : null;
       const classDirect = classOnly ? pick(classOnly) : null;
@@ -616,6 +657,9 @@
       }
       return out;
     },
+    // Which rows each system's own chart replaces (CHARTS), for the check that
+    // keeps P.S. damage and P.P. combat out of them.
+    chartOverrides: Object.fromEntries(Object.entries(CHARTS).map(([s, rows]) => [s, Object.keys(rows)])),
     // A class's Robot or Supernatural P.S. read off its table (see
     // STRENGTH_CATEGORIES); null for a class that states none.
     strengthCategory,

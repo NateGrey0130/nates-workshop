@@ -32,6 +32,9 @@ export function poolsPayload() {
                               ['ppe', 'ppe_max'], ['isp', 'isp_max']]) {
     out[key] = base[key] == null ? base[key] : base[key] + (add[field] || 0);
   }
+  // Chi (N&S p16) only where the class rolled one: the five above are every
+  // character's, and a class with no Chi sends no key for it.
+  if (base.chi != null) out.chi = base.chi + (add.chi_max || 0);
   return out;
 }
 

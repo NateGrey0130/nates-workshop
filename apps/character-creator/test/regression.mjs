@@ -631,6 +631,43 @@ check('and the forty totems, their JSON decoded',
     check('the Morphus fixture row is removed again', removed.status === 0, cleanErr(removed.stderr || ''));
   }
 
+  // Martial art forms (migration 098): one config entry, no endpoint, like the
+  // Morphus tables above. What only a real D1 shows: the editor lists the
+  // table, its JSON columns read back as stored, a malformed one is refused by
+  // the json_valid CHECK as a 422, and the key is (name, system) - the same
+  // name in another game is a second row, the same pair is a 409.
+  {
+    const form = {
+      name: 'Regression Probe Form', system: 'ninjas-and-superspies', exclusive: true,
+      years: 4, secondary_years: 6, source_book: 'fixture',
+      level_bonuses: '[{"level":1,"attacks_base":4,"parry":3}]',
+      bonuses: '{"attributes":{"PP":2},"pools":{"chi":10,"sdc":20},"chi_multiplier":2}',
+      power_categories: '["atemi","chi_mastery"]', power_picks: '{"1":2,"4":1}',
+      requirements: '{"PP":12}',
+    };
+    const made = await api('POST', '/catalogs/rows?catalog=martialArtForms', form);
+    check('an admin can create a martial art form', made.status === 201, made.body);
+    const listed = await api('GET', '/catalogs/rows?catalog=martialArtForms');
+    const back = (listed.body.rows || []).find((r) => r.name === form.name);
+    check('and the catalog editor lists it with its JSON intact',
+      back?.level_bonuses === form.level_bonuses && back?.bonuses === form.bonuses
+      && back?.power_categories === form.power_categories && back?.power_picks === form.power_picks
+      && back?.requirements === form.requirements && back?.exclusive === true
+      && back?.source === 'manual', back);
+    const badJson = await api('POST', '/catalogs/rows?catalog=martialArtForms',
+      { ...form, name: 'Regression Probe Two', power_picks: '{"1":2' });
+    check('a malformed JSON column is refused as a 422, not a 500',
+      badJson.status === 422 && /CHECK/.test(badJson.body.error || ''), badJson);
+    const otherGame = await api('POST', '/catalogs/rows?catalog=martialArtForms', { ...form, system: 'rifts' });
+    check('the same form name in another game is a second row', otherGame.status === 201, otherGame.body);
+    const twice = await api('POST', '/catalogs/rows?catalog=martialArtForms', form);
+    check('and the same name in the same game is a 409', twice.status === 409, twice);
+
+    const removed = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--command',
+      `"DELETE FROM martial_art_forms WHERE source_book = 'fixture'"`]);
+    check('the martial art form fixture rows are removed again', removed.status === 0, cleanErr(removed.stderr || ''));
+  }
+
   // Change a percentage in place: no row added, no id moved, nothing a count
   // or a max(id) could see. The validator has to move anyway.
   const rows = await api('GET', '/catalogs/rows?catalog=skills');
@@ -2412,6 +2449,48 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   writeFileSync(cleanup, "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'mdc-hp-probe';\n", 'utf8');
   const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cleanup]);
   check('the M.D.C.-being-with-hit-points fixture is unpublished again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
+// ── Chi and the martial art forms studied (migration 099) ──
+//
+// Ninjas & Superspies' third pool and the forms a character studies are four
+// `characters` columns. A character is created carrying all four and read back
+// through the sheet endpoint, so the INSERT, the column list and the JSON
+// decode are proved together; one created without them reads `[]` and NULL.
+{
+  const chiBody = (extra) => ({
+    campaign_id: campaignId, name: 'Chi Probe', class_id: cls.id, attributes: attrs, skills: occSkills,
+    abilities: [], pools: { hp: 30, sdc: 40, ppe: 20, isp: 0, chi: 18 }, ...extra,
+  });
+  const forms = [{ name: 'Tai-Chi Ch\'uan', role: 'primary', form_level: null },
+                 { name: 'Jujitsu', role: 'secondary', form_level: 3 }];
+  const made = await api('POST', '/characters', chiBody({ chi_polarity: 'positive', martial_arts: forms }));
+  check('a character with Chi and two forms is created', made.status === 201, JSON.stringify(made.body).slice(0, 300));
+  let c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
+  check('and it reads back: Chi 18 of 18, positive, both forms in order',
+    c?.chi_max === 18 && c?.chi_current === 18 && c?.chi_polarity === 'positive'
+    && JSON.stringify(c?.martial_arts) === JSON.stringify(forms),
+    JSON.stringify({ max: c?.chi_max, cur: c?.chi_current, pol: c?.chi_polarity, ma: c?.martial_arts }));
+  await api('PATCH', `/characters/${made.body.id}`, { chi_current: 99 });
+  c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
+  check('a Chi spend is written by the PATCH, clamped to chi_max', c?.chi_current === 18, JSON.stringify(c?.chi_current));
+  await api('PATCH', `/characters/${made.body.id}`, { chi_current: 5 });
+  c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
+  check('and a spend below the maximum sticks', c?.chi_current === 5, JSON.stringify(c?.chi_current));
+
+  const plain = await api('POST', '/characters', chiBody({ name: 'No Chi', pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 } }));
+  const p = (await api('GET', `/characters/${plain.body.id}`)).body?.character;
+  check('a character without them reads no Chi and an EMPTY ARRAY of forms',
+    plain.status === 201 && p?.chi_max === null && p?.chi_polarity === null
+    && Array.isArray(p?.martial_arts) && p.martial_arts.length === 0,
+    JSON.stringify({ status: plain.status, max: p?.chi_max, ma: p?.martial_arts }));
+
+  const badPol = await api('POST', '/characters', chiBody({ chi_polarity: 'neutral' }));
+  check('create refuses a Chi polarity that is neither positive nor negative', badPol.status === 400,
+    JSON.stringify(badPol.body).slice(0, 200));
+  const badRole = await api('POST', '/characters', chiBody({ martial_arts: [{ name: 'Jujitsu', role: 'tertiary' }] }));
+  check('create refuses a form whose role is not primary or secondary', badRole.status === 400,
+    JSON.stringify(badRole.body).slice(0, 200));
 }
 
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
@@ -6126,6 +6205,8 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     totems: ['totems', 'slug'],
     superAbilities: ['super_abilities', 'name'],
     talents: ['talents', 'name'],
+    martialArtPowers: ['martial_art_powers', 'name'],
+    martialArtForms: ['martial_art_forms', 'name'],
     // Keyed on `key`, not `name`: a Morphus entry's name repeats across tables
     // (migration 068), so a retired name would match rows in other tables.
     morphus: ['morphus_characteristics', 'key'],

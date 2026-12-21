@@ -127,7 +127,7 @@ export function generateNpc({ cls, level = 1, catalog, derive, system = null, ra
   const preferInGame = (list) => [...shuffle(list.filter(inGame)),
                                   ...shuffle(list.filter((r) => !inGame(r)))];
   const byName = new Map(rows.map((r) => [norm(r.name), r]));
-  const iq = derive?.bio?.(attributes, null, derive.classBonuses?.(cls, 1, rolled))?.iq_skill_bonus_pct || 0;
+  const iq = derive?.bio?.(attributes, null, derive.classBonuses?.(cls, 1, rolled), system)?.iq_skill_bonus_pct || 0;
   const taken = new Set();
   const skills = [];
 

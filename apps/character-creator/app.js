@@ -282,7 +282,13 @@ function startingXp() {
 // the race's bonuses, the levels climbed and the starting money - is
 // js/wizard-rules.js's.
 function computePools(force = false) {
-  computePoolsFor(S, force, { psiClass, rollAttrBonuses, rollAdvancement });
+  computePoolsFor(S, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs: chiAttrs });
+}
+
+// The attributes Chi is rolled from: P.E. AFTER its bonuses (N&S p16), the
+// same number Review prints beside the roll, read at the level being built.
+function chiAttrs() {
+  return derive.effective(S.attrs || {}, derive.classBonuses(skillBonusClass(), S.level, rolledAll()));
 }
 
 // ---------- guided quiz ----------
@@ -1391,7 +1397,7 @@ function raceBriefing() {
   // The Troll's +40 S.D.C. is its single most distinctive number and the
   // briefing showed nothing at all for it. Fifteen of the classes published
   // before the races grant one, so this was never only a race problem.
-  const POOL_LABELS_SHORT = { hp: 'H.P.', sdc: 'S.D.C.', mdc: 'M.D.C.', ppe: 'P.P.E.', isp: 'I.S.P.' };
+  const POOL_LABELS_SHORT = { hp: 'H.P.', sdc: 'S.D.C.', mdc: 'M.D.C.', ppe: 'P.P.E.', isp: 'I.S.P.', chi: 'Chi' };
   const bonusBits = [
     ...Object.entries(b.attributes || {}).map(([k, v]) => tag(k, plus(v))),
     ...Object.entries(b.pools || {}).map(([k, v]) => tag(POOL_LABELS_SHORT[k] || k, plus(v))),
@@ -5110,7 +5116,7 @@ function renderDetails() {
   // Money is rolled with the pools, and this step is the first place it is
   // shown — rollForStep() makes that roll before this is drawn, or the field
   // would sit empty here and mysteriously fill in on Review.
-  const d = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(), S.level, rolledAll()));
+  const d = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(), S.level, rolledAll()), S.system);
   $('app').innerHTML = `
   <div class="panel">
     <h2>Details <span class="muted small">— ${esc(S.cls.name)}</span></h2>
@@ -5305,7 +5311,7 @@ function skillsAtLevelOne() {
   // Level ONE on purpose, the only place the wizard still says so: the I.Q.
   // bonus is a one-time gift to the skills a character starts with (Nate's
   // ruling, 2026-10-10), so it is read off the character as it stood then.
-  const iq = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(1), 1, rolledAll())).iq_skill_bonus_pct || 0;
+  const iq = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(1), 1, rolledAll()), S.system).iq_skill_bonus_pct || 0;
   return skillsAtLevelOneFor(S, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith });
 }
 
@@ -5536,7 +5542,7 @@ function renderReview() {
       <div class="stat-col">
         <h4>Pools <button class="btn btn-sm btn-ghost" onclick="computePools(true); render()">↻ reroll</button></h4>
         ${poolRow('H.P.', p.hp)}${poolRow('S.D.C.', p.sdc)}${poolRow('M.D.C.', p.mdc)}
-        ${poolRow('P.P.E.', p.ppe)}${poolRow('I.S.P.', p.isp)}
+        ${poolRow('P.P.E.', p.ppe)}${poolRow('I.S.P.', p.isp)}${poolRow('Chi', p.chi)}
         ${S.bio.money ? poolRow(rules.currencyLabel(S.system), S.bio.money) : ''}
         ${(() => {
           // A game whose book gives a character with no Hand to Hand style a

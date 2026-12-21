@@ -27,7 +27,7 @@ export {
 } from './combine.js';
 import {
   psionicBlocks, superAbilityBlocks, SUPER_ABILITY_TIERS, talentBlocks,
-  TALENT_TIERS, PAIRING_COUNT_LISTS
+  TALENT_TIERS, PAIRING_COUNT_LISTS, formLevelFrom
 } from './combine.js';
 // The related-skill category rules are js/categories.js, re-exported here the
 // same way.
@@ -811,7 +811,11 @@ const BONUS_ATTRS = ATTRIBUTES;
 // rolled once and stored as `*_max`, so the bonus is rolled with the base and
 // folded into that number. A dice bonus re-evaluated every render would change
 // the character's maximum under them.
-export const POOL_BONUS_KEYS = POOL_KEYS;
+//
+// Chi is a bonus key and not one of POOL_KEYS: a class or a martial art form
+// adds to it (N&S p16), and leveling.js rollStartingChi rolls it on its own
+// rather than beside the five.
+export const POOL_BONUS_KEYS = [...POOL_KEYS, 'chi'];
 
 // The three groups a bonus can land in. `combat` and `saves` deliberately do
 // not enumerate their keys: both are open sets that derive.js grows, and a
@@ -1704,6 +1708,98 @@ function validateRaceRestrictions(block, errors) {
   }
 }
 
+// `martial_arts` - how many martial art forms a class studies and from which
+// (Ninjas & Superspies p47-55; the `martial_art_forms` catalog). One line in
+// the frontmatter, as every block:
+//
+//   martial_arts: { forms: 2, from: any, secondary_from: [Karate, Kung Fu], extra_power_picks: { 3: 1, 6: { count: 1, categories: [atemi] } } }
+//
+//   forms              1 or 2: a Primary form, and a Secondary when 2. Required.
+//   from               `any`, or the form names the Primary is chosen from.
+//   exclusive_allowed  true or false: may the class take a form that allows
+//                      no second form (`martial_art_forms.exclusive`).
+//   secondary_from     `any`, or names, for the Secondary. Only with forms: 2.
+//   agent_only         true or false, as the class's page states it.
+//   extra_power_picks  level -> a count, or { count, categories }: Martial Art
+//                      Power picks the class adds at that level. Read by later
+//                      rows of plan sys-04; the shape is refused here.
+//   form_level         null, a whole number, or a formula on `level`
+//                      (`level - 2`, `level / 2`); combine.js formLevelFrom.
+//
+// Every malformed key is an ERROR, as `skills.hand_to_hand`'s: a key read
+// wrong would hand a class the wrong forms with nothing on the page to say so.
+// The names are not checked against the catalog, which the parser cannot see.
+const MARTIAL_ARTS_KEYS = ['forms', 'from', 'exclusive_allowed', 'secondary_from', 'agent_only',
+  'extra_power_picks', 'form_level'];
+function validateMartialArts(ma, errors) {
+  if (!ma || typeof ma !== 'object' || Array.isArray(ma)) {
+    errors.push('martial_arts must be a block: { forms: 1|2, from: any | [form names], ... }');
+    return;
+  }
+  for (const k of Object.keys(ma)) {
+    if (!MARTIAL_ARTS_KEYS.includes(k)) errors.push(`martial_arts.${k} is not a key anything reads (${MARTIAL_ARTS_KEYS.join(', ')})`);
+  }
+  if (ma.forms !== 1 && ma.forms !== 2) {
+    errors.push(`martial_arts.forms must be 1 or 2 - a Primary form, and a Secondary when 2; got ${JSON.stringify(ma.forms)}`);
+  }
+  const nameList = (key) => {
+    const v = ma[key];
+    if (v === undefined || v === 'any') return;
+    if (!Array.isArray(v) || !v.length) {
+      errors.push(`martial_arts.${key} must be any or a non-empty list of form names`);
+      return;
+    }
+    const seen = new Set();
+    for (const n of v) {
+      if (typeof n !== 'string' || !n.trim()) {
+        errors.push(`martial_arts.${key} entries must be form names`);
+        continue;
+      }
+      if (seen.has(n.trim().toLowerCase())) errors.push(`martial_arts.${key} names "${n}" twice`);
+      seen.add(n.trim().toLowerCase());
+    }
+  };
+  nameList('from');
+  nameList('secondary_from');
+  if (ma.secondary_from !== undefined && ma.forms !== 2) {
+    errors.push('martial_arts.secondary_from is set on a class that studies one form; it needs forms: 2');
+  }
+  for (const k of ['exclusive_allowed', 'agent_only']) {
+    if (ma[k] !== undefined && typeof ma[k] !== 'boolean') errors.push(`martial_arts.${k} must be true or false`);
+  }
+  if (ma.extra_power_picks !== undefined) {
+    const p = ma.extra_power_picks;
+    if (!p || typeof p !== 'object' || Array.isArray(p)) {
+      errors.push('martial_arts.extra_power_picks must be a map of level to a count or { count, categories }');
+    } else {
+      for (const [lvl, v] of Object.entries(p)) {
+        if (!/^\d+$/.test(lvl) || Number(lvl) < 1) {
+          errors.push(`martial_arts.extra_power_picks.${lvl} must be a bare level number, 1 or more `
+            + '(3, not "3" - a quoted key keeps its quotes)');
+        }
+        const count = typeof v === 'object' && v !== null && !Array.isArray(v) ? v.count : v;
+        if (!(Number.isInteger(count) && count >= 1)) {
+          errors.push(`martial_arts.extra_power_picks.${lvl} must be a whole number of picks, 1 or more, or { count, categories }`);
+        }
+        if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
+          for (const k of Object.keys(v)) {
+            if (k !== 'count' && k !== 'categories') errors.push(`martial_arts.extra_power_picks.${lvl}.${k} is not a key anything reads`);
+          }
+          if (v.categories !== undefined && (!Array.isArray(v.categories) || !v.categories.length
+            || v.categories.some((c) => typeof c !== 'string' || !/^[a-z_]+$/.test(c)))) {
+            errors.push(`martial_arts.extra_power_picks.${lvl}.categories must be a list of power categories `
+              + '(atemi, chi_mastery, ...), bare and lower-case');
+          }
+        }
+      }
+    }
+  }
+  if (ma.form_level !== undefined && ma.form_level !== null && formLevelFrom(ma.form_level, 1) == null) {
+    errors.push(`martial_arts.form_level ${JSON.stringify(ma.form_level)} must be null, a whole number of 1 or more, `
+      + 'or a formula on level (level, level + 2, level - 2, level / 2)');
+  }
+}
+
 export function parseClassMarkdown(text) {
   const errors = [];
   const warnings = [];
@@ -1939,6 +2035,16 @@ export function parseClassMarkdown(text) {
       warnings.push('mdc_from_hp_sdc is set beside an mdc_base, which wins; the flag does nothing');
     }
   }
+  // Chi's own formula, replacing the game's default (leveling.js
+  // CHI_BY_SYSTEM). Refused when no roll can be read from it, because the
+  // wizard would otherwise give the class no Chi at all, silently.
+  if (data.chi_base != null) {
+    const probe = { IQ: 10, ME: 10, MA: 10, PS: 10, PP: 10, PE: 10, PB: 10, Spd: 10 };
+    if (poolFormulaBounds(data.chi_base, probe) == null) {
+      errors.push(`chi_base ${JSON.stringify(data.chi_base)} is not a formula a roll can be read from `
+        + '(a number, dice, or an attribute plus dice, as ppe_base)');
+    }
+  }
   // A Horror Factor the character PROJECTS - BOOK-INGEST-AUDIT F75. NOT the
   // save of the same name, which lives at `bonuses.saves.horror_factor` and is
   // a bonus to resist someone ELSE's. Two numbers, two meanings, and nothing
@@ -1989,6 +2095,9 @@ export function parseClassMarkdown(text) {
       }
     }
   }
+  // MARTIAL ART FORMS - how many a class studies and from which (N&S p47-55).
+  // See validateMartialArts.
+  if (data.martial_arts !== undefined) validateMartialArts(data.martial_arts, errors);
   // A SECOND BODY - BOOK-INGEST-AUDIT F74, built by Nightbane survey D5. See
   // validateSecondForm for the shape and why it is not `variants`.
   if (data.second_form !== undefined) validateSecondForm(data.second_form, errors, warnings);

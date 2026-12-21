@@ -79,7 +79,17 @@ mdc_from_hp_sdc: true                      # OR: S.D.C. + hit points become one 
                                            # on a chosen ability when only some choices convert (F64)
 ppe_base: "1d6x10+20, +2d6 per additional level starting at level two"
 starting_money: "2d4x1000"                 # coin only, never gear
+chi_base: "P.E. x 2"                       # only where the book overrides the game's Chi
 ```
+
+**Chi is a game default, not a key every class carries.** A
+`ninjas-and-superspies` class has Chi equal to P.E. after its bonuses without
+stating anything (`CHI_BY_SYSTEM` in `js/leveling.js`; N&S p16, Mystic China
+printed 7). Write `chi_base`, the same formula shapes as `ppe_base`, only for a
+class whose book prints a different figure; it replaces the default, and on a
+class of another game it is that class's only Chi. `bonuses.pools.chi` adds to
+it as `bonuses.pools.ppe` does to P.P.E. Chi is not I.S.P. or P.P.E. and never
+converts to either (N&S p166).
 
 **What a level-up adds is read out of the same string**, by `perLevelDiceOf`
 (`js/leveling.js`). It takes the amount written before `per level`,
@@ -371,6 +381,38 @@ skills:
 - **A new fighting style is named `Hand to Hand: <style>`.** The rule recognises
   a style by name, and the regression suite fails any skill row that states
   `attacks_base` under another spelling — it would stack.
+
+### `martial_arts` — the forms a Ninjas & Superspies class studies
+
+A top-level key, not under `skills`. How many martial art forms the class
+studies and from which (N&S p47-55). The forms themselves are rows of the
+`martial_art_forms` catalog (migration 098), never `Hand to Hand:` skills.
+One line:
+
+```yaml
+martial_arts: { forms: 2, from: any, secondary_from: [Karate, Kung Fu], extra_power_picks: { 3: 1, 6: { count: 1, categories: [atemi] } } }
+```
+
+- `forms` — **required**, 1 or 2: a Primary form, and a Secondary when 2.
+- `from` / `secondary_from` — `any`, or the form names the class's page lists.
+  `secondary_from` only with `forms: 2`. Names are not checked against the
+  catalog at parse time.
+- `exclusive_allowed`, `agent_only` — `true` or `false`, as the page states.
+- `extra_power_picks` — level to a count, or `{ count, categories }`: Martial
+  Art Power picks the class adds at that level. **Bare level keys** (`3`, not
+  `"3"`: a quoted key keeps its quotes and is refused) and bare lower-case
+  categories (`chi_mastery`).
+- `form_level` — `null` (the form advances with the character), a whole number,
+  or a formula on `level`: `level`, `level + N`, `level - N`, `level / N`
+  (rounded down). Never below 1 (`js/combine.js` `formLevelFrom`).
+- Every malformed key is a parse ERROR (`validateMartialArts`, `js/parser.js`).
+  A pairing takes the occupation's block, else the race's.
+- **A held form is the character's fighting style.** Its level table
+  (`attacks_base` the total, no automatic two, N&S p164-165) and one-time
+  `bonuses` give its combat numbers, and a Hand to Hand skill beside it is
+  dropped (`js/hand-to-hand.js` `oneHandToHand`). A Primary and a Secondary
+  never combine (N&S p81-83): `combatPerForm` gives one block per form. An
+  AGENT-only class teaches no form and keeps its `Hand to Hand:` skill.
 
 ## Equipment
 
