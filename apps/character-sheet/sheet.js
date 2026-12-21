@@ -5,7 +5,26 @@
 
 const ATTRS = ['IQ', 'ME', 'MA', 'PS', 'PP', 'PE', 'PB', 'Spd'];
 const POOLS = [['hp', 'H.P.'], ['sdc', 'S.D.C.'], ['mdc', 'M.D.C.'], ['ppe', 'P.P.E.'], ['isp', 'I.S.P.']];
-const POOL_LABELS = { hp_max: 'H.P. max', sdc_max: 'S.D.C. max', mdc_max: 'M.D.C. max', ppe_max: 'P.P.E. max', isp_max: 'I.S.P. max' };
+const POOL_LABELS = { hp_max: 'H.P. max', sdc_max: 'S.D.C. max', mdc_max: 'M.D.C. max', ppe_max: 'P.P.E. max', isp_max: 'I.S.P. max', chi_max: 'Chi max' };
+// The five above plus Chi (N&S p16): every pool the sheet draws a card for,
+// steps and autosaves. Chi is kept out of POOLS itself because POOLS is the
+// five dice.js POOL_KEYS states (smoke: One list of pool keys), and because the
+// Rest panel reads POOLS: N&S p16 recovers Chi by sleep - all of it on eight
+// hours, half on broken sleep - and the ruling of 2026-12-20 made that a note
+// on the Chi card rather than a timer (not taken: an automatic rest action).
+const SHEET_POOLS = [...POOLS, ['chi', 'Chi']];
+
+// What the Chi card says beneath its bar: the polarity, when one is recorded
+// (migration 099: NULL is "not yet known", so nothing is claimed for it), and
+// how Chi comes back. Built from a two-value enum and fixed text, so nothing
+// here needs escaping.
+function chiCardExtra(d) {
+  const pol = d?.chi_polarity === 'negative' ? '− Negative' : d?.chi_polarity === 'positive' ? '+ Positive' : '';
+  return {
+    note: `${pol ? `<span class="chi-pol">${pol}</span><br>` : ''}8h sleep: full · broken: half`,
+    title: 'Chi recovers with sleep: all of it after eight hours, half after broken sleep (N&amp;S p16)',
+  };
+}
 // Every save derive.js produces, in the order the sheet prints them. ONE list,
 // because there were two: the sheet's carried all thirteen and play mode's
 // carried the first eight, so a Juicer's +6 vs mind control, an adult
@@ -2590,8 +2609,9 @@ function render() {
   const F = C.secondForm;
   const inSecond = formOn();
   const pd = poolData();
-  const vitals = POOLS.map(([key, label]) =>
-    poolCard(key, label, pd[key + '_current'], poolMax(pd, key), w, true)).join('');
+  const vitals = SHEET_POOLS.map(([key, label]) =>
+    poolCard(key, label, pd[key + '_current'], poolMax(pd, key), w, true,
+      key === 'chi' ? chiCardExtra(pd) : undefined)).join('');
 
   // THE FORM TOGGLE (BOOK-INGEST-AUDIT F74, Nate's answer 1 in survey D5): one
   // sheet, and a switch that redraws attributes, pools, Horror Factor, speed and
@@ -4858,7 +4878,7 @@ const AS_SECTIONS = ['bio', 'combat', 'saves', 'armor'];
 const AS = { dirty: new Set(), base: {}, timer: null, busy: null, state: 'idle', detail: '', conflict: null };
 const AS_LABELS = {
   bio: 'Bio', combat: 'Combat', saves: 'Saving throws', armor: 'Armour', notes: 'Notes',
-  ...Object.fromEntries(POOLS.map(([k, l]) => [k + '_current', l])),
+  ...Object.fromEntries(SHEET_POOLS.map(([k, l]) => [k + '_current', l])),
 };
 
 const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -4876,7 +4896,7 @@ function autosaveKey(el) {
   // values, and saving them as the first form's columns would put one body's
   // damage on the other. saveFormPools owns them then (F74).
   if (m && formOn() && FORM_POOLS.includes(m[1])) return null;
-  return m && POOLS.some(([k]) => k === m[1]) ? m[1] + '_current' : null;
+  return m && SHEET_POOLS.some(([k]) => k === m[1]) ? m[1] + '_current' : null;
 }
 
 // delay null marks the field without scheduling a save - a pool mid-typing.
@@ -5189,6 +5209,10 @@ async function refreshPools() {
   for (const k of ['hp', 'sdc', 'mdc', 'ppe', 'isp']) {
     const f = k + '_current';
     if (typeof fresh[f] === 'number' && fresh[f] !== C.data[f]) moved[f] = { to: fresh[f] };
+  }
+  // And Chi, which is not one of the five (SHEET_POOLS) and moves the same way.
+  if (typeof fresh.chi_current === 'number' && fresh.chi_current !== C.data.chi_current) {
+    moved.chi_current = { to: fresh.chi_current };
   }
   if (Object.keys(moved).length) applyChanges({ character: moved }, 'to');
 }

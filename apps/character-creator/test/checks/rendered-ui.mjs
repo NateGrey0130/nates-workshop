@@ -255,8 +255,9 @@ export async function run() {
     // started coming from `poolMax(c, key)` (migration 065, BOOK-INGEST-AUDIT
     // F101) - a change to where the number comes from, which is not what this
     // check is about. The message below was always the real subject.
+    // `[,)]` because a trailing argument may follow: the Chi card's note.
     check('and it is asked for steppers, which CSS then gates',
-      /poolCard\(key, label,[\s\S]*?, w, true\)/.test(src),
+      /poolCard\(key, label,[\s\S]*?, w, true[,)]/.test(src),
       'the sheet no longer renders the steppers play mode reveals');
 
     const poolCardBody = functionBody(src, 'function poolCard(');

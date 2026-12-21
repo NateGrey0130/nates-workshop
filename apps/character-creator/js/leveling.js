@@ -1048,9 +1048,44 @@ export function convertedMdcBounds(cls, attrs = {}, level = 1) {
   return { min: min + (bonus?.min ?? 0), max: max + (bonus?.max ?? 0) };
 }
 
+// The P.E. a class's `bonuses.at_level` steps add for crossing (fromLevel,
+// toLevel]: the FLAT numbers only. A dice step is rolled once at creation and
+// stored folded into `attribute_bonuses` (derive.js diceBonuses), so the share
+// one level contributes cannot be read back out here.
+export function peGainedBetween(cls, fromLevel, toLevel) {
+  let gain = 0;
+  for (const step of cls?.bonuses?.at_level || []) {
+    if (typeof step?.level !== 'number' || step.level <= fromLevel || step.level > toLevel) continue;
+    for (const v of [step.attributes?.PE].flat()) {
+      if (typeof v === 'number' && Number.isFinite(v)) gain += v;
+    }
+  }
+  return gain;
+}
+
+// What a level-up adds to chi_max: the Chi formula read at the P.E. before and
+// after the crossed levels' bonuses (its floor both times, so any dice in it
+// cancel and only the attribute's share moves), times the held forms' one
+// multiplier. 0 for a character with no Chi or a level that moves no P.E.
+function chiGrowth(character, cls, fromLevel, toLevel, forms = []) {
+  if (character?.chi_max == null) return 0;
+  const gain = peGainedBetween(cls, fromLevel, toLevel);
+  if (!gain) return 0;
+  // A character holding Chi on a class that states none (a G.M.'s doing) reads
+  // the book's own rule, P.E.
+  const formula = chiBaseFor(cls) ?? CHI_BY_SYSTEM['ninjas-and-superspies'];
+  const pe = Number(character.attributes?.PE) || 0;
+  const before = poolFormulaBounds(formula, { PE: pe }, null);
+  const after = poolFormulaBounds(formula, { PE: pe + gain }, null);
+  if (!before || !after) return 0;
+  return Math.floor((after.min - before.min) * chiMultiplierOf(forms));
+}
+
 // Proposed (not yet applied) diff for character reaching toLevel.
-// `character` must carry parsed skills and the pool max columns.
-export function buildProposal(character, cls, toLevel) {
+// `character` must carry parsed skills and the pool max columns. `forms` is
+// the martial art form rows the character studies, read for Chi's multiplier
+// only; a caller without them gets the multiplier of none, which is 1.
+export function buildProposal(character, cls, toLevel, { forms = [] } = {}) {
   const fromLevel = character.level;
   const gained = toLevel - fromLevel;
   const proposal = { from_level: fromLevel, to_level: toLevel, pools: {}, skills: [], grants: [] };
@@ -1081,6 +1116,12 @@ export function buildProposal(character, cls, toLevel) {
     }
     if (add) proposal.pools.mdc_max = { from: character.mdc_max, to: character.mdc_max + add };
   }
+
+  // CHI FOLLOWS P.E. (N&S p16): it is the P.E. attribute after its bonuses,
+  // times the one multiplier the held forms give, so a level whose class bonus
+  // raises P.E. raises Chi with it. Chi has no per-level dice of its own.
+  const chi = chiGrowth(character, cls, fromLevel, toLevel, forms);
+  if (chi) proposal.pools.chi_max = { from: character.chi_max, to: character.chi_max + chi };
 
   // A SECOND FORM'S HIT POINTS GROW TOO, on their own dice (F74, survey D5).
   // Rolled HERE with the first form's, stored nowhere until the level is
