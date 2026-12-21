@@ -1216,7 +1216,7 @@ WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'talen
 
 -- Martial Art Powers: Ninjas & Superspies' powers and Mystic China's, a catalog
 -- of their own (ruling of 2026-12-20; not taken: `special_abilities` copies on
--- every class, or rows in `super_abilities`). Migration 096 says what each
+-- every class, or rows in `super_abilities`). Migration 097 says what each
 -- column holds. `category` and `polarity` are free text with no CHECK, as
 -- `talents.tier` is.
 CREATE TABLE IF NOT EXISTS martial_art_powers (
@@ -1247,10 +1247,10 @@ CREATE TABLE IF NOT EXISTS martial_art_powers (
 
 CREATE INDEX IF NOT EXISTS idx_martial_art_powers_category ON martial_art_powers (category);
 
--- Guarded on the table 096 creates, and placed directly after its CREATE for
+-- Guarded on the table 097 creates, and placed directly after its CREATE for
 -- the reason 063's line above gives.
 INSERT OR IGNORE INTO schema_migrations (filename)
-SELECT '096-martial-art-powers.sql'
+SELECT '097-martial-art-powers.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_powers');
 
 -- The Morphus tables: the tenth catalog, one row per ENTRY of the 19 percentile

@@ -54,4 +54,4 @@ CREATE TABLE IF NOT EXISTS martial_art_powers (
 
 CREATE INDEX IF NOT EXISTS idx_martial_art_powers_category ON martial_art_powers (category);
 
-INSERT OR IGNORE INTO schema_migrations (filename) VALUES ('096-martial-art-powers.sql');
+INSERT OR IGNORE INTO schema_migrations (filename) VALUES ('097-martial-art-powers.sql');

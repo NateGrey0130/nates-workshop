@@ -81,7 +81,7 @@ export async function onRequestGet({ request, env }) {
               form_required, prerequisite, system, source_book, range, duration
          FROM talents ORDER BY tier, name`
     ).all(),
-    // Martial Art Powers (migration 096): Ninjas & Superspies' and Mystic
+    // Martial Art Powers (migration 097): Ninjas & Superspies' and Mystic
     // China's. NO `description`, for the reason the catalogs above give. The
     // table is empty until the data plans fill it, and nothing picks from it
     // yet; it boots with the other powers so the picker that comes later needs

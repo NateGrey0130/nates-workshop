@@ -228,7 +228,7 @@ export const CATALOGS = {
       { name: 'source_book', label: 'Source book', type: 'text' },
     ],
   },
-  // Ninjas & Superspies' Martial Art Powers and Mystic China's (migration 096,
+  // Ninjas & Superspies' Martial Art Powers and Mystic China's (migration 097,
   // ruling of 2026-12-20). A catalog of its own rather than `special_abilities`
   // copies on every class, or rows in `super_abilities`, whose tier cannot say
   // atemi or zenjoriki. No rows and no picker yet; the data plans fill it.
