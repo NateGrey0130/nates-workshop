@@ -452,21 +452,32 @@ const SECTIONS = {
   // whole stat block with its attacks folded in. `attributes` holds FORMULAS
   // ("2D6", "N/A") here, not numbers - the individual a campaign places is
   // rolled from them by campaigns/:id/npcs/from-creature.
+  // `locations` is S.D.C. and M.D.C. by location (creature_locations, migration
+  // 095), formulas too, in printed order: `ordinal` is spent by the ORDER BY
+  // and dropped, as vehicles' is. A part with no ordinal sorts after the rest.
   creatures: async (env) => {
-    const [rows, attacks] = await Promise.all([
+    const [rows, attacks, locations] = await Promise.all([
       env.DB.prepare('SELECT * FROM creatures ORDER BY name').all(),
       env.DB.prepare(
         `SELECT owner_slug, name, damage, is_mega_damage, range, note
          FROM stat_attacks WHERE owner_kind = 'creature' ORDER BY owner_slug, sort, id`
       ).all(),
+      env.DB.prepare(
+        `SELECT creature_slug, location, sdc, mdc, note FROM creature_locations
+         ORDER BY creature_slug, ordinal IS NULL, ordinal, id`
+      ).all(),
     ]);
     const parse = (v, fallback) => { try { return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
     const bySlug = new Map((rows.results || []).map((r) => [r.slug, {
-      ...r, attributes: parse(r.attributes, {}), combat: parse(r.combat, {}), attacks: [],
+      ...r, attributes: parse(r.attributes, {}), combat: parse(r.combat, {}), attacks: [], locations: [],
     }]));
     for (const a of attacks.results || []) {
       const { owner_slug, ...rest } = a;
       bySlug.get(owner_slug)?.attacks.push(rest);
+    }
+    for (const l of locations.results || []) {
+      const { creature_slug, ...rest } = l;
+      bySlug.get(creature_slug)?.locations.push(rest);
     }
     return { creatures: withBook([...bySlug.values()]) };
   },

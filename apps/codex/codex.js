@@ -294,6 +294,7 @@ const SECTIONS = [
     cost: (r) => (r.horror_factor != null ? `H.F. ${r.horror_factor}` : ''),
     stats: (r) => [['Alignment', r.alignment], ['Attributes', attributeLine(r.attributes)],
                    ['Hit points', r.hp], ['S.D.C.', r.sdc], ['M.D.C.', r.mdc],
+                   ['By location', creatureLocationsLine(r)],
                    ['P.P.E.', r.ppe], ['I.S.P.', r.isp], ['Natural A.R.', r.ar],
                    ['Horror Factor', r.horror_factor], ['Combat', combatLine(r.combat)],
                    ['Size', r.size], ['Weight', r.weight], ['Life span', r.life_span],
@@ -332,6 +333,16 @@ function notableSkillsHtml(r) {
   if (!Array.isArray(r.skills) || !r.skills.length) return '';
   return `<p class="small"><b>Skills:</b> ${r.skills
     .map((s) => `${escHtml(s.name)} ${escHtml(s.pct)}%`).join(', ')}</p>`;
+}
+// A creature's S.D.C. and M.D.C. by location (creature_locations, migration
+// 095), in the order the book prints them: the API sends them ordered. Each is
+// the book's formula, as the whole-body figures beside them are. One stat row,
+// parts separated by semicolons; statBlock escapes it.
+function creatureLocationsLine(r) {
+  if (!Array.isArray(r.locations) || !r.locations.length) return '';
+  const value = (l) => [l.sdc && `${l.sdc} S.D.C.`, l.mdc && `${l.mdc} M.D.C.`].filter(Boolean).join(', ');
+  return r.locations.map((l) => `${l.location}${value(l) ? ` ${value(l)}` : ''}${l.note ? ` (${l.note})` : ''}`)
+    .join('; ');
 }
 function notableAttacksHtml(r) {
   if (!Array.isArray(r.attacks) || !r.attacks.length) return '';
