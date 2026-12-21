@@ -51,6 +51,15 @@ const CORE_HIT_POINTS = 'P.E. + 1D6 per level';
 // defaulting to 1D6 would quietly under-roll every new man of arms.
 const CORE_SDC = { true: '3D6', false: '1D6' };
 
+// A game whose core rule gives every O.C.C. one flat S.D.C. roll, whatever its
+// grouping. Dead Reign p.149: every O.C.C. starts with 1D10+12 Physical S.D.C.,
+// plus what physical skills add (which bonusesFromSkills already applies). A
+// class of a system named here that prints no formula rolls this, and its
+// `men_of_arms` line, if any, is not read. A system not named here keeps the
+// 3D6/1D6 grouping above (taken 2026-12-20; not taken: requiring `sdc_base` on
+// every Dead Reign class).
+const CORE_SDC_BY_SYSTEM = { 'dead-reign': '1D10+12' };
+
 // An M.D.C. being tracks M.D.C. INSTEAD of hit points and S.D.C., so silence
 // there is a statement and nothing is filled in.
 //
@@ -63,8 +72,12 @@ function withCorePools(cls, occ, race) {
   if (out.hit_points_base == null) out.hit_points_base = CORE_HIT_POINTS;
   if (out.sdc_base == null) {
     // The occupation decides, and the race answers when there is none, so an
-    // R.C.C. played without an occupation is still classified.
-    const sdc = CORE_SDC[occ?.men_of_arms ?? race?.men_of_arms];
+    // R.C.C. played without an occupation is still classified. The game is read
+    // the same way: the occupation's system, then the race's.
+    const system = (occ ?? race ?? cls).system;
+    const sdc = Object.hasOwn(CORE_SDC_BY_SYSTEM, system ?? '')
+      ? CORE_SDC_BY_SYSTEM[system]
+      : CORE_SDC[occ?.men_of_arms ?? race?.men_of_arms];
     if (sdc) out.sdc_base = sdc;
   }
   return out;
