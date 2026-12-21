@@ -103,10 +103,19 @@ export class CreatureGap extends Error {
   }
 }
 
+// A row's S.D.C. / M.D.C. by location (creature_locations, migration 095), as
+// the codex sends them and from-creature reads them: [{ location, sdc, mdc,
+// note }] in printed order. Absent is none.
+const locationsOf = (row) => (Array.isArray(row.locations) ? row.locations : []);
+const blank = (v) => v == null || v === '';
+
 // One individual of a species: its eight attributes rolled first (a key the
 // book does not print stays absent; "N/A" is null), then each pool, which may
-// name an attribute just rolled. Returns { attributes, pools }. Throws a
-// CreatureGap on the first formula it cannot roll - never a substitute number.
+// name an attribute just rolled, then each location's S.D.C. and M.D.C. the
+// same way. Returns { attributes, pools, locations }, `locations` in the row's
+// order as [{ location, sdc, mdc, note }] with numbers (null where the part
+// prints none). Throws a CreatureGap on the first formula it cannot roll -
+// never a substitute number.
 export function rollCreature(row, die = d) {
   const specs = typeof row.attributes === 'string' ? JSON.parse(row.attributes || '{}') : (row.attributes || {});
   const attributes = {};
@@ -126,7 +135,11 @@ export function rollCreature(row, die = d) {
     const spec = row[key];
     pools[key] = spec == null || spec === '' ? null : rollCreatureFormula(spec, attributes, die, key);
   }
-  return { attributes, pools };
+  const locations = locationsOf(row).map((l) => {
+    const one = (k) => (blank(l[k]) ? null : rollCreatureFormula(l[k], attributes, die, `locations.${l.location}.${k}`));
+    return { location: l.location, sdc: one('sdc'), mdc: one('mdc'), note: l.note || null };
+  });
+  return { attributes, pools, locations };
 }
 
 // Every formula a row carries that this cannot roll, as [{ field, formula }].
@@ -141,14 +154,18 @@ export function creatureFormulaGaps(row) {
     if (!ATTR_KEYS.includes(key)) gaps.push({ field: `attributes.${key}`, formula: 'not a sheet attribute' });
     else if (!isCreatureFormula(splitFloor(spec).formula, { attrOk: false })) gaps.push({ field: `attributes.${key}`, formula: spec });
   }
-  for (const key of POOLS) {
-    const spec = row[key];
-    if (spec == null || spec === '') continue;
+  const pool = (field, spec) => {
+    if (blank(spec)) return;
     const terms = parseCreatureFormula(spec);
-    if (!terms) { gaps.push({ field: key, formula: spec }); continue; }
+    if (!terms) { gaps.push({ field, formula: spec }); return; }
     for (const t of terms) {
-      if (t.attr && !(t.attr in (specs || {}))) gaps.push({ field: key, formula: `${spec} (names ${t.attr}, which the row does not roll)` });
+      if (t.attr && !(t.attr in (specs || {}))) gaps.push({ field, formula: `${spec} (names ${t.attr}, which the row does not roll)` });
     }
+  };
+  for (const key of POOLS) pool(key, row[key]);
+  for (const l of locationsOf(row)) {
+    pool(`locations.${l.location}.sdc`, l.sdc);
+    pool(`locations.${l.location}.mdc`, l.mdc);
   }
   return gaps;
 }

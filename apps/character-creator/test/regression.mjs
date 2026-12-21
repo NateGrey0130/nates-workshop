@@ -4471,6 +4471,11 @@ check('and none of them with ?mine=1',
     '   \'{"IQ":"2D6"}\', \'2D6 on foot\', NULL, NULL, NULL, NULL, NULL, NULL, \'fixture p.3\');',
     "INSERT INTO stat_attacks (owner_kind, owner_slug, name, damage, is_mega_damage, sort) VALUES",
     "  ('creature', 'fixture-beast', 'Fixture Claws', '1D6 S.D.C.', 0, 0);",
+    // S.D.C. by location (migration 095), written out of printed order so the
+    // codex's ordering is what the check sees: the Head is printed second.
+    "INSERT INTO creature_locations (creature_slug, location, sdc, mdc, note, ordinal) VALUES",
+    "  ('fixture-beast', 'Fixture Head', 'PE+5', NULL, 'destroying it kills the beast', 2),",
+    "  ('fixture-beast', 'Fixture Body', '2D6x10', '1D6', NULL, 1);",
   ].join('\n'));
   check('a creature and its attack can be written to a database built from nothing',
     seeded.status === 0, cleanErr(seeded.stderr || ''));
@@ -4482,10 +4487,18 @@ check('and none of them with ?mine=1',
   check('and serves one with its formulas decoded and its attacks folded in',
     row?.attributes?.PS === '4D6' && row?.attributes?.PB === 'N/A' && row?.hp === 'PE+20'
       && row?.combat?.attacks === 3 && row?.attacks?.[0]?.name === 'Fixture Claws', JSON.stringify(row).slice(0, 300));
+  check('with its S.D.C. and M.D.C. by location folded in, in printed (ordinal) order',
+    JSON.stringify(row?.locations) === JSON.stringify([
+      { location: 'Fixture Body', sdc: '2D6x10', mdc: '1D6', note: null },
+      { location: 'Fixture Head', sdc: 'PE+5', mdc: null, note: 'destroying it kills the beast' },
+    ]), JSON.stringify(row?.locations));
   const unrollable = (codex.body.creatures || []).filter((r) => !r.slug.startsWith('fixture-'))
     .flatMap((r) => creatureFormulaGaps(r).map((g) => `${r.slug} ${g.field}: ${g.formula}`));
   check('every creature in the catalog has only formulas the grammar can roll',
     unrollable.length === 0, unrollable.slice(0, 6).join('; '));
+  const locGap = creatureFormulaGaps({ attributes: {}, locations: [{ location: 'Tail', sdc: 'a lot' }] });
+  check('and a location formula outside the grammar is a gap like any other',
+    locGap.length === 1 && locGap[0].field === 'locations.Tail.sdc', JSON.stringify(locGap));
 
   const roll = (body, who = null) => (who
     ? apiAs(who, 'POST', `/campaigns/${campaignId}/npcs/from-creature`, body)
@@ -4528,13 +4541,29 @@ check('and none of them with ?mine=1',
   check('its attacks and abilities in the notes',
     sheets.every((c) => /Fixture Claws: 1D6 S\.D\.C\./.test(c.notes || '') && /Natural abilities: Flies/.test(c.notes || '')
       && /Horror Factor: 10/.test(c.notes || '')), String(sheets[0]?.notes).slice(0, 300));
+  // Each location's formula rolled for THIS individual (the Head's names P.E.),
+  // written into the notes as "Location: value", in printed order. Not live
+  // pools: per-location damage tracking was not taken (ruling 2026-12-20).
+  const locs = (c) => {
+    const m = /By location:\n((?:.+\n?)+)/.exec(c.notes || '');
+    return m ? m[1].trim().split('\n') : [];
+  };
+  check('and each location rolled for that individual, into the notes as "Location: value" in printed order',
+    sheets.length === 3 && sheets.every((c) => {
+      const lines = locs(c);
+      const body = /^- Fixture Body: (\d+) S\.D\.C\., (\d+) M\.D\.C\.$/.exec(lines[0] || '');
+      return lines.length === 2 && body && inRange(+body[1], 20, 120) && +body[1] % 10 === 0
+        && inRange(+body[2], 1, 6)
+        && lines[1] === `- Fixture Head: ${c.attributes.PE + 5} S.D.C. (destroying it kills the beast)`;
+    }), JSON.stringify(sheets.map((c) => ({ PE: c.attributes?.PE, locations: locs(c) }))));
   if (made[0]) {
     const hidden = await apiAs('stranger@example.com', 'GET', `/characters/${made[0].id}`);
     check('and to anyone else a creature does not exist', hidden.status === 404, hidden.status);
   }
   for (const m of made) await api('DELETE', `/characters/${m.id}`);
 
-  const cleaned = exec('creature-cleanup.sql', "DELETE FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('fixture-beast', 'fixture-broken');\n"
+  const cleaned = exec('creature-cleanup.sql', "DELETE FROM creature_locations WHERE creature_slug IN ('fixture-beast', 'fixture-broken');\n"
+    + "DELETE FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('fixture-beast', 'fixture-broken');\n"
     + "DELETE FROM creatures WHERE slug IN ('fixture-beast', 'fixture-broken');\n");
   check('the creature fixtures are removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
