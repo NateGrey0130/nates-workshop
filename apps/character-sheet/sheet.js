@@ -2813,19 +2813,23 @@ function render() {
   const formB = inSecond ? F.form_bonuses : null;
   const shownBonuses = formB ? derive.sumBonuses(bonuses, formB) : bonuses;
   const effAttrs = derive.effective(attrs, shownBonuses);
+  // The game's own attribute bonus chart, where its book prints one (derive.js
+  // CHARTS). Combat reads none: its rows are the same in every chart.
+  const system = c.campaign_system || null;
   const combatParts = derive.parts('combat', attrs, bonuses, undefined, classOnly);
-  const savesParts = derive.parts('saves', attrs, bonuses, cls.psionics?.type, classOnly);
+  const savesParts = derive.parts('saves', attrs, bonuses, cls.psionics?.type, classOnly, system);
 
   // In the second form each number is the first form's as shown - typed
   // overrides included - plus the difference the form makes (derive.inForm).
-  const bio = formB ? derive.inForm('bio', attrs, c.bio, bonuses, formB) : derive.bio(attrs, c.bio, bonuses);
+  const bio = formB ? derive.inForm('bio', attrs, c.bio, bonuses, formB, undefined, system)
+    : derive.bio(attrs, c.bio, bonuses, system);
   const combat = formB ? derive.inForm('combat', attrs, c.combat, bonuses, formB)
     : derive.combat(attrs, c.combat, bonuses);
   // The class supplies the psychic tier, which only affects the psionic save
   // TARGET. A character with no psionics block is not psychic and gets 15+,
   // which is the right number for them anyway.
-  const saves = formB ? derive.inForm('saves', attrs, c.saves, bonuses, formB, cls.psionics?.type)
-    : derive.saves(attrs, c.saves, cls.psionics?.type, bonuses);
+  const saves = formB ? derive.inForm('saves', attrs, c.saves, bonuses, formB, cls.psionics?.type, system)
+    : derive.saves(attrs, c.saves, cls.psionics?.type, bonuses, system);
   const armorList = Array.isArray(c.armor) ? c.armor : [];
 
   // An editable field: an input for owner/GM, plain text otherwise. Values that

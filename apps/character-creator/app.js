@@ -5110,7 +5110,7 @@ function renderDetails() {
   // Money is rolled with the pools, and this step is the first place it is
   // shown — rollForStep() makes that roll before this is drawn, or the field
   // would sit empty here and mysteriously fill in on Review.
-  const d = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(), S.level, rolledAll()));
+  const d = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(), S.level, rolledAll()), S.system);
   $('app').innerHTML = `
   <div class="panel">
     <h2>Details <span class="muted small">— ${esc(S.cls.name)}</span></h2>
@@ -5305,7 +5305,7 @@ function skillsAtLevelOne() {
   // Level ONE on purpose, the only place the wizard still says so: the I.Q.
   // bonus is a one-time gift to the skills a character starts with (Nate's
   // ruling, 2026-10-10), so it is read off the character as it stood then.
-  const iq = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(1), 1, rolledAll())).iq_skill_bonus_pct || 0;
+  const iq = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(1), 1, rolledAll()), S.system).iq_skill_bonus_pct || 0;
   return skillsAtLevelOneFor(S, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith });
 }
 

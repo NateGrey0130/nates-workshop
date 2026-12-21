@@ -294,6 +294,10 @@ exceptional +6, +4`) because an unexplained 28 off a 3d6 reads as a bug.
 Chart on p.16, transcribed row by row — see
 [`docs/rules-audit.md`](rules-audit.md) for the full table and
 [`test/smoke.mjs`](../test/smoke.mjs) `Attribute bonus chart`, which asserts the printed values.
+That chart is the default. A game whose book prints its own has an entry in
+`CHARTS` beside it, and the sheet, the wizard and the NPC generator pass the
+character's game in: Ninjas & Superspies (printed 17) has one, pinned in
+[`test/checks/attribute-bonus-charts.mjs`](../test/checks/attribute-bonus-charts.mjs).
 
 The rows deliberately disagree with one another, and that is the point:
 
