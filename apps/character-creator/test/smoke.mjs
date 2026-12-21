@@ -588,6 +588,7 @@ import { run as talentChecks } from './checks/talents.mjs';
 import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs';
 import { run as skillRuleChecks } from './checks/skill-rules.mjs';
 import { run as mosTotemChecks } from './checks/mos-totem.mjs';
+import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 // ---------- 1c2. Level-up skill grants ----------
 // occ_related_skills.schedule recorded these for a long time and nothing read
 // them. The itemisation matters: a grant knows which level earned it.
@@ -7604,14 +7605,17 @@ section('Background tables');
   new Function('globalThis', readFileSync(join(appDir, 'js', 'rules.js'), 'utf8'))
     .call(bgGlobal, bgGlobal);
   const R = bgGlobal.rules;
-  const keys = Object.keys(R.BACKGROUND_TABLES);
+  // The nine p.32-33 tables are the untagged ones. A game's own tables carry
+  // `systems` and are pinned in their own module (checks/dead-reign-tables.mjs).
+  const allKeys = Object.keys(R.BACKGROUND_TABLES);
+  const keys = allKeys.filter((k) => !R.BACKGROUND_TABLES[k].systems);
   check('all nine tables are present', keys.length === 9, keys.join(', '));
 
   // A gap or an overlap means some roll silently returns nothing, or two
   // entries claim the same number. Both are transcription errors.
   check('every table covers 01-00 exactly', (() => {
     const bad = [];
-    for (const k of keys) {
+    for (const k of allKeys) {
       const rows = R.BACKGROUND_TABLES[k].rows;
       if (rows[rows.length - 1][0] !== 100) bad.push(`${k} ends at ${rows[rows.length - 1][0]}`);
       if (!rows.every((r, i) => i === 0 || r[0] > rows[i - 1][0])) bad.push(`${k} not ascending`);
@@ -7649,6 +7653,9 @@ section('Background tables');
   // exercised on a fixture table added for the check and removed after it.
   check('the nine untagged tables are offered in every system, as they always were',
     ['palladium-fantasy', 'rifts', 'dead-reign', 'splicers', undefined].every((sys) =>
+      JSON.stringify(R.backgroundTablesFor(sys).filter((k) => !R.BACKGROUND_TABLES[k].systems)) === JSON.stringify(keys)));
+  check('a system with no tables of its own is offered the nine and nothing else',
+    ['palladium-fantasy', 'rifts', 'splicers', undefined].every((sys) =>
       JSON.stringify(R.backgroundTablesFor(sys)) === JSON.stringify(keys)));
   const stubDice = (expr) => (expr === '1D6+3' ? 7 : NaN);
   R.BACKGROUND_TABLES.__fixture = { label: 'Fixture', systems: ['dead-reign'],
@@ -7766,6 +7773,9 @@ section('Background tables');
     return /BIO_FIELDS\.length \/ 2/.test(app) && /BIO_FIELDS\.length \/ 2/.test(sheet);
   })());
 }
+
+// Dead Reign's own tables (p.159-163), pinned in checks/dead-reign-tables.mjs.
+deadReignTableChecks();
 
 // ---------- 1c29. One place composes a class ----------
 // Three steps in a fixed order: variant, then race+occupation, then any rolled

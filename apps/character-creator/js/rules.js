@@ -200,6 +200,153 @@
              [95, 'Other of choice (lizard men, bearmen, ratlings)'],
              [100, 'Suspicious of everybody, humans and non-humans alike']],
     },
+
+    // ─── Dead Reign (printed p.159-163) ───
+    //
+    // Quick Character Creation's eight archetypes, then the twelve tables of
+    // Ways to Round Out Your Character, in the book's order. Keyed `dr_*`
+    // because six of them share a name with a Palladium table above and a
+    // key is also the field the result is stored in. The long results are
+    // condensed to their lead and gist; `source` is the printed page.
+    //
+    // Special Aptitude rows that grant a number carry it as a bonuses block.
+    // Two do not, on purpose: Sure Shot's strike is for projectile weapons
+    // only and Combat Driver's bonuses apply only while driving, and a block
+    // has no key for a condition, so filing them as plain strike or dodge
+    // would grant them in every fight. Fast Learner grants skills and an
+    // M.O.S., which stay text (the ruling of 2026-12-20).
+    dr_archetype: {
+      label: 'Attributes and Suggested O.C.C.',
+      systems: ['dead-reign'], source: 'Dead Reign p.160-161',
+      // Roll exactly the dice shown: no extra 1D6 on a 16-18 (p.160).
+      rows: [[12, 'Brainy: I.Q. 1D6+18, M.E. 1D6+12, M.A. 1D4+10, P.S. 1D6+9, P.P. 1D4+9, P.E. 1D4+8, P.B. 1D6+9, Spd 1D6+11. Best O.C.C.s: Scrounger, Hound Master, or Survivor (education, art, writing, engineering, medicine or science)'],
+             [26, 'Strong-Willed: I.Q. 1D6+11, M.E. 1D6+19, M.A. 1D6+9, P.S. 1D6+9, P.P. 1D4+13, P.E. 1D6+10, P.B. 1D6+9, Spd 1D6+8. Best O.C.C.s: Shepherd of the Damned, Reaper, or Survivor (law enforcement, healing, research or helping people)'],
+             [39, 'Charismatic: I.Q. 1D6+10, M.E. 1D6+9, M.A. 1D6+18, P.S. 1D4+10, P.P. 1D4+10, P.E. 1D6+8, P.B. 1D6+14, Spd 1D6+9. Best O.C.C.s: Shepherd of the Damned, Soldier, or Survivor (investigation, espionage, public speaking or entertainment)'],
+             [51, 'Physically Strong: I.Q. 1D4+10, M.E. 1D4+10, M.A. 1D6+10, P.S. 1D6+19, P.P. 1D4+12, P.E. 1D6+15, P.B. 1D6+12, Spd 1D6+11. Best O.C.C.s: Half-Living, Soldier, or Survivor (working with your hands, building, mechanics, combat or athletics)'],
+             [65, 'Fast Reflexes and High Dexterity: I.Q. 1D4+10, M.E. 1D6+9, M.A. 1D6+8, P.S. 1D6+9, P.P. 1D6+19, P.E. 1D6+9, P.B. 1D6+10, Spd 1D6+17. Best O.C.C.s: Reaper, Scrounger, or Survivor (science, racing/driving, building, electronics, mechanical engineering, medicine/surgery, combat or athletics)'],
+             [78, 'Great Endurance: I.Q. 1D4+9, M.E. 1D6+14, M.A. 1D6+8, P.S. 1D6+9, P.P. 1D6+9, P.E. 1D6+19, P.B. 1D6+9, Spd 1D6+12. Best O.C.C.s: Soldier, Hound Master, or Survivor (working with your hands, building, mechanics, wilderness survival, combat or athletics)'],
+             [88, 'A Beauty or Pretty Boy: I.Q. 1D4+10, M.E. 1D6+8, M.A. 1D6+15, P.S. 1D6+11, P.P. 1D6+8, P.E. 1D6+9, P.B. 1D4+20, Spd 1D6+9. Best O.C.C.s: Scrounger, Shepherd of the Damned, or Survivor (entertainment, public speaking, modeling, communications, service, espionage or con artist)'],
+             [100, 'Fast as Lightning: I.Q. 1D4+9, M.E. 1D6+9, M.A. 1D6+8, P.S. 1D6+9, P.P. 1D6+14, P.E. 1D6+10, P.B. 1D6+10, Spd 2D6+20. Best O.C.C.s: Hound Master, Reaper, Scrounger, Soldier, or Survivor (transportation, combat or athletics)']],
+    },
+    dr_alignment: {
+      label: 'Alignment',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      // No evil alignments: "these are supposed to be heroes".
+      rows: [[25, 'Principled'], [50, 'Scrupulous'], [75, 'Unprincipled'], [100, 'Anarchist']],
+    },
+    dr_sex: {
+      label: 'Sex',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      rows: [[60, 'Male'], [100, 'Female']],
+    },
+    dr_age: {
+      label: 'Age',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      rows: [[10, '15-17 years old'], [20, '18-21 years old'], [50, '22-29 years old'],
+             [70, '30-35 years old'], [80, '36-40 years old'], [85, '41-45 years old'],
+             [90, '46-50 years old'], [93, '51-55 years old'], [96, '56-60 years old'],
+             [98, '61-65 years old'], [99, '66-70 years old'], [100, '71 years or older']],
+    },
+    dr_build: {
+      label: 'Physical Build',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      rows: [[15, 'Skinny'], [40, 'Lean and athletic'], [50, 'Built; muscular and chiseled'],
+             [80, 'Average'], [90, 'A bit overweight'], [100, 'Overweight']],
+    },
+    dr_height: {
+      label: 'Height',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      rows: [[25, 'Short: under 5 feet 8 inches (1.73 m)'],
+             [75, 'Average: 5 feet 8 inches to 6 feet (1.73 to 1.8 m)'],
+             [95, 'Tall: 6 feet 1 inch to 6 feet 6 inches (1.85 to 1.98 m)'],
+             [100, 'Very Tall: 6 feet 7 inches to 7 feet (2 to 2.1 m)']],
+    },
+    dr_birth_order: {
+      label: 'Birth Order',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      rows: [[25, 'First Born'], [50, 'Second'], [75, 'Middle'], [100, 'Last']],
+    },
+    dr_environment: {
+      label: 'Environment Growing Up',
+      systems: ['dead-reign'], source: 'Dead Reign p.161',
+      rows: [[20, 'Agricultural: farm or ranch'],
+             [40, 'Rural: country community, small town or village'],
+             [60, 'Suburbia: prosperous, upper-middle class city or town'],
+             [85, 'Big City Person: a large, populated city was home'],
+             [100, 'Urban City: a small to medium-sized city']],
+    },
+    dr_family_loss: {
+      label: 'Survivor Family Loss',
+      systems: ['dead-reign'], source: 'Dead Reign p.162',
+      rows: [[60, 'Lost everyone; believes he is the last of his line'],
+             [73, 'Separated from family in the chaos; does not know who is dead or alive'],
+             [88, 'Lost many, but closest loved ones survived and live in a Safe Haven Community'],
+             [100, 'Never had much family; feels little personal loss']],
+    },
+    dr_teammates: {
+      label: 'Relationship to Teammates',
+      systems: ['dead-reign'], source: 'Dead Reign p.162',
+      // The book rolls once per other character in the group.
+      rows: [[10, 'Sibling'], [20, 'Cousin or other relative'],
+             [40, 'Just met, no relationship yet developed'], [50, 'Friend'],
+             [70, 'Fellow survivor, and that is good enough'],
+             [80, 'Rival; friendly competition to outdo the other'],
+             [90, 'Finds the character a bit annoying, but tolerable'],
+             [95, 'Indifferent; that might change with time'],
+             [100, 'Dislikes the other character']],
+    },
+    dr_aptitude: {
+      label: 'Special Aptitude Bonuses',
+      systems: ['dead-reign'], source: 'Dead Reign p.162',
+      rows: [[10, 'Sure Shot: +2 to strike with projectile weapons, guns to bows; off-balance and moving penalties halved (not explosives or thrown weapons)'],
+             [20, 'Natural Combat Driver: +8% to Motorcycle or one Transportation skill; +1 initiative and +1 dodge while driving; +1 roll with impact when piloting'],
+             [30, 'Natural Zombie Hunter: +1 initiative, +1 strike, +1 dodge, +2 save vs disease, +2 save vs Horror Factor, +5% save vs coma/death',
+               { combat: { initiative: 1, strike: 1, dodge: 1 }, saves: { disease: 2, horror_factor: 2, coma_death_pct: 5 } }],
+             [40, 'High Perception and Solid Gut Instincts: +1D4 on Perception Rolls, rolled once', { combat: { perception: '1D4' } }],
+             [50, 'Quick Reaction Time: +1D4 on initiative, rolled once', { combat: { initiative: '1D4' } }],
+             [60, 'Strongman: +1D6+3 to P.S. and +1 to pull punch', { attributes: { PS: '1D6+3' }, combat: { pull_punch: 1 } }],
+             [70, 'Fast Learner and Jack of Many Trades: one extra M.O.S. if a Soldier, otherwise 1D4+2 Elective skills, without their usual bonuses'],
+             [80, 'Quick Reflexes: +1 attack per melee and +1 to dodge', { combat: { attacks: 1, dodge: 1 } }],
+             [90, 'Fearless: +1D4+2 to save vs Horror Factor; may be a hot shot who takes foolish risks', { saves: { horror_factor: '1D4+2' } }],
+             [100, 'Charismatic/Charmer: +1D4+2 to M.A.; especially likable and affable', { attributes: { MA: '1D4+2' } }]],
+    },
+    dr_outlook: {
+      label: "Outlook on Earth's Future",
+      systems: ['dead-reign'], source: 'Dead Reign p.162',
+      // Printed as completely optional: never forced on a player.
+      rows: [[30, 'Pragmatic Hero: the odds are stacked against humanity, but giving up means death or worse'],
+             [70, 'Dedicated Hero: chooses life; saves who he can and destroys the dead, ready to fight to the death'],
+             [80, 'Idealistic Hero: an eternal optimist, convinced humanity will triumph and rebuild'],
+             [90, 'Nihilistic Hero: expects to die, defiant and human; must never be let rise as one of them'],
+             [100, 'Fated Hero: believes his survival has a higher purpose and lets fate guide him']],
+    },
+    dr_disposition: {
+      label: 'Disposition',
+      systems: ['dead-reign'], source: 'Dead Reign p.162-163',
+      // Printed as completely optional: never forced on a player.
+      rows: [[5, 'Bitter and hardened by the Zombie Apocalypse; gruff, intolerant, shows the enemy no mercy'],
+             [10, 'Suspicious of others; secretive, slow to trust anyone or anything new'],
+             [15, 'Shy: quiet and timid, tends to be a loner, but fairly sure of oneself'],
+             [23, 'Gung-ho, guts and glory type who sees self as a hero'],
+             [29, 'Worrywart, nervous and cautious'],
+             [35, 'Hot-head, quick-tempered, emotional, but basically a good guy or gal'],
+             [43, 'Schemer, gambler who likes to take chances'],
+             [46, 'Blabbermouth, nice person, but too talkative and bad at keeping a secret'],
+             [50, 'Optimist: the glass is half full; too trusting and a bit naive'],
+             [55, 'Wild man, cocky, overconfident, takes unnecessary risks'],
+             [58, 'Nice, friendly, courteous and hospitable; cares about the team'],
+             [62, 'Fatalist: dark outlook, but will not give up'],
+             [67, 'Snob, arrogant, feels superior to others'],
+             [72, 'Tough guy, self-reliant, independent, a bit of a cocky lone wolf'],
+             [76, 'Braggart about his or her abilities and exploits'],
+             [80, 'Paranoid, trusts no one until proven trustworthy many times over'],
+             [84, 'Paternal, overprotective of others, especially the young and green'],
+             [87, 'Hero: high ideals, formal, by the book, against breaking the rules'],
+             [91, 'Easy going: unflappable, calm, laid back; trusts almost anyone'],
+             [95, 'Complainer: constantly aggravated about something'],
+             [98, 'Peacemaker: hates discord and helps others mend fences'],
+             [100, 'Schemer/Dreamer: always looking ahead, tends to miss the obvious']],
+    },
   };
 
   // The entry a given percentile lands on. Out of range returns null rather
