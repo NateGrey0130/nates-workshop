@@ -2626,20 +2626,49 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 // level and the enhancements bought. A character is created carrying two and
 // read back through the sheet endpoint, so the INSERT, the column list and the
 // JSON decode are proved together; one created without it reads `[]`.
+//
+// Since plan sys-03 row 14 the create endpoint judges what each construct
+// bought (js/bio-e.js, against `bio_e_items`), which has no rows yet. So the
+// constructs are held by a fixture class that grows them, from two fixture
+// items, all three removed again below.
 {
+  const bioMd = ['---', 'id: bio-probe', 'name: Bio Probe', 'system: splicers', 'source_book: fixture',
+    'category: occ', 'tags: []',
+    'bio_e_pools: [{ construct: host-armor, dice: "1D6x10+100", per_level: "1D6" }, { construct: gorehound, dice: "1D6x10" }]',
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const bioFixture = join(state, 'bio-e-fixture.sql');
+  writeFileSync(bioFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + "VALUES ('bio-probe', 'Bio Probe', 'splicers', 'published', '" + bioMd.replace(/'/g, "''")
+    + "', 'regression', datetime('now'));\n"
+    + "INSERT INTO bio_e_items (slug, name, grp, cost, constructs, source_book) VALUES "
+    + "('fixture-claws', 'Fixture Claws', 'melee', 100, '[\"host-armor\"]', 'fixture'), "
+    + "('fixture-wings', 'Fixture Wings', 'flight', 40, NULL, 'fixture');\n", 'utf8');
+  const bioSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', bioFixture]);
+  check('the Bio-E fixture class and items are seeded', bioSeeded.status === 0,
+    cleanErr(bioSeeded.stderr || bioSeeded.stdout || ''));
   const bioBody = (extra) => ({
-    campaign_id: campaignId, name: 'Bio-E Probe', class_id: cls.id, attributes: attrs, skills: occSkills,
+    campaign_id: campaignId, name: 'Bio-E Probe', class_id: 'bio-probe', attributes: attrs, skills: [],
     abilities: [], pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 }, ...extra,
   });
   const constructs = [
-    { construct: 'host-armor', metabolism: 'Feeder',
+    { construct: 'host-armor', metabolism: 'Carnivore',
       ledger: [{ level: 1, rolled: 160, spent: 140, banked: 20 }, { level: 2, rolled: 10, spent: 30, banked: 0 }],
-      items: [{ slug: 'fixture-claws', count: 2, level: 1 }, { slug: 'fixture-wings', count: 1, level: 2 }] },
+      items: [{ slug: 'fixture-claws', count: 1, level: 1 }, { slug: 'fixture-wings', count: 1, level: 1 }] },
     { construct: 'gorehound', metabolism: null, ledger: [], items: [] },
   ];
   const made = await api('POST', '/characters', bioBody({ bio_e: constructs }));
   check('a character holding two constructs and their Bio-E is created', made.status === 201,
     JSON.stringify(made.body).slice(0, 300));
+  const overspent = await api('POST', '/characters', bioBody({ name: 'Bio-E Overspent',
+    bio_e: [{ ...constructs[0], ledger: [{ level: 1, rolled: 120, spent: 120, banked: 0 }] }] }));
+  check('and the same items on a Host Armor that rolled 120 are refused, the rule named',
+    overspent.status === 422 && (overspent.body.violations || []).some((v) => v.rule === 'bio_e'),
+    JSON.stringify(overspent.body).slice(0, 300));
+  const elsewhere = await api('POST', '/characters', bioBody({ name: 'Bio-E Elsewhere', class_id: cls.id,
+    skills: occSkills, bio_e: constructs }));
+  check('and the same constructs on a class that grows none are refused',
+    elsewhere.status === 422 && (elsewhere.body.violations || []).some((v) => v.rule === 'bio_e'),
+    JSON.stringify(elsewhere.body).slice(0, 300));
   const c = (await api('GET', `/characters/${made.body?.id}`)).body?.character;
   check('and its bio_e reads back whole: both constructs, the ledger and the items, in order',
     JSON.stringify(c?.bio_e) === JSON.stringify(constructs), JSON.stringify(c?.bio_e).slice(0, 400));
@@ -2660,6 +2689,13 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     check(`create refuses ${why}`, r.status === 400 && /bio_e/.test(r.body?.error || ''),
       JSON.stringify(r.body).slice(0, 200));
   }
+
+  const bioCleanup = join(state, 'bio-e-cleanup.sql');
+  writeFileSync(bioCleanup, "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'bio-probe';\n"
+    + "DELETE FROM bio_e_items WHERE slug IN ('fixture-claws', 'fixture-wings') AND source_book = 'fixture';\n", 'utf8');
+  const bioCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', bioCleanup]);
+  check('the Bio-E fixture class is unpublished and its items removed', bioCleaned.status === 0,
+    cleanErr(bioCleaned.stderr || ''));
 }
 
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
