@@ -1322,6 +1322,44 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '098-martial-art-forms.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_forms');
 
+-- Bio-E enhancements: Splicers' points-buy catalog (printed 77-107), a table of
+-- its own because `talents` prices in P.P.E. and `gear` in credits (ruling of
+-- 2026-12-20; not taken: rows in either). Migration 101 says what each column
+-- holds. Keyed on `slug`, which `requires` and `replaces` name.
+CREATE TABLE IF NOT EXISTS bio_e_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE CHECK (slug <> ''),
+  name TEXT NOT NULL,
+  grp TEXT NOT NULL CHECK (grp IN ('sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight',
+    'tail', 'melee', 'ranged', 'light-cell', 'ranged-upgrade')),
+  cost INTEGER NOT NULL,                  -- Bio-E for the first purchase
+  step_cost INTEGER,                      -- Bio-E per further step; NULL = bought once
+  cap INTEGER,                            -- most steps or instances; NULL = no cap printed
+  unit TEXT,                              -- what one purchase buys, in the book's words
+  -- JSON array: host-armor | living-body-armor | wing-pack | war-mount |
+  -- gorehound | biotic-body | proto-host-armor; NULL = not stated
+  constructs TEXT CHECK (constructs IS NULL OR json_valid(constructs)),
+  -- JSON {"only":[...]} or {"except":[...]}; NULL = no metabolism gate
+  metabolisms TEXT CHECK (metabolisms IS NULL OR json_valid(metabolisms)),
+  -- JSON array of slugs bought first
+  requires TEXT CHECK (requires IS NULL OR json_valid(requires)),
+  replaces TEXT,                          -- one slug this grows out of and replaces
+  damage TEXT,
+  -- JSON, the class `bonuses` shape plus `mdc_by_location`
+  effects TEXT CHECK (effects IS NULL OR json_valid(effects)),
+  description TEXT,
+  source_book TEXT,
+  page INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_bio_e_items_grp ON bio_e_items (grp);
+
+-- Guarded on the table 101 creates, and placed directly after its CREATE for
+-- the reason 063's line above gives.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '101-bio-e-items.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bio_e_items');
+
 -- The Morphus tables: the tenth catalog, one row per ENTRY of the 19 percentile
 -- tables Nightbane prints on 91-106 (154 entries), plus one `intro` row per
 -- table for its preamble. Migration 068, from D5 of

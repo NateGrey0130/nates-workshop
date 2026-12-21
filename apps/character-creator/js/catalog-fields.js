@@ -324,6 +324,59 @@ export const CATALOGS = {
     ],
   },
 
+  // Splicers' Bio-E enhancements, printed 77-107 (migration 101, ruling of
+  // 2026-12-20). A points-buy catalog of its own: `talents` prices in P.P.E.
+  // and `gear` in credits. Keyed on `slug`, which `requires` and `replaces`
+  // name. No rows and no builder yet; the data plan fills it.
+  //
+  // NO `MERGE_REFS` ENTRY, for the reason vehicles gives below: nothing stores
+  // a Bio-E slug yet, so a rename has nothing to reach.
+  //
+  // `metabolisms` and `effects` are `longtext` rather than `kv` and `bonuses`:
+  // `kv` stores '{}' for blank where NULL means "no gate", and `effects`
+  // carries `mdc_by_location`, which no class bonuses block states. The schema
+  // CHECKs each JSON column json_valid, and rows.js reports that refusal as a 422.
+  bioEItems: {
+    table: 'bio_e_items',
+    label: 'Bio-E enhancements',
+    displayField: 'name',
+    uniqueField: 'slug',
+    hasSource: false,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'slug', label: 'Slug', type: 'text', required: true,
+        help: 'The portable key. Other rows\' requires and replaces name it.' },
+      // No allowOther: the schema CHECKs the eleven groups, so another value
+      // would be refused by the insert anyway.
+      { name: 'grp', label: 'Group', type: 'select', required: true,
+        options: ['sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight', 'tail', 'melee',
+          'ranged', 'light-cell', 'ranged-upgrade'] },
+      { name: 'cost', label: 'Bio-E cost', type: 'int', required: true,
+        help: 'The first purchase.' },
+      { name: 'step_cost', label: 'Bio-E per step', type: 'int',
+        help: 'Each further purchase. Blank when it is bought once.' },
+      { name: 'cap', label: 'Cap', type: 'int',
+        help: 'The most steps or instances the book allows. Blank for none.' },
+      { name: 'unit', label: 'Unit', type: 'text',
+        help: 'What one purchase buys, in the book\'s words: "per pair", "per 10 M.D.C.".' },
+      { name: 'constructs', label: 'Constructs', type: 'json_list', of: 'string',
+        help: 'JSON list of who may buy it: ["host-armor","war-mount"]. Also living-body-armor, '
+          + 'wing-pack, gorehound, biotic-body, proto-host-armor. Blank when not stated.' },
+      { name: 'metabolisms', label: 'Metabolisms', type: 'longtext',
+        help: 'JSON, {"only":["..."]} or {"except":["..."]}. Blank for no gate.' },
+      { name: 'requires', label: 'Requires', type: 'json_list', of: 'string',
+        help: 'JSON list of slugs bought first.' },
+      { name: 'replaces', label: 'Replaces', type: 'text',
+        help: 'One slug this grows out of and replaces.' },
+      { name: 'damage', label: 'Damage', type: 'text' },
+      { name: 'effects', label: 'Effects', type: 'longtext',
+        help: 'JSON, a class bonuses block plus mdc_by_location.' },
+      { name: 'description', label: 'Description', type: 'longtext' },
+      { name: 'source_book', label: 'Source book', type: 'text' },
+      { name: 'page', label: 'Page', type: 'int' },
+    ],
+  },
+
   // The Morphus tables: one row per ENTRY of Nightbane's 19 percentile tables
   // (printed 91-106), plus an `intro` row per table. Migration 068, survey D5.
   // READ since migration 069: a character's `second_form.results` names rows
