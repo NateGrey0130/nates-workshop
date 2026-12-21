@@ -4106,20 +4106,21 @@ function skillsPenaltyHtml() {
     const on = r.penalty_exempt === true;
     const full = kept >= want && !on;
     // The number shown is the one the character will start with: the full
-    // percentage on a kept row, the lowered one on the rest.
-    const pct = on ? r.pct : `${r.pct} <span class="muted small">(−${penalty.percent})</span>`;
-    return `<div class="chkrow">
-      <label class="${full ? 'muted' : ''}">
+    // percentage on a kept row, the lowered one on the rest. Laid out as a
+    // choice group's options are (renderSkills' `Pick N` rows), so the two
+    // lists on this step read alike.
+    const pct = on ? `${r.pct}%` : `${r.pct}% (−${esc(String(penalty.percent))}%)`;
+    return `<label class="chkrow" style="${full ? 'opacity:0.45' : 'cursor:pointer'}; margin-left:18px">
         <input type="checkbox" ${on ? 'checked' : ''} ${full ? 'disabled' : ''}
           onchange="togglePenaltyExempt('${escJs(r.name)}')">
-        ${esc(r.name)}
-      </label>
-      <span class="pct">${pct}%</span></div>`;
+        <span>${esc(r.name)}</span>
+        <span class="pct">${pct}</span></label>`;
   }).join('');
-  return `<div style="margin-top:14px">
-    <h3>Kept at full value — ${kept}/${want}</h3>
-    <p class="muted small">This stage lowers every O.C.C. skill by ${esc(String(penalty.percent))}%
-      except ${want === 1 ? 'one' : esc(String(want))} you choose.</p>
+  return `<div class="occ-penalty" style="margin-top:8px">
+    <div class="chkrow"><b>Keep ${esc(String(want))} at full value</b>
+      <span class="pct">${kept}/${want} kept</span></div>
+    <p class="muted small" style="margin:2px 0 4px 18px">This stage lowers every O.C.C. skill by
+      ${esc(String(penalty.percent))}% except ${want === 1 ? 'one' : esc(String(want))} you choose.</p>
     ${list || '<p class="muted small">No O.C.C. skill has a percentage to lower.</p>'}
   </div>`;
 }
