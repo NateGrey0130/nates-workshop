@@ -350,7 +350,7 @@ check('two fighting styles take the better start, not the sum',
     withExpert.attacks_base === 4 && withExpert.non_combat_actions === undefined
       && JSON.stringify(withExpert) === JSON.stringify(bonusesFromSkills([expert], 9).combat),
     JSON.stringify(withExpert));
-  for (const system of ['rifts', 'heroes-unlimited', 'nightbane', 'splicers']) {
+  for (const system of ['rifts', 'heroes-unlimited', 'nightbane']) {
     const other = bonusesFromSkills([boxing], 9, { ...dr, system });
     check(`a ${system} character with no style is untouched`,
       JSON.stringify(other) === JSON.stringify(bonusesFromSkills([boxing], 9)), JSON.stringify(other));
@@ -358,6 +358,24 @@ check('two fighting styles take the better start, not the sum',
   const composed = composeClass({ rcc: dr, character: { level: 3 }, skillRows: [] }).bonuses?.combat || {};
   check('and composeClass carries it to the sheet',
     composed.attacks_base === 2 && composed.non_combat_actions === 3, JSON.stringify(composed));
+}
+
+// Splicers prints the same schedule (p.214, "Characters with No Hand to Hand
+// Combat Skill"): the extra attacks at 3 and 9, the extra actions at 3, 6 and
+// 9. Its p.210 prose says "levels 1, 6, and 12" instead; the table wins
+// (ruling 2026-12-20), so level 12 adds nothing.
+{
+  const sp = { id: 'sp', name: 'SP', system: 'splicers', bonuses: {} };
+  const want = { 1: [1, 0, 2], 3: [2, 1, 3], 6: [2, 1, 5], 9: [3, 1, 6], 12: [3, 1, 6] };
+  for (const [lvl, [atk, dodge, acts]] of Object.entries(want)) {
+    const c = bonusesFromSkills([], Number(lvl), sp)?.combat || {};
+    check(`Splicers with no style at level ${lvl}: ${atk} attacks, +${dodge} dodge, ${acts} non-combat actions (p.214)`,
+      c.attacks_base === atk && (c.dodge || 0) === dodge && c.non_combat_actions === acts,
+      JSON.stringify(c));
+  }
+  const withExpert = bonusesFromSkills([expert], 9, sp).combat;
+  check('a Splicers character holding a style fights at the style, with no actions line',
+    withExpert.attacks_base === 4 && withExpert.non_combat_actions === undefined, JSON.stringify(withExpert));
 }
 
 // ...and everything ELSE about two styles did stack - strike, parry, dodge and
