@@ -127,6 +127,9 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 ├── js/morphus.js             The Morphus generator: the "Creating the Nightbane"
 │                             tables as a procedure, with its reroll rules as a
 │                             map (ES module - the wizard and the tests; pure)
+├── js/bio-e.js               Spending a Splicer's Bio-E: what a construct may
+│                             buy, what it costs, the per-level ledger (ES
+│                             module - pure; nothing calls it yet but the tests)
 ├── js/catalog-fields.js      What every catalog row looks like (ES module — the
 │                             editor, the write endpoints and the importers all
 │                             build themselves from it). SIX catalogs: skills,
