@@ -5,6 +5,8 @@
 // into the class object the API returns. The sheet does not import it — it
 // reads the tier off that composed class, exactly as it always has.
 
+import { systemAllows } from './class-keys.js';
+
 // Two routes to psychic powers, and they are alternatives rather than
 // cumulative: take a psychic O.C.C., or roll percentile here. A class that
 // already declares psionics has answered the question and does not roll.
@@ -125,4 +127,7 @@ export function withRolledPsionics(cls, character) {
 
 // Some races have no psychic potential at all — troll and orc are named (p.21).
 // A class saying so skips Step 3 entirely rather than rolling and discarding.
-export const rollsForPsionics = (cls) => !cls?.psionics && cls?.psionics_allowed !== false;
+// And some games have none for anybody (SYSTEMS_WITHOUT in js/class-keys.js):
+// a Dead Reign or Splicers class never rolls, whatever it states.
+export const rollsForPsionics = (cls) => !cls?.psionics && cls?.psionics_allowed !== false
+  && systemAllows(cls?.system, 'psionics');

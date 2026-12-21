@@ -9,16 +9,24 @@
 // other sections, which is what made this look like a cut that needed a
 // shared fixture. Every one of those is a local of the same name. Nothing
 // outside these two sections reads the ones declared here.
+//
+// A third since 2026-12-20: the games with no psionics and no magic, which is
+// the same question - what the server refuses - asked of a whole game system.
 
 import { relatedAllowance, validateCharacter, storedNumberProblems }
   from '../../../../functions/api/character-creator/_lib/validate-character.js';
 import { evalDice, rollAttribute, poolFormulaBounds, diceBounds, attributeCeiling, isAttributeExpr,
          isAbsentAttribute }
   from '../../js/dice.js';
-import { convertedMdcBounds } from '../../js/leveling.js';
-import { check, section, wantSection } from '../harness.mjs';
+import { convertedMdcBounds, startingGroups, startingPicksFor } from '../../js/leveling.js';
+import { rollsForPsionics, withRolledPsionics } from '../../js/psionics.js';
+import * as classKeys from '../../js/class-keys.js';
+import { powerGrantsFor } from '../../../../functions/api/character-creator/_lib/power-picks.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { appDir, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['Character validation', 'Creation validation'];
+const SECTIONS = ['Character validation', 'Creation validation', 'Games without psionics or magic'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -573,6 +581,67 @@ section('Creation validation');
     rollAttribute('N/A') === null
     && rollAttribute('0').total === 0
     && rollAttribute('3d6').total >= 3);
+}
+
+// ---------- Games without psionics or magic ----------
+// Dead Reign (p.187-188) and Splicers (pp.167-168) rule psionics and magic out
+// for the whole game (Nate, 2026-12-20). The switch is one map in
+// js/class-keys.js, read where a class is asked whether it rolls on the Random
+// Psionics Table and where its starting and level-up picks are built, so a
+// class that forgets `psionics_allowed: false` is still offered neither. The
+// list is read off the map, not typed here; the two the ruling names are
+// pinned beside it so an emptied map cannot pass.
+section('Games without psionics or magic');
+{
+  const without = classKeys.SYSTEMS_WITHOUT;
+  check('one map lists the systems without psionics and without magic, and both rulings are in it',
+    !!without && ['dead-reign', 'splicers'].every((s) =>
+      without.psionics?.includes(s) && without.magic?.includes(s)),
+    JSON.stringify(without));
+  // A class that says nothing about psionics, and carries a spell pick and a
+  // psionic pick anyway: what a data script that missed the ruling would write.
+  const careless = (system) => ({
+    ...vCls, system,
+    magic: { type: 'spell', spells_starting: 1, spells_per_level: 1 },
+    psionics: { type: 'minor', isp_base: 'M.E.', powers_starting: 1, powers_per_level: 1 },
+  });
+  const quiet = (system) => ({ ...vCls, system });
+  const pcat = {
+    spell: new Map([['zap', { name: 'Zap', level: 1, ppe: 2, system: null }]]),
+    psionic: new Map([['see', { name: 'See', category: 'Sensitive', isp: 2, system: null }]]),
+  };
+  const picks = [{ type: 'spell', name: 'Zap' }, { type: 'psionic', name: 'See' }];
+  const refused = (cls) => validateCharacter({ ...legal, cls, system: cls.system, powerCatalog: pcat,
+    powers: picks }).violations.filter((v) => v.rule === 'power_count').map((v) => v.kind).sort().join();
+  const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+  const from = app.indexOf('function psiConfig(cls)');
+  const end = from === -1 ? -1 : app.indexOf('\n}', from);
+  const psiConfig = end === -1 ? null : new Function('systemAllows', 'PSI_DEFAULT_COUNTS',
+    app.slice(from, end) + '\n}\nreturn psiConfig;')(classKeys.systemAllows, { minor: 2, major: 6, master: 8 });
+  check('the wizard\'s psionic picker can be cut out of app.js', !!psiConfig);
+  for (const system of [...new Set(['dead-reign', 'splicers',
+    ...(without?.psionics || []), ...(without?.magic || [])])]) {
+    check(`${system}: a class with no psionics_allowed key is not offered the Random Psionics Table`,
+      rollsForPsionics(quiet(system)) === false
+      && withRolledPsionics(quiet(system), { psychic_tier: 'major' }).psionics === undefined);
+    check(`${system}: no starting spell or psionic pick is offered, and no level-up grants one`, (() => {
+      const c = careless(system);
+      return startingPicksFor(c, 'spell').applicable === false
+        && startingGroups(c, 'psionic').length === 0
+        && (psiConfig ? psiConfig(c) === null : false)
+        && powerGrantsFor(c, 1, 5).every((g) => g.kind !== 'spell' && g.kind !== 'psionic');
+    })());
+    check(`${system}: the server refuses a submitted spell and psionic pick`,
+      refused(careless(system)) === 'psionic,spell', refused(careless(system)));
+  }
+  // And nothing moves for a game that has both.
+  check('rifts: the same classes still roll, are offered both picks, and keep them',
+    rollsForPsionics(quiet('rifts')) === true
+    && startingPicksFor(careless('rifts'), 'spell').total === 1
+    && startingGroups(careless('rifts'), 'psionic').length === 1
+    && (psiConfig ? psiConfig(careless('rifts'))?.count === 1 : false)
+    && powerGrantsFor(careless('rifts'), 1, 3).filter((g) => g.kind === 'spell' || g.kind === 'psionic').length === 4
+    && refused(careless('rifts')) === '', refused(careless('rifts')));
 }
 
 }

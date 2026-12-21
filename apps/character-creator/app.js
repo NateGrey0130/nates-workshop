@@ -23,6 +23,7 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
+import { systemAllows } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
          abilityOccOptions, abilityGroupCounts, abilityGroupIndexFor,
@@ -1390,7 +1391,8 @@ function raceBriefing() {
   // and is worth printing precisely because it looks like an absence.
   // Unless the flag is there because the race rolls on a table of its OWN, a
   // pick group below whose options carry the psionics (BOOK-INGEST-AUDIT F118).
-  const psi = c.psionics_allowed === false
+  const psi = !systemAllows(c.system, 'psionics') ? 'none — this game has no psionics'
+    : c.psionics_allowed === false
     ? (abilityOffersPsionics(c) ? 'rolled on its own table — the standard psionics roll is not used'
       : 'none — this race has no psychic potential')
     : c.psionics?.type ? `${c.psionics.type}${c.psionics.powers_starting ? ` · ${c.psionics.powers_starting} to choose` : ''}`
@@ -4383,7 +4385,9 @@ function addCustom() {
 const PSI_DEFAULT_COUNTS = { minor: 2, major: 6, master: 8 };
 function psiConfig(cls) {
   const p = cls.psionics;
-  if (!p) return null;
+  // A game with no psionics for anybody (SYSTEMS_WITHOUT) offers no picker,
+  // whatever block the class carries.
+  if (!p || !systemAllows(cls.system, 'psionics')) return null;
   return {
     count: p.powers_starting ?? PSI_DEFAULT_COUNTS[p.type] ?? 2,
     cats: p.categories_allowed ??

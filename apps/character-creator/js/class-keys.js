@@ -53,6 +53,28 @@ export function systemsSeenBy(system) {
   return [system, ...(Object.hasOwn(ALSO_SEES, system) ? ALSO_SEES[system] : [])];
 }
 
+// The games that have no psionics, and the games that have no magic, for
+// every class in them. Dead Reign (p.187-188) and Splicers (pp.167-168) rule
+// both out for the whole game, and the creator enforces it here rather than
+// trusting each class to state `psionics_allowed: false` (Nate, 2026-12-20;
+// not taken: the per-class key alone). A system named under `psionics` never
+// rolls on the Random Psionics Table and is offered no psionic pick; one under
+// `magic` is offered no spell pick, at creation or on a level-up, and the
+// server refuses one submitted anyway. Read by `rollsForPsionics`
+// (js/psionics.js), `startingGroups`, `startingPicksFor` and the per-level
+// grants (js/leveling.js), the wizard's psionic picker and Race briefing
+// (app.js). A game is added to a list by the plan that brings its ruling.
+export const SYSTEMS_WITHOUT = {
+  psionics: ['dead-reign', 'splicers'],
+  magic: ['dead-reign', 'splicers'],
+};
+
+// Whether a class of `system` may have `kind` ('psionics' or 'magic') at all.
+// A system no list names - or none at all - may.
+export function systemAllows(system, kind) {
+  return !(Object.hasOwn(SYSTEMS_WITHOUT, kind) && SYSTEMS_WITHOUT[kind].includes(system));
+}
+
 export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',
   'attribute_requirements', 'attribute_maximums', 'attribute_dice',
