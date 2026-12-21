@@ -14,7 +14,7 @@
 import { evalDice, evalDiceBonus, rollAttribute, rollQuantity,
          isAbsentAttribute, ATTRIBUTES } from './js/dice.js';
 import { S, freshBuild, DRAFT_KEYS, pruneStartingPicks } from './js/wizard-state.js';
-import { poolsPayload, powersPayload, psiClass, martialPowersPayload } from './js/wizard-payload.js';
+import { poolsPayload, powersPayload, psiClass, martialPowersPayload, bioEPayload } from './js/wizard-payload.js';
 import { skillBase, applySystemBases, systemBaseMap } from './js/skill-base.js';
 import { applyPsionicCosts, psionicCostMap } from './js/psionic-costs.js';
 import { isFamilyName, isRepeatableRow, otherRowFor, familySkillName,
@@ -42,7 +42,7 @@ import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCa
          startingPicksFor, relatedAllowance, spellTraditionsAllowed,
          spellTraditionAllowed, secondFormHitPointDice } from './js/leveling.js';
 import { rollAttrBonuses as rollAttrBonusesFor, computePools as computePoolsFor,
-         skillsAtLevelOne as skillsAtLevelOneFor } from './js/wizard-rules.js';
+         skillsAtLevelOne as skillsAtLevelOneFor, settleBioE as settleBioEFor } from './js/wizard-rules.js';
 import { rollSecondForm, secondFormView } from './js/second-form.js';
 import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext, undoLast,
          rollUntilBlocked, chooseSub, morphusResults, animalCombinations, effectParts,
@@ -5976,6 +5976,9 @@ async function save() {
       campaignId = created.campaign.id;
     }
     const rolled = rolledAll();
+    // A Splicer's constructs brought to the starting level, keeping every row
+    // already rolled (js/wizard-rules.js settleBioE).
+    settleBioEFor(S, { adjustedAttrs: chiAttrs });
     const body = {
       // The RACE's id, not the composed object's. They agree today — compose
       // spreads the race — but the payload means "the class the player picked"
@@ -6007,6 +6010,9 @@ async function save() {
       // The martial art forms chosen on the Martial Arts step (migration 099),
       // and the age with their years of study added (N&S p10).
       martial_arts: martialArtsPayload(),
+      // A Splicer's constructs and the Bio-E each rolled (migration 102), the
+      // wizard's roll as it stands: the server stores it and rolls none.
+      bio_e: bioEPayload(),
       bio: bioPayload(),
       items: equipmentPayload().map((e) => ({ item_id: e.item_id, custom_name: e.custom_name, qty: e.qty, notes: e.notes })),
     };

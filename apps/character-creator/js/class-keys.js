@@ -263,7 +263,46 @@ export const CLASS_KEYS = [
   // (Splicers p.164) - and so may be offered metal gear. A flag, validated in
   // js/parser.js, carried by combineClasses and read by gearOffered above.
   'nanobot_immune',
+  // A Splicer's constructs and the Bio-E each is built with (Splicers
+  // pp.143-164): `bio_e_pools: [{ construct, dice, per_level, groups, count,
+  // count_at }]`. Validated by validateBioEPools in js/parser.js, carried by
+  // combineClasses (concat), rolled into `characters.bio_e` by rollBioE in
+  // js/leveling.js. Plan sys-03 row 11; spending the pools is rows 12-13.
+  'bio_e_pools',
 ];
+
+// The constructs a Splicer grows: the `bio_e_items.constructs` values
+// (migration 101) and the `construct` of a `bio_e_pools` entry and of a
+// `characters.bio_e` one (migration 102).
+export const BIO_E_CONSTRUCTS = [
+  'host-armor', 'living-body-armor', 'wing-pack', 'war-mount', 'gorehound', 'biotic-body',
+  'proto-host-armor',
+];
+
+// The book's eleven enhancement groups, `bio_e_items.grp` (migration 101,
+// CHECKed there). A `bio_e_pools` entry's `groups` names the ones its
+// construct may buy from.
+export const BIO_E_GROUPS = [
+  'sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight', 'tail', 'melee', 'ranged',
+  'light-cell', 'ranged-upgrade',
+];
+
+// The extra Bio-E a Host Armor's metabolism brings, added once to the pool's
+// first roll when the metabolism is chosen (Splicers pp.72-76, each
+// metabolism's "Bonus Bio-E Points"). Ruling of 2026-12-20, taken on the
+// recommendation: a constant in code keyed by metabolism; not taken: a
+// metabolism table.
+export const METABOLISM_BIO_E = {
+  carnivore: 40, herbivore: 20, lithovore: 20, omnivore: 30, parasitic: 40,
+  photosynthetic: 15, thermosynthetic: 10, vampiric: 30,
+};
+
+// The bonus a metabolism brings, its name in any case ("Carnivore" or
+// "carnivore"); 0 for none, or for one this map does not know.
+export function metabolismBioE(metabolism) {
+  const k = String(metabolism ?? '').trim().toLowerCase();
+  return Object.hasOwn(METABOLISM_BIO_E, k) ? METABOLISM_BIO_E[k] : 0;
+}
 
 // The categories `strength.category` may name. derive.js holds each one's
 // table (it is a classic script and cannot import this); smoke pins the two
@@ -347,6 +386,9 @@ export const CLASS_MERGE = {
   totem: 'occupation-first',
   // The forms a character studies are taught: the occupation's, as a totem.
   martial_arts: 'occupation-first',
+  // A Splicer's constructs: either half may grow one, and a character holds
+  // every construct both state, the race's first.
+  bio_e_pools: 'concat',
   // The race's page is the character's; the occupation's body is its own page.
   lore: 'race', gm_notes: 'race', sections: 'race',
 };

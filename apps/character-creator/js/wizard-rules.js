@@ -10,7 +10,8 @@
 // those helpers, so no caller in the wizard changed. A helper is passed as a
 // function, and called where the body always called it, so nothing is
 // evaluated earlier, later or more often than it was.
-import { rollStartingPools, rollStartingChi, rollStartingMoney, withIqBonus, newPickPercent } from './leveling.js';
+import { rollStartingPools, rollStartingChi, rollStartingMoney, withIqBonus, newPickPercent,
+         rollBioE } from './leveling.js';
 import { skillBase } from './skill-base.js';
 import { isFamilyName, otherRowFor } from './language-skills.js';
 import { isChoiceGroup, skillGroupForPick, applyOccSkillPenalty, occSkillPenalty } from './parser.js';
@@ -62,9 +63,14 @@ export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancem
   // the martial art form rows the character studies, when the wizard holds any.
   // A class with no Chi gets no key at all, so its pools are exactly what
   // rollStartingPools rolled.
-  const chi = rollStartingChi(c, adjustedAttrs ? adjustedAttrs() : s.attrs,
-    heldForms ? heldForms() : []);
+  const adjusted = adjustedAttrs ? adjustedAttrs() : s.attrs;
+  const chi = rollStartingChi(c, adjusted, heldForms ? heldForms() : []);
   if (chi != null) s.pools.chi = chi;
+  // A Splicer's constructs (Splicers pp.143-164), through the starting level,
+  // from the same adjusted attributes: `M.E.+P.E.+3D6x10` reads the numbers
+  // the sheet prints. Rolled afresh whenever the pools are, because what they
+  // read moved; the metabolisms chosen are kept.
+  s.bioE = rollBioE(c, adjusted, s.level || 1, { keep: s.bioE, reroll: true });
   // Review's Reroll button re-rolls the whole character, and a character that
   // starts above level 1 includes the levels it climbed to get there.
   if (force) rollAdvancement(true);
@@ -78,6 +84,17 @@ export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancem
     const money = rollStartingMoney(c, s.attrs);
     if (money == null) delete s.bio.money; else s.bio.money = money;
   }
+}
+
+// The constructs brought to the starting level just before the save. The
+// level may have moved since computePools rolled them, and nothing else
+// clears the roll when it does: every row already rolled is KEPT, the levels
+// gained are rolled, the ones given up are dropped. So what the wizard rolled
+// is what is sent, and a draft resumed sends what it held.
+//
+// deps: adjustedAttrs() - the attributes after their bonuses, as above.
+export function settleBioE(s, { adjustedAttrs }) {
+  s.bioE = rollBioE(s.cls, adjustedAttrs ? adjustedAttrs() : s.attrs, s.level || 1, { keep: s.bioE });
 }
 
 // The character's skills as they stand at level 1 — the class's own, the

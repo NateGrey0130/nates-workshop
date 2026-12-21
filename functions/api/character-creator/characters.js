@@ -188,8 +188,9 @@ function martialArtsProblem(value) {
 // naming what is wrong. Absent is `[]`, the column's own empty value. Only the
 // SHAPE is checked, as martialArtsProblem's is: whether a construct, a
 // metabolism or an item slug is one the class may take is for the rows that
-// read it, and none does yet.
-function bioEProblem(value) {
+// read it, and none does yet. It rolls nothing: the wizard's roll is stored as
+// sent (plan sys-03 row 11; exported for checks/bio-e-pools.mjs).
+export function bioEProblem(value) {
   if (value === undefined || value === null) return { list: [] };
   if (!Array.isArray(value)) return { error: 'bio_e must be a list' };
   const intOrNull = (v) => v === undefined || v === null || Number.isInteger(v);

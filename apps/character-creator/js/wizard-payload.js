@@ -1,4 +1,4 @@
-// What the wizard saves of the pools and the powers: the two payload builders
+// What the wizard saves of the pools, the powers and a Splicer's Bio-E: the payload builders
 // that read nothing but the wizard's state, the composed class and the four
 // power catalogs it holds.
 //
@@ -8,6 +8,7 @@
 // app.js (skills, equipment, the second form, the save body) stayed there.
 import { S } from './wizard-state.js';
 import { withRolledPsionics } from './psionics.js';
+import { bioEStored } from './leveling.js';
 import { classForms, grantedMartialPowers, martialPowerBuckets, powersOfSystem, listedUnder } from './martial-forms.js';
 
 // The class as this character actually plays it, once a rolled tier is folded
@@ -37,6 +38,17 @@ export function poolsPayload() {
   // character's, and a class with no Chi sends no key for it.
   if (base.chi != null) out.chi = base.chi + (add.chi_max || 0);
   return out;
+}
+
+// A Splicer's constructs as `characters.bio_e` stores them (migration 102):
+// the roll the wizard holds, never a new one, with its own bookkeeping keys
+// off. Only the constructs held at the starting level, and only their rows up
+// to it; app.js settles the roll to that level first (settleBioE).
+export function bioEPayload() {
+  const level = S.level || 1;
+  return bioEStored((S.bioE || [])
+    .filter((e) => !(e.ledger || []).length || e.ledger[0].level <= level)
+    .map((e) => ({ ...e, ledger: (e.ledger || []).filter((r) => r.level <= level) })));
 }
 
 export function powersPayload() {
