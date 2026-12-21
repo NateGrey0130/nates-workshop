@@ -6,7 +6,8 @@
 // `talents` and `super-abilities` - the last with a ninth route beside it,
 // `super-ability`, for the reason under ONE SECTION CROSSED THE LINE below -
 // `notables`, the named people the books stat (migration 072), and
-// `creatures`, the species they stat (migration 074).
+// `creatures`, the species they stat (migration 074), and `bio-e`, Splicers'
+// Bio-E enhancements (migration 101).
 //
 // The second half of docs/plans/20-power-descriptions.md, widened to the two
 // catalogs that had no reader at all. The first half put a held power's
@@ -106,7 +107,7 @@ const BOOK_LIST = Object.entries(BOOKS).map(([slug, b]) => ({ slug, title: b.tit
 // citation) and either `n` (how many rows cite it) or `k` (one name citing
 // it), and the key is the one `counts` uses for the tab's label:
 //
-//   - seven tabs list a row per row, so their figure is rows per citation;
+//   - eight tabs list a row per row, so their figure is rows per citation;
 //   - Gear and Vessels list one entry per NAME (apps/codex/name-groups.js), so
 //     theirs is distinct names per book. Two citations of one book differ by
 //     page, so the names are counted after the fold, in a Set per slug - a
@@ -128,6 +129,11 @@ const BOOK_LIST = Object.entries(BOOKS).map(([slug, b]) => ({ slug, title: b.tit
 // "No book recorded" in the Book menu and in `?book=`.
 const NO_BOOK = '-';
 const CLASS_HEAD = 2000;
+
+// Splicers' eleven Bio-E groups, in the order the book prints them (77-107)
+// and schema.sql's CHECK lists them. The `bio-e` section sorts by this.
+const BIO_E_GROUPS = ['sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight',
+  'tail', 'melee', 'ranged', 'light-cell', 'ranged-upgrade'];
 const rowsPerCitation = (table) => `SELECT source_book AS b, count(*) AS n FROM ${table} GROUP BY 1`;
 const namesPerCitation = (table) => `SELECT source_book AS b, lower(trim(name)) AS k FROM ${table} GROUP BY 1, 2`;
 const BOOK_COUNT_QUERIES = [
@@ -140,6 +146,7 @@ const BOOK_COUNT_QUERIES = [
   ['super-abilities', rowsPerCitation('super_abilities')],
   ['notables', rowsPerCitation('notable_npcs')],
   ['creatures', rowsPerCitation('creatures')],
+  ['bio-e', rowsPerCitation('bio_e_items')],
   ['classes',
     `WITH head AS MATERIALIZED (
        SELECT substr(markdown, 1, ${CLASS_HEAD}) AS h FROM imported_classes
@@ -246,6 +253,7 @@ const SECTIONS = {
               (SELECT count(*) FROM super_abilities) AS "super-abilities",
               (SELECT count(*) FROM notable_npcs)   AS notables,
               (SELECT count(*) FROM creatures)      AS creatures,
+              (SELECT count(*) FROM bio_e_items)    AS "bio-e",
               (SELECT count(*) FROM imported_classes
                  WHERE status = 'published' AND deleted_at IS NULL) AS classes`
     ).first()),
@@ -266,7 +274,7 @@ const SECTIONS = {
   // The index is the first thing every Codex open waits on, and most opens
   // never pick a book. So the page asks for this once, when a book is first
   // picked or the address arrives with one, and `index` is unchanged.
-  // One batch, so the ten queries are one trip to the database.
+  // One batch, so the eleven queries are one trip to the database.
   'book-counts': async (env) => {
     const grouped = await env.DB.batch(BOOK_COUNT_QUERIES.map(([, sql]) => env.DB.prepare(sql)));
     return {
@@ -480,6 +488,46 @@ const SECTIONS = {
       bySlug.get(creature_slug)?.locations.push(rest);
     }
     return { creatures: withBook([...bySlug.values()]) };
+  },
+
+  // Splicers' Bio-E enhancements (migration 101), the points-buy a construct is
+  // built from, shown before any builder offers them (Splicers survey Q2,
+  // 2026-12-20; not taken: waiting for the builder). Small - 135 rows in the
+  // whole book - so the text travels with the list, as talents' does.
+  //
+  // IN THE BOOK'S GROUP ORDER, not the alphabet's: BIO_E_GROUPS is the order
+  // the groups are printed in (77-107), which is also the CHECK's order in
+  // schema.sql, and a reader comparing against the book turns pages that way.
+  // A group this list does not know sorts last rather than vanishing.
+  //
+  // `requires` and `replaces` are SLUGS in the table, and travel as NAMES here
+  // for the reason `gear` gives about vessel_name: a slug looks like a name and
+  // is not. A slug no row holds comes back as `{ slug, name: null }` so the page
+  // can say so honestly. The other JSON columns are decoded, as notables' are.
+  // `system` is put on because the table has no column for it and every row is
+  // Splicers': the Codex's system menu then files them where they belong.
+  'bio-e': async (env) => {
+    const rows = (await env.DB.prepare(
+      `SELECT slug, name, grp, cost, step_cost, cap, unit, constructs, metabolisms,
+              requires, replaces, damage, effects, description, source_book, page
+       FROM bio_e_items ORDER BY name`
+    ).all()).results || [];
+    const parse = (v, fallback) => { try { return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
+    const nameOf = new Map(rows.map((r) => [r.slug, r.name]));
+    const named = (slug) => ({ slug, name: nameOf.get(slug) ?? null });
+    const at = (g) => { const i = BIO_E_GROUPS.indexOf(g); return i < 0 ? BIO_E_GROUPS.length : i; };
+    return {
+      'bio-e': withBook(rows.map((r) => {
+        const requires = parse(r.requires, []);
+        return {
+          ...r, system: 'splicers',
+          constructs: parse(r.constructs, null), metabolisms: parse(r.metabolisms, null),
+          effects: parse(r.effects, null),
+          requires: (Array.isArray(requires) ? requires : []).map(named),
+          replaces: r.replaces ? named(r.replaces) : null,
+        };
+      }).sort((a, b) => at(a.grp) - at(b.grp))),
+    };
   },
 
   vehicles: async (env) => {

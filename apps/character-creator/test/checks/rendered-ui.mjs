@@ -5172,7 +5172,7 @@ export async function run() {
       const route = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'codex.js'), 'utf8')
         .replace(/\r\n/g, '\n');
       const lists = ['spells', 'psionics', 'gear', 'skills', 'classes', 'talents', '\'super-abilities\'',
-        'notables', 'creatures', 'vehicles'];
+        'notables', 'creatures', '\'bio-e\'', 'vehicles'];
       const bare = lists.filter((id) => {
         const at = route.indexOf(`\n  ${id}: async (env) =>`);
         if (at < 0) return true;
@@ -5185,6 +5185,27 @@ export async function run() {
         bare.length === 0 && /books: BOOK_LIST,/.test(route)
           && /const bookOf = bookLookup\(BOOKS, NOT_BOOKS\);/.test(route),
         'no withBook in: ' + bare.join(', '));
+    }
+    // Splicers' Bio-E enhancements (migration 101). Run, not read: the cost
+    // line and the names are the page's, cut out of codex.js. regression.mjs
+    // holds the route's half: the group order and slugs resolved to names.
+    {
+      const cut = ['function bioECost(', 'function bioENames('].map((sig) => functionBody(js, sig));
+      check('the codex\'s Bio-E cost and name lines can be cut out of codex.js', cut.every(Boolean));
+      const B = cut.every(Boolean)
+        ? new Function(cut.map((b) => b + '\n}').join('\n') + '\nreturn { bioECost, bioENames };')() : null;
+      const costs = B ? [B.bioECost({ cost: 10, step_cost: 5, cap: 3 }), B.bioECost({ cost: 20, step_cost: 10, cap: null }),
+        B.bioECost({ cost: 15, step_cost: null, cap: 2 }), B.bioECost({ cost: 30, step_cost: null, cap: null })] : [];
+      check('a Bio-E entry prints its cost as "cost (+step each, max cap)", each part only when the book prints it',
+        costs.join('|') === '10 Bio-E (+5 each, max 3)|20 Bio-E (+10 each)|15 Bio-E (max 2)|30 Bio-E', costs.join('|'));
+      const names = B ? B.bioENames([{ slug: 'a', name: 'Bio-Armor' }, { slug: 'gone', name: null }]) : '';
+      check('and shows what it requires and replaces by name, never passing a slug off as one',
+        names === 'Bio-Armor, gone (not in the catalog)', names);
+      const sec = (js.replace(/\r\n/g, '\n').match(/\n  \{\n    id: 'bio-e',[\s\S]*?\n  \},\n/) || [''])[0];
+      check('and the Bio-E tab prints that cost and those names, grouped by the book\'s group',
+        /cost: \(r\) => bioECost\(r\)/.test(sec) && /meta: \(r\) => BIO_E_GROUP\[r\.grp\]/.test(sec)
+          && /\['Requires', bioENames\(r\.requires\)\]/.test(sec) && /\['Replaces', bioENames\(/.test(sec),
+        'the bio-e section of codex.js no longer prints bioECost, its group, or requires/replaces by name');
     }
     check('and a super ability\'s text is asked for one entry at a time, its name encoded',
       /'codex\?section=super-ability&name=' \+ encodeURIComponent\(r\.name\)/.test(js),
