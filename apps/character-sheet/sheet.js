@@ -2170,6 +2170,12 @@ function playControlsHtml(w, combat) {
         <button class="ghost" onclick="resetMelee(${Number(combat.attacks) || 0})">⟲</button>
       </span>
     </div>
+    ${/* A game with a no-style schedule (Dead Reign p.176) also gives the
+          round non-combat actions: driving, hiding, locking a door. Read,
+          not tracked, as the attacks above are. */
+      combat.non_combat_actions != null ? `<p class="muted small play-noncombat">Plus
+      ${escHtml(String(combat.non_combat_actions))} non-combat melee action${
+        Number(combat.non_combat_actions) === 1 ? '' : 's'} per round.</p>` : ''}
     <p class="muted small play-keys">Keys: <kbd>D</kbd> damage · <kbd>U</kbd> undo ·
       <kbd>P</kbd> percentile · <kbd>N</kbd> next attack · <kbd>R</kbd> new round · <kbd>?</kbd> this list</p>
     <div id="play-weapons">${weaponCardsHtml(w, combat.strike)}</div>
@@ -2910,7 +2916,14 @@ function render() {
   // Even split, so adding a field does not lopside the block.
   const bioHalf = Math.ceil(BIO_FIELDS.length / 2);
   const COMBAT_FIELDS = [
-    ['attacks', '# of Attacks'], ['initiative', 'Initiative'], ['strike', 'Strike'],
+    ['attacks', '# of Attacks'],
+    // A game that gives a character with no Hand to Hand style a schedule of
+    // its own prints non-combat actions beside the attacks (Dead Reign p.176,
+    // js/hand-to-hand.js). Only where the derived block carries the key, so
+    // every other sheet reads as it did.
+    ...(combat.non_combat_actions != null
+      ? [['non_combat_actions', 'Non-combat melee actions']] : []),
+    ['initiative', 'Initiative'], ['strike', 'Strike'],
     ['parry', 'Parry'], ['dodge', 'Dodge'], ['roll', 'Roll w/ Punch'],
     ['perception', 'Perception'],
     ['damage_bonus', 'Damage'], ['punch', 'Punch'], ['power_punch', 'Power Punch'],

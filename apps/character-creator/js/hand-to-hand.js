@@ -206,5 +206,50 @@ export function handToHandBlock(cls, name, { kind = 'related', on = false, held 
   };
 }
 
+// WHAT A CHARACTER WITH NO STYLE FIGHTS AT, for a game whose book prints it.
+//
+// Most games say nothing, and a character with no style keeps derive.js's
+// base of two attacks. Dead Reign prints a schedule of its own (p.176,
+// "Characters with No Hand to Hand Combat Skill"): one attack and two
+// non-combat melee actions at level 1, +1 attack, +1 to dodge and +1 action at
+// 3, +2 actions at 6, +1 attack and +1 action at 9 - three attacks and six
+// actions, "That's it." A non-combat action is anything but fighting:
+// driving, locking a door, hiding, helping others.
+//
+// Keyed by the class's `system`, so another game that prints one adds an
+// entry here. Each entry is cumulative from the level it names, in the same
+// shape as a style's `level_bonuses`; `attacks_base` states the number the
+// way a style's does, and `non_combat_actions` is a combat key of its own that
+// the sheet prints only when it is there. Read by bonusesFromSkills
+// (js/combine.js), only when the character holds no Hand to Hand style.
+// Taken 2026-12-20: the schedule lives in code; not taken: a catalog skill row
+// named "No Hand to Hand".
+const NO_STYLE_SCHEDULE = {
+  'dead-reign': [
+    { level: 1, combat: { attacks_base: 1, non_combat_actions: 2 } },
+    { level: 3, combat: { attacks_base: 1, dodge: 1, non_combat_actions: 1 } },
+    { level: 6, combat: { non_combat_actions: 2 } },
+    { level: 9, combat: { attacks_base: 1, non_combat_actions: 1 } },
+  ],
+};
+
+/**
+ * The combat block a character of `system` with no style has at `level`, or
+ * null for a system that prints no schedule. `attacks_base` is the running
+ * total, so it states the number as a style's does. A missing level reads as 1.
+ */
+export function noStyleBonuses(system, level) {
+  const schedule = Object.hasOwn(NO_STYLE_SCHEDULE, system ?? '') ? NO_STYLE_SCHEDULE[system] : null;
+  if (!schedule) return null;
+  const lvl = Number.isFinite(Number(level)) && Number(level) >= 1 ? Number(level) : 1;
+  const combat = {};
+  for (const step of schedule) {
+    if (step.level > lvl) continue;
+    for (const [k, v] of Object.entries(step.combat)) combat[k] = (combat[k] || 0) + v;
+  }
+  return { combat };
+}
+
 globalThis.handToHand = { isHandToHand, oneHandToHand, replacePrompt, styleKey,
-  handToHandCost, handToHandCondition, handToHandSurcharge, costLabel, handToHandBlock };
+  handToHandCost, handToHandCondition, handToHandSurcharge, costLabel, handToHandBlock,
+  noStyleBonuses };

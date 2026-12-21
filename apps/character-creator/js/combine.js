@@ -13,7 +13,7 @@
 // file loads second. normName comes from js/categories.js, which imports
 // nothing and so is outside the cycle.
 import { diceBounds, isAbsentAttribute } from './dice.js';
-import { isHandToHand } from './hand-to-hand.js';
+import { isHandToHand, noStyleBonuses } from './hand-to-hand.js';
 import { keysMergedBy } from './class-keys.js';
 import { normName } from './categories.js';
 import { OVERRIDES_RACE_KEYS } from './parser.js';
@@ -563,6 +563,14 @@ export function bonusesFromSkills(rows, level = null, cls = null) {
     }
     out = sumBonusGroups(out, block);
   };
+
+  // A character holding NO style fights by its game's no-style schedule when
+  // the book prints one (Dead Reign p.176; js/hand-to-hand.js). Taken before
+  // the rows, so a skill like Boxing still adds its attack on top; never taken
+  // beside a style, which replaces it whole.
+  if (!(rows || []).some((r) => isHandToHand(r?.name))) {
+    take(noStyleBonuses(cls?.system, level));
+  }
 
   for (const row of rows || []) {
     // A style is recognised by name, as everywhere (js/hand-to-hand.js); the

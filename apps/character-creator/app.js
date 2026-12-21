@@ -5407,6 +5407,17 @@ function renderReview() {
         ${poolRow('H.P.', p.hp)}${poolRow('S.D.C.', p.sdc)}${poolRow('M.D.C.', p.mdc)}
         ${poolRow('P.P.E.', p.ppe)}${poolRow('I.S.P.', p.isp)}
         ${S.bio.money ? poolRow(rules.currencyLabel(S.system), S.bio.money) : ''}
+        ${(() => {
+          // A game whose book gives a character with no Hand to Hand style a
+          // schedule of its own (Dead Reign p.176, js/hand-to-hand.js) says so
+          // here, because one attack is news to a player expecting two. Every
+          // other character prints nothing new.
+          const combat = derive.combat(S.attrs,
+            {}, derive.classBonuses(skillBonusClass(), S.level, rolledAll()));
+          return combat.non_combat_actions == null ? ''
+            : `<div class="stat-row"><span>Melee (no Hand to Hand)</span><b>${esc(String(combat.attacks))} attack${
+              combat.attacks === 1 ? '' : 's'}, ${esc(String(combat.non_combat_actions))} non-combat melee actions</b></div>`;
+        })()}
         <p class="muted small" style="margin-top:6px">Rolled from the class formulas${
           S.level > 1 ? ', levels included' : ''}. Reroll if your GM lets you.</p>
       </div>
