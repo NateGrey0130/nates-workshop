@@ -1253,6 +1253,43 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '097-martial-art-powers.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_powers');
 
+-- Martial art forms: Ninjas & Superspies' and Mystic China's, a catalog of
+-- their own (ruling of 2026-12-20; not taken: `skills` rows named
+-- `Hand to Hand: <Form>`, whose names collide with ten Rifts-only skills and
+-- which have no place for power picks). Migration 098 says what each column
+-- holds. Keyed on (name, system): a form name may be printed by more than one
+-- game.
+CREATE TABLE IF NOT EXISTS martial_art_forms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  system TEXT,
+  exclusive INTEGER NOT NULL DEFAULT 0 CHECK (exclusive IN (0, 1)),
+  years INTEGER,                          -- as a primary form
+  secondary_years INTEGER,                -- NULL = not offered as a secondary form
+  -- JSON, the skills.level_bonuses shape; `attacks_base` is the TOTAL at level 1
+  level_bonuses TEXT CHECK (level_bonuses IS NULL OR json_valid(level_bonuses)),
+  -- JSON, the class `bonuses` shape, applied once: pools.chi, pools.sdc, chi_multiplier
+  bonuses TEXT CHECK (bonuses IS NULL OR json_valid(bonuses)),
+  -- JSON array of martial_art_powers.category values
+  power_categories TEXT CHECK (power_categories IS NULL OR json_valid(power_categories)),
+  -- JSON object, level -> count: {"1": 2, "4": 1}
+  power_picks TEXT CHECK (power_picks IS NULL OR json_valid(power_picks)),
+  -- JSON, on UNMODIFIED attributes
+  requirements TEXT CHECK (requirements IS NULL OR json_valid(requirements)),
+  skills_included TEXT,
+  source TEXT NOT NULL DEFAULT 'seed',
+  source_book TEXT,
+  description TEXT,
+  variant_note TEXT,                      -- what a different book prints instead
+  UNIQUE (name, system)
+);
+
+-- Guarded on the table 098 creates, and placed directly after its CREATE for
+-- the reason 063's line above gives.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '098-martial-art-forms.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_forms');
+
 -- The Morphus tables: the tenth catalog, one row per ENTRY of the 19 percentile
 -- tables Nightbane prints on 91-106 (154 entries), plus one `intro` row per
 -- table for its preamble. Migration 068, from D5 of

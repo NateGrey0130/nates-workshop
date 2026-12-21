@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   // ETag is a hash of the BODY, so the two answers cache apart on their own.
   const system = new URL(request.url).searchParams.get('system') || null;
 
-  const [skills, spells, psionics, supers, talents, martialPowers, enchantments, totems, systemBases, psionicCosts] = await Promise.all([
+  const [skills, spells, psionics, supers, talents, martialPowers, martialForms, enchantments, totems, systemBases, psionicCosts] = await Promise.all([
     // source_book rides along in all three so the pickers can filter on it —
     // typing "rifts main" should narrow a list the same way a name does.
     // `bonuses` travels with the row so the wizard can apply what a skill grants
@@ -92,6 +92,16 @@ export async function onRequestGet({ request, env }) {
               system, source_book, range, duration, damage
          FROM martial_art_powers ORDER BY category, name`
     ).all(),
+    // Martial art forms (migration 098), the forms those powers hang from.
+    // Empty until the data plans fill it and picked from by nothing yet. The
+    // JSON columns travel as stored strings, as `skills.level_bonuses` does, and
+    // the prose (`description`, `skills_included`, `variant_note`) stays home
+    // for the reason the catalogs above give.
+    env.DB.prepare(
+      `SELECT name, system, exclusive, years, secondary_years, level_bonuses, bonuses,
+              power_categories, power_picks, requirements, source_book
+         FROM martial_art_forms ORDER BY system, name`
+    ).all(),
     // Enchantments are small - 62 rows carrying about 5KB of description text,
     // production, 2026-09-05 - and the SHEET is what needs them: an item
     // carries slugs, and a slug without its definition renders as a slug.
@@ -145,6 +155,7 @@ export async function onRequestGet({ request, env }) {
     superAbilities: supers.results,
     talents: talents.results,
     martialArtPowers: martialPowers.results,
+    martialArtForms: martialForms.results,
     // `bonuses` is stored as a JSON string, decoded here so every caller does
     // not have to remember to - the same courtesy `systems` gets above.
     enchantments: enchantments.results.map((e) => ({
