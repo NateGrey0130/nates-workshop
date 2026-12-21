@@ -1,8 +1,8 @@
 # Dead Reign — survey
 
-**Status:** `surveyed` — whole book inventoried and diffed against production; nothing imported. A core rulebook of its own game, proposed as a fifth `system`. (2026-12-20)
+**Status:** `importing` — the eleven new skills are in (2026-12-21); the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 11
 
 Slug `dead-reign`. Cached 2026-12-20 from `Dead Reign - Core.pdf`, 226 PDF pages,
 **text layer**. Copyright 2008; the copyright page prints PDF Edition - September
@@ -396,12 +396,13 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | registered; survey written; nothing imported |
+| 2026-12-21 | `pal/data/dead-reign-new-skills` | `~685-dead-reign-new-skills.sql`: the eleven skills no game held, each `systems` `["dead-reign"]` - Genetics, Parapsychology, Business & Finance, Technical Writing, Skateboard (list p.194, descriptions p.210-214), the Reaper's Lore: Zombies, Lore: Death Cults, Motorcycle Combat, Motorcycle Mechanics (p.76-77), and Munitions Expert and Field Armorer as two rows (p.193, 202, 204; Q1 ruling). Motorcycle Combat prints no percentage and is stored 0/0. Skills 528 -> 539 in production; applied `--remote` before the merge. No app gap found in this batch. |
 
 ### What remains
 
 `node scripts/source-coverage.mjs --remote` (2026-12-20): `dead-reign` has
-**no line** in the BY BOOK list because no row cites it (matches *Rows citing
-this book: none*); the cache is present (`dead-reign (226)`).
+**no line** in the BY BOOK list because no row cited it before the skills
+batch of 2026-12-21; the cache is present (`dead-reign (226)`).
 
 ```
 BACKLOG       rows an importer created and nobody finished
