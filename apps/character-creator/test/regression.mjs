@@ -631,6 +631,43 @@ check('and the forty totems, their JSON decoded',
     check('the Morphus fixture row is removed again', removed.status === 0, cleanErr(removed.stderr || ''));
   }
 
+  // Martial art forms (migration 098): one config entry, no endpoint, like the
+  // Morphus tables above. What only a real D1 shows: the editor lists the
+  // table, its JSON columns read back as stored, a malformed one is refused by
+  // the json_valid CHECK as a 422, and the key is (name, system) - the same
+  // name in another game is a second row, the same pair is a 409.
+  {
+    const form = {
+      name: 'Regression Probe Form', system: 'ninjas-and-superspies', exclusive: true,
+      years: 4, secondary_years: 6, source_book: 'fixture',
+      level_bonuses: '[{"level":1,"attacks_base":4,"parry":3}]',
+      bonuses: '{"attributes":{"PP":2},"pools":{"chi":10,"sdc":20},"chi_multiplier":2}',
+      power_categories: '["atemi","chi_mastery"]', power_picks: '{"1":2,"4":1}',
+      requirements: '{"PP":12}',
+    };
+    const made = await api('POST', '/catalogs/rows?catalog=martialArtForms', form);
+    check('an admin can create a martial art form', made.status === 201, made.body);
+    const listed = await api('GET', '/catalogs/rows?catalog=martialArtForms');
+    const back = (listed.body.rows || []).find((r) => r.name === form.name);
+    check('and the catalog editor lists it with its JSON intact',
+      back?.level_bonuses === form.level_bonuses && back?.bonuses === form.bonuses
+      && back?.power_categories === form.power_categories && back?.power_picks === form.power_picks
+      && back?.requirements === form.requirements && back?.exclusive === true
+      && back?.source === 'manual', back);
+    const badJson = await api('POST', '/catalogs/rows?catalog=martialArtForms',
+      { ...form, name: 'Regression Probe Two', power_picks: '{"1":2' });
+    check('a malformed JSON column is refused as a 422, not a 500',
+      badJson.status === 422 && /CHECK/.test(badJson.body.error || ''), badJson);
+    const otherGame = await api('POST', '/catalogs/rows?catalog=martialArtForms', { ...form, system: 'rifts' });
+    check('the same form name in another game is a second row', otherGame.status === 201, otherGame.body);
+    const twice = await api('POST', '/catalogs/rows?catalog=martialArtForms', form);
+    check('and the same name in the same game is a 409', twice.status === 409, twice);
+
+    const removed = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--command',
+      `"DELETE FROM martial_art_forms WHERE source_book = 'fixture'"`]);
+    check('the martial art form fixture rows are removed again', removed.status === 0, cleanErr(removed.stderr || ''));
+  }
+
   // Change a percentage in place: no row added, no id moved, nothing a count
   // or a max(id) could see. The validator has to move anyway.
   const rows = await api('GET', '/catalogs/rows?catalog=skills');
