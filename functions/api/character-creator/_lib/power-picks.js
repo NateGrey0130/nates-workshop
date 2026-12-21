@@ -27,15 +27,13 @@ import { martialPowerGrantsFor, bucketOfGrant, powerRefusal, listedUnder, classF
 // The `martial_art_forms` rows a character's held list names, with what a
 // Martial Art Power grant is built from (plan sys-04 row 13). [] without a
 // query when nothing is held.
-export async function loadHeldFormRows(env, held) {
+async function loadHeldFormRows(env, held) {
   const names = [...new Set((Array.isArray(held) ? held : []).map((e) => e?.name)
     .filter((n) => typeof n === 'string' && n.trim()))];
-  if (!names.length) return [];
-  const { results } = await env.DB.prepare(
+  return selectInChunks(names, (batch) => env.DB.prepare(
     `SELECT name, system, exclusive, power_categories, power_picks
-       FROM martial_art_forms WHERE name IN (${names.map(() => '?').join(', ')})`
-  ).bind(...names).all();
-  return results || [];
+       FROM martial_art_forms WHERE name IN (${batch.map(() => '?').join(', ')})`
+  ).bind(...batch));
 }
 
 // What powerGrantsFor and resolvePowerPicks need to know about a character's
