@@ -1,5 +1,5 @@
-// GET  /api/character-creator/characters/:id/power-picks — unspent spell and
-//      psionic grants.
+// GET  /api/character-creator/characters/:id/power-picks — unspent spell,
+//      psionic, Talent, class-ability and Martial Art Power grants.
 // POST /api/character-creator/characters/:id/power-picks — spend some.
 //      Body: { picks: [{ kind, name, granted_at_level }] }
 //
@@ -14,7 +14,7 @@
 // granted cannot change retroactively.
 
 import { json, readJson, requireCharacter } from '../../_lib/auth.js';
-import { listPendingPowers, resolvePowerPicks, powerPickErrors } from '../../_lib/power-picks.js';
+import { listPendingPowers, resolvePowerPicks, powerPickErrors, martialContext } from '../../_lib/power-picks.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 import { loadCharacterClass } from '../../_lib/class-loader.js';
 import { validateCharacter, loadSkillCategories } from '../../_lib/validate-character.js';
@@ -53,8 +53,13 @@ export async function onRequestPost({ request, env, params }) {
   const grants = pending.map((g) => ({
     level: g.granted_at_level, slot: g.slot, count: g.count, kind: g.kind,
     spell_levels: g.spell_levels, traditions: g.traditions, categories: g.categories,
-    from: g.from, note: g.note,
+    from: g.from, note: g.note, form: g.form ?? null,
   }));
+  // A banked Martial Art Power is judged against the forms held and the
+  // alignment (plan sys-04 row 13); read only when one is being spent.
+  const martial = b.picks.some((p) => p?.kind === 'martial_art_power')
+    ? await martialContext(env, await loadCharacterClass(env, request.url, character), character, campaign?.system)
+    : null;
 
   // What a banked Talent PURCHASE is paid from: the base as it stands now,
   // `ppe_max - ppe_base_spent` (BOOK-INGEST-AUDIT F101).
@@ -66,6 +71,7 @@ export async function onRequestPost({ request, env, params }) {
     existingAbilities: character.abilities,
     system: campaign?.system ?? null,
     ppeAvailable: character.ppe_max == null ? null : character.ppe_max - baseSpent,
+    martial,
   });
   if (resolved.errors?.length) return powerPickErrors(resolved.errors);
   const gainedAbilities = resolved.abilities || [];

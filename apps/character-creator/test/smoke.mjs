@@ -5490,7 +5490,7 @@ bioELevelChecks();
 bioEDeriveChecks();
 
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
-martialArtChecks();
+await martialArtChecks();
 
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
