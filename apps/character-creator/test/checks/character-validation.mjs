@@ -30,10 +30,10 @@ import * as classKeys from '../../js/class-keys.js';
 import { powerGrantsFor } from '../../../../functions/api/character-creator/_lib/power-picks.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { appDir, check, section, wantSection } from '../harness.mjs';
+import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['Character validation', 'Creation validation', 'Games without psionics or magic',
-  'Secondary skills a game bars', 'Gear a game closes'];
+  'Secondary skills a game bars', 'Gear a game closes', 'Bio-E bought at creation'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -826,6 +826,94 @@ section('Gear a game closes');
   check('an immune occupation makes its race-and-occupation pair immune',
     combineClasses({ id: 'r', name: 'R', category: 'rcc', system: 'splicers' },
       { id: 'o', name: 'O', category: 'occ', system: 'splicers', nanobot_immune: true }).nanobot_immune === true);
+}
+
+// ---------- Bio-E bought at creation (plan sys-03-splicers-code, row 14) ----------
+// A crafted create cannot buy what the wizard's Bio-E step would refuse: the
+// validator judges `bio_e` with js/bio-e.js. SYNTHETIC rows in migration 101's
+// shape, never book rows, so a data fix cannot move these checks.
+section('Bio-E bought at creation');
+{
+  const row = (slug, grp, cost, extra = {}) => ({ slug, name: slug, grp, cost, step_cost: null, cap: null,
+    constructs: null, metabolisms: null, requires: null, replaces: null, ...extra });
+  const ROWS = [
+    row('t-eyes', 'sensory', 10, { constructs: '["host-armor","war-mount"]' }),
+    row('t-plates', 'defense', 20, { step_cost: 5, cap: 3 }),
+    row('t-sun', 'light-cell', 30, { constructs: '["host-armor"]', metabolisms: '{"only":["Photosynthetic"]}' }),
+    row('t-gun', 'ranged', 40, { constructs: '["host-armor"]', requires: '["t-eyes"]' }),
+    row('t-gun-mk2', 'ranged', 25, { constructs: '["host-armor"]', replaces: 't-gun' }),
+    row('t-horn', 'melee', 15, { cap: 1 }),
+  ];
+  const splicer = { ...vCls, name: 'Test Splicer', system: 'splicers', bio_e_pools: [
+    { construct: 'host-armor', dice: '1d6x10', count: 1 },
+    { construct: 'war-mount', dice: '1d6x10', count: 1, groups: ['defense', 'sensory'] },
+  ] };
+  const it = (slug, extra = {}) => ({ slug, count: 1, level: 1, ...extra });
+  const armor = (items, extra = {}) => ({ construct: 'host-armor', metabolism: 'Photosynthetic',
+    ledger: [{ level: 1, rolled: 100, spent: null, banked: null }], items, ...extra });
+  const mount = (items, extra = {}) => ({ construct: 'war-mount', metabolism: null,
+    ledger: [{ level: 1, rolled: 40, spent: null, banked: null }], items, ...extra });
+  const GOOD = [armor([it('t-eyes'), it('t-sun'), it('t-gun')]), mount([it('t-plates'), it('t-eyes')])];
+  const judge = (bioE, o = {}) => validateCharacter({ ...legal, cls: splicer, bioE, bioERows: ROWS, ...o })
+    .violations.filter((v) => v.rule === 'bio_e');
+  const says = (bioE, re) => {
+    const found = judge(bioE);
+    return [found.length === 1 && re.test(found[0].message), found.map((v) => v.message).join(' | ') || 'saved'];
+  };
+
+  check('a build the rules allow saves: 80 of 100 at creation and 30 of 40, prerequisite held',
+    judge(GOOD).length === 0, judge(GOOD).map((v) => v.message).join(' | '));
+  check('and so does a character holding no constructs at all', judge([]).length === 0);
+
+  check('overspend: 115 Bio-E of items on a construct that rolled 100 is refused',
+    ...says([armor([it('t-eyes'), it('t-sun'), it('t-gun'), it('t-plates'), it('t-horn')])],
+      /level 1 has 100 Bio-E left; this costs 115/));
+  check('overspend: the ledger\'s own spent and banked cannot hide it (the items are the truth)',
+    ...says([armor([it('t-eyes'), it('t-sun'), it('t-gun'), it('t-plates'), it('t-horn')],
+      { ledger: [{ level: 1, rolled: 100, spent: 0, banked: 100 }] })], /Bio-E left/));
+
+  check('wrong construct: one the class does not grow is refused',
+    ...says([...GOOD, mount([], { construct: 'wing-pack' })], /Test Splicer grows no Wing Pack/));
+  check('wrong construct: a second Host Armor where the class grows one is refused',
+    ...says([...GOOD, armor([])], /grows 1 Host Armor at level 1; this character holds more/));
+  check('wrong construct: an item not offered to it is refused',
+    ...says([mount([it('t-gun')])], /t-gun is not offered to a war-mount/));
+  check('wrong construct: an item outside its pool\'s groups is refused',
+    ...says([mount([it('t-horn')])], /a war-mount buys no melee features/));
+  check('an item the catalog lacks is refused by name',
+    ...says([armor([it('t-nothing')])], /t-nothing is not in the Bio-E catalog/));
+
+  check('wrong metabolism: a Photosynthetic-only item on a Carnivore is refused',
+    ...says([armor([it('t-sun')], { metabolism: 'Carnivore' })], /t-sun needs a Photosynthetic metabolism/));
+  check('wrong metabolism: one the game does not print is refused',
+    ...says([armor([], { metabolism: 'Granite' })], /Granite is not a metabolism/));
+  check('wrong metabolism: a metabolism on a construct that takes none is refused',
+    ...says([mount([], { metabolism: 'Carnivore' })], /a War Mount takes no metabolism/));
+
+  check('missing requires: a gun without the eyes it needs is refused',
+    ...says([armor([it('t-gun')])], /t-gun needs t-eyes first/));
+
+  check('past cap: four plates where the cap is three are refused',
+    ...says([armor([it('t-plates', { count: 4 })])], /t-plates is at its most \(3\)/));
+  check('past cap: the count is summed when one item is split across two entries',
+    ...says([armor([it('t-horn'), it('t-horn')])], /t-horn is at its most \(1\)/));
+  check('a second of an item bought once is refused',
+    ...says([armor([it('t-sun', { count: 2 })])], /t-sun is bought once/));
+
+  check('upgrade at creation: a chain step that replaces another is refused',
+    ...says([armor([it('t-eyes'), it('t-gun-mk2')])], /t-gun-mk2 is an upgrade, and nothing is upgraded at creation/));
+  check('upgrade at creation: a further step of a stepped item is refused',
+    ...says([armor([it('t-plates', { count: 2 })])], /t-plates is an upgrade/));
+  check('an item dated to a later level than the construct\'s creation is refused',
+    ...says([armor([it('t-eyes', { level: 2 })], { ledger: [{ level: 1, rolled: 100 }, { level: 2, rolled: 10 }] })],
+      /dated level 2; creation buys at the level the Host Armor was grown \(1\)/));
+
+  check('nothing is judged when the caller sends no bio_e_items rows',
+    validateCharacter({ ...legal, cls: splicer, bioE: [armor([it('t-nothing')])] }).violations
+      .every((v) => v.rule !== 'bio_e'));
+  const create = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'characters.js'), 'utf8');
+  check('the create endpoint hands the validator its bio_e and the rows those items name',
+    /bioE: bioE\.list,\s*\n\s*bioERows: cls \? await loadBioERows\(env, bioE\.list\) : null,/.test(create.replace(/\r\n/g, '\n')));
 }
 
 }

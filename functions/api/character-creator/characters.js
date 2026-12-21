@@ -8,7 +8,7 @@
 import { getUserEmail, unauthorized, json, readJson, campaignAccess, tooLong, TEXT_MAX } from './_lib/auth.js';
 import { paging, pagedQuery, pageBody } from './_lib/paging.js';
 import { loadCharacterClass } from './_lib/class-loader.js';
-import { validateCharacter, loadSkillCategories, storedNumberProblems, loadGearRows } from './_lib/validate-character.js';
+import { validateCharacter, loadSkillCategories, storedNumberProblems, loadGearRows, loadBioERows } from './_lib/validate-character.js';
 import { loadPowerCatalog, powerGrantsFor, insertPowerGrantStatements } from './_lib/power-picks.js';
 import { xpTableFor, thresholdFor, skillGrantsFor } from './_lib/leveling.js';
 import { insertGrantStatements, remainingGrants } from './_lib/skill-picks.js';
@@ -186,9 +186,9 @@ function martialArtsProblem(value) {
 // of { construct, metabolism, ledger: [{ level, rolled, spent, banked }],
 // items: [{ slug, count, level }] }. Returns the list to store, or { error }
 // naming what is wrong. Absent is `[]`, the column's own empty value. Only the
-// SHAPE is checked, as martialArtsProblem's is: whether a construct, a
-// metabolism or an item slug is one the class may take is for the rows that
-// read it, and none does yet. It rolls nothing: the wizard's roll is stored as
+// SHAPE is checked here, as martialArtsProblem's is: whether a construct, a
+// metabolism or an item is one the class may take, and what it cost, is the
+// validator's (bioEViolations, row 14). It rolls nothing: the wizard's roll is stored as
 // sent (plan sys-03 row 11; exported for checks/bio-e-pools.mjs).
 export function bioEProblem(value) {
   if (value === undefined || value === null) return { list: [] };
@@ -454,6 +454,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     formRows: cls ? await loadFormRows(env, martial.list) : null,
     // And the Martial Art Powers, for the level-1 picks those forms grant.
     martialPowerRows: cls ? await loadMartialPowerRows(env, martial.list, b.powers) : null,
+    // A Splicer's constructs, judged against the rows of the items they hold.
+    bioE: bioE.list,
+    bioERows: cls ? await loadBioERows(env, bioE.list) : null,
     cls,
     skills,
     // Creation is where the kept skills are chosen, so a wrong number refuses.
