@@ -590,6 +590,7 @@ import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs
 import { run as skillRuleChecks } from './checks/skill-rules.mjs';
 import { run as mosTotemChecks } from './checks/mos-totem.mjs';
 import { run as chiPoolChecks } from './checks/chi-pool.mjs';
+import { run as bioEPoolChecks } from './checks/bio-e-pools.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
@@ -5452,6 +5453,9 @@ mosTotemChecks();
 
 // Chi, N&S p16: checks/chi-pool.mjs.
 chiPoolChecks();
+
+// A Splicer's Bio-E pools, Splicers pp.143-164: checks/bio-e-pools.mjs.
+bioEPoolChecks();
 
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 martialArtChecks();

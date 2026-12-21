@@ -1,6 +1,8 @@
-import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, ATTRIBUTES, POOL_KEYS } from './dice.js';
+import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, sumFormulaBounds, ATTRIBUTES,
+         POOL_KEYS } from './dice.js';
 import { isHandToHand } from './hand-to-hand.js';
-import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS } from './class-keys.js';
+import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
+         BIO_E_GROUPS } from './class-keys.js';
 // Two rule families live in their own modules and are re-exported here, so
 // nothing that imports parser.js has to know they moved: the ability grants
 // (js/abilities.js) and the class tags (js/class-tags.js).
@@ -1800,6 +1802,81 @@ function validateMartialArts(ma, errors) {
   }
 }
 
+// `bio_e_pools` - a Splicer's constructs and the Bio-E each is built with
+// (Splicers pp.143-164). One line in the frontmatter, a list of blocks:
+//
+//   bio_e_pools: [{ construct: host-armor, dice: "M.E.+P.E.+3D6x10", per_level: 1D4x10, groups: [sensory, defense] }]
+//
+//   construct  one of BIO_E_CONSTRUCTS (js/class-keys.js). Required.
+//   dice       the first roll, a sum of dice, numbers and attributes
+//              (rollSumFormula in js/dice.js). Required.
+//   per_level  what each level after the first adds: dice or a number.
+//   groups     the bio_e_items groups (`grp`) the construct may buy from;
+//              omitted, every group.
+//   count      how many of the construct the character starts with (the
+//              Packmaster's three Gorehounds); omitted, 1.
+//   count_at   level -> how many more join at that level.
+//
+// Every malformed key is an ERROR, as martial_arts' are: a formula read wrong
+// would hand the character the wrong pool with nothing on the page to say so.
+const BIO_E_POOL_KEYS = ['construct', 'dice', 'per_level', 'groups', 'count', 'count_at'];
+const BIO_E_PROBE = { IQ: 10, ME: 10, MA: 10, PS: 10, PP: 10, PE: 10, PB: 10, Spd: 10 };
+function validateBioEPools(pools, errors) {
+  if (!Array.isArray(pools) || !pools.length) {
+    errors.push('bio_e_pools must be a list of { construct, dice, ... } blocks');
+    return;
+  }
+  for (const [i, p] of pools.entries()) {
+    const at = `bio_e_pools[${i}]`;
+    if (!p || typeof p !== 'object' || Array.isArray(p)) {
+      errors.push(`${at} must be a block: { construct, dice, per_level, groups, count, count_at }`);
+      continue;
+    }
+    for (const k of Object.keys(p)) {
+      if (!BIO_E_POOL_KEYS.includes(k)) errors.push(`${at}.${k} is not a key anything reads (${BIO_E_POOL_KEYS.join(', ')})`);
+    }
+    if (!BIO_E_CONSTRUCTS.includes(p.construct)) {
+      errors.push(`${at}.construct must be one of ${BIO_E_CONSTRUCTS.join(', ')}; got ${JSON.stringify(p.construct)}`);
+    }
+    if (sumFormulaBounds(p.dice, BIO_E_PROBE) == null) {
+      errors.push(`${at}.dice ${JSON.stringify(p.dice)} is not a sum a roll can be read from `
+        + '(dice, numbers and attributes joined by + or -: "M.E.+P.E.+3D6x10", "2D4x10+20")');
+    }
+    if (p.per_level !== undefined && sumFormulaBounds(p.per_level, BIO_E_PROBE) == null) {
+      errors.push(`${at}.per_level ${JSON.stringify(p.per_level)} is not dice or a number a roll can be read from`);
+    }
+    if (p.groups !== undefined) {
+      if (!Array.isArray(p.groups) || !p.groups.length) {
+        errors.push(`${at}.groups must be a non-empty list of ${BIO_E_GROUPS.join(', ')}; omit it for every group`);
+      } else {
+        const seen = new Set();
+        for (const g of p.groups) {
+          if (!BIO_E_GROUPS.includes(g)) errors.push(`${at}.groups names ${JSON.stringify(g)}, which is not one of ${BIO_E_GROUPS.join(', ')}`);
+          else if (seen.has(g)) errors.push(`${at}.groups names ${g} twice`);
+          seen.add(g);
+        }
+      }
+    }
+    if (p.count !== undefined && !(Number.isInteger(p.count) && p.count >= 1)) {
+      errors.push(`${at}.count must be a whole number of 1 or more; got ${JSON.stringify(p.count)}`);
+    }
+    if (p.count_at !== undefined) {
+      const c = p.count_at;
+      if (!c || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length) {
+        errors.push(`${at}.count_at must be a map of level to how many more: { 3: 1, 5: 1 }`);
+      } else {
+        for (const [lvl, n] of Object.entries(c)) {
+          if (!/^\d+$/.test(lvl) || Number(lvl) < 2) {
+            errors.push(`${at}.count_at.${lvl} must be a bare level number, 2 or more `
+              + '(3, not "3" - a quoted key keeps its quotes)');
+          }
+          if (!(Number.isInteger(n) && n >= 1)) errors.push(`${at}.count_at.${lvl} must be a whole number of 1 or more`);
+        }
+      }
+    }
+  }
+}
+
 export function parseClassMarkdown(text) {
   const errors = [];
   const warnings = [];
@@ -2109,6 +2186,9 @@ export function parseClassMarkdown(text) {
   // MARTIAL ART FORMS - how many a class studies and from which (N&S p47-55).
   // See validateMartialArts.
   if (data.martial_arts !== undefined) validateMartialArts(data.martial_arts, errors);
+  // A SPLICER'S CONSTRUCTS and their Bio-E (Splicers pp.143-164). See
+  // validateBioEPools.
+  if (data.bio_e_pools !== undefined) validateBioEPools(data.bio_e_pools, errors);
   // A SECOND BODY - BOOK-INGEST-AUDIT F74, built by Nightbane survey D5. See
   // validateSecondForm for the shape and why it is not `variants`.
   if (data.second_form !== undefined) validateSecondForm(data.second_form, errors, warnings);

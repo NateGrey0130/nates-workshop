@@ -109,6 +109,11 @@ export function freshState() {
     // for a held form's picks, 'class' for the class's extra. The automatic ones
     // are not here: they are granted, and powersPayload adds them.
     martialPowers: [],
+    // A Splicer's constructs and their Bio-E, rolled with the pools
+    // (js/leveling.js rollBioE): the `characters.bio_e` shape plus each
+    // entry's `pool` and `copy`. null until rolled; [] for a class that grows
+    // none. Saved in a draft, so a resumed build sends the roll it held.
+    bioE: null,
     // A character may start above level 1. Everything the levels earn is resolved
     // on the Advancement step, which exists only while this is above 1.
     level: 1,
@@ -190,7 +195,7 @@ export const BUILD_KEYS = [
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',
   'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt', 'martialArts',
-  'martialPowers',
+  'martialPowers', 'bioE',
 ];
 
 // Saved in a draft and KEPT across a class change: where the player is and
