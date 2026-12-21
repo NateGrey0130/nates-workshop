@@ -103,9 +103,8 @@ export async function onRequestGet({ request, env }) {
          FROM martial_art_forms ORDER BY system, name`
     ).all(),
     // Splicers' Bio-E enhancements (migration 101), the points-buy a Splicers
-    // construct is built from. Empty until the data plan fills it, and no
-    // builder reads it yet; it boots here so the one that comes later needs no
-    // change. Costs, gates and the growth chain are what a builder prices and
+    // construct is built from. Empty until the data plan fills it; the
+    // wizard's Bio-E step offers it (js/bio-e-builder.js). Costs, gates and the growth chain are what a builder prices and
     // filters on; the JSON columns travel as stored strings, as
     // martial_art_forms' do, and `description` stays home for the reason the
     // catalogs above give.
