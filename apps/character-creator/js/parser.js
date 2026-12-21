@@ -180,6 +180,13 @@ export const VARIANT_OVERRIDES = [
   // survives in every variant by construction.
   'skills_additional',
   'related_skills_count',
+  // The count of Secondary Skills, the twin of `related_skills_count` and
+  // handled beside it below. In the Face of Death's age bands (printed 111-112)
+  // give a 10-15 year old no Secondary Skills and a 16-18 year old one, as
+  // variants of the kid O.C.C.s. Moves the NUMBER only: the categories, and any
+  // `schedule` of later picks, stay the parent's, so a scheduled pick still
+  // lands on top of the overridden count.
+  'secondary_skills_count',
 ];
 
 // These three are flat maps of INDEPENDENT per-attribute values, so a variant
@@ -283,6 +290,18 @@ export function applyVariant(cls, variantId) {
     };
   }
   delete out.related_skills_count;
+
+  // The same for Secondary Skills. A parent with no secondary block gets none
+  // made for it, exactly as the related count above: there are no categories
+  // or schedule to carry, and a count alone would be a list the class never
+  // stated.
+  if (Number.isInteger(out.secondary_skills_count) && out.skills?.secondary_skills) {
+    out.skills = {
+      ...out.skills,
+      secondary_skills: { ...out.skills.secondary_skills, count: out.secondary_skills_count },
+    };
+  }
+  delete out.secondary_skills_count;
 
   // The variant's own name replaces the class's for display — "Dragon
   // Hatchling", not "Dragon" — while class_id keeps pointing at the one class.
@@ -641,7 +660,8 @@ function validateVariants(variants, errors, warnings, granted = null) {
     // variant that tried to restate `occ_related_skills` or `secondary_skills`
     // wholesale would be replacing the parent's allowance rather than adding
     // to it, which is the power this key is deliberately not given;
-    // `related_skills_count` is how the count moves, and it is a number.
+    // `related_skills_count` and `secondary_skills_count` are how the counts
+    // move, and each is a number.
     if (v.skills_additional !== undefined) {
       const sa = v.skills_additional;
       if (!sa || typeof sa !== 'object' || Array.isArray(sa)) {
@@ -653,7 +673,8 @@ function validateVariants(variants, errors, warnings, granted = null) {
         for (const k of Object.keys(sa)) {
           if (k !== 'occ_skills') {
             errors.push(`variant "${v.id}" skills_additional.${k} is not addable - a variant `
-              + 'may ADD occ_skills, and change the related count with related_skills_count');
+              + 'may ADD occ_skills, and change the related and secondary counts with '
+              + 'related_skills_count and secondary_skills_count');
           }
         }
       }
@@ -661,6 +682,10 @@ function validateVariants(variants, errors, warnings, granted = null) {
     if (v.related_skills_count !== undefined
         && (!Number.isInteger(v.related_skills_count) || v.related_skills_count < 0)) {
       errors.push(`variant "${v.id}" related_skills_count must be a whole number`);
+    }
+    if (v.secondary_skills_count !== undefined
+        && (!Number.isInteger(v.secondary_skills_count) || v.secondary_skills_count < 0)) {
+      errors.push(`variant "${v.id}" secondary_skills_count must be a whole number`);
     }
 
     // A field a variant cannot override would silently do nothing, which is

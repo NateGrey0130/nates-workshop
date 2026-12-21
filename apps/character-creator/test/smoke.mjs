@@ -2198,7 +2198,7 @@ section('Class prompt covers the schema');
     check(`and offers no ${group} key the sheet has no field for`, unread.length === 0, unread.join(', '));
   }
   const variantSentence = prompt.match(/A variant may override ONLY([\s\S]*?)anything else in/)?.[1] || '';
-  const variantOnly = ['skill_overrides', 'skills_additional', 'related_skills_count'];
+  const variantOnly = ['skill_overrides', 'skills_additional', 'related_skills_count', 'secondary_skills_count'];
   const unnamed = VARIANT_OVERRIDES.filter((k) => !variantOnly.includes(k) && !new RegExp(`\\b${k}\\b`).test(variantSentence));
   check('the prompt names every key a variant may override', unnamed.length === 0, unnamed.join(', '));
   check('and tells the model to leave the three variant-only skill keys to a person',
@@ -2352,6 +2352,51 @@ check('a class with no variants is unaffected',
       .errors.some((e) => /not addable/.test(e)));
   check('related_skills_count must be a whole number',
     !bad('  - { id: a, name: A, related_skills_count: "three" }').ok);
+}
+
+// ── a variant that moves the SECONDARY count ────────────────────────────────
+// The twin of related_skills_count. In the Face of Death's age bands (printed
+// 111-112): a 10-15 year old gets no Secondary Skills, a 16-18 year old one,
+// and each band is a variant of a kid O.C.C. The number moves; the categories
+// and a `schedule` of later picks stay the parent's.
+{
+  const LV = await import('../js/leveling.js');
+  const kidMd = ['---', 'id: kid', 'name: Kid', 'system: rifts', 'source_book: b', 'category: occ',
+    'skills:', '  occ_skills:', '    - { name: "Radio: Basic", base: 50 }',
+    '  secondary_skills: { count: 4, categories: ["Physical"], schedule: [{ level: 3, count: 1 }] }',
+    'variants:', '  - { id: young, name: "Kid (10-15)", secondary_skills_count: 0 }',
+    '  - { id: teen, name: "Kid (16-18)", secondary_skills_count: 1 }',
+    '---', '', '## Lore', '', 'x', ''].join(String.fromCharCode(10));
+  const kid = parseClassMarkdown(kidMd);
+  check('secondary_skills_count parses on a variant without a warning',
+    kid.ok && !kid.warnings.some((w) => /secondary_skills_count/.test(w)),
+    JSON.stringify([kid.errors, kid.warnings]));
+  const young = applyVariant(kid.data, 'young');
+  const teen = applyVariant(kid.data, 'teen');
+  check('applyVariant moves the secondary count',
+    young.skills.secondary_skills.count === 0 && teen.skills.secondary_skills.count === 1,
+    `${young.skills.secondary_skills.count} ${teen.skills.secondary_skills.count}`);
+  check('and keeps the parent\'s categories and schedule',
+    JSON.stringify(teen.skills.secondary_skills.categories) === '["Physical"]'
+      && teen.skills.secondary_skills.schedule?.[0]?.level === 3);
+  check('the key is not left on the composed class, and the parent is not mutated',
+    teen.secondary_skills_count === undefined && kid.data.skills.secondary_skills.count === 4);
+  check('composeClass gives the overridden count, alone and as an occupation',
+    composeClass({ rcc: kid.data, character: { class_variant: 'young' } }).skills.secondary_skills.count === 0
+      && composeClass({ rcc: { id: 'human', name: 'Human', category: 'rcc' }, occ: kid.data,
+        character: { occ_class_variant: 'teen' } }).skills.secondary_skills.count === 1);
+  check('secondaryAllowance reads the overridden count, and a schedule still adds on top',
+    LV.secondaryAllowance(young, 1) === 0 && LV.secondaryAllowance(young, 3) === 1
+      && LV.secondaryAllowance(teen, 2) === 1 && LV.secondaryAllowance(teen, 3) === 2);
+  const secondaryRule = (cls, level, n) => validateCharacter({ character: { level }, cls,
+    skills: Array.from({ length: n }, (_, i) => ({ name: `Skill ${i}`, type: 'secondary' })) })
+    .violations.some((x) => x.rule === 'secondary_count');
+  check('the validator bounds secondary picks by the variant\'s count',
+    secondaryRule(young, 1, 1) && !secondaryRule(young, 1, 0)
+      && secondaryRule(teen, 1, 2) && !secondaryRule(teen, 1, 1) && !secondaryRule(teen, 3, 2));
+  const badKid = (v) => parseClassMarkdown(kidMd.replace('secondary_skills_count: 0', `secondary_skills_count: ${v}`));
+  check('secondary_skills_count must be a whole number',
+    !badKid('"none"').ok && !badKid('-1').ok && !badKid('1.5').ok);
 }
 
 const variantErr = (yaml) => parseClassMarkdown(dragonMd.replace(/variants:[\s\S]*?---/, yaml + '\n---'));
