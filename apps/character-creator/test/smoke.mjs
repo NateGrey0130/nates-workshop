@@ -593,6 +593,7 @@ import { run as chiPoolChecks } from './checks/chi-pool.mjs';
 import { run as bioEPoolChecks } from './checks/bio-e-pools.mjs';
 import { run as bioERuleChecks } from './checks/bio-e-rules.mjs';
 import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
+import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
@@ -5480,6 +5481,9 @@ bioERuleChecks();
 
 // The wizard's Bio-E step that spends it: checks/bio-e-step.mjs.
 bioEStepChecks();
+
+// And each level after creation rolls, spends and banks it: checks/bio-e-levels.mjs.
+bioELevelChecks();
 
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 martialArtChecks();

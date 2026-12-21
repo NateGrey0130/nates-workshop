@@ -11,9 +11,10 @@
 // HELD is a construct's `items` in `characters.bio_e` (migration 102):
 // [{ slug, count, level }], `level` the level of its latest purchase.
 //
-// A LEDGER is that construct's `ledger`: [{ level, rolled, spent, banked }],
-// one row per level, lowest first (js/leveling.js rollBioE). The first row's
-// level is the construct's creation.
+// A LEDGER is that construct's `ledger`: [{ level, rolled, spent, banked,
+// bought }], one row per level, lowest first (js/leveling.js rollBioE). The
+// first row's level is the construct's creation. `bought` is the purchase
+// record (replay, below), absent on a construct saved before it existed.
 //
 // Every function returns a new value and touches nothing it was given. A
 // refusal is { ok: false, reason } with the reason in words a player reads.
@@ -155,4 +156,80 @@ export function spend(ledger, level, cost, { upgrade = false } = {}) {
     r.banked = banked;
   }
   return { ok: true, ledger: rows };
+}
+
+// Every row's `banked` written from its `rolled` and `spent`, nothing spent:
+// what a level does not spend banks to the next (p.77). A row past what it
+// could spend banks none. A new ledger; `spent` is kept as it was, null too.
+export function bank(ledger) {
+  let banked = 0;
+  return (Array.isArray(ledger) ? ledger : []).map((r) => {
+    const available = (Number.isInteger(r?.rolled) ? r.rolled : 0) + banked;
+    banked = Math.max(0, available - (Number.isInteger(r?.spent) ? r.spent : 0));
+    return { ...r, banked };
+  });
+}
+
+// ─── The purchase record (plan sys-03-splicers-code, row 15) ───
+//
+// A level-up spends that level's Bio-E, so what was bought WHEN is part of the
+// character: an item's `level` keeps only its latest purchase, and a chain step
+// consumes the item it grew from. So each ledger row may carry `bought`, the
+// slugs bought at that level in the order they were bought, and the items and
+// every row's `spent` are derived from it by replaying it through the four
+// rules above.
+
+// Does this ledger carry a purchase record? A construct saved before row 15
+// holds only `items`, every one bought at its creation.
+export function hasRecord(ledger) {
+  return (Array.isArray(ledger) ? ledger : []).some((r) => Array.isArray(r?.bought));
+}
+
+// Replay a ledger's `bought`, lowest level first: the items it leaves held and
+// the ledger spent and banked. `catalog` is the `bio_e_items` rows (any that
+// hold the slugs bought). `judge: true` applies every rule, `allowed` against
+// `pool` and `metabolism` and the one step per item per level included;
+// `judge: false` only prices and spends, for a ledger whose rules are judged
+// elsewhere (the wizard's findings).
+//
+// Every purchase is walked whatever goes wrong, so `items` and `spentAt` (the
+// cost bought at each level) always describe the whole record. `reason` is the
+// first refusal, prefixed with its level after the first row; `ok` is that
+// there was none. A ledger that refuses comes back unspent.
+export function replay(ledger, catalog, { pool = null, metabolism = null, judge = true } = {}) {
+  const rows = (Array.isArray(ledger) ? ledger : []).map((r) => ({ ...r, spent: null, banked: null }));
+  const bySlug = new Map((Array.isArray(catalog) ? catalog : []).filter((r) => r && r.slug).map((r) => [r.slug, r]));
+  let spentRows = rows;
+  let held = [];
+  let reason = null;
+  const spentAt = {};
+  for (const [i, r] of rows.entries()) {
+    for (const slug of Array.isArray(r.bought) ? r.bought : []) {
+      const item = bySlug.get(slug);
+      const fail = (why) => {
+        if (!reason) reason = i === 0 ? why : `level ${r.level}: ${why}`;
+      };
+      let cost = 0;
+      if (!item) {
+        if (judge) fail(`${slug} is not in the Bio-E catalog`);
+      } else {
+        const gate = judge ? allowed(item, pool, metabolism, held) : { ok: true };
+        if (!gate.ok) fail(gate.reason);
+        const p = price(item, countHeld(held, slug));
+        if (p.ok) cost = p.cost; else if (judge) fail(p.reason);
+        const step = judge ? stepAllowed(held, item, r.level) : { ok: true };
+        if (!step.ok) fail(step.reason);
+        if (!reason) {
+          const s = spend(spentRows, r.level, cost, { upgrade: isUpgrade(item, held) });
+          if (s.ok) spentRows = s.ledger; else fail(s.reason);
+        }
+        held = applyReplaces(held, item);
+      }
+      spentAt[r.level] = (spentAt[r.level] || 0) + cost;
+      const h = held.findIndex((x) => x.slug === slug);
+      if (h >= 0) held[h] = { ...held[h], count: (held[h].count ?? 1) + 1, level: r.level };
+      else held.push({ slug, count: 1, level: r.level });
+    }
+  }
+  return { ok: !reason, reason, items: held, spentAt, ledger: bank(reason ? rows : spentRows) };
 }

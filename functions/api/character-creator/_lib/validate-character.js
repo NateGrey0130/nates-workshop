@@ -55,7 +55,8 @@ import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupa
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
          convertsToMdc, convertedMdcBounds, chiBaseFor, bioESlots } from './leveling.js';
-import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend } from '../../../../apps/character-creator/js/bio-e.js';
+import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasRecord as bioEHasRecord,
+         replay as bioEReplay } from '../../../../apps/character-creator/js/bio-e.js';
 import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
@@ -110,11 +111,16 @@ export async function loadGearRows(env, cls, items) {
 }
 
 // The `bio_e_items` rows a Splicer's constructs name (migration 101), for the
-// validator's Bio-E rule. [] when nothing is held, without a query. A slug the
-// table lacks simply has no row, which the rule refuses by name.
+// validator's Bio-E rule: the items held and every slug the purchase record
+// bought (a chain step consumes what it grew out of, which is still priced).
+// [] when nothing is held, without a query. A slug the table lacks simply has
+// no row, which the rule refuses by name.
 export async function loadBioERows(env, entries) {
   const slugs = [...new Set((Array.isArray(entries) ? entries : [])
-    .flatMap((e) => (Array.isArray(e?.items) ? e.items : []).map((it) => it?.slug))
+    .flatMap((e) => [
+      ...(Array.isArray(e?.items) ? e.items : []).map((it) => it?.slug),
+      ...(Array.isArray(e?.ledger) ? e.ledger : []).flatMap((r) => (Array.isArray(r?.bought) ? r.bought : [])),
+    ])
     .filter((s) => typeof s === 'string' && s))];
   if (!slugs.length) return [];
   const results = [];
@@ -149,6 +155,12 @@ export async function loadBioERows(env, entries) {
 // The ledger's `rolled` is the client's roll, as every pool's is, and is not
 // re-bounded here; its `spent` and `banked` are not read, because the items are
 // the truth they are derived from (js/bio-e-builder.js withSpending).
+//
+// A construct whose ledger carries the PURCHASE RECORD (`bought` per row, plan
+// sys-03 row 15: a character started above level 1 spends each level's Bio-E
+// in the Advancement step) is judged by replaying it instead (bioERecordViolation
+// below), so a later level's purchases and upgrades are allowed there and
+// nowhere else. One without a record keeps the creation-only rules above.
 export function bioEViolations({ cls, entries, rows, level = 1 }) {
   const list = Array.isArray(entries) ? entries : [];
   if (!list.length) return [];
@@ -188,6 +200,11 @@ export function bioEViolations({ cls, entries, rows, level = 1 }) {
         continue;
       }
     }
+    if (bioEHasRecord(e.ledger)) {
+      const why = bioERecordViolation(e, pool, rows, level);
+      if (why) refuse(e.construct, `${name}: ${why}`);
+      continue;
+    }
     const created = Number.isInteger(e.ledger?.[0]?.level) ? e.ledger[0].level : null;
     // One entry per slug, however the request split it.
     const held = [];
@@ -226,6 +243,33 @@ export function bioEViolations({ cls, entries, rows, level = 1 }) {
     }
   }
   return out;
+}
+
+// One construct with a purchase record, or '' when it stands: the ledger runs
+// no further than the character's level, the record replays through every rule
+// of js/bio-e.js (each level spends what it rolled and banked, one step per
+// item per level, no upgrade at creation, every gate at the moment of
+// purchase), and what it sent as held and as spent is what the replay leaves.
+function bioERecordViolation(e, pool, rows, level) {
+  const ledger = Array.isArray(e.ledger) ? e.ledger : [];
+  const past = ledger.find((r) => r.level > level);
+  if (past) return `its ledger runs to level ${past.level}, past the character's ${level}`;
+  for (const [i, r] of ledger.entries()) {
+    if (i && r.level <= ledger[i - 1].level) return 'its ledger is not one row per level, lowest first';
+  }
+  const r = bioEReplay(ledger, rows, { pool, metabolism: e.metabolism ?? null, judge: true });
+  if (!r.ok) return r.reason;
+  const key = (list) => JSON.stringify((Array.isArray(list) ? list : [])
+    .map((h) => [h.slug, Number.isInteger(h.count) ? h.count : 1, h.level ?? null]).sort());
+  if (key(e.items) !== key(r.items)) {
+    return `the items held are not what its purchase record bought (${r.items.map((h) => `${h.slug} x${h.count}`).join(', ') || 'nothing'})`;
+  }
+  for (const [i, row] of ledger.entries()) {
+    if ((row.spent ?? 0) !== (r.ledger[i].spent ?? 0)) {
+      return `level ${row.level} says ${row.spent ?? 0} Bio-E spent; its purchases cost ${r.ledger[i].spent ?? 0}`;
+    }
+  }
+  return '';
 }
 
 // The numbers a character is created holding must BE numbers. `skills` and

@@ -63,7 +63,7 @@ section('Bio-E step (Splicers pp.72-77)');
     rolled.length === 3 && host.ledger[0].rolled === 50 && hound.ledger[0].rolled === 20,
     JSON.stringify(rolled.map((e) => e.ledger[0])));
   check('nothing spent banks the whole roll, every level (the 2026-12-20 ruling)',
-    host.ledger[0].spent === 0 && host.ledger[0].banked === 50 && host.ledger[1].banked === 50 + host.ledger[1].rolled,
+    (host.ledger[0].spent ?? 0) === 0 && host.ledger[0].banked === 50 && host.ledger[1].banked === 50 + host.ledger[1].rolled,
     JSON.stringify(host.ledger));
 
   // Metabolism: only Host Armor takes one, from the eight the bonus map knows.

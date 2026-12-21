@@ -19,6 +19,7 @@ import { evalDice, rollPoolFormula, poolFormulaBounds, diceBounds, rollSumFormul
 import { skillBase } from './skill-base.js';
 import { categoryBonus, secondaryCategoriesFor } from './parser.js';
 import { systemAllows, metabolismBioE } from './class-keys.js';
+import { bank as bankLedger } from './bio-e.js';
 
 const DEFAULT_XP_TABLE = [
   0, 2000, 4000, 8000, 16000, 25000, 35000, 50000,
@@ -1094,13 +1095,18 @@ export function rollBioE(cls, attrs = {}, level = 1, { keep = null, reroll = fal
     const rows = sameConstruct && !reroll
       ? (old.ledger || []).filter((r) => Number.isInteger(r?.level) && r.level >= slot.from && r.level <= level) : [];
     const have = new Map(rows.map((r) => [r.level, r]));
+    // What each level bought (js/bio-e.js replay) survives a re-roll, as the
+    // items do: the dice move, the purchases stay.
+    const bought = new Map((sameConstruct ? old.ledger || [] : [])
+      .filter((r) => Array.isArray(r?.bought)).map((r) => [r.level, r.bought]));
     const ledger = [];
     for (let lvl = slot.from; lvl <= level; lvl++) {
       if (have.has(lvl)) { ledger.push(have.get(lvl)); continue; }
       const rolled = bioERollAt(pool, slot, lvl, attrs);
       if (rolled == null) continue;
       ledger.push({ level: lvl,
-        rolled: lvl === slot.from ? rolled + metabolismBioE(metabolism) : rolled, spent: null, banked: null });
+        rolled: lvl === slot.from ? rolled + metabolismBioE(metabolism) : rolled, spent: null, banked: null,
+        ...(bought.has(lvl) ? { bought: [...bought.get(lvl)] } : {}) });
     }
     return { pool: slot.pool, copy: slot.copy, construct: slot.construct, metabolism, ledger,
       items: sameConstruct && Array.isArray(old.items) ? old.items : [] };
@@ -1125,8 +1131,38 @@ export function withBioEMetabolism(entries, i, metabolism) {
 export function bioEStored(entries) {
   return (entries || []).map((e) => ({ construct: e.construct, metabolism: e.metabolism ?? null,
     ledger: (e.ledger || []).map((r) => ({ level: r.level, rolled: r.rolled ?? null,
-      spent: r.spent ?? null, banked: r.banked ?? null })),
+      spent: r.spent ?? null, banked: r.banked ?? null,
+      ...(Array.isArray(r.bought) ? { bought: [...r.bought] } : {}) })),
     items: e.items || [] }));
+}
+
+// What levelling from `fromLevel` to `toLevel` does to a character's stored
+// constructs (`characters.bio_e`, the array or its JSON text): each construct
+// rolls its pool's `per_level` for every level crossed, a construct the class
+// adds at a crossed level (`count_at`) joins with its first roll, and every
+// new row banks what it rolled, nothing spent (p.77: spending it is the
+// player's, at that level). A stored construct is matched to its slot by
+// construct, in order, as the create validator matches them. The stored shape
+// back; null when the character holds no constructs and the class grows none.
+export function bioEGrowth(cls, stored, fromLevel, toLevel, attrs = {}) {
+  let entries = stored;
+  if (typeof entries === 'string') { try { entries = JSON.parse(entries); } catch { entries = null; } }
+  if (!Array.isArray(entries)) entries = [];
+  if (!bioEPoolsOf(cls).length) return entries.length ? entries : null;
+  const slots = bioESlots(cls, fromLevel);
+  const used = new Set();
+  const keep = [];
+  const unmatched = [];
+  for (const e of entries) {
+    const k = slots.findIndex((s, j) => !used.has(j) && s.construct === e?.construct);
+    if (k < 0) { unmatched.push(e); continue; }
+    used.add(k);
+    keep.push({ ...e, pool: slots[k].pool, copy: slots[k].copy });
+  }
+  // A construct no slot accounts for (a G.M.'s grant) is kept as it stands:
+  // nothing here says what it grows by.
+  const grown = rollBioE(cls, attrs, toLevel, { keep });
+  return bioEStored([...grown.map((e) => ({ ...e, ledger: bankLedger(e.ledger) })), ...unmatched]);
 }
 
 // Step 5 is "Equipment AND Money" (p.22): the sum of coin a class starts with,
@@ -1253,6 +1289,18 @@ export function buildProposal(character, cls, toLevel, { forms = [] } = {}) {
         hp_rolls: rolls,
       };
     }
+  }
+
+  // A SPLICER'S CONSTRUCTS roll Bio-E for every level crossed (Splicers p.76,
+  // pp.143-164), and a Packmaster's new Gorehounds join at theirs: the whole
+  // `bio_e` the character would hold, every new row banked and unspent. Only
+  // for a character that holds a `bio_e`; one built before the column has
+  // nothing a level's roll could be added to.
+  if (character.bio_e != null) {
+    let attrs = character.attributes || {};
+    if (typeof attrs === 'string') { try { attrs = JSON.parse(attrs); } catch { attrs = {}; } }
+    const bioE = bioEGrowth(cls, character.bio_e, fromLevel, toLevel, attrs);
+    if (bioE) proposal.bio_e = bioE;
   }
 
   for (const s of Array.isArray(character.skills) ? character.skills : []) {
