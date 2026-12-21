@@ -209,7 +209,9 @@ dropped, so merely opening such a character cannot erase what it had.
 ## Step 6 — character background (p.32–33)
 
 Nine percentile tables, and the book opens by calling all of them **optional**.
-Nothing derives from a result and nothing requires one.
+Nothing derives from a result and nothing requires one. (Another game's table
+can be tagged to that game and can grant bonuses that derive counts, as Dead
+Reign's Special Aptitude Bonuses do, p.161-163; these nine do neither.)
 
 Birth Order · Weight · Height · Age · Disposition · Land of Origin ·
 Type of Environment · Social or Family Background · Racial Hostilities

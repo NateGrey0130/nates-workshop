@@ -83,7 +83,8 @@
   // ─── Character background (p.32–33) ───
   //
   // Nine percentile tables, and the book opens with "all the following tables
-  // are optional" — nothing here is required and nothing derives from it.
+  // are optional" — nothing here is required, and nothing derives from these
+  // nine (a result that grants bonuses is the addition described below).
   //
   // Each entry is [maxRoll, text], read as "roll <= max, first match wins" —
   // the same shape as the psionics table. Transcribed as printed, including

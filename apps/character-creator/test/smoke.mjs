@@ -7594,6 +7594,8 @@ section('Variant skills & psionic penalty');
 
 // ---------- 1c28. Character background tables ----------
 // p.32-33. Nine percentile tables, all optional, nothing derived from them.
+// Below them, the two additions another game's tables need: a system tag and
+// a result that grants bonuses.
 section('Background tables');
 {
   // rules.js is a classic script, loaded by evaluating it against a stand-in
