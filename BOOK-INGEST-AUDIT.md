@@ -8317,3 +8317,43 @@ vehicle is **not measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a location's A.R. has to be repeated in its
 vehicle's description to be seen.
+
+### F178 - medium - a skill tagged for other games is not offered to a Dead Reign character, so 17 of the 22 skills Dead Reign prints its own percentage for cannot be picked outside a class grant
+
+`catalogFor` in `apps/character-creator/app.js` (read 2026-12-21) offers a
+skill when its `skills.systems` is NULL, names the character's game, or a
+class `only` list names it (`namedByOnly`). `ALSO_SEES` in
+`apps/character-creator/js/class-keys.js` lets a Dead Reign character see
+Heroes Unlimited and Nightbane gear and creatures, and its comment says it
+does not reach skills. A `skill_system_bases` row for a game says that game
+prints the skill, and nothing reads it as membership.
+
+Production, `--remote` 2026-12-21: of 539 skills, 92 carry NULL `systems`, 11
+name `dead-reign` (`~685-dead-reign-new-skills.sql`) and 436 name other games
+only. Of the 22 skills given a `dead-reign` base in
+`apps/character-creator/db/~686-dead-reign-skill-bases-a.sql` (branch
+`pal/data/dead-reign-skill-bases-a`), 17 name other games only, among them
+Automotive Mechanics, Basic Mechanics, Computer Repair, Radio: Basic and
+Locksmith (`["rifts","nightbane","heroes-unlimited"]`); the other 5 are NULL.
+The 61 Communication-to-Military names that equal the catalog base row and
+got no row were not counted. So the Dead Reign skill list, which p.189 says is
+the whole game's list, is offered only where a class grant names the skill;
+an Elective or Secondary pick cannot reach it. The same holds for any game
+added to `GAME_SYSTEMS` whose book reuses older skill names (Beyond the
+Supernatural, Ninjas & Superspies, Splicers): **not measured**.
+
+**Proposal:** none chosen. Three shapes: (a) a data script per book adding its
+game to `skills.systems` for every skill its list prints (data only, but
+hundreds of `UPDATE`s across books and a rule for who keeps the list); (b) a
+skills entry in `ALSO_SEES`, which over-offers every HU and Nightbane skill the
+book does not print; (c) `catalogFor` treating a `skill_system_bases` row for
+the character's game as membership, which needs a row for the skills whose
+figure equals the catalog's too. **Posture:** documentation only; no schema,
+no data, no code, no new gate. **Evidence:** the two functions and the queries
+above.
+
+**Confidence:** high on the mechanism (read, and the `systems` values
+queried); the picker was not driven in a browser, because no Dead Reign class
+exists yet. **Ongoing cost:** while open, the Dead Reign bases shipped by this
+book's skill rows reach a character only through a class that names the
+skill.
