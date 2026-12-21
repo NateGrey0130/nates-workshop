@@ -1044,7 +1044,7 @@ export function rollStartingChi(cls, attrs = {}, forms = []) {
 // so a re-roll keeps each one's choices; bioEStored drops them for the save.
 
 // The class's pools, or [] for a class that grows none.
-export function bioEPoolsOf(cls) {
+function bioEPoolsOf(cls) {
   return Array.isArray(cls?.bio_e_pools) ? cls.bio_e_pools.filter((p) => p && typeof p.construct === 'string') : [];
 }
 
