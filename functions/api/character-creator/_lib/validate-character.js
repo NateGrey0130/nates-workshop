@@ -66,6 +66,7 @@ import { poolFormulaBounds, attributeCeiling } from '../../../../apps/character-
 import { psionicShape } from '../../../../apps/character-creator/js/psionics.js';
 import { powerGrantsFor } from './power-picks.js';
 import { secondFormViolations } from '../../../../apps/character-creator/js/second-form.js';
+import { martialArtsFindings } from '../../../../apps/character-creator/js/martial-forms.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -104,7 +105,7 @@ export function storedNumberProblems({ skills, attributes }) {
 
 export function validateCharacter({ character, cls, skills, attributes, abilities, catalog,
                                     powers, pools, system, powerCatalog,
-                                    secondForm, traitRows = null,
+                                    secondForm, traitRows = null, formRows = null,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -198,6 +199,18 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
           + 'so none of its skills are being granted.',
       });
     }
+  }
+  // The martial art forms studied (N&S p8, p47, p81-82; js/martial-forms.js).
+  // Judged only when the caller hands over the catalog rows (`formRows`),
+  // which the create endpoint does: a form the class does not offer, an
+  // exclusive form it may not take or beside a second, a form whose entrance
+  // requirements the unmodified attributes miss, or one more form than the
+  // class studies REFUSES. None chosen is a warning, as an unchosen M.O.S. is.
+  if (Array.isArray(formRows)) {
+    const found = martialArtsFindings({ cls, held: character?.martial_arts, catalog: formRows,
+      attributes, system });
+    violations.push(...found.violations);
+    warnings.push(...found.warnings);
   }
   // A totem animal (BOOK-INGEST-AUDIT.md F56). Warned rather than refused, like
   // the MOS: Spirit West printed 37 says every Native American has one, and a

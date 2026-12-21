@@ -1768,7 +1768,7 @@ section('Wizard steps');
     ?.match(/'([^']+)'/g)?.map((x) => x.slice(1, -1)) || [];
 
   check('STEPS is found in app.js', steps.length > 0);
-  check('eleven steps', steps.length === 11, String(steps.length));
+  check('twelve steps', steps.length === 12, String(steps.length));
   // The whole point of PR 13: the race is chosen, then the dice are rolled,
   // then the occupation is chosen against a stat block that already exists.
   check('Race comes before Attributes',
@@ -1798,7 +1798,13 @@ section('Wizard steps');
     !/goStep\(\s*\d+\s*\)/.test(src.replace(/^\s*\/\/.*$/gm, '')));
 
   const version = Number(src.match(/const STEPS_VERSION = (\d+);/)?.[1]);
-  check('the step list carries a version', version === 4, String(version));
+  check('the step list carries a version', version === 5, String(version));
+
+  // Martial Arts (plan sys-04 row 10) reads the skills held, for a Hand to Hand
+  // row a form replaces, and comes before Equipment.
+  check('Martial Arts comes right after Skills',
+    steps.indexOf('Martial Arts') === steps.indexOf('Skills') + 1);
+  check('and before Equipment', steps.indexOf('Martial Arts') < steps.indexOf('Equipment'));
 
   // Each version is ONE insertion and the migrations chain, so a version-1
   // draft runs through both. Off by one here resumes every in-flight draft
@@ -1833,6 +1839,13 @@ section('Wizard steps');
   check('a v3 Skills step shifts by one', migrate(4, 3) === steps.indexOf('Skills'));
   check('a v3 Review step lands on Review', migrate(9, 3) === steps.indexOf('Review'));
 
+  // From version 4 - the eleven-step list, before Martial Arts existed:
+  // System, Race, Attributes, Occupation, Morphus, Skills, Equipment, Powers,
+  // Advancement, Details, Review.
+  check('a v4 Skills step does not move', migrate(5, 4) === steps.indexOf('Skills'));
+  check('a v4 Equipment step shifts by one', migrate(6, 4) === steps.indexOf('Equipment'));
+  check('a v4 Review step lands on Review', migrate(10, 4) === steps.indexOf('Review'));
+
   // A migrated draft must not land on a step that did not exist when it was
   // saved: there is nothing on it the draft could have filled in, and
   // stepApplies would walk straight off it for most characters.
@@ -1842,12 +1855,15 @@ section('Wizard steps');
   const occupation = steps.indexOf('Occupation');
   const advancement = steps.indexOf('Advancement');
   const morphusStep = steps.indexOf('Morphus');
+  const martialStep = steps.indexOf('Martial Arts');
   check('no version-1 index lands on a step version 1 never had',
-    ![0, 1, 2, 3, 4, 5, 6, 7].some((i) => [occupation, advancement, morphusStep].includes(migrate(i, 1))));
-  check('no version-2 index lands on Advancement or the Morphus',
-    ![0, 1, 2, 3, 4, 5, 6, 7, 8].some((i) => [advancement, morphusStep].includes(migrate(i, 2))));
-  check('no version-3 index lands on the Morphus',
-    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9].some((i) => migrate(i, 3) === morphusStep));
+    ![0, 1, 2, 3, 4, 5, 6, 7].some((i) => [occupation, advancement, morphusStep, martialStep].includes(migrate(i, 1))));
+  check('no version-2 index lands on Advancement, the Morphus or Martial Arts',
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8].some((i) => [advancement, morphusStep, martialStep].includes(migrate(i, 2))));
+  check('no version-3 index lands on the Morphus or Martial Arts',
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9].some((i) => [morphusStep, martialStep].includes(migrate(i, 3))));
+  check('no version-4 index lands on Martial Arts',
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((i) => migrate(i, 4) === martialStep));
   check('but a version-2 Occupation step stays where it is',
     migrate(occupation, 2) === occupation);
 
@@ -2498,7 +2514,8 @@ check('a class with no variants is unaffected',
   const wizSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
   check('the Skills step blocks until the kept skills are chosen, on its button and on the rail',
     /if \(i === ST\.SKILLS\) return penaltyBlocker\(\);/.test(wizSrc)
-      && /\$\{penaltyWhy \? 'disabled' : ''\} onclick="goStep\(ST\.EQUIPMENT\)"/.test(wizSrc)
+      // nextStep(), since the Martial Arts step (row 10) may come between.
+      && /\$\{penaltyWhy \? 'disabled' : ''\} onclick="nextStep\(\)"/.test(wizSrc)
       && /\r?\n  togglePenaltyExempt,\r?\n/.test(wizSrc));
   const { BUILD_KEYS } = await import('../js/wizard-state.js');
   check('the kept skills are part of the draft', BUILD_KEYS.includes('penaltyExempt'));

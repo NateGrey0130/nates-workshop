@@ -47,14 +47,19 @@ import { rollSecondForm, secondFormView } from './js/second-form.js';
 import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext, undoLast,
          rollUntilBlocked, chooseSub, morphusResults, animalCombinations, effectParts,
          horrorPart } from './js/morphus.js';
+import { combatPerForm } from './js/combine.js';
+import { rollStartingChi } from './js/leveling.js';
+import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, requirementsText,
+         primaryIsExclusive } from './js/martial-forms.js';
 
 const ATTRS = ATTRIBUTES;   // js/dice.js
-const STEPS = ['System', 'Race', 'Attributes', 'Occupation', 'Morphus', 'Skills', 'Equipment', 'Powers',
-               'Advancement', 'Details', 'Review'];
+const STEPS = ['System', 'Race', 'Attributes', 'Occupation', 'Morphus', 'Skills', 'Martial Arts', 'Equipment',
+               'Powers', 'Advancement', 'Details', 'Review'];
 // Steps by name. Every transition used to be a bare index — goStep(3) — and
 // splitting Class into two meant finding all fourteen of them by eye. Named
-// once, so the next step inserted anywhere costs nothing but this list.
-const ST = Object.fromEntries(STEPS.map((n, i) => [n.toUpperCase(), i]));
+// once, so the next step inserted anywhere costs nothing but this list. A
+// name of two words is keyed with an underscore: ST.MARTIAL_ARTS.
+const ST = Object.fromEntries(STEPS.map((n, i) => [n.toUpperCase().replace(/ /g, '_'), i]));
 
 // The printed sheet's identity block. Everything here is optional flavour —
 // nothing in the app's rules depends on it.
@@ -282,7 +287,8 @@ function startingXp() {
 // the race's bonuses, the levels climbed and the starting money - is
 // js/wizard-rules.js's.
 function computePools(force = false) {
-  computePoolsFor(S, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs: chiAttrs });
+  computePoolsFor(S, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs: chiAttrs,
+    heldForms: heldFormRows });
 }
 
 // The attributes Chi is rolled from: P.E. AFTER its bonuses (N&S p16), the
@@ -326,7 +332,7 @@ function validQuiz(answers) {
 }
 
 // ---------- draft persistence ----------
-// Eleven steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
+// Twelve steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
 // it, and a roll is the one thing you cannot honestly redo — you either accept
 // different numbers or re-roll until you like them.
 //
@@ -342,7 +348,8 @@ function validQuiz(answers) {
 //   2  Class split into Race and Occupation, Attributes between them
 //   3  Advancement inserted after Powers, for characters starting above level 1
 //   4  Morphus inserted after Occupation, for a class with a second body
-const STEPS_VERSION = 4;
+//   5  Martial Arts inserted after Skills, for a class that studies a form
+const STEPS_VERSION = 5;
 
 // An old draft's step index, mapped onto the current list. A draft stopped on
 // the old Class step resumes on Race, which is right: it had not committed to
@@ -357,6 +364,8 @@ const STEPS_VERSION = 4;
 //        and Details and Review shift by one.
 //   3→4  Morphus inserted at 4; everything up to Occupation keeps its index
 //        and Skills onward shift by one.
+//   4→5  Martial Arts inserted at 6; everything up to Skills keeps its index
+//        and Equipment onward shift by one.
 //
 // Drafts are unfinished builds a player expects to come back to, so this is a
 // mapping rather than a discard — and the resume OFFER reads the migrated index
@@ -365,6 +374,7 @@ const STEP_MIGRATIONS = [
   (i) => (i <= 2 ? i : i + 1),   // from version 1
   (i) => (i <= 6 ? i : i + 1),   // from version 2
   (i) => (i <= 3 ? i : i + 1),   // from version 3
+  (i) => (i <= 5 ? i : i + 1),   // from version 4
 ];
 
 function migrateDraft(d) {
@@ -594,7 +604,7 @@ function renderHome() {
     </div>
     <p class="muted">${S.existing.length
       ? `You have <a href="/apps/character-sheet/">${S.existing.length} character${S.existing.length === 1 ? '' : 's'}</a> to play.`
-      : 'Eleven steps, and the dice decide most of them.'}</p>
+      : `${STEPS.length} steps, and the dice decide most of them.`}</p>
     ${S.isAdmin ? `<h3>Admin</h3>
     <p class="small"><a href="/apps/codex/catalog.html">✏️ Edit catalogs</a>
       <span class="muted">— fix skills, spells, psionics and gear by hand</span></p>` : ''}
@@ -910,7 +920,7 @@ function render() {
   renderStepper();
   rollForStep(S.step);
   [renderSystem, renderRace, renderAttributes, renderOccupation, renderMorphus, renderSkills,
-   renderEquipment, renderPowers, renderAdvancement, renderDetails, renderReview][S.step]();
+   renderMartialArts, renderEquipment, renderPowers, renderAdvancement, renderDetails, renderReview][S.step]();
   wirePickers();
   stepHistory();
   queueDraftSave();
@@ -1161,6 +1171,7 @@ function stepBlocker(i) {
   // A stage's O.C.C. skill penalty asks which skills escape it, and the save
   // refuses a different number (`occ_penalty_exempt`).
   if (i === ST.SKILLS) return penaltyBlocker();
+  if (i === ST.MARTIAL_ARTS) return martialBlocker();
   return '';
 }
 
@@ -1198,6 +1209,9 @@ function stepApplies(i) {
   // A class with a second body whose traits come off the Morphus tables - and
   // the COMPOSED class, so a form an occupation brings counts too.
   if (i === ST.MORPHUS) return !!morphusForm();
+  // A class that studies a martial art form (N&S p47), the composed one, so a
+  // form an occupation brings counts too.
+  if (i === ST.MARTIAL_ARTS) return !!classForms(S.cls);
   if (i !== ST.OCCUPATION) return true;
   if (!S.rcc) return true;
   // An ability that names practitioners claims the step whatever the category.
@@ -4090,7 +4104,8 @@ function renderSkills() {
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
   ${penaltyWhy ? `<span class="nav-why">${esc(penaltyWhy)}</span>` : ''}
-  <button class="btn btn-primary" ${penaltyWhy ? 'disabled' : ''} onclick="goStep(ST.EQUIPMENT)">Equipment &rarr;</button></div>`;
+  <button class="btn btn-primary" ${penaltyWhy ? 'disabled' : ''} onclick="nextStep()">${
+    stepApplies(ST.MARTIAL_ARTS) ? 'Martial Arts' : 'Equipment'} &rarr;</button></div>`;
 }
 
 // ── a stage's O.C.C. skill penalty ──
@@ -4369,6 +4384,206 @@ function toggleGearPick(gi, slug, limit) {
   else if (picked.length < limit) picked.push(slug);
   render();
 }
+
+// ---------- martial arts ----------
+// The Martial Arts step (plan sys-04 row 10). A class with `martial_arts`
+// (js/class-keys.js) studies one form, or a Primary and a Secondary, chosen
+// here from the `martial_art_forms` catalog of its game. Ruling of 2026-12-20,
+// taken on the recommendation: a step of its own after Skills; not taken,
+// forms inside the skill picker. What may be chosen, and the sentence saying
+// why not, is js/martial-forms.js, the same module the create endpoint's
+// validator refuses by, so the step cannot offer what the save refuses.
+//
+// The last refusal, shown under the forms. Not a build key: a sentence about a
+// click, gone with the next one.
+let martialNote = '';
+const martialSystem = () => S.cls?.system ?? S.system;
+const martialRows = () => formsOfSystem(S.martialFormCatalog, martialSystem());
+// The catalog rows of the forms held, for the Chi roll (js/leveling.js
+// rollStartingChi). None for a class that studies none, whatever a draft holds.
+function heldFormRows() {
+  if (!classForms(S.cls)) return [];
+  return (S.martialArts || []).map((e) => formRow(S.martialFormCatalog, martialSystem(), e.name)).filter(Boolean);
+}
+// Every form of the game in a role, with why it is refused, or '' when it is not.
+function martialOptions(role) {
+  return martialRows().map((row) => ({ row, why: formRefusal(S.cls, row, role, S.attrs, S.martialArts) }));
+}
+
+// What stops the step being left: a held form that no longer fits (an
+// attribute re-rolled, another occupation), then a Primary still to choose,
+// then a Secondary for a class that studies two whose Primary is not
+// exclusive. A role nothing in the catalog can fill is not owed: with no form
+// of this game catalogued yet, the step is honest about it and lets the
+// player on, as the save does (a missing form is a warning there).
+function martialBlocker() {
+  const ma = classForms(S.cls);
+  if (!ma) return '';
+  const held = S.martialArts || [];
+  for (const e of held) {
+    const row = formRow(S.martialFormCatalog, martialSystem(), e.name);
+    const why = row ? formRefusal(S.cls, row, e.role, S.attrs, held) : `${e.name} is not in the catalog.`;
+    if (why) return why;
+  }
+  const has = (role) => held.some((e) => e.role === role);
+  const open = (role) => martialOptions(role).some((o) => !o.why);
+  if (!has('primary') && open('primary')) return 'Choose a Primary martial art form.';
+  if (ma.forms === 2 && !has('secondary') && !primaryIsExclusive(held, S.martialFormCatalog, martialSystem())
+      && open('secondary')) return 'Choose a Secondary martial art form.';
+  return '';
+}
+
+// A form's attacks per melee at the level being built, off its own table: its
+// `attacks_base` and every `attacks` gained up to the level (js/combine.js).
+function formAttacks(row, role) {
+  const c = combatPerForm([], S.level, S.cls, [{ name: row.name, role, form_level: null }], [row])[0]?.bonuses?.combat;
+  return typeof c?.attacks_base === 'number' ? c.attacks_base + (c.attacks || 0) : null;
+}
+
+// Choose, or un-choose, the form at index `i` of martialRows() in `role`. A
+// refused form is not taken: the reason is said instead. A Primary that is
+// exclusive takes the Secondary with it, and a Primary chosen as the form the
+// Secondary held moves it.
+function pickForm(role, i) {
+  const row = martialRows()[i];
+  if (!row) return;
+  const held = S.martialArts || [];
+  const same = (e) => String(e.name).toLowerCase() === String(row.name).toLowerCase();
+  if (held.some((e) => e.role === role && same(e))) {
+    S.martialArts = held.filter((e) => e.role !== role);
+    martialNote = '';
+    refreshChi();
+    render();
+    return;
+  }
+  const why = formRefusal(S.cls, row, role, S.attrs, held);
+  if (why) { martialNote = why; render(); return; }
+  let next = held.filter((e) => e.role !== role && !same(e));
+  if (role === 'primary' && row.exclusive) next = [];
+  next.push({ name: row.name, role, form_level: null });
+  S.martialArts = next.sort((a, b) => (a.role === 'primary' ? 0 : 1) - (b.role === 'primary' ? 0 : 1));
+  martialNote = '';
+  refreshChi();
+  render();
+}
+
+// Chi is rolled with the pools and a form adds to it (N&S p16), so a form
+// chosen after the pools were rolled - back from Review - re-reads it. The
+// other pools are not re-rolled for it.
+function refreshChi() {
+  if (!S.pools) return;
+  const chi = rollStartingChi(S.cls, chiAttrs(), heldFormRows());
+  if (chi == null) delete S.pools.chi; else S.pools.chi = chi;
+}
+
+// What the save sends as `martial_arts`: the held list for a class that
+// studies forms, and nothing for one that does not.
+function martialArtsPayload() {
+  if (!classForms(S.cls)) return [];
+  return (S.martialArts || []).map((e) => ({ name: e.name, role: e.role, form_level: e.form_level ?? null }));
+}
+
+// The years every held form costs (N&S p10).
+const martialYears = () => (classForms(S.cls) ? heldYears(S.martialArts, S.martialFormCatalog, martialSystem()) : 0);
+
+// The bio as saved: a typed or rolled age that begins with a number has the
+// forms' years added to it (N&S p10: the O.C.C. starting age plus the years of
+// each form). A blank age, or one that is not a number, is left as typed:
+// there is no starting age here to add them to.
+function bioPayload() {
+  const years = martialYears();
+  const m = String(S.bio?.age ?? '').match(/^\s*(\d+)([\s\S]*)$/);
+  if (!years || !m) return S.bio;
+  return { ...S.bio, age: `${Number(m[1]) + years}${m[2]}` };
+}
+
+// Each held form's combat numbers at the level being built, through the route
+// the sheet reads: the class, the skills held (a Hand to Hand row beside a form
+// is not read, js/combine.js), and that one form - a Primary and a Secondary
+// never combine (N&S p81-83).
+function heldFormCombat() {
+  const held = takenNames();
+  const rows = (S.skillCatalog || []).filter((sk) => held.has(String(sk.name).toLowerCase()));
+  return combatPerForm(rows, S.level, S.cls, martialArtsPayload(), S.martialFormCatalog).map((f) => {
+    const cls = f.bonuses ? { ...S.cls, bonuses: sumBonusGroups(S.cls.bonuses, f.bonuses) } : S.cls;
+    return { ...f, combat: derive.combat(S.attrs, {}, derive.classBonuses(cls, S.level, rolledAll())) };
+  });
+}
+
+// The form's numbers as one line.
+function formCombatLine(c) {
+  const sign = (v) => (typeof v === 'number' ? `${v >= 0 ? '+' : ''}${v}` : '—');
+  return `${c.attacks} attack${c.attacks === 1 ? '' : 's'} · strike ${sign(c.strike)} · parry ${sign(c.parry)}`
+    + ` · dodge ${sign(c.dodge)} · roll ${sign(c.roll)} · pull punch ${sign(c.pull_punch)}`
+    + ` · initiative ${sign(c.initiative)} · damage ${sign(c.damage_bonus)}`;
+}
+
+// Review's Martial Arts block: each held form with its own combat line (a
+// Primary and a Secondary never combine, so each is its own line), and the age
+// as it will be saved, the forms' years added (bioPayload). Nothing for a class
+// that studies no form.
+function reviewMartialArts() {
+  if (!classForms(S.cls)) return '';
+  const years = martialYears();
+  const typed = String(S.bio?.age ?? '').trim();
+  const saved = String(bioPayload()?.age ?? '').trim();
+  const forms = heldFormCombat().map((f) => `<li><b>${esc(f.name)}</b> <span class="muted small">${
+    f.role === 'secondary' ? 'Secondary' : 'Primary'}</span><br><span class="small">${esc(formCombatLine(f.combat))}</span></li>`);
+  const age = !years ? (typed ? `Age: <b>${esc(typed)}</b>` : '')
+    : saved !== typed ? `Age: <b>${esc(saved)}</b> <span class="muted">(${esc(typed)} + ${years} year${years === 1 ? '' : 's'} of study)</span>`
+      : `Age: <b>${esc(typed || 'not given')}</b> <span class="muted">(not a number, so the ${years} year${
+        years === 1 ? '' : 's'} of study are not added)</span>`;
+  return `<h3>Martial arts <span class="muted small">(${forms.length})</span></h3>
+    ${forms.length ? `<ul class="review-forms">${forms.join('')}</ul>`
+      : '<p class="small attr-note">No martial art form chosen. <button type="button" class="btn btn-sm btn-ghost" onclick="goStep(ST.MARTIAL_ARTS)">Go to Martial Arts</button></p>'}
+    ${age ? `<p class="small" id="review-age">${age}</p>` : ''}`;
+}
+
+function renderMartialArts() {
+  const ma = classForms(S.cls);
+  const rows = martialRows();
+  const held = S.martialArts || [];
+  const exclusiveHeld = primaryIsExclusive(held, S.martialFormCatalog, martialSystem());
+  const years = martialYears();
+  const why = martialBlocker();
+  const roleBlock = (role) => {
+    const label = role === 'primary' ? 'Primary form' : 'Secondary form';
+    const chosen = held.find((e) => e.role === role);
+    const cards = martialOptions(role).map(({ row, why: refused }, i) => {
+      const on = !!chosen && String(chosen.name).toLowerCase() === String(row.name).toLowerCase();
+      const yrs = formYears(row, role);
+      const att = formAttacks(row, role);
+      const req = requirementsText(row);
+      return `<button type="button" class="pick${on ? ' sel' : ''}${refused ? ' pick-refused' : ''}" aria-pressed="${on}"
+        onclick="pickForm('${role}', ${i})">
+        <span class="pick-title">${esc(row.name)}${row.exclusive ? ' <span class="tag">exclusive</span>' : ''}</span>
+        <span class="pick-blurb muted">${yrs == null ? 'No years printed' : `${yrs} year${yrs === 1 ? '' : 's'} of study`}
+          · ${att == null ? 'attacks not stated' : `${att} attack${att === 1 ? '' : 's'} per melee at level ${S.level}`}${
+          req ? ` · needs ${esc(req)}` : ''}</span>
+        ${refused ? `<span class="pick-blurb warn">${esc(refused)}</span>` : ''}</button>`;
+    }).join('');
+    return `<h3>${label}</h3><div class="grid">${cards}</div>`;
+  };
+  $('app').innerHTML = `
+  <div class="panel">
+    <h2>Martial Arts <span class="muted small">— ${esc(S.cls.name)}</span></h2>
+    <p class="muted">${ma.forms === 2 ? 'This class studies a Primary and a Secondary martial art form.'
+      : 'This class studies one martial art form.'} A form's requirements are read against the
+      attributes as rolled, before any bonus, and its years of study add to the character's age.</p>
+    ${!rows.length ? `<p class="warn">No martial art form of ${esc(SYSTEM_LABEL[martialSystem()] || 'this game')}
+      is in the catalog yet, so there is nothing to choose here.</p>` : ''}
+    ${rows.length ? roleBlock('primary') : ''}
+    ${rows.length && ma.forms === 2 ? (exclusiveHeld
+      ? '<p class="small attr-note">The Primary form is exclusive: it allows no second form.</p>'
+      : roleBlock('secondary')) : ''}
+    <p class="small warn" id="martial-note" role="status">${esc(martialNote)}</p>
+    ${years ? `<p class="small">Years of study: <b>${years}</b>, added to the character's age when it is saved.</p>` : ''}
+  </div>
+  <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
+  ${why ? `<span class="nav-why">${esc(why)}</span>` : ''}
+  <button class="btn btn-primary" ${why ? 'disabled' : ''} onclick="nextStep()">Equipment &rarr;</button></div>`;
+}
+
 function renderEquipment() {
   const rows = S.equipment.map((e, i) => {
     // The remove button's entire accessible name was the glyph, so a reader met
@@ -4451,8 +4666,8 @@ function renderEquipment() {
       <button class="btn btn-sm" onclick="addCustom()">Add</button>
     </div>
   </div>
-  <div class="nav"><button class="btn btn-ghost" onclick="goStep(ST.SKILLS)">&larr; Back</button>
-  ${gearWhy ? `<span class="nav-why">${esc(gearWhy)}</span>` : ''}
+  <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
+  ${gearWhy ?`<span class="nav-why">${esc(gearWhy)}</span>` : ''}
   <button class="btn btn-primary" ${outstanding ? 'disabled' : ''} onclick="goStep(ST.POWERS)">Powers &rarr;</button></div>`;
 }
 // The last row removed, kept so one Undo can put it back where it was. A
@@ -5560,6 +5775,7 @@ function renderReview() {
       </div>
     </div>
 
+    ${reviewMartialArts()}
     ${listSection('Skills', skillsPayload().map((s) => esc(s.name)
       + (s.pct ? ` <span class="muted">${s.pct}%</span>` : '')
       + (s.iq_bonus ? ` <span class="muted small">+${s.iq_bonus} I.Q.</span>` : '')))}
@@ -5656,7 +5872,10 @@ async function save() {
       // result with its dice. Sent, so the create endpoint validates and stores
       // it instead of rolling an empty form of its own.
       second_form: secondFormPayload(),
-      bio: S.bio,
+      // The martial art forms chosen on the Martial Arts step (migration 099),
+      // and the age with their years of study added (N&S p10).
+      martial_arts: martialArtsPayload(),
+      bio: bioPayload(),
       items: equipmentPayload().map((e) => ({ item_id: e.item_id, custom_name: e.custom_name, qty: e.qty, notes: e.notes })),
     };
     const res = await api('characters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -5783,6 +6002,8 @@ async function boot(first = true) {
     // warm 304 from before Talents existed gets a payload without the key.
     S.talentCatalog = catalogsRes.talents || [];
     S.totemCatalog = catalogsRes.totems || [];
+    // The Martial Arts step's forms (migration 098), `|| []` for the same reason.
+    S.martialFormCatalog = catalogsRes.martialArtForms || [];
     S.items = itemsRes.items;
     S.itemRedirects = itemsRes.redirects || {};
     S.campaigns = campaignsRes.campaigns;
@@ -5878,6 +6099,8 @@ Object.assign(window, {
   toggleClassTag,
   confirmRace, rerollForMinimum, setMethod, setAllMethod, doRoll, rollAll, manualSet, pbAdj, undoRmEquip,
   setStartingLevel, rerollAdvancement, setLevelPick, pickMos, pickTotem,
+  // The Martial Arts step's form cards.
+  pickForm,
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
   rollBio, rollBioAll, setLongLived,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,

@@ -100,6 +100,10 @@ export function freshState() {
     // race's alone. rolledAll() is the only thing that sees them summed.
     occAttrBonuses: {}, occRolledBonuses: { combat: {}, saves: {} },
     totemAttrBonuses: {}, totemRolledBonuses: { combat: {}, saves: {} },
+    // The martial art forms chosen on the Martial Arts step (N&S p47): the
+    // shape `characters.martial_arts` stores (migration 099), [{ name, role,
+    // form_level }]. Empty for a class that studies none (js/martial-forms.js).
+    martialArts: [],
     // A character may start above level 1. Everything the levels earn is resolved
     // on the Advancement step, which exists only while this is above 1.
     level: 1,
@@ -147,6 +151,8 @@ export function freshState() {
     itemRedirects: {},
     spellCatalog: [], psiCatalog: [], superCatalog: [], me: null, isAdmin: false,
     talentCatalog: [], totemCatalog: [],
+    // The `martial_art_forms` rows (migration 098), as catalogs.js sends them.
+    martialFormCatalog: [],
     // The catalogs as fetched, before a game system's own numbers are applied.
     skillCatalogRaw: [], psiCatalogRaw: [], skillSystemBases: [], psionicSystemCosts: [],
     // Picker filter text. Transient view state, never persisted in a draft —
@@ -176,7 +182,7 @@ export const BUILD_KEYS = [
   'attrBonuses', 'rolledBonuses', 'abilities', 'occAttrBonuses', 'occRolledBonuses',
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',
-  'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt',
+  'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt', 'martialArts',
 ];
 
 // Saved in a draft and KEPT across a class change: where the player is and
@@ -199,7 +205,7 @@ export const SESSION_KEYS = [
   'draftOffer', 'home', 'draftVersion', 'draftNote', 'draftConflict', 'classOffer',
   'classMissing', 'classes', 'rcc', 'traitTables', 'traitError', 'savedId', 'saving',
   'skillCatalog', 'items', 'campaigns', 'existing', 'itemRedirects', 'spellCatalog',
-  'psiCatalog', 'superCatalog', 'me', 'isAdmin', 'talentCatalog', 'totemCatalog',
+  'psiCatalog', 'superCatalog', 'me', 'isAdmin', 'talentCatalog', 'totemCatalog', 'martialFormCatalog',
   'skillCatalogRaw', 'psiCatalogRaw', 'skillSystemBases', 'psionicSystemCosts', 'gearFilter',
   'relatedFilter', 'secondaryFilter', 'spellFilter', 'psiFilter', 'superFilter', 'talentFilter',
   'classFilter', 'classTagFilter', 'occTagFilter',
