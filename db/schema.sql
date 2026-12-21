@@ -129,6 +129,12 @@ CREATE TABLE IF NOT EXISTS characters (
   -- [{ "name", "role": "primary"|"secondary", "form_level": null|int }].
   -- `[]` = none. Migration 099.
   martial_arts TEXT NOT NULL DEFAULT '[]',
+  -- JSON: a Splicer's constructs and the Bio-E spent on them:
+  -- [{ "construct", "metabolism", "ledger": [{ "level", "rolled", "spent",
+  -- "banked" }], "items": [{ "slug", "count", "level" }] }]. `construct` is a
+  -- `bio_e_items.constructs` value, `items[].slug` a `bio_e_items.slug`.
+  -- `[]` = none. Migration 102.
+  bio_e TEXT NOT NULL DEFAULT '[]',
   -- Sheet sections stored as JSON rather than ~40 scalar columns, because the
   -- shapes are sparse and this file only ever CREATEs. See db/migrations/ for
   -- the one-shot ALTERs that add these to an existing database.
@@ -181,6 +187,11 @@ WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'delete
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '099-character-chi-and-forms.sql'
 WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'martial_arts');
+
+-- 102 the same way.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '102-character-bio-e.sql'
+WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'bio_e');
 
 CREATE TABLE IF NOT EXISTS journal_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
