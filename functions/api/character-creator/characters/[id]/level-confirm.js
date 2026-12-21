@@ -17,13 +17,13 @@
 import { json, readJson, requireCharacter } from '../../_lib/auth.js';
 import { loadCharacterClass } from '../../_lib/class-loader.js';
 import { xpTableFor, thresholdFor, skillGrantsFor, secondFormHitPointDice,
-         rollSecondFormHitPoints } from '../../_lib/leveling.js';
+         rollSecondFormHitPoints, bioEGrowth } from '../../_lib/leveling.js';
 import { diceBounds } from '../../../../../apps/character-creator/js/dice.js';
 import { insertGrantStatements, LEVEL_GUARD, remainingGrants, resolvePicks, mergePicked, pickErrors, pooledSkillAllowance } from '../../_lib/skill-picks.js';
 import { loadSystemBases, systemForCharacter } from '../../_lib/system-bases.js';
 import { powerGrantsFor, resolvePowerPicks, remainingPowerGrants, insertPowerGrantStatements,
          powerPickErrors } from '../../_lib/power-picks.js';
-import { validateCharacter, loadSkillCategories } from '../../_lib/validate-character.js';
+import { validateCharacter, loadSkillCategories, loadBioERows } from '../../_lib/validate-character.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 
 // chi_max rises with a P.E. the crossed levels raise (buildProposal), and its
@@ -144,6 +144,29 @@ export async function onRequestPost({ request, env, params }) {
   }
   if (skillsChanged) { sets.push('skills = ?'); binds.push(JSON.stringify(skills)); }
 
+  // A SPLICER'S CONSTRUCTS (Splicers pp.76-77; plan sys-03 row 15b). Each
+  // rolls its pool's Bio-E for every level crossed, and a construct the class
+  // adds at one joins with its first roll (bioEGrowth, what the proposal
+  // computes). Rolled HERE rather than taken from the request: the sheet shows
+  // no Bio-E, so there is no roll the player saw to keep. Every new row BANKS,
+  // nothing spent; spending a level's Bio-E is not the sheet's (the 2026-12-21
+  // ruling). Only for a character that holds constructs. Written by the same
+  // UPDATE as the level, so its `level = ?` guard covers it.
+  let bioEAfter = null;
+  if (Array.isArray(character.bio_e) && character.bio_e.length) {
+    let attrs = character.attributes || {};
+    if (typeof attrs === 'string') { try { attrs = JSON.parse(attrs); } catch { attrs = {}; } }
+    const grown = bioEGrowth(cls, character.bio_e, character.level, toLevel, attrs);
+    const rolled = (Array.isArray(grown) ? grown : []).map((e) => ({ construct: e.construct,
+      rolled: (e.ledger || []).filter((r) => r.level > character.level).map((r) => ({ level: r.level, rolled: r.rolled })) }))
+      .filter((e) => e.rolled.length);
+    if (rolled.length) {
+      bioEAfter = grown;
+      changes.bio_e = rolled;
+      sets.push('bio_e = ?'); binds.push(JSON.stringify(grown));
+    }
+  }
+
   // Spells and psionic powers the crossed levels earn. Same shape as the skill
   // grants above and banked the same way, but validated against the cap the
   // granting level carries rather than against a category list.
@@ -216,6 +239,9 @@ export async function onRequestPost({ request, env, params }) {
     character: { level: toLevel }, cls, skills, attributes: character.attributes,
     abilities: character.abilities,
     catalog: cls ? await loadSkillCategories(env) : null,
+    // The constructs as levelled, judged as the create endpoint judges them.
+    bioE: bioEAfter,
+    bioERows: bioEAfter ? await loadBioERows(env, bioEAfter) : null,
   });
   if (violations.length) {
     return json({ error: 'That level-up would break the class rules', violations }, 422);

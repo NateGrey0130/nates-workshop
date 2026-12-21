@@ -14,7 +14,7 @@
 import { evalDice, evalDiceBonus, rollAttribute, rollQuantity,
          isAbsentAttribute, ATTRIBUTES } from './js/dice.js';
 import { S, freshBuild, DRAFT_KEYS, pruneStartingPicks } from './js/wizard-state.js';
-import { poolsPayload, powersPayload, psiClass, martialPowersPayload } from './js/wizard-payload.js';
+import { poolsPayload, powersPayload, psiClass, martialPowersPayload, bioEPayload } from './js/wizard-payload.js';
 import { skillBase, applySystemBases, systemBaseMap } from './js/skill-base.js';
 import { applyPsionicCosts, psionicCostMap } from './js/psionic-costs.js';
 import { isFamilyName, isRepeatableRow, otherRowFor, familySkillName,
@@ -23,7 +23,7 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
-import { systemAllows } from './js/class-keys.js';
+import { systemAllows, gearOffered } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
          abilityOccOptions, abilityGroupCounts, abilityGroupIndexFor,
@@ -42,25 +42,28 @@ import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCa
          startingPicksFor, relatedAllowance, spellTraditionsAllowed,
          spellTraditionAllowed, secondFormHitPointDice } from './js/leveling.js';
 import { rollAttrBonuses as rollAttrBonusesFor, computePools as computePoolsFor,
-         skillsAtLevelOne as skillsAtLevelOneFor } from './js/wizard-rules.js';
+         skillsAtLevelOne as skillsAtLevelOneFor, settleBioE as settleBioEFor } from './js/wizard-rules.js';
 import { rollSecondForm, secondFormView } from './js/second-form.js';
 import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext, undoLast,
          rollUntilBlocked, chooseSub, morphusResults, animalCombinations, effectParts,
          horrorPart } from './js/morphus.js';
 import { combatPerForm } from './js/combine.js';
-import { rollStartingChi } from './js/leveling.js';
+import { rollStartingChi, bioESlots, withBioEMetabolism, rollBioE } from './js/leveling.js';
+import { METABOLISMS, takesMetabolism, constructLabel, poolOf, withSpending, creationTotals, levelTotals,
+         buyBioE, dropBioE, bioEOffer, bioEFindings } from './js/bio-e-builder.js';
 import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, requirementsText,
          primaryIsExclusive, martialPowerBuckets, powersOfSystem, powerRefusal, isAutomaticPower,
          grantedMartialPowers, martialPowerFindings, powerCategoryLabel } from './js/martial-forms.js';
 
 const ATTRS = ATTRIBUTES;   // js/dice.js
-const STEPS = ['System', 'Race', 'Attributes', 'Occupation', 'Morphus', 'Skills', 'Martial Arts', 'Equipment',
-               'Powers', 'Advancement', 'Details', 'Review'];
+const STEPS = ['System', 'Race', 'Attributes', 'Occupation', 'Morphus', 'Skills', 'Martial Arts', 'Bio-E',
+               'Equipment', 'Powers', 'Advancement', 'Details', 'Review'];
 // Steps by name. Every transition used to be a bare index — goStep(3) — and
 // splitting Class into two meant finding all fourteen of them by eye. Named
 // once, so the next step inserted anywhere costs nothing but this list. A
-// name of two words is keyed with an underscore: ST.MARTIAL_ARTS.
-const ST = Object.fromEntries(STEPS.map((n, i) => [n.toUpperCase().replace(/ /g, '_'), i]));
+// name of two words, or a hyphened one, is keyed with an underscore:
+// ST.MARTIAL_ARTS, ST.BIO_E.
+const ST = Object.fromEntries(STEPS.map((n, i) => [n.toUpperCase().replace(/[ -]/g, '_'), i]));
 
 // The printed sheet's identity block. Everything here is optional flavour —
 // nothing in the app's rules depends on it.
@@ -333,7 +336,7 @@ function validQuiz(answers) {
 }
 
 // ---------- draft persistence ----------
-// Twelve steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
+// Thirteen steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
 // it, and a roll is the one thing you cannot honestly redo — you either accept
 // different numbers or re-roll until you like them.
 //
@@ -350,7 +353,8 @@ function validQuiz(answers) {
 //   3  Advancement inserted after Powers, for characters starting above level 1
 //   4  Morphus inserted after Occupation, for a class with a second body
 //   5  Martial Arts inserted after Skills, for a class that studies a form
-const STEPS_VERSION = 5;
+//   6  Bio-E inserted after Martial Arts, for a Splicer that grows a construct
+const STEPS_VERSION = 6;
 
 // An old draft's step index, mapped onto the current list. A draft stopped on
 // the old Class step resumes on Race, which is right: it had not committed to
@@ -367,6 +371,8 @@ const STEPS_VERSION = 5;
 //        and Skills onward shift by one.
 //   4→5  Martial Arts inserted at 6; everything up to Skills keeps its index
 //        and Equipment onward shift by one.
+//   5→6  Bio-E inserted at 7; everything up to Martial Arts keeps its index
+//        and Equipment onward shift by one.
 //
 // Drafts are unfinished builds a player expects to come back to, so this is a
 // mapping rather than a discard — and the resume OFFER reads the migrated index
@@ -376,6 +382,7 @@ const STEP_MIGRATIONS = [
   (i) => (i <= 6 ? i : i + 1),   // from version 2
   (i) => (i <= 3 ? i : i + 1),   // from version 3
   (i) => (i <= 5 ? i : i + 1),   // from version 4
+  (i) => (i <= 6 ? i : i + 1),   // from version 5
 ];
 
 function migrateDraft(d) {
@@ -921,7 +928,8 @@ function render() {
   renderStepper();
   rollForStep(S.step);
   [renderSystem, renderRace, renderAttributes, renderOccupation, renderMorphus, renderSkills,
-   renderMartialArts, renderEquipment, renderPowers, renderAdvancement, renderDetails, renderReview][S.step]();
+   renderMartialArts, renderBioE, renderEquipment, renderPowers, renderAdvancement, renderDetails,
+   renderReview][S.step]();
   wirePickers();
   stepHistory();
   queueDraftSave();
@@ -1056,9 +1064,18 @@ function rollForStep(step) {
     const form = ensureMorphusForm();
     if (form && S.traitTables && !S.pools) computePools();
   }
+  // A Splicer's constructs, rolled with the pools, brought to the starting
+  // level, and their ledgers re-spent from the purchase record
+  // (js/bio-e-builder.js withSpending: a re-roll keeps the record and rolls the
+  // ledger afresh). Advancement spends the levels after creation, so it
+  // settles them too.
+  if (step === ST.BIO_E) settleBioESpending();
   // Fixed gear lands, dice quantities are rolled, the choices are re-derived.
   if (step === ST.EQUIPMENT) initEquipment();
-  if (step === ST.ADVANCEMENT) rollAdvancement();
+  if (step === ST.ADVANCEMENT) {
+    rollAdvancement();
+    if (stepApplies(ST.BIO_E)) settleBioESpending();
+  }
   // Money is rolled with the pools, and Details is the first place it shows.
   if (step === ST.DETAILS && !S.pools) computePools();
   if (step === ST.REVIEW) {
@@ -1075,7 +1092,7 @@ function wirePickers() {
 
   Picker.wire('cat-filter', {
     onInput: (v) => { S.gearFilter = v; render(); },
-    lone: only(Picker.filter(S.items, S.gearFilter)),
+    lone: only(Picker.filter(gearOnOffer(), S.gearFilter)),
     onEnter: (item) => {
       S.equipment.push({ item_id: item.id, name: item.name, qty: 1, source: 'catalog' });
       S.gearFilter = '';
@@ -1173,6 +1190,7 @@ function stepBlocker(i) {
   // refuses a different number (`occ_penalty_exempt`).
   if (i === ST.SKILLS) return penaltyBlocker();
   if (i === ST.MARTIAL_ARTS) return martialBlocker();
+  if (i === ST.BIO_E) return bioEBlocker();
   return '';
 }
 
@@ -1213,6 +1231,9 @@ function stepApplies(i) {
   // A class that studies a martial art form (N&S p47), the composed one, so a
   // form an occupation brings counts too.
   if (i === ST.MARTIAL_ARTS) return !!classForms(S.cls);
+  // A Splicer that grows a construct (Splicers pp.143-164): the composed
+  // class's `bio_e_pools`, so a construct an occupation brings counts too.
+  if (i === ST.BIO_E) return !!S.cls && bioESlots(S.cls, S.level || 1).length > 0;
   if (i !== ST.OCCUPATION) return true;
   if (!S.rcc) return true;
   // An ability that names practitioners claims the step whatever the category.
@@ -3008,20 +3029,23 @@ function levelSections(skillGrants, spells, psionics) {
   let out = '';
   for (let lvl = 2; lvl <= S.level; lvl++) {
     const pools = S.levelPools[lvl] || {};
-    const rolled = Object.entries(pools).map(([f, v]) => `${poolLabel[f] || f} +${v}`).join(' · ');
+    const bioE = bioERolledAt(lvl);
+    const rolled = [...Object.entries(pools).map(([f, v]) => `${poolLabel[f] || f} +${v}`),
+      ...(bioE ? [`Bio-E +${bioE}`] : [])].join(' · ');
     const earned = [
       ...skillGrants.filter((g) => g.level === lvl)
         .map((g) => `${g.count} ${g.kind === 'secondary' ? 'secondary' : 'related'} skill ${g.count === 1 ? 'pick' : 'picks'}`),
       ...spells.grants.filter((g) => g.level === lvl).map((g) => `${g.count} new ${g.count === 1 ? 'spell' : 'spells'}`),
       ...psionics.grants.filter((g) => g.level === lvl).map((g) => `${g.count} new psionic ${g.count === 1 ? 'power' : 'powers'}`),
     ];
-    out += `<details class="lvl-row">
+    out += `<details class="lvl-row" id="lvl-row-${lvl}" ${advOpenLevel === lvl ? 'open' : ''}>
       <summary><b>Level ${lvl}</b> <span class="muted small">${esc(rolled || 'no pool growth')}${
         earned.length ? ' · ' + esc(earned.join(', ')) : ''}</span></summary>
       <div class="rowline" style="margin-top:8px">
         <button class="btn btn-sm btn-ghost" onclick="rerollAdvancement(${lvl})">🎲 Re-roll level ${lvl} only</button>
         <span class="muted small">Rolling one level leaves every other level exactly as it stands.</span>
       </div>
+      ${bioELevelHtml(lvl)}
     </details>`;
   }
   return out;
@@ -3052,7 +3076,22 @@ function rollAdvancement(force = false, onlyLevel = null) {
 
 function rerollAdvancement(level) {
   rollAdvancement(!level, level || null);
+  rerollBioELevels(level || null);
   render();
+}
+
+// A Splicer's constructs re-roll with the level (plan sys-03 row 15b): that
+// level's Bio-E row, or every row from level 2 up when no level is named, and
+// nothing else. What each level bought is kept and the ledger re-spent from it
+// (js/bio-e-builder.js withSpending); a roll that no longer pays for it is the
+// Bio-E findings' to name, never a purchase dropped behind the player.
+function rerollBioELevels(only) {
+  if (!S.cls || !(S.bioE || []).length) return;
+  const levels = [];
+  for (let lvl = 2; lvl <= S.level; lvl++) if (!only || only === lvl) levels.push(lvl);
+  if (!levels.length) return;
+  S.bioE = rollBioE(S.cls, chiAttrs(), S.level, { keep: S.bioE, levels })
+    .map((e) => withSpending(e, S.bioECatalog));
 }
 
 // The level-1 character, in the shape buildProposal reads. Its pools must be
@@ -4106,7 +4145,7 @@ function renderSkills() {
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
   ${penaltyWhy ? `<span class="nav-why">${esc(penaltyWhy)}</span>` : ''}
   <button class="btn btn-primary" ${penaltyWhy ? 'disabled' : ''} onclick="nextStep()">${
-    stepApplies(ST.MARTIAL_ARTS) ? 'Martial Arts' : 'Equipment'} &rarr;</button></div>`;
+    stepApplies(ST.MARTIAL_ARTS) ? 'Martial Arts' : stepApplies(ST.BIO_E) ? 'Bio-E' : 'Equipment'} &rarr;</button></div>`;
 }
 
 // ── a stage's O.C.C. skill penalty ──
@@ -4312,6 +4351,15 @@ function findItem(slug) {
   if (direct) return direct;
   const to = S.itemRedirects[String(slug).toLowerCase()];
   return to ? S.items.find((it) => it.slug === to) : null;
+}
+
+// The gear the "Add from item catalog" picker offers this class. A Splicers
+// character sees Splicers, 'both' and NULL rows only, and no metal unless its
+// class is immune to the Nanobot Plague; every other game sees the whole
+// catalog, as before (gearOffered in js/class-keys.js). findItem() above stays
+// on the whole catalog on purpose: gear the class GRANTS still resolves.
+function gearOnOffer() {
+  return S.items.filter((it) => gearOffered(it, S.cls));
 }
 
 // A class's starting gear is a mix of fixed items and "one energy pistol of
@@ -4695,6 +4743,192 @@ function renderMartialArts() {
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
   ${why ? `<span class="nav-why">${esc(why)}</span>` : ''}
+  <button class="btn btn-primary" ${why ? 'disabled' : ''} onclick="nextStep()">${
+    stepApplies(ST.BIO_E) ? 'Bio-E' : 'Equipment'} &rarr;</button></div>`;
+}
+
+// ── the Bio-E step (Splicers pp.72-77, 143-164) ──
+// A Splicer's constructs, each with its metabolism where it takes one (Host
+// Armor), its ledger, and the `bio_e_items` it may buy, filtered and priced by
+// js/bio-e.js through js/bio-e-builder.js. Spent at each construct's creation;
+// what is left banks (ruling of 2026-12-20), so nothing here asks for the pool
+// to be spent. Saved as `characters.bio_e` (wizard-payload.js bioEPayload).
+let bioENote = '';
+// The Advancement level a Bio-E purchase was last made at, kept open across
+// the render that follows it.
+let advOpenLevel = null;
+
+// The constructs rolled and brought to the starting level, their ledgers
+// re-spent from the items they hold. rollForStep and the save both call it.
+function settleBioESpending() {
+  if (!S.cls) return;
+  if (!S.pools) computePools();
+  settleBioEFor(S, { adjustedAttrs: chiAttrs });
+  S.bioE = (S.bioE || []).map((e) => withSpending(e, S.bioECatalog));
+}
+
+// Why the Bio-E step cannot be left, or ''.
+function bioEBlocker() {
+  if (!stepApplies(ST.BIO_E)) return '';
+  return bioEFindings(S.bioE || [], S.cls, S.bioECatalog)[0] || '';
+}
+
+function bioEName(e) {
+  const same = (S.bioE || []).filter((x) => x.construct === e.construct).length;
+  return constructLabel(e.construct) + (same > 1 ? ` ${(e.copy ?? 0) + 1}` : '');
+}
+
+function setBioEMetabolism(i, value) {
+  S.bioE = withBioEMetabolism(S.bioE, i, value || null)
+    .map((e, j) => (j === i ? withSpending(e, S.bioECatalog) : e));
+  bioENote = '';
+  render();
+}
+
+// `k` is the item's index in S.bioECatalog, so no slug travels through markup.
+// `lvl` is the ledger level spent from: the construct's creation on the Bio-E
+// step, a later level on the Advancement step (bioELevelHtml), which keeps that
+// level's section open across the render.
+function buyBioEItem(i, k, lvl) {
+  const e = S.bioE?.[i];
+  const item = S.bioECatalog[k];
+  if (!e || !item) return;
+  const r = buyBioE(e, poolOf(S.cls, e), item, S.bioECatalog, lvl ?? undefined);
+  if (lvl != null) advOpenLevel = lvl;
+  // Most of js/bio-e.js's reasons name the item already; the ledger's do not.
+  if (!r.ok) {
+    bioENote = `${String(r.reason).startsWith(item.name) ? '' : `${item.name}: `}${r.reason}.`;
+    render(); return;
+  }
+  S.bioE = S.bioE.map((x, j) => (j === i ? r.entry : x));
+  bioENote = '';
+  render();
+}
+
+function dropBioEItem(i, k, lvl) {
+  const e = S.bioE?.[i];
+  const item = S.bioECatalog[k];
+  if (!e || !item) return;
+  const r = dropBioE(e, item.slug, S.bioECatalog, lvl ?? undefined);
+  if (lvl != null) advOpenLevel = lvl;
+  if (!r.ok) { bioENote = r.reason + '.'; render(); return; }
+  S.bioE = S.bioE.map((x, j) => (j === i ? r.entry : x));
+  bioENote = '';
+  render();
+}
+
+// The offer table for one construct at one ledger level, grouped as the
+// catalog groups it. `lvl` null is the construct's creation (the Bio-E step).
+function bioEOfferHtml(e, i, lvl) {
+  const name = bioEName(e);
+  const offer = bioEOffer(e, poolOf(S.cls, e), S.bioECatalog, lvl ?? undefined);
+  const groups = new Map();
+  for (const o of offer) {
+    if (!groups.has(o.item.grp)) groups.set(o.item.grp, []);
+    groups.get(o.item.grp).push(o);
+  }
+  const index = new Map(S.bioECatalog.map((row, k) => [row, k]));
+  const at = lvl == null ? 'null' : String(lvl);
+  return [...groups].map(([grp, rows]) => {
+    const heldHere = rows.filter((o) => o.held).length;
+    const lines = rows.map((o) => {
+      const k = index.get(o.item);
+      const give = `Give back ${esc(o.item.name)} for ${esc(name)}${lvl == null ? '' : ` at level ${lvl}`}`;
+      const buy = `${o.held ? 'Grow' : 'Buy'} ${esc(o.item.name)} for ${esc(name)}${lvl == null ? '' : ` at level ${lvl}`}`;
+      // Give back what this level bought; buy (or grow a step) when the rules
+      // allow one here. Held from an earlier level and not growable: no button.
+      const buttons = [
+        o.boughtHere ? `<button type="button" class="btn btn-sm btn-ghost" aria-label="${give}" onclick="dropBioEItem(${i}, ${k}, ${at})">Give back</button>` : '',
+        !o.boughtHere && (!o.held || !o.why)
+          ? `<button type="button" class="btn btn-sm" aria-label="${buy}" ${o.why ? 'disabled' : ''} onclick="buyBioEItem(${i}, ${k}, ${at})">${o.held ? 'Grow' : 'Buy'}</button>` : '',
+      ].join(' ');
+      return `<tr><td>${esc(o.item.name)}${o.item.unit ? ` <span class="muted small">(${esc(o.item.unit)})</span>` : ''}${
+        o.held ? ` <span class="small muted">held ${o.held}</span>` : ''}${
+        o.why && !o.boughtHere && !o.held ? `<br><span class="small muted">${esc(o.why)}</span>` : ''}</td>
+        <td class="pct">${o.cost ?? '—'}</td>
+        <td>${buttons}</td></tr>`;
+    }).join('');
+    return `<details class="bio-e-group" ${heldHere ? 'open' : ''}><summary>${esc(grp)}
+      <span class="muted small">(${rows.length}${heldHere ? `, ${heldHere} held` : ''})</span></summary>
+      <table class="bio-e-items">${lines}</table></details>`;
+  }).join('');
+}
+
+// A construct's ledger, one row per level: rolled, spent, banked.
+function bioELedgerHtml(e) {
+  return (e.ledger || []).map((r) => `<tr><td>${r.level}</td><td>${r.rolled ?? '—'}</td>
+    <td>${r.spent ?? 0}</td><td>${r.banked ?? r.rolled ?? '—'}</td></tr>`).join('');
+}
+
+// What one level of the Advancement step does to the constructs: each one
+// with a ledger row at `lvl` (a per_level roll, or a Gorehound joining) says
+// what it rolled and has to spend, and offers what it may buy or grow there.
+// What is not spent banks to the next level (the 2026-12-20 ruling).
+function bioELevelHtml(lvl) {
+  if (!stepApplies(ST.BIO_E)) return '';
+  const parts = (S.bioE || []).map((e, i) => {
+    const row = (e.ledger || []).find((r) => r.level === lvl);
+    if (!row) return '';
+    const t = levelTotals(e, S.bioECatalog, lvl);
+    const name = bioEName(e);
+    const joined = e.ledger[0] === row;
+    return `<div class="bio-e-construct" id="bio-e-${i}-l${lvl}">
+      <p class="small"><b>${esc(name)}</b>${joined ? ' <span class="muted">(grown at this level)</span>' : ''}:
+        rolled <b>${t.rolled}</b>${t.carried ? `, banked from before <b>${t.carried}</b>` : ''},
+        spent <b>${t.spent}</b>, banks <b>${t.left}</b>.</p>
+      ${S.bioECatalog.length ? bioEOfferHtml(e, i, lvl) : ''}
+    </div>`;
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  return `<div class="bio-e-level"><h4>Bio-E <span class="muted small">— one step per item per level;
+    what is not spent banks</span></h4>
+    <p class="small warn" role="status">${advOpenLevel === lvl ? esc(bioENote) : ''}</p>${parts.join('')}</div>`;
+}
+
+// The Bio-E a level rolled, for its summary line: every construct's row there.
+function bioERolledAt(lvl) {
+  if (!stepApplies(ST.BIO_E)) return 0;
+  return (S.bioE || []).reduce((n, e) => n + ((e.ledger || []).find((r) => r.level === lvl)?.rolled || 0), 0);
+}
+
+function bioEConstructHtml(e, i) {
+  const t = creationTotals(e, S.bioECatalog);
+  const name = bioEName(e);
+  const metabolism = takesMetabolism(e.construct) ? `
+    <p class="rowline"><label for="bio-e-met-${i}">Metabolism</label>
+      <select id="bio-e-met-${i}" aria-label="Metabolism of ${esc(name)}" onchange="setBioEMetabolism(${i}, this.value)">
+        <option value="">— choose —</option>
+        ${METABOLISMS.map((m) => `<option value="${esc(m)}" ${
+          String(e.metabolism || '').toLowerCase() === m.toLowerCase() ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+      </select></p>` : '';
+  const ledger = bioELedgerHtml(e);
+  const groupHtml = bioEOfferHtml(e, i, null);
+  return `<section class="bio-e-construct" id="bio-e-${i}">
+    <h3>${esc(name)}</h3>
+    ${metabolism}
+    <p class="small" id="bio-e-totals-${i}">Bio-E at creation: rolled <b>${t.rolled}</b>,
+      spent <b>${t.spent}</b>, banked <b>${t.left}</b>.</p>
+    <table class="bio-e-ledger"><tr><th>Level</th><th>Rolled</th><th>Spent</th><th>Banked</th></tr>${ledger}</table>
+    ${S.bioECatalog.length
+      ? (groupHtml || '<p class="muted small">Nothing in the Bio-E catalog is offered to this construct.</p>')
+      : ''}
+  </section>`;
+}
+
+function renderBioE() {
+  const why = bioEBlocker();
+  const entries = S.bioE || [];
+  $('app').innerHTML = `
+  <div class="panel">
+    <h2>Bio-E <span class="muted small">— ${esc(S.cls.name)}</span></h2>
+    <p class="muted">Each construct is built with the Bio-E it rolled. Spend it on
+      enhancements now; what is left is banked for the levels ahead.</p>
+    ${!S.bioECatalog.length ? '<p class="warn">No Bio-E enhancement is in the catalog yet, so there is nothing to buy here.</p>' : ''}
+    <p class="small warn" id="bio-e-note" role="status">${esc(bioENote)}</p>
+    ${entries.map(bioEConstructHtml).join('')}
+  </div>
+  <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
+  ${why ? `<span class="nav-why">${esc(why)}</span>` : ''}
   <button class="btn btn-primary" ${why ? 'disabled' : ''} onclick="nextStep()">Equipment &rarr;</button></div>`;
 }
 
@@ -4713,7 +4947,8 @@ function renderEquipment() {
   // Filtered rather than dumped: the gear catalog is 74 rows and grows with
   // every book imported, and picking one item out of a native dropdown that
   // long means scrolling past everything you did not want.
-  const gearMatches = Picker.filter(S.items, S.gearFilter);
+  const offered = gearOnOffer();
+  const gearMatches = Picker.filter(offered, S.gearFilter);
   const nameCount = new Map();
   for (const it of gearMatches) nameCount.set(it.name, (nameCount.get(it.name) || 0) + 1);
   const catalogOpts = gearMatches.map((it) => {
@@ -4763,10 +4998,10 @@ function renderEquipment() {
     ${choiceBlocks ? `<h3>Choose your starting gear</h3>
       <p class="muted small">Your class leaves these open.</p>${choiceBlocks}` : ''}
     <h3>Add from item catalog</h3>
-    ${S.items.length ? `
+    ${offered.length ? `
       ${Picker.inputHtml({ id: 'cat-filter', value: S.gearFilter,
         placeholder: 'Filter gear by name, category or book…',
-        shown: gearMatches.length, total: S.items.length })}
+        shown: gearMatches.length, total: offered.length })}
       <div class="rowline">
         <select id="cat-item" size="1" aria-label="Catalog item">${catalogOpts || '<option value="">— no match —</option>'}</select>
         <input type="number" id="cat-qty" value="1" min="1" aria-label="Quantity">
@@ -4799,7 +5034,7 @@ function undoRmEquip() {
   render();
 }
 function addCatalog() {
-  const item = S.items.find((it) => it.id === +$('cat-item').value);
+  const item = gearOnOffer().find((it) => it.id === +$('cat-item').value);
   if (item) S.equipment.push({ item_id: item.id, name: item.name, qty: Math.max(1, +$('cat-qty').value || 1), source: 'catalog' });
   render();
 }
@@ -5944,6 +6179,13 @@ async function save() {
       problems.push(`${v.message} Go back to the Martial Arts step.`);
     }
   }
+  // A Splicer's constructs, spent from the items held, and what the Bio-E
+  // step would refuse to leave: a Host Armor with no metabolism, an item its
+  // metabolism no longer allows, Bio-E spent past a lower re-roll.
+  if (stepApplies(ST.BIO_E)) {
+    settleBioESpending();
+    for (const f of bioEFindings(S.bioE || [], S.cls, S.bioECatalog)) problems.push(`${f} Go back to the Bio-E step.`);
+  }
   if (problems.length) {
     say(problems.length === 1 ? esc(problems[0])
       : `Before this can be saved:<ul class="err-list">${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);
@@ -5966,6 +6208,9 @@ async function save() {
       campaignId = created.campaign.id;
     }
     const rolled = rolledAll();
+    // A Splicer's constructs brought to the starting level, keeping every row
+    // already rolled (js/wizard-rules.js settleBioE).
+    settleBioEFor(S, { adjustedAttrs: chiAttrs });
     const body = {
       // The RACE's id, not the composed object's. They agree today — compose
       // spreads the race — but the payload means "the class the player picked"
@@ -5997,6 +6242,9 @@ async function save() {
       // The martial art forms chosen on the Martial Arts step (migration 099),
       // and the age with their years of study added (N&S p10).
       martial_arts: martialArtsPayload(),
+      // A Splicer's constructs and the Bio-E each rolled (migration 102), the
+      // wizard's roll as it stands: the server stores it and rolls none.
+      bio_e: bioEPayload(),
       bio: bioPayload(),
       items: equipmentPayload().map((e) => ({ item_id: e.item_id, custom_name: e.custom_name, qty: e.qty, notes: e.notes })),
     };
@@ -6128,6 +6376,8 @@ async function boot(first = true) {
     S.martialFormCatalog = catalogsRes.martialArtForms || [];
     // The Martial Arts step's power cards (migration 097), `|| []` for the same reason.
     S.martialPowerCatalog = catalogsRes.martialArtPowers || [];
+    // The Bio-E step's enhancements (migration 101), `|| []` for the same reason.
+    S.bioECatalog = catalogsRes.bioEItems || [];
     S.items = itemsRes.items;
     S.itemRedirects = itemsRes.redirects || {};
     S.campaigns = campaignsRes.campaigns;
@@ -6225,6 +6475,8 @@ Object.assign(window, {
   setStartingLevel, rerollAdvancement, setLevelPick, pickMos, pickTotem,
   // The Martial Arts step's form cards, and its power cards (row 11).
   pickForm, pickMartialPower,
+  // The Bio-E step's metabolism select and its Buy / Give back buttons (row 13).
+  setBioEMetabolism, buyBioEItem, dropBioEItem,
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
   rollBio, rollBioAll, setLongLived,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,

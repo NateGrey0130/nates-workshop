@@ -196,6 +196,8 @@
     // locations and four weapon systems, which is the longest thing on the
     // Gear tab the moment a character owns one.
     granted: 'b', armor: 'b', equipment: 'b', vessels: 'b',
+    // A Splicer's constructs, beside the vessels: M.D.C. by location again.
+    constructs: 'b',
     // `powers` AND `psionics-magic` are the SAME BOX under two titles: sheet.js
     // calls it Powers once the character holds a super ability or a Talent, and
     // Psionics & Magic otherwise. Only the second was mapped, so the box lost

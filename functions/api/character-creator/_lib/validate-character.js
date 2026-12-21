@@ -22,6 +22,8 @@
 //     is not the campaign's GM), a warning otherwise
 //   - whether an attribute exceeds the highest its dice can come up
 //     (advisory only — Manual entry exists for numbers a table decided)
+//   - when the caller supplies `bioERows`: a Splicer's constructs and the
+//     Bio-E items bought for them (bioEViolations)
 //
 // It does NOT check the class's fixed occ_skills list. That is not a choice, so
 // a mismatch means the class was edited or re-imported since the character was
@@ -52,7 +54,10 @@ import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupa
 
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
-         convertsToMdc, convertedMdcBounds, chiBaseFor } from './leveling.js';
+         convertsToMdc, convertedMdcBounds, chiBaseFor, bioESlots } from './leveling.js';
+import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasRecord as bioEHasRecord,
+         replay as bioEReplay } from '../../../../apps/character-creator/js/bio-e.js';
+import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
 // `js/leveling.js` so the wizard can read the same implementation - it cannot
@@ -67,6 +72,7 @@ import { psionicShape } from '../../../../apps/character-creator/js/psionics.js'
 import { powerGrantsFor } from './power-picks.js';
 import { secondFormViolations } from '../../../../apps/character-creator/js/second-form.js';
 import { martialArtsFindings, martialPowerFindings } from '../../../../apps/character-creator/js/martial-forms.js';
+import { gearOffered, grantedGearSlugs, CLOSED_GEAR_SYSTEMS, METABOLISM_BIO_E } from '../../../../apps/character-creator/js/class-keys.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -74,6 +80,196 @@ const norm = (s) => String(s ?? '').trim().toLowerCase();
 export async function loadSkillCategories(env) {
   const { results } = await env.DB.prepare('SELECT name, category FROM skills').all();
   return new Map(results.map((r) => [norm(r.name), r.category]));
+}
+
+// The gear rows a create request picked, and the gear redirects, for the
+// validator's gear rule. Null - nothing read, nothing judged - unless the
+// class is of a closed-gear game (CLOSED_GEAR_SYSTEMS), because no other game
+// restricts what gear a character holds.
+export async function loadGearRows(env, cls, items) {
+  if (!cls || !CLOSED_GEAR_SYSTEMS.includes(cls.system)) return { gearRows: null, gearRedirects: null };
+  const ids = [...new Set((Array.isArray(items) ? items : [])
+    .map((it) => Number(it?.item_id)).filter((n) => Number.isInteger(n) && n > 0))];
+  if (!ids.length) return { gearRows: [], gearRedirects: {} };
+  // In chunks, because D1 binds at most 100 parameters to one statement.
+  const results = [];
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const r = await env.DB.prepare(
+      `SELECT id, slug, name, system, metal FROM gear WHERE id IN (${part.map(() => '?').join(', ')})`
+    ).bind(...part).all();
+    results.push(...r.results);
+  }
+  const { results: redirects } = await env.DB.prepare(
+    `SELECT r.from_key, g.slug AS to_slug FROM catalog_redirects r JOIN gear g ON g.id = r.to_id
+     WHERE r.catalog = 'gear'`
+  ).all();
+  return {
+    gearRows: results,
+    gearRedirects: Object.fromEntries(redirects.map((r) => [String(r.from_key).toLowerCase(), r.to_slug])),
+  };
+}
+
+// The `bio_e_items` rows a Splicer's constructs name (migration 101), for the
+// validator's Bio-E rule: the items held and every slug the purchase record
+// bought (a chain step consumes what it grew out of, which is still priced).
+// [] when nothing is held, without a query. A slug the table lacks simply has
+// no row, which the rule refuses by name.
+export async function loadBioERows(env, entries) {
+  const slugs = [...new Set((Array.isArray(entries) ? entries : [])
+    .flatMap((e) => [
+      ...(Array.isArray(e?.items) ? e.items : []).map((it) => it?.slug),
+      ...(Array.isArray(e?.ledger) ? e.ledger : []).flatMap((r) => (Array.isArray(r?.bought) ? r.bought : [])),
+    ])
+    .filter((s) => typeof s === 'string' && s))];
+  if (!slugs.length) return [];
+  const results = [];
+  for (let i = 0; i < slugs.length; i += 90) {
+    const part = slugs.slice(i, i + 90);
+    const r = await env.DB.prepare(
+      `SELECT slug, name, grp, cost, step_cost, cap, constructs, metabolisms, requires, replaces
+         FROM bio_e_items WHERE slug IN (${part.map(() => '?').join(', ')})`
+    ).bind(...part).all();
+    results.push(...(r.results || []));
+  }
+  return results;
+}
+
+// A Splicer's constructs as created (`characters.bio_e`, migration 102), judged
+// with js/bio-e.js, the rules the wizard's Bio-E step buys by (Splicers p.77,
+// pp.143-164). Every finding REFUSES: the wizard cannot send one, so each is a
+// crafted request or a client bug, and unlike a pool maximum no table ruling
+// stands behind an item the rules do not sell.
+//
+// - a construct the class does not grow, or more of one than it grows at
+//   `level` (leveling.js bioESlots, the slots the wizard rolls);
+// - a metabolism the game does not print, or one on a construct that takes none;
+// - an item not in the catalog, one its construct, its pool's groups or its
+//   metabolism refuses, or one whose `requires` are not held;
+// - more of an item than its `cap`, or a second of one bought once;
+// - an UPGRADE (a further step, or a chain step that `replaces` another) or an
+//   item dated to any level but the construct's creation: creation buys first
+//   purchases only, and spending a later level's Bio-E is the level-up's;
+// - first purchases costing more than the creation level rolled.
+//
+// The ledger's `rolled` is the client's roll, as every pool's is, and is not
+// re-bounded here; its `spent` and `banked` are not read, because the items are
+// the truth they are derived from (js/bio-e-builder.js withSpending).
+//
+// A construct whose ledger carries the PURCHASE RECORD (`bought` per row, plan
+// sys-03 row 15: a character started above level 1 spends each level's Bio-E
+// in the Advancement step) is judged by replaying it instead (bioERecordViolation
+// below), so a later level's purchases and upgrades are allowed there and
+// nowhere else. One without a record keeps the creation-only rules above.
+export function bioEViolations({ cls, entries, rows, level = 1 }) {
+  const list = Array.isArray(entries) ? entries : [];
+  if (!list.length) return [];
+  const out = [];
+  const bySlug = new Map((Array.isArray(rows) ? rows : []).map((r) => [r.slug, r]));
+  const pools = Array.isArray(cls?.bio_e_pools) ? cls.bio_e_pools.filter((p) => p && typeof p.construct === 'string') : [];
+  // The slots the class grows at this level, by construct, each with its pool.
+  const slots = new Map();
+  for (const s of bioESlots(cls, Number.isInteger(level) && level >= 1 ? level : 1)) {
+    if (!slots.has(s.construct)) slots.set(s.construct, []);
+    slots.get(s.construct).push(pools[s.pool]);
+  }
+  const seen = new Map();
+  const refuse = (construct, message) => out.push({ rule: 'bio_e', construct, message });
+  for (const e of list) {
+    const k = seen.get(e.construct) || 0;
+    seen.set(e.construct, k + 1);
+    const name = constructLabel(e.construct);
+    const grown = slots.get(e.construct) || [];
+    if (!grown.length) {
+      refuse(e.construct, `${cls?.name || 'This class'} grows no ${name}`);
+      continue;
+    }
+    if (k >= grown.length) {
+      refuse(e.construct, `${cls?.name || 'This class'} grows ${grown.length} ${name} at level ${level}; this character holds more`);
+      continue;
+    }
+    const pool = grown[k];
+    const metabolism = e.metabolism ?? null;
+    if (metabolism != null && metabolism !== '') {
+      if (!takesMetabolism(e.construct)) {
+        refuse(e.construct, `a ${name} takes no metabolism`);
+        continue;
+      }
+      if (!Object.hasOwn(METABOLISM_BIO_E, String(metabolism).trim().toLowerCase())) {
+        refuse(e.construct, `${metabolism} is not a metabolism`);
+        continue;
+      }
+    }
+    if (bioEHasRecord(e.ledger)) {
+      const why = bioERecordViolation(e, pool, rows, level);
+      if (why) refuse(e.construct, `${name}: ${why}`);
+      continue;
+    }
+    const created = Number.isInteger(e.ledger?.[0]?.level) ? e.ledger[0].level : null;
+    // One entry per slug, however the request split it.
+    const held = [];
+    for (const it of Array.isArray(e.items) ? e.items : []) {
+      const n = Number.isInteger(it?.count) ? it.count : 1;
+      if (n < 1) continue;
+      const h = held.find((x) => x.slug === it.slug);
+      if (h) { h.count += n; if (h.level !== it.level) h.level = 'mixed'; }
+      else held.push({ slug: it.slug, count: n, level: it.level ?? null });
+    }
+    let total = 0;
+    for (const h of held) {
+      const row = bySlug.get(h.slug);
+      const label = `${name}: ${row?.name || h.slug}`;
+      if (!row) { refuse(e.construct, `${name}: ${h.slug} is not in the Bio-E catalog`); continue; }
+      const others = held.filter((x) => x !== h);
+      const gate = bioEAllowed({ ...row, replaces: null }, pool, metabolism, others);
+      if (!gate.ok) { refuse(e.construct, `${name}: ${gate.reason}`); continue; }
+      const p = bioEPrice(row, h.count - 1);
+      if (!p.ok) { refuse(e.construct, `${name}: ${p.reason}`); continue; }
+      if (row.replaces || h.count > 1) {
+        refuse(e.construct, `${label} is an upgrade, and nothing is upgraded at creation`);
+        continue;
+      }
+      if (created == null || h.level !== created) {
+        refuse(e.construct, `${label} is dated level ${h.level ?? 'none'}; creation buys at the level `
+          + `the ${name} was grown${created == null ? ', and it has no Bio-E rolled' : ` (${created})`}`);
+        continue;
+      }
+      total += Number.isInteger(row.cost) ? row.cost : 0;
+    }
+    if (total > 0) {
+      const cleared = (e.ledger || []).map((r) => ({ ...r, spent: null, banked: null }));
+      const s = bioESpend(cleared, created, total);
+      if (!s.ok) refuse(e.construct, `${name}: ${s.reason}`);
+    }
+  }
+  return out;
+}
+
+// One construct with a purchase record, or '' when it stands: the ledger runs
+// no further than the character's level, the record replays through every rule
+// of js/bio-e.js (each level spends what it rolled and banked, one step per
+// item per level, no upgrade at creation, every gate at the moment of
+// purchase), and what it sent as held and as spent is what the replay leaves.
+function bioERecordViolation(e, pool, rows, level) {
+  const ledger = Array.isArray(e.ledger) ? e.ledger : [];
+  const past = ledger.find((r) => r.level > level);
+  if (past) return `its ledger runs to level ${past.level}, past the character's ${level}`;
+  for (const [i, r] of ledger.entries()) {
+    if (i && r.level <= ledger[i - 1].level) return 'its ledger is not one row per level, lowest first';
+  }
+  const r = bioEReplay(ledger, rows, { pool, metabolism: e.metabolism ?? null, judge: true });
+  if (!r.ok) return r.reason;
+  const key = (list) => JSON.stringify((Array.isArray(list) ? list : [])
+    .map((h) => [h.slug, Number.isInteger(h.count) ? h.count : 1, h.level ?? null]).sort());
+  if (key(e.items) !== key(r.items)) {
+    return `the items held are not what its purchase record bought (${r.items.map((h) => `${h.slug} x${h.count}`).join(', ') || 'nothing'})`;
+  }
+  for (const [i, row] of ledger.entries()) {
+    if ((row.spent ?? 0) !== (r.ledger[i].spent ?? 0)) {
+      return `level ${row.level} says ${row.spent ?? 0} Bio-E spent; its purchases cost ${r.ledger[i].spent ?? 0}`;
+    }
+  }
+  return '';
 }
 
 // The numbers a character is created holding must BE numbers. `skills` and
@@ -106,6 +302,8 @@ export function storedNumberProblems({ skills, attributes }) {
 export function validateCharacter({ character, cls, skills, attributes, abilities, catalog,
                                     powers, pools, system, powerCatalog,
                                     secondForm, traitRows = null, formRows = null, martialPowerRows = null,
+                                    items = null, gearRows = null, gearRedirects = null,
+                                    bioE = null, bioERows = null,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -226,6 +424,13 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
     violations.push(...found.violations);
     warnings.push(...found.warnings);
   }
+  // A Splicer's constructs and the Bio-E spent on them (bioEViolations above).
+  // Judged only when the caller hands over the `bio_e_items` rows the
+  // constructs name (`bioERows`), which the create endpoint does.
+  if (Array.isArray(bioERows)) {
+    violations.push(...bioEViolations({ cls, entries: bioE, rows: bioERows,
+      level: Number.isInteger(character?.level) ? character.level : 1 }));
+  }
   // A totem animal (BOOK-INGEST-AUDIT.md F56). Warned rather than refused, like
   // the MOS: Spirit West printed 37 says every Native American has one, and a
   // character with none is missing skills and bonuses nothing else mentions.
@@ -247,6 +452,30 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
         totem: String(chosen),
         message: `"${chosen}" is not a totem in the catalog, so none of its skills or bonuses `
           + 'are being granted.',
+      });
+    }
+  }
+
+  // ─── gear ───
+  // Judged only when the caller hands over the catalog rows of the items
+  // picked (`gearRows`), which the create endpoint does. In a closed-gear game
+  // (Splicers) an item from another game, or a metal one on a class the
+  // Nanobot Plague attacks, REFUSES - the wizard does not offer it, so only a
+  // crafted request or a stale draft sends one. Gear the class's
+  // `equipment_starting` names passes whatever it is: the book handed it over.
+  if (Array.isArray(gearRows)) {
+    const byId = new Map(gearRows.map((r) => [Number(r.id), r]));
+    const granted = grantedGearSlugs(cls, gearRedirects || {});
+    for (const it of Array.isArray(items) ? items : []) {
+      const row = it?.item_id != null ? byId.get(Number(it.item_id)) : null;
+      if (!row || granted.has(String(row.slug).toLowerCase()) || gearOffered(row, cls)) continue;
+      const metal = !!Number(row.metal);
+      const ownGame = row.system == null || row.system === 'both' || row.system === cls.system;
+      violations.push({
+        rule: 'gear_not_offered', item: row.name, slug: row.slug, system: row.system ?? null, metal,
+        message: !ownGame
+          ? `${row.name} is ${row.system} gear, and a ${cls.system} character takes only its own game's gear`
+          : `${row.name} is metal, and the Nanobot Plague bars metal gear to ${cls.name || 'this class'}`,
       });
     }
   }

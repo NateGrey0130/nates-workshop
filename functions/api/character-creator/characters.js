@@ -8,7 +8,7 @@
 import { getUserEmail, unauthorized, json, readJson, campaignAccess, tooLong, TEXT_MAX } from './_lib/auth.js';
 import { paging, pagedQuery, pageBody } from './_lib/paging.js';
 import { loadCharacterClass } from './_lib/class-loader.js';
-import { validateCharacter, loadSkillCategories, storedNumberProblems } from './_lib/validate-character.js';
+import { validateCharacter, loadSkillCategories, storedNumberProblems, loadGearRows, loadBioERows } from './_lib/validate-character.js';
 import { loadPowerCatalog, powerGrantsFor, insertPowerGrantStatements } from './_lib/power-picks.js';
 import { xpTableFor, thresholdFor, skillGrantsFor } from './_lib/leveling.js';
 import { insertGrantStatements, remainingGrants } from './_lib/skill-picks.js';
@@ -152,7 +152,7 @@ function createTooLarge(b) {
     // endpoints), so a section's size is the one bound on create too. The NPC
     // generator is not held to it: it calls createCharacter, not this, and
     // builds all five from the class and the skill/power catalogs.
-    ...['skills', 'powers', 'abilities', 'attributes', 'second_form', 'martial_arts'].map((s) => [`The ${s} list`, b[s], TEXT_MAX.section]),
+    ...['skills', 'powers', 'abilities', 'attributes', 'second_form', 'martial_arts', 'bio_e'].map((s) => [`The ${s} list`, b[s], TEXT_MAX.section]),
     ['The item list', b.items, TEXT_MAX.section]]);
 }
 
@@ -178,6 +178,64 @@ function martialArtsProblem(value) {
       return { error: `martial_arts[${i}].form_level must be a whole number or null` };
     }
     list.push({ name, role: e.role, form_level: lvl });
+  }
+  return { list };
+}
+
+// A Splicer's constructs and the Bio-E spent on them (migration 102): a list
+// of { construct, metabolism, ledger: [{ level, rolled, spent, banked }],
+// items: [{ slug, count, level }] }. Returns the list to store, or { error }
+// naming what is wrong. Absent is `[]`, the column's own empty value. Only the
+// SHAPE is checked here, as martialArtsProblem's is: whether a construct, a
+// metabolism or an item is one the class may take, and what it cost, is the
+// validator's (bioEViolations, row 14). It rolls nothing: the wizard's roll is stored as
+// sent (plan sys-03 row 11; exported for checks/bio-e-pools.mjs).
+export function bioEProblem(value) {
+  if (value === undefined || value === null) return { list: [] };
+  if (!Array.isArray(value)) return { error: 'bio_e must be a list' };
+  const intOrNull = (v) => v === undefined || v === null || Number.isInteger(v);
+  const list = [];
+  for (const [i, e] of value.entries()) {
+    const at = `bio_e[${i}]`;
+    const construct = typeof e?.construct === 'string' ? e.construct.trim() : '';
+    if (!construct) return { error: `${at}.construct must be a construct name` };
+    const metabolism = e.metabolism ?? null;
+    if (metabolism !== null && typeof metabolism !== 'string') {
+      return { error: `${at}.metabolism must be text or null` };
+    }
+    const ledger = e.ledger ?? [];
+    if (!Array.isArray(ledger)) return { error: `${at}.ledger must be a list` };
+    for (const [j, r] of ledger.entries()) {
+      if (!Number.isInteger(r?.level) || r.level < 1) {
+        return { error: `${at}.ledger[${j}].level must be a whole number of 1 or more` };
+      }
+      for (const k of ['rolled', 'spent', 'banked']) {
+        if (!intOrNull(r[k])) return { error: `${at}.ledger[${j}].${k} must be a whole number or null` };
+      }
+      // The purchase record (js/bio-e.js replay, plan sys-03 row 15): the
+      // slugs bought at that level, in order. Absent on a construct without one.
+      if (r.bought !== undefined && !(Array.isArray(r.bought)
+        && r.bought.every((s) => typeof s === 'string' && s.trim()))) {
+        return { error: `${at}.ledger[${j}].bought must be a list of bio_e_items slugs` };
+      }
+    }
+    const items = e.items ?? [];
+    if (!Array.isArray(items)) return { error: `${at}.items must be a list` };
+    for (const [j, it] of items.entries()) {
+      if (typeof it?.slug !== 'string' || !it.slug.trim()) {
+        return { error: `${at}.items[${j}].slug must be a bio_e_items slug` };
+      }
+      for (const k of ['count', 'level']) {
+        if (!intOrNull(it[k])) return { error: `${at}.items[${j}].${k} must be a whole number or null` };
+      }
+    }
+    list.push({
+      construct, metabolism,
+      ledger: ledger.map((r) => ({ level: r.level, rolled: r.rolled ?? null,
+        spent: r.spent ?? null, banked: r.banked ?? null,
+        ...(Array.isArray(r.bought) ? { bought: r.bought.map((s) => s.trim()) } : {}) })),
+      items: items.map((it) => ({ slug: it.slug.trim(), count: it.count ?? 1, level: it.level ?? null })),
+    });
   }
   return { list };
 }
@@ -255,6 +313,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   }
   const martial = martialArtsProblem(b.martial_arts);
   if (martial.error) return out({ error: martial.error }, 400);
+  // A Splicer's constructs (migration 102): the shape only.
+  const bioE = bioEProblem(b.bio_e);
+  if (bioE.error) return out({ error: bioE.error }, 400);
   const campaign = await once(loads, 'campaign:' + b.campaign_id, () => env.DB
     .prepare('SELECT id, open, system, gm_email FROM campaigns WHERE id = ? AND deleted_at IS NULL').bind(b.campaign_id).first());
   if (!campaign) return out({ error: 'Campaign not found' }, 404);
@@ -385,7 +446,11 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
 
   const powerNames = [...new Set((b.powers || [])
     .map((pw) => String(pw?.name || '').trim()).filter(Boolean))];
+  // The gear picked, for a Splicers class only (CLOSED_GEAR_SYSTEMS): another
+  // game's gear, or metal on a class the Nanobot Plague attacks, refuses.
+  const gear = await loadGearRows(env, cls, b.items);
   const { violations } = validateCharacter({
+    items: b.items || [], gearRows: gear.gearRows, gearRedirects: gear.gearRedirects,
     character: { level, psychic_shape: psychicShape, mos, totem: totemKept, occ_class_id: occId,
                  attribute_bonuses: b.attribute_bonuses || {}, rolled_bonuses: b.rolled_bonuses || {},
                  hp_max: p.hp ?? null, sdc_max: p.sdc ?? null, martial_arts: martial.list,
@@ -396,6 +461,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     formRows: cls ? await loadFormRows(env, martial.list) : null,
     // And the Martial Art Powers, for the level-1 picks those forms grant.
     martialPowerRows: cls ? await loadMartialPowerRows(env, martial.list, b.powers) : null,
+    // A Splicer's constructs, judged against the rows of the items they hold.
+    bioE: bioE.list,
+    bioERows: cls ? await loadBioERows(env, bioE.list) : null,
     cls,
     skills,
     // Creation is where the kept skills are chosen, so a wrong number refuses.
@@ -428,9 +496,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
        attributes, attribute_bonuses, rolled_bonuses, skills, powers, abilities,
        hp_max, hp_current, sdc_max, sdc_current, mdc_max, mdc_current,
        ppe_max, ppe_current, isp_max, isp_current,
-       chi_max, chi_current, chi_polarity, martial_arts,
+       chi_max, chi_current, chi_polarity, martial_arts, bio_e,
        bio, combat, saves, armor, notes, second_form, kind
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id`
   ).bind(
     b.campaign_id, email, b.name, b.class_id, variant, occId, occVariant, mos, totemKept, tier, tier ? psychicShape : null,
@@ -441,7 +509,7 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     JSON.stringify(b.abilities || []),
     p.hp ?? null, p.hp ?? null, p.sdc ?? null, p.sdc ?? null, p.mdc ?? null, p.mdc ?? null,
     p.ppe ?? null, p.ppe ?? null, p.isp ?? null, p.isp ?? null,
-    p.chi ?? null, p.chi ?? null, chiPolarity, JSON.stringify(martial.list),
+    p.chi ?? null, p.chi ?? null, chiPolarity, JSON.stringify(martial.list), JSON.stringify(bioE.list),
     JSON.stringify(b.bio || {}), JSON.stringify(b.combat || {}),
     JSON.stringify(b.saves || {}), JSON.stringify(b.armor || []), b.notes ?? null,
     JSON.stringify(secondForm), kind === 'npc' ? 'npc' : 'pc'

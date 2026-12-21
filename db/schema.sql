@@ -129,6 +129,12 @@ CREATE TABLE IF NOT EXISTS characters (
   -- [{ "name", "role": "primary"|"secondary", "form_level": null|int }].
   -- `[]` = none. Migration 099.
   martial_arts TEXT NOT NULL DEFAULT '[]',
+  -- JSON: a Splicer's constructs and the Bio-E spent on them:
+  -- [{ "construct", "metabolism", "ledger": [{ "level", "rolled", "spent",
+  -- "banked" }], "items": [{ "slug", "count", "level" }] }]. `construct` is a
+  -- `bio_e_items.constructs` value, `items[].slug` a `bio_e_items.slug`.
+  -- `[]` = none. Migration 102.
+  bio_e TEXT NOT NULL DEFAULT '[]',
   -- Sheet sections stored as JSON rather than ~40 scalar columns, because the
   -- shapes are sparse and this file only ever CREATEs. See db/migrations/ for
   -- the one-shot ALTERs that add these to an existing database.
@@ -181,6 +187,11 @@ WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'delete
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '099-character-chi-and-forms.sql'
 WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'martial_arts');
+
+-- 102 the same way.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '102-character-bio-e.sql'
+WHERE EXISTS (SELECT 1 FROM pragma_table_info('characters') WHERE name = 'bio_e');
 
 CREATE TABLE IF NOT EXISTS journal_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -514,7 +525,15 @@ CREATE TABLE IF NOT EXISTS pending_power_picks (
   -- 6, 9, 12 and 15. Its option list rides in `from_names`, which already
   -- existed, so this too is a CHECK widening and not a new column. A kind of
   -- its own because it is spent into `characters.abilities`, not `powers`.
-  kind TEXT NOT NULL CHECK (kind IN ('spell', 'psionic', 'talent', 'talent_purchase', 'ability')),
+  --
+  -- `martial_art_power` arrived with migration 100 (plan sys-04 row 12): the
+  -- Martial Art Power picks a Ninjas & Superspies form grants at set levels
+  -- (printed 82-113; the Worldly martial artist's extras at 6 and 10). A kind
+  -- of its own rather than an `ability` with `from_names`, because it is spent
+  -- into `characters.powers` (type `martial_art`), not `abilities`. Quoted in
+  -- backticks here, never single quotes: this comment is part of the CREATE's
+  -- text in sqlite_master, which the seed guard below searches.
+  kind TEXT NOT NULL CHECK (kind IN ('spell', 'psionic', 'talent', 'talent_purchase', 'ability', 'martial_art_power')),
   -- JSON array of SPELL levels this grant may draw from; NULL is unrestricted,
   -- and always NULL for a psionic grant. Copied from the class at grant time,
   -- as pending_skill_picks copies its categories.
@@ -571,6 +590,12 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '090-pending-power-picks-ability.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pending_power_picks'
                 AND instr(sql, '''ability''') > 0);
+
+-- 100 the same way, on its own value.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '100-pending-power-picks-martial-art-power.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pending_power_picks'
+                AND instr(sql, '''martial_art_power''') > 0);
 
 -- Things a table hands out that no class schedule granted: a patron teaches a
 -- skill, an artefact confers a power, an implant adds S.D.C. The G.M. usually
@@ -1307,6 +1332,44 @@ CREATE TABLE IF NOT EXISTS martial_art_forms (
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '098-martial-art-forms.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'martial_art_forms');
+
+-- Bio-E enhancements: Splicers' points-buy catalog (printed 77-107), a table of
+-- its own because `talents` prices in P.P.E. and `gear` in credits (ruling of
+-- 2026-12-20; not taken: rows in either). Migration 101 says what each column
+-- holds. Keyed on `slug`, which `requires` and `replaces` name.
+CREATE TABLE IF NOT EXISTS bio_e_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE CHECK (slug <> ''),
+  name TEXT NOT NULL,
+  grp TEXT NOT NULL CHECK (grp IN ('sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight',
+    'tail', 'melee', 'ranged', 'light-cell', 'ranged-upgrade')),
+  cost INTEGER NOT NULL,                  -- Bio-E for the first purchase
+  step_cost INTEGER,                      -- Bio-E per further step; NULL = bought once
+  cap INTEGER,                            -- most steps or instances; NULL = no cap printed
+  unit TEXT,                              -- what one purchase buys, in the book's words
+  -- JSON array: host-armor | living-body-armor | wing-pack | war-mount |
+  -- gorehound | biotic-body | proto-host-armor; NULL = not stated
+  constructs TEXT CHECK (constructs IS NULL OR json_valid(constructs)),
+  -- JSON {"only":[...]} or {"except":[...]}; NULL = no metabolism gate
+  metabolisms TEXT CHECK (metabolisms IS NULL OR json_valid(metabolisms)),
+  -- JSON array of slugs bought first
+  requires TEXT CHECK (requires IS NULL OR json_valid(requires)),
+  replaces TEXT,                          -- one slug this grows out of and replaces
+  damage TEXT,
+  -- JSON, the class `bonuses` shape plus `mdc_by_location`
+  effects TEXT CHECK (effects IS NULL OR json_valid(effects)),
+  description TEXT,
+  source_book TEXT,
+  page INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_bio_e_items_grp ON bio_e_items (grp);
+
+-- Guarded on the table 101 creates, and placed directly after its CREATE for
+-- the reason 063's line above gives.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '101-bio-e-items.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bio_e_items');
 
 -- The Morphus tables: the tenth catalog, one row per ENTRY of the 19 percentile
 -- tables Nightbane prints on 91-106 (154 entries), plus one `intro` row per

@@ -11,7 +11,10 @@ export async function onRequestGet({ request, env }) {
   // per referenced item on every class import, and `stats` is a JSON blob.
   // source_book is in the projection so the pickers can filter on it — typing
   // "rifts main" should narrow the list the same way a name does.
-  const cols = 'id, slug, name, system, category, weight_lbs, cost, source_book';
+  // `metal` (migration 096) because the wizard's Equipment step holds metal
+  // gear back from a Splicers character (gearOffered in js/class-keys.js), and
+  // it loads this list once at boot, before the class is known.
+  const cols = 'id, slug, name, system, category, weight_lbs, cost, source_book, metal';
   // A NULL system means "not stated", which is unrestricted — the same reading
   // `skills.systems` already gets. The gear importer does not ask which system a
   // book is for, so every one of the 34 items from the first real import landed

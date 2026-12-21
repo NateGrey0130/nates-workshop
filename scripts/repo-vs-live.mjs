@@ -133,6 +133,9 @@ const TABLES = [
   // columns are the composite, as `skill_system_bases` is: a form name may be
   // printed by more than one game.
   ['martial_art_forms', ['name', 'system'], ['name', 'system']],
+  // Migration 101: `bio_e_items.slug` is NOT NULL UNIQUE, read from
+  // db/schema.sql, and `name` is not unique, so slug keys it as creatures' does.
+  ['bio_e_items', 'name', 'slug'],
   // THE TENTH (migration 068). `key` for BOTH columns, and `name` would be
   // wrong for both: an entry's name repeats across tables - "Combination of
   // Two" is in four - so a SET of names collapses them and a name-keyed join

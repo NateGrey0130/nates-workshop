@@ -127,6 +127,9 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 ├── js/morphus.js             The Morphus generator: the "Creating the Nightbane"
 │                             tables as a procedure, with its reroll rules as a
 │                             map (ES module - the wizard and the tests; pure)
+├── js/bio-e.js               Spending a Splicer's Bio-E: what a construct may
+│                             buy, what it costs, the per-level ledger (ES
+│                             module - pure; nothing calls it yet but the tests)
 ├── js/catalog-fields.js      What every catalog row looks like (ES module — the
 │                             editor, the write endpoints and the importers all
 │                             build themselves from it). SIX catalogs: skills,
@@ -230,7 +233,7 @@ db/
                               schema_migrations; see Production configuration
 ```
 
-Twenty-one modules are imported by both the browser and the Workers runtime, or
+Twenty-two modules are imported by both the browser and the Workers runtime, or
 written to be: `js/parser.js`, `js/class-keys.js` (through the parser: the
 class keys and how a race and an occupation merge each), `js/abilities.js`,
 `js/class-tags.js`, `js/combine.js` and `js/categories.js` (through the parser
@@ -239,7 +242,8 @@ combine rules and the related-skill category rules),
 `js/dice.js`, `js/skill-base.js`,
 `js/psionic-costs.js`, `js/catalog-fields.js`, `js/compose.js`, `js/psionics.js`
 (through compose), `js/language-skills.js`, `js/hand-to-hand.js`,
-`js/leveling.js`, `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
+`js/leveling.js`, `js/bio-e.js` (through leveling: a level-up banks each
+construct's new Bio-E by its rules), `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
 `js/book-registry.js` (the Codex route resolves each row's `source_book` to a
 book with them; the second is generated from `scripts/books.json` by
 `scripts/book-registry-module.mjs`, because Pages bundles nothing from
@@ -281,7 +285,7 @@ touches MediaVault and FilamentForge too — they use its `openModal` /
 
 ## Data model
 
-Forty-nine tables in one shared D1 database (`nates-workshop-media`, bound as `DB`),
+Fifty tables in one shared D1 database (`nates-workshop-media`, bound as `DB`),
 and one R2 bucket (`MEDIA`, same name) for the only binary this app stores.
 **Shared by this app and the five split from it, and by no other app since
 2026-09-25**, when each group of apps got a database of its own
@@ -306,7 +310,7 @@ database bookkeeping shared by all; the rest are this app.
 | `journal_entries` | `character_id` NULL means a campaign-level entry. |
 | `level_history` | One row per confirmed level-up; `changes` is a JSON diff of what was actually applied. |
 | `pending_skill_picks` | Skill picks a level-up granted and nobody has spent yet. One row per **grant**, not per pick, so "2 picks from level 3" stays itemised. `categories` is copied from the class at level-up time — the class can change later, what you were granted cannot. |
-| `pending_power_picks` | The same for spells and psionic powers, Talents, and (since migration 090) a class ability picked at a set level, whose option list rides in `from_names` and which is spent into the character's abilities rather than its powers. `spell_levels` is the cap the granting level carried, copied for the same reason — a Ley Line Walker's level-4 pair stays capped at spell level 4 however the class is later re-imported. `spell_traditions` is the tradition allowance copied the same way (migration 055); NULL on an older row is unrestricted. |
+| `pending_power_picks` | The same for spells and psionic powers, Talents, and (since migration 090) a class ability picked at a set level, whose option list rides in `from_names` and which is spent into the character's abilities rather than its powers, and (since migration 100) a Ninjas & Superspies Martial Art Power a form grants at a set level, spent into its powers. `spell_levels` is the cap the granting level carried, copied for the same reason — a Ley Line Walker's level-4 pair stays capped at spell level 4 however the class is later re-imported. `spell_traditions` is the tradition allowance copied the same way (migration 055); NULL on an older row is unrestricted. |
 | `character_grants` | What a table handed a character outside its class schedule — skills, and seven more kinds the `CHECK` names but nothing implements yet. The granted SKILL itself lives in `characters.skills` as a `type: 'gm'` entry, because level-up advances that array and a composed row would never improve; this table is its provenance. `reason` is required: the player enters their own grants, so the record is what carries the weight rather than a permission wall. Removal is a hard `DELETE`, logged to `play_events`. |
 | `campaign_items` | The party stash: `character_items`' shape - `gear_slug` and no id - owned by a campaign. `removed_at` NULL means still held; `claimed_by_character_id` says it left for a sheet rather than being spent or lost. |
 | `campaign_currency` | Party money as an append-only **ledger**. The balance is `SUM(delta)`, so no stored total can disagree with its own history. `currency` is free text — the two systems use different coin. |
@@ -322,7 +326,7 @@ database bookkeeping shared by all; the rest are this app.
 | `npc_sweeps` | Which entries the sweep has already read. Written only after a successful call, so a failed one is retried rather than skipped. |
 | `npc_proposals_dismissed` | Names a human has said are not people. Without it the sweep proposes `the guard` again every time and the button becomes noise. |
 
-`characters` stores twelve JSON columns rather than a very wide table — the list
+`characters` stores thirteen JSON columns rather than a very wide table — the list
 lives in `_lib/character-json.js` as `CHARACTER_JSON_COLUMNS`:
 
 | Column | Shape |
@@ -339,6 +343,7 @@ lives in `_lib/character-json.js` as `CHARACTER_JSON_COLUMNS`:
 | `armor` | `[{ name, ar, mdc_current, mdc_max, weight, cost, prowl }]` |
 | `second_form` | `{}`, or a second body's state (migration 069): `{ active: "first"\|"second", form_rolls, hp_rolls: [7, 9], results: [{ key, sub_choice, rolls }], sdc_current, hp_current }`. **Rolls, never totals** — see [A second body](docs/race-and-occupation.md#a-second-body) |
 | `martial_arts` | `[]`, or the martial art forms studied (migration 099, Ninjas & Superspies p47): `[{ name, role: "primary"\|"secondary", form_level: null\|int }]`. `name` is a `martial_art_forms.name`; `form_level` NULL advances with the character's level |
+| `bio_e` | `[]`, or a Splicer's constructs (migration 102): `[{ construct, metabolism, ledger: [{ level, rolled, spent, banked }], items: [{ slug, count, level }] }]`. `construct` is a `bio_e_items.constructs` value (host-armor, wing-pack, gorehound, …); `items[].slug` is a `bio_e_items.slug`. Rolled by the wizard from the class's `bio_e_pools` (`js/leveling.js` `rollBioE`: each construct's `dice` at the level it joined, plus its metabolism's bonus when one is chosen, and `per_level` after), stored on create as sent and returned on load. The sheet's Constructs box shows each construct's items and its statistics after them (`js/bio-e.js` `deriveConstruct`: Host Armor's printed base, Splicers pp.70-72, plus each item's `effects`) |
 
 `combat` and `saves` hold **only what a human typed**. A missing or blank key
 falls back to the value derived from the attributes, so nothing goes stale when
@@ -366,6 +371,7 @@ neither P.P.E. nor I.S.P.; `chi_polarity` is `positive`, `negative` or NULL.
 | `talents` | name, tier (common/elite), plus range, duration, saving throw and description - the same field names spells, psionic powers and super abilities use. **Two costs, which is what separates these from all three**: a Nightbane Talent is bought once with a permanent P.P.E. expenditure (`acquire_ppe`) and paid for again on every activation (`ppe`), so a Talent stored in `spells` or `psionic_powers` silently loses a number. `ppe` is the activation MINIMUM and `ppe_note` carries the schedule, exactly as on `spells` - only three of the 25 Talents are a clean acquire/activate pair and the other 22 state a third term, so the note is the common case here rather than the exception. `form_required` (morphus/facade/both) is free text because the book gives four answers across 25 rows, one of them silence; `min_character_level` is an integer because the ten level-gated Talents spell the level six different ways; `prerequisite` is another Talent or a Morphus characteristic. Added by migration 063 for `BOOK-INGEST-AUDIT.md` F76, and declared in `js/catalog-fields.js`, so the editor, the write endpoints and the importers all read it from there - the ninth catalog to do so. |
 | `martial_art_powers` | Ninjas & Superspies' Martial Art Powers and Mystic China's: name, `category` (invisibility, atemi, body_hardening, chi_mastery, techniques, special_kata, zenjoriki, and Mystic China's advanced_atemi, advanced_chi_mastery, demon_hunter_body_hardening, chi_kata), `polarity` (automatic/positive/negative/either, NULL when not stated), `chi_cost` with `chi_note` for a cost that is not one number, `form` (NULL = any martial art form; a kata printed inside one form names it), `alignment` and `min_level`, plus range, duration, damage, saving throw, description and `variant_note` - the field names `talents` and `super_abilities` use. `category` and `polarity` are free text, as `talents.tier` is. A table of its own rather than `special_abilities` copies on every class, where 17 of N&S's 49 survive as Rifts Japan wordings, or rows in `super_abilities`, whose tier is minor/major (ruling of 2026-12-20). Added by migration 097 and declared in `js/catalog-fields.js`; no rows yet and no picker. |
 | `martial_art_forms` | Ninjas & Superspies' martial art forms and Mystic China's, **keyed on (name, system)**: `exclusive` (0/1), `years` and `secondary_years` (NULL = not offered as a secondary form), `level_bonuses` (the `skills.level_bonuses` shape, `attacks_base` the total at level 1), `bonuses` (the class `bonuses` shape, applied once, with `pools.chi`, `pools.sdc` and a `chi_multiplier`), `power_categories` (`martial_art_powers.category` values), `power_picks` (`{ "<level>": count }`), `requirements` (on unmodified attributes), `skills_included`, then description and `variant_note`. The five JSON columns are `CHECK`ed `json_valid`. A table of its own rather than `skills` rows named `Hand to Hand: <Form>`: ten such names are Rifts-only skills already and `skills.name` is UNIQUE (ruling of 2026-12-20). Added by migration 098 and declared in `js/catalog-fields.js`; no rows yet and no picker. |
+| `bio_e_items` | Splicers' Bio-E enhancements, the points-buy a construct is built from, **keyed on `slug`**: `name`, `grp` (one of eleven groups, `CHECK`ed: sensory, defense, anatomical, limb, legs, flight, tail, melee, ranged, light-cell, ranged-upgrade), `cost` in Bio-E, `step_cost` and `cap` (NULL = bought once, no cap), `unit` (what one purchase buys), `constructs` (JSON list of host-armor, living-body-armor, wing-pack, war-mount, gorehound, biotic-body, proto-host-armor), `metabolisms` (JSON `{"only":[...]}` or `{"except":[...]}`), `requires` (JSON list of slugs) and `replaces` (one slug, a growth chain), `damage`, `effects` (JSON, shaped as a class's bonuses block plus `mdc_by_location`), description, `source_book` and `page`. The four JSON columns are `CHECK`ed `json_valid`. A table of its own because `talents` prices in P.P.E. and `gear` in credits (ruling of 2026-12-20). Added by migration 101 and declared in `js/catalog-fields.js`; no rows yet and no builder. |
 | `morphus_characteristics` | The Nightbane Morphus tables (migration 068, survey D5): one row per **entry** of the 19 percentile tables on printed 91-106, plus an `intro` row per table for its preamble, with `roll_low`/`roll_high` as the band (0/0 on an intro row). `kind` is effect, route, combination or intro. `bonuses` is a class `bonuses` block through the same `validateBonuses`; `horror_factor` is added and `horror_factor_set` replaces, because a few entries set it; `horror_factor` is TEXT, a whole number or a dice expression (`1d4+1`) rolled once when the Morphus is made. `routes` is a JSON list of `{table, count}` - a table the book never prints (Bear, Amphibian) is still named, and the generator rerolls it - and `sub_choices` a JSON list of strings. **Keyed on `key`**, `<table_name>: <name>`, because an entry's name repeats across tables and the catalog editor keys on one column; a CHECK keeps it equal to its parts. Nothing reads the table yet - the second body and the generator are later PRs. |
 | `notable_npcs` | The named people the books stat, one row each (migration 072) - the mayor, the cult leader, the Lord Magus. The book's FIXED numbers for one person: `attributes`, `combat` and `skills` (`[{ name, pct }]`) are JSON a sheet reads, the pools are columns, and magic, psionics, super powers and gear are prose. `campaigns/[id]/npcs/from-notable` copies one into a campaign as a `kind = 'npc'` character with class_id `notable:<slug>`, one-way and with no class rules applied. Read in the codex's `notables` section. |
 | `stat_attacks` | A stat block's attacks, one row each (migration 073), for any owner: `(owner_kind, owner_slug)` is `notable_npc` now and `creature` when the bestiary lands. No foreign key; `UNIQUE (owner_kind, owner_slug, name)`. |
@@ -645,7 +651,7 @@ writes are gated (see [Permissions](#permissions)).
 | `catalogs/rows` | GET / POST / PATCH | Admin. Whole rows for one catalog (`?catalog=`), create, and update (`&id=`). No delete |
 | `catalogs/duplicates` | GET / POST | Admin. Suggested duplicate pairs for a catalog; POST merges two rows. `?counts_only=1` returns just the per-tier counts, for the badge |
 | `catalogs/redirects` | GET / DELETE | Admin. Retired keys and where they resolve (`?catalog=`); DELETE stops forwarding one (`&id=`). No POST — redirects are written by merges and renames |
-| `items` | GET | Gear catalog (table is `gear`), plus retired slugs as `redirects`. `?system=` — a NULL system is unrestricted, matching how `skills.systems` reads |
+| `items` | GET | Gear catalog (table is `gear`), plus retired slugs as `redirects`. `?system=` — a NULL system is unrestricted, matching how `skills.systems` reads. Each row carries `metal`, because the wizard's Equipment step offers a Splicers character Splicers, `both` and NULL gear only, and no metal unless its class states `nanobot_immune: true`; the create endpoint refuses the rest as `gear_not_offered`, except gear the class's `equipment_starting` grants (`gearOffered` in `js/class-keys.js`). Every other game's list is unfiltered |
 | `campaigns` | GET / POST | List (`?system=`, `?limit=`, `?offset=`), each row carrying `can_join` for THIS caller; create (caller becomes GM; `description` and `open` optional, and no character needed) |
 | `campaigns/[id]` | GET / PATCH / DELETE | Details (`gm_notes` stripped for non-GM, and `is_member`); edit `gm_notes` and the `open` join gate, **GM only**; delete, **its G.M. only** and refused while another player has a live character in it, which **marks it deleted** (migration 092) and removes nothing, its pictures in R2 included |
 | `campaigns/[id]/search` | GET | FTS5 search over the campaign's notes (`?q=`, `?author=`, `?since=`). Free and instant — this is what runs as you type |
@@ -692,7 +698,7 @@ writes are gated (see [Permissions](#permissions)).
 | `characters/[id]/power-picks` | GET / POST | Spell and psionic grants banked at a level-up, and spending them. Each carries the spell-level cap the granting level came with, so a re-import between banking and spending cannot change what was granted |
 | `characters/[id]/ppe-burn` | POST | `{ name }` - burn a held spell's `ppe_permanent` out of the character's P.P.E. base. The SERVER rolls the catalog's dice, because `ppe_base_spent` is not player-editable, adds the result to it and clamps current P.P.E.; the request names only the spell. No play event and no undo: the book calls the burn permanent. `BOOK-INGEST-AUDIT.md` F101 |
 | `characters/[id]/variant` | POST | Owner/GM. `{to_variant}` proposes a change of stage; add `confirm: true` with the accepted attributes and pools to apply it |
-| `characters/[id]/level-confirm` | POST | Apply a confirmed diff, write `level_history`. `picks` spends granted skill picks; unspent ones are banked. Validated |
+| `characters/[id]/level-confirm` | POST | Apply a confirmed diff, write `level_history`. `picks` spends granted skill picks; unspent ones are banked. A Splicer's constructs roll each crossed level's Bio-E here and bank it, nothing spent. Validated |
 | `characters/[id]/picks` | GET / POST | Owner/GM to spend. Unspent skill picks; POST applies some. Validated |
 | `characters/[id]/grants` | GET / POST | What a table handed this character outside its class schedule, and adding one. Owner **or** G.M., deliberately — the G.M. says the grant out loud and the player types it in. `{kind, name, reason}`; `reason` is required. Only `kind: 'skill'` is live. A granted skill lands in `characters.skills` as `type: 'gm'`, which every class-allowance and category check ignores by construction |
 | `characters/[id]/grants/[grantId]` | DELETE | Take a grant back. Owner or G.M., and logged to `play_events`. The row goes for good — a grant is current state, not a ledger |

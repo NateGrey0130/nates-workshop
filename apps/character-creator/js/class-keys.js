@@ -53,6 +53,47 @@ export function systemsSeenBy(system) {
   return [system, ...(Object.hasOwn(ALSO_SEES, system) ? ALSO_SEES[system] : [])];
 }
 
+// The games whose characters are offered their own gear and nothing else.
+// Splicers is its own game, so a plague-bound character is not handed Rifts
+// gear (Nate, 2026-12-20; not taken: tagging Splicers rifts). Only Splicers,
+// because every other game mixes gear across books today and its list is left
+// exactly as it was (sys-03 row 7; not taken: filtering every system).
+export const CLOSED_GEAR_SYSTEMS = ['splicers'];
+
+// Whether the wizard offers `item` (a gear row carrying `system` and `metal`)
+// to a character of class `cls`, and whether the create endpoint accepts it as
+// a pick. In a closed-gear game: its own rows, 'both' and NULL, and of those
+// only the ones that are not metal - the Nanobot Plague attacks metal
+// (Splicers pp.9-12) - unless the class is immune to it (`nanobot_immune:
+// true`, the Technojacker, p.164). Any other game: every row, as before.
+// Gear a class GRANTS in `equipment_starting` is not judged by this: the
+// book gave it, so the caller lets it through (grantedGearSlugs).
+export function gearOffered(item, cls) {
+  const system = cls?.system;
+  if (!CLOSED_GEAR_SYSTEMS.includes(system)) return true;
+  const own = item?.system == null || item.system === system || item.system === 'both';
+  return own && (!Number(item?.metal) || cls?.nanobot_immune === true);
+}
+
+// Every gear slug a class's `equipment_starting` names, fixed items and the
+// options of a choice alike, lowercased, with a retired slug also followed
+// through `redirects` (from_key -> to_slug, as /items returns it).
+export function grantedGearSlugs(cls, redirects = {}) {
+  const out = new Set();
+  const add = (slug) => {
+    if (typeof slug !== 'string' || !slug) return;
+    const k = slug.toLowerCase();
+    out.add(k);
+    const to = redirects && Object.hasOwn(redirects, k) ? redirects[k] : null;
+    if (to) out.add(String(to).toLowerCase());
+  };
+  for (const eq of cls?.equipment_starting || []) {
+    add(eq?.item_id);
+    for (const slug of eq?.from || []) add(slug);
+  }
+  return out;
+}
+
 // The games that have no psionics, and the games that have no magic, for
 // every class in them. Dead Reign (p.187-188) and Splicers (pp.167-168) rule
 // both out for the whole game, and the creator enforces it here rather than
@@ -218,7 +259,50 @@ export const CLASS_KEYS = [
   // groups. `form_level` and `extra_power_picks` are validated here and read
   // by the plan's later rows.
   'martial_arts',
+  // A Splicers class the Nanobot Plague does not attack - the Technojacker
+  // (Splicers p.164) - and so may be offered metal gear. A flag, validated in
+  // js/parser.js, carried by combineClasses and read by gearOffered above.
+  'nanobot_immune',
+  // A Splicer's constructs and the Bio-E each is built with (Splicers
+  // pp.143-164): `bio_e_pools: [{ construct, dice, per_level, groups, count,
+  // count_at }]`. Validated by validateBioEPools in js/parser.js, carried by
+  // combineClasses (concat), rolled into `characters.bio_e` by rollBioE in
+  // js/leveling.js. Plan sys-03 row 11; spending the pools is rows 12-13.
+  'bio_e_pools',
 ];
+
+// The constructs a Splicer grows: the `bio_e_items.constructs` values
+// (migration 101) and the `construct` of a `bio_e_pools` entry and of a
+// `characters.bio_e` one (migration 102).
+export const BIO_E_CONSTRUCTS = [
+  'host-armor', 'living-body-armor', 'wing-pack', 'war-mount', 'gorehound', 'biotic-body',
+  'proto-host-armor',
+];
+
+// The book's eleven enhancement groups, `bio_e_items.grp` (migration 101,
+// CHECKed there). A `bio_e_pools` entry's `groups` names the ones its
+// construct may buy from.
+export const BIO_E_GROUPS = [
+  'sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight', 'tail', 'melee', 'ranged',
+  'light-cell', 'ranged-upgrade',
+];
+
+// The extra Bio-E a Host Armor's metabolism brings, added once to the pool's
+// first roll when the metabolism is chosen (Splicers pp.72-76, each
+// metabolism's "Bonus Bio-E Points"). Ruling of 2026-12-20, taken on the
+// recommendation: a constant in code keyed by metabolism; not taken: a
+// metabolism table.
+export const METABOLISM_BIO_E = {
+  carnivore: 40, herbivore: 20, lithovore: 20, omnivore: 30, parasitic: 40,
+  photosynthetic: 15, thermosynthetic: 10, vampiric: 30,
+};
+
+// The bonus a metabolism brings, its name in any case ("Carnivore" or
+// "carnivore"); 0 for none, or for one this map does not know.
+export function metabolismBioE(metabolism) {
+  const k = String(metabolism ?? '').trim().toLowerCase();
+  return Object.hasOwn(METABOLISM_BIO_E, k) ? METABOLISM_BIO_E[k] : 0;
+}
 
 // The categories `strength.category` may name. derive.js holds each one's
 // table (it is a classic script and cannot import this); smoke pins the two
@@ -297,9 +381,14 @@ export const CLASS_MERGE = {
   overrides_race: 'race', yields_to_occupation: 'race', keeps_xp_table: 'race',
   pairing_skills: 'race', pairing_counts: 'race',
   supersedes_race: 'flag', ignores_style_attacks: 'flag', mdc_from_hp_sdc: 'flag',
+  // Either half immune is immune: a race or an occupation may state it.
+  nanobot_immune: 'flag',
   totem: 'occupation-first',
   // The forms a character studies are taught: the occupation's, as a totem.
   martial_arts: 'occupation-first',
+  // A Splicer's constructs: either half may grow one, and a character holds
+  // every construct both state, the race's first.
+  bio_e_pools: 'concat',
   // The race's page is the character's; the occupation's body is its own page.
   lore: 'race', gm_notes: 'race', sections: 'race',
 };

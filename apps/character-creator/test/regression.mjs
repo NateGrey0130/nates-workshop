@@ -787,7 +787,7 @@ check('/items returns the gear catalog', items.status === 200 && items.body.item
     const notBooks = loadNotBooks().map(normalizeBookTitle);
     const have = { spells, psionics, gear, vehicles };
     const lists = ['spells', 'psionics', 'gear', 'vehicles', 'skills', 'classes', 'talents',
-      'super-abilities', 'notables', 'creatures'];
+      'super-abilities', 'notables', 'creatures', 'bio-e'];
     const listed = new Set((index.body.books || []).map((b) => b.slug));
     const keyless = [], unknown = [], unlisted = [];
     // What each tab lists under each book, folded from the rows as the page
@@ -840,7 +840,7 @@ check('/items returns the gear catalog', items.status === 200 && items.body.item
       if (!(sum >= total && sum <= rows)) short.push(`${key}: its books add up to ${sum}, the index counts ${total}${rows === total ? '' : ` names in ${rows} rows`}`);
     }
     check('book-counts gives each tab the entries the tab lists under each book',
-      perBook.status === 200 && Object.keys(shelf).length === 10 && Object.keys(byTab).length === 10 && off.length === 0,
+      perBook.status === 200 && Object.keys(shelf).length === 11 && Object.keys(byTab).length === 11 && off.length === 0,
       `${perBook.status}; ${off.length} differ: ${off.slice(0, 8).join('; ')}`);
     check('and each tab\'s books add up to the tab\'s total in the index',
       perBook.status === 200 && short.length === 0, short.join('; '));
@@ -2451,6 +2451,64 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('the M.D.C.-being-with-hit-points fixture is unpublished again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
 
+// ── A Splicers character's gear (Splicers pp.9-12, p.164; sys-03 row 7) ──
+//
+// Splicers closes its gear list: a Splicers character takes Splicers, 'both'
+// and NULL gear, none of it metal unless its class is immune to the Nanobot
+// Plague (`nanobot_immune`), and gear its class grants passes whatever it is
+// (gearOffered in js/class-keys.js). Driven through the real create route on
+// two fixture classes and two fixture gear rows, all removed again below.
+{
+  const classMd = (id, extra) => ['---', `id: ${id}`, `name: ${id}`, 'system: splicers', 'source_book: fixture',
+    'category: occ', 'tags: []', ...extra, '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const cls = (id, extra) => "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + `VALUES ('${id}', '${id}', 'splicers', 'published', '` + classMd(id, extra).replace(/'/g, "''")
+    + "', 'regression', datetime('now'));\n";
+  const fixture = join(state, 'splicers-gear-fixture.sql');
+  writeFileSync(fixture,
+    "INSERT INTO gear (slug, name, system, metal) VALUES ('gear-probe-metal', 'Gear Probe Metal', 'splicers', 1);\n"
+    + "INSERT INTO gear (slug, name, system, metal) VALUES ('gear-probe-bone', 'Gear Probe Bone', 'splicers', 0);\n"
+    + "INSERT INTO gear (slug, name, system, metal) VALUES ('gear-probe-granted', 'Gear Probe Granted', 'splicers', 1);\n"
+    + cls('gear-probe-plagued', ['equipment_starting: [{ item_id: gear-probe-granted, qty: 1 }]'])
+    + cls('gear-probe-immune', ['nanobot_immune: true']), 'utf8');
+  const seeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', fixture]);
+  check('the Splicers gear fixture is seeded', seeded.status === 0, cleanErr(seeded.stderr || seeded.stdout || ''));
+
+  const list = (await api('GET', '/items')).body.items || [];
+  const id = (slug) => list.find((it) => it.slug === slug)?.id;
+  const rifts = list.find((it) => it.system === 'rifts');
+  check('/items carries each row\'s metal flag', list.length > 0 && list.every((it) => it.metal === 0 || it.metal === 1)
+    && list.find((it) => it.slug === 'gear-probe-metal')?.metal === 1, JSON.stringify(list[0]));
+
+  const as = (method, path, body) => apiAs('player2@example.com', method, path, body);
+  const make = (name, classId, slugs) => as('POST', '/characters', {
+    campaign_id: campaignId, name, class_id: classId, attributes: attrs, skills: [], pools: {},
+    items: slugs.map((s) => ({ item_id: s === 'rifts' ? rifts?.id : id(s), qty: 1 })) });
+  const refusedSlugs = (r) => (r.body.violations || []).filter((v) => v.rule === 'gear_not_offered')
+    .map((v) => v.slug).sort().join(', ');
+  const crafted = await make('Gear Probe Crafted', 'gear-probe-plagued', ['gear-probe-metal', 'rifts', 'gear-probe-bone']);
+  check('a plague-bound Splicers class is refused metal gear and another game\'s gear',
+    !!rifts && crafted.status === 422 && refusedSlugs(crafted) === ['gear-probe-metal', rifts.slug].sort().join(', '),
+    `${crafted.status}: ${refusedSlugs(crafted)}`);
+  const granted = await make('Gear Probe Granted', 'gear-probe-plagued', ['gear-probe-granted', 'gear-probe-bone']);
+  check('and created holding its own non-metal gear and the metal gear its class grants', granted.status === 201,
+    JSON.stringify(granted.body).slice(0, 300));
+  const immune = await make('Gear Probe Immune', 'gear-probe-immune', ['gear-probe-metal', 'gear-probe-bone']);
+  check('a nanobot_immune class is created holding metal gear', immune.status === 201,
+    JSON.stringify(immune.body).slice(0, 300));
+  const immuneRifts = await make('Gear Probe Immune Rifts', 'gear-probe-immune', ['rifts']);
+  check('and is still refused another game\'s gear', immuneRifts.status === 422 && refusedSlugs(immuneRifts) === rifts?.slug,
+    JSON.stringify(immuneRifts.body).slice(0, 300));
+
+  const cleanup = join(state, 'splicers-gear-cleanup.sql');
+  writeFileSync(cleanup,
+    "DELETE FROM character_items WHERE gear_slug LIKE 'gear-probe-%';\n"
+    + "DELETE FROM gear WHERE slug LIKE 'gear-probe-%';\n"
+    + "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('gear-probe-plagued', 'gear-probe-immune');\n", 'utf8');
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cleanup]);
+  check('the Splicers gear fixture is removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
 // ── Chi and the martial art forms studied (migration 099) ──
 //
 // Ninjas & Superspies' third pool and the forms a character studies are four
@@ -2560,6 +2618,112 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const maCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', maCleanup]);
   check('the martial-arts fixture is unpublished and its forms removed', maCleaned.status === 0,
     cleanErr(maCleaned.stderr || ''));
+}
+
+// ── A Splicer's constructs and their Bio-E (migration 102) ──
+//
+// `characters.bio_e` holds each construct's metabolism, its Bio-E ledger per
+// level and the enhancements bought. A character is created carrying two and
+// read back through the sheet endpoint, so the INSERT, the column list and the
+// JSON decode are proved together; one created without it reads `[]`.
+//
+// Since plan sys-03 row 14 the create endpoint judges what each construct
+// bought (js/bio-e.js, against `bio_e_items`), which has no rows yet. So the
+// constructs are held by a fixture class that grows them, from two fixture
+// items, all three removed again below.
+{
+  const bioMd = ['---', 'id: bio-probe', 'name: Bio Probe', 'system: splicers', 'source_book: fixture',
+    'category: occ', 'tags: []',
+    'bio_e_pools: [{ construct: host-armor, dice: "1D6x10+100", per_level: "1D6" }, { construct: gorehound, dice: "1D6x10" }]',
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const bioFixture = join(state, 'bio-e-fixture.sql');
+  writeFileSync(bioFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + "VALUES ('bio-probe', 'Bio Probe', 'splicers', 'published', '" + bioMd.replace(/'/g, "''")
+    + "', 'regression', datetime('now'));\n"
+    + "INSERT INTO bio_e_items (slug, name, grp, cost, constructs, source_book) VALUES "
+    + "('fixture-claws', 'Fixture Claws', 'melee', 100, '[\"host-armor\"]', 'fixture'), "
+    + "('fixture-wings', 'Fixture Wings', 'flight', 40, NULL, 'fixture');\n", 'utf8');
+  const bioSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', bioFixture]);
+  check('the Bio-E fixture class and items are seeded', bioSeeded.status === 0,
+    cleanErr(bioSeeded.stderr || bioSeeded.stdout || ''));
+  const bioBody = (extra) => ({
+    campaign_id: campaignId, name: 'Bio-E Probe', class_id: 'bio-probe', attributes: attrs, skills: [],
+    abilities: [], pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 }, ...extra,
+  });
+  const constructs = [
+    { construct: 'host-armor', metabolism: 'Carnivore',
+      ledger: [{ level: 1, rolled: 160, spent: 140, banked: 20 }, { level: 2, rolled: 10, spent: 30, banked: 0 }],
+      items: [{ slug: 'fixture-claws', count: 1, level: 1 }, { slug: 'fixture-wings', count: 1, level: 1 }] },
+    { construct: 'gorehound', metabolism: null, ledger: [], items: [] },
+  ];
+  const made = await api('POST', '/characters', bioBody({ bio_e: constructs }));
+  check('a character holding two constructs and their Bio-E is created', made.status === 201,
+    JSON.stringify(made.body).slice(0, 300));
+  const overspent = await api('POST', '/characters', bioBody({ name: 'Bio-E Overspent',
+    bio_e: [{ ...constructs[0], ledger: [{ level: 1, rolled: 120, spent: 120, banked: 0 }] }] }));
+  check('and the same items on a Host Armor that rolled 120 are refused, the rule named',
+    overspent.status === 422 && (overspent.body.violations || []).some((v) => v.rule === 'bio_e'),
+    JSON.stringify(overspent.body).slice(0, 300));
+  const elsewhere = await api('POST', '/characters', bioBody({ name: 'Bio-E Elsewhere', class_id: cls.id,
+    skills: occSkills, bio_e: constructs }));
+  check('and the same constructs on a class that grows none are refused',
+    elsewhere.status === 422 && (elsewhere.body.violations || []).some((v) => v.rule === 'bio_e'),
+    JSON.stringify(elsewhere.body).slice(0, 300));
+  const c = (await api('GET', `/characters/${made.body?.id}`)).body?.character;
+  check('and its bio_e reads back whole: both constructs, the ledger and the items, in order',
+    JSON.stringify(c?.bio_e) === JSON.stringify(constructs), JSON.stringify(c?.bio_e).slice(0, 400));
+
+  const plain = await api('POST', '/characters', bioBody({ name: 'No Bio-E' }));
+  const p = (await api('GET', `/characters/${plain.body?.id}`)).body?.character;
+  check('a character without constructs reads bio_e as an EMPTY ARRAY',
+    plain.status === 201 && Array.isArray(p?.bio_e) && p.bio_e.length === 0,
+    JSON.stringify({ status: plain.status, bio_e: p?.bio_e }));
+
+  // A level-up on the sheet rolls each construct's Bio-E for the level and
+  // banks it, nothing spent (plan sys-03 row 15b): level-confirm stores it.
+  // The fixture's Host Armor grows 1D6 a level and its Gorehound nothing.
+  const atOne = [
+    { construct: 'host-armor', metabolism: 'Carnivore', ledger: [{ level: 1, rolled: 160, spent: 140, banked: 20 }],
+      items: [{ slug: 'fixture-claws', count: 1, level: 1 }, { slug: 'fixture-wings', count: 1, level: 1 }] },
+    { construct: 'gorehound', metabolism: null, ledger: [{ level: 1, rolled: 30, spent: null, banked: 30 }], items: [] },
+  ];
+  const climber = await api('POST', '/characters', bioBody({ name: 'Bio-E Climber', bio_e: atOne }));
+  await api('POST', `/characters/${climber.body?.id}/xp`, { total: 2000 });
+  const climbed = await api('POST', `/characters/${climber.body?.id}/level-confirm`, { to_level: 2, pools: {}, picks: [] });
+  const after = (await api('GET', `/characters/${climber.body?.id}`)).body?.character;
+  const armorAt2 = after?.bio_e?.[0]?.ledger?.[1];
+  check('a level-up from the sheet stores a new Bio-E row for the Host Armor, rolled on 1D6, banked and unspent',
+    climber.status === 201 && climbed.status === 200 && after?.level === 2 && after?.bio_e?.[0]?.ledger?.length === 2
+      && armorAt2?.level === 2 && armorAt2.rolled >= 1 && armorAt2.rolled <= 6 && armorAt2.spent === null
+      && armorAt2.banked === 20 + armorAt2.rolled,
+    JSON.stringify({ status: climbed.status, body: climbed.body?.error, bio_e: after?.bio_e }).slice(0, 500));
+  check('and keeps what each construct held before: the level-1 rows, the items, the Gorehound as it was',
+    JSON.stringify(after?.bio_e?.[0]?.ledger?.[0]) === JSON.stringify(atOne[0].ledger[0])
+      && JSON.stringify(after?.bio_e?.[0]?.items) === JSON.stringify(atOne[0].items)
+      && JSON.stringify(after?.bio_e?.[1]) === JSON.stringify(atOne[1]),
+    JSON.stringify(after?.bio_e).slice(0, 500));
+  check('and the level\'s history records the Bio-E it rolled',
+    climbed.body?.changes?.bio_e?.[0]?.construct === 'host-armor'
+      && climbed.body.changes.bio_e[0].rolled?.[0]?.level === 2,
+    JSON.stringify(climbed.body?.changes?.bio_e));
+
+  for (const [why, bad] of [
+    ['a bio_e that is not a list', { construct: 'host-armor' }],
+    ['a construct with no name', [{ metabolism: 'Feeder' }]],
+    ['a ledger level that is not a whole number', [{ construct: 'host-armor', ledger: [{ level: 'one' }] }]],
+    ['an item with no slug', [{ construct: 'host-armor', items: [{ count: 1 }] }]],
+  ]) {
+    const r = await api('POST', '/characters', bioBody({ name: 'Bad Bio-E', bio_e: bad }));
+    check(`create refuses ${why}`, r.status === 400 && /bio_e/.test(r.body?.error || ''),
+      JSON.stringify(r.body).slice(0, 200));
+  }
+
+  const bioCleanup = join(state, 'bio-e-cleanup.sql');
+  writeFileSync(bioCleanup, "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'bio-probe';\n"
+    + "DELETE FROM bio_e_items WHERE slug IN ('fixture-claws', 'fixture-wings') AND source_book = 'fixture';\n", 'utf8');
+  const bioCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', bioCleanup]);
+  check('the Bio-E fixture class is unpublished and its items removed', bioCleaned.status === 0,
+    cleanErr(bioCleaned.stderr || ''));
 }
 
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
@@ -4780,6 +4944,66 @@ check('and none of them with ?mine=1',
   check('the creature fixtures are removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
 
+// ── Splicers' Bio-E enhancements in the Codex (migration 101) ───────────────
+//
+// Shown before any builder offers them (Splicers survey Q2, 2026-12-20). The
+// rows are written out of the book's group order (melee, then defense, then
+// sensory), so the order the route sends is the route's own. `requires` and
+// `replaces` are slugs in the table and must arrive as names; one names a slug
+// no row holds, which must say so rather than pass for a name.
+{
+  const exec = (name, sql) => {
+    const file = join(state, name);
+    writeFileSync(file, sql);
+    return wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', file]);
+  };
+  const seeded = exec('bio-e-fixture.sql', [
+    "INSERT INTO bio_e_items (slug, name, grp, cost, step_cost, cap, unit, constructs, metabolisms,",
+    "  requires, replaces, damage, description, source_book, page) VALUES",
+    "  ('fixture-bio-claws', 'Fixture Claws', 'melee', 15, NULL, NULL, NULL, '[\"host-armor\"]', NULL,",
+    "   '[\"fixture-bio-armor\",\"fixture-bio-gone\"]', 'fixture-bio-eyes', '2D6 M.D.', 'Fixture claws.', 'Splicers p.97', 97),",
+    "  ('fixture-bio-armor', 'Fixture Armor', 'defense', 5, 5, 10, 'per 10 M.D.C.', NULL, '{\"except\":[\"fixture\"]}',",
+    "   NULL, NULL, NULL, NULL, 'Splicers p.80', 80),",
+    "  ('fixture-bio-eyes', 'Fixture Eyes', 'sensory', 10, NULL, NULL, NULL, NULL, NULL,",
+    "   NULL, NULL, NULL, NULL, 'Splicers p.78', 78);",
+  ].join('\n'));
+  check('Bio-E enhancements can be written to a database built from nothing',
+    seeded.status === 0, cleanErr(seeded.stderr || ''));
+
+  const index = await api('GET', '/codex?section=index');
+  const codex = await api('GET', '/codex?section=bio-e');
+  const rows = codex.body?.['bio-e'] || [];
+  check('the codex serves Bio-E enhancements as a section, and counts them',
+    codex.status === 200 && index.body.counts?.['bio-e'] === rows.length && rows.length >= 3,
+    `${codex.status}; index ${index.body.counts?.['bio-e']}, section ${rows.length}`);
+  // Grouped: each group is one run, and the runs are in the book's order.
+  const order = ['sensory', 'defense', 'anatomical', 'limb', 'legs', 'flight', 'tail', 'melee',
+    'ranged', 'light-cell', 'ranged-upgrade'];
+  const runs = rows.map((r) => r.grp).filter((g, i, a) => g !== a[i - 1]);
+  check('grouped by the book\'s group, each group once and in the order Splicers prints them',
+    new Set(runs).size === runs.length && runs.every((g, i) => i === 0 || order.indexOf(g) > order.indexOf(runs[i - 1]))
+      && rows.filter((r) => r.slug.startsWith('fixture-bio-')).map((r) => r.slug).join() === 'fixture-bio-eyes,fixture-bio-armor,fixture-bio-claws',
+    runs.join(', '));
+  const claws = rows.find((r) => r.slug === 'fixture-bio-claws');
+  const armor = rows.find((r) => r.slug === 'fixture-bio-armor');
+  check('with its cost, step and cap as stored, for the page to print',
+    armor?.cost === 5 && armor?.step_cost === 5 && armor?.cap === 10 && armor?.unit === 'per 10 M.D.C.'
+      && claws?.step_cost === null && claws?.cap === null, JSON.stringify(armor));
+  check('and what it requires and replaces by NAME, a slug no row holds named as missing',
+    JSON.stringify(claws?.requires) === JSON.stringify([{ slug: 'fixture-bio-armor', name: 'Fixture Armor' },
+      { slug: 'fixture-bio-gone', name: null }])
+      && JSON.stringify(claws?.replaces) === JSON.stringify({ slug: 'fixture-bio-eyes', name: 'Fixture Eyes' })
+      && armor?.replaces === null && JSON.stringify(armor?.requires) === '[]',
+    JSON.stringify({ requires: claws?.requires, replaces: claws?.replaces }));
+  check('its JSON decoded, filed under Splicers and its book, its text along',
+    JSON.stringify(claws?.constructs) === '["host-armor"]' && JSON.stringify(armor?.metabolisms) === '{"except":["fixture"]}'
+      && claws?.system === 'splicers' && claws?.book === 'splicers' && claws?.description === 'Fixture claws.',
+    JSON.stringify({ constructs: claws?.constructs, system: claws?.system, book: claws?.book }));
+
+  const cleaned = exec('bio-e-cleanup.sql', "DELETE FROM bio_e_items WHERE slug LIKE 'fixture-bio-%';\n");
+  check('the Bio-E fixtures are removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
 // UI-AUDIT F52: the table's rest rates live on the campaign, set by its G.M.
 // A zero is dropped, a pool that is not one is refused, and null clears.
 {
@@ -6276,6 +6500,7 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     talents: ['talents', 'name'],
     martialArtPowers: ['martial_art_powers', 'name'],
     martialArtForms: ['martial_art_forms', 'name'],
+    bioEItems: ['bio_e_items', 'slug'],
     // Keyed on `key`, not `name`: a Morphus entry's name repeats across tables
     // (migration 068), so a retired name would match rows in other tables.
     morphus: ['morphus_characteristics', 'key'],

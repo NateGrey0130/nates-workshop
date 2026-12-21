@@ -1,5 +1,5 @@
 // The codex — every spell, psionic power, piece of gear, vessel, skill, class,
-// Talent and super ability, and what each one is. SECTIONS below is the list;
+// Talent, super ability and Bio-E enhancement, and what each one is. SECTIONS below is the list;
 // this sentence has gone stale before.
 //
 // Read-only by construction: this file makes only GETs and has no write path to
@@ -309,7 +309,58 @@ const SECTIONS = [
                    r.allies && `Allies: ${r.allies}`, r.enemies && `Enemies: ${r.enemies}`],
     hay: (r) => `${r.name} ${r.category || ''} ${r.habitat || ''} ${r.source_book || ''}`,
   },
+  // Splicers' Bio-E enhancements (migration 101), shown before any builder
+  // offers them (Splicers survey Q2, 2026-12-20). The route sends them in the
+  // book's group order, so the catalog order IS the book's, and the group is
+  // the meta line, so the group menu is the book's eleven groups. The cost
+  // slot is Bio-E: what the first purchase costs, then what each further step
+  // costs and the most steps the book allows (bioECost).
+  {
+    id: 'bio-e',
+    groupNoun: 'group',
+    label: 'Bio-E',
+    key: (r) => String(r.slug).toLowerCase(),
+    title: (r) => r.name,
+    meta: (r) => BIO_E_GROUP[r.grp] || r.grp || '',
+    cost: (r) => bioECost(r),
+    stats: (r) => [['Cost', bioECost(r)], ['Each purchase', r.unit], ['Damage', r.damage],
+                   ['Who may buy it', (r.constructs || []).map(constructLabel).join(', ')],
+                   ['Metabolism', metabolismLine(r.metabolisms)],
+                   ['Requires', bioENames(r.requires)], ['Replaces', bioENames(r.replaces ? [r.replaces] : [])]],
+    notes: () => [],
+    hay: (r) => `${r.name} ${BIO_E_GROUP[r.grp] || r.grp || ''} ${r.source_book || ''}`,
+  },
 ];
+
+// The Bio-E groups as a reader knows them, in the book's order.
+const BIO_E_GROUP = {
+  sensory: 'Sensory', defense: 'Defense', anatomical: 'Anatomical', limb: 'Limbs', legs: 'Legs',
+  flight: 'Flight', tail: 'Tail', melee: 'Melee weapons', ranged: 'Ranged weapons',
+  'light-cell': 'Light cells', 'ranged-upgrade': 'Ranged upgrades',
+};
+// "10 Bio-E (+5 each, max 3)": the first purchase, then each further step and
+// the cap, each only when the book prints it. A step with no cap prints none,
+// and a cap with no step is a count of instances.
+function bioECost(r) {
+  if (r.cost == null) return '';
+  const more = [r.step_cost != null && `+${r.step_cost} each`, r.cap != null && `max ${r.cap}`].filter(Boolean);
+  return `${r.cost} Bio-E${more.length ? ` (${more.join(', ')})` : ''}`;
+}
+// `requires` and `replaces` arrive as { slug, name } (the route resolves them);
+// a slug no row holds has no name, and says so rather than passing for one.
+function bioENames(list) {
+  return (list || []).map((x) => x.name || `${x.slug} (not in the catalog)`).join(', ');
+}
+// "host-armor" -> "Host Armor".
+function constructLabel(slug) {
+  return String(slug).split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+function metabolismLine(m) {
+  if (!m || typeof m !== 'object') return '';
+  if (Array.isArray(m.only) && m.only.length) return `Only ${m.only.join(', ')}`;
+  if (Array.isArray(m.except) && m.except.length) return `Any but ${m.except.join(', ')}`;
+  return '';
+}
 
 // A notable NPC's eight attributes on one line, in the sheet's order and with
 // the book's abbreviations.
@@ -873,6 +924,7 @@ const SORT_EXTRA = {
   skills: [['base', 'Base %', (r) => (r.base ? Number(r.base) : null)]],
   notables: [['level', 'Level', (r) => r.level]],
   talents: [['acquire', 'Cost to acquire', (r) => r.acquire_ppe]],
+  'bio-e': [['cost', 'Bio-E cost', (r) => r.cost]],
 };
 
 function lowest(vals) {

@@ -17,7 +17,8 @@
 
 import { relatedAllowance, validateCharacter, storedNumberProblems }
   from '../../../../functions/api/character-creator/_lib/validate-character.js';
-import { categoryAllows, namedByOnly, secondaryCategoriesFor } from '../../js/parser.js';
+import { categoryAllows, namedByOnly, secondaryCategoriesFor, parseClassMarkdown, combineClasses }
+  from '../../js/parser.js';
 import { skillGrantsFor } from '../../js/leveling.js';
 import { generateNpc } from '../../js/npc-generate.js';
 import { evalDice, rollAttribute, poolFormulaBounds, diceBounds, attributeCeiling, isAttributeExpr,
@@ -29,10 +30,10 @@ import * as classKeys from '../../js/class-keys.js';
 import { powerGrantsFor } from '../../../../functions/api/character-creator/_lib/power-picks.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { appDir, check, section, wantSection } from '../harness.mjs';
+import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['Character validation', 'Creation validation', 'Games without psionics or magic',
-  'Secondary skills a game bars'];
+  'Secondary skills a game bars', 'Gear a game closes', 'Bio-E bought at creation'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -744,6 +745,175 @@ section('Secondary skills a game bars');
   } catch (err) { npcSecondary = `threw: ${err.message}`; }
   check('splicers: a generated NPC\'s Secondary skills, level one and level two, are all allowed ones',
     npcSecondary === names([...ALLOWED, row('Sing', 'Domestic')]), npcSecondary);
+}
+
+section('Gear a game closes');
+{
+  // A catalog of every shape the rule tells apart: own-game metal and not,
+  // 'both' and NULL rows, metal among them, and two other games' gear.
+  const gear = (id, slug, system, metal = 0) => ({ id, slug, name: slug, system, metal });
+  const CATALOG = [
+    gear(1, 'bone-blade', 'splicers'), gear(2, 'rail-gun', 'splicers', 1),
+    gear(3, 'rope', 'both'), gear(4, 'iron-pot', 'both', 1), gear(5, 'canteen', null),
+    gear(6, 'nails', null, 1), gear(7, 'vibro-blade', 'rifts'), gear(8, 'longsword', 'palladium-fantasy'),
+  ];
+  const ids = (rows) => rows.map((r) => r.slug).sort().join(', ');
+  const plagued = { id: 'splicer-occ', name: 'Splicer', system: 'splicers' };
+  const immune = { ...plagued, id: 'technojacker', name: 'Technojacker', nanobot_immune: true };
+  const { gearOffered, grantedGearSlugs, CLOSED_GEAR_SYSTEMS } = classKeys;
+
+  check('splicers is the one closed-gear game', JSON.stringify(CLOSED_GEAR_SYSTEMS) === '["splicers"]');
+  check('splicers: a plague-bound class is offered its own, both and NULL gear, none of it metal',
+    ids(CATALOG.filter((r) => gearOffered(r, plagued))) === 'bone-blade, canteen, rope',
+    ids(CATALOG.filter((r) => gearOffered(r, plagued))));
+  check('splicers: a nanobot_immune class is offered the metal rows as well, still no other game\'s',
+    ids(CATALOG.filter((r) => gearOffered(r, immune))) === 'bone-blade, canteen, iron-pot, nails, rail-gun, rope',
+    ids(CATALOG.filter((r) => gearOffered(r, immune))));
+  check('every other game is offered the whole catalog, as before',
+    ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited', 'dead-reign', 'beyond-the-supernatural',
+      'ninjas-and-superspies', undefined].every((system) => CATALOG.every((r) => gearOffered(r, { system }))));
+
+  // The wizard's picker: gearOnOffer cut out of app.js and run.
+  const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+  const from = app.indexOf('function gearOnOffer()');
+  const end = from === -1 ? -1 : app.indexOf('\n}', from);
+  const src = end === -1 ? null : app.slice(from, end + 2);
+  const offer = (cls) => (src
+    ? new Function('S', 'gearOffered', `${src}\nreturn gearOnOffer();`)({ items: CATALOG, cls }, gearOffered)
+    : []);
+  check('the wizard\'s gear picker can be cut out of app.js', !!src);
+  check('splicers: the wizard\'s Equipment picker offers no other game\'s gear and no metal',
+    ids(offer(plagued)) === 'bone-blade, canteen, rope', ids(offer(plagued)));
+  check('rifts: the wizard\'s Equipment picker is unchanged', offer({ system: 'rifts' }).length === CATALOG.length);
+  check('the Equipment step lists, filters and adds from that picker, not the raw catalog',
+    /const offered = gearOnOffer\(\);/.test(app) && /lone: only\(Picker\.filter\(gearOnOffer\(\)/.test(app)
+    && /function addCatalog\(\) \{\n  const item = gearOnOffer\(\)\.find/.test(app.replace(/\r\n/g, '\n')));
+  check('and granted gear still resolves against the whole catalog (findItem)',
+    /function findItem\(slug\) \{[^}]*S\.items\.find/.test(app));
+
+  // The create validator.
+  const picked = (...slugs) => slugs.map((s) => ({ item_id: CATALOG.find((r) => r.slug === s).id, qty: 1 }));
+  const refused = (cls, items, gearRedirects = {}) => validateCharacter({ ...legal, cls: { ...vCls, ...cls },
+    items, gearRows: CATALOG, gearRedirects }).violations
+    .filter((v) => v.rule === 'gear_not_offered').map((v) => v.slug).sort().join(', ');
+  const ALL = CATALOG.map((r) => r.slug);
+  check('splicers: the validator refuses another game\'s gear and metal, and nothing else',
+    refused(plagued, picked(...ALL)) === 'iron-pot, longsword, nails, rail-gun, vibro-blade',
+    refused(plagued, picked(...ALL)));
+  check('splicers: a nanobot_immune class may hold metal, never another game\'s gear',
+    refused(immune, picked(...ALL)) === 'longsword, vibro-blade', refused(immune, picked(...ALL)));
+  const granting = { ...plagued, equipment_starting: [{ item_id: 'rail-gun' }, { choose: 1, from: ['old-sword', 'rope'] }] };
+  check('gear the class grants passes, a fixed item or a choice\'s option through a redirect',
+    refused(granting, picked('rail-gun', 'vibro-blade'), { 'old-sword': 'vibro-blade' }) === '',
+    refused(granting, picked('rail-gun', 'vibro-blade'), { 'old-sword': 'vibro-blade' }));
+  check('grantedGearSlugs names fixed items, choice options and their redirect targets',
+    [...grantedGearSlugs(granting, { 'old-sword': 'vibro-blade' })].sort().join(', ')
+      === 'old-sword, rail-gun, rope, vibro-blade');
+  check('rifts: the validator refuses no gear', refused({ system: 'rifts' }, picked(...ALL)) === '');
+  check('and judges nothing when the caller sends no gear rows',
+    validateCharacter({ ...legal, cls: { ...vCls, ...plagued }, items: picked(...ALL) }).violations
+      .every((v) => v.rule !== 'gear_not_offered'));
+
+  // The flag itself.
+  const md = (lines) => parseClassMarkdown(['---', 'id: x', 'name: X', 'system: splicers',
+    'source_book: B p.1', 'category: occ', ...lines, '---', ''].join('\n'));
+  const ok = md(['nanobot_immune: true']);
+  check('nanobot_immune parses as a flag', ok.ok && ok.data.nanobot_immune === true, ok.errors.join('; '));
+  check('and may only be true', md(['nanobot_immune: yes']).errors.some((e) => /^nanobot_immune is a flag/.test(e)));
+  check('and warns on a game that closes no gear',
+    parseClassMarkdown('---\nid: x\nname: X\nsystem: rifts\nsource_book: B p.1\ncategory: occ\nnanobot_immune: true\n---\n')
+      .warnings.some((w) => /^nanobot_immune is read only in splicers/.test(w)));
+  check('an immune occupation makes its race-and-occupation pair immune',
+    combineClasses({ id: 'r', name: 'R', category: 'rcc', system: 'splicers' },
+      { id: 'o', name: 'O', category: 'occ', system: 'splicers', nanobot_immune: true }).nanobot_immune === true);
+}
+
+// ---------- Bio-E bought at creation (plan sys-03-splicers-code, row 14) ----------
+// A crafted create cannot buy what the wizard's Bio-E step would refuse: the
+// validator judges `bio_e` with js/bio-e.js. SYNTHETIC rows in migration 101's
+// shape, never book rows, so a data fix cannot move these checks.
+section('Bio-E bought at creation');
+{
+  const row = (slug, grp, cost, extra = {}) => ({ slug, name: slug, grp, cost, step_cost: null, cap: null,
+    constructs: null, metabolisms: null, requires: null, replaces: null, ...extra });
+  const ROWS = [
+    row('t-eyes', 'sensory', 10, { constructs: '["host-armor","war-mount"]' }),
+    row('t-plates', 'defense', 20, { step_cost: 5, cap: 3 }),
+    row('t-sun', 'light-cell', 30, { constructs: '["host-armor"]', metabolisms: '{"only":["Photosynthetic"]}' }),
+    row('t-gun', 'ranged', 40, { constructs: '["host-armor"]', requires: '["t-eyes"]' }),
+    row('t-gun-mk2', 'ranged', 25, { constructs: '["host-armor"]', replaces: 't-gun' }),
+    row('t-horn', 'melee', 15, { cap: 1 }),
+  ];
+  const splicer = { ...vCls, name: 'Test Splicer', system: 'splicers', bio_e_pools: [
+    { construct: 'host-armor', dice: '1d6x10', count: 1 },
+    { construct: 'war-mount', dice: '1d6x10', count: 1, groups: ['defense', 'sensory'] },
+  ] };
+  const it = (slug, extra = {}) => ({ slug, count: 1, level: 1, ...extra });
+  const armor = (items, extra = {}) => ({ construct: 'host-armor', metabolism: 'Photosynthetic',
+    ledger: [{ level: 1, rolled: 100, spent: null, banked: null }], items, ...extra });
+  const mount = (items, extra = {}) => ({ construct: 'war-mount', metabolism: null,
+    ledger: [{ level: 1, rolled: 40, spent: null, banked: null }], items, ...extra });
+  const GOOD = [armor([it('t-eyes'), it('t-sun'), it('t-gun')]), mount([it('t-plates'), it('t-eyes')])];
+  const judge = (bioE, o = {}) => validateCharacter({ ...legal, cls: splicer, bioE, bioERows: ROWS, ...o })
+    .violations.filter((v) => v.rule === 'bio_e');
+  const says = (bioE, re) => {
+    const found = judge(bioE);
+    return [found.length === 1 && re.test(found[0].message), found.map((v) => v.message).join(' | ') || 'saved'];
+  };
+
+  check('a build the rules allow saves: 80 of 100 at creation and 30 of 40, prerequisite held',
+    judge(GOOD).length === 0, judge(GOOD).map((v) => v.message).join(' | '));
+  check('and so does a character holding no constructs at all', judge([]).length === 0);
+
+  check('overspend: 115 Bio-E of items on a construct that rolled 100 is refused',
+    ...says([armor([it('t-eyes'), it('t-sun'), it('t-gun'), it('t-plates'), it('t-horn')])],
+      /level 1 has 100 Bio-E left; this costs 115/));
+  check('overspend: the ledger\'s own spent and banked cannot hide it (the items are the truth)',
+    ...says([armor([it('t-eyes'), it('t-sun'), it('t-gun'), it('t-plates'), it('t-horn')],
+      { ledger: [{ level: 1, rolled: 100, spent: 0, banked: 100 }] })], /Bio-E left/));
+
+  check('wrong construct: one the class does not grow is refused',
+    ...says([...GOOD, mount([], { construct: 'wing-pack' })], /Test Splicer grows no Wing Pack/));
+  check('wrong construct: a second Host Armor where the class grows one is refused',
+    ...says([...GOOD, armor([])], /grows 1 Host Armor at level 1; this character holds more/));
+  check('wrong construct: an item not offered to it is refused',
+    ...says([mount([it('t-gun')])], /t-gun is not offered to a war-mount/));
+  check('wrong construct: an item outside its pool\'s groups is refused',
+    ...says([mount([it('t-horn')])], /a war-mount buys no melee features/));
+  check('an item the catalog lacks is refused by name',
+    ...says([armor([it('t-nothing')])], /t-nothing is not in the Bio-E catalog/));
+
+  check('wrong metabolism: a Photosynthetic-only item on a Carnivore is refused',
+    ...says([armor([it('t-sun')], { metabolism: 'Carnivore' })], /t-sun needs a Photosynthetic metabolism/));
+  check('wrong metabolism: one the game does not print is refused',
+    ...says([armor([], { metabolism: 'Granite' })], /Granite is not a metabolism/));
+  check('wrong metabolism: a metabolism on a construct that takes none is refused',
+    ...says([mount([], { metabolism: 'Carnivore' })], /a War Mount takes no metabolism/));
+
+  check('missing requires: a gun without the eyes it needs is refused',
+    ...says([armor([it('t-gun')])], /t-gun needs t-eyes first/));
+
+  check('past cap: four plates where the cap is three are refused',
+    ...says([armor([it('t-plates', { count: 4 })])], /t-plates is at its most \(3\)/));
+  check('past cap: the count is summed when one item is split across two entries',
+    ...says([armor([it('t-horn'), it('t-horn')])], /t-horn is at its most \(1\)/));
+  check('a second of an item bought once is refused',
+    ...says([armor([it('t-sun', { count: 2 })])], /t-sun is bought once/));
+
+  check('upgrade at creation: a chain step that replaces another is refused',
+    ...says([armor([it('t-eyes'), it('t-gun-mk2')])], /t-gun-mk2 is an upgrade, and nothing is upgraded at creation/));
+  check('upgrade at creation: a further step of a stepped item is refused',
+    ...says([armor([it('t-plates', { count: 2 })])], /t-plates is an upgrade/));
+  check('an item dated to a later level than the construct\'s creation is refused',
+    ...says([armor([it('t-eyes', { level: 2 })], { ledger: [{ level: 1, rolled: 100 }, { level: 2, rolled: 10 }] })],
+      /dated level 2; creation buys at the level the Host Armor was grown \(1\)/));
+
+  check('nothing is judged when the caller sends no bio_e_items rows',
+    validateCharacter({ ...legal, cls: splicer, bioE: [armor([it('t-nothing')])] }).violations
+      .every((v) => v.rule !== 'bio_e'));
+  const create = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'characters.js'), 'utf8');
+  check('the create endpoint hands the validator its bio_e and the rows those items name',
+    /bioE: bioE\.list,\s*\n\s*bioERows: cls \? await loadBioERows\(env, bioE\.list\) : null,/.test(create.replace(/\r\n/g, '\n')));
 }
 
 }

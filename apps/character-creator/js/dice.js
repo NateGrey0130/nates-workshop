@@ -324,6 +324,59 @@ export function fixedFormulaValue(expr, attrs = {}) {
   return b && b.min === b.max ? b.min : null;
 }
 
+// A SUM of terms, every one of them read: `M.E.+P.E.+3D6x10`, `2D4x10+20`,
+// `6D6+36`. Splicers states a construct's Bio-E this way (pp.143-164), and
+// poolBaseWith above cannot carry it: it reads ONE attribute and the first
+// dice, so `M.E.+P.E.+3D6x10` rolled M.E. plus the dice and lost the P.E.
+// without a word. A separate grammar rather than a change to that one, which
+// every pool of every class reads.
+//
+// A term is dice (`3D6`, `2D4x10`), a whole number, or an attribute (`P.E.`,
+// `PE`, `Spd`), each with its own sign. Null when any term cannot be read or
+// names an attribute `attrs` has no number for: a formula half-read is the
+// silent failure this exists to stop.
+const SUM_TERM_DICE = /^(\d+)d(\d+)(?:x(\d+))?$/i;
+function sumFormulaWith(expr, attrs, die) {
+  if (typeof expr === 'number') return Number.isInteger(expr) ? expr : null;
+  if (typeof expr !== 'string' || !expr.trim()) return null;
+  const terms = expr.replace(/\s+/g, '').split(/(?=[+-])/);
+  let total = 0;
+  for (const raw of terms) {
+    const neg = raw.startsWith('-');
+    const body = raw.replace(/^[+-]/, '');
+    let v = null;
+    const dm = body.match(SUM_TERM_DICE);
+    if (dm) {
+      // A negative term's floor is its dice at their ceiling, and the other
+      // way round, so the die is asked for the opposite end.
+      const sides = +dm[2];
+      v = 0;
+      for (let i = 0; i < +dm[1]; i++) v += die(sides, neg);
+      if (dm[3]) v *= +dm[3];
+    } else if (/^\d+$/.test(body)) {
+      v = +body;
+    } else {
+      const key = body.replace(/\./g, '').toUpperCase();
+      const attr = ATTRIBUTES.find((a) => a.toUpperCase() === key);
+      if (attr && typeof attrs?.[attr] === 'number') v = attrs[attr];
+    }
+    if (v == null) return null;
+    total += neg ? -v : v;
+  }
+  return total;
+}
+
+export function rollSumFormula(expr, attrs = {}) {
+  return sumFormulaWith(expr, attrs, (sides) => d(sides));
+}
+
+// { min, max }, or null when rollSumFormula would return null.
+export function sumFormulaBounds(expr, attrs = {}) {
+  const min = sumFormulaWith(expr, attrs, (sides, neg) => (neg ? sides : 1));
+  if (min == null) return null;
+  return { min, max: sumFormulaWith(expr, attrs, (sides, neg) => (neg ? 1 : sides)) };
+}
+
 function poolBaseWith(expr, attrs, die) {
   if (expr == null) return null;
   if (typeof expr === 'number') return expr;

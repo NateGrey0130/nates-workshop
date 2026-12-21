@@ -590,6 +590,11 @@ import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs
 import { run as skillRuleChecks } from './checks/skill-rules.mjs';
 import { run as mosTotemChecks } from './checks/mos-totem.mjs';
 import { run as chiPoolChecks } from './checks/chi-pool.mjs';
+import { run as bioEPoolChecks } from './checks/bio-e-pools.mjs';
+import { run as bioERuleChecks } from './checks/bio-e-rules.mjs';
+import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
+import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
+import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
@@ -1768,7 +1773,7 @@ section('Wizard steps');
     ?.match(/'([^']+)'/g)?.map((x) => x.slice(1, -1)) || [];
 
   check('STEPS is found in app.js', steps.length > 0);
-  check('twelve steps', steps.length === 12, String(steps.length));
+  check('thirteen steps', steps.length === 13, String(steps.length));
   // The whole point of PR 13: the race is chosen, then the dice are rolled,
   // then the occupation is chosen against a stat block that already exists.
   check('Race comes before Attributes',
@@ -1798,13 +1803,19 @@ section('Wizard steps');
     !/goStep\(\s*\d+\s*\)/.test(src.replace(/^\s*\/\/.*$/gm, '')));
 
   const version = Number(src.match(/const STEPS_VERSION = (\d+);/)?.[1]);
-  check('the step list carries a version', version === 5, String(version));
+  check('the step list carries a version', version === 6, String(version));
 
   // Martial Arts (plan sys-04 row 10) reads the skills held, for a Hand to Hand
   // row a form replaces, and comes before Equipment.
   check('Martial Arts comes right after Skills',
     steps.indexOf('Martial Arts') === steps.indexOf('Skills') + 1);
   check('and before Equipment', steps.indexOf('Martial Arts') < steps.indexOf('Equipment'));
+  // Bio-E (plan sys-03 row 13) spends a Splicer's constructs; it is keyed
+  // ST.BIO_E, so the hyphen must fold to an underscore as a space does.
+  check('Bio-E comes right after Martial Arts, and right before Equipment',
+    steps.indexOf('Bio-E') === steps.indexOf('Martial Arts') + 1
+      && steps.indexOf('Equipment') === steps.indexOf('Bio-E') + 1);
+  check('and its key is ST.BIO_E', /replace\(\/\[ -\]\/g, '_'\)/.test(src) && /ST\.BIO_E\b/.test(src));
 
   // Each version is ONE insertion and the migrations chain, so a version-1
   // draft runs through both. Off by one here resumes every in-flight draft
@@ -1846,6 +1857,13 @@ section('Wizard steps');
   check('a v4 Equipment step shifts by one', migrate(6, 4) === steps.indexOf('Equipment'));
   check('a v4 Review step lands on Review', migrate(10, 4) === steps.indexOf('Review'));
 
+  // From version 5 - the twelve-step list, before Bio-E existed: System, Race,
+  // Attributes, Occupation, Morphus, Skills, Martial Arts, Equipment, Powers,
+  // Advancement, Details, Review.
+  check('a v5 Martial Arts step does not move', migrate(6, 5) === steps.indexOf('Martial Arts'));
+  check('a v5 Equipment step shifts by one', migrate(7, 5) === steps.indexOf('Equipment'));
+  check('a v5 Review step lands on Review', migrate(11, 5) === steps.indexOf('Review'));
+
   // A migrated draft must not land on a step that did not exist when it was
   // saved: there is nothing on it the draft could have filled in, and
   // stepApplies would walk straight off it for most characters.
@@ -1856,14 +1874,17 @@ section('Wizard steps');
   const advancement = steps.indexOf('Advancement');
   const morphusStep = steps.indexOf('Morphus');
   const martialStep = steps.indexOf('Martial Arts');
+  const bioEStep = steps.indexOf('Bio-E');
   check('no version-1 index lands on a step version 1 never had',
-    ![0, 1, 2, 3, 4, 5, 6, 7].some((i) => [occupation, advancement, morphusStep, martialStep].includes(migrate(i, 1))));
+    ![0, 1, 2, 3, 4, 5, 6, 7].some((i) => [occupation, advancement, morphusStep, martialStep, bioEStep].includes(migrate(i, 1))));
   check('no version-2 index lands on Advancement, the Morphus or Martial Arts',
-    ![0, 1, 2, 3, 4, 5, 6, 7, 8].some((i) => [advancement, morphusStep, martialStep].includes(migrate(i, 2))));
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8].some((i) => [advancement, morphusStep, martialStep, bioEStep].includes(migrate(i, 2))));
   check('no version-3 index lands on the Morphus or Martial Arts',
-    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9].some((i) => [morphusStep, martialStep].includes(migrate(i, 3))));
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9].some((i) => [morphusStep, martialStep, bioEStep].includes(migrate(i, 3))));
   check('no version-4 index lands on Martial Arts',
-    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((i) => migrate(i, 4) === martialStep));
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((i) => [martialStep, bioEStep].includes(migrate(i, 4))));
+  check('no version-5 index lands on Bio-E',
+    ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].some((i) => migrate(i, 5) === bioEStep));
   check('but a version-2 Occupation step stays where it is',
     migrate(occupation, 2) === occupation);
 
@@ -5453,6 +5474,21 @@ mosTotemChecks();
 // Chi, N&S p16: checks/chi-pool.mjs.
 chiPoolChecks();
 
+// A Splicer's Bio-E pools, Splicers pp.143-164: checks/bio-e-pools.mjs.
+bioEPoolChecks();
+
+// Spending it, Splicers p.77: checks/bio-e-rules.mjs.
+bioERuleChecks();
+
+// The wizard's Bio-E step that spends it: checks/bio-e-step.mjs.
+bioEStepChecks();
+
+// And each level after creation rolls, spends and banks it: checks/bio-e-levels.mjs.
+bioELevelChecks();
+
+// And what its purchases make of each construct, Splicers pp.70-72: checks/bio-e-derive.mjs.
+bioEDeriveChecks();
+
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 martialArtChecks();
 
@@ -5783,7 +5819,54 @@ section('A class ability picked at set levels (BOOK-INGEST-AUDIT F116)');
     /const want = abilityGroupAllowance\(g, 1\);/.test(npcSrc));
   const schemaSrc = readFileSync(join(appDir, '..', '..', 'db', 'schema.sql'), 'utf8');
   check('schema.sql admits the kind a fresh database needs',
-    /kind TEXT NOT NULL CHECK \(kind IN \('spell', 'psionic', 'talent', 'talent_purchase', 'ability'\)\)/.test(schemaSrc));
+    /kind TEXT NOT NULL CHECK \(kind IN \('spell', 'psionic', 'talent', 'talent_purchase', 'ability', 'martial_art_power'\)\)/.test(schemaSrc));
+}
+
+// A Ninjas & Superspies form grants Martial Art Power picks at set levels, and
+// each banks in `pending_power_picks` as kind 'martial_art_power' (migration
+// 100, plan sys-04 row 12). Run, not read: a fresh database built from
+// schema.sql must take the row and still refuse a kind nobody declared, and the
+// migration must carry an existing table's rows across its rebuild.
+section('pending_power_picks admits a Martial Art Power pick (migration 100)');
+{
+  const dbDir = join(appDir, '..', '..', 'db');
+  const bank = (db, kind) => {
+    try {
+      db.prepare('INSERT INTO pending_power_picks (character_id, granted_at_level, count, kind) VALUES (1, 6, 1, ?)').run(kind);
+      return true;
+    } catch { return false; }
+  };
+  const fresh = new DatabaseSync(':memory:');
+  fresh.exec(readFileSync(join(dbDir, 'schema.sql'), 'utf8'));
+  fresh.exec('PRAGMA foreign_keys = OFF');
+  check('a database built from schema.sql banks a martial_art_power pick', bank(fresh, 'martial_art_power'));
+  check('and still refuses a kind nobody declared', !bank(fresh, 'martial_art'));
+  check('and records migration 100 as applied, by its guarded seed line',
+    fresh.prepare("SELECT count(*) AS n FROM schema_migrations WHERE filename = '100-pending-power-picks-martial-art-power.sql'").get().n === 1);
+  fresh.close();
+
+  // The table as 090 left it, holding rows, then 100 applied over it.
+  const old = new DatabaseSync(':memory:');
+  old.exec('PRAGMA foreign_keys = OFF');
+  old.exec(`CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY);
+    CREATE TABLE pending_power_picks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, character_id INTEGER NOT NULL, granted_at_level INTEGER NOT NULL,
+      count INTEGER NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('spell', 'psionic', 'talent', 'talent_purchase', 'ability')),
+      spell_levels TEXT, spell_traditions TEXT, categories TEXT, slot INTEGER NOT NULL DEFAULT 0,
+      from_names TEXT, note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), claimed_at TEXT);
+    INSERT INTO pending_power_picks (character_id, granted_at_level, count, kind, spell_levels, from_names)
+      VALUES (1, 2, 2, 'spell', '[1,2]', NULL), (1, 4, 1, 'talent', NULL, NULL), (2, 3, 1, 'ability', NULL, '["Vanish"]');`);
+  check('before migration 100 the old table refuses the kind', !bank(old, 'martial_art_power'));
+  old.exec("DELETE FROM pending_power_picks WHERE kind = 'martial_art_power'");
+  const dump = () => JSON.stringify(old.prepare('SELECT * FROM pending_power_picks ORDER BY id').all());
+  const before = dump();
+  old.exec(readFileSync(join(dbDir, 'migrations', '100-pending-power-picks-martial-art-power.sql'), 'utf8'));
+  check('migration 100 carries every existing row across the rebuild, unchanged', dump() === before, dump());
+  check('and the rebuilt table banks a martial_art_power pick', bank(old, 'martial_art_power'));
+  check('and the index came back',
+    old.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'index' AND name = 'idx_pending_power_picks_character'").get().n === 1);
+  old.close();
 }
 
 // The sheet's banked panel draws the wizard's Roll d100 for a band-named

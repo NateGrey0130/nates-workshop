@@ -15,10 +15,11 @@
 // 513 live classes on production carry one. The default: Doubling to level 5, then flattening,
 // roughly tracking the shape of the official charts. Max level 15.
 
-import { evalDice, rollPoolFormula, poolFormulaBounds, diceBounds } from './dice.js';
+import { evalDice, rollPoolFormula, poolFormulaBounds, diceBounds, rollSumFormula } from './dice.js';
 import { skillBase } from './skill-base.js';
 import { categoryBonus, secondaryCategoriesFor } from './parser.js';
-import { systemAllows } from './class-keys.js';
+import { systemAllows, metabolismBioE } from './class-keys.js';
+import { bank as bankLedger } from './bio-e.js';
 
 const DEFAULT_XP_TABLE = [
   0, 2000, 4000, 8000, 16000, 25000, 35000, 50000,
@@ -1025,6 +1026,149 @@ export function rollStartingChi(cls, attrs = {}, forms = []) {
   return base == null ? null : Math.floor(base * chiMultiplierOf(forms));
 }
 
+// ─── Bio-E, a Splicer's constructs (Splicers pp.143-164) ───
+//
+// A class states each construct it grows and that construct's Bio-E in
+// `bio_e_pools` (js/parser.js validateBioEPools). These turn it into the
+// shape `characters.bio_e` stores (migration 102), one entry per construct
+// the character holds:
+//
+//   { construct, metabolism, ledger: [{ level, rolled, spent, banked }], items: [] }
+//
+// `rolled` is the Bio-E that level brought: the pool's `dice` (plus the
+// metabolism's bonus, METABOLISM_BIO_E) at the level the construct joined, its
+// `per_level` at each level after. `spent` and `banked` are null until the
+// Bio-E is spent, which is rows 12-13 of plan sys-03, not this.
+//
+// The wizard holds each entry with two more keys, `pool` (its index in the
+// class's `bio_e_pools`) and `copy` (which of that pool's constructs it is),
+// so a re-roll keeps each one's choices; bioEStored drops them for the save.
+
+// The class's pools, or [] for a class that grows none.
+function bioEPoolsOf(cls) {
+  return Array.isArray(cls?.bio_e_pools) ? cls.bio_e_pools.filter((p) => p && typeof p.construct === 'string') : [];
+}
+
+// Every construct the character holds at `level`, in order: each pool's
+// starting `count`, then the ones its `count_at` adds, lowest level first.
+// { pool, copy, construct, from } - `from` the level the construct joined.
+export function bioESlots(cls, level = 1) {
+  const out = [];
+  for (const [pool, p] of bioEPoolsOf(cls).entries()) {
+    let copy = 0;
+    const n = Number.isInteger(p.count) && p.count >= 1 ? p.count : 1;
+    for (let i = 0; i < n; i++) out.push({ pool, copy: copy++, construct: p.construct, from: 1 });
+    const later = Object.entries(p.count_at || {})
+      .map(([l, k]) => [Number(l), k]).filter(([l, k]) => Number.isInteger(l) && l <= level && Number.isInteger(k))
+      .sort((a, b) => a[0] - b[0]);
+    for (const [l, k] of later) for (let i = 0; i < k; i++) out.push({ pool, copy: copy++, construct: p.construct, from: l });
+  }
+  return out;
+}
+
+// One level's roll for one construct: the pool's `dice` at the level it
+// joined, its `per_level` after; null when the pool states no growth.
+function bioERollAt(pool, slot, lvl, attrs) {
+  if (lvl === slot.from) return rollSumFormula(pool.dice, attrs);
+  return pool.per_level == null ? null : rollSumFormula(pool.per_level, attrs);
+}
+
+// The character's constructs rolled through `level`, from the ADJUSTED
+// attributes (the caller passes them, as for Chi: `M.E.+P.E.` reads the
+// numbers the sheet prints).
+//
+// `keep` is what the wizard already holds. A construct found there keeps its
+// metabolism, its items and every ledger row at or below `level` it already
+// rolled - so raising the starting level rolls only the new levels, and a
+// lower one drops the rows above it. `reroll: true` rolls every row afresh and
+// keeps only the metabolisms and items: the attributes or the class moved.
+// `levels` re-rolls only the rows at those levels and keeps every other: the
+// Advancement step's "Re-roll level N" (plan sys-03 row 15b).
+export function rollBioE(cls, attrs = {}, level = 1, { keep = null, reroll = false, levels = null } = {}) {
+  const again = Array.isArray(levels) ? new Set(levels) : null;
+  const pools = bioEPoolsOf(cls);
+  const held = new Map((Array.isArray(keep) ? keep : [])
+    .filter((e) => Number.isInteger(e?.pool) && Number.isInteger(e?.copy))
+    .map((e) => [`${e.pool}:${e.copy}`, e]));
+  return bioESlots(cls, level).map((slot) => {
+    const pool = pools[slot.pool];
+    const old = held.get(`${slot.pool}:${slot.copy}`);
+    const sameConstruct = old && old.construct === slot.construct;
+    const metabolism = sameConstruct ? (old.metabolism ?? null) : null;
+    const rows = sameConstruct && !reroll
+      ? (old.ledger || []).filter((r) => Number.isInteger(r?.level) && r.level >= slot.from && r.level <= level
+        && !(again && again.has(r.level))) : [];
+    const have = new Map(rows.map((r) => [r.level, r]));
+    // What each level bought (js/bio-e.js replay) survives a re-roll, as the
+    // items do: the dice move, the purchases stay.
+    const bought = new Map((sameConstruct ? old.ledger || [] : [])
+      .filter((r) => Array.isArray(r?.bought)).map((r) => [r.level, r.bought]));
+    const ledger = [];
+    for (let lvl = slot.from; lvl <= level; lvl++) {
+      if (have.has(lvl)) { ledger.push(have.get(lvl)); continue; }
+      const rolled = bioERollAt(pool, slot, lvl, attrs);
+      if (rolled == null) continue;
+      ledger.push({ level: lvl,
+        rolled: lvl === slot.from ? rolled + metabolismBioE(metabolism) : rolled, spent: null, banked: null,
+        ...(bought.has(lvl) ? { bought: [...bought.get(lvl)] } : {}) });
+    }
+    return { pool: slot.pool, copy: slot.copy, construct: slot.construct, metabolism, ledger,
+      items: sameConstruct && Array.isArray(old.items) ? old.items : [] };
+  });
+}
+
+// A metabolism chosen (or changed, or cleared) for entry `i`: the first
+// ledger row moves by the difference between the two bonuses, so the dice
+// the construct rolled are kept. A new list; `entries` is not touched.
+export function withBioEMetabolism(entries, i, metabolism) {
+  return (entries || []).map((e, j) => {
+    if (j !== i) return e;
+    const next = metabolism == null || metabolism === '' ? null : String(metabolism);
+    const delta = metabolismBioE(next) - metabolismBioE(e.metabolism);
+    const ledger = (e.ledger || []).map((r, k) => (k === 0 && Number.isInteger(r.rolled)
+      ? { ...r, rolled: r.rolled + delta } : r));
+    return { ...e, metabolism: next, ledger };
+  });
+}
+
+// The entries as `characters.bio_e` stores them: the wizard's own keys off.
+export function bioEStored(entries) {
+  return (entries || []).map((e) => ({ construct: e.construct, metabolism: e.metabolism ?? null,
+    ledger: (e.ledger || []).map((r) => ({ level: r.level, rolled: r.rolled ?? null,
+      spent: r.spent ?? null, banked: r.banked ?? null,
+      ...(Array.isArray(r.bought) ? { bought: [...r.bought] } : {}) })),
+    items: e.items || [] }));
+}
+
+// What levelling from `fromLevel` to `toLevel` does to a character's stored
+// constructs (`characters.bio_e`, the array or its JSON text): each construct
+// rolls its pool's `per_level` for every level crossed, a construct the class
+// adds at a crossed level (`count_at`) joins with its first roll, and every
+// new row banks what it rolled, nothing spent (p.77: spending it is the
+// player's, at that level). A stored construct is matched to its slot by
+// construct, in order, as the create validator matches them. The stored shape
+// back; null when the character holds no constructs and the class grows none.
+export function bioEGrowth(cls, stored, fromLevel, toLevel, attrs = {}) {
+  let entries = stored;
+  if (typeof entries === 'string') { try { entries = JSON.parse(entries); } catch { entries = null; } }
+  if (!Array.isArray(entries)) entries = [];
+  if (!bioEPoolsOf(cls).length) return entries.length ? entries : null;
+  const slots = bioESlots(cls, fromLevel);
+  const used = new Set();
+  const keep = [];
+  const unmatched = [];
+  for (const e of entries) {
+    const k = slots.findIndex((s, j) => !used.has(j) && s.construct === e?.construct);
+    if (k < 0) { unmatched.push(e); continue; }
+    used.add(k);
+    keep.push({ ...e, pool: slots[k].pool, copy: slots[k].copy });
+  }
+  // A construct no slot accounts for (a G.M.'s grant) is kept as it stands:
+  // nothing here says what it grows by.
+  const grown = rollBioE(cls, attrs, toLevel, { keep });
+  return bioEStored([...grown.map((e) => ({ ...e, ledger: bankLedger(e.ledger) })), ...unmatched]);
+}
+
 // Step 5 is "Equipment AND Money" (p.22): the sum of coin a class starts with,
 // rolled from the same formula parser as the pools. A string, because it is
 // stored in bio as a running number the player edits; null when the class
@@ -1149,6 +1293,18 @@ export function buildProposal(character, cls, toLevel, { forms = [] } = {}) {
         hp_rolls: rolls,
       };
     }
+  }
+
+  // A SPLICER'S CONSTRUCTS roll Bio-E for every level crossed (Splicers p.76,
+  // pp.143-164), and a Packmaster's new Gorehounds join at theirs: the whole
+  // `bio_e` the character would hold, every new row banked and unspent. Only
+  // for a character that holds a `bio_e`; one built before the column has
+  // nothing a level's roll could be added to.
+  if (character.bio_e != null) {
+    let attrs = character.attributes || {};
+    if (typeof attrs === 'string') { try { attrs = JSON.parse(attrs); } catch { attrs = {}; } }
+    const bioE = bioEGrowth(cls, character.bio_e, fromLevel, toLevel, attrs);
+    if (bioE) proposal.bio_e = bioE;
   }
 
   for (const s of Array.isArray(character.skills) ? character.skills : []) {
