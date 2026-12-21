@@ -1067,7 +1067,7 @@ export function peGainedBetween(cls, fromLevel, toLevel) {
 // after the crossed levels' bonuses (its floor both times, so any dice in it
 // cancel and only the attribute's share moves), times the held forms' one
 // multiplier. 0 for a character with no Chi or a level that moves no P.E.
-export function chiGrowth(character, cls, fromLevel, toLevel, forms = []) {
+function chiGrowth(character, cls, fromLevel, toLevel, forms = []) {
   if (character?.chi_max == null) return 0;
   const gain = peGainedBetween(cls, fromLevel, toLevel);
   if (!gain) return 0;

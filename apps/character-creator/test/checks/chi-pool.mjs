@@ -137,11 +137,16 @@ section('Chi on the sheet and at level-up');
     /export const POOL_FIELDS = new Set\(\[[^\]]*'chi_current'/.test(events));
 
   const sheet = readFileSync(appPath('sheet.js'), 'utf8');
-  check('the sheet draws a Chi pool card', /const POOLS = \[[^\n]*\['chi', 'Chi'\]\]/.test(sheet));
+  check('the sheet draws, steps and autosaves a Chi pool card',
+    /const SHEET_POOLS = \[\.\.\.POOLS, \['chi', 'Chi'\]\];/.test(sheet)
+    && /const vitals = SHEET_POOLS\.map\(/.test(sheet)
+    && /SHEET_POOLS\.some\(\(\[k\]\) => k === m\[1\]\)/.test(sheet));
   check('with its polarity and recovery note on it',
     /key === 'chi' \? chiCardExtra\(pd\)/.test(sheet) && /function chiCardExtra[\s\S]{0,400}8h sleep: full/.test(sheet));
+  check('and a tab return re-reads Chi with the other pools',
+    /moved\.chi_current = \{ to: fresh\.chi_current \}/.test(sheet));
   check('and the Rest panel offers Chi no per-hour rate (a note, not a timer)',
-    /const REST_POOLS = POOLS\.filter\(\(\[key\]\) => key !== 'chi'\)/.test(sheet)
-    && !/of POOLS\) \{\s*if \(pd\[key \+ '_max'\] == null\)/.test(sheet));
+    !/\['chi', 'Chi'\]/.test(sheet.match(/const POOLS = [^\n]*/)?.[0] || 'x')
+    && !/SHEET_POOLS/.test(sheet.slice(sheet.indexOf('function restPreview('), sheet.indexOf('function restPanelHtml(') + 1200)));
 }
 }
