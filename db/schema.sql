@@ -1370,6 +1370,22 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '074-creatures.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'creatures');
 
+-- A creature's S.D.C. and M.D.C. BY LOCATION, one row per named part (migration
+-- 095): Dead Reign's zombies and Splicers' War Mounts print hands, arms, legs,
+-- head and main body separately. Modelled on vehicle_locations, but `sdc` and
+-- `mdc` are formula TEXT because a species prints dice. `creatures.sdc` / `.mdc`
+-- stay the whole-body figure.
+CREATE TABLE IF NOT EXISTS creature_locations (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  creature_slug TEXT NOT NULL REFERENCES creatures(slug) ON DELETE CASCADE,
+  location      TEXT NOT NULL,          -- "Main Body", "Head", "Arms (2)"
+  sdc           TEXT,                   -- a formula or a number, as printed
+  mdc           TEXT,
+  note          TEXT,                   -- printed wording a formula cannot hold
+  ordinal       INTEGER,                -- printed order
+  UNIQUE (creature_slug, location)
+);
+
 -- ═══════════════════════════════════════════════════════════════════
 -- Migration seeding. The CREATEs above already contain the columns that
 -- db/migrations/*.sql add, so a database built from this file is current
@@ -1772,3 +1788,7 @@ WHERE EXISTS (SELECT count(*) FROM sqlite_master
                  AND instr(sql, '''beyond-the-supernatural''') > 0
                  AND instr(sql, '''ninjas-and-superspies''') > 0
               HAVING count(*) = 10);
+
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '095-creature-locations.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'creature_locations');

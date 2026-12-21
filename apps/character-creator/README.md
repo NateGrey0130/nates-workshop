@@ -281,7 +281,7 @@ touches MediaVault and FilamentForge too — they use its `openModal` /
 
 ## Data model
 
-Forty-six tables in one shared D1 database (`nates-workshop-media`, bound as `DB`),
+Forty-seven tables in one shared D1 database (`nates-workshop-media`, bound as `DB`),
 and one R2 bucket (`MEDIA`, same name) for the only binary this app stores.
 **Shared by this app and the five split from it, and by no other app since
 2026-09-25**, when each group of apps got a database of its own
@@ -365,6 +365,7 @@ ppe and isp — for the FIRST form; a second form's pools live in `second_form`.
 | `notable_npcs` | The named people the books stat, one row each (migration 072) - the mayor, the cult leader, the Lord Magus. The book's FIXED numbers for one person: `attributes`, `combat` and `skills` (`[{ name, pct }]`) are JSON a sheet reads, the pools are columns, and magic, psionics, super powers and gear are prose. `campaigns/[id]/npcs/from-notable` copies one into a campaign as a `kind = 'npc'` character with class_id `notable:<slug>`, one-way and with no class rules applied. Read in the codex's `notables` section. |
 | `stat_attacks` | A stat block's attacks, one row each (migration 073), for any owner: `(owner_kind, owner_slug)` is `notable_npc` now and `creature` when the bestiary lands. No foreign key; `UNIQUE (owner_kind, owner_slug, name)`. |
 | `creatures` | The species the books stat, one row each (migration 074) - the Feathered Death, the Grimbor. The book's DICE for a kind of creature, where `notable_npcs` holds one person's numbers: `attributes` is JSON of the sheet's keys to formulas (`"2D6"`, `"4D6 min 17"` for a floor the book prints, or `"N/A"` for an attribute the species lacks), and hp / sdc / mdc / ppe / isp are formulas that may name an attribute (`"PE+20"`, `"PEx10"`), in the one strict grammar of `js/creature-roll.js`. `combat`, `ar` and `horror_factor` are fixed numbers; `playable` marks a species the book offers as a player race. Attacks are `stat_attacks` rows with `owner_kind = 'creature'`. `campaigns/[id]/npcs/from-creature` rolls individuals from it. |
+| `creature_locations` | A creature's S.D.C. and M.D.C. **by location** (migration 095) - one row per named part, as `vehicle_locations` is for a vessel, because Dead Reign's zombies and Splicers' War Mounts print hands, arms, legs, head and main body separately. `sdc` and `mdc` are TEXT, a formula or a number as printed, where `vehicle_locations.mdc` is an integer; `creatures.sdc` / `.mdc` stay the whole-body figure. `note` holds printed wording a formula cannot; `ordinal` is the printed order. `UNIQUE (creature_slug, location)`, and the rows go with their creature (`ON DELETE CASCADE`). Nothing reads it yet. |
 
 Every catalog carries `source_book`, so an entry's provenance is visible and
 the same skill from two books can coexist under distinguished names. The

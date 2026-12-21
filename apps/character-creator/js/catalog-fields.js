@@ -572,6 +572,11 @@ export const CATALOGS = {
   //
   // NO `MERGE_REFS` ENTRY, for notableNpcs' reason: a campaign copy's
   // `creature:<slug>` class id is a copy, not a reference to keep in step.
+  //
+  // THIS EDITS THE CREATURE'S OWN ROW AND NOTHING ELSE, as vehicles' editor
+  // does: S.D.C. / M.D.C. by location are `creature_locations` rows (migration
+  // 095), one per named part, and correcting one is a data script. The `sdc`
+  // and `mdc` fields below are the whole-body figure.
   creatures: {
     table: 'creatures',
     label: 'Creatures',
