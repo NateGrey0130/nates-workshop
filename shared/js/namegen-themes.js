@@ -849,10 +849,20 @@ export const SYSTEM_THEMES = {
   'palladium-fantasy': 'pf-eastern-territory',
   nightbane: 'nb-modern',
   'heroes-unlimited': 'nb-modern',
+  // Three present-day Earth games share Nightbane's modern names, as Heroes
+  // Unlimited does; Splicers' machine-ruled wasteland takes Rifts' frontier.
+  'dead-reign': 'nb-modern',
+  'beyond-the-supernatural': 'nb-modern',
+  'ninjas-and-superspies': 'nb-modern',
+  splicers: 'rifts-frontier',
 };
 export const PLACE_THEMES = {
   rifts: 'rifts-places',
   'palladium-fantasy': 'pf-places',
   nightbane: 'nb-places',
   'heroes-unlimited': 'nb-places',
+  'dead-reign': 'nb-places',
+  'beyond-the-supernatural': 'nb-places',
+  'ninjas-and-superspies': 'nb-places',
+  splicers: 'rifts-places',
 };
