@@ -133,6 +133,23 @@ const raceAlone = composeClass({ rcc: mk('a-warrior-race', { men_of_arms: true }
 check('an R.C.C. played without an occupation is classified by its own line',
   raceAlone.sdc_base === '3D6', raceAlone.sdc_base);
 
+// Dead Reign p.149 gives every O.C.C. a flat 1D10+12 Physical S.D.C., so the
+// 3D6/1D6 grouping is not read for a dead-reign class that prints no formula,
+// even one that states `men_of_arms`. Its own sdc_base still wins, and a
+// class of any other system is unchanged (the rifts checks above, and here).
+const dr = (id, extra = {}) => mk(id, { system: 'dead-reign', ...extra });
+for (const moa of [true, false, undefined]) {
+  const c = composeClass({ rcc: dr('a-dr-occ', moa === undefined ? {} : { men_of_arms: moa }) });
+  check(`a dead-reign class with men_of_arms ${moa} and no formula rolls 1D10+12`,
+    c.sdc_base === '1D10+12', c.sdc_base);
+}
+const drOwn = composeClass({ rcc: dr('a-dr-occ', { sdc_base: '2D6', men_of_arms: true }) });
+check('a dead-reign class that states its own S.D.C. keeps it', drOwn.sdc_base === '2D6', drOwn.sdc_base);
+const riftsMoa = composeClass({ rcc: mk('a-rifts-occ', { men_of_arms: true }) });
+check('a rifts man of arms still rolls 3D6', riftsMoa.sdc_base === '3D6', riftsMoa.sdc_base);
+const drRoll = rollPoolFormula('1D10+12', { PE: 10 });
+check('the Dead Reign 1D10+12 S.D.C. formula parses and rolls', drRoll >= 13 && drRoll <= 22, drRoll);
+
 // ---------- 1b. A racial S.D.C. is a BONUS, never sdc_base ----------
 //
 // Printed 18: "Some non-human races and O.C.C.s also get special S.D.C.
