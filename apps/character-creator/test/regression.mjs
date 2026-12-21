@@ -2679,6 +2679,34 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     plain.status === 201 && Array.isArray(p?.bio_e) && p.bio_e.length === 0,
     JSON.stringify({ status: plain.status, bio_e: p?.bio_e }));
 
+  // A level-up on the sheet rolls each construct's Bio-E for the level and
+  // banks it, nothing spent (plan sys-03 row 15b): level-confirm stores it.
+  // The fixture's Host Armor grows 1D6 a level and its Gorehound nothing.
+  const atOne = [
+    { construct: 'host-armor', metabolism: 'Carnivore', ledger: [{ level: 1, rolled: 160, spent: 140, banked: 20 }],
+      items: [{ slug: 'fixture-claws', count: 1, level: 1 }, { slug: 'fixture-wings', count: 1, level: 1 }] },
+    { construct: 'gorehound', metabolism: null, ledger: [{ level: 1, rolled: 30, spent: null, banked: 30 }], items: [] },
+  ];
+  const climber = await api('POST', '/characters', bioBody({ name: 'Bio-E Climber', bio_e: atOne }));
+  await api('POST', `/characters/${climber.body?.id}/xp`, { total: 2000 });
+  const climbed = await api('POST', `/characters/${climber.body?.id}/level-confirm`, { to_level: 2, pools: {}, picks: [] });
+  const after = (await api('GET', `/characters/${climber.body?.id}`)).body?.character;
+  const armorAt2 = after?.bio_e?.[0]?.ledger?.[1];
+  check('a level-up from the sheet stores a new Bio-E row for the Host Armor, rolled on 1D6, banked and unspent',
+    climber.status === 201 && climbed.status === 200 && after?.level === 2 && after?.bio_e?.[0]?.ledger?.length === 2
+      && armorAt2?.level === 2 && armorAt2.rolled >= 1 && armorAt2.rolled <= 6 && armorAt2.spent === null
+      && armorAt2.banked === 20 + armorAt2.rolled,
+    JSON.stringify({ status: climbed.status, body: climbed.body?.error, bio_e: after?.bio_e }).slice(0, 500));
+  check('and keeps what each construct held before: the level-1 rows, the items, the Gorehound as it was',
+    JSON.stringify(after?.bio_e?.[0]?.ledger?.[0]) === JSON.stringify(atOne[0].ledger[0])
+      && JSON.stringify(after?.bio_e?.[0]?.items) === JSON.stringify(atOne[0].items)
+      && JSON.stringify(after?.bio_e?.[1]) === JSON.stringify(atOne[1]),
+    JSON.stringify(after?.bio_e).slice(0, 500));
+  check('and the level\'s history records the Bio-E it rolled',
+    climbed.body?.changes?.bio_e?.[0]?.construct === 'host-armor'
+      && climbed.body.changes.bio_e[0].rolled?.[0]?.level === 2,
+    JSON.stringify(climbed.body?.changes?.bio_e));
+
   for (const [why, bad] of [
     ['a bio_e that is not a list', { construct: 'host-armor' }],
     ['a construct with no name', [{ metabolism: 'Feeder' }]],

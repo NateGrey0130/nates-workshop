@@ -198,5 +198,53 @@ section('Bio-E level by level (Splicers pp.76-77)');
   check('the handlers spend at the level they were drawn for',
     /buyBioE\(e, poolOf\(S\.cls, e\), item, S\.bioECatalog, lvl \?\? undefined\)/.test(app)
       && /dropBioE\(e, item\.slug, S\.bioECatalog, lvl \?\? undefined\)/.test(app));
+
+  // ── A live level-up on the sheet (row 15b) ──
+  // level-confirm rolls the crossed levels with bioEGrowth, as the proposal
+  // does, banks them unspent, and judges the result with bioEViolations.
+  const confirm = readFileSync(join(appDir, '..', '..', 'functions', 'api', 'character-creator', 'characters', '[id]',
+    'level-confirm.js'), 'utf8');
+  check('level-confirm rolls the levels crossed into the stored bio_e, under the level guard',
+    /bioEGrowth\(cls, character\.bio_e, character\.level, toLevel,/.test(confirm)
+      && /sets\.push\('bio_e = \?'\)/.test(confirm) && /WHERE id = \? AND level = \?/.test(confirm));
+  check('and hands the result and its items to the validator',
+    /bioE: bioEAfter,\s*bioERows: bioEAfter \? await loadBioERows\(env, bioEAfter\) : null/.test(confirm));
+  // A level-4 Host Armor that spent at levels 1 and 3 climbs to 5: one new row,
+  // nothing spent, and the result still stands.
+  const at4 = bioEStored([saver.entry]);
+  const at5 = withDice(0, () => bioEGrowth(cls, at4, 4, 5, ATTRS));
+  check('a level-up adds one row per construct, rolled, nothing spent, banking on what it had',
+    at5?.[0]?.ledger.length === 5 && at5[0].ledger[4].level === 5 && at5[0].ledger[4].rolled === 10
+      && at5[0].ledger[4].spent === null && at5[0].ledger[4].banked === 30
+      && JSON.stringify(at5[0].ledger.slice(0, 4)) === JSON.stringify(at4[0].ledger)
+      && JSON.stringify(at5[0].items) === JSON.stringify(at4[0].items), JSON.stringify(at5?.[0]?.ledger));
+  check('and the levelled constructs still pass bioEViolations at the new level',
+    judge(at5, 5).length === 0, judge(at5, 5).join(' | '));
+
+  // ── "Re-roll level N" re-rolls that level's Bio-E (row 15b) ──
+  // Level 1 rolled 30 and bought T Eyes (10, banks 20); level 2 rolled 30 and
+  // bought T Gun (30 of 50, banks 20); level 3 rolled 10 and bought T Plates
+  // (20 of 30). A 1D4x10 re-roll of level 2 comes in at 40 or at 10.
+  const hand = { ...rolled[0], metabolism: 'Carnivore', ledger: rolled[0].ledger.map((r) => ({ ...r,
+    rolled: { 1: 30, 2: 30, 3: 10, 4: 10 }[r.level],
+    ...({ 1: { bought: ['t-eyes'] }, 2: { bought: ['t-gun'] }, 3: { bought: ['t-plates'] } }[r.level] || {}) })) };
+  const held = withSpending(hand, CATALOG);
+  const again = (face) => withSpending(withDice(face, () => rollBioE(cls, ATTRS, 4, { keep: [held], levels: [2] }))[0], CATALOG);
+  const high = again(0.999);
+  check('re-rolling level 2 rolls level 2 only: every other row as it stood',
+    high.ledger[1].rolled === 40 && [0, 2, 3].every((i) => high.ledger[i].rolled === held.ledger[i].rolled),
+    JSON.stringify(high.ledger));
+  check('and keeps what each level bought while the new total still pays for it',
+    JSON.stringify(high.ledger.map((r) => r.bought || [])) === JSON.stringify(held.ledger.map((r) => r.bought || []))
+      && bioEFindings([high], cls, CATALOG).length === 0, bioEFindings([high], cls, CATALOG).join(' | '));
+  const low = again(0);
+  check('a lower re-roll keeps the purchases and the wizard names the overspend',
+    low.ledger[1].rolled === 10 && low.items.length === 3
+      && bioEFindings([low], cls, CATALOG).some((f) => /20 Bio-E spent at level 3 of 10 it had/.test(f)),
+    bioEFindings([low], cls, CATALOG).join(' | '));
+  check('"Re-roll level N" re-rolls that level\'s Bio-E, and "every level" levels 2 up',
+    /function rerollAdvancement\(level\) \{\s*rollAdvancement\(!level, level \|\| null\);\s*rerollBioELevels\(level \|\| null\);/.test(app)
+      && /rollBioE\(S\.cls, chiAttrs\(\), S\.level, \{ keep: S\.bioE, levels \}\)/.test(app)
+      && /\.map\(\(e\) => withSpending\(e, S\.bioECatalog\)\)/.test(app));
 }
 }

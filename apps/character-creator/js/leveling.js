@@ -1082,7 +1082,10 @@ function bioERollAt(pool, slot, lvl, attrs) {
 // rolled - so raising the starting level rolls only the new levels, and a
 // lower one drops the rows above it. `reroll: true` rolls every row afresh and
 // keeps only the metabolisms and items: the attributes or the class moved.
-export function rollBioE(cls, attrs = {}, level = 1, { keep = null, reroll = false } = {}) {
+// `levels` re-rolls only the rows at those levels and keeps every other: the
+// Advancement step's "Re-roll level N" (plan sys-03 row 15b).
+export function rollBioE(cls, attrs = {}, level = 1, { keep = null, reroll = false, levels = null } = {}) {
+  const again = Array.isArray(levels) ? new Set(levels) : null;
   const pools = bioEPoolsOf(cls);
   const held = new Map((Array.isArray(keep) ? keep : [])
     .filter((e) => Number.isInteger(e?.pool) && Number.isInteger(e?.copy))
@@ -1093,7 +1096,8 @@ export function rollBioE(cls, attrs = {}, level = 1, { keep = null, reroll = fal
     const sameConstruct = old && old.construct === slot.construct;
     const metabolism = sameConstruct ? (old.metabolism ?? null) : null;
     const rows = sameConstruct && !reroll
-      ? (old.ledger || []).filter((r) => Number.isInteger(r?.level) && r.level >= slot.from && r.level <= level) : [];
+      ? (old.ledger || []).filter((r) => Number.isInteger(r?.level) && r.level >= slot.from && r.level <= level
+        && !(again && again.has(r.level))) : [];
     const have = new Map(rows.map((r) => [r.level, r]));
     // What each level bought (js/bio-e.js replay) survives a re-roll, as the
     // items do: the dice move, the purchases stay.

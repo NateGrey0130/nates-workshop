@@ -48,7 +48,7 @@ import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext,
          rollUntilBlocked, chooseSub, morphusResults, animalCombinations, effectParts,
          horrorPart } from './js/morphus.js';
 import { combatPerForm } from './js/combine.js';
-import { rollStartingChi, bioESlots, withBioEMetabolism } from './js/leveling.js';
+import { rollStartingChi, bioESlots, withBioEMetabolism, rollBioE } from './js/leveling.js';
 import { METABOLISMS, takesMetabolism, constructLabel, poolOf, withSpending, creationTotals, levelTotals,
          buyBioE, dropBioE, bioEOffer, bioEFindings } from './js/bio-e-builder.js';
 import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, requirementsText,
@@ -3076,7 +3076,22 @@ function rollAdvancement(force = false, onlyLevel = null) {
 
 function rerollAdvancement(level) {
   rollAdvancement(!level, level || null);
+  rerollBioELevels(level || null);
   render();
+}
+
+// A Splicer's constructs re-roll with the level (plan sys-03 row 15b): that
+// level's Bio-E row, or every row from level 2 up when no level is named, and
+// nothing else. What each level bought is kept and the ledger re-spent from it
+// (js/bio-e-builder.js withSpending); a roll that no longer pays for it is the
+// Bio-E findings' to name, never a purchase dropped behind the player.
+function rerollBioELevels(only) {
+  if (!S.cls || !(S.bioE || []).length) return;
+  const levels = [];
+  for (let lvl = 2; lvl <= S.level; lvl++) if (!only || only === lvl) levels.push(lvl);
+  if (!levels.length) return;
+  S.bioE = rollBioE(S.cls, chiAttrs(), S.level, { keep: S.bioE, levels })
+    .map((e) => withSpending(e, S.bioECatalog));
 }
 
 // The level-1 character, in the shape buildProposal reads. Its pools must be
