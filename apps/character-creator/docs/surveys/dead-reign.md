@@ -1,8 +1,8 @@
 # Dead Reign — survey
 
-**Status:** `surveyed` — whole book inventoried and diffed against production; nothing imported. A core rulebook of its own game, proposed as a fifth `system`. (2026-12-20)
+**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for Communication to Military; the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 11, skill_system_bases 22
 
 Slug `dead-reign`. Cached 2026-12-20 from `Dead Reign - Core.pdf`, 226 PDF pages,
 **text layer**. Copyright 2008; the copyright page prints PDF Edition - September
@@ -127,7 +127,7 @@ for every class page. The occupation table settles the Survivor roster.
   (p.108) but 2D6 in the handgun entry (p.109); the .44 Magnum is 6D6 in the
   table and 5D6+3 in the entry. Record both; the caliber table is the more
   specific reading and should win for ammunition rows.
-- **Medical Doctor per level.** +4% in the skill list (p.194), +5% in its
+- **Medical Doctor per level.** +4% in the skill list (p.193), +5% in its
   description (p.203). The list is the authority table; note the description.
 
 Costs are printed once (pre-apocalypse reference prices, p.107), so gear is
@@ -396,12 +396,49 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | registered; survey written; nothing imported |
+| 2026-12-21 | `pal/data/dead-reign-new-skills` | `~685-dead-reign-new-skills.sql`: the eleven skills no game held, each `systems` `["dead-reign"]` - Genetics, Parapsychology, Business & Finance, Technical Writing, Skateboard (list p.194, descriptions p.210-214), the Reaper's Lore: Zombies, Lore: Death Cults, Motorcycle Combat, Motorcycle Mechanics (p.76-77), and Munitions Expert and Field Armorer as two rows (p.193, 202, 204; Q1 ruling). Motorcycle Combat prints no percentage and is stored 0/0. Skills 528 -> 539 in production; applied `--remote` before the merge. No app gap found in this batch. |
+| 2026-12-21 | `pal/data/dead-reign-skill-bases-a` | `~686-dead-reign-skill-bases-a.sql`: 22 `skill_system_bases` rows, system `dead-reign`, for the Communication to Military categories (list p.192-193). Of the 83 names printing a percentage there, 61 equal the catalog base row and get nothing; the 22 that differ are listed below. Catalog base rows untouched. `skill_system_bases` for `dead-reign` 0 -> 22 in production; applied `--remote` before the merge. App gap filed: BOOK-INGEST-AUDIT.md F178 (17 of the 22 skills are not offered to a Dead Reign character outside a class grant). |
+
+### Skill bases that differ from the catalog
+
+Facts for a later ruling, read off the list (p.192-193) and production's
+`skills` rows (`--remote`, 2026-12-21). Catalog figure first, then Dead
+Reign's; each Dead Reign figure is now a `skill_system_bases` row.
+
+| skill | catalog | Dead Reign | page |
+|---|---|---|---|
+| Language: Native Tongue | 98/0 | 88/1 | 192 |
+| Language: Other | 50/5 | 50/3 | 192 |
+| Literacy: Native Language | 40/5 | 80/2 | 192 |
+| Literacy: Other | 30/5 | 40/5 | 192 |
+| Performance | 30/5 | 25/5 | 192 |
+| Radio: Basic | 45/5 | 50/5 | 192 |
+| T.V./Video | 25/4 | 35/5 | 192 |
+| Computer Repair | 25/5 | 30/5 | 192 |
+| Electrical Engineer | 30/5 | 35/5 | 192 |
+| Horsemanship: Exotic Animals | 30/5 | 30/4 (prints 30%/20%) | 193 |
+| Aircraft Mechanics | 25/5 | 50/4 | 193 |
+| Automotive Mechanics | 25/5 | 60/3 | 193 |
+| Basic Mechanics | 30/5 | 40/5 | 193 |
+| Locksmith | 25/5 | 35/5 | 193 |
+| Mechanical Engineer | 25/5 | 30/5 | 193 |
+| Robot Mechanics | 20/5 | 30/5 | 193 |
+| Weapons Engineer | 25/5 | 30/5 | 193 |
+| Animal Husbandry | 35/5 | 40/5 | 193 |
+| Holistic Medicine | 20/5 | 30/5 (prints 30%/20%) | 193 |
+| Medical Doctor | 60/5 | 60/4 (prints 60%/50%) | 193 |
+| Military: Jet Fighters (printed Aircraft: Jet Fighters) | 40/4 | 50/3 | 193 |
+| Military: Tanks & APCs (printed APCs & Tanks) | 36/4 | 50/3 | 193 |
+
+Language: Native Tongue and Literacy: Native Language are the two the
+*Skills* section flags as possible catalog oddities; the catalog rows are left
+as production holds them.
 
 ### What remains
 
 `node scripts/source-coverage.mjs --remote` (2026-12-20): `dead-reign` has
-**no line** in the BY BOOK list because no row cites it (matches *Rows citing
-this book: none*); the cache is present (`dead-reign (226)`).
+**no line** in the BY BOOK list because no row cited it before the skills
+batch of 2026-12-21; the cache is present (`dead-reign (226)`).
 
 ```
 BACKLOG       rows an importer created and nobody finished
