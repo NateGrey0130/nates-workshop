@@ -4,8 +4,25 @@
 'use strict';
 
 const ATTRS = ['IQ', 'ME', 'MA', 'PS', 'PP', 'PE', 'PB', 'Spd'];
-const POOLS = [['hp', 'H.P.'], ['sdc', 'S.D.C.'], ['mdc', 'M.D.C.'], ['ppe', 'P.P.E.'], ['isp', 'I.S.P.']];
-const POOL_LABELS = { hp_max: 'H.P. max', sdc_max: 'S.D.C. max', mdc_max: 'M.D.C. max', ppe_max: 'P.P.E. max', isp_max: 'I.S.P. max' };
+const POOLS = [['hp', 'H.P.'], ['sdc', 'S.D.C.'], ['mdc', 'M.D.C.'], ['ppe', 'P.P.E.'], ['isp', 'I.S.P.'], ['chi', 'Chi']];
+const POOL_LABELS = { hp_max: 'H.P. max', sdc_max: 'S.D.C. max', mdc_max: 'M.D.C. max', ppe_max: 'P.P.E. max', isp_max: 'I.S.P. max', chi_max: 'Chi max' };
+// The pools the Rest panel offers a per-hour rate for. Chi is not one of them:
+// N&S p16 recovers it by sleep - all of it on eight hours, half on broken sleep
+// - and the ruling of 2026-12-20 made that a note on the Chi card rather than a
+// timer (not taken: an automatic rest action). See chiCardExtra.
+const REST_POOLS = POOLS.filter(([key]) => key !== 'chi');
+
+// What the Chi card says beneath its bar: the polarity, when one is recorded
+// (migration 099: NULL is "not yet known", so nothing is claimed for it), and
+// how Chi comes back. Built from a two-value enum and fixed text, so nothing
+// here needs escaping.
+function chiCardExtra(d) {
+  const pol = d?.chi_polarity === 'negative' ? '− Negative' : d?.chi_polarity === 'positive' ? '+ Positive' : '';
+  return {
+    note: `${pol ? `<span class="chi-pol">${pol}</span><br>` : ''}8h sleep: full · broken: half`,
+    title: 'Chi recovers with sleep: all of it after eight hours, half after broken sleep (N&amp;S p16)',
+  };
+}
 // Every save derive.js produces, in the order the sheet prints them. ONE list,
 // because there were two: the sheet's carried all thirteen and play mode's
 // carried the first eight, so a Juicer's +6 vs mind control, an adult
@@ -2232,7 +2249,7 @@ function restPreview() {
   const hours = Math.max(0, Number($('rest-hours')?.value) || 0);
   const out = [];
   const pd = poolData();
-  for (const [key, label] of POOLS) {
+  for (const [key, label] of REST_POOLS) {
     if (pd[key + '_max'] == null) continue;
     const rate = Math.max(0, Number($(`rest-rate-${key}`)?.value) || 0);
     const cur = pd[key + '_current'] ?? 0;
@@ -2296,7 +2313,7 @@ function restPanelHtml() {
   const fromCampaign = C.data.campaign_rest_rates && Object.keys(C.data.campaign_rest_rates).length
     ? C.data.campaign_rest_rates : null;
   const rates = fromCampaign || prefs.rates || {};
-  const rows = POOLS.filter(([key]) => C.data[key + '_max'] != null).map(([key, label]) =>
+  const rows = REST_POOLS.filter(([key]) => C.data[key + '_max'] != null).map(([key, label]) =>
     `<label class="rest-row"><span>${label} per hour</span>
       <input type="number" min="0" id="rest-rate-${key}" value="${rates[key] ?? ''}" placeholder="0" oninput="updateRestPreview()"></label>`).join('');
   return `<details class="play-sec" data-play-sec="rest" ontoggle="rememberPlaySec(this)"${
@@ -2591,7 +2608,8 @@ function render() {
   const inSecond = formOn();
   const pd = poolData();
   const vitals = POOLS.map(([key, label]) =>
-    poolCard(key, label, pd[key + '_current'], poolMax(pd, key), w, true)).join('');
+    poolCard(key, label, pd[key + '_current'], poolMax(pd, key), w, true,
+      key === 'chi' ? chiCardExtra(pd) : undefined)).join('');
 
   // THE FORM TOGGLE (BOOK-INGEST-AUDIT F74, Nate's answer 1 in survey D5): one
   // sheet, and a switch that redraws attributes, pools, Horror Factor, speed and
@@ -5186,7 +5204,7 @@ async function refreshPools() {
   try { fresh = (await api(`characters/${id}`)).character; } catch { return; }
   if (!fresh || AS.dirty.size || AS.busy) return;
   const moved = {};
-  for (const k of ['hp', 'sdc', 'mdc', 'ppe', 'isp']) {
+  for (const [k] of POOLS) {
     const f = k + '_current';
     if (typeof fresh[f] === 'number' && fresh[f] !== C.data[f]) moved[f] = { to: fresh[f] };
   }

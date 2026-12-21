@@ -28,6 +28,10 @@
   const POOL_TONES = {
     hp: '--danger', sdc: '--warning', mdc: '--accent-secondary',
     ppe: '--success', isp: '--accent',
+    // Chi (N&S p16) takes the secondary ink rather than a sixth hue: it can sit
+    // beside I.S.P. on an N&S psychic, and --text-secondary is already measured
+    // at 7.99 on these grounds, so it needs no new contrast figure.
+    chi: '--text-secondary',
   };
   const POOL_LOW = 0.34;
 
@@ -54,7 +58,10 @@
   // its own decision rather than a silently smaller number.
   const digitsOf = (v) => (v == null ? 0 : String(v).replace(/[^0-9]/g, '').length);
 
-  function poolCard(key, label, cur, max, w, stepper) {
+  //   extra    { note, title }: a line of small print under the bar (HTML the
+  //            caller has escaped) and a tooltip for the card. Chi carries its
+  //            polarity and its recovery rule there; every other pool has none.
+  function poolCard(key, label, cur, max, w, stepper, extra = {}) {
     if (max == null && cur == null) return '';
     const pct = fraction(cur, max);
     const low = max > 0 && cur != null && pct <= POOL_LOW;
@@ -62,10 +69,11 @@
     // The amount a press applies, read where the sheet keeps it; 1 anywhere
     // that has no play state (the dashboard draws these cards too).
     const amt = (typeof C !== 'undefined' && C && C.playAmt) || 1;
-    return `<div class="vital${low ? ' low' : ''}"${digits >= 4 ? ` data-digits="${Math.min(digits, 5)}"` : ''} style="--tone: var(${POOL_TONES[key]})">
+    return `<div class="vital vital-${key}${low ? ' low' : ''}"${digits >= 4 ? ` data-digits="${Math.min(digits, 5)}"` : ''}${extra.title ? ` title="${extra.title}"` : ''} style="--tone: var(${POOL_TONES[key]})">
     <div class="lbl">${label}</div>
     <div class="val">${w ? `<input type="number" id="stat-${key}" value="${cur ?? ''}">` : ''}<b id="play-cur-${key}">${cur ?? '—'}</b> <span class="max">/ ${max ?? '—'}</span></div>
     <div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div>
+    ${extra.note ? `<div class="lbl pool-note">${extra.note}</div>` : ''}
     ${stepper && w ? `<div class="steppers">
       <button type="button" aria-label="${label} down" onclick="adjustPool('${key}', -C.playAmt)">−<span class="amt">${amt}</span></button>
       <button type="button" aria-label="${label} up" onclick="adjustPool('${key}', C.playAmt)">+<span class="amt">${amt}</span></button>

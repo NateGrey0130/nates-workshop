@@ -10,15 +10,15 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { rollStartingChi, chiBaseFor, chiMultiplierOf } from '../../js/leveling.js';
+import { rollStartingChi, chiBaseFor, chiMultiplierOf, buildProposal, peGainedBetween } from '../../js/leveling.js';
 import { parseClassMarkdown } from '../../js/parser.js';
 import { computePools } from '../../js/wizard-rules.js';
 import { poolsPayload } from '../../js/wizard-payload.js';
 import { S } from '../../js/wizard-state.js';
 import { validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
-import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
+import { appDir, appPath, repoRoot, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['Chi pool (N&S p16)'];
+const SECTIONS = ['Chi pool (N&S p16)', 'Chi on the sheet and at level-up'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -104,5 +104,44 @@ section('Chi pool (N&S p16)');
   const onNs = v({ ...ns, skills: {} }).violations.filter((x) => x.field === 'chi_max');
   check('chi_max on a class with no Chi is refused', onRifts.length === 1, JSON.stringify(onRifts));
   check('and allowed on an N&S class', onNs.length === 0, JSON.stringify(onNs));
+}
+
+// Row 8: the sheet shows and spends Chi, and a level-up keeps it.
+section('Chi on the sheet and at level-up');
+{
+  const ns = { id: 'ns-t', name: 'T', system: 'ninjas-and-superspies',
+    bonuses: { at_level: [{ level: 3, attributes: { PE: 2 } }, { level: 5, attributes: { PS: 1 } }] } };
+  const ch = { level: 2, skills: [], attributes: { PE: 14 }, chi_max: 14, chi_current: 9 };
+  const p = buildProposal(ch, ns, 3);
+  check('a level whose class bonus raises P.E. raises chi_max by it',
+    p.pools.chi_max?.from === 14 && p.pools.chi_max?.to === 16, JSON.stringify(p.pools));
+  check('a level that moves no P.E. proposes no chi_max',
+    !('chi_max' in buildProposal({ ...ch, level: 3 }, ns, 5).pools));
+  check('the held forms\' multiplier applies to the gain',
+    buildProposal(ch, ns, 3, { forms: [{ name: 'A', bonuses: '{"chi_multiplier":2}' }] }).pools.chi_max?.to === 18);
+  check('a class chi_base formula scales the gain',
+    buildProposal(ch, { ...ns, chi_base: 'P.E. x 2' }, 3).pools.chi_max?.to === 18);
+  check('a character with no Chi grows none',
+    !('chi_max' in buildProposal({ ...ch, chi_max: null }, ns, 3).pools));
+  check('a dice P.E. step is not counted (rolled at creation)',
+    peGainedBetween({ bonuses: { at_level: [{ level: 3, attributes: { PE: '1d4' } }] } }, 2, 3) === 0);
+
+  const confirm = readFileSync(join(repoRoot, 'functions/api/character-creator/characters/[id]/level-confirm.js'), 'utf8');
+  check('level-confirm applies chi_max and raises chi_current with it',
+    /const POOL_FIELDS = \[[^\]]*'chi_max'/.test(confirm));
+  const xp = readFileSync(join(repoRoot, 'functions/api/character-creator/characters/[id]/xp.js'), 'utf8');
+  check('the xp route hands buildProposal the held forms',
+    /buildProposal\(character, cls, earnedLevel, \{ forms: await heldForms\(env, character\) \}\)/.test(xp));
+  const events = readFileSync(join(repoRoot, 'functions/api/character-creator/characters/[id]/events.js'), 'utf8');
+  check('the events route lets a press spend and restore chi_current',
+    /export const POOL_FIELDS = new Set\(\[[^\]]*'chi_current'/.test(events));
+
+  const sheet = readFileSync(appPath('sheet.js'), 'utf8');
+  check('the sheet draws a Chi pool card', /const POOLS = \[[^\n]*\['chi', 'Chi'\]\]/.test(sheet));
+  check('with its polarity and recovery note on it',
+    /key === 'chi' \? chiCardExtra\(pd\)/.test(sheet) && /function chiCardExtra[\s\S]{0,400}8h sleep: full/.test(sheet));
+  check('and the Rest panel offers Chi no per-hour rate (a note, not a timer)',
+    /const REST_POOLS = POOLS\.filter\(\(\[key\]\) => key !== 'chi'\)/.test(sheet)
+    && !/of POOLS\) \{\s*if \(pd\[key \+ '_max'\] == null\)/.test(sheet));
 }
 }
