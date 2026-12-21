@@ -540,7 +540,19 @@ export function skillConditionalBonuses(rows, level) {
 // and per-level `attacks` are dropped and everything else it grants stands.
 // Only a style's: Boxing's extra attack is a skill's, not a style's, and the
 // books that say this name the hand to hand skill.
-export function bonusesFromSkills(rows, level = null, cls = null) {
+//
+// `form` is the MARTIAL ART FORM the character fights with, when it holds one
+// (Ninjas & Superspies p47-55; the catalog is `martial_art_forms`, migration
+// 098): `{ row, level }`, the catalog row and the level the form is at
+// (heldFormLevel). A form is a fighting style, so while one is held no Hand to
+// Hand row is read and no no-style schedule is taken: the form's own table
+// states the attacks, its `attacks_base` the total at level 1 with no
+// automatic two beneath it (N&S p164-165). Its one-time `bonuses` give their
+// attributes, combat and saves here; their pools and `chi_multiplier` are
+// rolled once at creation (js/leveling.js) and are not a combat number.
+// ONE form per call: a Primary and a Secondary never combine (N&S p81-83), so
+// combatPerForm() below calls this once for each.
+export function bonusesFromSkills(rows, level = null, cls = null, form = null) {
   let out;
   // `attacks_base` STATES a starting number rather than adding to one, so it
   // cannot go through the summing path - two fighting styles would give eight
@@ -568,14 +580,33 @@ export function bonusesFromSkills(rows, level = null, cls = null) {
   // the book prints one (Dead Reign p.176; js/hand-to-hand.js). Taken before
   // the rows, so a skill like Boxing still adds its attack on top; never taken
   // beside a style, which replaces it whole.
-  if (!(rows || []).some((r) => isHandToHand(r?.name))) {
+  const formRow = form?.row && typeof form.row === 'object' ? form.row : null;
+  if (!formRow && !(rows || []).some((r) => isHandToHand(r?.name))) {
     take(noStyleBonuses(cls?.system, level));
+  }
+
+  if (formRow) {
+    styleRow = true;
+    const once = asBlock(formRow.bonuses);
+    if (once) {
+      const { attributes, combat, saves } = once;
+      take({ ...(attributes ? { attributes } : {}), ...(combat ? { combat } : {}), ...(saves ? { saves } : {}) });
+    }
+    const formLevel = Number.isFinite(form.level) ? form.level : level;
+    for (const entry of levelGrants(formRow.level_bonuses, formLevel)) {
+      if (entry.applies_when) continue;
+      const { level: _lvl, note: _note, applies_when: _when, ...groups } = entry;
+      take(groups);
+    }
   }
 
   for (const row of rows || []) {
     // A style is recognised by name, as everywhere (js/hand-to-hand.js); the
     // regression suite pins every row stating attacks_base to that name.
     styleRow = isHandToHand(row?.name);
+    // A held form is the character's style; a Hand to Hand row beside it is
+    // not read (js/hand-to-hand.js oneHandToHand drops it from the list too).
+    if (formRow && styleRow) continue;
     take(asBlock(row?.bonuses));
     for (const entry of levelGrants(row?.level_bonuses, level)) {
       // A W.P. grants its strike and parry only "whenever that particular type
@@ -596,6 +627,67 @@ export function bonusesFromSkills(rows, level = null, cls = null) {
     out = { ...out, combat: { ...(out.combat || {}), attacks_base: attacksBase } };
   }
   return out;
+}
+
+// ─── martial art forms: the level a form is at, and combat per form ───
+//
+// The class key `martial_arts.form_level` (js/class-keys.js) says what level a
+// class's form is at when it is not the character's own: a whole number, null
+// (the character's level), or a formula on `level` - `level`, `level + N`,
+// `level - N`, `level / N` (rounded down). Never below 1. Returns null for a
+// spec it cannot read; the parser refuses one of those at parse time, using
+// this same reading, so the two cannot disagree.
+const FORM_LEVEL_FORMULA = /^\s*level\s*(?:([-+/])\s*(\d+))?\s*$/i;
+export function formLevelFrom(spec, level) {
+  const lvl = Number.isFinite(Number(level)) && Number(level) >= 1 ? Math.floor(Number(level)) : 1;
+  if (spec == null) return lvl;
+  if (typeof spec === 'number') return Number.isInteger(spec) && spec >= 1 ? spec : null;
+  if (typeof spec !== 'string') return null;
+  const m = spec.match(FORM_LEVEL_FORMULA);
+  if (!m) return null;
+  if (!m[1]) return lvl;
+  const n = Number(m[2]);
+  if (m[1] === '/' && n === 0) return null;
+  const v = m[1] === '+' ? lvl + n : m[1] === '-' ? lvl - n : Math.floor(lvl / n);
+  return Math.max(1, v);
+}
+
+// The level one held form fights at: the character's entry (`martial_arts`,
+// migration 099) states `form_level` when the form does not advance with the
+// character, and NULL means it does.
+export function heldFormLevel(entry, level) {
+  const own = entry?.form_level;
+  if (Number.isInteger(own) && own >= 1) return own;
+  return formLevelFrom(null, level);
+}
+
+// The combat bonuses for EACH form a character holds, one block per form,
+// never summed across them: a Primary and a Secondary form do not combine
+// their bonuses (N&S p81-83), so the character fights at one form's numbers or
+// the other's. `held` is the character's `martial_arts` list; `formRows` the
+// catalog rows (by name, the character's system first when two games print
+// one). A held name with no catalog row is returned with `row: null` and the
+// skills' block alone, so a missing row shows rather than vanishing. Primary
+// first. [] for a character holding no form.
+export function combatPerForm(rows, level, cls, held, formRows) {
+  const list = Array.isArray(held) ? held.filter((e) => e && typeof e.name === 'string' && e.name.trim()) : [];
+  const catalog = Array.isArray(formRows) ? formRows : [];
+  const find = (name) => {
+    const named = catalog.filter((r) => normName(r?.name) === normName(name));
+    return named.find((r) => r.system === cls?.system) || named[0] || null;
+  };
+  const rank = (e) => (e.role === 'primary' ? 0 : 1);
+  return [...list].sort((a, b) => rank(a) - rank(b)).map((e) => {
+    const row = find(e.name);
+    const formLevel = heldFormLevel(e, level);
+    return {
+      name: e.name,
+      role: e.role === 'secondary' ? 'secondary' : 'primary',
+      level: formLevel,
+      row,
+      bonuses: bonusesFromSkills(rows, level, cls, row ? { row, level: formLevel } : { row: { name: e.name }, level: formLevel }) ?? null,
+    };
+  });
 }
 
 // The race's fixed skills a pairing carries: all of them, or, when the race
@@ -950,6 +1042,11 @@ export function combineClasses(rcc, occ) {
   // level rather than under `skills`, because a totem grants bonuses as well.
   const totem = occ.totem ?? rcc.totem;
   if (totem) out.totem = totem;
+  // Which martial art forms a character studies is taught, so the OCCUPATION's
+  // `martial_arts` key stands where it states one (N&S p47-55), as a totem's
+  // does; the race's is the fallback.
+  const martialArts = occ.martial_arts ?? rcc.martial_arts;
+  if (martialArts !== undefined) out.martial_arts = martialArts;
 
   out.bonuses = sumBonusGroups(rcc.bonuses, occ.bonuses);
 

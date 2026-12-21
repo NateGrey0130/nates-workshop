@@ -947,14 +947,24 @@ export function convertedPools(cls, pools, attrs = {}) {
 // conversion is applied last. `psionics` is the block I.S.P. is rolled from:
 // the wizard passes the composed one, since a tier the character rolled can
 // carry it rather than the class.
-export function rollStartingPools(cls, attrs = {}, psionics = cls?.psionics) {
+//
+// `forms` are the martial art form rows the character holds (N&S p47-55): each
+// one's `bonuses.pools` adds ONCE, here at creation, beside the class's - a
+// form's S.D.C. above all. Chi is rollStartingChi's, below. Omitted, nothing
+// changes.
+export function rollStartingPools(cls, attrs = {}, psionics = cls?.psionics, forms = []) {
   const pb = cls?.bonuses?.pools || {};
+  const formPools = (forms || []).map((f) => formBonuses(f)?.pools).filter((p) => p && typeof p === 'object');
+  const with_ = (key) => {
+    const all = [pb[key], ...formPools.map((p) => p[key])].filter((v) => v != null);
+    return all.length ? (all.length === 1 ? all[0] : all) : undefined;
+  };
   return convertedPools(cls, {
-    hp: rollPoolFormula(cls.hit_points_base, attrs, pb.hp),
-    sdc: rollPoolFormula(cls.sdc_base, attrs, pb.sdc),
-    mdc: rollPoolFormula(cls.mdc_base, attrs, pb.mdc),
-    ppe: rollPoolFormula(cls.ppe_base, attrs, pb.ppe),
-    isp: psionics ? rollPoolFormula(psionics.isp_base, attrs, pb.isp) : null,
+    hp: rollPoolFormula(cls.hit_points_base, attrs, with_('hp')),
+    sdc: rollPoolFormula(cls.sdc_base, attrs, with_('sdc')),
+    mdc: rollPoolFormula(cls.mdc_base, attrs, with_('mdc')),
+    ppe: rollPoolFormula(cls.ppe_base, attrs, with_('ppe')),
+    isp: psionics ? rollPoolFormula(psionics.isp_base, attrs, with_('isp')) : null,
   }, attrs);
 }
 
