@@ -188,9 +188,23 @@ async function loadFormRows(env, list) {
   const names = [...new Set(list.map((e) => e.name))];
   if (!names.length) return [];
   const { results } = await env.DB.prepare(
-    `SELECT name, system, exclusive, years, secondary_years, requirements FROM martial_art_forms
-      WHERE name IN (${names.map(() => '?').join(', ')})`
+    `SELECT name, system, exclusive, years, secondary_years, requirements, power_categories, power_picks
+       FROM martial_art_forms WHERE name IN (${names.map(() => '?').join(', ')})`
   ).bind(...names).all();
+  return results || [];
+}
+
+// The `martial_art_powers` rows the validator judges the level-1 picks by
+// (plan sys-04 row 11): every row, because the automatic powers a held
+// category grants are judged too, and the table is small (the two N&S books
+// print about ninety). None read for a character with no form and no
+// martial-art power.
+async function loadMartialPowerRows(env, list, powers) {
+  const any = list.length || (Array.isArray(powers) && powers.some((p) => p?.type === 'martial_art'));
+  if (!any) return [];
+  const { results } = await env.DB.prepare(
+    'SELECT name, category, polarity, chi_cost, form, alignment, min_level, system FROM martial_art_powers'
+  ).all();
   return results || [];
 }
 
@@ -374,11 +388,14 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   const { violations } = validateCharacter({
     character: { level, psychic_shape: psychicShape, mos, totem: totemKept, occ_class_id: occId,
                  attribute_bonuses: b.attribute_bonuses || {}, rolled_bonuses: b.rolled_bonuses || {},
-                 hp_max: p.hp ?? null, sdc_max: p.sdc ?? null, martial_arts: martial.list },
+                 hp_max: p.hp ?? null, sdc_max: p.sdc ?? null, martial_arts: martial.list,
+                 bio: b.bio && typeof b.bio === 'object' ? b.bio : {} },
     secondForm, traitRows,
     // The catalog rows of the forms held, so the validator can judge each one
     // against the class (js/martial-forms.js). None held, none read.
     formRows: cls ? await loadFormRows(env, martial.list) : null,
+    // And the Martial Art Powers, for the level-1 picks those forms grant.
+    martialPowerRows: cls ? await loadMartialPowerRows(env, martial.list, b.powers) : null,
     cls,
     skills,
     // Creation is where the kept skills are chosen, so a wrong number refuses.

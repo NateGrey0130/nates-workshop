@@ -14,7 +14,7 @@
 import { evalDice, evalDiceBonus, rollAttribute, rollQuantity,
          isAbsentAttribute, ATTRIBUTES } from './js/dice.js';
 import { S, freshBuild, DRAFT_KEYS, pruneStartingPicks } from './js/wizard-state.js';
-import { poolsPayload, powersPayload, psiClass } from './js/wizard-payload.js';
+import { poolsPayload, powersPayload, psiClass, martialPowersPayload } from './js/wizard-payload.js';
 import { skillBase, applySystemBases, systemBaseMap } from './js/skill-base.js';
 import { applyPsionicCosts, psionicCostMap } from './js/psionic-costs.js';
 import { isFamilyName, isRepeatableRow, otherRowFor, familySkillName,
@@ -50,7 +50,8 @@ import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext,
 import { combatPerForm } from './js/combine.js';
 import { rollStartingChi } from './js/leveling.js';
 import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, requirementsText,
-         primaryIsExclusive } from './js/martial-forms.js';
+         primaryIsExclusive, martialPowerBuckets, powersOfSystem, powerRefusal, isAutomaticPower,
+         grantedMartialPowers, martialPowerFindings, powerCategoryLabel } from './js/martial-forms.js';
 
 const ATTRS = ATTRIBUTES;   // js/dice.js
 const STEPS = ['System', 'Race', 'Attributes', 'Occupation', 'Morphus', 'Skills', 'Martial Arts', 'Equipment',
@@ -4430,7 +4431,7 @@ function martialBlocker() {
   if (!has('primary') && open('primary')) return 'Choose a Primary martial art form.';
   if (ma.forms === 2 && !has('secondary') && !primaryIsExclusive(held, S.martialFormCatalog, martialSystem())
       && open('secondary')) return 'Choose a Secondary martial art form.';
-  return '';
+  return martialPowerBlocker();
 }
 
 // A form's attacks per melee at the level being built, off its own table: its
@@ -4452,6 +4453,7 @@ function pickForm(role, i) {
   if (held.some((e) => e.role === role && same(e))) {
     S.martialArts = held.filter((e) => e.role !== role);
     martialNote = '';
+    pruneMartialPowers();
     refreshChi();
     render();
     return;
@@ -4463,6 +4465,7 @@ function pickForm(role, i) {
   next.push({ name: row.name, role, form_level: null });
   S.martialArts = next.sort((a, b) => (a.role === 'primary' ? 0 : 1) - (b.role === 'primary' ? 0 : 1));
   martialNote = '';
+  pruneMartialPowers();
   refreshChi();
   render();
 }
@@ -4474,6 +4477,116 @@ function refreshChi() {
   if (!S.pools) return;
   const chi = rollStartingChi(S.cls, chiAttrs(), heldFormRows());
   if (chi == null) delete S.pools.chi; else S.pools.chi = chi;
+}
+
+// ---------- martial art powers ----------
+// The level-1 Martial Art Power picks (plan sys-04 row 11, N&S p82-85): each
+// held form's `power_picks` at level 1 from its `power_categories`, and the
+// class's `extra_power_picks` at level 1. What may be picked, and why not, is
+// js/martial-forms.js, the module the create endpoint's validator judges by.
+// Picks are made at level 1, so `min_level` is read against 1 whatever level
+// is being built: the later levels' picks are banked by another row.
+let martialPowerNote = '';
+const martialPowerCtx = () => ({ cls: S.cls, held: S.martialArts, formCatalog: S.martialFormCatalog,
+  system: martialSystem() });
+const martialBuckets = () => martialPowerBuckets(martialPowerCtx());
+const martialPowerRows = () => powersOfSystem(S.martialPowerCatalog, martialSystem());
+const chosenIn = (key) => (S.martialPowers || []).filter((p) => p.bucket === key);
+const isChosenPower = (name) => (S.martialPowers || []).some((p) => String(p.name).toLowerCase() === String(name).toLowerCase());
+
+// The powers a bucket offers: its categories, less the automatic ones, each
+// with the reason it is refused ('' when it is not).
+function martialPowerOptions(bucket) {
+  return martialPowerRows()
+    .filter((row) => bucket.categories.includes(String(row.category ?? '').toLowerCase()) && !isAutomaticPower(row))
+    .map((row) => ({ row, why: powerRefusal(row, bucket, { held: S.martialArts, alignment: S.bio?.alignment, level: 1 }) }));
+}
+
+// Choose, or un-choose, the power at index `i` of martialPowerOptions(bucket).
+function pickMartialPower(key, i) {
+  const bucket = martialBuckets().find((b) => b.key === key);
+  const opt = bucket && martialPowerOptions(bucket)[i];
+  if (!opt) return;
+  const same = (p) => String(p.name).toLowerCase() === String(opt.row.name).toLowerCase();
+  const mine = chosenIn(key).some(same);
+  if (mine) {
+    S.martialPowers = S.martialPowers.filter((p) => !(p.bucket === key && same(p)));
+    martialPowerNote = '';
+  } else if (opt.why) {
+    martialPowerNote = opt.why;
+  } else if (isChosenPower(opt.row.name)) {
+    martialPowerNote = `${opt.row.name} is already chosen: a power is learned once.`;
+  } else if (chosenIn(key).length >= bucket.count) {
+    martialPowerNote = `${bucket.label} grants ${bucket.count} at level 1; un-choose one first.`;
+  } else {
+    S.martialPowers = [...(S.martialPowers || []), { name: opt.row.name, bucket: key }];
+    martialPowerNote = '';
+  }
+  render();
+}
+
+// After the forms change: a pick whose bucket is gone, or past its bucket's
+// count, is dropped.
+function pruneMartialPowers() {
+  const buckets = martialBuckets();
+  const kept = [];
+  for (const p of S.martialPowers || []) {
+    const b = buckets.find((x) => x.key === p.bucket);
+    if (b && kept.filter((k) => k.bucket === b.key).length < b.count) kept.push(p);
+  }
+  S.martialPowers = kept;
+}
+
+// What still has to be picked before the step is done: a bucket short of its
+// count while a power it offers is open. Nothing is owed that the catalog
+// cannot supply, as with the forms.
+function martialPowerBlocker() {
+  for (const b of martialBuckets()) {
+    const left = b.count - chosenIn(b.key).length;
+    if (left > 0 && martialPowerOptions(b).some((o) => !o.why && !isChosenPower(o.row.name))) {
+      return `Choose ${left} more Martial Art Power${left === 1 ? '' : 's'} for ${b.label}.`;
+    }
+  }
+  return '';
+}
+
+// The step's power block: the granted ones, then a card grid per bucket.
+function martialPowersHtml() {
+  const buckets = martialBuckets();
+  const granted = grantedMartialPowers({ ...martialPowerCtx(), powerCatalog: S.martialPowerCatalog });
+  if (!buckets.length && !granted.length) return '';
+  const chi = (row) => (Number.isInteger(row.chi_cost) ? `${row.chi_cost} Chi` : row.chi_note ? esc(row.chi_note) : 'no Chi');
+  const grid = (b) => {
+    const opts = martialPowerOptions(b);
+    const n = chosenIn(b.key).length;
+    const cards = opts.map(({ row, why }, i) => {
+      const on = chosenIn(b.key).some((p) => String(p.name).toLowerCase() === row.name.toLowerCase());
+      return `<button type="button" class="pick${on ? ' sel' : ''}${why ? ' pick-refused' : ''}" aria-pressed="${on}"
+        onclick="pickMartialPower('${escJs(b.key)}', ${i})">
+        <span class="pick-title">${esc(row.name)}</span>
+        <span class="pick-blurb muted">${esc(powerCategoryLabel(row.category))} · ${chi(row)}${
+          row.form ? ` · ${esc(row.form)} only` : ''}${row.min_level ? ` · level ${row.min_level}+` : ''}</span>
+        ${why ? `<span class="pick-blurb warn">${esc(why)}</span>` : ''}</button>`;
+    }).join('');
+    return `<h4>${esc(b.label)} <span class="muted small">${n} of ${b.count} · ${
+      esc(b.categories.map(powerCategoryLabel).join(', ') || 'no category')}</span></h4>
+      ${opts.length ? `<div class="grid">${cards}</div>`
+        : '<p class="small attr-note">No power of these categories is in the catalog yet.</p>'}`;
+  };
+  return `<h3>Martial Art Powers <span class="muted small">at level 1</span></h3>
+    ${granted.length ? `<p class="small">Granted with the category: ${granted.map((g) =>
+      `<b>${esc(g.row.name)}</b> <span class="muted">(${esc(g.form)})</span>`).join(', ')}.</p>` : ''}
+    ${buckets.map(grid).join('')}
+    <p class="small warn" id="martial-power-note" role="status">${esc(martialPowerNote)}</p>`;
+}
+
+// Review's power lines for one held form: the granted and picked powers
+// listed under it, with their Chi.
+function reviewFormPowers(form) {
+  const list = martialPowersPayload().filter((p) => String(p.form).toLowerCase() === String(form).toLowerCase());
+  if (!list.length) return '';
+  return `<br><span class="small">Powers: ${list.map((p) => `${esc(p.name)} <span class="muted">${
+    p.cost != null ? `${p.cost} Chi` : esc(p.cost_note || 'no Chi')}${p.granted ? ', granted' : ''}</span>`).join(' · ')}</span>`;
 }
 
 // What the save sends as `martial_arts`: the held list for a class that
@@ -4528,7 +4641,7 @@ function reviewMartialArts() {
   const typed = String(S.bio?.age ?? '').trim();
   const saved = String(bioPayload()?.age ?? '').trim();
   const forms = heldFormCombat().map((f) => `<li><b>${esc(f.name)}</b> <span class="muted small">${
-    f.role === 'secondary' ? 'Secondary' : 'Primary'}</span><br><span class="small">${esc(formCombatLine(f.combat))}</span></li>`);
+    f.role === 'secondary' ? 'Secondary' : 'Primary'}</span><br><span class="small">${esc(formCombatLine(f.combat))}</span>${reviewFormPowers(f.name)}</li>`);
   const age = !years ? (typed ? `Age: <b>${esc(typed)}</b>` : '')
     : saved !== typed ? `Age: <b>${esc(saved)}</b> <span class="muted">(${esc(typed)} + ${years} year${years === 1 ? '' : 's'} of study)</span>`
       : `Age: <b>${esc(typed || 'not given')}</b> <span class="muted">(not a number, so the ${years} year${
@@ -4578,6 +4691,7 @@ function renderMartialArts() {
       : roleBlock('secondary')) : ''}
     <p class="small warn" id="martial-note" role="status">${esc(martialNote)}</p>
     ${years ? `<p class="small">Years of study: <b>${years}</b>, added to the character's age when it is saved.</p>` : ''}
+    ${martialPowersHtml()}
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
   ${why ? `<span class="nav-why">${esc(why)}</span>` : ''}
@@ -5822,6 +5936,14 @@ async function save() {
   if (!S.bio.alignment) {
     problems.push('Choose an alignment on the Details step — the book requires one, and there is no neutral.');
   }
+  // A Martial Art Power the save would refuse: an evil-only pick on a character
+  // whose alignment, chosen after it, is not evil (N&S p116, p120).
+  if (classForms(S.cls)) {
+    for (const v of martialPowerFindings({ ...martialPowerCtx(), powerCatalog: S.martialPowerCatalog,
+      alignment: S.bio?.alignment ?? null, chosen: martialPowersPayload() }).violations) {
+      problems.push(`${v.message} Go back to the Martial Arts step.`);
+    }
+  }
   if (problems.length) {
     say(problems.length === 1 ? esc(problems[0])
       : `Before this can be saved:<ul class="err-list">${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);
@@ -6004,6 +6126,8 @@ async function boot(first = true) {
     S.totemCatalog = catalogsRes.totems || [];
     // The Martial Arts step's forms (migration 098), `|| []` for the same reason.
     S.martialFormCatalog = catalogsRes.martialArtForms || [];
+    // The Martial Arts step's power cards (migration 097), `|| []` for the same reason.
+    S.martialPowerCatalog = catalogsRes.martialArtPowers || [];
     S.items = itemsRes.items;
     S.itemRedirects = itemsRes.redirects || {};
     S.campaigns = campaignsRes.campaigns;
@@ -6099,8 +6223,8 @@ Object.assign(window, {
   toggleClassTag,
   confirmRace, rerollForMinimum, setMethod, setAllMethod, doRoll, rollAll, manualSet, pbAdj, undoRmEquip,
   setStartingLevel, rerollAdvancement, setLevelPick, pickMos, pickTotem,
-  // The Martial Arts step's form cards.
-  pickForm,
+  // The Martial Arts step's form cards, and its power cards (row 11).
+  pickForm, pickMartialPower,
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
   rollBio, rollBioAll, setLongLived,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,
