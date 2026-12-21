@@ -2620,6 +2620,48 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     cleanErr(maCleaned.stderr || ''));
 }
 
+// ── A Splicer's constructs and their Bio-E (migration 102) ──
+//
+// `characters.bio_e` holds each construct's metabolism, its Bio-E ledger per
+// level and the enhancements bought. A character is created carrying two and
+// read back through the sheet endpoint, so the INSERT, the column list and the
+// JSON decode are proved together; one created without it reads `[]`.
+{
+  const bioBody = (extra) => ({
+    campaign_id: campaignId, name: 'Bio-E Probe', class_id: cls.id, attributes: attrs, skills: occSkills,
+    abilities: [], pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 }, ...extra,
+  });
+  const constructs = [
+    { construct: 'host-armor', metabolism: 'Feeder',
+      ledger: [{ level: 1, rolled: 160, spent: 140, banked: 20 }, { level: 2, rolled: 10, spent: 30, banked: 0 }],
+      items: [{ slug: 'fixture-claws', count: 2, level: 1 }, { slug: 'fixture-wings', count: 1, level: 2 }] },
+    { construct: 'gorehound', metabolism: null, ledger: [], items: [] },
+  ];
+  const made = await api('POST', '/characters', bioBody({ bio_e: constructs }));
+  check('a character holding two constructs and their Bio-E is created', made.status === 201,
+    JSON.stringify(made.body).slice(0, 300));
+  const c = (await api('GET', `/characters/${made.body?.id}`)).body?.character;
+  check('and its bio_e reads back whole: both constructs, the ledger and the items, in order',
+    JSON.stringify(c?.bio_e) === JSON.stringify(constructs), JSON.stringify(c?.bio_e).slice(0, 400));
+
+  const plain = await api('POST', '/characters', bioBody({ name: 'No Bio-E' }));
+  const p = (await api('GET', `/characters/${plain.body?.id}`)).body?.character;
+  check('a character without constructs reads bio_e as an EMPTY ARRAY',
+    plain.status === 201 && Array.isArray(p?.bio_e) && p.bio_e.length === 0,
+    JSON.stringify({ status: plain.status, bio_e: p?.bio_e }));
+
+  for (const [why, bad] of [
+    ['a bio_e that is not a list', { construct: 'host-armor' }],
+    ['a construct with no name', [{ metabolism: 'Feeder' }]],
+    ['a ledger level that is not a whole number', [{ construct: 'host-armor', ledger: [{ level: 'one' }] }]],
+    ['an item with no slug', [{ construct: 'host-armor', items: [{ count: 1 }] }]],
+  ]) {
+    const r = await api('POST', '/characters', bioBody({ name: 'Bad Bio-E', bio_e: bad }));
+    check(`create refuses ${why}`, r.status === 400 && /bio_e/.test(r.body?.error || ''),
+      JSON.stringify(r.body).slice(0, 200));
+  }
+}
+
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
 //
 // Nightbane survey D5. A fixture class states a `second_form`; a character is

@@ -322,7 +322,7 @@ database bookkeeping shared by all; the rest are this app.
 | `npc_sweeps` | Which entries the sweep has already read. Written only after a successful call, so a failed one is retried rather than skipped. |
 | `npc_proposals_dismissed` | Names a human has said are not people. Without it the sweep proposes `the guard` again every time and the button becomes noise. |
 
-`characters` stores twelve JSON columns rather than a very wide table — the list
+`characters` stores thirteen JSON columns rather than a very wide table — the list
 lives in `_lib/character-json.js` as `CHARACTER_JSON_COLUMNS`:
 
 | Column | Shape |
@@ -339,6 +339,7 @@ lives in `_lib/character-json.js` as `CHARACTER_JSON_COLUMNS`:
 | `armor` | `[{ name, ar, mdc_current, mdc_max, weight, cost, prowl }]` |
 | `second_form` | `{}`, or a second body's state (migration 069): `{ active: "first"\|"second", form_rolls, hp_rolls: [7, 9], results: [{ key, sub_choice, rolls }], sdc_current, hp_current }`. **Rolls, never totals** — see [A second body](docs/race-and-occupation.md#a-second-body) |
 | `martial_arts` | `[]`, or the martial art forms studied (migration 099, Ninjas & Superspies p47): `[{ name, role: "primary"\|"secondary", form_level: null\|int }]`. `name` is a `martial_art_forms.name`; `form_level` NULL advances with the character's level |
+| `bio_e` | `[]`, or a Splicer's constructs (migration 102): `[{ construct, metabolism, ledger: [{ level, rolled, spent, banked }], items: [{ slug, count, level }] }]`. `construct` is a `bio_e_items.constructs` value (host-armor, wing-pack, gorehound, …); `items[].slug` is a `bio_e_items.slug`. Stored on create and returned on load; nothing reads it yet |
 
 `combat` and `saves` hold **only what a human typed**. A missing or blank key
 falls back to the value derived from the attributes, so nothing goes stale when
