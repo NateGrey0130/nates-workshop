@@ -654,6 +654,11 @@ CREATE TABLE IF NOT EXISTS gear (
                                         -- two points. Never the "1D6 S.D.C." a knife DEALS,
                                         -- which is damage. Migration 034.
   mdc INTEGER,
+  metal INTEGER NOT NULL DEFAULT 0,     -- 1 = made of metal, so the Splicers Nanobot
+                                        -- Plague applies and the book forbids it to
+                                        -- every O.C.C. but the Technojacker.
+                                        -- 0 = not metal, or never asked: other systems'
+                                        -- gear is not back-filled. Migration 096.
   description TEXT,
   source_book TEXT,
   -- This gear row is really a VESSEL, and the vessel is in `vehicles` under
@@ -1517,6 +1522,10 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '093-gear-slug-check.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'gear'
                 AND instr(sql, 'CHECK (slug <> '''')') > 0);
+
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '096-gear-metal.sql'
+WHERE EXISTS (SELECT 1 FROM pragma_table_info('gear') WHERE name = 'metal');
 
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '046-drop-inventory-item-id.sql'

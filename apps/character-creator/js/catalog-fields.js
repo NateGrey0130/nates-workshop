@@ -374,6 +374,10 @@ export const CATALOGS = {
         help: 'What the OBJECT takes before it breaks - the other half of what Palladium armour is. '
             + 'Not the "1D6 S.D.C." a knife deals, which is Damage.' },
       { name: 'mdc', label: 'M.D.C.', type: 'int' },
+      { name: 'metal', label: 'Made of metal', type: 'bool', blankAs: 0,
+        help: 'Ticked = metal: Splicers\' Nanobot Plague attacks it, so the book forbids it '
+            + 'to every Splicers O.C.C. but the Technojacker. Migration 096. '
+            + 'Left unticked on other systems\' gear, which nothing has asked.' },
       { name: 'description', label: 'Description', type: 'longtext' },
       { name: 'source_book', label: 'Source book', type: 'text' },
       { name: 'vehicle_slug', label: 'Is really a vessel', type: 'text',
