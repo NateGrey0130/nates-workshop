@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   // ETag is a hash of the BODY, so the two answers cache apart on their own.
   const system = new URL(request.url).searchParams.get('system') || null;
 
-  const [skills, spells, psionics, supers, talents, martialPowers, martialForms, bioE, enchantments, totems, systemBases, psionicCosts] = await Promise.all([
+  const [skills, spells, psionics, supers, talents, martialPowers, martialForms, bioE, skillPrograms, enchantments, totems, systemBases, psionicCosts] = await Promise.all([
     // source_book rides along in all three so the pickers can filter on it —
     // typing "rifts main" should narrow a list the same way a name does.
     // `bonuses` travels with the row so the wizard can apply what a skill grants
@@ -113,6 +113,15 @@ export async function onRequestGet({ request, env }) {
               requires, replaces, damage, effects, source_book, page
          FROM bio_e_items ORDER BY grp, name`
     ).all(),
+    // Named skill programs (migration 103): N&S's, Splicers' and BTS's. Empty
+    // until the data plans fill it; the picker is a later row (plan sys-04 row
+    // 16). `skills` and `choose` are what it grants and offers and travel as
+    // stored strings, as martial_art_forms' JSON does; `note` and
+    // `description` stay home for the reason the catalogs above give.
+    env.DB.prepare(
+      `SELECT name, system, kind, skills, choose, source_book
+         FROM named_skill_programs ORDER BY system, kind, name`
+    ).all(),
     // Enchantments are small - 62 rows carrying about 5KB of description text,
     // production, 2026-09-05 - and the SHEET is what needs them: an item
     // carries slugs, and a slug without its definition renders as a slug.
@@ -168,6 +177,7 @@ export async function onRequestGet({ request, env }) {
     martialArtPowers: martialPowers.results,
     martialArtForms: martialForms.results,
     bioEItems: bioE.results,
+    namedSkillPrograms: skillPrograms.results,
     // `bonuses` is stored as a JSON string, decoded here so every caller does
     // not have to remember to - the same courtesy `systems` gets above.
     enchantments: enchantments.results.map((e) => ({
