@@ -276,7 +276,7 @@ What is deliberately left, with the reason for each:
 4. **No home for situational GM rules** (terrain penalties, mounted bonus,
    climate zombie mix). Prose-only by design today; recorded so a later
    session does not look for a missing column. *Filed: `BOOK-INGEST-AUDIT.md`
-   `F180`, 2026-12-22.*
+   `F186`, 2026-12-22.*
 
 ## Imported, and what was not
 
@@ -285,7 +285,7 @@ Closed out 2026-12-22. One row is in production:
 - gear `claw-hammer-dr`, Claw Hammer, `dead-reign`, weapon, 1D6, S.D.C.
   (`is_mega_damage` 0), no weight or price (the book prints neither for it),
   cited `Graveyard Earth p.56`. Script
-  `apps/character-creator/db/~694-dead-reign-graveyard-earth-gear.sql`.
+  `apps/character-creator/db/~744-dead-reign-graveyard-earth-gear.sql`.
   Production held no `Claw Hammer` and no `dead-reign` gear before it
   (2026-12-22, `--remote`).
 
@@ -308,7 +308,7 @@ Not imported, by decision, with where each is recorded:
 - The situational G.M. rules (terrain, the mounted head strike, the tree drop,
   landing penalties, the fire ship, the climate zombie mix, and the others
   listed under *Rules it adds or changes* 1-9 and 11): no home
-  (`BOOK-INGEST-AUDIT.md` `F180`).
+  (`BOOK-INGEST-AUDIT.md` `F186`).
 - The field kit's other 19 items (printed 56): weights only, no stats or
   prices; the brief for this import forbids writing them.
 - The zombie types it names but does not define (printed 13, 15, 41): each is
@@ -327,4 +327,4 @@ named only the first two. Each stays as its own book prints it.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-graveyard-earth registered in books.json, cache verified, survey written; nothing imported |
-| 2026-12-22 | `pal/data/dead-reign-graveyard-earth-gear` | 1 gear row (`claw-hammer-dr`, printed 56), gear catalog +1, applied `--remote` before the merge; status `imported`; random tables added to `F147`, G.M. rules filed as `F180` |
+| 2026-12-22 | `pal/data/dead-reign-graveyard-earth-gear` | 1 gear row (`claw-hammer-dr`, printed 56), gear catalog +1, applied `--remote` before the merge; status `imported`; random tables added to `F147`, G.M. rules filed as `F186` |

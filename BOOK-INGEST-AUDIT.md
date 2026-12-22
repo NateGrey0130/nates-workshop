@@ -8404,7 +8404,7 @@ from the code, not driven in a browser.
 **Ongoing cost:** while declined, a G.M. rolls the base type and copies its
 attacks by hand.
 
-### F180 - low - a situational G.M. rule (a terrain penalty, a mounted bonus, a climate's zombie mix) has no home, so ten of Graveyard Earth's small rules are left in the book
+### F186 - low - a situational G.M. rule (a terrain penalty, a mounted bonus, a climate's zombie mix) has no home, so ten of Graveyard Earth's small rules are left in the book
 
 Dead Reign Sourcebook 5: Graveyard Earth closed out on 2026-12-22 (branch
 `pal/data/dead-reign-graveyard-earth-gear`) with one row imported, the claw
