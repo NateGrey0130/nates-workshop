@@ -136,6 +136,10 @@ const TABLES = [
   // Migration 101: `bio_e_items.slug` is NOT NULL UNIQUE, read from
   // db/schema.sql, and `name` is not unique, so slug keys it as creatures' does.
   ['bio_e_items', 'name', 'slug'],
+  // Migration 103: `named_skill_programs` is UNIQUE (name, system), the
+  // composite for martial_art_forms' reason: the games print programs of the
+  // same name.
+  ['named_skill_programs', ['name', 'system'], ['name', 'system']],
   // THE TENTH (migration 068). `key` for BOTH columns, and `name` would be
   // wrong for both: an entry's name repeats across tables - "Combination of
   // Two" is in four - so a SET of names collapses them and a name-keyed join
