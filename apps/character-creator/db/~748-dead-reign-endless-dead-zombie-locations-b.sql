@@ -1,10 +1,10 @@
 -- Dead Reign Sourcebook 3: Endless Dead - S.D.C. by location for its last four new zombies
--- (creature_locations, migration 095). Sorts after ~745-dead-reign-endless-dead-zombies-b.sql,
+-- (creature_locations, migration 095). Sorts after ~747-dead-reign-endless-dead-zombies-b.sql,
 -- which writes the creatures these rows belong to; creatures.sdc there is the Main Body figure.
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~746-dead-reign-endless-dead-zombie-locations-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~748-dead-reign-endless-dead-zombie-locations-b.sql
 --
 -- Hand-written: scripts/bestiary-sql.mjs does not write creature_locations. Figures as printed: Silent
 -- Sloucher 13, Spare-Parts Thinker 15, Twin Speedster Zombie 16-17, Walking Grave 19 (cache p014, p016,
@@ -58,4 +58,4 @@ SELECT 'each Main Body equals its creature''s sdc' AS assertion, count(*) AS got
   WHERE l.location = 'Main Body' AND l.sdc = c.sdc AND l.creature_slug IN ('silent-sloucher', 'spare-parts-thinker', 'twin-speedster-zombie', 'walking-grave');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~746-dead-reign-endless-dead-zombie-locations-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~748-dead-reign-endless-dead-zombie-locations-b.sql');
