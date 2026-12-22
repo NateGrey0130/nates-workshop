@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 2: Dark Places — survey
 
-**Status:** `imported` — all four zombies (Bug Boy, Worm Meat, Sewer Crawler, Impersonator) and their S.D.C. by location (2026-12-21), and five animals: mountain lion, tiger, feral hog, bear and African lion (2026-12-22). One note is held: the Blow Fish modifier waits on a core Sloucher row. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `imported` — all four zombies (Bug Boy, Worm Meat, Sewer Crawler, Impersonator) and their S.D.C. by location (2026-12-21), and four animals: tiger, feral hog, bear and African lion (2026-12-22). The mountain lion is the Cougar row of *Endless Dead*, which carries this book's figures in a note. One note is held: the Blow Fish modifier waits on a core Sloucher row. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** creatures 9
+**Rows citing this book:** creatures 8
 
 Slug `dead-reign-dark-places`. Cached 2026-12-20, 66 PDF pages, **text layer**.
 Copyright 2009; the copyright page (printed 2) prints PDF Edition - September
@@ -217,7 +217,7 @@ What is deliberately left, with the reason for each:
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-a` | 2 creatures (Bug Boy p.14-19, Worm Meat p.19-23), 8 attacks and 16 `creature_locations` rows (`~689-`, `~690-`); creatures +2. The Revulsion Reaction, pest, infection-symptom and permanent side-effect tables ride as facts in `natural_abilities`: no new finding, the shape of `BOOK-INGEST-AUDIT.md` F147 (a roll table has no catalog home). Applied `--remote` before the merge |
 | 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-b` | 2 creatures (Sewer Crawler p.23-25, Impersonator Zombie R.C.C. p.25-28, stored as a creature per *Classes*), 8 attacks and 16 `creature_locations` rows (`~694-`, `~695-`); creatures +2. The Blow Fish (p.28) gets no row: it is a modifier on the core Sloucher, and no Sloucher row exists in the repo yet, so its note waits for that row. No new finding: nothing in this batch needs the app to change. Applied `--remote` before the merge |
-| 2026-12-22 | `pal/data/dead-reign-dark-places-animals` | 5 creatures (Mountain Lion p.41, Bear p.41, Tiger and African Lion p.42-43, Feral Hog p.49) and 12 attacks, no locations (`~746-`); creatures +5. Bear and African Lion got their own `dead-reign` rows rather than notes, because their figures differ (below) and a Dead Reign character does not see the Rifts rows; those rows are untouched. No new finding: nothing in this batch needs the app to change. Applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/dead-reign-dark-places-animals` | 4 creatures (Bear p.41, Tiger and African Lion p.42-43, Feral Hog p.49) and 10 attacks, no locations (`~746-`); creatures +4. The Mountain Lion (p.41) gets no row: it is the Cougar of *Endless Dead*, and Nate ruled on 2026-12-22 to keep that one row, with this book's differing Prowl, Climb and burst figures added to its `skills_note` (`~754-`). Bear and African Lion got their own `dead-reign` rows rather than notes, because their figures differ (below) and a Dead Reign character does not see the Rifts rows; those rows are untouched. No new finding: nothing in this batch needs the app to change. Applied `--remote` before the merge |
 
 ### Figures that differ from the held Rifts rows
 
@@ -250,7 +250,7 @@ BACKLOG       rows an importer created and nobody finished
 ```
 
 None of it belongs to this book, which had no rows on that date. Since
-2026-12-22 it cites 9 creatures (the *Ledger*); the counts above are not re-run.
+2026-12-22 it cites 8 creatures (the *Ledger*); the counts above are not re-run.
 
 Still owed: the Blow Fish note (p.28), once a core Sloucher row exists; production
 held none on 2026-12-22.
