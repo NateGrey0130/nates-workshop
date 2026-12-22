@@ -8357,3 +8357,36 @@ queried); the picker was not driven in a browser, because no Dead Reign class
 exists yet. **Ongoing cost:** while open, the Dead Reign bases shipped by this
 book's skill rows reach a character only through a class that names the
 skill.
+
+### F179 - low - a creature that fights as a base type rolled on percentile has no shape, so a rolled Pretty Zombie copies into a campaign with no attacks and no combat bonuses
+
+Dead Reign Sourcebook 1: Civilization Gone, printed 43, gives the Pretty
+Zombie no attacks of its own: its attacks per melee, damage and bonuses are
+those of a base type rolled on percentile, 01-70 Sloucher, 71-85 Fast Attack
+Zombie, 86-00 Flesh-Eating Zombie, all three statted in the core Dead Reign
+RPG.
+
+`creatures.combat` is one JSON object and `stat_attacks` rows hang off one
+`owner_slug`; nothing on a creature row names another creature or a d100
+table of them. So `apps/character-creator/db/~687-dead-reign-civilization-gone-zombies.sql`
+(branch `pal/data/dead-reign-civilization-gone-zombies`) stores the
+Pretty Zombie with `combat` NULL and no `stat_attacks` rows, and puts the
+d100 table in `bonuses_note`. `from-creature.js` in
+`functions/api/character-creator/campaigns/[id]/npcs/` (read 2026-12-21)
+writes `combat` as `{}` for a NULL and lists only the creature's own attacks,
+so the copied N.P.C. has neither, and the table reaches the G.M. only as the
+note's prose. The three base types are not held in production either
+(no core Dead Reign zombie on 2026-12-21, per the script's header), so a link
+would have nothing to point at yet. How many held creatures say "as its base
+type" in a note is **not measured**.
+
+**Proposal:** none to build now. If wanted, a `base_of` table (creature slug,
+d100 range, base creature slug) read by `from-creature.js` to roll the base
+and copy its `combat` and attacks, once the core zombies are held.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script and the endpoint above, read 2026-12-21; reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. rolls the base type and copies its
+attacks by hand.
