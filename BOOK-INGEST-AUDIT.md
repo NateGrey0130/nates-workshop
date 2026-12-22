@@ -7540,6 +7540,16 @@ measured**.
 low on whether it is worth building. **Ongoing cost:** while declined, the
 player adds an ability's numbers by hand from its text.
 
+**Widened 2026-12-22 to a third system.** Dead Reign Sourcebook 7: In the
+Face of Death (printed 132-139) gives its Masked Lunatic 19 super abilities,
+which are packages of attribute, S.D.C., combat and skill bonuses with
+penalties. `apps/character-creator/db/~756-dead-reign-in-the-face-of-death-super-abilities.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-powers`) stores each package
+in `description`. Two of its shapes are not in the proposal above: bonuses that
+apply only during a rage or surge, and a printed rule (132) that a character
+with several abilities takes the highest of duplicate bonuses while S.D.C.,
+attribute bonuses, attacks and penalties add up.
+
 ### F154 - low - a super ability's granted spells, psionics and P.P.E. or I.S.P. pool are prose, so a character who takes one can cast none of them
 
 Rifts Dimension Book 15: Heroes of the Megaverse, printed 53-60, has the
