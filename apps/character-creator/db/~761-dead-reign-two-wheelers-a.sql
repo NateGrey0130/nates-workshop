@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~755-dead-reign-two-wheelers-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~761-dead-reign-two-wheelers-a.sql
 --
 -- Written by scripts/vessel-sql.mjs from 1 worker file(s). Every value
 -- is printable ASCII, every row cites its book, and a Main Body location
@@ -51,4 +51,4 @@ SELECT 'each main body location equals mdc_main_body' AS assertion, count(*) AS 
   WHERE v.slug IN ('bicycle', 'skateboard', 'suzuki-hayabusa', 'kawasaki-ninja-650r', 'buell-1125r') AND l.mdc IS NOT NULL AND v.mdc_main_body IS NOT NULL AND l.mdc <> v.mdc_main_body;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~755-dead-reign-two-wheelers-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~761-dead-reign-two-wheelers-a.sql');

@@ -8726,7 +8726,7 @@ Ninja 650R and Buell 1125R their own, and every bike -10% to the piloting
 skill per 50 lbs over its cargo limit. `vehicles` (`db/schema.sql`, read
 2026-12-22) has no bonus column; the only one in the vessel shape is
 `vehicle_weapons.bonus`, which belongs to a weapon system. So
-`apps/character-creator/db/~755-dead-reign-two-wheelers-a.sql` (branch
+`apps/character-creator/db/~761-dead-reign-two-wheelers-a.sql` (branch
 `pal/data/dead-reign-two-wheelers-a`) writes the figures into `description`,
 and a player adds them by hand when rolling.
 
