@@ -194,7 +194,7 @@ window.npcSheets = (function () {
       S.gen.classes = [...res.classes].sort((a, b) => String(a.name).localeCompare(String(b.name)));
     } catch (err) { S.gen.msg = 'Could not load classes: ' + err.message; S.gen.err = true; S.gen.classes = []; }
     // The slot labels, imported on first use as openPick imports ALSO_SEES.
-    try { S.gen.slotLabel = (await import(CLASS_KEYS)).classSlotLabel; } catch { S.gen.slotLabel = null; }
+    try { S.gen.slotLabel = (await classKeys()).classSlotLabel; } catch { S.gen.slotLabel = null; }
     render();
   }
   function closeGen() { S.gen.open = false; S.gen.msg = ''; render(); }
@@ -265,6 +265,9 @@ window.npcSheets = (function () {
   };
 
   const CLASS_KEYS = '/apps/character-creator/js/class-keys.js';
+  // One import site for the creature pick's ALSO_SEES and the roller's slot
+  // labels, so there is one module load to answer.
+  const classKeys = () => import(CLASS_KEYS);
 
   // "Rifts Ultimate Edition p.328" is a book and a page; the filter wants the book.
   const bookOf = (s) => String(s || '').replace(/\s+p{1,2}\.\s*[\d\s,–-]+$/i, '').trim() || '(no book)';
@@ -369,7 +372,7 @@ window.npcSheets = (function () {
     // and this is a classic script, so it is imported on first use; a failure
     // leaves S.seen null and the list falls back to this game's own rows.
     if (which === 'beast' && !S.seen) {
-      try { S.seen = (await import(CLASS_KEYS)).systemsSeenBy(S.host.system); } catch { S.seen = null; }
+      try { S.seen = (await classKeys()).systemsSeenBy(S.host.system); } catch { S.seen = null; }
       if (S[which].rows) render();
     }
     if (S[which].rows) return;

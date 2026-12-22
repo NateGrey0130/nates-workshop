@@ -4,8 +4,9 @@ import { isHandToHand } from './hand-to-hand.js';
 import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
          BIO_E_GROUPS, classSlotLabel } from './class-keys.js';
 // A game's names for its two class slots (BTS: P.C.C. and Educational Level),
-// re-exported for the pages that reach class-keys.js through this module.
-export { classSlotLabel, classSlotNote } from './class-keys.js';
+// re-exported for the sheet, whose bridge reaches the class rules through this
+// module (apps/character-sheet/index.html).
+export { classSlotLabel } from './class-keys.js';
 // Two rule families live in their own modules and are re-exported here, so
 // nothing that imports parser.js has to know they moved: the ability grants
 // (js/abilities.js) and the class tags (js/class-tags.js).

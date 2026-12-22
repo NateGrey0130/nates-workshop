@@ -1823,11 +1823,43 @@ export async function run() {
     check('the sheet header labels the class by its game, "O.C.C." elsewhere',
       /field\(globalThis\.skillCats\.classSlotLabel\([^)]*'O\.C\.C\.'\)/.test(sheet)
         && /globalThis\.skillCats = \{[^}]*classSlotLabel/.test(sheetHtml));
-    const npc = readFileSync(join(appDir, 'js', 'npc-sheets.js'), 'utf8');
-    check('the G.M.\'s NPC roller labels its groups by the game and offers no occupation to a class taking none',
-      /\(await import\(CLASS_KEYS\)\)\.classSlotLabel/.test(npc)
-        && /chosen\?\.category === 'rcc' && chosen\.takes_occ !== false/.test(npc)
-        && /c\.takes_occ !== false/.test(npc));
+    // The G.M.'s NPC roller, driven in a vm as 'A creature pick reaches the
+    // games this one also sees' drives it: its one import() answered by the
+    // real class-keys.js, the form it draws read back.
+    const { runInNewContext } = await import('node:vm');
+    const { pathToFileURL } = await import('node:url');
+    const npcSrc = readFileSync(join(appDir, 'js', 'npc-sheets.js'), 'utf8');
+    const rollerForm = async (system, clsId) => {
+      const els = {};
+      const el = (id) => (els[id] ||= { id, innerHTML: '', textContent: '' });
+      const classes = [
+        { id: 'sensitive', name: 'Sensitive', system, category: 'rcc', skills: {} },
+        { id: 'arcanist', name: 'Arcanist', system, category: 'rcc', takes_occ: false, skills: {} },
+        { id: 'school', name: 'School', system, category: 'occ', skills: {} },
+      ];
+      const win = {
+        escHtml: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+        escJs: (s) => String(s), document: { getElementById: el }, console,
+        api: async (path) => (/^classes\?/.test(path) ? { classes } : {}),
+        __import: (s) => import(pathToFileURL(join(repoRoot, s)).href),
+      };
+      win.window = win;
+      runInNewContext(npcSrc.replace('import(CLASS_KEYS)', '__import(CLASS_KEYS)'), win);
+      win.npcSheets.mount({ campaignId: 1, system, containerId: 'np', roster: [] });
+      await win.npcSheets.openGen();
+      win.npcSheets.genSet('cls', clsId, true);
+      return el('np').innerHTML;
+    };
+    const btsSensitive = await rollerForm('beyond-the-supernatural', 'sensitive');
+    const btsArcanist = await rollerForm('beyond-the-supernatural', 'arcanist');
+    const riftsRace = await rollerForm('rifts', 'sensitive');
+    check('the G.M.\'s NPC roller groups a BTS game as P.C.C. and Educational Level, and asks for one',
+      btsSensitive.includes('<optgroup label="P.C.C.">') && btsSensitive.includes('<optgroup label="Educational Level">')
+        && /<label class="small">Educational Level/.test(btsSensitive));
+    check('and asks for none for a class taking none', !btsArcanist.includes('npcSheets.genSet(\'occ\''));
+    check('every other game\'s roller reads as it did',
+      riftsRace.includes('<optgroup label="Races (R.C.C.)">') && riftsRace.includes('<optgroup label="Occupations (O.C.C.)">')
+        && /<label class="small">Occupation/.test(riftsRace));
   }
 
   // ---------- The GM dashboard ----------
