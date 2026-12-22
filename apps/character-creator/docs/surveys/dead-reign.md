@@ -1,8 +1,8 @@
 # Dead Reign — survey
 
-**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for every category of the list (Communication to Wilderness), and every held skill on the list is tagged `dead-reign` (2026-12-21), and the firearms the catalog did not hold (p.107-113, 2026-12-21); the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for every category of the list (Communication to Wilderness), and every held skill on the list is tagged `dead-reign` (2026-12-21), and the firearms the catalog did not hold (p.107-113, 2026-12-21), and the melee weapons and body armor it did not hold (p.114-120, 125, 2026-12-22); the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 22, skills 11, skill_system_bases 50
+**Rows citing this book:** gear 46, skills 11, skill_system_bases 50
 
 Slug `dead-reign`. Cached 2026-12-20 from `Dead Reign - Core.pdf`, 226 PDF pages,
 **text layer**. Copyright 2008; the copyright page prints PDF Edition - September
@@ -129,6 +129,10 @@ for every class page. The occupation table settles the Survivor roster.
   specific reading and should win for ammunition rows.
 - **Medical Doctor per level.** +4% in the skill list (p.193), +5% in its
   description (p.203). The list is the authority table; note the description.
+- **Very long wood bo staff.** Its damage prints as `2D46` (p.115), a misprint
+  that reads as 2D4 or 2D6; no row stores it. The Bo Staff rows held differ too:
+  2D6 under `palladium-fantasy`, 1-8 under `heroes-unlimited` and `nightbane`
+  (`--remote`, 2026-12-22).
 
 Costs are printed once (pre-apocalypse reference prices, p.107), so gear is
 transcribed, not reconciled.
@@ -401,6 +405,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-21 | `pal/data/dead-reign-skill-bases-b` | `~691-dead-reign-skill-bases-b.sql`: 28 `skill_system_bases` rows, system `dead-reign`, for the Physical, Rogue, Science, Technical, Transportation and Wilderness categories (list p.193-195). Of the 94 names printing a percentage there, 66 equal the catalog base row and get nothing; the 28 that differ are listed below. Catalog base rows untouched. `skill_system_bases` for `dead-reign` 22 -> 50 in production; applied `--remote` before the merge. No new app gap: the batch falls under F178, 24 of the 28 skills naming other games only in `skills.systems` (`--remote`, 2026-12-21) and the other 4 (Biology, Botany, both Mathematics) NULL. |
 | 2026-12-21 | `pal/data/dead-reign-skill-tags` | `~693-dead-reign-skill-tags.sql`: `dead-reign` appended to `skills.systems` for every held skill on the list (p.192-195, names only; 215 distinct names, every one held in production). On production that day 156 rows had an array without `dead-reign` and are tagged, 52 have `systems` NULL and are left NULL (they already reach every game), and 7 are this book's own `~685` rows, already tagged. No base, category or figure changed; no row added, so the rows-citing line does not move. Applied `--remote` before the merge. This is shape (a) of BOOK-INGEST-AUDIT.md F178 for this book's own list; F178 stays open for the shape across books. No new app gap. |
 | 2026-12-21 | `pal/data/dead-reign-firearms` | `~742-dead-reign-firearms.sql`: 22 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page (p.108-113): eight calibers (.32 Long, .38 Power, 10mm pistol, 7.5mm, .30 and .50 rifle, .30 and .50 machine-gun), the typical low-caliber pistol, medium to heavy handgun, submachine-gun, semi-automatic and sawed-off shotguns, hunting, sniper and assault rifles and medium machine-gun profiles, the Izhmash Saiga-12, the light and medium crossbows, the spear gun and the modern compound bow. Skipped as held under HU or Nightbane (production wins): the generic light and heavy machine-guns, homemade bombs, every grenade, explosive, incendiary and flare, the heavy crossbow, the short and long bow, the special cartridge surcharges and the other calibers; firearm accessories are not weapon lines and are left out. The handgun profile stores p.109's damage (medium rounds 2D6, .44 Magnum 5D6+3), against p.108's 3D6 for .38/9mm and 6D6 for the .44 Magnum: see *Where the book disagrees with itself*. Gear for `dead-reign` 0 -> 22 in production; applied `--remote` before the merge. No app gap found in this batch. |
+| 2026-12-22 | `pal/data/dead-reign-melee-armor` | `~745-dead-reign-melee-armor.sql`: 24 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page: 13 melee weapons (p.114-117, 120: three baseball bats, large crowbar, maul hammer, sledge hammer, fire axe, box cutter, kukri, rapier, chainsaw, tree trimming saw, folding shovel) and 11 pieces of armor or protective gear (p.117, 125: hard leather, studded and padded leather, modern reinforced leather, shark bite, bicycling helmet and pads, ballistic nylon jacket, four leather riding suits). Skipped as held for the same thing (production wins on a value difference): the rest of the melee list, both nightsticks, the hand and hatchet axes, the sap glove, Flak Vest and the other armor, the cattle prod, chemical mace, entry tool and Kel-lite flashlights under HU and Nightbane; the ball-peen and claw hammers, medium crowbar and motorcycle helmet under `dead-reign`. The very long bo staff is taken as the held Bo Staff: see *Where the book disagrees with itself*. Gear citing this book 22 -> 46; the script goes to production before the merge. No new app gap: the prowl/movement penalties sit in the descriptions, which is BOOK-INGEST-AUDIT.md F161. |
 
 ### Skill bases that differ from the catalog
 
