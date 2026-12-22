@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-dead-reign-hell-followed-skills.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~743-dead-reign-hell-followed-skills.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -32,4 +32,4 @@ SELECT 'all 5 skills rows are in' AS assertion, count(*) AS got, 5 AS want
   FROM skills WHERE name IN ('Chainsaw Combat', 'Secret Sign Language', 'Repair/Upgrade Drone', 'Pilot/Control Drones', 'Design and Make/Build a Drone from Scratch') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-dead-reign-hell-followed-skills.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~743-dead-reign-hell-followed-skills.sql');
