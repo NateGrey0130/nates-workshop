@@ -8391,7 +8391,43 @@ from the code, not driven in a browser.
 **Ongoing cost:** while declined, a G.M. rolls the base type and copies its
 attacks by hand.
 
-### F180 - low - a game's own sub-skill figures and physical-skill bonuses have no per-system home, so Beyond the Supernatural's Acrobatics and Gymnastics keep the Rifts figures
+### F180 - low - a creature whose percentile type table changes its attacks, bonuses and S.D.C. has no shape, so a copied Multi-Zombie fights as its base block whatever type was rolled
+
+Dead Reign Sourcebook 3: Endless Dead, printed 10, rolls a Multi-Zombie's type
+on percentile: six rows (Double, Triple, Octopus and Hydra Sloucher,
+Multi-Crawler, Sloucher and Crawler Combo), each changing the block's attacks
+per melee, its Perception, initiative, strike and entangle bonuses, its Horror
+Factor and, for two of them, its Main Body S.D.C. The Fused Zombie (printed 9)
+scales the same way by count: +1D4 attacks and +1 strike and entangle for each
+body fused in past two.
+
+`creatures.combat` is one JSON object and `stat_attacks` rows hang off one
+`owner_slug`; no creature column holds a table of variants or a per-body
+increment. So `apps/character-creator/db/~697-dead-reign-endless-dead-zombies-a.sql`
+(branch `pal/data/dead-reign-endless-dead-zombies-a`) stores the Multi-Zombie
+with `combat` `{"attacks":4}` and the six types as prose in `description`, and
+the Fused Zombie at its two-body figures with the increment in `bonuses_note`.
+`from-creature.js` in `functions/api/character-creator/campaigns/[id]/npcs/`
+(read 2026-12-21) copies `combat` as stored, so a Hydra Sloucher copied into a
+campaign fights with 4 attacks and none of its +2 initiative, +2 strike or
+extra S.D.C. A neighbour of `F179` (a base type rolled on percentile), not the
+same gap: there the creature has no combat of its own; here it has one, and the
+roll modifies it. How many held creatures carry a type table in prose is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, a `creature_variants` table
+(creature slug, d100 range, name, a `combat` delta, an S.D.C. delta) read by
+`from-creature.js` to roll the type and merge the delta, which could also carry
+`F179`'s base-type link.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script and the endpoint above, read 2026-12-21; reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. reads the rolled type off the
+description and adjusts the copied N.P.C. by hand.
+
+### F181 - low - a game's own sub-skill figures and physical-skill bonuses have no per-system home, so Beyond the Supernatural's Acrobatics and Gymnastics keep the Rifts figures
 
 Beyond the Supernatural (1st edition), printed 36, gives Acrobatics and
 Gymnastics no single percentage: each lists its abilities with a figure of
