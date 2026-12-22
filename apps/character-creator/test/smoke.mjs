@@ -597,6 +597,7 @@ import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
 import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as namedProgramChecks } from './checks/named-programs.mjs';
+import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
@@ -5496,6 +5497,9 @@ await martialArtChecks();
 
 // Named skill programs picked by kind, N&S p26, p47-55: checks/named-programs.mjs.
 namedProgramChecks();
+
+// The cybernetics expense account, N&S p17, p49-55: checks/cybernetics-account.mjs.
+await cyberAccountChecks();
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
 // a percentile table, and an entry's name repeats across tables - so the three

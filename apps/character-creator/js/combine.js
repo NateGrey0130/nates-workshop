@@ -1070,6 +1070,10 @@ export function combineClasses(rcc, occ) {
   // does; the race's is the fallback.
   const martialArts = occ.martial_arts ?? rcc.martial_arts;
   if (martialArts !== undefined) out.martial_arts = martialArts;
+  // The Implant/Cyber Expense Account (js/cyber-account.js) comes with the job,
+  // so the occupation's stands, else the race's. Never the two added together.
+  const cybernetics = occ.cybernetics ?? rcc.cybernetics;
+  if (cybernetics !== undefined) out.cybernetics = cybernetics;
 
   out.bonuses = sumBonusGroups(rcc.bonuses, occ.bonuses);
 

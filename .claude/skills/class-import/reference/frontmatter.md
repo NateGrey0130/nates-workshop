@@ -456,6 +456,36 @@ Every slug — including every option inside a `from` — needs a gear row. A
 choice's `qty` must be a plain number: it is re-derived each render, so a dice
 value there would re-roll on every repaint.
 
+### `cybernetics` — an account that buys cybernetics only
+
+Six Ninjas & Superspies O.C.C.s get an Implant/Cyber Expense Account beside
+their cash: it buys cybernetics at creation and cannot be saved (printed 17,
+49-55). A top-level key, one line:
+
+```yaml
+cybernetics: { account: 1000000, max_items: 4, kinds: { attachment: 1, disguise: 4, implant: 4 } }
+```
+
+- `account` — **required**, a whole number, no commas and no `$`. It is not
+  `starting_money` and is never added to it; what is left is lost.
+- `max_items` — how many items in all; `null` or absent, no limit.
+- `kinds` — `null` or absent, any kind. Otherwise **the only kinds the class
+  may buy**, each with a count, or `null` for no limit of its own. The three
+  are `attachment`, `disguise` and `implant`. "Four, at most one an
+  attachment" is the line above: all three are named, because a kind left out
+  is refused. "Two implants or disguises" is
+  `max_items: 2, kinds: { implant: 2, disguise: 2 }`.
+- **Only gear of category `cybernetics` counts**, at its `cost` times its
+  quantity. A row with no `cost` is refused. Gear `equipment_starting` names is
+  granted, not bought, and custom items are not counted.
+- **A gear row's kind is read off its NAME**, because `gear` has no column for
+  it: a trailing `(Implant)`, `(Disguise)` or `(Attachment)`, else the one kind
+  word the name contains. A row naming none is refused to a class with `kinds`,
+  so an N&S cybernetics row ends its name with its kind.
+- `js/cyber-account.js` is the one reader: a malformed block is a parse ERROR,
+  the Equipment step shows the remainder and refuses a pick by it, and the
+  create endpoint refuses by it. A pairing takes the occupation's, else the race's.
+
 ## Powers
 
 ```yaml
