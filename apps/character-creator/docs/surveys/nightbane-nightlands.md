@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `surveyed` — inventoried and diffed against production on 2026-12-20; nothing extracted. A sourcebook for the existing `nightbane` system. (2026-12-20)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables are in; classes, creatures, gear and NPCs remain. A sourcebook for the existing `nightbane` system. (2026-12-22)
 
-**Rows citing this book:** none
+**Rows citing this book:** talents 1, morphus_characteristics 18
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -136,8 +136,9 @@ Run against **production** (`--remote`) on 2026-12-20 with
 **Talents: reuse.** Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear
 and Shadow Storm are already rows tagged `nightbane`, imported from *Rifts
 Conversion Book 3: Dark Conversions* (printed 168-170 there, script
-`~622-dark-conversions-talents.sql`), and both costs agree with this book. An
-import adds this book as a second citation, not new rows.
+`~622-dark-conversions-talents.sql`), and both costs agree with this book.
+They stay untouched and are not re-cited (ruling of 2026-12-20; see the
+ledger).
 
 **Creatures: the 16 matches are the wrong system.** Every one (Doppleganger
 Warlord, Flesh Lamprey, Gauntsteed, Giant Scorpion, Great Hound, Living
@@ -177,7 +178,7 @@ collide on numbers); for the importing session:
 - A class granted Nightbane Talents (Shadow Warlock, one per level) has no
   carrier: Talents are picked only by the Nightbane R.C.C. today.
 - `morphus_characteristics.routes` has no way to say a table is reached by G.M.
-  choice or by an unstated roll.
+  choice or by an unstated roll. **Filed as F183** (2026-12-22).
 - A build-your-own artifact (Sword Bearer's three Greatest powers) has no model.
 
 ## Questions for Nate
@@ -201,6 +202,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
+| 2026-12-22 | `pal/data/nightbane-nightlands-talent-morphus` | Mark of the Nightbane (Elite, printed 143) as 1 `nightbane` talent (`~709-`); the Mineral and Plant Life tables (printed 141-142) as 18 `morphus_characteristics` rows, 16 entries and 2 intros, reached by G.M. choice only (`~710-`); talents citing this book 0 to 1, Morphus rows 0 to 18; applied `--remote` before the merge. The five reprinted Talents (Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear, Shadow Storm) stay on their Dark Conversions rows, untouched per the ruling: a `--remote` read on 2026-12-22 found both costs of each agree with this book (15/12, 8/6, 15/20, 5/4, 10/4). No character can reach the two new tables in the generator: BOOK-INGEST-AUDIT.md F183 |
 
 ### What remains
 

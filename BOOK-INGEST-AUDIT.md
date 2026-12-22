@@ -8426,3 +8426,152 @@ from the code, not driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. reads the rolled type off the
 description and adjusts the copied N.P.C. by hand.
+
+### F181 - low - a game's own sub-skill figures and physical-skill bonuses have no per-system home, so Beyond the Supernatural's Acrobatics and Gymnastics keep the Rifts figures
+
+Beyond the Supernatural (1st edition), printed 36, gives Acrobatics and
+Gymnastics no single percentage: each lists its abilities with a figure of
+their own (Acrobatics reads Sense of Balance 60% +5%, Climb Rope 80% +2%,
+Climbing 40% +4% among others, off the OCR cache p019; not render-checked),
+plus attribute and combat bonuses. The held rows are base 30, per-level 5,
+with the sub-skills as "varies" in `note` and the bonuses in `skills.bonuses`
+(`--local`, 2026-12-22).
+
+`skill_system_bases` (migration 061, F83; `db/schema.sql`) holds one `base`,
+one `per_level` and a W.P.'s `level_bonuses` per skill and game, and its CHECK
+refuses a row carrying only a `note`. It has no `bonuses` column, so a
+physical skill whose bonuses differ in one game cannot say so. So
+`apps/character-creator/db/~708-beyond-the-supernatural-skills-27-36.sql`
+(branch `pal/data/beyond-the-supernatural-skills-27-36`) gives the two no
+row, and a Beyond the Supernatural character taking either shows the Rifts
+base 30% and the Rifts bonuses. Whether any other physical skill on printed
+35-37 prints bonuses that differ from the held row is **not measured**: the
+batch compared `base` and `per_level` only.
+
+**Proposal:** none chosen. Either (a) a `bonuses` column on
+`skill_system_bases`, with the sub-skills as a `note` that the CHECK admits
+alone, or (b) leave the two at the Rifts figures and let a class note carry
+the book's. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** the schema and the held rows above; the book's
+figures from OCR, not a render.
+
+**Confidence:** high on the mechanism; medium on the figures until a render.
+**Ongoing cost:** while open, two skills show another game's figures to a
+Beyond the Supernatural character.
+
+### F182 - low - a skill whose combat progression applies only to a character with no Hand to Hand skill has no shape, so Parkour's level 1-10 fighting progression is prose
+
+Dead Reign Sourcebook 7: In the Face of Death, printed 102-103, gives Parkour
+a fighting progression of its own for a character who has no Hand to Hand
+skill: one attack and 4 non-combat actions at level 1, more non-combat actions
+at 3, 6 and 10, +1 attack at 8, with roll, dodge, strike and entangle bonuses
+on the way. A character who has a Hand to Hand skill gets none of it; Parkour
+then stacks with that style instead. Zombie Survival Training (103-106) adds
++1 melee attack against zombies only and +2 non-combat melee actions to evade.
+
+`level_bonuses` (migration 025) applies every entry at or below the
+character's level unconditionally (`levelGrants` in
+`apps/character-creator/js/combine.js`, read 2026-12-22), and an entry with
+`applies_when` is totalled for display by `skillConditionalBonuses` and never
+summed. Nothing reads whether the character holds a Hand to Hand skill, and no
+key counts non-combat actions. So
+`apps/character-creator/db/~701-dead-reign-in-the-face-of-death-skills.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-skills`) puts the whole
+progression in each row's `note`, and a character who takes Parkour gets none
+of it on the sheet. The dice bonuses beside it (+1D6 S.D.C., +1D6 Spd) are the
+known skill-dice limit (`apps/character-creator/docs/catalog.md`), not this
+finding. How many held skills print a no-Hand-to-Hand progression is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, an `applies_when` value the
+combiner understands, such as `no hand to hand`, whose entries derive.js sums
+only when the character has no Hand to Hand skill, plus a non-combat actions
+key. **Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the two functions and the data script above, read 2026-12-22;
+reasoned from the code, not driven in a browser (no Dead Reign class exists
+to pick the skill through).
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Parkour character without a Hand to Hand
+skill reads the progression off the skill's note.
+
+### F183 - low - a Morphus table reached by G.M. choice has no way into the generator, so Nightlands' Mineral and Plant Life tables are held and no character can take an entry from them
+
+Nightbane World Book Two: Nightlands, printed 141-142, prints two new Morphus
+tables, Mineral and Plant Life, and names no core roll that leads to either.
+Nate ruled on 2026-12-20 that they are reached by G.M. choice only, never
+rolled by default (the `nightbane-nightlands` survey, *Rulings*).
+`apps/character-creator/db/~710-nightbane-nightlands-morphus.sql` (branch
+`pal/data/nightbane-nightlands-talent-morphus`) holds their 18 rows with no
+`routes` on any core row and the ruling in each intro row's `route_rule`.
+
+`apps/character-creator/js/morphus.js` (read 2026-12-22) starts every Morphus
+at `MORPHUS_START`, the Appearance table, and queues only the tables a resolved
+row's `routes` names (`childrenOf`). `route_rule` is prose for people; nothing
+in the generator reads it. So a table no row routes to is never offered, and
+there is no step at which a player or G.M. can open one by choice. The rows
+reach the Codex's catalog and nothing else. The same will hold for any later
+table ruled reachable by G.M. choice.
+
+**Proposal:** none chosen. Two shapes: (a) an optional step after the queue
+empties, offering any table whose intro row says G.M. choice, flagged in the
+row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
+G.M.-only "add a result from any table" control on the generator, reusing
+`entriesFor` with no origin. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the generator above and the
+script's read-back `no row routes anywhere` (0, `--local` 2026-12-22); reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a G.M.
+who wants a Mineral or Plant Life Morphus records it by hand outside the
+generator.
+
+### F184 - low - a skill whose percentage depends on how it was taken has one base, so Mystic China's Chinese Language & Literacy holds its O.C.C. stage for every character
+
+Mystic China, printed 11, prints Chinese Language & Literacy in four stages:
+Stage 1 at 40% +5% when taken as a secondary skill, Stage 2 at 55% +5% as an
+O.C.C. skill or for a native speaker, Stages 3 and 4 at 60% +5% once a
+qualifying lore skill is also held. A `skills` row has one `base` and one
+`per_level`, and `skill_system_bases` varies them by game, not by how the
+character took the skill. So
+`apps/character-creator/db/~706-mystic-china-skills.sql` (branch
+`pal/data/mystic-china-skills`) stores Stage 2 as the base and the other three
+stages in the row's `note`. A character who takes it as a secondary skill is
+shown 55% where the book gives 40%, and nothing advances a character to
+Stage 3 or 4. How many other held skills print a secondary-skill or staged
+figure is **not measured**.
+
+**Proposal:** none to build now. If wanted, an optional per-row override keyed
+on the grant kind (O.C.C., related, secondary), read where `skill-base.js`
+resolves a base, with the stages beyond as a note.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script above and `apps/character-creator/js/skill-base.js`,
+read 2026-12-22; reasoned from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player taking it as a secondary skill
+corrects the percentage by hand.
+
+### F185 - low - a level bonus the player chooses among has no shape, so W.P. Weapon Improvisation's strike-or-parry and throw-or-entangle bonuses are notes the sheet never adds
+
+Mystic China, printed 13, gives W.P. Weapon Improvisation a first-level bonus
+of the player's choice (+1 to strike, parry, damage, entangle or throw) and,
+at later levels, "+1 to strike or parry" and "+1 to throw or entangle". A
+`level_bonuses` entry is either a fixed `combat` object under an
+`applies_when` condition, which `skillConditionalBonuses` in
+`apps/character-creator/js/combine.js` totals, or a `note`, which
+`skillLevelNotes` lists as text; nothing records a choice. So
+`apps/character-creator/db/~706-mystic-china-skills.sql` (branch
+`pal/data/mystic-china-skills`) stores the fixed damage bonuses as
+`combat` and every choice as a `note`, and the sheet totals only the damage.
+Whether any other held W.P. prints a choice of bonus is **not measured**.
+
+**Proposal:** none to build now. If wanted, a `choose` key on a level entry
+(the options and the count) settled once per character and stored with its
+skills, the way a banked pick is.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script and `combine.js` above, read 2026-12-22; reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player adds the chosen bonuses by hand.
