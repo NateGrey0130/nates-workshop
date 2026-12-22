@@ -3,131 +3,686 @@
  "title": "Palladium / Rifts sourcebooks",
  "about": "Every Palladium and Rifts book whose data is in the app: imported from a full survey of the book, or backfilled from rows that arrived before surveys existed and were given their pages later. Each count is the rows in the app that cite that book.",
  "unit": "rows",
+ "groups": [
+  {
+   "system": "Rifts",
+   "series": [
+    "Core rules",
+    "World Books",
+    "Dimension Books",
+    "Sourcebooks",
+    "Conversion Books",
+    "Coalition Wars",
+    "Other Rifts books"
+   ]
+  },
+  {
+   "system": "Palladium Fantasy",
+   "series": [
+    "Core rules",
+    "Numbered books",
+    "Other books"
+   ]
+  },
+  {
+   "system": "Heroes Unlimited",
+   "series": [
+    "Core rules",
+    "Supplements"
+   ]
+  },
+  {
+   "system": "Nightbane",
+   "series": [
+    "Core rules"
+   ]
+  }
+ ],
  "books": [
   {
-   "slug": "aliens-unlimited",
-   "title": "Aliens Unlimited",
-   "code": "aliens-unlimited",
-   "status": "imported",
-   "date": "2026-12-18",
+   "slug": "bom",
+   "title": "Rifts Book of Magic",
+   "code": "bom",
+   "status": "backfilled",
+   "date": "2026-09-24",
    "added": [
     [
-     "Creatures",
-     100
+     "Classes",
+     1
     ],
     [
      "Gear",
-     178
+     216
+    ],
+    [
+     "Spells",
+     457
+    ],
+    [
+     "Vehicles",
+     25
+    ]
+   ],
+   "total": 699,
+   "system": "Rifts",
+   "series": "Core rules"
+  },
+  {
+   "slug": "rue",
+   "title": "Rifts Ultimate Edition",
+   "code": "rue",
+   "status": "backfilled",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     41
+    ],
+    [
+     "Gear",
+     196
+    ],
+    [
+     "Psionic powers",
+     89
+    ],
+    [
+     "Skills",
+     218
+    ],
+    [
+     "Spells",
+     115
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 668,
+   "system": "Rifts",
+   "series": "Core rules"
+  },
+  {
+   "slug": "vampire-kingdoms",
+   "title": "Rifts World Book 1: Vampire Kingdoms",
+   "code": "vampire-kingdoms",
+   "status": "imported",
+   "date": "2026-12-07",
+   "added": [
+    [
+     "Classes",
+     4
+    ],
+    [
+     "Creatures",
+     12
+    ],
+    [
+     "Gear",
+     21
+    ],
+    [
+     "Notable NPCs",
+     52
+    ]
+   ],
+   "total": 89,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 1,
+   "short": "Vampire Kingdoms"
+  },
+  {
+   "slug": "atlantis",
+   "title": "Rifts World Book 2: Atlantis",
+   "code": "atlantis",
+   "status": "imported",
+   "date": "2026-09-26",
+   "added": [
+    [
+     "Classes",
+     21
+    ],
+    [
+     "Creatures",
+     34
+    ],
+    [
+     "Gear",
+     99
+    ],
+    [
+     "Notable NPCs",
+     7
+    ],
+    [
+     "Spells",
+     32
+    ],
+    [
+     "Vehicles",
+     16
+    ]
+   ],
+   "total": 209,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 2,
+   "short": "Atlantis"
+  },
+  {
+   "slug": "england",
+   "title": "Rifts World Book 3: England",
+   "code": "england",
+   "status": "imported",
+   "date": "2026-11-12",
+   "added": [
+    [
+     "Classes",
+     17
+    ],
+    [
+     "Creatures",
+     17
+    ],
+    [
+     "Gear",
+     31
+    ],
+    [
+     "Notable NPCs",
+     12
+    ],
+    [
+     "Skills",
+     1
+    ]
+   ],
+   "total": 78,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 3,
+   "short": "England"
+  },
+  {
+   "slug": "africa",
+   "title": "Rifts World Book 4: Africa",
+   "code": "africa",
+   "status": "imported",
+   "date": "2026-09-26",
+   "added": [
+    [
+     "Classes",
+     13
+    ],
+    [
+     "Creatures",
+     24
+    ],
+    [
+     "Gear",
+     15
+    ],
+    [
+     "Notable NPCs",
+     29
+    ],
+    [
+     "Psionic powers",
+     2
+    ],
+    [
+     "Spells",
+     53
+    ],
+    [
+     "Vehicles",
+     4
+    ]
+   ],
+   "total": 140,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 4,
+   "short": "Africa"
+  },
+  {
+   "slug": "triax",
+   "title": "Rifts World Book 5: Triax and the NGR",
+   "code": "triax",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     21
+    ],
+    [
+     "Creatures",
+     6
+    ],
+    [
+     "Gear",
+     119
+    ],
+    [
+     "Skills",
+     17
+    ],
+    [
+     "Vehicles",
+     55
+    ]
+   ],
+   "total": 218,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 5,
+   "short": "Triax and the NGR"
+  },
+  {
+   "slug": "south-america",
+   "title": "Rifts World Book 6: South America",
+   "code": "south-america",
+   "status": "imported",
+   "date": "2026-09-25",
+   "added": [
+    [
+     "Classes",
+     22
+    ],
+    [
+     "Creatures",
+     25
+    ],
+    [
+     "Gear",
+     35
+    ],
+    [
+     "Notable NPCs",
+     16
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Spells",
+     24
+    ],
+    [
+     "Vehicles",
+     19
+    ]
+   ],
+   "total": 142,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 6,
+   "short": "South America"
+  },
+  {
+   "slug": "underseas",
+   "title": "Rifts World Book 7: Underseas",
+   "code": "underseas",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     25
+    ],
+    [
+     "Creatures",
+     30
+    ],
+    [
+     "Gear",
+     87
+    ],
+    [
+     "Notable NPCs",
+     2
+    ],
+    [
+     "Skills",
+     15
+    ],
+    [
+     "Spells",
+     74
+    ],
+    [
+     "Vehicles",
+     50
+    ]
+   ],
+   "total": 283,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 7,
+   "short": "Underseas"
+  },
+  {
+   "slug": "japan",
+   "title": "Rifts World Book 8: Japan",
+   "code": "japan",
+   "status": "imported",
+   "date": "2026-09-30",
+   "added": [
+    [
+     "Classes",
+     30
+    ],
+    [
+     "Creatures",
+     14
+    ],
+    [
+     "Gear",
+     244
+    ],
+    [
+     "Skills",
+     19
+    ],
+    [
+     "Vehicles",
+     25
+    ]
+   ],
+   "total": 332,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 8,
+   "short": "Japan"
+  },
+  {
+   "slug": "south-america-2",
+   "title": "Rifts World Book 9: South America 2",
+   "code": "south-america-2",
+   "status": "imported",
+   "date": "2026-09-25",
+   "added": [
+    [
+     "Classes",
+     35
+    ],
+    [
+     "Creatures",
+     17
+    ],
+    [
+     "Gear",
+     60
+    ],
+    [
+     "Notable NPCs",
+     6
+    ],
+    [
+     "Skills",
+     8
+    ],
+    [
+     "Spells",
+     35
+    ],
+    [
+     "Vehicles",
+     23
+    ]
+   ],
+   "total": 184,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 9,
+   "short": "South America 2"
+  },
+  {
+   "slug": "ju",
+   "title": "Rifts World Book 10: Juicer Uprising",
+   "code": "ju",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     14
+    ],
+    [
+     "Creatures",
+     5
+    ],
+    [
+     "Gear",
+     35
     ],
     [
      "Notable NPCs",
      9
     ],
     [
-     "Psionic powers",
-     2
-    ],
-    [
-     "Skill system bases",
-     2
-    ],
-    [
      "Skills",
-     3
-    ],
-    [
-     "Spells",
-     8
+     5
     ],
     [
      "Vehicles",
-     37
+     4
     ]
    ],
-   "total": 339
+   "total": 72,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 10,
+   "short": "Juicer Uprising"
   },
   {
-   "slug": "mutant-underground",
-   "title": "Mutant Underground",
-   "code": "mutant-underground",
+   "slug": "cwc",
+   "title": "Rifts World Book 11: Coalition War Campaign",
+   "code": "cwc",
    "status": "imported",
-   "date": "2026-12-19",
-   "added": [
-    [
-     "Notable NPCs",
-     22
-    ]
-   ],
-   "total": 22
-  },
-  {
-   "slug": "nightbane-core",
-   "title": "Nightbane RPG",
-   "code": "nightbane-core",
-   "status": "imported",
-   "date": "2026-09-24",
+   "date": "2026-09-25",
    "added": [
     [
      "Classes",
-     19
+     15
     ],
     [
      "Creatures",
-     22
+     3
     ],
     [
      "Gear",
-     663
-    ],
-    [
-     "Morphus characteristics",
-     173
-    ],
-    [
-     "Psionic powers",
-     4
-    ],
-    [
-     "Psionic system costs",
-     2
-    ],
-    [
-     "Skill system bases",
-     3
-    ],
-    [
-     "Skills",
-     10
-    ],
-    [
-     "Spells",
-     39
-    ],
-    [
-     "Talents",
      25
     ],
     [
+     "Notable NPCs",
+     7
+    ],
+    [
+     "Skills",
+     4
+    ],
+    [
      "Vehicles",
-     35
+     33
     ]
    ],
-   "total": 995
+   "total": 87,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 11,
+   "short": "Coalition War Campaign"
   },
   {
-   "slug": "dag",
-   "title": "Palladium Fantasy Dragons and Gods",
-   "code": "dag",
-   "status": "backfilled",
+   "slug": "psyscape",
+   "title": "Rifts World Book 12: Psyscape",
+   "code": "psyscape",
+   "status": "imported",
+   "date": "2026-09-25",
+   "added": [
+    [
+     "Classes",
+     11
+    ],
+    [
+     "Creatures",
+     14
+    ],
+    [
+     "Gear",
+     22
+    ],
+    [
+     "Notable NPCs",
+     2
+    ],
+    [
+     "Psionic powers",
+     21
+    ]
+   ],
+   "total": 70,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 12,
+   "short": "Psyscape"
+  },
+  {
+   "slug": "lone-star",
+   "title": "Rifts World Book 13: Lone Star",
+   "code": "lone-star",
+   "status": "imported",
+   "date": "2026-10-01",
+   "added": [
+    [
+     "Classes",
+     12
+    ],
+    [
+     "Creatures",
+     12
+    ],
+    [
+     "Gear",
+     14
+    ],
+    [
+     "Notable NPCs",
+     28
+    ],
+    [
+     "Vehicles",
+     3
+    ]
+   ],
+   "total": 69,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 13,
+   "short": "Lone Star"
+  },
+  {
+   "slug": "new-west",
+   "title": "Rifts World Book 14: New West",
+   "code": "new-west",
+   "status": "imported",
    "date": "2026-09-24",
    "added": [
     [
      "Classes",
-     10
+     21
     ],
     [
      "Creatures",
-     38
+     25
+    ],
+    [
+     "Gear",
+     97
+    ],
+    [
+     "Notable NPCs",
+     25
+    ],
+    [
+     "Skills",
+     5
+    ],
+    [
+     "Spells",
+     58
+    ],
+    [
+     "Vehicles",
+     17
+    ]
+   ],
+   "total": 248,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 14,
+   "short": "New West"
+  },
+  {
+   "slug": "spirit-west",
+   "title": "Rifts World Book 15: Spirit West",
+   "code": "spirit-west",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     15
+    ],
+    [
+     "Creatures",
+     28
+    ],
+    [
+     "Gear",
+     59
+    ],
+    [
+     "Notable NPCs",
+     16
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Spells",
+     34
+    ],
+    [
+     "Totems",
+     40
+    ],
+    [
+     "Vehicles",
+     6
+    ]
+   ],
+   "total": 199,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 15,
+   "short": "Spirit West"
+  },
+  {
+   "slug": "fom",
+   "title": "Rifts World Book 16: Federation of Magic",
+   "code": "fom",
+   "status": "imported",
+   "date": "2026-09-27",
+   "added": [
+    [
+     "Classes",
+     8
     ],
     [
      "Gear",
@@ -135,36 +690,1672 @@
     ],
     [
      "Notable NPCs",
-     73
+     13
+    ],
+    [
+     "Vehicles",
+     11
     ]
    ],
-   "total": 144
+   "total": 55,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 16,
+   "short": "Federation of Magic"
   },
   {
-   "slug": "baalgor-wastelands",
-   "title": "Palladium Fantasy RPG Book 9: The Baalgor Wastelands",
-   "code": "baalgor-wastelands",
+   "slug": "warlords-of-russia",
+   "title": "Rifts World Book 17: Warlords of Russia",
+   "code": "warlords-of-russia",
    "status": "imported",
-   "date": "2026-10-10",
+   "date": "2026-10-01",
    "added": [
     [
      "Classes",
-     20
+     22
     ],
     [
      "Creatures",
-     24
+     5
+    ],
+    [
+     "Gear",
+     230
     ],
     [
      "Notable NPCs",
-     60
+     8
+    ],
+    [
+     "Skills",
+     7
+    ],
+    [
+     "Vehicles",
+     35
+    ]
+   ],
+   "total": 307,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 17,
+   "short": "Warlords of Russia"
+  },
+  {
+   "slug": "mystic-russia",
+   "title": "Rifts World Book 18: Mystic Russia",
+   "code": "mystic-russia",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     23
+    ],
+    [
+     "Creatures",
+     26
+    ],
+    [
+     "Gear",
+     53
+    ],
+    [
+     "Notable NPCs",
+     1
+    ],
+    [
+     "Skills",
+     7
+    ],
+    [
+     "Spells",
+     146
+    ],
+    [
+     "Vehicles",
+     7
+    ]
+   ],
+   "total": 263,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 18,
+   "short": "Mystic Russia"
+  },
+  {
+   "slug": "australia",
+   "title": "Rifts World Book 19: Australia",
+   "code": "australia",
+   "status": "imported",
+   "date": "2026-10-02",
+   "added": [
+    [
+     "Classes",
+     29
+    ],
+    [
+     "Creatures",
+     18
+    ],
+    [
+     "Gear",
+     76
+    ],
+    [
+     "Notable NPCs",
+     4
+    ],
+    [
+     "Skills",
+     14
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 150,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 19,
+   "short": "Australia"
+  },
+  {
+   "slug": "canada",
+   "title": "Rifts World Book 20: Canada",
+   "code": "canada",
+   "status": "imported",
+   "date": "2026-10-02",
+   "added": [
+    [
+     "Classes",
+     12
+    ],
+    [
+     "Creatures",
+     26
+    ],
+    [
+     "Gear",
+     45
+    ],
+    [
+     "Skills",
+     14
+    ],
+    [
+     "Vehicles",
+     5
+    ]
+   ],
+   "total": 102,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 20,
+   "short": "Canada"
+  },
+  {
+   "slug": "splynn",
+   "title": "Rifts World Book 21: Splynn Dimensional Market",
+   "code": "splynn",
+   "status": "imported",
+   "date": "2026-11-20",
+   "added": [
+    [
+     "Classes",
+     14
+    ],
+    [
+     "Creatures",
+     14
+    ],
+    [
+     "Gear",
+     72
+    ],
+    [
+     "Notable NPCs",
+     16
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Spells",
+     25
+    ],
+    [
+     "Vehicles",
+     17
+    ]
+   ],
+   "total": 159,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 21,
+   "short": "Splynn Dimensional Market"
+  },
+  {
+   "slug": "free-quebec",
+   "title": "Rifts World Book 22: Free Quebec",
+   "code": "free-quebec",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     10
+    ],
+    [
+     "Gear",
+     18
+    ],
+    [
+     "Notable NPCs",
+     31
+    ],
+    [
+     "Vehicles",
+     22
+    ]
+   ],
+   "total": 81,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 22,
+   "short": "Free Quebec"
+  },
+  {
+   "slug": "xiticix-invasion",
+   "title": "Rifts World Book 23: Xiticix Invasion",
+   "code": "xiticix-invasion",
+   "status": "imported",
+   "date": "2026-10-02",
+   "added": [
+    [
+     "Creatures",
+     11
+    ],
+    [
+     "Gear",
+     16
+    ],
+    [
+     "Notable NPCs",
+     21
+    ]
+   ],
+   "total": 48,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 23,
+   "short": "Xiticix Invasion"
+  },
+  {
+   "slug": "china-1",
+   "title": "Rifts World Book 24: China 1",
+   "code": "china-1",
+   "status": "imported",
+   "date": "2026-10-02",
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Creatures",
+     39
+    ],
+    [
+     "Notable NPCs",
+     23
+    ],
+    [
+     "Spells",
+     24
+    ]
+   ],
+   "total": 87,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 24,
+   "short": "China 1"
+  },
+  {
+   "slug": "china-2",
+   "title": "Rifts World Book 25: China 2",
+   "code": "china-2",
+   "status": "imported",
+   "date": "2026-10-02",
+   "added": [
+    [
+     "Classes",
+     25
+    ],
+    [
+     "Gear",
+     97
+    ],
+    [
+     "Psionic powers",
+     29
+    ],
+    [
+     "Skills",
+     39
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 199,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 25,
+   "short": "China 2"
+  },
+  {
+   "slug": "dinosaur-swamp",
+   "title": "Rifts World Book 26: Dinosaur Swamp",
+   "code": "dinosaur-swamp",
+   "status": "imported",
+   "date": "2026-10-20",
+   "added": [
+    [
+     "Classes",
+     8
+    ],
+    [
+     "Creatures",
+     21
+    ],
+    [
+     "Gear",
+     157
+    ],
+    [
+     "Notable NPCs",
+     9
+    ],
+    [
+     "Skills",
+     9
+    ],
+    [
+     "Vehicles",
+     8
+    ]
+   ],
+   "total": 212,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 26,
+   "short": "Dinosaur Swamp"
+  },
+  {
+   "slug": "adventures-in-dinosaur-swamp",
+   "title": "Rifts World Book 27: Adventures in Dinosaur Swamp",
+   "code": "adventures-in-dinosaur-swamp",
+   "status": "imported",
+   "date": "2026-10-20",
+   "added": [
+    [
+     "Creatures",
+     19
+    ],
+    [
+     "Gear",
+     25
+    ],
+    [
+     "Notable NPCs",
+     5
     ],
     [
      "Vehicles",
      1
     ]
    ],
-   "total": 105
+   "total": 50,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 27,
+   "short": "Adventures in Dinosaur Swamp"
+  },
+  {
+   "slug": "arzno",
+   "title": "Rifts World Book 28: Arzno - Vampire Incursion",
+   "code": "arzno",
+   "status": "imported",
+   "date": "2026-10-21",
+   "added": [
+    [
+     "Classes",
+     2
+    ],
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     22
+    ],
+    [
+     "Notable NPCs",
+     10
+    ],
+    [
+     "Vehicles",
+     12
+    ]
+   ],
+   "total": 50,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 28,
+   "short": "Arzno - Vampire Incursion"
+  },
+  {
+   "slug": "madhaven",
+   "title": "Rifts World Book 29: Madhaven",
+   "code": "madhaven",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     12
+    ],
+    [
+     "Creatures",
+     25
+    ],
+    [
+     "Gear",
+     40
+    ],
+    [
+     "Notable NPCs",
+     4
+    ]
+   ],
+   "total": 81,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 29,
+   "short": "Madhaven"
+  },
+  {
+   "slug": "d-bees-of-north-america",
+   "title": "Rifts World Book 30: D-Bees of North America",
+   "code": "d-bees-of-north-america",
+   "status": "imported",
+   "date": "2026-10-04",
+   "added": [
+    [
+     "Classes",
+     86
+    ],
+    [
+     "Creatures",
+     81
+    ],
+    [
+     "Gear",
+     47
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 215,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 30,
+   "short": "D-Bees of North America"
+  },
+  {
+   "slug": "triax-2",
+   "title": "Rifts World Book 31: Triax 2",
+   "code": "triax-2",
+   "status": "imported",
+   "date": "2026-10-03",
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Gear",
+     46
+    ],
+    [
+     "Notable NPCs",
+     3
+    ],
+    [
+     "Vehicles",
+     59
+    ]
+   ],
+   "total": 109,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 31,
+   "short": "Triax 2"
+  },
+  {
+   "slug": "lemuria",
+   "title": "Rifts World Book 32: Lemuria",
+   "code": "lemuria",
+   "status": "imported",
+   "date": "2026-10-05",
+   "added": [
+    [
+     "Classes",
+     15
+    ],
+    [
+     "Creatures",
+     33
+    ],
+    [
+     "Gear",
+     74
+    ],
+    [
+     "Notable NPCs",
+     2
+    ],
+    [
+     "Psionic powers",
+     21
+    ],
+    [
+     "Skills",
+     11
+    ],
+    [
+     "Spells",
+     71
+    ],
+    [
+     "Vehicles",
+     7
+    ]
+   ],
+   "total": 234,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 32,
+   "short": "Lemuria"
+  },
+  {
+   "slug": "northern-gun-1",
+   "title": "Rifts World Book 33: Northern Gun One",
+   "code": "northern-gun-1",
+   "status": "imported",
+   "date": "2026-11-14",
+   "added": [
+    [
+     "Classes",
+     6
+    ],
+    [
+     "Gear",
+     84
+    ],
+    [
+     "Notable NPCs",
+     1
+    ],
+    [
+     "Vehicles",
+     32
+    ]
+   ],
+   "total": 123,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 33,
+   "short": "Northern Gun One"
+  },
+  {
+   "slug": "northern-gun-2",
+   "title": "Rifts World Book 34: Northern Gun Two",
+   "code": "northern-gun-2",
+   "status": "imported",
+   "date": null,
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Gear",
+     163
+    ],
+    [
+     "Notable NPCs",
+     9
+    ],
+    [
+     "Vehicles",
+     97
+    ]
+   ],
+   "total": 270,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 34,
+   "short": "Northern Gun Two"
+  },
+  {
+   "slug": "megaverse-in-flames",
+   "title": "Rifts World Book 35: Megaverse in Flames",
+   "code": "megaverse-in-flames",
+   "status": "imported",
+   "date": "2026-11-18",
+   "added": [
+    [
+     "Classes",
+     3
+    ],
+    [
+     "Gear",
+     39
+    ],
+    [
+     "Notable NPCs",
+     16
+    ],
+    [
+     "Spells",
+     55
+    ],
+    [
+     "Vehicles",
+     7
+    ]
+   ],
+   "total": 120,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 35,
+   "short": "Megaverse in Flames"
+  },
+  {
+   "slug": "sovietski",
+   "title": "Rifts World Book 36: Sovietski",
+   "code": "sovietski",
+   "status": "imported",
+   "date": "2026-11-22",
+   "added": [
+    [
+     "Classes",
+     11
+    ],
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     106
+    ],
+    [
+     "Skills",
+     7
+    ],
+    [
+     "Vehicles",
+     29
+    ]
+   ],
+   "total": 157,
+   "system": "Rifts",
+   "series": "World Books",
+   "number": 36,
+   "short": "Sovietski"
+  },
+  {
+   "slug": "ww",
+   "title": "Rifts Dimension Book 1: Wormwood",
+   "code": "ww",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     17
+    ],
+    [
+     "Creatures",
+     17
+    ],
+    [
+     "Gear",
+     73
+    ],
+    [
+     "Notable NPCs",
+     8
+    ],
+    [
+     "Skills",
+     3
+    ],
+    [
+     "Spells",
+     37
+    ],
+    [
+     "Vehicles",
+     2
+    ]
+   ],
+   "total": 157,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 1,
+   "short": "Wormwood"
+  },
+  {
+   "slug": "phase-world",
+   "title": "Rifts Dimension Book 2: Phase World",
+   "code": "phase-world",
+   "status": "imported",
+   "date": "2026-10-05",
+   "added": [
+    [
+     "Classes",
+     35
+    ],
+    [
+     "Creatures",
+     12
+    ],
+    [
+     "Gear",
+     50
+    ],
+    [
+     "Notable NPCs",
+     11
+    ],
+    [
+     "Psionic powers",
+     15
+    ],
+    [
+     "Skills",
+     17
+    ],
+    [
+     "Vehicles",
+     24
+    ]
+   ],
+   "total": 164,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 2,
+   "short": "Phase World"
+  },
+  {
+   "slug": "phase-world-sourcebook",
+   "title": "Rifts Dimension Book 3: Phase World Sourcebook",
+   "code": "phase-world-sourcebook",
+   "status": "imported",
+   "date": "2026-12-01",
+   "added": [
+    [
+     "Classes",
+     13
+    ],
+    [
+     "Gear",
+     32
+    ],
+    [
+     "Notable NPCs",
+     3
+    ],
+    [
+     "Psionic powers",
+     16
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Vehicles",
+     23
+    ]
+   ],
+   "total": 88,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 3,
+   "short": "Phase World Sourcebook"
+  },
+  {
+   "slug": "skraypers",
+   "title": "Rifts Dimension Book 4: Skraypers",
+   "code": "skraypers",
+   "status": "imported",
+   "date": "2026-12-03",
+   "added": [
+    [
+     "Classes",
+     26
+    ],
+    [
+     "Creatures",
+     2
+    ],
+    [
+     "Gear",
+     21
+    ],
+    [
+     "Notable NPCs",
+     18
+    ],
+    [
+     "Skills",
+     2
+    ],
+    [
+     "Super abilities",
+     22
+    ],
+    [
+     "Vehicles",
+     6
+    ]
+   ],
+   "total": 97,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 4,
+   "short": "Skraypers"
+  },
+  {
+   "slug": "anvil-galaxy",
+   "title": "Rifts Dimension Book 5: The Anvil Galaxy",
+   "code": "anvil-galaxy",
+   "status": "imported",
+   "date": "2026-12-03",
+   "added": [
+    [
+     "Classes",
+     24
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 25,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 5,
+   "short": "The Anvil Galaxy"
+  },
+  {
+   "slug": "three-galaxies",
+   "title": "Rifts Dimension Book 6: The Three Galaxies",
+   "code": "three-galaxies",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     15
+    ],
+    [
+     "Creatures",
+     9
+    ],
+    [
+     "Gear",
+     88
+    ],
+    [
+     "Notable NPCs",
+     3
+    ],
+    [
+     "Vehicles",
+     17
+    ]
+   ],
+   "total": 132,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 6,
+   "short": "The Three Galaxies"
+  },
+  {
+   "slug": "megaverse-builder",
+   "title": "Rifts Dimension Book 7: Megaverse Builder",
+   "code": "megaverse-builder",
+   "status": "imported",
+   "date": "2026-12-03",
+   "added": [
+    [
+     "Classes",
+     2
+    ],
+    [
+     "Creatures",
+     11
+    ],
+    [
+     "Spells",
+     1
+    ]
+   ],
+   "total": 14,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 7,
+   "short": "Megaverse Builder"
+  },
+  {
+   "slug": "naruni-wave-two",
+   "title": "Rifts Dimension Book 8: Naruni Wave Two",
+   "code": "naruni-wave-two",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Gear",
+     66
+    ],
+    [
+     "Notable NPCs",
+     1
+    ],
+    [
+     "Vehicles",
+     21
+    ]
+   ],
+   "total": 89,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 8,
+   "short": "Naruni Wave Two"
+  },
+  {
+   "slug": "hades",
+   "title": "Rifts Dimension Book 10: Hades - Pits of Hell",
+   "code": "hades",
+   "status": "imported",
+   "date": "2026-12-05",
+   "added": [
+    [
+     "Creatures",
+     32
+    ],
+    [
+     "Gear",
+     20
+    ],
+    [
+     "Notable NPCs",
+     41
+    ],
+    [
+     "Vehicles",
+     5
+    ]
+   ],
+   "total": 98,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 10,
+   "short": "Hades - Pits of Hell"
+  },
+  {
+   "slug": "dyval",
+   "title": "Rifts Dimension Book 11: Dyval - Hell Unleashed",
+   "code": "dyval",
+   "status": "imported",
+   "date": "2026-12-05",
+   "added": [
+    [
+     "Classes",
+     6
+    ],
+    [
+     "Creatures",
+     34
+    ],
+    [
+     "Gear",
+     41
+    ],
+    [
+     "Notable NPCs",
+     48
+    ],
+    [
+     "Spells",
+     8
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 138,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 11,
+   "short": "Dyval - Hell Unleashed"
+  },
+  {
+   "slug": "dimensional-outbreak",
+   "title": "Rifts Dimension Book 12: Dimensional Outbreak",
+   "code": "dimensional-outbreak",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     4
+    ],
+    [
+     "Creatures",
+     6
+    ],
+    [
+     "Gear",
+     8
+    ],
+    [
+     "Notable NPCs",
+     13
+    ],
+    [
+     "Spells",
+     62
+    ],
+    [
+     "Vehicles",
+     15
+    ]
+   ],
+   "total": 108,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 12,
+   "short": "Dimensional Outbreak"
+  },
+  {
+   "slug": "fleets-of-the-three-galaxies",
+   "title": "Rifts Dimension Book 13: Fleets of the Three Galaxies",
+   "code": "fleets-of-the-three-galaxies",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Gear",
+     17
+    ],
+    [
+     "Notable NPCs",
+     6
+    ],
+    [
+     "Spells",
+     72
+    ],
+    [
+     "Vehicles",
+     26
+    ]
+   ],
+   "total": 121,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 13,
+   "short": "Fleets of the Three Galaxies"
+  },
+  {
+   "slug": "thundercloud-galaxy",
+   "title": "Rifts Dimension Book 14: The Thundercloud Galaxy",
+   "code": "thundercloud-galaxy",
+   "status": "imported",
+   "date": "2026-12-04",
+   "added": [
+    [
+     "Classes",
+     18
+    ],
+    [
+     "Creatures",
+     9
+    ],
+    [
+     "Gear",
+     45
+    ],
+    [
+     "Spells",
+     1
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 82,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 14,
+   "short": "The Thundercloud Galaxy"
+  },
+  {
+   "slug": "heroes-of-the-megaverse",
+   "title": "Rifts Dimension Book 15: Heroes of the Megaverse",
+   "code": "heroes-of-the-megaverse",
+   "status": "imported",
+   "date": "2026-12-05",
+   "added": [
+    [
+     "Classes",
+     1
+    ],
+    [
+     "Creatures",
+     1
+    ],
+    [
+     "Gear",
+     19
+    ],
+    [
+     "Notable NPCs",
+     9
+    ],
+    [
+     "Super abilities",
+     101
+    ]
+   ],
+   "total": 131,
+   "system": "Rifts",
+   "series": "Dimension Books",
+   "number": 15,
+   "short": "Heroes of the Megaverse"
+  },
+  {
+   "slug": "sourcebook-1",
+   "title": "Rifts Sourcebook One, Revised & Expanded",
+   "code": "sourcebook-1",
+   "status": "imported",
+   "date": "2026-12-10",
+   "added": [
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     6
+    ],
+    [
+     "Notable NPCs",
+     6
+    ],
+    [
+     "Vehicles",
+     14
+    ]
+   ],
+   "total": 30,
+   "system": "Rifts",
+   "series": "Sourcebooks",
+   "number": 1,
+   "short": "Sourcebook One, Revised & Expanded"
+  },
+  {
+   "slug": "mechanoids",
+   "title": "Rifts Sourcebook Two: The Mechanoids",
+   "code": "mechanoids",
+   "status": "imported",
+   "date": "2026-12-10",
+   "added": [
+    [
+     "Creatures",
+     21
+    ],
+    [
+     "Notable NPCs",
+     13
+    ],
+    [
+     "Vehicles",
+     11
+    ]
+   ],
+   "total": 45,
+   "system": "Rifts",
+   "series": "Sourcebooks",
+   "number": 2,
+   "short": "The Mechanoids"
+  },
+  {
+   "slug": "mindwerks",
+   "title": "Rifts Sourcebook Three: Mindwerks",
+   "code": "mindwerks",
+   "status": "imported",
+   "date": "2026-12-10",
+   "added": [
+    [
+     "Classes",
+     11
+    ],
+    [
+     "Creatures",
+     7
+    ],
+    [
+     "Gear",
+     42
+    ],
+    [
+     "Notable NPCs",
+     4
+    ],
+    [
+     "Vehicles",
+     19
+    ]
+   ],
+   "total": 83,
+   "system": "Rifts",
+   "series": "Sourcebooks",
+   "number": 3,
+   "short": "Mindwerks"
+  },
+  {
+   "slug": "coalition-navy",
+   "title": "Rifts Sourcebook 4: Coalition Navy",
+   "code": "coalition-navy",
+   "status": "imported",
+   "date": "2026-12-11",
+   "added": [
+    [
+     "Classes",
+     8
+    ],
+    [
+     "Creatures",
+     8
+    ],
+    [
+     "Gear",
+     18
+    ],
+    [
+     "Notable NPCs",
+     11
+    ],
+    [
+     "Vehicles",
+     26
+    ]
+   ],
+   "total": 71,
+   "system": "Rifts",
+   "series": "Sourcebooks",
+   "number": 4,
+   "short": "Coalition Navy"
+  },
+  {
+   "slug": "bionics",
+   "title": "Rifts Sourcebook Five: Bionics Sourcebook",
+   "code": "bionics",
+   "status": "imported",
+   "date": "2026-12-11",
+   "added": [
+    [
+     "Classes",
+     9
+    ],
+    [
+     "Gear",
+     205
+    ]
+   ],
+   "total": 214,
+   "system": "Rifts",
+   "series": "Sourcebooks",
+   "number": 5,
+   "short": "Bionics Sourcebook"
+  },
+  {
+   "slug": "cb1",
+   "title": "Rifts Conversion Book One",
+   "code": "cb1",
+   "status": "imported",
+   "date": "2026-09-27",
+   "added": [
+    [
+     "Classes",
+     37
+    ],
+    [
+     "Creatures",
+     75
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Spells",
+     1
+    ]
+   ],
+   "total": 114,
+   "system": "Rifts",
+   "series": "Conversion Books",
+   "number": 1,
+   "short": "Conversion Book One"
+  },
+  {
+   "slug": "potm",
+   "title": "Rifts Conversion Book Two: Pantheons of the Megaverse",
+   "code": "potm",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     14
+    ],
+    [
+     "Creatures",
+     6
+    ],
+    [
+     "Gear",
+     138
+    ],
+    [
+     "Notable NPCs",
+     145
+    ],
+    [
+     "Skills",
+     4
+    ],
+    [
+     "Vehicles",
+     2
+    ]
+   ],
+   "total": 309,
+   "system": "Rifts",
+   "series": "Conversion Books",
+   "number": 2,
+   "short": "Pantheons of the Megaverse"
+  },
+  {
+   "slug": "siege-on-tolkeen-1",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition",
+   "code": "siege-on-tolkeen-1",
+   "status": "imported",
+   "date": "2026-12-15",
+   "added": [
+    [
+     "Gear",
+     8
+    ],
+    [
+     "Notable NPCs",
+     2
+    ],
+    [
+     "Skills",
+     1
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 12,
+   "system": "Rifts",
+   "series": "Coalition Wars",
+   "number": 1,
+   "short": "Sedition"
+  },
+  {
+   "slug": "siege-on-tolkeen-2",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill",
+   "code": "siege-on-tolkeen-2",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Creatures",
+     5
+    ],
+    [
+     "Notable NPCs",
+     26
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 32,
+   "system": "Rifts",
+   "series": "Coalition Wars",
+   "number": 2,
+   "short": "Coalition Overkill"
+  },
+  {
+   "slug": "siege-on-tolkeen-3",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge",
+   "code": "siege-on-tolkeen-3",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Creatures",
+     1
+    ],
+    [
+     "Notable NPCs",
+     27
+    ]
+   ],
+   "total": 28,
+   "system": "Rifts",
+   "series": "Coalition Wars",
+   "number": 3,
+   "short": "Sorcerers' Revenge"
+  },
+  {
+   "slug": "siege-on-tolkeen-4",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights",
+   "code": "siege-on-tolkeen-4",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Gear",
+     7
+    ],
+    [
+     "Notable NPCs",
+     4
+    ]
+   ],
+   "total": 11,
+   "system": "Rifts",
+   "series": "Coalition Wars",
+   "number": 4,
+   "short": "Cyber-Knights"
+  },
+  {
+   "slug": "siege-on-tolkeen-5",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil",
+   "code": "siege-on-tolkeen-5",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Gear",
+     2
+    ],
+    [
+     "Notable NPCs",
+     20
+    ]
+   ],
+   "total": 22,
+   "system": "Rifts",
+   "series": "Coalition Wars",
+   "number": 5,
+   "short": "Shadows of Evil"
+  },
+  {
+   "slug": "siege-on-tolkeen-6",
+   "title": "Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege",
+   "code": "siege-on-tolkeen-6",
+   "status": "imported",
+   "date": "2026-12-16",
+   "added": [
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     2
+    ],
+    [
+     "Notable NPCs",
+     43
+    ],
+    [
+     "Vehicles",
+     9
+    ]
+   ],
+   "total": 58,
+   "system": "Rifts",
+   "series": "Coalition Wars",
+   "number": 6,
+   "short": "Final Siege"
+  },
+  {
+   "slug": "index-adventures-2",
+   "title": "Rifts Adventure Sourcebook: Rifts Index & Adventures, Volume Two",
+   "code": "index-adventures-2",
+   "status": "imported",
+   "date": "2026-12-11",
+   "added": [
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     5
+    ],
+    [
+     "Notable NPCs",
+     15
+    ]
+   ],
+   "total": 24,
+   "system": "Rifts",
+   "series": "Other Rifts books"
+  },
+  {
+   "slug": "dark-conversions",
+   "title": "Rifts Dark Conversions",
+   "code": "dark-conversions",
+   "status": "imported",
+   "date": "2026-12-18",
+   "added": [
+    [
+     "Classes",
+     2
+    ],
+    [
+     "Creatures",
+     79
+    ],
+    [
+     "Notable NPCs",
+     8
+    ],
+    [
+     "Talents",
+     5
+    ]
+   ],
+   "total": 94,
+   "system": "Rifts",
+   "series": "Other Rifts books"
+  },
+  {
+   "slug": "merc-ops",
+   "title": "Rifts Merc Ops",
+   "code": "merc-ops",
+   "status": "imported",
+   "date": "2026-12-17",
+   "added": [
+    [
+     "Gear",
+     178
+    ],
+    [
+     "Notable NPCs",
+     16
+    ],
+    [
+     "Vehicles",
+     19
+    ]
+   ],
+   "total": 213,
+   "system": "Rifts",
+   "series": "Other Rifts books"
+  },
+  {
+   "slug": "mercenaries",
+   "title": "Rifts Mercenaries",
+   "code": "mercenaries",
+   "status": "imported",
+   "date": "2026-12-17",
+   "added": [
+    [
+     "Classes",
+     9
+    ],
+    [
+     "Creatures",
+     4
+    ],
+    [
+     "Gear",
+     15
+    ],
+    [
+     "Notable NPCs",
+     39
+    ],
+    [
+     "Vehicles",
+     27
+    ]
+   ],
+   "total": 94,
+   "system": "Rifts",
+   "series": "Other Rifts books"
+  },
+  {
+   "slug": "shemarrian-nation",
+   "title": "Rifts Shemarrian Nation",
+   "code": "shemarrian-nation",
+   "status": "imported",
+   "date": "2026-12-17",
+   "added": [
+    [
+     "Gear",
+     18
+    ],
+    [
+     "Vehicles",
+     11
+    ]
+   ],
+   "total": 29,
+   "system": "Rifts",
+   "series": "Other Rifts books"
   },
   {
    "slug": "pf",
@@ -206,39 +2397,89 @@
      113
     ]
    ],
-   "total": 773
+   "total": 773,
+   "system": "Palladium Fantasy",
+   "series": "Core rules"
   },
   {
-   "slug": "powers-unlimited-1",
-   "title": "Powers Unlimited One",
-   "code": "powers-unlimited-1",
+   "slug": "old-ones",
+   "title": "The Palladium RPG Book II: Old Ones",
+   "code": "old-ones",
    "status": "imported",
-   "date": "2026-09-24",
+   "date": "2026-10-05",
    "added": [
     [
-     "Psionic powers",
+     "Creatures",
      9
     ],
     [
-     "Super abilities",
-     170
+     "Notable NPCs",
+     144
     ]
    ],
-   "total": 179
+   "total": 153,
+   "system": "Palladium Fantasy",
+   "series": "Numbered books",
+   "number": 2,
+   "short": "Old Ones"
   },
   {
-   "slug": "powers-unlimited-3",
-   "title": "Powers Unlimited Three",
-   "code": "powers-unlimited-3",
+   "slug": "baalgor-wastelands",
+   "title": "Palladium Fantasy RPG Book 9: The Baalgor Wastelands",
+   "code": "baalgor-wastelands",
    "status": "imported",
+   "date": "2026-10-10",
+   "added": [
+    [
+     "Classes",
+     20
+    ],
+    [
+     "Creatures",
+     24
+    ],
+    [
+     "Notable NPCs",
+     60
+    ],
+    [
+     "Vehicles",
+     1
+    ]
+   ],
+   "total": 105,
+   "system": "Palladium Fantasy",
+   "series": "Numbered books",
+   "number": 9,
+   "short": "The Baalgor Wastelands"
+  },
+  {
+   "slug": "dag",
+   "title": "Palladium Fantasy Dragons and Gods",
+   "code": "dag",
+   "status": "backfilled",
    "date": "2026-09-24",
    "added": [
     [
-     "Super abilities",
-     125
+     "Classes",
+     10
+    ],
+    [
+     "Creatures",
+     38
+    ],
+    [
+     "Gear",
+     23
+    ],
+    [
+     "Notable NPCs",
+     73
     ]
    ],
-   "total": 125
+   "total": 144,
+   "system": "Palladium Fantasy",
+   "series": "Other books"
   },
   {
    "slug": "heroes-unlimited-core",
@@ -292,2077 +2533,105 @@
      49
     ]
    ],
-   "total": 1001
+   "total": 1001,
+   "system": "Heroes Unlimited",
+   "series": "Core rules"
   },
   {
-   "slug": "index-adventures-2",
-   "title": "Rifts Adventure Sourcebook: Rifts Index & Adventures, Volume Two",
-   "code": "index-adventures-2",
-   "status": "imported",
-   "date": "2026-12-11",
-   "added": [
-    [
-     "Creatures",
-     4
-    ],
-    [
-     "Gear",
-     5
-    ],
-    [
-     "Notable NPCs",
-     15
-    ]
-   ],
-   "total": 24
-  },
-  {
-   "slug": "bom",
-   "title": "Rifts Book of Magic",
-   "code": "bom",
-   "status": "backfilled",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     1
-    ],
-    [
-     "Gear",
-     216
-    ],
-    [
-     "Spells",
-     457
-    ],
-    [
-     "Vehicles",
-     25
-    ]
-   ],
-   "total": 699
-  },
-  {
-   "slug": "siege-on-tolkeen-1",
-   "title": "Rifts Coalition Wars: Siege on Tolkeen 1 - Sedition",
-   "code": "siege-on-tolkeen-1",
-   "status": "imported",
-   "date": "2026-12-15",
-   "added": [
-    [
-     "Gear",
-     8
-    ],
-    [
-     "Notable NPCs",
-     2
-    ],
-    [
-     "Skills",
-     1
-    ],
-    [
-     "Vehicles",
-     1
-    ]
-   ],
-   "total": 12
-  },
-  {
-   "slug": "siege-on-tolkeen-2",
-   "title": "Rifts Coalition Wars: Siege on Tolkeen 2 - Coalition Overkill",
-   "code": "siege-on-tolkeen-2",
-   "status": "imported",
-   "date": "2026-12-16",
-   "added": [
-    [
-     "Creatures",
-     5
-    ],
-    [
-     "Notable NPCs",
-     26
-    ],
-    [
-     "Vehicles",
-     1
-    ]
-   ],
-   "total": 32
-  },
-  {
-   "slug": "siege-on-tolkeen-3",
-   "title": "Rifts Coalition Wars: Siege on Tolkeen 3 - Sorcerers' Revenge",
-   "code": "siege-on-tolkeen-3",
-   "status": "imported",
-   "date": "2026-12-16",
-   "added": [
-    [
-     "Creatures",
-     1
-    ],
-    [
-     "Notable NPCs",
-     27
-    ]
-   ],
-   "total": 28
-  },
-  {
-   "slug": "siege-on-tolkeen-4",
-   "title": "Rifts Coalition Wars: Siege on Tolkeen 4 - Cyber-Knights",
-   "code": "siege-on-tolkeen-4",
-   "status": "imported",
-   "date": "2026-12-16",
-   "added": [
-    [
-     "Gear",
-     7
-    ],
-    [
-     "Notable NPCs",
-     4
-    ]
-   ],
-   "total": 11
-  },
-  {
-   "slug": "siege-on-tolkeen-5",
-   "title": "Rifts Coalition Wars: Siege on Tolkeen 5 - Shadows of Evil",
-   "code": "siege-on-tolkeen-5",
-   "status": "imported",
-   "date": "2026-12-16",
-   "added": [
-    [
-     "Gear",
-     2
-    ],
-    [
-     "Notable NPCs",
-     20
-    ]
-   ],
-   "total": 22
-  },
-  {
-   "slug": "siege-on-tolkeen-6",
-   "title": "Rifts Coalition Wars: Siege on Tolkeen 6 - Final Siege",
-   "code": "siege-on-tolkeen-6",
-   "status": "imported",
-   "date": "2026-12-16",
-   "added": [
-    [
-     "Creatures",
-     4
-    ],
-    [
-     "Gear",
-     2
-    ],
-    [
-     "Notable NPCs",
-     43
-    ],
-    [
-     "Vehicles",
-     9
-    ]
-   ],
-   "total": 58
-  },
-  {
-   "slug": "cb1",
-   "title": "Rifts Conversion Book One",
-   "code": "cb1",
-   "status": "imported",
-   "date": "2026-09-27",
-   "added": [
-    [
-     "Classes",
-     37
-    ],
-    [
-     "Creatures",
-     75
-    ],
-    [
-     "Skills",
-     1
-    ],
-    [
-     "Spells",
-     1
-    ]
-   ],
-   "total": 114
-  },
-  {
-   "slug": "potm",
-   "title": "Rifts Conversion Book Two: Pantheons of the Megaverse",
-   "code": "potm",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     14
-    ],
-    [
-     "Creatures",
-     6
-    ],
-    [
-     "Gear",
-     138
-    ],
-    [
-     "Notable NPCs",
-     145
-    ],
-    [
-     "Skills",
-     4
-    ],
-    [
-     "Vehicles",
-     2
-    ]
-   ],
-   "total": 309
-  },
-  {
-   "slug": "dark-conversions",
-   "title": "Rifts Dark Conversions",
-   "code": "dark-conversions",
+   "slug": "aliens-unlimited",
+   "title": "Aliens Unlimited",
+   "code": "aliens-unlimited",
    "status": "imported",
    "date": "2026-12-18",
    "added": [
     [
-     "Classes",
-     2
-    ],
-    [
      "Creatures",
-     79
+     100
     ],
-    [
-     "Notable NPCs",
-     8
-    ],
-    [
-     "Talents",
-     5
-    ]
-   ],
-   "total": 94
-  },
-  {
-   "slug": "ww",
-   "title": "Rifts Dimension Book 1: Wormwood",
-   "code": "ww",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     17
-    ],
-    [
-     "Creatures",
-     17
-    ],
-    [
-     "Gear",
-     73
-    ],
-    [
-     "Notable NPCs",
-     8
-    ],
-    [
-     "Skills",
-     3
-    ],
-    [
-     "Spells",
-     37
-    ],
-    [
-     "Vehicles",
-     2
-    ]
-   ],
-   "total": 157
-  },
-  {
-   "slug": "phase-world",
-   "title": "Rifts Dimension Book 2: Phase World",
-   "code": "phase-world",
-   "status": "imported",
-   "date": "2026-10-05",
-   "added": [
-    [
-     "Classes",
-     35
-    ],
-    [
-     "Creatures",
-     12
-    ],
-    [
-     "Gear",
-     50
-    ],
-    [
-     "Notable NPCs",
-     11
-    ],
-    [
-     "Psionic powers",
-     15
-    ],
-    [
-     "Skills",
-     17
-    ],
-    [
-     "Vehicles",
-     24
-    ]
-   ],
-   "total": 164
-  },
-  {
-   "slug": "phase-world-sourcebook",
-   "title": "Rifts Dimension Book 3: Phase World Sourcebook",
-   "code": "phase-world-sourcebook",
-   "status": "imported",
-   "date": "2026-12-01",
-   "added": [
-    [
-     "Classes",
-     13
-    ],
-    [
-     "Gear",
-     32
-    ],
-    [
-     "Notable NPCs",
-     3
-    ],
-    [
-     "Psionic powers",
-     16
-    ],
-    [
-     "Skills",
-     1
-    ],
-    [
-     "Vehicles",
-     23
-    ]
-   ],
-   "total": 88
-  },
-  {
-   "slug": "skraypers",
-   "title": "Rifts Dimension Book 4: Skraypers",
-   "code": "skraypers",
-   "status": "imported",
-   "date": "2026-12-03",
-   "added": [
-    [
-     "Classes",
-     26
-    ],
-    [
-     "Creatures",
-     2
-    ],
-    [
-     "Gear",
-     21
-    ],
-    [
-     "Notable NPCs",
-     18
-    ],
-    [
-     "Skills",
-     2
-    ],
-    [
-     "Super abilities",
-     22
-    ],
-    [
-     "Vehicles",
-     6
-    ]
-   ],
-   "total": 97
-  },
-  {
-   "slug": "anvil-galaxy",
-   "title": "Rifts Dimension Book 5: The Anvil Galaxy",
-   "code": "anvil-galaxy",
-   "status": "imported",
-   "date": "2026-12-03",
-   "added": [
-    [
-     "Classes",
-     24
-    ],
-    [
-     "Vehicles",
-     1
-    ]
-   ],
-   "total": 25
-  },
-  {
-   "slug": "three-galaxies",
-   "title": "Rifts Dimension Book 6: The Three Galaxies",
-   "code": "three-galaxies",
-   "status": "imported",
-   "date": "2026-12-04",
-   "added": [
-    [
-     "Classes",
-     15
-    ],
-    [
-     "Creatures",
-     9
-    ],
-    [
-     "Gear",
-     88
-    ],
-    [
-     "Notable NPCs",
-     3
-    ],
-    [
-     "Vehicles",
-     17
-    ]
-   ],
-   "total": 132
-  },
-  {
-   "slug": "megaverse-builder",
-   "title": "Rifts Dimension Book 7: Megaverse Builder",
-   "code": "megaverse-builder",
-   "status": "imported",
-   "date": "2026-12-03",
-   "added": [
-    [
-     "Classes",
-     2
-    ],
-    [
-     "Creatures",
-     11
-    ],
-    [
-     "Spells",
-     1
-    ]
-   ],
-   "total": 14
-  },
-  {
-   "slug": "naruni-wave-two",
-   "title": "Rifts Dimension Book 8: Naruni Wave Two",
-   "code": "naruni-wave-two",
-   "status": "imported",
-   "date": "2026-12-04",
-   "added": [
-    [
-     "Classes",
-     1
-    ],
-    [
-     "Gear",
-     66
-    ],
-    [
-     "Notable NPCs",
-     1
-    ],
-    [
-     "Vehicles",
-     21
-    ]
-   ],
-   "total": 89
-  },
-  {
-   "slug": "hades",
-   "title": "Rifts Dimension Book 10: Hades - Pits of Hell",
-   "code": "hades",
-   "status": "imported",
-   "date": "2026-12-05",
-   "added": [
-    [
-     "Creatures",
-     32
-    ],
-    [
-     "Gear",
-     20
-    ],
-    [
-     "Notable NPCs",
-     41
-    ],
-    [
-     "Vehicles",
-     5
-    ]
-   ],
-   "total": 98
-  },
-  {
-   "slug": "dyval",
-   "title": "Rifts Dimension Book 11: Dyval - Hell Unleashed",
-   "code": "dyval",
-   "status": "imported",
-   "date": "2026-12-05",
-   "added": [
-    [
-     "Classes",
-     6
-    ],
-    [
-     "Creatures",
-     34
-    ],
-    [
-     "Gear",
-     41
-    ],
-    [
-     "Notable NPCs",
-     48
-    ],
-    [
-     "Spells",
-     8
-    ],
-    [
-     "Vehicles",
-     1
-    ]
-   ],
-   "total": 138
-  },
-  {
-   "slug": "dimensional-outbreak",
-   "title": "Rifts Dimension Book 12: Dimensional Outbreak",
-   "code": "dimensional-outbreak",
-   "status": "imported",
-   "date": "2026-12-04",
-   "added": [
-    [
-     "Classes",
-     4
-    ],
-    [
-     "Creatures",
-     6
-    ],
-    [
-     "Gear",
-     8
-    ],
-    [
-     "Notable NPCs",
-     13
-    ],
-    [
-     "Spells",
-     62
-    ],
-    [
-     "Vehicles",
-     15
-    ]
-   ],
-   "total": 108
-  },
-  {
-   "slug": "fleets-of-the-three-galaxies",
-   "title": "Rifts Dimension Book 13: Fleets of the Three Galaxies",
-   "code": "fleets-of-the-three-galaxies",
-   "status": "imported",
-   "date": "2026-12-04",
-   "added": [
-    [
-     "Gear",
-     17
-    ],
-    [
-     "Notable NPCs",
-     6
-    ],
-    [
-     "Spells",
-     72
-    ],
-    [
-     "Vehicles",
-     26
-    ]
-   ],
-   "total": 121
-  },
-  {
-   "slug": "thundercloud-galaxy",
-   "title": "Rifts Dimension Book 14: The Thundercloud Galaxy",
-   "code": "thundercloud-galaxy",
-   "status": "imported",
-   "date": "2026-12-04",
-   "added": [
-    [
-     "Classes",
-     18
-    ],
-    [
-     "Creatures",
-     9
-    ],
-    [
-     "Gear",
-     45
-    ],
-    [
-     "Spells",
-     1
-    ],
-    [
-     "Vehicles",
-     9
-    ]
-   ],
-   "total": 82
-  },
-  {
-   "slug": "heroes-of-the-megaverse",
-   "title": "Rifts Dimension Book 15: Heroes of the Megaverse",
-   "code": "heroes-of-the-megaverse",
-   "status": "imported",
-   "date": "2026-12-05",
-   "added": [
-    [
-     "Classes",
-     1
-    ],
-    [
-     "Creatures",
-     1
-    ],
-    [
-     "Gear",
-     19
-    ],
-    [
-     "Notable NPCs",
-     9
-    ],
-    [
-     "Super abilities",
-     101
-    ]
-   ],
-   "total": 131
-  },
-  {
-   "slug": "merc-ops",
-   "title": "Rifts Merc Ops",
-   "code": "merc-ops",
-   "status": "imported",
-   "date": "2026-12-17",
-   "added": [
     [
      "Gear",
      178
     ],
     [
      "Notable NPCs",
-     16
-    ],
-    [
-     "Vehicles",
-     19
-    ]
-   ],
-   "total": 213
-  },
-  {
-   "slug": "mercenaries",
-   "title": "Rifts Mercenaries",
-   "code": "mercenaries",
-   "status": "imported",
-   "date": "2026-12-17",
-   "added": [
-    [
-     "Classes",
      9
-    ],
-    [
-     "Creatures",
-     4
-    ],
-    [
-     "Gear",
-     15
-    ],
-    [
-     "Notable NPCs",
-     39
-    ],
-    [
-     "Vehicles",
-     27
-    ]
-   ],
-   "total": 94
-  },
-  {
-   "slug": "shemarrian-nation",
-   "title": "Rifts Shemarrian Nation",
-   "code": "shemarrian-nation",
-   "status": "imported",
-   "date": "2026-12-17",
-   "added": [
-    [
-     "Gear",
-     18
-    ],
-    [
-     "Vehicles",
-     11
-    ]
-   ],
-   "total": 29
-  },
-  {
-   "slug": "coalition-navy",
-   "title": "Rifts Sourcebook 4: Coalition Navy",
-   "code": "coalition-navy",
-   "status": "imported",
-   "date": "2026-12-11",
-   "added": [
-    [
-     "Classes",
-     8
-    ],
-    [
-     "Creatures",
-     8
-    ],
-    [
-     "Gear",
-     18
-    ],
-    [
-     "Notable NPCs",
-     11
-    ],
-    [
-     "Vehicles",
-     26
-    ]
-   ],
-   "total": 71
-  },
-  {
-   "slug": "bionics",
-   "title": "Rifts Sourcebook Five: Bionics Sourcebook",
-   "code": "bionics",
-   "status": "imported",
-   "date": "2026-12-11",
-   "added": [
-    [
-     "Classes",
-     9
-    ],
-    [
-     "Gear",
-     205
-    ]
-   ],
-   "total": 214
-  },
-  {
-   "slug": "sourcebook-1",
-   "title": "Rifts Sourcebook One, Revised & Expanded",
-   "code": "sourcebook-1",
-   "status": "imported",
-   "date": "2026-12-10",
-   "added": [
-    [
-     "Creatures",
-     4
-    ],
-    [
-     "Gear",
-     6
-    ],
-    [
-     "Notable NPCs",
-     6
-    ],
-    [
-     "Vehicles",
-     14
-    ]
-   ],
-   "total": 30
-  },
-  {
-   "slug": "mindwerks",
-   "title": "Rifts Sourcebook Three: Mindwerks",
-   "code": "mindwerks",
-   "status": "imported",
-   "date": "2026-12-10",
-   "added": [
-    [
-     "Classes",
-     11
-    ],
-    [
-     "Creatures",
-     7
-    ],
-    [
-     "Gear",
-     42
-    ],
-    [
-     "Notable NPCs",
-     4
-    ],
-    [
-     "Vehicles",
-     19
-    ]
-   ],
-   "total": 83
-  },
-  {
-   "slug": "mechanoids",
-   "title": "Rifts Sourcebook Two: The Mechanoids",
-   "code": "mechanoids",
-   "status": "imported",
-   "date": "2026-12-10",
-   "added": [
-    [
-     "Creatures",
-     21
-    ],
-    [
-     "Notable NPCs",
-     13
-    ],
-    [
-     "Vehicles",
-     11
-    ]
-   ],
-   "total": 45
-  },
-  {
-   "slug": "rue",
-   "title": "Rifts Ultimate Edition",
-   "code": "rue",
-   "status": "backfilled",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     41
-    ],
-    [
-     "Gear",
-     196
-    ],
-    [
-     "Psionic powers",
-     89
-    ],
-    [
-     "Skills",
-     218
-    ],
-    [
-     "Spells",
-     115
-    ],
-    [
-     "Vehicles",
-     9
-    ]
-   ],
-   "total": 668
-  },
-  {
-   "slug": "vampire-kingdoms",
-   "title": "Rifts World Book 1: Vampire Kingdoms",
-   "code": "vampire-kingdoms",
-   "status": "imported",
-   "date": "2026-12-07",
-   "added": [
-    [
-     "Classes",
-     4
-    ],
-    [
-     "Creatures",
-     12
-    ],
-    [
-     "Gear",
-     21
-    ],
-    [
-     "Notable NPCs",
-     52
-    ]
-   ],
-   "total": 89
-  },
-  {
-   "slug": "atlantis",
-   "title": "Rifts World Book 2: Atlantis",
-   "code": "atlantis",
-   "status": "imported",
-   "date": "2026-09-26",
-   "added": [
-    [
-     "Classes",
-     21
-    ],
-    [
-     "Creatures",
-     34
-    ],
-    [
-     "Gear",
-     99
-    ],
-    [
-     "Notable NPCs",
-     7
-    ],
-    [
-     "Spells",
-     32
-    ],
-    [
-     "Vehicles",
-     16
-    ]
-   ],
-   "total": 209
-  },
-  {
-   "slug": "england",
-   "title": "Rifts World Book 3: England",
-   "code": "england",
-   "status": "imported",
-   "date": "2026-11-12",
-   "added": [
-    [
-     "Classes",
-     17
-    ],
-    [
-     "Creatures",
-     17
-    ],
-    [
-     "Gear",
-     31
-    ],
-    [
-     "Notable NPCs",
-     12
-    ],
-    [
-     "Skills",
-     1
-    ]
-   ],
-   "total": 78
-  },
-  {
-   "slug": "africa",
-   "title": "Rifts World Book 4: Africa",
-   "code": "africa",
-   "status": "imported",
-   "date": "2026-09-26",
-   "added": [
-    [
-     "Classes",
-     13
-    ],
-    [
-     "Creatures",
-     24
-    ],
-    [
-     "Gear",
-     15
-    ],
-    [
-     "Notable NPCs",
-     29
     ],
     [
      "Psionic powers",
      2
     ],
     [
-     "Spells",
-     53
-    ],
-    [
-     "Vehicles",
-     4
-    ]
-   ],
-   "total": 140
-  },
-  {
-   "slug": "triax",
-   "title": "Rifts World Book 5: Triax and the NGR",
-   "code": "triax",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     21
-    ],
-    [
-     "Creatures",
-     6
-    ],
-    [
-     "Gear",
-     119
-    ],
-    [
-     "Skills",
-     17
-    ],
-    [
-     "Vehicles",
-     55
-    ]
-   ],
-   "total": 218
-  },
-  {
-   "slug": "south-america",
-   "title": "Rifts World Book 6: South America",
-   "code": "south-america",
-   "status": "imported",
-   "date": "2026-09-25",
-   "added": [
-    [
-     "Classes",
-     22
-    ],
-    [
-     "Creatures",
-     25
-    ],
-    [
-     "Gear",
-     35
-    ],
-    [
-     "Notable NPCs",
-     16
-    ],
-    [
-     "Skills",
-     1
-    ],
-    [
-     "Spells",
-     24
-    ],
-    [
-     "Vehicles",
-     19
-    ]
-   ],
-   "total": 142
-  },
-  {
-   "slug": "underseas",
-   "title": "Rifts World Book 7: Underseas",
-   "code": "underseas",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     25
-    ],
-    [
-     "Creatures",
-     30
-    ],
-    [
-     "Gear",
-     87
-    ],
-    [
-     "Notable NPCs",
+     "Skill system bases",
      2
     ],
     [
      "Skills",
-     15
-    ],
-    [
-     "Spells",
-     74
-    ],
-    [
-     "Vehicles",
-     50
-    ]
-   ],
-   "total": 283
-  },
-  {
-   "slug": "japan",
-   "title": "Rifts World Book 8: Japan",
-   "code": "japan",
-   "status": "imported",
-   "date": "2026-09-30",
-   "added": [
-    [
-     "Classes",
-     30
-    ],
-    [
-     "Creatures",
-     14
-    ],
-    [
-     "Gear",
-     244
-    ],
-    [
-     "Skills",
-     19
-    ],
-    [
-     "Vehicles",
-     25
-    ]
-   ],
-   "total": 332
-  },
-  {
-   "slug": "south-america-2",
-   "title": "Rifts World Book 9: South America 2",
-   "code": "south-america-2",
-   "status": "imported",
-   "date": "2026-09-25",
-   "added": [
-    [
-     "Classes",
-     35
-    ],
-    [
-     "Creatures",
-     17
-    ],
-    [
-     "Gear",
-     60
-    ],
-    [
-     "Notable NPCs",
-     6
-    ],
-    [
-     "Skills",
-     8
-    ],
-    [
-     "Spells",
-     35
-    ],
-    [
-     "Vehicles",
-     23
-    ]
-   ],
-   "total": 184
-  },
-  {
-   "slug": "ju",
-   "title": "Rifts World Book 10: Juicer Uprising",
-   "code": "ju",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     14
-    ],
-    [
-     "Creatures",
-     5
-    ],
-    [
-     "Gear",
-     35
-    ],
-    [
-     "Notable NPCs",
-     9
-    ],
-    [
-     "Skills",
-     5
-    ],
-    [
-     "Vehicles",
-     4
-    ]
-   ],
-   "total": 72
-  },
-  {
-   "slug": "cwc",
-   "title": "Rifts World Book 11: Coalition War Campaign",
-   "code": "cwc",
-   "status": "imported",
-   "date": "2026-09-25",
-   "added": [
-    [
-     "Classes",
-     15
-    ],
-    [
-     "Creatures",
      3
     ],
     [
-     "Gear",
-     25
-    ],
-    [
-     "Notable NPCs",
-     7
-    ],
-    [
-     "Skills",
-     4
+     "Spells",
+     8
     ],
     [
      "Vehicles",
-     33
+     37
     ]
    ],
-   "total": 87
+   "total": 339,
+   "system": "Heroes Unlimited",
+   "series": "Supplements"
   },
   {
-   "slug": "psyscape",
-   "title": "Rifts World Book 12: Psyscape",
-   "code": "psyscape",
+   "slug": "mutant-underground",
+   "title": "Mutant Underground",
+   "code": "mutant-underground",
    "status": "imported",
-   "date": "2026-09-25",
+   "date": "2026-12-19",
    "added": [
     [
-     "Classes",
-     11
-    ],
-    [
-     "Creatures",
-     14
-    ],
-    [
-     "Gear",
-     22
-    ],
-    [
      "Notable NPCs",
-     2
-    ],
+     22
+    ]
+   ],
+   "total": 22,
+   "system": "Heroes Unlimited",
+   "series": "Supplements"
+  },
+  {
+   "slug": "powers-unlimited-1",
+   "title": "Powers Unlimited One",
+   "code": "powers-unlimited-1",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
     [
      "Psionic powers",
-     21
+     9
+    ],
+    [
+     "Super abilities",
+     170
     ]
    ],
-   "total": 70
+   "total": 179,
+   "system": "Heroes Unlimited",
+   "series": "Supplements"
   },
   {
-   "slug": "lone-star",
-   "title": "Rifts World Book 13: Lone Star",
-   "code": "lone-star",
-   "status": "imported",
-   "date": "2026-10-01",
-   "added": [
-    [
-     "Classes",
-     12
-    ],
-    [
-     "Creatures",
-     12
-    ],
-    [
-     "Gear",
-     14
-    ],
-    [
-     "Notable NPCs",
-     28
-    ],
-    [
-     "Vehicles",
-     3
-    ]
-   ],
-   "total": 69
-  },
-  {
-   "slug": "new-west",
-   "title": "Rifts World Book 14: New West",
-   "code": "new-west",
+   "slug": "powers-unlimited-3",
+   "title": "Powers Unlimited Three",
+   "code": "powers-unlimited-3",
    "status": "imported",
    "date": "2026-09-24",
    "added": [
     [
-     "Classes",
-     21
-    ],
-    [
-     "Creatures",
-     25
-    ],
-    [
-     "Gear",
-     97
-    ],
-    [
-     "Notable NPCs",
-     25
-    ],
-    [
-     "Skills",
-     5
-    ],
-    [
-     "Spells",
-     58
-    ],
-    [
-     "Vehicles",
-     17
+     "Super abilities",
+     125
     ]
    ],
-   "total": 248
-  },
-  {
-   "slug": "spirit-west",
-   "title": "Rifts World Book 15: Spirit West",
-   "code": "spirit-west",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     15
-    ],
-    [
-     "Creatures",
-     28
-    ],
-    [
-     "Gear",
-     59
-    ],
-    [
-     "Notable NPCs",
-     16
-    ],
-    [
-     "Skills",
-     1
-    ],
-    [
-     "Spells",
-     34
-    ],
-    [
-     "Totems",
-     40
-    ],
-    [
-     "Vehicles",
-     6
-    ]
-   ],
-   "total": 199
-  },
-  {
-   "slug": "fom",
-   "title": "Rifts World Book 16: Federation of Magic",
-   "code": "fom",
-   "status": "imported",
-   "date": "2026-09-27",
-   "added": [
-    [
-     "Classes",
-     8
-    ],
-    [
-     "Gear",
-     23
-    ],
-    [
-     "Notable NPCs",
-     13
-    ],
-    [
-     "Vehicles",
-     11
-    ]
-   ],
-   "total": 55
-  },
-  {
-   "slug": "warlords-of-russia",
-   "title": "Rifts World Book 17: Warlords of Russia",
-   "code": "warlords-of-russia",
-   "status": "imported",
-   "date": "2026-10-01",
-   "added": [
-    [
-     "Classes",
-     22
-    ],
-    [
-     "Creatures",
-     5
-    ],
-    [
-     "Gear",
-     230
-    ],
-    [
-     "Notable NPCs",
-     8
-    ],
-    [
-     "Skills",
-     7
-    ],
-    [
-     "Vehicles",
-     35
-    ]
-   ],
-   "total": 307
-  },
-  {
-   "slug": "mystic-russia",
-   "title": "Rifts World Book 18: Mystic Russia",
-   "code": "mystic-russia",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     23
-    ],
-    [
-     "Creatures",
-     26
-    ],
-    [
-     "Gear",
-     53
-    ],
-    [
-     "Notable NPCs",
-     1
-    ],
-    [
-     "Skills",
-     7
-    ],
-    [
-     "Spells",
-     146
-    ],
-    [
-     "Vehicles",
-     7
-    ]
-   ],
-   "total": 263
-  },
-  {
-   "slug": "australia",
-   "title": "Rifts World Book 19: Australia",
-   "code": "australia",
-   "status": "imported",
-   "date": "2026-10-02",
-   "added": [
-    [
-     "Classes",
-     29
-    ],
-    [
-     "Creatures",
-     18
-    ],
-    [
-     "Gear",
-     76
-    ],
-    [
-     "Notable NPCs",
-     4
-    ],
-    [
-     "Skills",
-     14
-    ],
-    [
-     "Vehicles",
-     9
-    ]
-   ],
-   "total": 150
-  },
-  {
-   "slug": "canada",
-   "title": "Rifts World Book 20: Canada",
-   "code": "canada",
-   "status": "imported",
-   "date": "2026-10-02",
-   "added": [
-    [
-     "Classes",
-     12
-    ],
-    [
-     "Creatures",
-     26
-    ],
-    [
-     "Gear",
-     45
-    ],
-    [
-     "Skills",
-     14
-    ],
-    [
-     "Vehicles",
-     5
-    ]
-   ],
-   "total": 102
-  },
-  {
-   "slug": "splynn",
-   "title": "Rifts World Book 21: Splynn Dimensional Market",
-   "code": "splynn",
-   "status": "imported",
-   "date": "2026-11-20",
-   "added": [
-    [
-     "Classes",
-     14
-    ],
-    [
-     "Creatures",
-     14
-    ],
-    [
-     "Gear",
-     72
-    ],
-    [
-     "Notable NPCs",
-     16
-    ],
-    [
-     "Skills",
-     1
-    ],
-    [
-     "Spells",
-     25
-    ],
-    [
-     "Vehicles",
-     17
-    ]
-   ],
-   "total": 159
-  },
-  {
-   "slug": "free-quebec",
-   "title": "Rifts World Book 22: Free Quebec",
-   "code": "free-quebec",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     10
-    ],
-    [
-     "Gear",
-     18
-    ],
-    [
-     "Notable NPCs",
-     31
-    ],
-    [
-     "Vehicles",
-     22
-    ]
-   ],
-   "total": 81
-  },
-  {
-   "slug": "xiticix-invasion",
-   "title": "Rifts World Book 23: Xiticix Invasion",
-   "code": "xiticix-invasion",
-   "status": "imported",
-   "date": "2026-10-02",
-   "added": [
-    [
-     "Creatures",
-     11
-    ],
-    [
-     "Gear",
-     16
-    ],
-    [
-     "Notable NPCs",
-     21
-    ]
-   ],
-   "total": 48
-  },
-  {
-   "slug": "china-1",
-   "title": "Rifts World Book 24: China 1",
-   "code": "china-1",
-   "status": "imported",
-   "date": "2026-10-02",
-   "added": [
-    [
-     "Classes",
-     1
-    ],
-    [
-     "Creatures",
-     39
-    ],
-    [
-     "Notable NPCs",
-     23
-    ],
-    [
-     "Spells",
-     24
-    ]
-   ],
-   "total": 87
-  },
-  {
-   "slug": "china-2",
-   "title": "Rifts World Book 25: China 2",
-   "code": "china-2",
-   "status": "imported",
-   "date": "2026-10-02",
-   "added": [
-    [
-     "Classes",
-     25
-    ],
-    [
-     "Gear",
-     97
-    ],
-    [
-     "Psionic powers",
-     29
-    ],
-    [
-     "Skills",
-     39
-    ],
-    [
-     "Vehicles",
-     9
-    ]
-   ],
-   "total": 199
-  },
-  {
-   "slug": "dinosaur-swamp",
-   "title": "Rifts World Book 26: Dinosaur Swamp",
-   "code": "dinosaur-swamp",
-   "status": "imported",
-   "date": "2026-10-20",
-   "added": [
-    [
-     "Classes",
-     8
-    ],
-    [
-     "Creatures",
-     21
-    ],
-    [
-     "Gear",
-     157
-    ],
-    [
-     "Notable NPCs",
-     9
-    ],
-    [
-     "Skills",
-     9
-    ],
-    [
-     "Vehicles",
-     8
-    ]
-   ],
-   "total": 212
-  },
-  {
-   "slug": "adventures-in-dinosaur-swamp",
-   "title": "Rifts World Book 27: Adventures in Dinosaur Swamp",
-   "code": "adventures-in-dinosaur-swamp",
-   "status": "imported",
-   "date": "2026-10-20",
-   "added": [
-    [
-     "Creatures",
-     19
-    ],
-    [
-     "Gear",
-     25
-    ],
-    [
-     "Notable NPCs",
-     5
-    ],
-    [
-     "Vehicles",
-     1
-    ]
-   ],
-   "total": 50
-  },
-  {
-   "slug": "arzno",
-   "title": "Rifts World Book 28: Arzno - Vampire Incursion",
-   "code": "arzno",
-   "status": "imported",
-   "date": "2026-10-21",
-   "added": [
-    [
-     "Classes",
-     2
-    ],
-    [
-     "Creatures",
-     4
-    ],
-    [
-     "Gear",
-     22
-    ],
-    [
-     "Notable NPCs",
-     10
-    ],
-    [
-     "Vehicles",
-     12
-    ]
-   ],
-   "total": 50
-  },
-  {
-   "slug": "madhaven",
-   "title": "Rifts World Book 29: Madhaven",
-   "code": "madhaven",
-   "status": "imported",
-   "date": "2026-09-24",
-   "added": [
-    [
-     "Classes",
-     12
-    ],
-    [
-     "Creatures",
-     25
-    ],
-    [
-     "Gear",
-     40
-    ],
-    [
-     "Notable NPCs",
-     4
-    ]
-   ],
-   "total": 81
-  },
-  {
-   "slug": "d-bees-of-north-america",
-   "title": "Rifts World Book 30: D-Bees of North America",
-   "code": "d-bees-of-north-america",
-   "status": "imported",
-   "date": "2026-10-04",
-   "added": [
-    [
-     "Classes",
-     86
-    ],
-    [
-     "Creatures",
-     81
-    ],
-    [
-     "Gear",
-     47
-    ],
-    [
-     "Vehicles",
-     1
-    ]
-   ],
-   "total": 215
-  },
-  {
-   "slug": "triax-2",
-   "title": "Rifts World Book 31: Triax 2",
-   "code": "triax-2",
-   "status": "imported",
-   "date": "2026-10-03",
-   "added": [
-    [
-     "Classes",
-     1
-    ],
-    [
-     "Gear",
-     46
-    ],
-    [
-     "Notable NPCs",
-     3
-    ],
-    [
-     "Vehicles",
-     59
-    ]
-   ],
-   "total": 109
-  },
-  {
-   "slug": "lemuria",
-   "title": "Rifts World Book 32: Lemuria",
-   "code": "lemuria",
-   "status": "imported",
-   "date": "2026-10-05",
-   "added": [
-    [
-     "Classes",
-     15
-    ],
-    [
-     "Creatures",
-     33
-    ],
-    [
-     "Gear",
-     74
-    ],
-    [
-     "Notable NPCs",
-     2
-    ],
-    [
-     "Psionic powers",
-     21
-    ],
-    [
-     "Skills",
-     11
-    ],
-    [
-     "Spells",
-     71
-    ],
-    [
-     "Vehicles",
-     7
-    ]
-   ],
-   "total": 234
-  },
-  {
-   "slug": "northern-gun-1",
-   "title": "Rifts World Book 33: Northern Gun One",
-   "code": "northern-gun-1",
-   "status": "imported",
-   "date": "2026-11-14",
-   "added": [
-    [
-     "Classes",
-     6
-    ],
-    [
-     "Gear",
-     84
-    ],
-    [
-     "Notable NPCs",
-     1
-    ],
-    [
-     "Vehicles",
-     32
-    ]
-   ],
-   "total": 123
-  },
-  {
-   "slug": "northern-gun-2",
-   "title": "Rifts World Book 34: Northern Gun Two",
-   "code": "northern-gun-2",
-   "status": "imported",
-   "date": null,
-   "added": [
-    [
-     "Classes",
-     1
-    ],
-    [
-     "Gear",
-     163
-    ],
-    [
-     "Notable NPCs",
-     9
-    ],
-    [
-     "Vehicles",
-     97
-    ]
-   ],
-   "total": 270
-  },
-  {
-   "slug": "megaverse-in-flames",
-   "title": "Rifts World Book 35: Megaverse in Flames",
-   "code": "megaverse-in-flames",
-   "status": "imported",
-   "date": "2026-11-18",
-   "added": [
-    [
-     "Classes",
-     3
-    ],
-    [
-     "Gear",
-     39
-    ],
-    [
-     "Notable NPCs",
-     16
-    ],
-    [
-     "Spells",
-     55
-    ],
-    [
-     "Vehicles",
-     7
-    ]
-   ],
-   "total": 120
-  },
-  {
-   "slug": "sovietski",
-   "title": "Rifts World Book 36: Sovietski",
-   "code": "sovietski",
-   "status": "imported",
-   "date": "2026-11-22",
-   "added": [
-    [
-     "Classes",
-     11
-    ],
-    [
-     "Creatures",
-     4
-    ],
-    [
-     "Gear",
-     106
-    ],
-    [
-     "Skills",
-     7
-    ],
-    [
-     "Vehicles",
-     29
-    ]
-   ],
-   "total": 157
-  },
-  {
-   "slug": "old-ones",
-   "title": "The Palladium RPG Book II: Old Ones",
-   "code": "old-ones",
-   "status": "imported",
-   "date": "2026-10-05",
-   "added": [
-    [
-     "Creatures",
-     9
-    ],
-    [
-     "Notable NPCs",
-     144
-    ]
-   ],
-   "total": 153
+   "total": 125,
+   "system": "Heroes Unlimited",
+   "series": "Supplements"
   },
   {
    "slug": "villains-unlimited",
@@ -2388,7 +2657,65 @@
      11
     ]
    ],
-   "total": 160
+   "total": 160,
+   "system": "Heroes Unlimited",
+   "series": "Supplements"
+  },
+  {
+   "slug": "nightbane-core",
+   "title": "Nightbane RPG",
+   "code": "nightbane-core",
+   "status": "imported",
+   "date": "2026-09-24",
+   "added": [
+    [
+     "Classes",
+     19
+    ],
+    [
+     "Creatures",
+     22
+    ],
+    [
+     "Gear",
+     663
+    ],
+    [
+     "Morphus characteristics",
+     173
+    ],
+    [
+     "Psionic powers",
+     4
+    ],
+    [
+     "Psionic system costs",
+     2
+    ],
+    [
+     "Skill system bases",
+     3
+    ],
+    [
+     "Skills",
+     10
+    ],
+    [
+     "Spells",
+     39
+    ],
+    [
+     "Talents",
+     25
+    ],
+    [
+     "Vehicles",
+     35
+    ]
+   ],
+   "total": 995,
+   "system": "Nightbane",
+   "series": "Core rules"
   }
  ],
  "missing": [
