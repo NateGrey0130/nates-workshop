@@ -4,11 +4,11 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~695-mystic-china-skill-tags-and-bases.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~707-mystic-china-skill-tags-and-bases.sql
 --
 -- Mystic China (1995, the Ninjas & Superspies sourcebook, slug mystic-china)
 -- prints its skill list on p.9-13 (cache p010-p014, page_offset 1; folios
--- confirmed on a 110 dpi render). Of its 45 skills, ten are new rows in ~694
+-- confirmed on a 110 dpi render). Of its 45 skills, ten are new rows in ~706
 -- and 35 are held. Diffed against production on 2026-12-22
 -- (catalog-diff.mjs --remote --table skills): 24 by their own name, 7 by an
 -- alias (Tiao Qi/Chinese Checkers, Xiang Qi/Shogi, Lore: Chinese Classical
@@ -105,4 +105,4 @@ SELECT 'the four Mystic China bases are in' AS assertion, count(*) AS got, 4 AS 
      OR (skill_name = 'Chinese Antiquarianism' AND base = 35 AND per_level = 5));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~695-mystic-china-skill-tags-and-bases.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~707-mystic-china-skill-tags-and-bases.sql');

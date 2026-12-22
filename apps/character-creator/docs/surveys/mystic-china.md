@@ -540,7 +540,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
-| 2026-12-22 | `pal/data/mystic-china-skills` | `~694`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~695`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` rows; both applied `--remote` before the merge; findings F180, F181 filed |
+| 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` rows; both applied `--remote` before the merge; findings F180, F181 filed |
 
 ### What remains
 

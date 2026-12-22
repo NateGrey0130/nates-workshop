@@ -8399,7 +8399,7 @@ O.C.C. skill or for a native speaker, Stages 3 and 4 at 60% +5% once a
 qualifying lore skill is also held. A `skills` row has one `base` and one
 `per_level`, and `skill_system_bases` varies them by game, not by how the
 character took the skill. So
-`apps/character-creator/db/~694-mystic-china-skills.sql` (branch
+`apps/character-creator/db/~706-mystic-china-skills.sql` (branch
 `pal/data/mystic-china-skills`) stores Stage 2 as the base and the other three
 stages in the row's `note`. A character who takes it as a secondary skill is
 shown 55% where the book gives 40%, and nothing advances a character to
@@ -8426,7 +8426,7 @@ at later levels, "+1 to strike or parry" and "+1 to throw or entangle". A
 `applies_when` condition, which `skillConditionalBonuses` in
 `apps/character-creator/js/combine.js` totals, or a `note`, which
 `skillLevelNotes` lists as text; nothing records a choice. So
-`apps/character-creator/db/~694-mystic-china-skills.sql` (branch
+`apps/character-creator/db/~706-mystic-china-skills.sql` (branch
 `pal/data/mystic-china-skills`) stores the fixed damage bonuses as
 `combat` and every choice as a `note`, and the sheet totals only the damage.
 Whether any other held W.P. prints a choice of bonus is **not measured**.
