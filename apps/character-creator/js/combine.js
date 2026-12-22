@@ -652,13 +652,28 @@ export function formLevelFrom(spec, level) {
   return Math.max(1, v);
 }
 
+// The level a class freezes its forms at, read at the level the character is
+// CREATED at, or null when its forms advance with the character (plan sys-04
+// row 14; Mystic China's Antiquarian, printed 49-52, and the Wu Shih, 67-68).
+// A whole number is that level; a formula is worked once, here, and the
+// result is what the creation save stores in `characters.martial_arts[]
+// .form_level` (app.js martialArtsPayload). The freeze belongs to the class,
+// not the form (ruling of 2026-12-20; not taken: a per-form flag).
+export function classFormLevel(cls, level) {
+  const spec = cls?.martial_arts?.form_level;
+  if (spec == null) return null;
+  return formLevelFrom(spec, level);
+}
+
 // The level one held form fights at: the character's entry (`martial_arts`,
 // migration 099) states `form_level` when the form does not advance with the
-// character, and NULL means it does.
-export function heldFormLevel(entry, level) {
+// character. An entry stating none falls back to the class's freeze when
+// `cls` is given (classFormLevel: a whole number pins its row whatever the
+// character's level), and otherwise to the character's level.
+export function heldFormLevel(entry, level, cls = null) {
   const own = entry?.form_level;
   if (Number.isInteger(own) && own >= 1) return own;
-  return formLevelFrom(null, level);
+  return classFormLevel(cls, level) ?? formLevelFrom(null, level);
 }
 
 // The combat bonuses for EACH form a character holds, one block per form,
@@ -679,7 +694,7 @@ export function combatPerForm(rows, level, cls, held, formRows) {
   const rank = (e) => (e.role === 'primary' ? 0 : 1);
   return [...list].sort((a, b) => rank(a) - rank(b)).map((e) => {
     const row = find(e.name);
-    const formLevel = heldFormLevel(e, level);
+    const formLevel = heldFormLevel(e, level, cls);
     return {
       name: e.name,
       role: e.role === 'secondary' ? 'secondary' : 'primary',

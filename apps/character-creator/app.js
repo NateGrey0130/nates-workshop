@@ -47,7 +47,7 @@ import { rollSecondForm, secondFormView } from './js/second-form.js';
 import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext, undoLast,
          rollUntilBlocked, chooseSub, morphusResults, animalCombinations, effectParts,
          horrorPart } from './js/morphus.js';
-import { combatPerForm } from './js/combine.js';
+import { combatPerForm, classFormLevel } from './js/combine.js';
 import { rollStartingChi, bioESlots, withBioEMetabolism, rollBioE } from './js/leveling.js';
 import { METABOLISMS, takesMetabolism, constructLabel, poolOf, withSpending, creationTotals, levelTotals,
          buyBioE, dropBioE, bioEOffer, bioEFindings } from './js/bio-e-builder.js';
@@ -4638,10 +4638,14 @@ function reviewFormPowers(form) {
 }
 
 // What the save sends as `martial_arts`: the held list for a class that
-// studies forms, and nothing for one that does not.
+// studies forms, and nothing for one that does not. A class that freezes its
+// forms' level (`martial_arts.form_level`) has it worked once, at the level
+// being built, and stored on each entry, so it does not move with later
+// levels (js/combine.js classFormLevel).
 function martialArtsPayload() {
   if (!classForms(S.cls)) return [];
-  return (S.martialArts || []).map((e) => ({ name: e.name, role: e.role, form_level: e.form_level ?? null }));
+  const frozen = classFormLevel(S.cls, S.level);
+  return (S.martialArts || []).map((e) => ({ name: e.name, role: e.role, form_level: e.form_level ?? frozen }));
 }
 
 // The years every held form costs (N&S p10).
