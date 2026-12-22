@@ -20,10 +20,11 @@ name: "Street Gang Protector: Ex-Firefighter/Fire & Rescue"
 system: dead-reign
 source_book: Civilization Gone p.30-31
 category: occ
+men_of_arms: false
 tags: []
 occ_group: optional
 race_restrictions:
-  only: ["dead-reign-survivor"]
+  only: ["none", "dead-reign-survivor"]
   note: "A Survivor/Ordinary Person occupation package (Civilization Gone printed 30; Dead Reign printed 86): rolled on the Survivor O.C.C. and on nothing else."
 xp_table: [0, 1876, 3751, 7251, 14101, 21201, 31201, 41201, 51201, 71201, 101501, 136501, 186501, 236501, 286501]
 skills:

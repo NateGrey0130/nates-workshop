@@ -20,10 +20,11 @@ name: "Street Gang Protector: Ex-College Student"
 system: dead-reign
 source_book: Civilization Gone p.30
 category: occ
+men_of_arms: false
 tags: [scholar]
 occ_group: optional
 race_restrictions:
-  only: ["dead-reign-survivor"]
+  only: ["none", "dead-reign-survivor"]
   note: "A Survivor/Ordinary Person occupation package (Civilization Gone printed 30; Dead Reign printed 86): rolled on the Survivor O.C.C. and on nothing else."
 xp_table: [0, 1876, 3751, 7251, 14101, 21201, 31201, 41201, 51201, 71201, 101501, 136501, 186501, 236501, 286501]
 skills:
@@ -36,7 +37,7 @@ skills:
     - { choose: 1, from: ["Creative Writing", "Technical Writing"], bonus: 10, note: "Creative or Technical Writing (+10%)." }
     - { choose: 1, from: ["Fencing", "Swimming"], bonus: 15, note: "Fencing or Swimming (+15%). Fencing takes W.P. Sword in place of W.P. Blunt." }
     - { choose: 1, from: ["Kick Boxing", "Athletics (general)"], note: "Kick Boxing or General Athletics." }
-    - { name: "Language: Other", bonus: 15, note: "+15%" }
+    - { choose: 1, from: ["Language: Other"], bonus: 15, note: "Language: Other, one of choice (+15%)." }
     - { name: "Philosophy", bonus: 10, note: "+10%" }
     - { choose: 1, from: ["Play Musical Instrument", "Dance"], bonus: 15, note: "Play Musical Instrument or Dance (+15%)." }
     - { name: "Research", bonus: 20, note: "+20%" }
