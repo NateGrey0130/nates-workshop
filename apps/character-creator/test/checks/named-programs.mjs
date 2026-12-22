@@ -221,6 +221,15 @@ section('Named skill programs by kind (N&S p26, p47-55)');
     /skillsAtLevelOneFor\(S, \{[^}]*namedProgramSkills \}\)/.test(app));
   check('the save sends the picks for the server to judge',
     app.includes('{ program_picks: S.programPicks || [], program_parts: S.programParts || {} }'));
+  // Seen in a browser (row 16b): a program's Hand to Hand style was saved beside
+  // the class's own, both schedules summing, and the saved page listed no
+  // program skill at all.
+  check('a Hand to Hand style a named program grants is counted for the one-style rule',
+    /function handToHandHeld\(\) \{[\s\S]*?\[\.\.\.programSkills\(\), \.\.\.namedProgramSkills\(\)\][\s\S]*?\r?\n\}/.test(app));
+  check('the saved page lists the program skills',
+    app.includes("<b>Programs:</b> ${skillLine(byType('program'))}"));
+  check('a program\'s skill count includes the picks its parts ask for',
+    /const n = prog\.skills\.filter\([^\n]*\r?\n\s*\+ prog\.choose\.reduce\(/.test(app));
   check('both toggles are reachable from the markup',
     /Object\.assign\(window, \{[\s\S]*toggleNamedProgram, toggleProgramPart,/.test(app));
   const create = readFileSync(join(repoRoot, 'functions/api/character-creator/characters.js'), 'utf8');

@@ -3578,7 +3578,9 @@ function handToHandHeld() {
   });
   for (const n of S.related) if (isHandToHand(n)) rows.push({ name: n, type: 'related', at: 'related' });
   for (const n of S.secondary) if (isHandToHand(n)) rows.push({ name: n, type: 'secondary', at: 'secondary' });
-  for (const r of programSkills()) if (isHandToHand(r.name)) rows.push({ name: r.name, type: 'program', at: 'program' });
+  for (const r of [...programSkills(), ...namedProgramSkills()]) {
+    if (isHandToHand(r.name)) rows.push({ name: r.name, type: 'program', at: 'program' });
+  }
   for (const [gk, list] of Object.entries(S.levelPicks || {})) {
     (list || []).forEach((n, slot) => {
       if (n && isHandToHand(n)) rows.push({ name: n, type: 'related', at: 'level', gk, slot });
@@ -4084,7 +4086,10 @@ function skillsNamedProgramsHtml(cls) {
       const on = mine.some((h) => h.name.toLowerCase() === String(row.name).toLowerCase());
       const elsewhere = !on && held.some((h) => h.name.toLowerCase() === String(row.name).toLowerCase());
       const off = (full && !on) || elsewhere;
-      const n = decodeProgram(row).skills.filter((sk) => sk.choose_group == null).length;
+      // What it grants in all: the listed skills, and the picks its parts ask for.
+      const prog = decodeProgram(row);
+      const n = prog.skills.filter((sk) => sk.choose_group == null).length
+        + prog.choose.reduce((sum, part) => sum + (Number(part.count) || 0), 0);
       return `<label class="chkrow" style="${off ? 'opacity:0.45' : 'cursor:pointer'}; margin-left:18px">
           <input type="checkbox" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}
             onchange="toggleNamedProgram(${i}, '${escJs(row.name)}')">
@@ -6437,6 +6442,7 @@ async function renderSaved() {
       <div>${stat('H.P.', c.hp_current)}${stat('S.D.C.', c.sdc_current)}${stat('M.D.C.', c.mdc_current)}${stat('P.P.E.', c.ppe_current)}${stat('I.S.P.', c.isp_current)}</div>
       <h3>Skills</h3>
       <p class="small"><b>Class:</b> ${skillLine(byType('occ'))}</p>
+      ${byType('program').length ? `<p class="small"><b>Programs:</b> ${skillLine(byType('program'))}</p>` : ''}
       <p class="small"><b>Related:</b> ${skillLine(byType('related'))}</p>
       <p class="small"><b>Secondary:</b> ${skillLine(byType('secondary'))}</p>
       ${(c.powers || []).length ? `<h3>Powers</h3><p class="small">${c.powers.map((p) => esc(p.name) + ' <span class="muted">(' + esc(p.type) + ')</span>').join(' · ')}</p>` : ''}

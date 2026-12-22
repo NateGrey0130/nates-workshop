@@ -807,10 +807,17 @@ export async function run() {
 
     // The skill boxes are built through a helper, so their titles are not literals
     // at the box() call. They are the widest thing on the sheet and must be in b.
-    for (const s of ['class-skills', 'related-skills', 'secondary-skills']) {
+    for (const s of ['class-skills', 'related-skills', 'secondary-skills', 'skill-programs']) {
       check(`${s} is in the wide column`, assigned.includes(s) && /(['"]?)class-skills\1?: 'b'/.test(colBlock) !== null
         && new RegExp(`'${s}': 'b'`).test(colBlock), `${s} is not in column b`);
     }
+
+    // An empty skillBox prints "None.", so the programs box is drawn only when
+    // there is a program skill: almost no character has one.
+    check('the Skill Programs box is drawn only for a character with program skills',
+      /\$\{byType\('program'\)\.length \? skillBox\('Skill Programs', byType\('program'\)\) : ''\}/
+        .test(readFileSync(join(repoRoot, 'apps/character-sheet/sheet.js'), 'utf8')),
+      'every other sheet shows an empty Skill Programs box');
 
     // THE GRID PLACES THE STACKS. It used to place every box, and a box in a
     // grid row is as tall as the tallest box in that row - which is where the
@@ -2037,7 +2044,7 @@ export async function run() {
       /\.sheet-grid\.sheet-3 \.box \{ break-inside: avoid;/.test(print),
       'a six-row box may now split for no reason');
     const longLists = ['equipment', 'class-skills', 'related-skills',
-      'secondary-skills', 'psionics-magic', 'journal'];
+      'secondary-skills', 'skill-programs', 'psionics-magic', 'journal'];
     const missing = longLists.filter((b) =>
       !new RegExp(`\\.sheet-grid\\.sheet-3 \\.box\\[data-box="${b}"\\]`).test(print));
     check('and the long lists are allowed to split', missing.length === 0,
