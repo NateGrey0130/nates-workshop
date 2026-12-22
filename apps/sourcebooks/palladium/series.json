@@ -1,0 +1,38 @@
+{
+ "note": "How the Palladium Sourcebooks page groups its books: by game system, then by series. scripts/sourcebooks.mjs tries each series' patterns against the book's title (scripts/books.json), systems and series in the order written here, and the first match wins, so a catch-all series goes last in its system. The order here is also the page's order. A pattern's first capture group is the book's number in its series (digits, or a number word such as Five or II), which sorts the series and is shown before the book's short name. A listed book that matches nothing fails the build, so a book PR adding a new system or series adds its pattern here.",
+ "systems": [
+  {
+   "name": "Rifts",
+   "series": [
+    { "name": "Core rules", "match": ["^Rifts Ultimate Edition", "^Rifts Book of Magic"] },
+    { "name": "World Books", "match": ["^Rifts World Book (\\d+)"] },
+    { "name": "Dimension Books", "match": ["^Rifts Dimension Book (\\d+)"] },
+    { "name": "Sourcebooks", "match": ["^Rifts Sourcebook (\\w+)"] },
+    { "name": "Conversion Books", "match": ["^Rifts Conversion Book (\\w+)"] },
+    { "name": "Coalition Wars", "match": ["^Rifts Coalition Wars: Siege on Tolkeen (\\d+)"] },
+    { "name": "Other Rifts books", "match": ["^Rifts "] }
+   ]
+  },
+  {
+   "name": "Palladium Fantasy",
+   "series": [
+    { "name": "Core rules", "match": ["^Palladium Fantasy RPG Main Book"] },
+    { "name": "Numbered books", "match": ["^Palladium Fantasy RPG Book (\\w+)", "^The Palladium RPG Book (\\w+)"] },
+    { "name": "Other books", "match": ["^Palladium Fantasy "] }
+   ]
+  },
+  {
+   "name": "Heroes Unlimited",
+   "series": [
+    { "name": "Core rules", "match": ["^Revised Heroes Unlimited"] },
+    { "name": "Supplements", "match": ["^(?:Aliens|Villains|Powers) Unlimited", "^Mutant Underground"] }
+   ]
+  },
+  {
+   "name": "Nightbane",
+   "series": [
+    { "name": "Core rules", "match": ["^Nightbane RPG"] }
+   ]
+  }
+ ]
+}

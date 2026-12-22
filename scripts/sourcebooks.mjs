@@ -20,6 +20,9 @@
 // test/regression.mjs pins; the date is the one the Status line ends with,
 // which is when that status was recorded - not always when the import
 // finished (a 2026-09-24 sweep re-recorded most), so the page says so.
+// Each book's game system, series and number in it come from its title by
+// the patterns in apps/sourcebooks/palladium/series.json; a book none matches
+// fails the build.
 //
 // MARVEL. A book is listed when data/npcs.json has characters from it, in
 // registry order (scripts/msh/books.json). Its code is TSR's; what it added is
@@ -62,21 +65,58 @@ export function buildPalladium(root = repoRoot) {
       total: Object.values(rows).reduce((s, n) => s + n, 0),
     });
   }
-  // numeric, so World Book 2 comes before World Book 10
-  books.sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true }));
+  // Grouped by system, then series (apps/sourcebooks/palladium/series.json),
+  // and in a series by the book's number, then numeric title order, so World
+  // Book 2 comes before World Book 10.
+  const { systems } = json(root, 'apps/sourcebooks/palladium/series.json');
+  const order = new Map();
+  for (const s of systems) for (const r of s.series) order.set(`${s.name}\n${r.name}`, order.size);
+  for (const b of books) Object.assign(b, placeBook(b.title, systems));
+  const unplaced = books.filter((b) => !b.system).map((b) => b.title);
+  if (unplaced.length) throw new Error(`apps/sourcebooks/palladium/series.json places no series for: ${unplaced.join('; ')}`);
+  books.sort((a, b) => order.get(`${a.system}\n${a.series}`) - order.get(`${b.system}\n${b.series}`)
+    || (a.number ?? Infinity) - (b.number ?? Infinity)
+    || a.title.localeCompare(b.title, 'en', { numeric: true }));
+  const held = new Set(books.map((b) => `${b.system}\n${b.series}`));
+  const groups = systems
+    .map((s) => ({ system: s.name, series: s.series.map((r) => r.name).filter((r) => held.has(`${s.name}\n${r}`)) }))
+    .filter((g) => g.series.length);
   // Books the app does not hold yet: the hand-kept wanted list, less every
   // entry whose slug is now a listed book. A book's own import PR rebuilds this
   // file, so the book leaves "missing" in the same PR that lists it.
   const wanted = json(root, 'apps/sourcebooks/palladium/wanted.json').books;
-  const held = new Set(books.map((b) => b.slug));
-  const missing = wanted.filter((w) => !held.has(w.slug)).map(({ slug, title, line }) => ({ slug, title, line }));
+  const listed = new Set(books.map((b) => b.slug));
+  const missing = wanted.filter((w) => !listed.has(w.slug)).map(({ slug, title, line }) => ({ slug, title, line }));
   return {
     system: 'palladium', title: 'Palladium / Rifts sourcebooks',
     about: 'Every Palladium and Rifts book whose data is in the app: imported from a full survey of the book, or backfilled from rows that arrived before surveys existed and were given their pages later. Each count is the rows in the app that cite that book.',
     unit: 'rows',
+    groups,
     books,
     missing,
   };
+}
+
+// A book's place in series.json: the first series whose pattern matches its
+// title. The pattern's first capture is the book's number in the series, and
+// the short name is what follows it after a colon or a " - " ("Rifts World
+// Book 5: Triax and the NGR" is 5, "Triax and the NGR"). With no such tail the
+// short name is the title less "Rifts ". {} when nothing matches.
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+function placeBook(title, systems) {
+  for (const s of systems) for (const r of s.series) for (const p of r.match) {
+    const m = new RegExp(p).exec(title);
+    if (!m) continue;
+    const place = { system: s.name, series: r.name };
+    if (m[1] !== undefined) {
+      const number = /^\d+$/.test(m[1]) ? Number(m[1]) : NUMBER_WORDS[m[1].toLowerCase()];
+      if (number === undefined) throw new Error(`"${title}": "${m[1]}" is not a number series.json can read`);
+      const tail = /^\s*(?::| - )\s*(.+)$/.exec(title.slice(m[0].length));
+      Object.assign(place, { number, short: tail ? tail[1] : title.replace(/^Rifts /, '') });
+    }
+    return place;
+  }
+  return {};
 }
 
 export function buildMarvel(root = repoRoot) {
