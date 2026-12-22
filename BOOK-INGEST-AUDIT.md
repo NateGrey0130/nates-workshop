@@ -8494,3 +8494,34 @@ to pick the skill through).
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a Parkour character without a Hand to Hand
 skill reads the progression off the skill's note.
+
+### F183 - low - a Morphus table reached by G.M. choice has no way into the generator, so Nightlands' Mineral and Plant Life tables are held and no character can take an entry from them
+
+Nightbane World Book Two: Nightlands, printed 141-142, prints two new Morphus
+tables, Mineral and Plant Life, and names no core roll that leads to either.
+Nate ruled on 2026-12-20 that they are reached by G.M. choice only, never
+rolled by default (the `nightbane-nightlands` survey, *Rulings*).
+`apps/character-creator/db/~710-nightbane-nightlands-morphus.sql` (branch
+`pal/data/nightbane-nightlands-talent-morphus`) holds their 18 rows with no
+`routes` on any core row and the ruling in each intro row's `route_rule`.
+
+`apps/character-creator/js/morphus.js` (read 2026-12-22) starts every Morphus
+at `MORPHUS_START`, the Appearance table, and queues only the tables a resolved
+row's `routes` names (`childrenOf`). `route_rule` is prose for people; nothing
+in the generator reads it. So a table no row routes to is never offered, and
+there is no step at which a player or G.M. can open one by choice. The rows
+reach the Codex's catalog and nothing else. The same will hold for any later
+table ruled reachable by G.M. choice.
+
+**Proposal:** none chosen. Two shapes: (a) an optional step after the queue
+empties, offering any table whose intro row says G.M. choice, flagged in the
+row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
+G.M.-only "add a result from any table" control on the generator, reusing
+`entriesFor` with no origin. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the generator above and the
+script's read-back `no row routes anywhere` (0, `--local` 2026-12-22); reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a G.M.
+who wants a Mineral or Plant Life Morphus records it by hand outside the
+generator.
