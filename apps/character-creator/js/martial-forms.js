@@ -15,6 +15,7 @@
 // disagree about what is allowed: the step offers what this allows, and the
 // save refuses what it refuses. No DOM, no D1.
 import { ATTRIBUTES } from './dice.js';
+import { heldFormLevel } from './combine.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -255,6 +256,19 @@ function heldFormRows(cls, held, formCatalog, system) {
     .filter((x) => x.row);
 }
 
+// A held form's picks at character level `level`. Level 1 reads the form's
+// level-1 picks, the wizard's. Past it, the form's picks follow the FORM's
+// level, not the character's (plan sys-04 row 14): a form whose class freezes
+// its level (js/combine.js heldFormLevel) crosses no level when the character
+// does, so it grants nothing; a form that advances is read at the level it
+// reaches. For a form that advances with the character this is the character's
+// level, as it always was.
+function formPicksAt(row, entry, cls, level) {
+  if (level <= 1) return picksAtLevel(row.power_picks, level);
+  const now = heldFormLevel(entry, level, cls);
+  return now === heldFormLevel(entry, level - 1, cls) ? 0 : picksAtLevel(row.power_picks, now);
+}
+
 /**
  * The level-`level` picks a character has to make: one bucket per held form
  * that grants any, and one for the class's extra, each
@@ -267,8 +281,8 @@ export function martialPowerBuckets({ cls, held, formCatalog, system, level = 1 
   if (!ma) return [];
   const forms = heldFormRows(cls, held, formCatalog, system);
   const out = [];
-  for (const { row } of forms) {
-    const count = picksAtLevel(row.power_picks, level);
+  for (const { e, row } of forms) {
+    const count = formPicksAt(row, e, cls, level);
     if (count) out.push({ key: 'form:' + norm(row.name), form: row.name, label: row.name, count,
       categories: formPowerCategories(row) });
   }

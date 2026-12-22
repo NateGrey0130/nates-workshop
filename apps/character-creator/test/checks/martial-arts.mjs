@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseClassMarkdown } from '../../js/parser.js';
-import { bonusesFromSkills, combatPerForm, formLevelFrom, heldFormLevel, combineClasses } from '../../js/combine.js';
+import { bonusesFromSkills, combatPerForm, formLevelFrom, heldFormLevel, classFormLevel, combineClasses } from '../../js/combine.js';
 import { oneHandToHand, holdsForm } from '../../js/hand-to-hand.js';
 import { rollStartingPools, rollStartingChi } from '../../js/leveling.js';
 import { CLASS_KEYS, CLASS_MERGE } from '../../js/class-keys.js';
@@ -160,6 +160,41 @@ section('Martial art forms: combat per form');
     && pinned.bonuses.combat.attacks === undefined && heldFormLevel({ form_level: null }, 6) === 6,
     JSON.stringify(pinned.bonuses));
   check('a character with no form has no per-form block', combatPerForm([], 1, ns, [], [formA]).length === 0);
+
+  // Plan sys-04 row 14: a class that freezes its form's level (Mystic China's
+  // Antiquarian, printed 49-52; the Wu Shih at 3rd, 67-68). formA plus a
+  // level-5 row, so a form read at 5, at 3 and at 2 all differ.
+  const formA5 = { ...formA, level_bonuses: JSON.stringify([...JSON.parse(formA.level_bonuses),
+    { level: 5, combat: { roll: 2 } }]) };
+  const frozenCls = (spec) => ({ ...ns, martial_arts: { forms: 1, form_level: spec } });
+  const unsaved = [{ name: 'Test Form A', role: 'primary', form_level: null }];
+  const atFive = combatPerForm([], 5, frozenCls(3), unsaved, [formA5])[0];
+  check('a class form_level of 3 pins the table row: levelled to 5, the form reads its level-3 row',
+    atFive.level === 3 && atFive.bonuses.combat.attacks === 1 && atFive.bonuses.combat.strike === 2
+    && atFive.bonuses.combat.roll === undefined
+    && combatPerForm([], 5, ns, unsaved, [formA5])[0].bonuses.combat.roll === 2,
+    `level ${atFive.level}, ${JSON.stringify(atFive.bonuses.combat)}`);
+  check('the class freeze is worked at the creation level: a whole number as itself, a formula once, none as null',
+    classFormLevel(frozenCls(3), 1) === 3 && classFormLevel(frozenCls(3), 9) === 3
+    && classFormLevel(frozenCls('level + 1'), 2) === 3 && classFormLevel(frozenCls(null), 4) === null
+    && classFormLevel(ns, 4) === null);
+  // A formula's result is stored on the entry at creation; read later, the
+  // stored level stands and the class's formula is not worked again.
+  const stored = [{ name: 'Test Form A', role: 'primary', form_level: classFormLevel(frozenCls('level + 1'), 1) }];
+  const later = combatPerForm([], 6, frozenCls('level + 1'), stored, [formA5])[0];
+  check('a formula rolled once at creation stays where it was rolled, levelled to 6',
+    later.level === 2 && later.bonuses.combat.attacks === undefined && later.bonuses.combat.strike === 2
+    && later.bonuses.combat.roll === undefined,
+    `level ${later.level}, ${JSON.stringify(later.bonuses.combat)}`);
+  check('a class with no freeze still advances its form with the character',
+    combatPerForm([], 5, frozenCls(null), unsaved, [formA5])[0].level === 5
+    && heldFormLevel({ form_level: null }, 5, ns) === 5);
+  // The creation save: app.js stores the class's freeze on every held entry.
+  const appSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
+  const payloadFn = appSrc.slice(appSrc.indexOf('function martialArtsPayload('), appSrc.indexOf('function martialArtsPayload(') + 400);
+  check('the creation save stores the class\'s frozen level in martial_arts[].form_level',
+    /const frozen = classFormLevel\(S\.cls, S\.level\)/.test(payloadFn) && /form_level: e\.form_level \?\? frozen/.test(payloadFn),
+    payloadFn.slice(0, 200));
 
   // A Hand to Hand skill and a named form are not both held.
   const expert = { name: 'Hand to Hand: Expert', type: 'occ',
@@ -460,6 +495,26 @@ section('Martial art powers: banked at later levels');
     same(brief(martialPowerGrantsFor({ ...ctx, fromLevel: 2, toLevel: 3 })).map((g) => g[3]), ['Karate', 'Kung Fu'])
     && martialPowerGrantsFor({ ...ctx, fromLevel: 3, toLevel: 5 }).length === 0
     && martialPowerGrantsFor({ ...ctx, held: [], fromLevel: 1, toLevel: 10 }).length === 0);
+
+  // Plan sys-04 row 14: a frozen form crosses no level, so it banks no picks
+  // of its own; the class's extras still bank on the character's levels. An
+  // entry stored at 3 at creation, and a class freezing at 3 with nothing
+  // stored, read the same.
+  const frozenHeld = [{ name: 'Karate', role: 'primary', form_level: 3 }, { name: 'Kung Fu', role: 'secondary', form_level: 3 }];
+  const frozenCtx = { ...ctx, held: frozenHeld };
+  check('later power picks follow the frozen form level, not the character\'s: only the class\'s extras bank',
+    same(brief(martialPowerGrantsFor({ ...frozenCtx, fromLevel: 1, toLevel: 10 })), [
+      [6, 0, 1, null, 'atemi+chi_mastery+body_hardening+special_kata'], [10, 0, 1, null, 'zenjoriki']])
+    && same(brief(martialPowerGrantsFor({ ...ctx, cls: { ...cls, martial_arts: { ...cls.martial_arts, form_level: 3 } },
+      fromLevel: 1, toLevel: 10 })).map((g) => g[3]), [null, null]),
+    JSON.stringify(brief(martialPowerGrantsFor({ ...frozenCtx, fromLevel: 1, toLevel: 10 }))));
+  // A form held a step behind the character (`level - 2`, unstored) reaches
+  // its level 3 when the character reaches 5, and banks its level-3 pick then.
+  const behind = { ...ctx, cls: { ...cls, martial_arts: { ...cls.martial_arts, form_level: 'level - 2' } } };
+  check('a form that advances behind the character banks its picks at the levels the FORM reaches',
+    same(brief(martialPowerGrantsFor({ ...behind, fromLevel: 1, toLevel: 8 })).filter((g) => g[3]).map((g) => [g[0], g[3]]),
+      [[5, 'Karate'], [5, 'Kung Fu'], [8, 'Karate']]),
+    JSON.stringify(brief(martialPowerGrantsFor({ ...behind, fromLevel: 1, toLevel: 8 }))));
 
   const banked = powerGrantsFor(cls, 5, 10, ctx).filter((g) => g.kind === 'martial_art_power');
   check('powerGrantsFor banks them as kind martial_art_power, the form in `note` and the categories frozen',

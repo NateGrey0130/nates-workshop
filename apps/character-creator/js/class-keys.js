@@ -256,8 +256,9 @@ export const CLASS_KEYS = [
   // validateMartialArts in js/parser.js; a held form's numbers reach combat
   // through bonusesFromSkills and combatPerForm (js/combine.js). Ruling of
   // 2026-12-20: a class key over the catalog, not `special_abilities` choice
-  // groups. `form_level` and `extra_power_picks` are validated here and read
-  // by the plan's later rows.
+  // groups. `extra_power_picks` is read by js/martial-forms.js. `form_level`
+  // freezes the class's forms at one level, worked once at creation and stored
+  // on `characters.martial_arts[]` (js/combine.js classFormLevel).
   'martial_arts',
   // A Splicers class the Nanobot Plague does not attack - the Technojacker
   // (Splicers p.164) - and so may be offered metal gear. A flag, validated in
