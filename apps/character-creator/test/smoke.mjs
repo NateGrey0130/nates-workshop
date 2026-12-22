@@ -119,7 +119,7 @@ const PARSER_EXPORTS = ['ABILITY_GRANTS','CLASS_TAGS','MAX_AUTHORED_TAGS','OCC_G
   'abilityLevelGrants','abilityOccOptions','abilityOffersPsionics','abilityOptions','abilityProgressionAt',
   'abilityRollBands','abilityRollLimit','abilityRollMatches','abilityTouchesPool','applyAbilities',
   'applyAbilityPoolBases','applyOccSkillPenalty','applyVariant','bonusesFromSkills','categoryAllows','categoryBonus','categoryLabel',
-  'categoryName','classTagInfo','classTags','combineClasses','isAbilityChoice','isAbilityDefinition',
+  'categoryName','classSlotLabel','classTagInfo','classTags','combineClasses','isAbilityChoice','isAbilityDefinition',
   'isChoiceGroup','isDiceBonus','isGearChoice','isSignedDiceBonus','levelGrants','locateMessage','mosHeading','mosList',
   'namedByOnly','needsOccupation','normName','normalizeAbilities','occAllowedForRace',
   'occPenaltyEligible','occPenaltyExemptWanted','occSkillPenalty','pairedSkillCounts',
@@ -4960,7 +4960,7 @@ section("The sheet's psionic pickers match an object category gate (BOOK-INGEST-
   check('both captions label the entries rather than joining objects',
     (sheetSrc.match(/psiCatLabel\(/g) || []).length === 2);
   check('and the bridge exports the label helper those captions need',
-    /globalThis\.skillCats = \{ categoryAllows, categoryLabel \}/
+    /globalThis\.skillCats = \{ categoryAllows, categoryLabel(, \w+)* \}/
       .test(readFileSync(appPath('sheet.html'), 'utf8')));
 }
 

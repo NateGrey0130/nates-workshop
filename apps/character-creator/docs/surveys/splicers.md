@@ -1,8 +1,8 @@
 # Splicers Role-Playing Game (core book) — survey
 
-**Status:** `surveyed` — surveyed 2026-12-20; nothing imported. (2026-12-20)
+**Status:** `importing` — the first skill batch is in (descriptions on printed 189-194: 5 new skills, 31 held skills tagged `splicers`, 3 `splicers` skill bases) (2026-12-22); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 5, skill_system_bases 3
 
 Slug `splicers`. Cached 2026-12-20 from `Splicers - Core.pdf`, 226 PDF pages,
 **text layer** (no OCR). Palladium, copyright 2004, First Printing October
@@ -594,6 +594,29 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
    Splicers-distinguished rows with the book's 88%/1% and 80%/2%? **Ruled 2026-12-20: as recommended, see *Rulings*.**
 5. **War Mounts in `creatures` or `vehicles`?** **Ruled 2026-12-20: as recommended, see *Rulings*.**
 
+The five rulings, each with the option not taken (Nate, 2026-12-20, "yes to
+all recommendations"):
+
+- **System**: Splicers is its own system, `splicers`. Not taken: tagging it
+  `rifts`.
+- **Data before the builder**: skills, gear, machines, mounts and the ten
+  classes are imported before the Bio-E builder exists, every pool stated as
+  prose. Not taken: waiting for the builder.
+- **Horror Factor p.210**: a failed save costs initiative, one attack and the
+  defence against the first attack, recovered by round 2. Not taken: p.212's
+  re-roll each round until saved.
+- **Native Language reuse**: Speak Native Language and Read & Write Native
+  Language reuse `Language: Native Tongue` and `Literacy: Native Language`
+  with the catalog's numbers and no `skill_system_bases` row; the book's
+  88%/1% and 80%/2% are kept in the ledger below and in each O.C.C.'s Common
+  Skills note. Not taken: Splicers rows with the book's figures.
+- **War Mounts as creatures**: in `creatures`, as Rifts living mounts are.
+  Not taken: `vehicles`.
+
+Taken on the recommendation the same day: a held skill whose figures differ
+here gets a `skill_system_bases` row for `splicers` (the F83 mechanism Heroes
+Unlimited uses). Not taken: the held figure for every game.
+
 ## Rulings
 
 Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 2026-12-20 batch summary, since the questions above print none):
@@ -609,12 +632,13 @@ Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/splicers-survey` | registered in books.json (offset +1, 223 printed pages), survey written; nothing imported |
+| 2026-12-22 | `pal/data/splicers-skills-pp184-194` | skills described on printed 189-194: `~703-splicers-new-skills-a.sql` adds 5 (Bio-Comms, Vital Points, Dentistry, Blind Fighting, Resist Torture); `~704-splicers-skill-tags-a.sql` appends `splicers` to 31 held rows' `systems` (24 NULL left, they reach every game) and adds 3 `splicers` skill bases (Literacy: Other 40/5, Gardening 34/4, Holistic Medicine 30/5). Speak Native Language and Read & Write Native Language reuse `Language: Native Tongue` and `Literacy: Native Language` at the catalog's figures; the book prints 88%/1% and 80%/2%. Sleight of Hand and Use & Recognize Poison (Rogue, p.197-198) and Trap & Mine Detection (p.195) are left for the next batches |
 
 ### What remains
 
-Nothing is imported, so `source-coverage.mjs` has no rows citing this book.
-The backlog it reports is the whole catalog's, and **none of it is this
-book's**:
+Written at the survey (2026-12-20), when nothing was imported and
+`source-coverage.mjs` had no rows citing this book. The backlog it reported
+then was the whole catalog's, and **none of it was this book's**:
 
 ```text
 BACKLOG       rows an importer created and nobody finished
