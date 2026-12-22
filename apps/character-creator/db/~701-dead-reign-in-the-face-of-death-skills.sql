@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~698-dead-reign-in-the-face-of-death-skills.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~701-dead-reign-in-the-face-of-death-skills.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -40,4 +40,4 @@ SELECT 'all 4 skills rows are in' AS assertion, count(*) AS got, 4 AS want
   FROM skills WHERE name IN ('Parkour', 'Zombie Survival Training', 'Civil Engineer', 'Metalworking') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~698-dead-reign-in-the-face-of-death-skills.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~701-dead-reign-in-the-face-of-death-skills.sql');

@@ -393,8 +393,8 @@ Diffed against production on 2026-12-22 (`catalog-diff.mjs --remote --table skil
 
 | skill | outcome |
 |---|---|
-| Parkour, Zombie Survival Training, Civil Engineer, Metalworking | new rows, `~698-dead-reign-in-the-face-of-death-skills.sql`, systems `["dead-reign"]` |
-| Military Fortification, Defenses and Traps | held as Military Fortification (Rifts Ultimate Edition p.302-303) with no Dead Reign base and no `dead-reign` tag; `~699-dead-reign-in-the-face-of-death-skill-bases.sql` adds the base 30% +5% and the tag |
+| Parkour, Zombie Survival Training, Civil Engineer, Metalworking | new rows, `~701-dead-reign-in-the-face-of-death-skills.sql`, systems `["dead-reign"]` |
+| Military Fortification, Defenses and Traps | held as Military Fortification (Rifts Ultimate Edition p.302-303) with no Dead Reign base and no `dead-reign` tag; `~702-dead-reign-in-the-face-of-death-skill-bases.sql` adds the base 30% +5% and the tag |
 | Bicycling (Expanded) | held, not written (below) |
 | Skateboard (Expanded) | held from the core (Dead Reign p.194, 214) as Skateboard, Pilot, 40% +5%: the figures this book prints |
 | Lore: Zombies | held from the core (Dead Reign p.77) as Technical, 30% +5%: the figures this book prints |
@@ -417,7 +417,7 @@ Spd), their conditional ones (against zombies only, while a move is used) and Pa
 for a character with no Hand to Hand skill are in each row's `note`; the `bonuses` column holds
 fixed numbers only (`apps/character-creator/docs/catalog.md`, migration 023), and an `applies_when`
 entry in `level_bonuses` is shown and never summed. Both are skills, not a Hand to Hand style (gap 4),
-and the no-Hand-to-Hand progression is filed as `BOOK-INGEST-AUDIT.md` `F180`.
+and the no-Hand-to-Hand progression is filed as `BOOK-INGEST-AUDIT.md` `F182`.
 
 ## Ledger
 

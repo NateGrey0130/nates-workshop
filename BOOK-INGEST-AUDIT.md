@@ -8391,7 +8391,7 @@ from the code, not driven in a browser.
 **Ongoing cost:** while declined, a G.M. rolls the base type and copies its
 attacks by hand.
 
-### F180 - low - a skill whose combat progression applies only to a character with no Hand to Hand skill has no shape, so Parkour's level 1-10 fighting progression is prose
+### F182 - low - a skill whose combat progression applies only to a character with no Hand to Hand skill has no shape, so Parkour's level 1-10 fighting progression is prose
 
 Dead Reign Sourcebook 7: In the Face of Death, printed 102-103, gives Parkour
 a fighting progression of its own for a character who has no Hand to Hand
@@ -8407,7 +8407,7 @@ character's level unconditionally (`levelGrants` in
 `applies_when` is totalled for display by `skillConditionalBonuses` and never
 summed. Nothing reads whether the character holds a Hand to Hand skill, and no
 key counts non-combat actions. So
-`apps/character-creator/db/~698-dead-reign-in-the-face-of-death-skills.sql`
+`apps/character-creator/db/~701-dead-reign-in-the-face-of-death-skills.sql`
 (branch `pal/data/dead-reign-in-the-face-of-death-skills`) puts the whole
 progression in each row's `note`, and a character who takes Parkour gets none
 of it on the sheet. The dice bonuses beside it (+1D6 S.D.C., +1D6 Spd) are the

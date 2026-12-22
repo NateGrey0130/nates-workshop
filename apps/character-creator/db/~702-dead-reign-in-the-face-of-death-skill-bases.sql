@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- and changes rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~699-dead-reign-in-the-face-of-death-skill-bases.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~702-dead-reign-in-the-face-of-death-skill-bases.sql
 --
 -- Dead Reign Sourcebook 7: In the Face of Death (2020) prints three held
 -- skills with a base on p.107-109 (cache p108-p110, page_offset 1). Production
@@ -18,7 +18,7 @@
 --     Dead Reign character could pick it. Written below: the base, and the
 --     tag.
 --   Metalworking, 40% +5% (p.109): not the same skill as Metalwork and Forge,
---     so it is a new row in ~698 with its own base, and needs no row here.
+--     so it is a new row in ~701 with its own base, and needs no row here.
 --
 -- The catalog base row is left alone: production wins on its own rows, and
 -- this game's figure is read through skill_system_bases (migration 061, F83).
@@ -54,4 +54,4 @@ SELECT 'Military Fortification is tagged dead-reign' AS assertion,
  WHERE name = 'Military Fortification' AND instr(systems, '"dead-reign"') > 0;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~699-dead-reign-in-the-face-of-death-skill-bases.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~702-dead-reign-in-the-face-of-death-skill-bases.sql');
