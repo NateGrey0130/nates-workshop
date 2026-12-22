@@ -2,7 +2,11 @@ import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, sumF
          POOL_KEYS } from './dice.js';
 import { isHandToHand } from './hand-to-hand.js';
 import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
-         BIO_E_GROUPS } from './class-keys.js';
+         BIO_E_GROUPS, classSlotLabel } from './class-keys.js';
+// A game's names for its two class slots (BTS: P.C.C. and Educational Level),
+// re-exported for the sheet, whose bridge reaches the class rules through this
+// module (apps/character-sheet/index.html).
+export { classSlotLabel } from './class-keys.js';
 // Two rule families live in their own modules and are re-exported here, so
 // nothing that imports parser.js has to know they moved: the ability grants
 // (js/abilities.js) and the class tags (js/class-tags.js).
@@ -1203,8 +1207,12 @@ function validateSecondForm(sf, errors, warnings) {
 //
 // Inference is safe here only because the answer is a warning and never a
 // refusal. A wrong guess costs a dismissible note, not a blocked save.
+//
+// A class that says it takes none (`takes_occ: false`, BTS's Arcanist) never
+// needs one, whatever its skills say.
 export function needsOccupation(cls) {
   if (!cls || cls.category !== 'rcc') return false;
+  if (cls.takes_occ === false) return false;
   const s = cls.skills || {};
   return !(s.occ_related_skills?.count) && !(s.secondary_skills?.count);
 }
@@ -1578,6 +1586,12 @@ export const RACE_NONE = 'none';
  * written for a player rather than a log.
  */
 export function occAllowedForRace(race, occ) {
+  // A class that takes no occupation at all (`takes_occ: false`) refuses every
+  // one, in its game's words: "The Arcanist takes no Educational Level."
+  if (race?.takes_occ === false && occ?.id) {
+    return { allowed: false,
+      reason: `${race.name || race.id} takes no ${classSlotLabel(race.system, 'occ')}.` };
+  }
   const r = race?.occ_restrictions;
   if (!r || !occ?.id) return { allowed: true };
   const names = Array.isArray(r.only) ? r.only : Array.isArray(r.except) ? r.except : null;
@@ -1924,6 +1938,17 @@ export function parseClassMarkdown(text) {
     }
     if (data.category !== 'occ') {
       warnings.push('supersedes_race is set on something that is not an O.C.C. and will do nothing');
+    }
+  }
+  // A racial-slot class that takes no occupation (BTS p.27, the Arcanist and
+  // the Parapsychologist). Only false is written: taking one is the default.
+  if (data.takes_occ !== undefined) {
+    if (data.takes_occ !== false) {
+      errors.push('takes_occ may only be false (the class takes no occupation); omit it otherwise');
+    } else if (data.category !== 'rcc') {
+      warnings.push('takes_occ is set on something that is not an R.C.C. and will do nothing');
+    } else if (data.occ_restrictions != null) {
+      warnings.push('occ_restrictions beside takes_occ: false does nothing; the class takes no occupation at all');
     }
   }
   // F111. Which of the race-first keys this occupation takes over in a pairing.
