@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; the first 4 of its 8 zombies imported (printed 7-13). (2026-12-21)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies imported (printed 7-19); everything else still to come. (2026-12-22)
 
-**Rows citing this book:** creatures 4
+**Rows citing this book:** creatures 8
 
 Slug `dead-reign-endless-dead`. Cached 2026-12-20 from `Dead Reign - Endless
 Dead.pdf`, 98 PDF pages, **text layer**. Copyright 2012; the copyright page
@@ -264,7 +264,7 @@ survey names under *Creatures*.
 
 Written when blocked on the core: nothing could be written until `dead-reign`
 existed as a `system` (core survey, gap 1 of *What the creator would need*).
-The 2026-12-21 zombie rows carry `system` `dead-reign`. The steps:
+The zombie rows of 2026-12-21 and 2026-12-22 carry `system` `dead-reign`. The steps:
 
 1. 5 O.C.C.s from pp.20-30 — requirements, bonuses, O.C.C./Elective/Secondary
    skills, Hand to Hand, special abilities, equipment, trade goods; the XP
@@ -316,6 +316,10 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 8. Survival Knife (1D6+1 here, 1D6 in RUE) and Rifle Launched Grenade (15 ft
    here, 20 ft in HU/Nightbane): differing figures to record when the Dead
    Reign rows are written.
+9. The Walking Grave (printed 19) prints +2 on initiative among its bonuses and
+   -2 to initiative among its penalties. Neither is in its `combat` figures;
+   `bonuses_note` gives both. A ruling on which is meant (or a net of 0) would
+   be one data fix.
 
 ## Ledger
 
@@ -324,12 +328,13 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 | 2026-12-20 | — | cache built (98 pp), offset +1 verified |
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-endless-dead-zombies-a` | the Fast-Slow Zombie, Fused Zombie, Multi-Zombie and Parasite Juggernaut (printed 7-13) as 4 `dead-reign` creatures with 25 attacks (`~697-`) and 38 body locations (`~698-`); creatures citing this book 0 to 4; applied `--remote` before the merge. Chained Zombies and the six Multi-Zombie types are prose in their parent's row; the type table's per-type combat figures have no shape: BOOK-INGEST-AUDIT.md F180 |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-zombies-b` | the Silent Sloucher, Spare-Parts Thinker, Twin Speedster Zombie and Walking Grave (printed 13-19) as 4 `dead-reign` creatures with 23 attacks (`~747-`) and 35 body locations (`~748-`); creatures citing this book 4 to 8; applied `--remote` before the merge. The Walking Grave's three forms are prose in its row: each has its own Spd, and the stored one is the Humanoid's, the same gap as BOOK-INGEST-AUDIT.md F180. Its initiative awaits a ruling (*Gaps to file* 9) |
 
 ### What remains
 
-The extraction plan, less the first four zombies of step 5 (2026-12-21): the
-other four zombies (printed 13-19), the three animals, and steps 1, 3 and 4.
-The figures below were measured before that import. `node scripts/source-coverage.mjs --remote`
+The extraction plan, less the eight zombies of step 5 (2026-12-21 and
+2026-12-22): the animals (printed 93-96), and steps 1, 3 and 4.
+The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
 book's line would read:
