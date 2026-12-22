@@ -361,7 +361,7 @@ p.44 (cache p045, folio 44 on the render): Base Skill 46% + 4% per level.
 Revised Heroes Unlimited, printed p.34 (cache p034, page_offset 0, folio 34
 on the render): 46% + 8% per level, which is what production's HU override
 holds, so no HU `fix-` script. `skills.base` says 25+5. This system's own row
-takes 46/4 (`~694-ninjas-and-superspies-skill-bases.sql`).
+takes 46/4 (`~705-ninjas-and-superspies-skill-bases.sql`).
 
 **Differing figures the skill-bases batch found (2026-12-22, renders of
 printed 37-41 and 44-46, which agree with the text layer):** against
@@ -626,7 +626,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (184 pp, text layer); `ninjas-and-superspies` registered in `books.json`; survey written; offset +1 verified; nothing imported |
-| 2026-12-22 | `pal/data/ninjas-and-superspies-prowl-skill-bases` | `~694-ninjas-and-superspies-skill-bases.sql`: 77 `skill_system_bases` rows (`ninjas-and-superspies`, p.37-46) for every held skill whose printed figures differ from `skills.base`, 59 of them equal to the HU row; Prowl 46/4 and the HU row's 46/8 both confirmed on renders, so no HU `fix-`; `skill_system_bases` 0 to 77 for this system; applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/ninjas-and-superspies-prowl-skill-bases` | `~705-ninjas-and-superspies-skill-bases.sql`: 77 `skill_system_bases` rows (`ninjas-and-superspies`, p.37-46) for every held skill whose printed figures differ from `skills.base`, 59 of them equal to the HU row; Prowl 46/4 and the HU row's 46/8 both confirmed on renders, so no HU `fix-`; `skill_system_bases` 0 to 77 for this system; applied `--remote` before the merge |
 
 ### What remains
 

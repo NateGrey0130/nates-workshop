@@ -5,7 +5,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-ninjas-and-superspies-skill-bases.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~705-ninjas-and-superspies-skill-bases.sql
 --
 -- Revised Ninjas & Superspies (1990) prints its skill descriptions on p.37-46
 -- (cache p038-p047, page_offset 1; folios 37-41 and 44-46 confirmed on
@@ -208,4 +208,4 @@ SELECT 'spot values: Prowl 46/4, Automobile 90/3, Safe-Cracking 50/2, Philosophy
      OR (skill_name = 'Philosophy' AND base = 80 AND per_level = 2));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-ninjas-and-superspies-skill-bases.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~705-ninjas-and-superspies-skill-bases.sql');
