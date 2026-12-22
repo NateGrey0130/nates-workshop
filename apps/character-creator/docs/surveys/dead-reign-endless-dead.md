@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies imported (printed 7-19); everything else still to come. (2026-12-22)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96) imported; everything else still to come. (2026-12-22)
 
-**Rows citing this book:** creatures 8
+**Rows citing this book:** creatures 14
 
 Slug `dead-reign-endless-dead`. Cached 2026-12-20 from `Dead Reign - Endless
 Dead.pdf`, 98 PDF pages, **text layer**. Copyright 2012; the copyright page
@@ -264,7 +264,7 @@ survey names under *Creatures*.
 
 Written when blocked on the core: nothing could be written until `dead-reign`
 existed as a `system` (core survey, gap 1 of *What the creator would need*).
-The zombie rows of 2026-12-21 and 2026-12-22 carry `system` `dead-reign`. The steps:
+The creature rows of 2026-12-21 and 2026-12-22 carry `system` `dead-reign`. The steps:
 
 1. 5 O.C.C.s from pp.20-30 — requirements, bonuses, O.C.C./Elective/Secondary
    skills, Hand to Hand, special abilities, equipment, trade goods; the XP
@@ -320,6 +320,26 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
    -2 to initiative among its penalties. Neither is in its `combat` figures;
    `bonuses_note` gives both. A ruling on which is meant (or a net of 0) would
    be one data fix.
+10. The cougar here and the mountain lion of *Dark Places* (printed 41, on the
+    branch `pal/data/dead-reign-dark-places-animals`, not in production on
+    2026-12-22) are one animal in two books. See *Figures that differ* for a
+    ruling on whether Dead Reign keeps both rows.
+
+### Figures that differ
+
+Read off production (`--remote`) on 2026-12-22, for a later ruling. Nothing was
+overwritten. The held bears and wolf are `rifts` rows, which a Dead Reign
+character does not see, so each animal has its own `dead-reign` row.
+
+| animal | this book prints | the other row holds |
+|---|---|---|
+| Black Bear | weight, males 130-550 lbs and females 90-240 lbs | `black-bear` (Rifts Canada): 250-320 pounds |
+| Grizzly Bear | 3 attacks; life span 20-40 years | `grizzly-bear` (Rifts Canada): 4 attacks; 20-30 years |
+| Wolf | P.P.E. 3D6 | `common-gray-wolf` (Rifts Canada): P.P.E. 5D6 |
+| Cougar | Prowl 85%; burst of 2D4 minutes; I.Q., P.S., P.P., P.P.E. and Horror Factor printed | *Dark Places* mountain lion (not in production): Prowl 66%; burst of 1D4 minutes; none of those five printed. H.P., S.D.C., attacks, damage and combat bonuses match |
+
+The boar's tail is printed as 8 inches (0.18 m), which do not agree; the row
+keeps both.
 
 ## Ledger
 
@@ -329,11 +349,12 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-endless-dead-zombies-a` | the Fast-Slow Zombie, Fused Zombie, Multi-Zombie and Parasite Juggernaut (printed 7-13) as 4 `dead-reign` creatures with 25 attacks (`~697-`) and 38 body locations (`~698-`); creatures citing this book 0 to 4; applied `--remote` before the merge. Chained Zombies and the six Multi-Zombie types are prose in their parent's row; the type table's per-type combat figures have no shape: BOOK-INGEST-AUDIT.md F180 |
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-zombies-b` | the Silent Sloucher, Spare-Parts Thinker, Twin Speedster Zombie and Walking Grave (printed 13-19) as 4 `dead-reign` creatures with 23 attacks (`~747-`) and 35 body locations (`~748-`); creatures citing this book 4 to 8; applied `--remote` before the merge. The Walking Grave's three forms are prose in its row: each has its own Spd, and the stored one is the Humanoid's, the same gap as BOOK-INGEST-AUDIT.md F180. Its initiative awaits a ruling (*Gaps to file* 9) |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-animals` | the alligator, black bear, grizzly bear, cougar, wild boar and wolf (printed 93-96) as 6 `dead-reign` creatures with 15 attacks (`~752-`), no body locations printed; creatures citing this book 8 to 14; applied `--remote` before the merge. The held Rifts bears and wolf are untouched (*Figures that differ*). No new finding: nothing in this batch needs the app to change |
 
 ### What remains
 
-The extraction plan, less the eight zombies of step 5 (2026-12-21 and
-2026-12-22): the animals (printed 93-96), and steps 1, 3 and 4.
+The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
+and 2026-12-22): steps 1, 3 and 4.
 The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
