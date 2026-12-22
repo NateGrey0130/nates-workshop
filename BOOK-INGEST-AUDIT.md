@@ -8405,7 +8405,7 @@ with the sub-skills as "varies" in `note` and the bonuses in `skills.bonuses`
 one `per_level` and a W.P.'s `level_bonuses` per skill and game, and its CHECK
 refuses a row carrying only a `note`. It has no `bonuses` column, so a
 physical skill whose bonuses differ in one game cannot say so. So
-`apps/character-creator/db/~694-beyond-the-supernatural-skills-27-36.sql`
+`apps/character-creator/db/~708-beyond-the-supernatural-skills-27-36.sql`
 (branch `pal/data/beyond-the-supernatural-skills-27-36`) gives the two no
 row, and a Beyond the Supernatural character taking either shows the Rifts
 base 30% and the Rifts bonuses. Whether any other physical skill on printed

@@ -5,7 +5,7 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- and adds rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-beyond-the-supernatural-skills-27-36.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~708-beyond-the-supernatural-skills-27-36.sql
 --
 -- The book is a two-up scan: printed F is cache p(floor(F/2)+1), even folios
 -- on the left half. Printed 27-31 (cache p014-p016) are the Educational Level
@@ -190,4 +190,4 @@ SELECT 'spot values: Cook 50/6, Automotive 50/3, Medical Doctor 70/3, Prowl 46/8
      OR (skill_name = 'Prowl' AND base = 46 AND per_level = 8));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-beyond-the-supernatural-skills-27-36.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~708-beyond-the-supernatural-skills-27-36.sql');

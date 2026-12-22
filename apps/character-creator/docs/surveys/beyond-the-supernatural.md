@@ -548,7 +548,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/beyond-the-supernatural-survey` | registered in books.json (two-up: page_offset -127 plus 127 exceptions, 256 printed pages), survey written; nothing imported |
-| 2026-12-22 | `pal/data/beyond-the-supernatural-skills-27-36` | printed 27-36 (`~694-`): the 60 skills described on 32-36 are all held, so no skill row is added; 25 held rows whose `systems` array lacked it are tagged `beyond-the-supernatural` (the other 35 are NULL and reach every game); 43 `skill_system_bases` rows carry this game's base and per-level where they differ from the held row (Hand to Hand: Expert and Martial Arts as base 0 with a two-skill note). Acrobatics and Gymnastics get none (sub-skill figures, F180). The 17 programs of p.28 are not written: no table holds a named program yet. Applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/beyond-the-supernatural-skills-27-36` | printed 27-36 (`~708-`): the 60 skills described on 32-36 are all held, so no skill row is added; 25 held rows whose `systems` array lacked it are tagged `beyond-the-supernatural` (the other 35 are NULL and reach every game); 43 `skill_system_bases` rows carry this game's base and per-level where they differ from the held row (Hand to Hand: Expert and Martial Arts as base 0 with a two-skill note). Acrobatics and Gymnastics get none (sub-skill figures, F180). The 17 programs of p.28 are not written: no table holds a named program yet. Applied `--remote` before the merge |
 
 ### What remains
 
