@@ -3420,6 +3420,7 @@ body.play-mode .undo-toast { bottom: calc(110px + env(safe-area-inset-bottom)); 
   .sheet-grid.sheet-3 .box[data-box="class-skills"],
   .sheet-grid.sheet-3 .box[data-box="related-skills"],
   .sheet-grid.sheet-3 .box[data-box="secondary-skills"],
+  .sheet-grid.sheet-3 .box[data-box="skill-programs"],
   .sheet-grid.sheet-3 .box[data-box="psionics-magic"],
   .sheet-grid.sheet-3 .box[data-box="journal"] { break-inside: auto; }
   /* Paper flows one column into the next, so the stacks have nothing to do

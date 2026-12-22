@@ -596,6 +596,7 @@ import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
 import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
 import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
+import { run as namedProgramChecks } from './checks/named-programs.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
@@ -2534,7 +2535,8 @@ check('a class with no variants is unaffected',
       && !/JSON\.stringify\(b\.skills/.test(createSrc));
   const wizSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
   check('the Skills step blocks until the kept skills are chosen, on its button and on the rail',
-    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\);/.test(wizSrc)
+    // Since plan sys-04 row 16 a named-program slot still owed holds it too.
+    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\) \|\| namedProgramBlocker\(\);/.test(wizSrc)
       // nextStep(), since the Martial Arts step (row 10) may come between.
       && /\$\{penaltyWhy \? 'disabled' : ''\} onclick="nextStep\(\)"/.test(wizSrc)
       && /\r?\n  togglePenaltyExempt,\r?\n/.test(wizSrc));
@@ -5492,6 +5494,8 @@ bioEDeriveChecks();
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 await martialArtChecks();
 
+// Named skill programs picked by kind, N&S p26, p47-55: checks/named-programs.mjs.
+namedProgramChecks();
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
 // a percentile table, and an entry's name repeats across tables - so the three

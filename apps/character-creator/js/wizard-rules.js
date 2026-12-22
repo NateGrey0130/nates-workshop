@@ -108,8 +108,11 @@ export function settleBioE(s, { adjustedAttrs }) {
 //       iq - the I.Q. skill bonus, as read at level one (app.js says why);
 //       psiClass() - the composed class; resolveSkill(name, explicit);
 //       programSkills() - the rows the chosen skill programs grant;
-//       pairedWith(list) - the note a paired skill carries.
-export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith }) {
+//       pairedWith(list) - the note a paired skill carries;
+//       namedProgramSkills() - optional, the { name, bonus, program } the
+//         named programs picked by kind grant (js/named-programs.js).
+export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith,
+                                      namedProgramSkills }) {
   const find = (n) => skillByName().get(n)
     || (isFamilyName(n) ? { ...(skillByName().get(otherRowFor(n)) || {}), name: n } : {});
   const occ = s.cls.skills?.occ_skills || [];
@@ -134,7 +137,7 @@ export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resol
       const r = resolveSkill(name, skillGroupForPick(sk, name));
       return { name, category: 'Class', pct: r.base, per_level: r.per_level, type: 'occ' };
     }));
-  const rows = [
+  const own = [
     ...occ.filter((sk) => !isChoiceGroup(sk)).map((sk) => {
       const r = resolveSkill(sk.name, sk);
       const row = { name: sk.name, category: 'Class', pct: r.base, per_level: r.per_level, type: 'occ' };
@@ -180,11 +183,40 @@ export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resol
       per_level: +psiClass().skills.skill_programs.per_level || 0,
       type: 'program',
     })),
-    // One Hand to Hand style (js/hand-to-hand.js). A replaced one is still on
-    // the class's list, or still ticked in a choice group, and is not on the
-    // character - so this is where it stops, which is every consumer at once:
-    // the Review step, the level-up proposal, the draft and the save.
-  ].filter((row) => !replaced.has(String(row.name).toLowerCase())).map(withIq);
+  ];
+  // Named programs picked by kind (js/named-programs.js, plan sys-04 row 16).
+  // Unlike the block above, the skill keeps its own base and per-level and the
+  // PROGRAM'S BONUS is added, as the N&S program lists print it ("Computer
+  // Operation (+10%)"). Already the best bonus where two programs grant one
+  // skill (p26). A skill with no percentage of its own stays at 0, the guard
+  // every other bonus here keeps.
+  //
+  // A PROGRAM SKILL THE CHARACTER ALREADY HOLDS IS NOT A SECOND ROW: two rows
+  // of one name are refused at create (`duplicate_skill`), which would refuse
+  // a legal N&S class whose O.C.C. list and programs share a skill. The row
+  // already there keeps its type, so the related and secondary counts do not
+  // move, and takes the program's percentage and name when that is better
+  // (ruling of 2026-12-22, taken on the recommendation: one row at the better
+  // bonus; not taken, leaving the refusal).
+  const named = [];
+  for (const g of namedProgramSkills ? namedProgramSkills() : []) {
+    const cat = find(g.name);
+    const base = skillBase(cat, s.attrs) || 0;
+    const pct = base ? base + (g.bonus || 0) : 0;
+    const key = String(g.name).toLowerCase();
+    const held = own.find((r) => String(r.name).toLowerCase() === key);
+    if (held) {
+      if (pct > (Number(held.pct) || 0)) { held.pct = pct; held.program = g.program; }
+      continue;
+    }
+    named.push({ name: g.name, category: cat.category, pct, per_level: cat.per_level || 0,
+                 type: 'program', program: g.program });
+  }
+  // One Hand to Hand style (js/hand-to-hand.js). A replaced one is still on
+  // the class's list, or still ticked in a choice group, and is not on the
+  // character - so this is where it stops, which is every consumer at once:
+  // the Review step, the level-up proposal, the draft and the save.
+  const rows = [...own, ...named].filter((row) => !replaced.has(String(row.name).toLowerCase())).map(withIq);
   // A stage's O.C.C. skill penalty (`occ_skill_penalty`, In the Face of Death
   // printed 111-112), LAST: it lowers the percentage the character starts
   // with, I.Q. bonus included, which is the number the server re-applies it to.

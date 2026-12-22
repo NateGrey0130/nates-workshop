@@ -47,6 +47,10 @@ export function freshState() {
     // Declared here since 2026-10-10: it used to exist only once resetBuild had
     // run, which a resumed draft never did.
     programs: [],
+    // Named skill programs picked by kind (js/named-programs.js, plan sys-04
+    // row 16): [{ slot, name }], and what was chosen inside each program's
+    // select-N parts, { <program>: { <group>: [skill names] } }.
+    programPicks: [], programParts: {},
     // The O.C.C. skills kept at full value under a stage's `occ_skill_penalty`
     // (In the Face of Death printed 111-112), by name. The rest are lowered.
     penaltyExempt: [],
@@ -168,6 +172,8 @@ export function freshState() {
     // The `bio_e_items` rows (migration 101) the Bio-E step offers, as
     // catalogs.js sends them.
     bioECatalog: [],
+    // The `named_skill_programs` rows (migration 103), as catalogs.js sends them.
+    programCatalog: [],
     // The catalogs as fetched, before a game system's own numbers are applied.
     skillCatalogRaw: [], psiCatalogRaw: [], skillSystemBases: [], psionicSystemCosts: [],
     // Picker filter text. Transient view state, never persisted in a draft —
@@ -192,7 +198,7 @@ export const S = freshState();
 // learns to hold belongs here unless there is a reason it does not.
 export const BUILD_KEYS = [
   'variant', 'occ', 'occVariant', 'attrMethods', 'attrs', 'attrRolls', 'related', 'secondary',
-  'groupPicks', 'gearPicks', 'mos', 'totem', 'programs', 'equipment', 'equipInit', 'moneyTyped', 'spells',
+  'groupPicks', 'gearPicks', 'mos', 'totem', 'programs', 'programPicks', 'programParts', 'equipment', 'equipInit', 'moneyTyped', 'spells',
   'psi', 'bio', 'pools', 'longLived', 'bioRolls', 'bgBonuses', 'psiRoll', 'psiShape', 'psiCategory',
   'attrBonuses', 'rolledBonuses', 'abilities', 'occAttrBonuses', 'occRolledBonuses',
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
@@ -222,7 +228,7 @@ export const SESSION_KEYS = [
   'classMissing', 'classes', 'rcc', 'traitTables', 'traitError', 'savedId', 'saving',
   'skillCatalog', 'items', 'campaigns', 'existing', 'itemRedirects', 'spellCatalog',
   'psiCatalog', 'superCatalog', 'me', 'isAdmin', 'talentCatalog', 'totemCatalog', 'martialFormCatalog',
-  'martialPowerCatalog', 'bioECatalog',
+  'martialPowerCatalog', 'bioECatalog', 'programCatalog',
   'skillCatalogRaw', 'psiCatalogRaw', 'skillSystemBases', 'psionicSystemCosts', 'gearFilter',
   'relatedFilter', 'secondaryFilter', 'spellFilter', 'psiFilter', 'superFilter', 'talentFilter',
   'classFilter', 'classTagFilter', 'occTagFilter',

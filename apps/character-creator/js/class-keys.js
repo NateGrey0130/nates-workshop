@@ -367,6 +367,9 @@ export const SKILLS_KEYS = [
   // js/hand-to-hand.js, parser.js, app.js, sheet.js, _lib/skill-picks.js - the
   // class's price list for changing or buying a Hand to Hand style.
   'hand_to_hand',
+  // js/named-programs.js, parser.js, app.js, _lib/validate-character.js - the
+  // named skill programs a class picks by kind (plan sys-04 row 16).
+  'program_picks',
 ];
 
 // WHAT A RACE AND AN OCCUPATION DO WITH EACH KEY when one character holds

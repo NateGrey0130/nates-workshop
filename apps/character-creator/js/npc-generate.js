@@ -531,6 +531,11 @@ function refuseWhatWeCannotChoose(cls, chosen) {
   if (cls.skills?.skill_programs) {
     throw new NpcGap('skill_programs', `${who} takes skill programs, which the NPC generator does not pick yet`);
   }
+  // Named programs by kind (js/named-programs.js): refused for the same
+  // reason, and the create endpoint would refuse the empty picks anyway.
+  if (cls.skills?.program_picks) {
+    throw new NpcGap('program_picks', `${who} takes named skill programs, which the NPC generator does not pick yet`);
+  }
   // Super abilities cannot be banked - pending_power_picks has no 'super' kind,
   // and a CHECK is a table rebuild to widen - so a class that PICKS them is
   // refused rather than built without its powers. Granted ones are fine.

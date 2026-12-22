@@ -16,6 +16,8 @@ import { evalDice, evalDiceBonus, rollAttribute, rollQuantity,
 import { S, freshBuild, DRAFT_KEYS, pruneStartingPicks } from './js/wizard-state.js';
 import { poolsPayload, powersPayload, psiClass, martialPowersPayload, bioEPayload } from './js/wizard-payload.js';
 import { skillBase, applySystemBases, systemBaseMap } from './js/skill-base.js';
+import { programPickSlots, slotOffer, slotIsAutomatic, slotLabel, heldPrograms, decodeProgram,
+         programGrants, programFindings, partsFor } from './js/named-programs.js';
 import { applyPsionicCosts, psionicCostMap } from './js/psionic-costs.js';
 import { isFamilyName, isRepeatableRow, otherRowFor, familySkillName,
          promptFor } from './js/language-skills.js';
@@ -1188,7 +1190,7 @@ function stepBlocker(i) {
   if (i === ST.OCCUPATION) return occBlocker();
   // A stage's O.C.C. skill penalty asks which skills escape it, and the save
   // refuses a different number (`occ_penalty_exempt`).
-  if (i === ST.SKILLS) return penaltyBlocker();
+  if (i === ST.SKILLS) return penaltyBlocker() || namedProgramBlocker();
   if (i === ST.MARTIAL_ARTS) return martialBlocker();
   if (i === ST.BIO_E) return bioEBlocker();
   return '';
@@ -3576,7 +3578,9 @@ function handToHandHeld() {
   });
   for (const n of S.related) if (isHandToHand(n)) rows.push({ name: n, type: 'related', at: 'related' });
   for (const n of S.secondary) if (isHandToHand(n)) rows.push({ name: n, type: 'secondary', at: 'secondary' });
-  for (const r of programSkills()) if (isHandToHand(r.name)) rows.push({ name: r.name, type: 'program', at: 'program' });
+  for (const r of [...programSkills(), ...namedProgramSkills()]) {
+    if (isHandToHand(r.name)) rows.push({ name: r.name, type: 'program', at: 'program' });
+  }
   for (const [gk, list] of Object.entries(S.levelPicks || {})) {
     (list || []).forEach((n, slot) => {
       if (n && isHandToHand(n)) rows.push({ name: n, type: 'related', at: 'level', gk, slot });
@@ -4036,6 +4040,134 @@ function skillsProgramsHtml(programCfg) {
   })();
 }
 
+// NAMED SKILL PROGRAMS PICKED BY KIND (js/named-programs.js, plan sys-04 row
+// 16). Each slot the class states is its own list: "3 Espionage programs",
+// then "1 program of any kind". A slot naming exactly as many programs as it
+// takes is granted and only shown. Under a held program, each select-N part
+// asks for its picks. The rule - what a slot accepts, what a program grants,
+// what is still owed - is the module's, which the create endpoint also runs.
+function skillsNamedProgramsHtml(cls) {
+  const slots = programPickSlots(cls);
+  if (!slots.length) return '';
+  const held = heldPrograms(cls, S.programPicks, S.programCatalog, S.system);
+  const grantsOf = (row) => decodeProgram(row).skills.filter((sk) => sk.choose_group == null)
+    .map((sk) => `${sk.name}${sk.bonus ? ` +${sk.bonus}%` : ''}`).join(', ');
+  const partsHtml = (row) => {
+    const prog = decodeProgram(row);
+    const chosen = partsFor(S.programParts, prog.name);
+    return prog.choose.map((part) => {
+      const group = String(part.group);
+      const names = chosen[group] || [];
+      const full = names.length >= part.count;
+      const opts = prog.skills.filter((sk) => String(sk.choose_group) === group).map((sk) => {
+        const on = names.some((n) => n.toLowerCase() === String(sk.name).toLowerCase());
+        return `<label class="chkrow" style="${full && !on ? 'opacity:0.45' : 'cursor:pointer'}; margin-left:36px">
+          <input type="checkbox" ${on ? 'checked' : ''} ${full && !on ? 'disabled' : ''}
+            onchange="toggleProgramPart('${escJs(prog.name)}', '${escJs(group)}', '${escJs(sk.name)}')">
+          <span>${esc(sk.name)}</span>
+          <span class="pct">${sk.bonus ? `+${esc(String(sk.bonus))}%` : ''}</span></label>`;
+      }).join('');
+      return `<div class="chkrow" style="margin-left:36px"><span class="muted small">Choose ${esc(String(part.count))}</span>
+          <span class="pct">${names.length}/${esc(String(part.count))}</span></div>${opts}`;
+    }).join('');
+  };
+  const slotHtml = (slot, i) => {
+    const mine = held.filter((h) => h.slot === i);
+    if (slotIsAutomatic(slot)) {
+      return `<div class="chkrow"><b>${esc(slotLabel(slot))}</b>
+          <span class="pct muted small">granted</span></div>`
+        + mine.map((h) => `<div style="margin-left:18px">${h.row
+          ? `<p class="muted small" style="margin:2px 0">${esc(h.name)}: ${esc(grantsOf(h.row))}</p>${partsHtml(h.row)}`
+          : `<p class="attr-note">↳ ${esc(h.name)} is not in the catalog for this game.</p>`}</div>`).join('');
+    }
+    const offer = slotOffer(slot, S.programCatalog, S.system);
+    const full = mine.length >= slot.count;
+    const rows = offer.map((row) => {
+      const on = mine.some((h) => h.name.toLowerCase() === String(row.name).toLowerCase());
+      const elsewhere = !on && held.some((h) => h.name.toLowerCase() === String(row.name).toLowerCase());
+      const off = (full && !on) || elsewhere;
+      // What it grants in all: the listed skills, and the picks its parts ask for.
+      const prog = decodeProgram(row);
+      const n = prog.skills.filter((sk) => sk.choose_group == null).length
+        + prog.choose.reduce((sum, part) => sum + (Number(part.count) || 0), 0);
+      return `<label class="chkrow" style="${off ? 'opacity:0.45' : 'cursor:pointer'}; margin-left:18px">
+          <input type="checkbox" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}
+            onchange="toggleNamedProgram(${i}, '${escJs(row.name)}')">
+          <span>${esc(row.name)}${row.kind ? ` <span class="muted small">${esc(row.kind)}</span>` : ''}${
+            elsewhere ? ' <span class="muted small">(taken in another slot)</span>' : ''}</span>
+          <span class="pct">${n} skill${n === 1 ? '' : 's'}</span></label>${
+          on ? `<p class="muted small" style="margin:2px 0 2px 36px">${esc(grantsOf(row))}</p>${partsHtml(row)}` : ''}`;
+    }).join('');
+    return `<div class="chkrow"><b>${esc(slotLabel(slot))}</b>
+        <span class="pct">${mine.length}/${esc(String(slot.count))}</span></div>
+      ${rows || '<p class="muted small" style="margin-left:18px">No program of this kind is in the catalog for this game yet.</p>'}`;
+  };
+  return `<div class="named-programs" style="margin-top:14px">
+    <h3>Skill programs</h3>
+    <p class="muted small">Each program grants every skill it lists, with its bonus. A skill two
+      programs share keeps the better bonus.</p>
+    ${slots.map(slotHtml).join('')}
+  </div>`;
+}
+
+// What the named programs grant, for skillsAtLevelOne (js/wizard-rules.js).
+function namedProgramSkills() {
+  const cls = psiClass();
+  if (!programPickSlots(cls).length) return [];
+  return programGrants(heldPrograms(cls, S.programPicks, S.programCatalog, S.system), S.programParts);
+}
+
+// The first thing still owed on the named programs, or '' when none is.
+function namedProgramBlocker() {
+  const cls = psiClass();
+  if (!programPickSlots(cls).length) return '';
+  const found = programFindings({ cls, picks: S.programPicks, parts: S.programParts,
+    catalog: S.programCatalog, system: S.system });
+  return found.length ? found[0].message + '.' : '';
+}
+
+function toggleNamedProgram(slotIndex, name) {
+  const cls = psiClass();
+  const slot = programPickSlots(cls)[slotIndex];
+  if (!slot || slotIsAutomatic(slot)) return;
+  const key = String(name).toLowerCase();
+  const picks = (S.programPicks || []).filter((p) => p && programPickSlots(cls)[p.slot]);
+  const i = picks.findIndex((p) => p.slot === slotIndex && String(p.name).toLowerCase() === key);
+  if (i >= 0) {
+    picks.splice(i, 1);
+    // Its parts go with it, so a program picked again asks again.
+    const parts = { ...(S.programParts || {}) };
+    for (const k of Object.keys(parts)) if (k.toLowerCase() === key) delete parts[k];
+    S.programParts = parts;
+  } else {
+    const inSlot = picks.filter((p) => p.slot === slotIndex).length;
+    const elsewhere = heldPrograms(cls, picks, S.programCatalog, S.system)
+      .some((h) => h.name.toLowerCase() === key);
+    if (inSlot < slot.count && !elsewhere) picks.push({ slot: slotIndex, name });
+  }
+  S.programPicks = picks;
+  render();
+}
+
+function toggleProgramPart(program, group, skill) {
+  const held = heldPrograms(psiClass(), S.programPicks, S.programCatalog, S.system)
+    .find((h) => h.row && h.name.toLowerCase() === String(program).toLowerCase());
+  if (!held) return;
+  const part = decodeProgram(held.row).choose.find((c) => String(c.group) === String(group));
+  if (!part) return;
+  const parts = { ...(S.programParts || {}) };
+  const mine = { ...partsFor(parts, held.name) };
+  const list = [...(mine[String(group)] || [])];
+  const i = list.findIndex((n) => n.toLowerCase() === String(skill).toLowerCase());
+  if (i >= 0) list.splice(i, 1);
+  else if (list.length < part.count) list.push(skill);
+  mine[String(group)] = list;
+  for (const k of Object.keys(parts)) if (k.toLowerCase() === held.name.toLowerCase()) delete parts[k];
+  parts[held.name] = mine;
+  S.programParts = parts;
+  render();
+}
+
 function renderSkills() {
   // The COMPOSED class: a rolled major psionic has half the related-skill
   // allowance, and the Skills step has to show the number that actually applies.
@@ -4110,7 +4242,10 @@ function renderSkills() {
   const secondaryPool = secondaryCatalog();
 
   const programsHtml = skillsProgramsHtml(sk.skill_programs || null);
-  const penaltyWhy = penaltyBlocker();
+  const namedProgramsHtml = skillsNamedProgramsHtml(effective);
+  // Either rule can hold the step: the kept O.C.C. skills, or a program slot
+  // still owed.
+  const penaltyWhy = penaltyBlocker() || namedProgramBlocker();
 
   $('app').innerHTML = `
   <div class="panel">
@@ -4121,6 +4256,7 @@ function renderSkills() {
     ${occRows || '<p class="muted small">None listed.</p>'}
     ${skillsPenaltyHtml()}
     ${programsHtml}
+    ${namedProgramsHtml}
     <div class="cols" style="margin-top:14px">
       <div>
         <h3>Related skills — ${S.related.length + hthExtra}/${relatedCfg.count}</h3>
@@ -5888,7 +6024,8 @@ function skillsAtLevelOne() {
   // bonus is a one-time gift to the skills a character starts with (Nate's
   // ruling, 2026-10-10), so it is read off the character as it stood then.
   const iq = derive.bio(S.attrs, null, derive.classBonuses(skillBonusClass(1), 1, rolledAll()), S.system).iq_skill_bonus_pct || 0;
-  return skillsAtLevelOneFor(S, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith });
+  return skillsAtLevelOneFor(S, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith,
+    namedProgramSkills });
 }
 
 // What actually gets saved: the level-1 skills advanced to the starting level,
@@ -6257,6 +6394,11 @@ async function save() {
       // A Splicer's constructs and the Bio-E each rolled (migration 102), the
       // wizard's roll as it stands: the server stores it and rolls none.
       bio_e: bioEPayload(),
+      // The named skill programs picked by kind and the choices inside them
+      // (js/named-programs.js): not stored, judged by the create endpoint
+      // against the class's slots. The skills they grant are in `skills`.
+      ...(programPickSlots(psiClass()).length
+        ? { program_picks: S.programPicks || [], program_parts: S.programParts || {} } : {}),
       bio: bioPayload(),
       items: equipmentPayload().map((e) => ({ item_id: e.item_id, custom_name: e.custom_name, qty: e.qty, notes: e.notes })),
     };
@@ -6300,6 +6442,7 @@ async function renderSaved() {
       <div>${stat('H.P.', c.hp_current)}${stat('S.D.C.', c.sdc_current)}${stat('M.D.C.', c.mdc_current)}${stat('P.P.E.', c.ppe_current)}${stat('I.S.P.', c.isp_current)}</div>
       <h3>Skills</h3>
       <p class="small"><b>Class:</b> ${skillLine(byType('occ'))}</p>
+      ${byType('program').length ? `<p class="small"><b>Programs:</b> ${skillLine(byType('program'))}</p>` : ''}
       <p class="small"><b>Related:</b> ${skillLine(byType('related'))}</p>
       <p class="small"><b>Secondary:</b> ${skillLine(byType('secondary'))}</p>
       ${(c.powers || []).length ? `<h3>Powers</h3><p class="small">${c.powers.map((p) => esc(p.name) + ' <span class="muted">(' + esc(p.type) + ')</span>').join(' · ')}</p>` : ''}
@@ -6390,6 +6533,9 @@ async function boot(first = true) {
     S.martialPowerCatalog = catalogsRes.martialArtPowers || [];
     // The Bio-E step's enhancements (migration 101), `|| []` for the same reason.
     S.bioECatalog = catalogsRes.bioEItems || [];
+    // The named skill programs the Skills step offers by kind (migration 103),
+    // `|| []` for the same reason.
+    S.programCatalog = catalogsRes.namedSkillPrograms || [];
     S.items = itemsRes.items;
     S.itemRedirects = itemsRes.redirects || {};
     S.campaigns = campaignsRes.campaigns;
@@ -6499,7 +6645,7 @@ Object.assign(window, {
   // makes them callable at all. Without it the picker RENDERS correctly and
   // every checkbox throws ReferenceError on click - which no test caught,
   // because nothing tests a click.
-  toggleProgram,
+  toggleProgram, toggleNamedProgram, toggleProgramPart,
   // The same for the O.C.C. skills a stage's penalty lets the player keep.
   togglePenaltyExempt,
   goHome, newCharacter, continueBuild,
