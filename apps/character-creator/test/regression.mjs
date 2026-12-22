@@ -7776,7 +7776,22 @@ const POOL_TWINS_READ = {
     // Rifts Sourcebook Three: Mindwerks printed 42-43: the Psi-Bloodhound is a
     // M.O.M. conversion done to psi-stalkers and mutant dog boys only, so it
     // pairs only with mutant-psi-stalker and mutant-dog. A human is neither.
-    'psi-bloodhound'];
+    'psi-bloodhound',
+    // Dead Reign Sourcebook 3: Endless Dead printed 24-26: the eight jobs on
+    // the Wheelman's occupation table. Each is a Wheelman's prior job and is
+    // offered to nobody else, so it pairs only with dead-reign-wheelman. (Taken
+    // on the plan's recommendation, 2026-12-22; not taken: adding "none".)
+    'dead-reign-wheelman-trucker', 'dead-reign-wheelman-highway-patrol-police-officer',
+    'dead-reign-wheelman-construction-worker', 'dead-reign-wheelman-bus-driver',
+    'dead-reign-wheelman-taxi-driver', 'dead-reign-wheelman-delivery-ambulance-driver',
+    'dead-reign-wheelman-farmer', 'dead-reign-wheelman-racing-stunt-driver',
+    // Endless Dead printed 29-30: the Zombie Researcher's nine professions,
+    // each paired only with dead-reign-zombie-researcher for the same reason.
+    'dead-reign-researcher-anthropologist', 'dead-reign-researcher-chemist',
+    'dead-reign-researcher-crime-scene-investigator', 'dead-reign-researcher-medical-doctor',
+    'dead-reign-researcher-military-research-scientist', 'dead-reign-researcher-paranormal-investigator',
+    'dead-reign-researcher-physicist', 'dead-reign-researcher-research-scientist',
+    'dead-reign-researcher-veterinarian'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
