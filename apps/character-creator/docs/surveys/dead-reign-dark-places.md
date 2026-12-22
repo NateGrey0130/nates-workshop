@@ -1,6 +1,6 @@
 # Dead Reign Sourcebook 2: Dark Places — survey
 
-**Status:** `imported` — all four zombies (Bug Boy, Worm Meat, Sewer Crawler, Impersonator) and their S.D.C. by location (2026-12-21), and five animals (mountain lion, tiger, feral hog, bear, African lion; 2026-12-22). One note is held: the Blow Fish modifier waits on a core Sloucher row. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `imported` — all four zombies (Bug Boy, Worm Meat, Sewer Crawler, Impersonator) and their S.D.C. by location (2026-12-21), and five animals: mountain lion, tiger, feral hog, bear and African lion (2026-12-22). One note is held: the Blow Fish modifier waits on a core Sloucher row. System `dead-reign`. (surveyed 2026-12-20)
 
 **Rows citing this book:** creatures 9
 
