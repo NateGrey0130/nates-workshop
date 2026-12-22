@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 7: In the Face of Death — survey
 
-**Status:** `surveyed` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; nothing imported. (2026-12-20)
+**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills and Military Fortification's Dead Reign base are in (2026-12-22), the classes and super abilities follow. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 4, skill_system_bases 1
 
 Slug `dead-reign-in-the-face-of-death`. Cached from
 `866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf`, 166 PDF pages, **text layer**.
@@ -386,9 +386,43 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **The Zombie Researcher ladder (142) is imported as printed, with a note that it repeats the Masked Lunatic numbers** (the question above). It serves the Endless Dead Zombie Researcher until an errata says otherwise; `dead-reign-endless-dead.md` gap 1 was ruled to the nearest core table, so that import reconciles the two.
 - **The kid age bands and +30% XP stay prose** (gap 3) until the creator can express them.
 
+## The skills batch, printed 102-109
+
+Diffed against production on 2026-12-22 (`catalog-diff.mjs --remote --table skills`,
+`q.mjs --remote` on `skill_system_bases`). What each of the 8 skills became:
+
+| skill | outcome |
+|---|---|
+| Parkour, Zombie Survival Training, Civil Engineer, Metalworking | new rows, `~698-dead-reign-in-the-face-of-death-skills.sql`, systems `["dead-reign"]` |
+| Military Fortification, Defenses and Traps | held as Military Fortification (Rifts Ultimate Edition p.302-303) with no Dead Reign base and no `dead-reign` tag; `~699-dead-reign-in-the-face-of-death-skill-bases.sql` adds the base 30% +5% and the tag |
+| Bicycling (Expanded) | held, not written (below) |
+| Skateboard (Expanded) | held from the core (Dead Reign p.194, 214) as Skateboard, Pilot, 40% +5%: the figures this book prints |
+| Lore: Zombies | held from the core (Dead Reign p.77) as Technical, 30% +5%: the figures this book prints |
+
+The catalog diff above (2026-12-20) counted Skateboard and Lore: Zombies as true gaps; the core's
+skill rows (plan sys-05-dr-core) wrote both before this batch.
+
+**Metalworking is a new row, not Metalwork and Forge.** Mystic Russia's Metalwork and Forge (p.122)
+grades a forged piece by its percentile and adds weapon and armor bonuses; this book's Metalworking
+is modern metallurgy, welding and machining with an ordinary success roll. The ruling held the row
+only if it is the same skill, and it is not.
+
+**Differing figure, for a later ruling.** Bicycling (Expanded) prints 50% +5% (p.107). Production
+already holds a `dead-reign` base of 60% +3% from Dead Reign p.194 (`~691-dead-reign-skill-bases-b.sql`).
+By the 2026-12-20 ruling the core's base stands and this book's figure is recorded here, not
+written.
+
+**Bonuses kept in notes.** Parkour's and Zombie Survival Training's dice bonuses (+1D6 S.D.C., +1D6
+Spd), their conditional ones (against zombies only, while a move is used) and Parkour's progression
+for a character with no Hand to Hand skill are in each row's `note`; the `bonuses` column holds
+fixed numbers only (`apps/character-creator/docs/catalog.md`, migration 023), and an `applies_when`
+entry in `level_bonuses` is shown and never summed. Both are skills, not a Hand to Hand style (gap 4),
+and the no-Hand-to-Hand progression is filed as `BOOK-INGEST-AUDIT.md` `F180`.
+
 ## Ledger
 
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-in-the-face-of-death registered in books.json, cache verified, survey written; nothing imported |
+| 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-skills` | 4 new skills (Parkour, Zombie Survival Training, Civil Engineer, Metalworking) and Military Fortification's Dead Reign base 30/5 with its `dead-reign` tag, pp.102-109 |
 
