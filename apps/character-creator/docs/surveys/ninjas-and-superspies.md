@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `surveyed` — surveyed 2026-12-20; nothing imported; a new game system. (2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base`, Prowl read on renders (2026-12-22); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skill_system_bases 77
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -355,10 +355,25 @@ Spelunking 55+5, Concealment 20+5, Imitate Voice 45+5, Offensive Driving 30+5,
 Pilot Heavy Machinery 40+3, Submarines 50+4, Chemistry: Analytical 45+5,
 Begging 30+2, Fasting 54+4, Philosophies 80+2 (book figures).
 
-**The Prowl conflict.** The book prints 46+4; production's HU override says
-46 base and 8 per level; `skills.base` says 25+5. The per-level figures
-disagree, and one of the two readings is wrong. Read both books' pages on a
-render before any row moves (Q3).
+**The Prowl conflict, settled on renders 2026-12-22.** Neither reading was
+wrong: the two books print different per-level figures. This book, printed
+p.44 (cache p045, folio 44 on the render): Base Skill 46% + 4% per level.
+Revised Heroes Unlimited, printed p.34 (cache p034, page_offset 0, folio 34
+on the render): 46% + 8% per level, which is what production's HU override
+holds, so no HU `fix-` script. `skills.base` says 25+5. This system's own row
+takes 46/4 (`~705-ninjas-and-superspies-skill-bases.sql`).
+
+**Differing figures the skill-bases batch found (2026-12-22, renders of
+printed 37-41 and 44-46, which agree with the text layer):** against
+production, 91 held names with a printed percentage: 14 equal `skills.base`
+and 77 differ. Of the 77, 59 equal the skill's heroes-unlimited row (not the
+56 counted above), Prowl (46/4 against HU 46/8) and Automobile (90/3 against
+its HU row) differ from it, and 16 have no HU row: the fifteen above plus
+**Safe-Cracking 50+2**, which this survey's parse missed. Three skills print
+two percentages and the row carries the first, the second in its note:
+Impersonation (40% general, 20% a specific individual, +4%), Medical Doctor
+(70/60% +3%: diagnosis, then treatment) and Pilot Automobile (automatic 90%
++3%, standard 82% +4%).
 
 **False gaps** (book name, catalog name, verdict):
 
@@ -572,8 +587,10 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     at 5 per hour of rest (p15).
 12. **G12 — skills.** 36 missing; 29 matched rows exclude HU in `systems`;
     15 need a per-system base. Evidence: *Catalog diff*.
-13. **G13 — Prowl.** Book 46+4, HU override 46/8, base row 25+5. One of the
-    HU override and this read is a misread.
+13. **G13 — Prowl.** Book 46+4, HU override 46/8, base row 25+5. Settled on
+    renders 2026-12-22: this book prints 46% +4% (p.44) and Revised Heroes
+    Unlimited prints 46% +8% (p.34), so both reads were right and the HU
+    override stands; this system's row holds 46/4.
 14. **G14 — gear.** 29 missing items (p145-160) and one airplane.
 15. **G15 — cybernetics diff unchecked.** 5 of 86 matched; 81 raw misses
     against a category of 467 mostly-Rifts rows, pending a hand-check before
@@ -594,7 +611,7 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
    wordings), and widening would give one game the other's numbers. **Ruled 2026-12-20: as recommended, see *Rulings*.**
 3. **Should Prowl's base be checked on a render before any skill row moves?**
    **Recommend yes**: this book and production's HU override disagree on the
-   per-level figure, and the same render settles both. **Ruled 2026-12-20: as recommended, see *Rulings*.**
+   per-level figure, and the same render settles both. **Ruled 2026-12-20: as recommended, see *Rulings*.** Checked 2026-12-22: N&S p.44 renders 46% +4%, Revised HU p.34 renders 46% +8%; both readings stand.
 
 ## Rulings
 
@@ -609,6 +626,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (184 pp, text layer); `ninjas-and-superspies` registered in `books.json`; survey written; offset +1 verified; nothing imported |
+| 2026-12-22 | `pal/data/ninjas-and-superspies-prowl-skill-bases` | `~705-ninjas-and-superspies-skill-bases.sql`: 77 `skill_system_bases` rows (`ninjas-and-superspies`, p.37-46) for every held skill whose printed figures differ from `skills.base`, 59 of them equal to the HU row; Prowl 46/4 and the HU row's 46/8 both confirmed on renders, so no HU `fix-`; `skill_system_bases` 0 to 77 for this system; applied `--remote` before the merge |
 
 ### What remains
 

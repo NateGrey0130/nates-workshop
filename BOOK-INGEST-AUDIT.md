@@ -8391,6 +8391,110 @@ from the code, not driven in a browser.
 **Ongoing cost:** while declined, a G.M. rolls the base type and copies its
 attacks by hand.
 
+### F180 - low - a creature whose percentile type table changes its attacks, bonuses and S.D.C. has no shape, so a copied Multi-Zombie fights as its base block whatever type was rolled
+
+Dead Reign Sourcebook 3: Endless Dead, printed 10, rolls a Multi-Zombie's type
+on percentile: six rows (Double, Triple, Octopus and Hydra Sloucher,
+Multi-Crawler, Sloucher and Crawler Combo), each changing the block's attacks
+per melee, its Perception, initiative, strike and entangle bonuses, its Horror
+Factor and, for two of them, its Main Body S.D.C. The Fused Zombie (printed 9)
+scales the same way by count: +1D4 attacks and +1 strike and entangle for each
+body fused in past two.
+
+`creatures.combat` is one JSON object and `stat_attacks` rows hang off one
+`owner_slug`; no creature column holds a table of variants or a per-body
+increment. So `apps/character-creator/db/~697-dead-reign-endless-dead-zombies-a.sql`
+(branch `pal/data/dead-reign-endless-dead-zombies-a`) stores the Multi-Zombie
+with `combat` `{"attacks":4}` and the six types as prose in `description`, and
+the Fused Zombie at its two-body figures with the increment in `bonuses_note`.
+`from-creature.js` in `functions/api/character-creator/campaigns/[id]/npcs/`
+(read 2026-12-21) copies `combat` as stored, so a Hydra Sloucher copied into a
+campaign fights with 4 attacks and none of its +2 initiative, +2 strike or
+extra S.D.C. A neighbour of `F179` (a base type rolled on percentile), not the
+same gap: there the creature has no combat of its own; here it has one, and the
+roll modifies it. How many held creatures carry a type table in prose is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, a `creature_variants` table
+(creature slug, d100 range, name, a `combat` delta, an S.D.C. delta) read by
+`from-creature.js` to roll the type and merge the delta, which could also carry
+`F179`'s base-type link.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script and the endpoint above, read 2026-12-21; reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. reads the rolled type off the
+description and adjusts the copied N.P.C. by hand.
+
+### F181 - low - a game's own sub-skill figures and physical-skill bonuses have no per-system home, so Beyond the Supernatural's Acrobatics and Gymnastics keep the Rifts figures
+
+Beyond the Supernatural (1st edition), printed 36, gives Acrobatics and
+Gymnastics no single percentage: each lists its abilities with a figure of
+their own (Acrobatics reads Sense of Balance 60% +5%, Climb Rope 80% +2%,
+Climbing 40% +4% among others, off the OCR cache p019; not render-checked),
+plus attribute and combat bonuses. The held rows are base 30, per-level 5,
+with the sub-skills as "varies" in `note` and the bonuses in `skills.bonuses`
+(`--local`, 2026-12-22).
+
+`skill_system_bases` (migration 061, F83; `db/schema.sql`) holds one `base`,
+one `per_level` and a W.P.'s `level_bonuses` per skill and game, and its CHECK
+refuses a row carrying only a `note`. It has no `bonuses` column, so a
+physical skill whose bonuses differ in one game cannot say so. So
+`apps/character-creator/db/~708-beyond-the-supernatural-skills-27-36.sql`
+(branch `pal/data/beyond-the-supernatural-skills-27-36`) gives the two no
+row, and a Beyond the Supernatural character taking either shows the Rifts
+base 30% and the Rifts bonuses. Whether any other physical skill on printed
+35-37 prints bonuses that differ from the held row is **not measured**: the
+batch compared `base` and `per_level` only.
+
+**Proposal:** none chosen. Either (a) a `bonuses` column on
+`skill_system_bases`, with the sub-skills as a `note` that the CHECK admits
+alone, or (b) leave the two at the Rifts figures and let a class note carry
+the book's. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** the schema and the held rows above; the book's
+figures from OCR, not a render.
+
+**Confidence:** high on the mechanism; medium on the figures until a render.
+**Ongoing cost:** while open, two skills show another game's figures to a
+Beyond the Supernatural character.
+
+### F182 - low - a skill whose combat progression applies only to a character with no Hand to Hand skill has no shape, so Parkour's level 1-10 fighting progression is prose
+
+Dead Reign Sourcebook 7: In the Face of Death, printed 102-103, gives Parkour
+a fighting progression of its own for a character who has no Hand to Hand
+skill: one attack and 4 non-combat actions at level 1, more non-combat actions
+at 3, 6 and 10, +1 attack at 8, with roll, dodge, strike and entangle bonuses
+on the way. A character who has a Hand to Hand skill gets none of it; Parkour
+then stacks with that style instead. Zombie Survival Training (103-106) adds
++1 melee attack against zombies only and +2 non-combat melee actions to evade.
+
+`level_bonuses` (migration 025) applies every entry at or below the
+character's level unconditionally (`levelGrants` in
+`apps/character-creator/js/combine.js`, read 2026-12-22), and an entry with
+`applies_when` is totalled for display by `skillConditionalBonuses` and never
+summed. Nothing reads whether the character holds a Hand to Hand skill, and no
+key counts non-combat actions. So
+`apps/character-creator/db/~701-dead-reign-in-the-face-of-death-skills.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-skills`) puts the whole
+progression in each row's `note`, and a character who takes Parkour gets none
+of it on the sheet. The dice bonuses beside it (+1D6 S.D.C., +1D6 Spd) are the
+known skill-dice limit (`apps/character-creator/docs/catalog.md`), not this
+finding. How many held skills print a no-Hand-to-Hand progression is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, an `applies_when` value the
+combiner understands, such as `no hand to hand`, whose entries derive.js sums
+only when the character has no Hand to Hand skill, plus a non-combat actions
+key. **Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the two functions and the data script above, read 2026-12-22;
+reasoned from the code, not driven in a browser (no Dead Reign class exists
+to pick the skill through).
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Parkour character without a Hand to Hand
+skill reads the progression off the skill's note.
+
 ### F183 - low - a Morphus table reached by G.M. choice has no way into the generator, so Nightlands' Mineral and Plant Life tables are held and no character can take an entry from them
 
 Nightbane World Book Two: Nightlands, printed 141-142, prints two new Morphus
