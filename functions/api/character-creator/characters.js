@@ -8,7 +8,8 @@
 import { getUserEmail, unauthorized, json, readJson, campaignAccess, tooLong, TEXT_MAX } from './_lib/auth.js';
 import { paging, pagedQuery, pageBody } from './_lib/paging.js';
 import { loadCharacterClass } from './_lib/class-loader.js';
-import { validateCharacter, loadSkillCategories, storedNumberProblems, loadGearRows, loadBioERows } from './_lib/validate-character.js';
+import { validateCharacter, loadSkillCategories, storedNumberProblems, loadGearRows, loadBioERows,
+         loadNamedProgramRows } from './_lib/validate-character.js';
 import { loadPowerCatalog, powerGrantsFor, insertPowerGrantStatements } from './_lib/power-picks.js';
 import { xpTableFor, thresholdFor, skillGrantsFor } from './_lib/leveling.js';
 import { insertGrantStatements, remainingGrants } from './_lib/skill-picks.js';
@@ -464,6 +465,11 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     // A Splicer's constructs, judged against the rows of the items they hold.
     bioE: bioE.list,
     bioERows: cls ? await loadBioERows(env, bioE.list) : null,
+    // The named skill programs picked by kind, judged against the game's
+    // program rows (js/named-programs.js). Null for a class with no slots.
+    programRows: cls ? await loadNamedProgramRows(env, cls, campaign.system ?? null) : null,
+    programPicks: Array.isArray(b.program_picks) ? b.program_picks : [],
+    programParts: b.program_parts && typeof b.program_parts === 'object' ? b.program_parts : {},
     cls,
     skills,
     // Creation is where the kept skills are chosen, so a wrong number refuses.

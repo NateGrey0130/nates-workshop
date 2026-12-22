@@ -382,6 +382,34 @@ skills:
   a style by name, and the regression suite fails any skill row that states
   `attacks_base` under another spelling — it would stack.
 
+### `program_picks` — named skill programs, picked by kind
+
+A Ninjas & Superspies O.C.C. takes skill programs by kind: *"3 Espionage + 1
+other"*, *"Basic Military + 4 Military + 2 Basic"* (printed 47-55). The
+programs are rows of the `named_skill_programs` catalog (migration 103); the
+class states only its slots. One line, under `skills`:
+
+```yaml
+skills:
+  program_picks: [{ kinds: [espionage], count: 3 }, { kinds: any, count: 1 }]
+  # Basic Military granted, then four Military and two Basic:
+  # program_picks: [{ kinds: any, count: 1, named: [Basic Military] }, { kinds: [military], count: 4 }, { kinds: [basic], count: 2 }]
+```
+
+- `kinds` — `any`, or the catalog `kind` values the slot takes (case does not
+  matter). `count` — how many programs, a whole number above zero.
+- `named` — optional: the slot takes only these programs. **A slot naming
+  exactly `count` programs is granted outright**; the wizard only shows it.
+- A program's skills keep their own base and per-level, plus the program's
+  bonus. **A skill two programs grant keeps the better bonus, never the sum**
+  (N&S p26). A program's select-N parts are asked for on the Skills step.
+- The create endpoint refuses a program of the wrong kind, a slot short or
+  over, a program held twice and a part answered wrongly
+  (`js/named-programs.js`, the one reader). A shape error is a parse error.
+- **Not `skill_programs`**, which picks whole skill CATEGORIES at one flat
+  percentage (the Triax robot soldier). A pairing takes the occupation's
+  slots, else the race's.
+
 ### `martial_arts` — the forms a Ninjas & Superspies class studies
 
 A top-level key, not under `skills`. How many martial art forms the class

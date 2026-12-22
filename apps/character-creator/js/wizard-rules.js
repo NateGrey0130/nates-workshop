@@ -108,8 +108,11 @@ export function settleBioE(s, { adjustedAttrs }) {
 //       iq - the I.Q. skill bonus, as read at level one (app.js says why);
 //       psiClass() - the composed class; resolveSkill(name, explicit);
 //       programSkills() - the rows the chosen skill programs grant;
-//       pairedWith(list) - the note a paired skill carries.
-export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith }) {
+//       pairedWith(list) - the note a paired skill carries;
+//       namedProgramSkills() - optional, the { name, bonus, program } the
+//         named programs picked by kind grant (js/named-programs.js).
+export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resolveSkill, programSkills, pairedWith,
+                                      namedProgramSkills }) {
   const find = (n) => skillByName().get(n)
     || (isFamilyName(n) ? { ...(skillByName().get(otherRowFor(n)) || {}), name: n } : {});
   const occ = s.cls.skills?.occ_skills || [];
@@ -180,6 +183,18 @@ export function skillsAtLevelOne(s, { skillByName, replaced, iq, psiClass, resol
       per_level: +psiClass().skills.skill_programs.per_level || 0,
       type: 'program',
     })),
+    // Named programs picked by kind (js/named-programs.js, plan sys-04 row
+    // 16). Unlike the block above, the skill keeps its own base and per-level
+    // and the PROGRAM'S BONUS is added, as the N&S program lists print it
+    // ("Computer Operation (+10%)"). Already the best bonus where two programs
+    // grant one skill (p26). A skill with no percentage of its own stays at 0,
+    // the guard every other bonus here keeps.
+    ...(namedProgramSkills ? namedProgramSkills() : []).map((g) => {
+      const row = find(g.name);
+      const base = skillBase(row, s.attrs) || 0;
+      return { name: g.name, category: row.category, pct: base ? base + (g.bonus || 0) : 0,
+               per_level: row.per_level || 0, type: 'program', program: g.program };
+    }),
     // One Hand to Hand style (js/hand-to-hand.js). A replaced one is still on
     // the class's list, or still ticked in a choice group, and is not on the
     // character - so this is where it stops, which is every consumer at once:

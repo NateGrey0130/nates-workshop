@@ -596,6 +596,7 @@ import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
 import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
 import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
+import { run as namedProgramChecks } from './checks/named-programs.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
@@ -5492,6 +5493,8 @@ bioEDeriveChecks();
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 await martialArtChecks();
 
+// Named skill programs picked by kind, N&S p26, p47-55: checks/named-programs.mjs.
+namedProgramChecks();
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
 // a percentile table, and an entry's name repeats across tables - so the three

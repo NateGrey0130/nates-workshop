@@ -26,6 +26,7 @@ import { isAbilityChoice, ABILITY_GRANTS, isAbilityDefinition, abilityOptions,
          abilityRollLimit, applyAbilities, bandsOf, ABILITY_POOL_BASES,
          isHorrorFactor } from './abilities.js';
 import { validateTags } from './class-tags.js';
+import { programPickErrors } from './named-programs.js';
 // The combine rules are js/combine.js, re-exported here the same way.
 export {
   sumBonusGroups, levelGrants, skillLevelNotes, skillConditionalBonuses,
@@ -2520,6 +2521,13 @@ export function parseClassMarkdown(text) {
             + 'a program grants one fixed percentage and nothing reads it');
         }
       }
+    }
+    // Named programs picked BY KIND from the `named_skill_programs` catalog
+    // (plan sys-04 row 16): "3 Espionage + 1 other". A different shape from
+    // `skill_programs` above, which grants whole CATEGORIES at a flat base;
+    // js/named-programs.js owns the slot rules and says why both exist.
+    if (data.skills.program_picks !== undefined) {
+      errors.push(...programPickErrors(data.skills.program_picks));
     }
     // What the class charges to change or buy a Hand to Hand style
     // (js/hand-to-hand.js). The keys are checked for SHAPE, not against a list
