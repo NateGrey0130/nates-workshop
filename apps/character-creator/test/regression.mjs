@@ -3764,6 +3764,10 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 // Aliens Unlimited joined on 2026-12-19: a Heroes Unlimited book, so its two
 // powers (~653-aliens-unlimited-psionics-skills.sql) carry heroes-unlimited,
 // and that file sorts after both untags, so a rebuild keeps the tag.
+//
+// A book this list does not name is expected to hold NULL, which is also what a
+// wiped tag leaves, so a NEW book's wipe passes here. checks/undone-tags.mjs in
+// smoke catches that one: it reads the tag each script sets, not this list.
 {
   const q = (sql) => {
     const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json',
