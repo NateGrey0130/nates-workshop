@@ -8641,7 +8641,7 @@ flat bonuses to Perception, initiative, disarm, bat and chainsaw damage and
 saves vs Horror Factor. `combineClasses` in
 `apps/character-creator/js/combine.js` joins one race with one occupation, and
 nothing adds a third block over the pair. So
-`apps/character-creator/db/~749-dead-reign-hell-followed-npcs-a.sql` (branch
+`apps/character-creator/db/~753-dead-reign-hell-followed-npcs-a.sql` (branch
 `pal/data/dead-reign-hell-followed-npcs-a`) stores a generic `dead-rat` row in
 `notable_npcs`: a G.M. can read what to add, and a player whose character joins
 the gang gets none of it on the sheet unless it is entered by hand.
