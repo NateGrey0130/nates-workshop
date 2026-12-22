@@ -322,6 +322,8 @@ that inserts it:
 - **Impersonator Zombie, swimming.** Printed 44 here gives it swim Spd 1D4+2 if
   it could swim in life; its own block in Dark Places lists it as unable to
   swim. The row's note names both readings and no stat was changed.
+- **Spare-Parts Thinker, swimming.** Printed 44 gives Thinkers swim Spd 1D4+2; this
+  Endless Dead variant's own row says it cannot swim. Its row was not touched.
 - **Terror Zombie, necks and heads.** Printed 48 gives 2-4 necks and 2-6 heads.
   Both are stored as printed.
 
