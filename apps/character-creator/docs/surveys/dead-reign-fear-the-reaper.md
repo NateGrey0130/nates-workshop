@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 4: Fear the Reaper — survey
 
-**Status:** `importing` — the eleven civilian boats and vehicles and the motorcycle helmet are in (2026-12-21); the Terror Zombie and the eight specializations follow. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the eleven civilian boats and vehicles and the motorcycle helmet (2026-12-21) and the Terror Zombie (2026-12-22) are in; the eight specializations follow, and four of the five p.44 swim speeds wait for the core book's zombies. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 1, vehicles 11
+**Rows citing this book:** creatures 1, gear 1, vehicles 11
 
 Slug `dead-reign-fear-the-reaper`. Cached 2026-12-20, 50 PDF pages, **text
 layer**. Copyright 2013 (introductions dated November 2013); the copyright page
@@ -280,6 +280,9 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
    Special Aptitude Bonuses.
 4. Creatures with a variable number of heads and limbs and S.D.C. by location
    (Terror Zombie, p.47-48): the `creatures` table has one `sdc` column.
+   **Not filed (2026-12-22):** `creature_locations` (migration 095) holds the
+   S.D.C. by location, and a printed count range stays in the location's name
+   (`Hands (3-6)`), as the Fused Zombie's rows already do.
 5. Vehicle S.D.C. given as a dice formula (1D4x100 to 2D6x100, p.43) and cost
    as a range: check that `mdc_main_body` and `cost` accept them or that the
    formula goes to a note. **Not filed (2026-12-21):** both columns are
@@ -298,14 +301,40 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-fear-the-reaper-vehicles` | 11 vehicles (Scooter/Moped and Snowmobile p.40; nine boats p.43-44) with 3 `vehicle_locations` rows carrying the rolled S.D.C. of the Cabin Cruiser, Small Sailboat and Large Sailboat/Yacht (`~699-`), and 1 gear row, the Motorcycle Helmet p.41 (`~700-`); vehicles +11, gear +1. The Life Raft/Lifeboat stores the raft's A.R. 7 and S.D.C. 20, the lifeboat's A.R. 8 and S.D.C. 30 are in its description. Not written: the six motorcycle types (no stats), the plates, sidecar and bike accessories (no numbers a row can use), and the p.26 Walkie-Talkie Set, Tool Box and Medical Supplies (production holds the same items). No new finding (gap 5 above). Applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/dead-reign-fear-the-reaper-terror-zombie` | 1 creature, the Terror Zombie p.47-48 (`~749-`), with 5 attacks and 8 `creature_locations` rows (`~750-`), and the Impersonator Zombie's p.44 swim speed as a sentence on its `skills_note` (`~751-`); creatures +1. The four behavioural types and the insanity table are in the description. No new finding (gap 4 above). Applied `--remote` before the merge |
+
+### Swim speeds still owed (p.44)
+
+Printed 44 gives five types a swim speed. Only the Impersonator Zombie was a
+production row on 2026-12-22. The other four are core-book zombies not yet
+imported; each needs a note on its row, from a script that sorts after the one
+that inserts it:
+
+| zombie | swim Spd | condition |
+|---|---|---|
+| Fast Attack | 2D4+4 | swims by nature |
+| Mock | 1D4+2 | only if it could swim in life |
+| Thinker | 1D4+2 | only if it could swim in life |
+| Pattern | 1D4+1 | only if it swam often in life and still follows that pattern |
+
+### Figures that differ, for a later ruling
+
+- **Impersonator Zombie, swimming.** Printed 44 here gives it swim Spd 1D4+2 if
+  it could swim in life; its own block in Dark Places lists it as unable to
+  swim. The row's note names both readings and no stat was changed.
+- **Spare-Parts Thinker, swimming.** Printed 44 gives Thinkers swim Spd 1D4+2; this
+  Endless Dead variant's own row says it cannot swim. Its row was not touched.
+- **Terror Zombie, necks and heads.** Printed 48 gives 2-4 necks and 2-6 heads.
+  Both are stored as printed.
 
 ### What remains
 
 `node scripts/source-coverage.mjs --remote` (run 2026-12-20) has no per-book
 line for `dead-reign-fear-the-reaper`: the book is registered and cached, but
 no row cites it, so it is `0 / 0`. On 2026-12-21 extraction plan items 1 (the
-vehicles) and 2 (the helmet, the only gear row, as ruled 2026-12-20) went in;
-items 3-5 remain.
+vehicles) and 2 (the helmet, the only gear row, as ruled 2026-12-20) went in,
+and on 2026-12-22 item 3 (the Terror Zombie) and one of item 5's five swim
+speeds. Item 4 and the other four swim speeds remain.
 
 That run's BACKLOG block, none of it this book's:
 
