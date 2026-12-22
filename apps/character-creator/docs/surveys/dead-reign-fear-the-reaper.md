@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 4: Fear the Reaper — survey
 
-**Status:** `surveyed` — whole book inventoried and diffed against production; nothing imported, and nothing can be until a `dead-reign` system exists. (2026-12-20)
+**Status:** `importing` — the eleven civilian boats and vehicles and the motorcycle helmet are in (2026-12-21); the Terror Zombie and the eight specializations follow. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 1, vehicles 11
 
 Slug `dead-reign-fear-the-reaper`. Cached 2026-12-20, 50 PDF pages, **text
 layer**. Copyright 2013 (introductions dated November 2013); the copyright page
@@ -282,7 +282,13 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
    (Terror Zombie, p.47-48): the `creatures` table has one `sdc` column.
 5. Vehicle S.D.C. given as a dice formula (1D4x100 to 2D6x100, p.43) and cost
    as a range: check that `mdc_main_body` and `cost` accept them or that the
-   formula goes to a note.
+   formula goes to a note. **Not filed (2026-12-21):** both columns are
+   INTEGER, so as ruled 2026-12-20 the roll goes to the Main Body location's
+   `mdc_note` with `mdc_main_body` NULL, and the range to `cost_note` with its
+   low end in `cost`. The schema comment on `vehicle_locations.mdc` allows NULL
+   for a printed formula and the character sheet and the Codex show
+   `mdc_note` when `mdc` is NULL, so the rows lose nothing a reader needs (the
+   same ruling as the CAI-V50 claws in `BOOK-INGEST-AUDIT.md`).
 6. Munitions Expert, a core Dead Reign skill this book names (p.27), is not in
    the catalog; it belongs to the core book's skill import.
 
@@ -291,12 +297,15 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
+| 2026-12-21 | `pal/data/dead-reign-fear-the-reaper-vehicles` | 11 vehicles (Scooter/Moped and Snowmobile p.40; nine boats p.43-44) with 3 `vehicle_locations` rows carrying the rolled S.D.C. of the Cabin Cruiser, Small Sailboat and Large Sailboat/Yacht (`~694-`), and 1 gear row, the Motorcycle Helmet p.41 (`~695-`); vehicles +11, gear +1. The Life Raft/Lifeboat stores the raft's A.R. 7 and S.D.C. 20, the lifeboat's A.R. 8 and S.D.C. 30 are in its description. Not written: the six motorcycle types (no stats), the plates, sidecar and bike accessories (no numbers a row can use), and the p.26 Walkie-Talkie Set, Tool Box and Medical Supplies (production holds the same items). No new finding (gap 5 above). Applied `--remote` before the merge |
 
 ### What remains
 
 `node scripts/source-coverage.mjs --remote` (run 2026-12-20) has no per-book
 line for `dead-reign-fear-the-reaper`: the book is registered and cached, but
-no row cites it, so it is `0 / 0`. Everything in the *Extraction plan* remains.
+no row cites it, so it is `0 / 0`. On 2026-12-21 extraction plan items 1 (the
+vehicles) and 2 (the helmet, the only gear row, as ruled 2026-12-20) went in;
+items 3-5 remain.
 
 That run's BACKLOG block, none of it this book's:
 
