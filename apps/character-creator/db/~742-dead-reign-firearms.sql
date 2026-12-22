@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-dead-reign-firearms.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~742-dead-reign-firearms.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -39,4 +39,4 @@ SELECT 'all 22 gear rows are in' AS assertion, count(*) AS got, 22 AS want
   FROM gear WHERE slug IN ('ammunition-32-long', 'ammunition-38-power', 'ammunition-10mm-pistol', 'ammunition-7-5mm-rifle', 'ammunition-30-caliber-rifle', 'ammunition-50-caliber-rifle', 'ammunition-30-caliber-machine-gun', 'ammunition-50-caliber-machine-gun', 'low-caliber-pistol', 'medium-to-heavy-handgun', 'submachine-gun-dr', 'semi-automatic-shotgun', 'sawed-off-shotgun', 'izhmash-saiga-12-combat-shotgun', 'hunting-rifle', 'sniper-rifle', 'assault-rifle', 'medium-machine-gun', 'light-crossbow', 'medium-crossbow', 'spear-gun', 'modern-compound-bow') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-dead-reign-firearms.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~742-dead-reign-firearms.sql');
