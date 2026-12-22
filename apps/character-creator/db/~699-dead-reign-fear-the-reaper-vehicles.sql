@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-dead-reign-fear-the-reaper-vehicles.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~699-dead-reign-fear-the-reaper-vehicles.sql
 --
 -- Written by scripts/vessel-sql.mjs from 1 worker file(s). Every value
 -- is printable ASCII, every row cites its book, and a Main Body location
@@ -52,4 +52,4 @@ SELECT 'each main body location equals mdc_main_body' AS assertion, count(*) AS 
   WHERE v.slug IN ('scooter-moped', 'snowmobile', 'life-raft-lifeboat', 'small-canoe-kayak', 'large-canoe-rowboat', 'jet-ski', 'cabin-cruiser', 'small-sailboat', 'large-sailboat-yacht', 'cargo-freighter', 'cruise-ship-super-freighter') AND l.mdc IS NOT NULL AND v.mdc_main_body IS NOT NULL AND l.mdc <> v.mdc_main_body;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-dead-reign-fear-the-reaper-vehicles.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~699-dead-reign-fear-the-reaper-vehicles.sql');

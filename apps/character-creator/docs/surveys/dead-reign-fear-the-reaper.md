@@ -297,7 +297,7 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
-| 2026-12-21 | `pal/data/dead-reign-fear-the-reaper-vehicles` | 11 vehicles (Scooter/Moped and Snowmobile p.40; nine boats p.43-44) with 3 `vehicle_locations` rows carrying the rolled S.D.C. of the Cabin Cruiser, Small Sailboat and Large Sailboat/Yacht (`~694-`), and 1 gear row, the Motorcycle Helmet p.41 (`~695-`); vehicles +11, gear +1. The Life Raft/Lifeboat stores the raft's A.R. 7 and S.D.C. 20, the lifeboat's A.R. 8 and S.D.C. 30 are in its description. Not written: the six motorcycle types (no stats), the plates, sidecar and bike accessories (no numbers a row can use), and the p.26 Walkie-Talkie Set, Tool Box and Medical Supplies (production holds the same items). No new finding (gap 5 above). Applied `--remote` before the merge |
+| 2026-12-21 | `pal/data/dead-reign-fear-the-reaper-vehicles` | 11 vehicles (Scooter/Moped and Snowmobile p.40; nine boats p.43-44) with 3 `vehicle_locations` rows carrying the rolled S.D.C. of the Cabin Cruiser, Small Sailboat and Large Sailboat/Yacht (`~699-`), and 1 gear row, the Motorcycle Helmet p.41 (`~700-`); vehicles +11, gear +1. The Life Raft/Lifeboat stores the raft's A.R. 7 and S.D.C. 20, the lifeboat's A.R. 8 and S.D.C. 30 are in its description. Not written: the six motorcycle types (no stats), the plates, sidecar and bike accessories (no numbers a row can use), and the p.26 Walkie-Talkie Set, Tool Box and Medical Supplies (production holds the same items). No new finding (gap 5 above). Applied `--remote` before the merge |
 
 ### What remains
 
