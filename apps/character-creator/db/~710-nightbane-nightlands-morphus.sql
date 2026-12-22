@@ -3,7 +3,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration. Needs migration 068.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~695-nightbane-nightlands-morphus.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~710-nightbane-nightlands-morphus.sql
 --
 -- A --remote read on 2026-12-22 found no table named Mineral or Plant Life among
 -- the 19 production holds (173 rows, all from the core book). Three nearest names
@@ -72,4 +72,4 @@ SELECT 'no row routes anywhere' AS assertion, count(*) AS got, 0 AS want
   FROM morphus_characteristics WHERE source_book LIKE 'Nightlands p.%' AND routes IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~695-nightbane-nightlands-morphus.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~710-nightbane-nightlands-morphus.sql');

@@ -2,7 +2,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-nightbane-nightlands-talents.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~709-nightbane-nightlands-talents.sql
 --
 -- The book's New Nightbane Talents section (printed 142-143) prints six Talents.
 -- Five of them (Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear,
@@ -51,4 +51,4 @@ SELECT 'the five reprinted Talents still cite Dark Conversions' AS assertion, co
    AND name IN ('Animate Shadow', 'Darkbonds', 'Remove Facade', 'Shadows of Fear', 'Shadow Storm');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-nightbane-nightlands-talents.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~709-nightbane-nightlands-talents.sql');
