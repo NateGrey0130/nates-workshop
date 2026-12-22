@@ -7540,6 +7540,16 @@ measured**.
 low on whether it is worth building. **Ongoing cost:** while declined, the
 player adds an ability's numbers by hand from its text.
 
+**Widened 2026-12-22 to a third system.** Dead Reign Sourcebook 7: In the
+Face of Death (printed 132-139) gives its Masked Lunatic 19 super abilities,
+which are packages of attribute, S.D.C., combat and skill bonuses with
+penalties. `apps/character-creator/db/~756-dead-reign-in-the-face-of-death-super-abilities.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-powers`) stores each package
+in `description`. Two of its shapes are not in the proposal above: bonuses that
+apply only during a rage or surge, and a printed rule (132) that a character
+with several abilities takes the highest of duplicate bonuses while S.D.C.,
+attribute bonuses, attacks and penalties add up.
+
 ### F154 - low - a super ability's granted spells, psionics and P.P.E. or I.S.P. pool are prose, so a character who takes one can cast none of them
 
 Rifts Dimension Book 15: Heroes of the Megaverse, printed 53-60, has the
@@ -8370,6 +8380,48 @@ queried); the picker was not driven in a browser, because no Dead Reign class
 exists yet. **Ongoing cost:** while open, the Dead Reign bases shipped by this
 book's skill rows reach a character only through a class that names the
 skill.
+
+**Taken, 2026-12-22 (branch `pal/audit/book-ingest-audit-f178-skill-tags`),
+shape (a), and the Dead Reign half was already done.** This branch adds no data
+script, because the work landed between the finding and the taking.
+`~693-dead-reign-skill-tags.sql` (branch `pal/data/dead-reign-skill-tags`,
+applied `--remote` 2026-12-22 03:51 UTC by `data_script_runs`) appended
+`dead-reign` to every held skill on the book's list, the names equal to the
+catalog's figures included. The posture above, documentation only, is what this
+branch keeps to.
+
+- **Corrected premises, `--remote` 2026-12-22.** The skills table holds 566
+  rows: 92 with `systems` NULL and 177 naming `dead-reign`. Of the 51 skills
+  with a `dead-reign` base, none is out of reach. A Dead Reign class exists only
+  on the open branch `pal/data/dead-reign-endless-dead-packages`, not in
+  production.
+- **Checked against the book, not the script.** The list on p.192-195 was read
+  again out of the cache and matched by name: 163 of its skills are tagged, 52
+  are NULL, and one catalog row is neither, `No Hand to Hand Combat Skill`
+  (`["rifts"]`). `~693` leaves that one out on purpose: it is the absence of a
+  skill, and its row carries no bonus or note.
+- **Driven in the picker.** A clean build of the repo gives production's counts
+  (566, 177, 92), so a rebuild keeps the tag. With that branch's Wheelman and
+  Trucker loaded locally, the secondary list offers 269 skills (177 + 92).
+  Computer Repair and Locksmith can be taken as related picks, at Dead Reign's
+  30% and 35%, and `W.P. Bola`, `W.P. Net` and the Nightbane geomancy lore,
+  none of them on the Dead Reign list, are not offered.
+
+**The other games have the same gap, and each has a queued row that closes it.**
+Held skills on each book's own list, matched by name through its survey's
+renames, `--remote` 2026-12-22:
+
+| game | on the list and held | tagged | NULL | not offered | closed by |
+|---|---|---|---|---|---|
+| Splicers (p.187-188) | 145 | 36 | 51 | 58 | plan `sys-13-splicers` rows 3-6 (p.195-206) |
+| Ninjas & Superspies (p.36) | 119 | 15 | 43 | 61 | plan `sys-14-ninjas-and-superspies` rows 3-4 |
+| Beyond the Supernatural (p.30-31) | 108 | 25 | 48 | 35 | plan `sys-16-bts` rows 3-4 (p.37-42) |
+
+Of the 79 skills with a `ninjas-and-superspies` base, 45 are not offered yet;
+for the other two games it is none. Nothing is written here for the three,
+because a second script would duplicate those rows. The rule for who keeps the
+list is the one those plans already follow: the row that imports a book's skill
+list tags the held ones.
 
 ### F179 - low - a creature that fights as a base type rolled on percentile has no shape, so a rolled Pretty Zombie copies into a campaign with no attacks and no combat bonuses
 
