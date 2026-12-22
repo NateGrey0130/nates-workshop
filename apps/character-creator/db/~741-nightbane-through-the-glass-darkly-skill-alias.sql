@@ -20,7 +20,7 @@
 -- No skill_system_bases row: the base and per-level figures do not differ.
 -- The held row's own figures and citation are untouched.
 --
--- A SEPARATE FILE, sorted after the generated ~694, because rows-sql.mjs
+-- A SEPARATE FILE, sorted after the generated ~740, because rows-sql.mjs
 -- writes only INSERT OR IGNORE catalog rows. It sorts after
 -- zzzzzzzzzzzzzzzz-tag-skill-systems.sql, which sets systems on a clean
 -- build, so the tag is not undone by a rebuild; the tag is appended to the
