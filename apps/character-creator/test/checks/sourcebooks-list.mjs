@@ -41,6 +41,25 @@ export function run() {
     list.missing.every((m) => !slugs.includes(m.slug)), list.missing.filter((m) => slugs.includes(m.slug)).map((m) => m.slug).join());
   check('the missing list is the wanted file less the listed books',
     list.missing.length === wanted.filter((w) => !slugs.includes(w.slug)).length, String(list.missing.length));
+  // The grouping (apps/sourcebooks/palladium/series.json): every book placed,
+  // in a group the page draws, and a numbered series in number order. Checked
+  // on books whose place will not move, so a rule list that matched nothing,
+  // or put everything in its catch-all, cannot pass.
+  const bySlug = Object.fromEntries(list.books.map((b) => [b.slug, b]));
+  const drawn = new Set(list.groups.flatMap((g) => g.series.map((s) => `${g.system}\n${s}`)));
+  check('every listed book has a game system and a series the page draws',
+    list.books.every((b) => drawn.has(`${b.system}\n${b.series}`)),
+    list.books.filter((b) => !drawn.has(`${b.system}\n${b.series}`)).map((b) => b.slug).join());
+  check('series.json places known books: Triax is Rifts World Book 5, Wormwood Dimension Book 1, Bionics Sourcebook 5, Old Ones Palladium Fantasy book 2, Aliens Unlimited a Heroes Unlimited supplement',
+    bySlug.triax?.series === 'World Books' && bySlug.triax.number === 5 && bySlug.triax.short === 'Triax and the NGR'
+      && bySlug.ww?.series === 'Dimension Books' && bySlug.ww.number === 1
+      && bySlug.bionics?.series === 'Sourcebooks' && bySlug.bionics.number === 5
+      && bySlug['old-ones']?.system === 'Palladium Fantasy' && bySlug['old-ones'].number === 2
+      && bySlug['aliens-unlimited']?.system === 'Heroes Unlimited' && bySlug['aliens-unlimited'].series === 'Supplements',
+    JSON.stringify(['triax', 'ww', 'bionics', 'old-ones', 'aliens-unlimited'].map((s) => [bySlug[s]?.series, bySlug[s]?.number])));
+  const worldBooks = list.books.filter((b) => b.series === 'World Books').map((b) => b.number);
+  check('the World Books are listed in number order, 2 before 10',
+    worldBooks.length > 10 && worldBooks.every((x, i) => i === 0 || worldBooks[i - 1] < x), worldBooks.join());
   const why = stale('palladium');
   check('apps/sourcebooks/palladium/books.json is a fresh build (run node scripts/sourcebooks.mjs after a book PR moves a survey)',
     why === null, why || '');
