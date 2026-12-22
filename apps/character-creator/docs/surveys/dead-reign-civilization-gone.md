@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 1: Civilization Gone — survey
 
-**Status:** `importing` — madman and villain templates, 15 Survivor occupation packages (bandit, raider, Street Gang Protector), a 16-entry phobia/obsession table, illness penalties, 3 new zombies, 9 small weapons and about 25 home-search and camp tables; no new O.C.C. or skill; the 3 zombies imported. (2026-12-21)
+**Status:** `importing` — madman and villain templates, 15 Survivor occupation packages (bandit, raider, Street Gang Protector), a 16-entry phobia/obsession table, illness penalties, 3 new zombies, 9 small weapons and about 25 home-search and camp tables; no new O.C.C. or skill; the 3 zombies and 7 of the 9 weapons imported (the other 2 reuse held rows). (2026-12-21)
 
-**Rows citing this book:** creatures 3
+**Rows citing this book:** gear 7, creatures 3
 
 Slug `dead-reign-civilization-gone`. Cached from `Dead Reign - Civilization
 Gone.pdf` (the manifest names it `DeadReign-CivilizationGone.pdf`), 66 PDF
@@ -389,3 +389,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-civilization-gone registered in books.json, cache verified, survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-civilization-gone-zombies` | the Juggernaut, Trash Crawler and Pretty Zombie (printed 39-43) as 3 `dead-reign` creatures with 11 attacks (`~687-`) and 24 body locations (`~688-`); creatures citing this book 0 to 3; applied `--remote` before the merge. The Pretty Zombie's base-type attacks are prose: BOOK-INGEST-AUDIT.md F179 |
+| 2026-12-21 | `pal/data/dead-reign-civilization-gone-weapons` | 7 small weapons (printed 53-55) as `dead-reign` gear (`~689-`): large pocket knife, sword cane, heavy walking stick, cricket bat, medium crowbar, ball-peen hammer, pocket knife (slug `pocket-knife-dr`); brass knuckles, sap gloves (as Slap Glove), machete and short sword skipped as held heroes-unlimited/nightbane rows a dead-reign character reaches; gear citing this book 0 to 7; applied `--remote` before the merge. No app gap found |
