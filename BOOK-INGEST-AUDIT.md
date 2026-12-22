@@ -8390,3 +8390,53 @@ from the code, not driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. rolls the base type and copies its
 attacks by hand.
+
+### F180 - low - a skill whose percentage depends on how it was taken has one base, so Mystic China's Chinese Language & Literacy holds its O.C.C. stage for every character
+
+Mystic China, printed 11, prints Chinese Language & Literacy in four stages:
+Stage 1 at 40% +5% when taken as a secondary skill, Stage 2 at 55% +5% as an
+O.C.C. skill or for a native speaker, Stages 3 and 4 at 60% +5% once a
+qualifying lore skill is also held. A `skills` row has one `base` and one
+`per_level`, and `skill_system_bases` varies them by game, not by how the
+character took the skill. So
+`apps/character-creator/db/~694-mystic-china-skills.sql` (branch
+`pal/data/mystic-china-skills`) stores Stage 2 as the base and the other three
+stages in the row's `note`. A character who takes it as a secondary skill is
+shown 55% where the book gives 40%, and nothing advances a character to
+Stage 3 or 4. How many other held skills print a secondary-skill or staged
+figure is **not measured**.
+
+**Proposal:** none to build now. If wanted, an optional per-row override keyed
+on the grant kind (O.C.C., related, secondary), read where `skill-base.js`
+resolves a base, with the stages beyond as a note.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script above and `apps/character-creator/js/skill-base.js`,
+read 2026-12-22; reasoned from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player taking it as a secondary skill
+corrects the percentage by hand.
+
+### F181 - low - a level bonus the player chooses among has no shape, so W.P. Weapon Improvisation's strike-or-parry and throw-or-entangle bonuses are notes the sheet never adds
+
+Mystic China, printed 13, gives W.P. Weapon Improvisation a first-level bonus
+of the player's choice (+1 to strike, parry, damage, entangle or throw) and,
+at later levels, "+1 to strike or parry" and "+1 to throw or entangle". A
+`level_bonuses` entry is either a fixed `combat` object under an
+`applies_when` condition, which `skillConditionalBonuses` in
+`apps/character-creator/js/combine.js` totals, or a `note`, which
+`skillLevelNotes` lists as text; nothing records a choice. So
+`apps/character-creator/db/~694-mystic-china-skills.sql` (branch
+`pal/data/mystic-china-skills`) stores the fixed damage bonuses as
+`combat` and every choice as a `note`, and the sheet totals only the damage.
+Whether any other held W.P. prints a choice of bonus is **not measured**.
+
+**Proposal:** none to build now. If wanted, a `choose` key on a level entry
+(the options and the count) settled once per character and stored with its
+skills, the way a banked pick is.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the script and `combine.js` above, read 2026-12-22; reasoned
+from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player adds the chosen bonuses by hand.
