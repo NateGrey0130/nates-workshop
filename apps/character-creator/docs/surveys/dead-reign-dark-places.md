@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 2: Dark Places — survey
 
-**Status:** `importing` — the first two zombies (Bug Boy, Worm Meat) and their S.D.C. by location are in (2026-12-21); Sewer Crawler, the Impersonator and the animals follow. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — all four zombies (Bug Boy, Worm Meat, Sewer Crawler, Impersonator) and their S.D.C. by location are in (2026-12-21); the animals follow, and the Blow Fish note waits on a core Sloucher row. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** creatures 2
+**Rows citing this book:** creatures 4
 
 Slug `dead-reign-dark-places`. Cached 2026-12-20, 66 PDF pages, **text layer**.
 Copyright 2009; the copyright page (printed 2) prints PDF Edition - September
@@ -216,6 +216,7 @@ What is deliberately left, with the reason for each:
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-a` | 2 creatures (Bug Boy p.14-19, Worm Meat p.19-23), 8 attacks and 16 `creature_locations` rows (`~689-`, `~690-`); creatures +2. The Revulsion Reaction, pest, infection-symptom and permanent side-effect tables ride as facts in `natural_abilities`: no new finding, the shape of `BOOK-INGEST-AUDIT.md` F147 (a roll table has no catalog home). Applied `--remote` before the merge |
+| 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-b` | 2 creatures (Sewer Crawler p.23-25, Impersonator Zombie R.C.C. p.25-28, stored as a creature per *Classes*), 8 attacks and 16 `creature_locations` rows (`~692-`, `~693-`); creatures +2. The Blow Fish (p.28) gets no row: it is a modifier on the core Sloucher, and no Sloucher row exists in the repo yet, so its note waits for that row. No new finding: nothing in this batch needs the app to change. Applied `--remote` before the merge |
 
 ### What remains
 
@@ -238,4 +239,4 @@ BACKLOG       rows an importer created and nobody finished
 ```
 
 None of it belongs to this book, which had no rows on that date. Since
-2026-12-21 it cites 2 creatures (the *Ledger*); the counts above are not re-run.
+2026-12-21 it cites 4 creatures (the *Ledger*); the counts above are not re-run.
