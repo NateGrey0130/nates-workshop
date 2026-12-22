@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~756-splicers-skill-tags-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~758-splicers-skill-tags-b.sql
 --
 -- Splicers (2004) lists its skills on p.187-188 (cache p188-p189, page_offset
 -- 1). This batch is every skill whose description starts on p.195-202: Trap &
@@ -16,7 +16,7 @@
 --
 -- Diffed against production on 2026-12-22 (catalog-diff.mjs --remote --table
 -- skills --compare base,per_level): 73 names, 10 true gaps added by
--- ~755-splicers-new-skills-b.sql, 62 held rows, and Horsemanship: Racing, which
+-- ~757-splicers-new-skills-b.sql, 62 held rows, and Horsemanship: Racing, which
 -- is no skill of its own here (below). Seven of the 62 are held under another
 -- name: Trap & Mine Detection as Trap/Mine Detection, Card Shark as Cardsharp,
 -- Gambling as Gambling (Standard), Breaking Horses as Breaking/Taming Wild
@@ -127,4 +127,4 @@ SELECT 'fifteen splicers skill_system_bases rows' AS assertion, count(*) AS got,
    'Research', 'Horsemanship: General', 'Boat: Paddle Types/Canoe/Kayak', 'Trick Riding', 'Preserve Food');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~756-splicers-skill-tags-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~758-splicers-skill-tags-b.sql');
