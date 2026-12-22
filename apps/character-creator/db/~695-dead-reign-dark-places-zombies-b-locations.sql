@@ -5,7 +5,7 @@
 -- after the bestiary script that writes the two creatures, because each row
 -- references creatures(slug).
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~693-dead-reign-dark-places-zombies-b-locations.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~695-dead-reign-dark-places-zombies-b-locations.sql
 --
 -- Every part the book prints, in printed order (ordinal), Main Body included;
 -- the creature row's own sdc is the same Main Body figure. A paired part's
@@ -46,4 +46,4 @@ SELECT 'the Main Body matches the creature sdc' AS assertion, count(*) AS got, 2
  WHERE l.creature_slug IN ('sewer-crawler', 'impersonator-zombie') AND l.location = 'Main Body' AND l.sdc = c.sdc;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~693-dead-reign-dark-places-zombies-b-locations.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~695-dead-reign-dark-places-zombies-b-locations.sql');

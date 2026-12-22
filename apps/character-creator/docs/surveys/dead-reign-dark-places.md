@@ -216,7 +216,7 @@ What is deliberately left, with the reason for each:
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-a` | 2 creatures (Bug Boy p.14-19, Worm Meat p.19-23), 8 attacks and 16 `creature_locations` rows (`~689-`, `~690-`); creatures +2. The Revulsion Reaction, pest, infection-symptom and permanent side-effect tables ride as facts in `natural_abilities`: no new finding, the shape of `BOOK-INGEST-AUDIT.md` F147 (a roll table has no catalog home). Applied `--remote` before the merge |
-| 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-b` | 2 creatures (Sewer Crawler p.23-25, Impersonator Zombie R.C.C. p.25-28, stored as a creature per *Classes*), 8 attacks and 16 `creature_locations` rows (`~692-`, `~693-`); creatures +2. The Blow Fish (p.28) gets no row: it is a modifier on the core Sloucher, and no Sloucher row exists in the repo yet, so its note waits for that row. No new finding: nothing in this batch needs the app to change. Applied `--remote` before the merge |
+| 2026-12-21 | `pal/data/dead-reign-dark-places-zombies-b` | 2 creatures (Sewer Crawler p.23-25, Impersonator Zombie R.C.C. p.25-28, stored as a creature per *Classes*), 8 attacks and 16 `creature_locations` rows (`~694-`, `~695-`); creatures +2. The Blow Fish (p.28) gets no row: it is a modifier on the core Sloucher, and no Sloucher row exists in the repo yet, so its note waits for that row. No new finding: nothing in this batch needs the app to change. Applied `--remote` before the merge |
 
 ### What remains
 
