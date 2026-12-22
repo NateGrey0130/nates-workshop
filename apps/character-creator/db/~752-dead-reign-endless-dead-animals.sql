@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~750-dead-reign-endless-dead-animals.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~752-dead-reign-endless-dead-animals.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -56,4 +56,4 @@ SELECT 'the creatures carry 15 attacks' AS assertion, count(*) AS got, 15 AS wan
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('alligator', 'black-bear-dead-reign', 'grizzly-bear-dead-reign', 'cougar', 'wild-boar', 'wolf');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~750-dead-reign-endless-dead-animals.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~752-dead-reign-endless-dead-animals.sql');
