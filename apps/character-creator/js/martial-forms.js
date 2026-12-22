@@ -197,8 +197,9 @@ export function martialArtsFindings({ cls, held, catalog, attributes, system }) 
 // What is chosen rides in `characters.powers` (ruling of 2026-12-20) as
 // { type: 'martial_art', name, form }: `form` is the held form the pick is
 // listed under, `pick: 'class'` marks one drawn from the class's extra, and
-// `granted: true` an automatic one. Only the level-1 picks are read here; the
-// later levels' are banked by another row.
+// `granted: true` an automatic one. The validator reads the level-1 picks;
+// the later levels' are banked (martialPowerGrantsFor, below) and carry
+// `gained_at_level` when claimed.
 
 const EVIL_ALIGNMENTS = ['miscreant', 'aberrant', 'diabolic'];
 /** True for the three evil alignments (Palladium p23; js/rules.js). */
@@ -281,6 +282,41 @@ export function martialPowerBuckets({ cls, held, formCatalog, system, level = 1 
         : [...new Set(forms.flatMap(({ row }) => formPowerCategories(row)))] });
   }
   return out;
+}
+
+// ---------- Martial Art Powers at later levels (plan sys-04 row 13) ----------
+//
+// A form's `power_picks` past level 1 and the class's `extra_power_picks` are
+// BANKED on a level-up, as a Talent is (ruled 2026-12-20; the option not taken
+// was picks at creation only), and claimed on the sheet. Each level's buckets
+// are the level-1 shape read at that level, one grant per bucket, `slot` its
+// place among that level's buckets so two grants at one level stay apart.
+// `form` is the held form the bucket belongs to, null for the class's extra;
+// `categories` are frozen with the grant, as a spell grant's levels are.
+// Level 1 is never here: those picks are the wizard's.
+
+/**
+ * The Martial Art Power grants the levels after `fromLevel`, up to and
+ * including `toLevel`, earn: `[{ level, slot, count, kind, categories, form }]`.
+ */
+export function martialPowerGrantsFor({ cls, held, formCatalog, system, fromLevel, toLevel }) {
+  const out = [];
+  for (let level = Math.max(2, fromLevel + 1); level <= toLevel; level++) {
+    martialPowerBuckets({ cls, held, formCatalog, system, level }).forEach((b, slot) => {
+      out.push({ level, slot, count: b.count, kind: 'martial_art_power', categories: b.categories, form: b.form });
+    });
+  }
+  return out;
+}
+
+/**
+ * The bucket a banked grant spends as, for powerRefusal: its own frozen
+ * categories and form, labelled the way the level-1 buckets are.
+ */
+export function bucketOfGrant(g, cls) {
+  return { key: g?.form ? 'form:' + norm(g.form) : 'class', form: g?.form || null,
+    label: g?.form || `${cls?.name || 'The class'}'s extra`, count: g?.count ?? 0,
+    categories: (Array.isArray(g?.categories) ? g.categories : []).map(norm) };
 }
 
 /**

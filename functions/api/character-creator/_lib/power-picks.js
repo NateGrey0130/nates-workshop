@@ -21,6 +21,30 @@ import { categoryAllows, categoryLabel, abilityLevelGrants } from '../../../../a
 import { spellLevelsForGrant, psionicCategoriesForGrant, spellNamesForGrant, grantNote,
          spellGrantsFor, psionicGrantsFor, talentGrantsFor, talentPurchaseGrantsFor, spellTraditionsAllowed,
          spellTraditionAllowed } from './leveling.js';
+import { martialPowerGrantsFor, bucketOfGrant, powerRefusal, listedUnder, classForms }
+  from '../../../../apps/character-creator/js/martial-forms.js';
+
+// The `martial_art_forms` rows a character's held list names, with what a
+// Martial Art Power grant is built from (plan sys-04 row 13). [] without a
+// query when nothing is held.
+async function loadHeldFormRows(env, held) {
+  const names = [...new Set((Array.isArray(held) ? held : []).map((e) => e?.name)
+    .filter((n) => typeof n === 'string' && n.trim()))];
+  return selectInChunks(names, (batch) => env.DB.prepare(
+    `SELECT name, system, exclusive, power_categories, power_picks
+       FROM martial_art_forms WHERE name IN (${batch.map(() => '?').join(', ')})`
+  ).bind(...batch));
+}
+
+// What powerGrantsFor and resolvePowerPicks need to know about a character's
+// martial art forms: null for a class that studies none, which banks and
+// spends no Martial Art Power.
+export async function martialContext(env, cls, character, system) {
+  if (!classForms(cls)) return null;
+  const held = Array.isArray(character?.martial_arts) ? character.martial_arts : [];
+  return { cls, held, formCatalog: await loadHeldFormRows(env, held), system: cls?.system ?? system ?? null,
+    alignment: character?.bio?.alignment ?? null };
+}
 
 export async function listPendingPowers(env, characterId) {
   // No catch here. An earlier version swallowed failures into an empty list to
@@ -47,7 +71,9 @@ export async function listPendingPowers(env, characterId) {
     traditions: r.spell_traditions ? safeParse(r.spell_traditions) : null,
     categories: r.categories ? safeParse(r.categories) : null,
     from: r.from_names ? safeParse(r.from_names) : null,
-    note: r.note ?? null,
+    // A Martial Art Power grant's `note` is the held form it belongs to, NULL
+    // for the class's extra (powerGrantsFor below), and travels as `form`.
+    ...(r.kind === 'martial_art_power' ? { form: r.note ?? null, note: null } : { note: r.note ?? null }),
   }));
 }
 
@@ -72,7 +98,11 @@ export function insertPowerGrantStatements(env, characterId, grants, { ifLevel =
 // The cap is resolved HERE rather than at spend time, because it depends on the
 // level that earned the grant and that is the only moment both facts are in
 // hand.
-export function powerGrantsFor(cls, fromLevel, toLevel) {
+//
+// `martial` (martialContext above) adds the Martial Art Power picks the held
+// forms and the class grant at each level crossed. Without it none are
+// built: the callers that pass none never banked them.
+export function powerGrantsFor(cls, fromLevel, toLevel, martial = null) {
   const out = [];
   const spells = spellGrantsFor(cls, fromLevel, toLevel);
   if (spells.applicable && !spells.unknown) {
@@ -135,6 +165,16 @@ export function powerGrantsFor(cls, fromLevel, toLevel) {
     out.push({ level: g.level, slot: g.slot, count: g.count, kind: 'ability', spell_levels: null,
                traditions: null, categories: null, from: g.from, note: g.note ?? null });
   }
+  // Martial Art Powers past level 1 (plan sys-04 row 13). NO NEW COLUMN
+  // (migration 100): the bucket's categories ride in `categories`, and the
+  // held form it belongs to in `note`, which listPendingPowers hands back as
+  // `form`. Spent into `powers` as type 'martial_art', as the level-1 picks are.
+  if (martial) {
+    for (const g of martialPowerGrantsFor({ ...martial, cls, fromLevel, toLevel })) {
+      out.push({ level: g.level, slot: g.slot, count: g.count, kind: 'martial_art_power', spell_levels: null,
+                 traditions: null, categories: g.categories, from: null, form: g.form, note: g.form ?? null });
+    }
+  }
   return out;
 }
 
@@ -153,7 +193,10 @@ export function powerGrantsFor(cls, fromLevel, toLevel) {
 // fit and together do not are not half-allowed. `null` pays for nothing.
 // `ppeSpent` comes back as what the purchases cost, for the caller to add to
 // `ppe_base_spent` in the same batch that stores the Talents.
-export async function resolvePowerPicks(env, { picks, grants, existingPowers, existingAbilities = [], system, ppeAvailable = null }) {
+//
+// `martial` (martialContext) is what a Martial Art Power pick is judged with:
+// the held forms and the alignment. Without it every such pick is refused.
+export async function resolvePowerPicks(env, { picks, grants, existingPowers, existingAbilities = [], system, ppeAvailable = null, martial = null }) {
   const errors = [];
   const chosen = [];
   // Class abilities picked from a levelled group (F116). Returned apart from
@@ -185,6 +228,7 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
   const catFor = new Map(grants.map((g) => [key(g.kind, g.level, g.slot), g.categories]));
   const fromFor = new Map(grants.map((g) => [key(g.kind, g.level, g.slot), g.from]));
   const tradFor = new Map(grants.map((g) => [key(g.kind, g.level, g.slot), g.traditions]));
+  const grantFor = new Map(grants.map((g) => [key(g.kind, g.level, g.slot), g]));
 
   const names = [...new Set(picks.map((p) => String(p?.name || '').trim()).filter(Boolean))];
   const catalog = await loadPowerCatalog(env, names, system);
@@ -199,11 +243,13 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
     const kind = pick?.kind === 'psionic' ? 'psionic'
       : pick?.kind === 'talent' ? 'talent'
       : pick?.kind === 'talent_purchase' ? 'talent_purchase'
-      : pick?.kind === 'ability' ? 'ability' : 'spell';
+      : pick?.kind === 'ability' ? 'ability'
+      : pick?.kind === 'martial_art_power' ? 'martial_art_power' : 'spell';
     // A purchase YIELDS a Talent, so it reads the Talent catalog and passes the
     // Talent gates; only the grant it consumes and the price differ.
     const isTalent = kind === 'talent' || kind === 'talent_purchase';
-    const what = kind === 'talent_purchase' ? 'Talent purchase' : kind;
+    const what = kind === 'talent_purchase' ? 'Talent purchase'
+      : kind === 'martial_art_power' ? 'Martial Art Power' : kind;
     const level = Number(pick?.granted_at_level);
     const slot = Number.isFinite(Number(pick?.slot)) ? Number(pick.slot) : 0;
     if (!name) { errors.push('A pick has no name'); continue; }
@@ -238,6 +284,34 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
     }
     if (held.has(name.toLowerCase())) {
       errors.push(`${name} is already known — a power is learned once`);
+      continue;
+    }
+    // A MARTIAL ART POWER banked at a later level (plan sys-04 row 13), judged
+    // by the gates the level-1 picks pass (js/martial-forms.js powerRefusal):
+    // the grant's frozen categories, a kata's own form, `min_level` against
+    // the level the grant is from, and the evil-only powers. Stored as the
+    // wizard stores a level-1 pick, under the form it is listed with.
+    if (kind === 'martial_art_power') {
+      const row = catalog.martial.get(name.toLowerCase());
+      if (!row) {
+        errors.push(`${name} is not in the Martial Art Power catalog`);
+        continue;
+      }
+      if (!martial) {
+        errors.push(`${name}: this character studies no martial art form`);
+        continue;
+      }
+      const bucket = bucketOfGrant(grantFor.get(k), martial.cls);
+      const why = powerRefusal(row, bucket, { held: martial.held, alignment: martial.alignment, level });
+      if (why) { errors.push(why); continue; }
+      room.set(k, room.get(k) - 1);
+      spent.set(k, (spent.get(k) || 0) + 1);
+      held.add(name.toLowerCase());
+      chosen.push({ type: 'martial_art', name: row.name,
+        form: listedUnder(row, bucket, martial), category: row.category ?? null,
+        cost: Number.isInteger(row.chi_cost) ? row.chi_cost : null,
+        ...(row.chi_note ? { cost_note: row.chi_note } : {}),
+        ...(bucket.form ? {} : { pick: 'class' }), gained_at_level: level, slot });
       continue;
     }
     const row = catalog[isTalent ? 'talent' : kind].get(name.toLowerCase());
@@ -379,7 +453,7 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
 // filters per character instead — the audit validates characters from several
 // campaigns against one load. Rows keep their `system` column either way.
 export async function loadPowerCatalog(env, names, system) {
-  const empty = { spell: new Map(), psionic: new Map(), super: new Map(), talent: new Map() };
+  const empty = { spell: new Map(), psionic: new Map(), super: new Map(), talent: new Map(), martial: new Map() };
   if (!names.length) return empty;
   // Chunked: D1 binds at most 100 parameters per statement, and a high-level
   // caster holds more than a hundred spells - which is exactly the character
@@ -388,12 +462,13 @@ export async function loadPowerCatalog(env, names, system) {
   const psionics = [];
   const supers = [];
   const talents = [];
+  const martial = [];
   for (const batch of chunks(names)) {
     const placeholders = batch.map(() => '?').join(', ');
     // NO `description` on the super-ability row, for the reason the block
     // comment above gives about the other two: the descriptions are 994KB
     // across 364 rows and the validator needs a name and a tier.
-    const [s, p, a, t] = await env.DB.batch([
+    const [s, p, a, t, m] = await env.DB.batch([
       env.DB.prepare(
         `SELECT name, level, ppe, ppe_note, system, tradition FROM spells WHERE name COLLATE NOCASE IN (${placeholders})`
       ).bind(...batch),
@@ -412,11 +487,18 @@ export async function loadPowerCatalog(env, names, system) {
                 form_required, prerequisite, system
            FROM talents WHERE name COLLATE NOCASE IN (${placeholders})`
       ).bind(...batch),
+      // What powerRefusal gates a Martial Art Power on, and the Chi cost the
+      // stored pick carries (plan sys-04 row 13).
+      env.DB.prepare(
+        `SELECT name, category, polarity, chi_cost, chi_note, form, alignment, min_level, system
+           FROM martial_art_powers WHERE name COLLATE NOCASE IN (${placeholders})`
+      ).bind(...batch),
     ]);
     if (s.results?.length) spells.push(...s.results);
     if (p.results?.length) psionics.push(...p.results);
     if (a.results?.length) supers.push(...a.results);
     if (t.results?.length) talents.push(...t.results);
+    if (m?.results?.length) martial.push(...m.results);
   }
   // A NULL system is unrestricted, which is how every picker already reads it.
   const keep = (r) => !system || !r.system || r.system === system;
@@ -429,6 +511,7 @@ export async function loadPowerCatalog(env, names, system) {
   for (const r of applyPsionicCosts(psionics.filter(keep), costs)) empty.psionic.set(r.name.toLowerCase(), r);
   for (const r of supers.filter(keep)) empty.super.set(r.name.toLowerCase(), r);
   for (const r of talents.filter(keep)) empty.talent.set(r.name.toLowerCase(), r);
+  for (const r of martial.filter(keep)) empty.martial.set(r.name.toLowerCase(), r);
   return empty;
 }
 

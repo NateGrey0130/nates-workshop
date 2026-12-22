@@ -242,7 +242,7 @@ async function load() {
     C.nextThreshold = res.next_threshold ?? null;
     C.levelUpReady = !!res.level_up_ready;
 
-    const [journal, catalog, catalogs, me, , bioERules] = await Promise.all([
+    const [journal, catalog, catalogs, me, , bioERules, martialRules] = await Promise.all([
       api(`journal?campaign_id=${C.data.campaign_id}&character_id=${id}&include_campaign=1`),
       api('items?system=' + encodeURIComponent(C.data.campaign_system)),
       // The skill picker needs the catalog to offer choices and to show what a
@@ -274,8 +274,15 @@ async function load() {
           .then(([rules, builder]) => ({ ...rules, constructLabel: builder.constructLabel }))
           .catch(() => null)
         : null),
+      // A banked Martial Art Power is offered by the gates the server judges it
+      // by, js/martial-forms.js powerRefusal (plan sys-04 row 13): one rule,
+      // imported, rather than a copy in this file. Only when one is banked.
+      ((res.pending_powers || []).some((g) => g.kind === 'martial_art_power')
+        ? import('/apps/character-creator/js/martial-forms.js').catch(() => null)
+        : null),
     ]);
     C.bioERules = bioERules;
+    C.martialRules = martialRules;
     if (me) C.me = me.email ?? null;
     C.journal = journal.entries; C.catalog = catalog.items;
     // THIS CHARACTER'S GAME MAY PRINT DIFFERENT PERCENTAGES
@@ -299,6 +306,7 @@ async function load() {
     C.psiCatalog = catalogs.psionics || [];
     // `|| []` for a browser holding a warm 304 from before Talents existed.
     C.talentCatalog = catalogs.talents || [];
+    C.martialPowerCatalog = catalogs.martialArtPowers || [];
     // An inventory row stores enchantment SLUGS; without the definitions a
     // slug renders as a slug.
     C.enchantCatalog = catalogs.enchantments || [];
@@ -3728,6 +3736,9 @@ function pendingPowersPanel() {
     // character already holds. Left to the code below it would be offered the
     // psionic catalog filtered by that list - an empty select nobody could clear.
     if (g.kind === 'ability') return abilityPickRows(g);
+    // A MARTIAL ART POWER banked at a later level (plan sys-04 row 13): its own
+    // catalog and its own gates, or it would be offered psionic powers.
+    if (g.kind === 'martial_art_power') return martialPickRows(g, held);
     const isSpell = g.kind === 'spell';
     const isPurchase = g.kind === 'talent_purchase';
     // A banked Talent row offered PSIONIC powers before #1094, being two-way.
@@ -3780,6 +3791,36 @@ function pendingPowersPanel() {
       <button class="btn btn-sm btn-ghost" onclick="C.claimingPowers = false; render()">Later</button>
     </div>
   </div>`;
+}
+
+// The selects for one banked Martial Art Power grant: the catalog's powers of
+// this game the character does not hold, less every one powerRefusal refuses
+// for the grant's frozen categories and form at the level it is from, which is
+// what resolvePowerPicks will refuse too. Nothing is offered when the module
+// did not load, and the row says so rather than showing an empty picker.
+function martialPickRows(g, held) {
+  const rules = C.martialRules;
+  const bucket = rules ? rules.bucketOfGrant(g, C.cls) : null;
+  const opts = { held: C.data.martial_arts || [], alignment: C.data.bio?.alignment ?? null,
+    level: g.granted_at_level };
+  const pool = !bucket ? [] : (C.martialPowerCatalog || [])
+    .filter((x) => !held.has(String(x.name).toLowerCase()))
+    .filter((x) => !x.system || x.system === C.data.campaign_system)
+    .filter((x) => rules.powerRefusal(x, bucket, opts) === '');
+  const cap = bucket
+    ? `${bucket.label}: ${bucket.categories.map(rules.powerCategoryLabel).join(', ') || 'no category'}`
+    : 'the martial-arts rules did not load; reload the sheet';
+  return Array.from({ length: g.count }, (_, i) => `
+      <div class="rowline">
+        <span class="muted small">Level ${g.granted_at_level}</span>
+        <select id="claim-power-martial_art_power-${g.granted_at_level}-${g.slot ?? 0}-${i}"
+          data-level="${g.granted_at_level}" data-slot="${g.slot ?? 0}" data-kind="martial_art_power">
+          <option value="">— not yet —</option>
+          ${pool.map((x) => `<option value="${escHtml(x.name)}">${escHtml(x.name)}${
+            Number.isInteger(x.chi_cost) ? ` (${x.chi_cost} Chi)` : ''}</option>`).join('')}
+        </select>
+        <span class="muted small">a Martial Art Power, from ${escHtml(cap)}</span>
+      </div>`).join('');
 }
 
 // The selects for one banked class-ability grant. The option's own description

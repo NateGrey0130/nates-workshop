@@ -22,7 +22,7 @@ import { diceBounds } from '../../../../../apps/character-creator/js/dice.js';
 import { insertGrantStatements, LEVEL_GUARD, remainingGrants, resolvePicks, mergePicked, pickErrors, pooledSkillAllowance } from '../../_lib/skill-picks.js';
 import { loadSystemBases, systemForCharacter } from '../../_lib/system-bases.js';
 import { powerGrantsFor, resolvePowerPicks, remainingPowerGrants, insertPowerGrantStatements,
-         powerPickErrors } from '../../_lib/power-picks.js';
+         powerPickErrors, martialContext } from '../../_lib/power-picks.js';
 import { validateCharacter, loadSkillCategories, loadBioERows } from '../../_lib/validate-character.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 
@@ -170,7 +170,11 @@ export async function onRequestPost({ request, env, params }) {
   // Spells and psionic powers the crossed levels earn. Same shape as the skill
   // grants above and banked the same way, but validated against the cap the
   // granting level carries rather than against a category list.
-  const powerGrants = powerGrantsFor(cls, character.level, toLevel);
+  // The Martial Art Power picks the held forms and the class grant at the
+  // levels crossed bank here too (plan sys-04 row 13); null for a class that
+  // studies no form, which reads no form row.
+  const martial = await martialContext(env, cls, character, null);
+  const powerGrants = powerGrantsFor(cls, character.level, toLevel, martial);
   // loadCharacter does not join campaigns, so the system has to be fetched.
   // Without it the catalog filter is a silent no-op and a Rifts caster can
   // learn a Palladium-only spell - the kind of permissiveness that looks
@@ -194,6 +198,11 @@ export async function onRequestPost({ request, env, params }) {
   // the stored character, and that is the banked-picks endpoint's job alone.
   if (Array.isArray(b.power_picks) && b.power_picks.some((p) => p?.kind === 'ability')) {
     return json({ error: 'A class ability pick is chosen from the banked picks, after the level-up' }, 400);
+  }
+  // So is a Martial Art Power (plan sys-04 row 13): the level-up dialog offers
+  // none, and the sheet's banked-picks panel is the one place that judges it.
+  if (Array.isArray(b.power_picks) && b.power_picks.some((p) => p?.kind === 'martial_art_power')) {
+    return json({ error: 'A Martial Art Power is chosen from the banked picks, after the level-up' }, 400);
   }
   if (powerGrants.length && Array.isArray(b.power_picks) && b.power_picks.length) {
     const resolved = await resolvePowerPicks(env, {

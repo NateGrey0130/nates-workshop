@@ -2527,23 +2527,27 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   // yet. So the forms are held by a fixture class that studies two, from two
   // fixture catalog rows, all three removed again below.
   const maMd = ['---', 'id: ma-probe', 'name: MA Probe', 'system: ninjas-and-superspies', 'source_book: fixture',
-    'category: occ', 'tags: []', 'martial_arts: { forms: 2, from: any, extra_power_picks: { 1: 1 } }',
+    'category: occ', 'tags: []',
+    'martial_arts: { forms: 2, from: any, extra_power_picks: { 1: 1, 3: { count: 1, categories: [zenjoriki] } } }',
     '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
   const maFixture = join(state, 'ma-fixture.sql');
   writeFileSync(maFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
     + "VALUES ('ma-probe', 'MA Probe', 'ninjas-and-superspies', 'published', '" + maMd.replace(/'/g, "''")
     + "', 'regression', datetime('now'));\n"
     + "INSERT INTO martial_art_forms (name, system, years, secondary_years, power_categories, power_picks, source, source_book) VALUES "
-    + "('Tai-Chi Ch''uan', 'ninjas-and-superspies', 4, 2, '[\"atemi\",\"chi_mastery\"]', '{\"1\":3}', 'regression', 'fixture'), "
+    + "('Tai-Chi Ch''uan', 'ninjas-and-superspies', 4, 2, '[\"atemi\",\"chi_mastery\"]', '{\"1\":3,\"3\":1}', 'regression', 'fixture'), "
     + "('Jujitsu', 'ninjas-and-superspies', 3, 2, NULL, NULL, 'regression', 'fixture');\n"
     // Row 11's fixture powers: three Atemi, one of them evil-only, and Chi
-    // Mastery's automatic Chi Awareness, granted with the category.
+    // Mastery's automatic Chi Awareness, granted with the category. Row 13
+    // adds a fourth Atemi and a Zenjoriki power for the level-3 picks.
     + "INSERT INTO martial_art_powers (name, category, polarity, chi_cost, system, source, source_book, description) VALUES "
     + "('Fixture Blow', 'atemi', NULL, 2, 'ninjas-and-superspies', 'regression', 'fixture', 'A fixture.'), "
     + "('Fixture Strike', 'atemi', NULL, 1, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
     + "('Fixture Touch', 'atemi', NULL, 3, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
     + "('Fixture Calm', 'chi_mastery', 'positive', 1, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
     + "('Dim Mak Fixture', 'atemi', NULL, 4, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
+    + "('Fixture Jab', 'atemi', NULL, 1, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
+    + "('Fixture Stillness', 'zenjoriki', NULL, 2, 'ninjas-and-superspies', 'regression', 'fixture', NULL), "
     + "('Chi Awareness Fixture', 'chi_mastery', 'automatic', NULL, 'ninjas-and-superspies', 'regression', 'fixture', NULL);\n", 'utf8');
   const maSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', maFixture]);
   check('the martial-arts fixture class and forms are seeded', maSeeded.status === 0,
@@ -2573,7 +2577,14 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const M = (name, extra = {}) => ({ type: 'martial_art', name, form: "Tai-Chi Ch'uan", cost: 2, ...extra });
   const legalPowers = [M('Chi Awareness Fixture', { granted: true }), M('Fixture Blow'), M('Fixture Strike'),
     M('Fixture Calm'), M('Fixture Touch', { pick: 'class' })];
-  const withPowers = (extra) => chiBody({ class_id: 'ma-probe', skills: [], martial_arts: forms,
+  // In a Ninjas & Superspies campaign: a banked pick is read from the catalog
+  // filtered by the campaign's game (loadPowerCatalog), as a spell's is, so a
+  // Rifts campaign would hide the fixture powers at the level-3 claim below.
+  const nsCamp = await api('POST', '/campaigns', { name: 'Regression Martial Arts', system: 'ninjas-and-superspies' });
+  const nsCampId = nsCamp.body?.id ?? nsCamp.body?.campaign?.id;
+  check('a Ninjas & Superspies campaign is created for the Martial Art Power probes', !!nsCampId,
+    JSON.stringify(nsCamp.body).slice(0, 200));
+  const withPowers = (extra) => chiBody({ campaign_id: nsCampId, class_id: 'ma-probe', skills: [], martial_arts: forms,
     bio: { alignment: 'Principled' }, ...extra });
   const picked = await api('POST', '/characters', withPowers({ name: 'Powers Probe', powers: legalPowers }));
   check('a character holding its four level-1 Martial Art Powers and the granted one is created',
@@ -2596,6 +2607,43 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const evil = await api('POST', '/characters', withPowers({ name: 'Evil', bio: { alignment: 'Diabolic' },
     powers: [M('Dim Mak Fixture')] }));
   check('and on a Diabolic one it is not', evil.status === 201, JSON.stringify(evil.body).slice(0, 300));
+
+  // Row 13: the picks past level 1 bank on a level-up and are claimed on the
+  // sheet. At level 3 Tai-Chi grants one more from Atemi and Chi Mastery and
+  // the class one from Zenjoriki only; Jujitsu grants none.
+  const ppId = picked.body?.id;
+  const maPending = async () => (await api('GET', `/characters/${ppId}/power-picks`)).body?.pending || [];
+  await api('POST', `/characters/${ppId}/xp`, { total: 10000 });
+  const maInDialog = await api('POST', `/characters/${ppId}/level-confirm`, { to_level: 3, pools: {}, picks: [],
+    power_picks: [{ kind: 'martial_art_power', name: 'Fixture Jab', granted_at_level: 3, slot: 0 }] });
+  check('level-confirm refuses a Martial Art Power sent with the level-up itself',
+    maInDialog.status === 400 && /banked picks/.test(maInDialog.body?.error || ''),
+    JSON.stringify(maInDialog.body).slice(0, 200));
+  const maLevelled = await api('POST', `/characters/${ppId}/level-confirm`, { to_level: 3, pools: {}, picks: [] });
+  const maBanked = (await maPending()).filter((g) => g.kind === 'martial_art_power');
+  check('levelled to 3, it banks two Martial Art Power picks: one under Tai-Chi, one the class\'s with no form',
+    maLevelled.status === 200 && JSON.stringify(maBanked.map((g) => [g.granted_at_level, g.slot, g.count, g.form,
+      (g.categories || []).join('+')])) === JSON.stringify([[3, 0, 1, "Tai-Chi Ch'uan", 'atemi+chi_mastery'],
+      [3, 1, 1, null, 'zenjoriki']]),
+    JSON.stringify({ status: maLevelled.status, err: maLevelled.body?.error, pending: maBanked }).slice(0, 500));
+  const maSpend = (picks) => api('POST', `/characters/${ppId}/power-picks`,
+    { picks: picks.map(([name, slot]) => ({ kind: 'martial_art_power', name, granted_at_level: 3, slot })) });
+  const maOutside = await maSpend([['Fixture Jab', 1]]);
+  check('a banked pick outside its grant\'s categories is refused (an Atemi from the Zenjoriki extra)',
+    maOutside.status === 422 && /picks from Zenjoriki/.test(JSON.stringify(maOutside.body)),
+    JSON.stringify(maOutside.body).slice(0, 300));
+  const maEvil = await maSpend([['Dim Mak Fixture', 0]]);
+  check('and an evil-only one on a Principled character is refused',
+    maEvil.status === 422 && /evil character only/.test(JSON.stringify(maEvil.body)),
+    JSON.stringify(maEvil.body).slice(0, 300));
+  const maTook = await maSpend([['Fixture Jab', 0], ['Fixture Stillness', 1]]);
+  const maAfter = (await api('GET', `/characters/${ppId}`)).body?.character;
+  const maGained = (maAfter?.powers || []).filter((x) => x.gained_at_level === 3);
+  check('the legal picks land in powers as type martial_art at level 3, under Tai-Chi and as the class\'s',
+    maTook.status === 200 && (await maPending()).filter((g) => g.kind === 'martial_art_power').length === 0
+    && JSON.stringify(maGained.map((x) => [x.type, x.name, x.form, x.pick || '', x.gained_at_level])) === JSON.stringify([
+      ['martial_art', 'Fixture Jab', "Tai-Chi Ch'uan", '', 3], ['martial_art', 'Fixture Stillness', null, 'class', 3]]),
+    JSON.stringify({ status: maTook.status, body: maTook.body, gained: maGained }).slice(0, 500));
 
   const plain = await api('POST', '/characters', chiBody({ name: 'No Chi', pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 } }));
   const p = (await api('GET', `/characters/${plain.body.id}`)).body?.character;

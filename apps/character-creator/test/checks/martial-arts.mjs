@@ -21,14 +21,19 @@ import { rollStartingPools, rollStartingChi } from '../../js/leveling.js';
 import { CLASS_KEYS, CLASS_MERGE } from '../../js/class-keys.js';
 import { classForms, formsOfSystem, formRow, formYears, heldYears, requirementsUnmet, requirementsText,
   formRefusal, primaryIsExclusive, martialArtsFindings, martialPowerBuckets, powerRefusal, grantedMartialPowers,
-  martialPowerFindings, isAutomaticPower, powerIsEvilOnly, isEvilAlignment, picksAtLevel } from '../../js/martial-forms.js';
+  martialPowerFindings, isAutomaticPower, powerIsEvilOnly, isEvilAlignment, picksAtLevel,
+  martialPowerGrantsFor } from '../../js/martial-forms.js';
+import { DatabaseSync } from 'node:sqlite';
+import { powerGrantsFor, resolvePowerPicks, remainingPowerGrants }
+  from '../../../../functions/api/character-creator/_lib/power-picks.js';
 import { S as WS } from '../../js/wizard-state.js';
 import { martialPowersPayload } from '../../js/wizard-payload.js';
 import { validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
-import { appDir, check, section, wantSection } from '../harness.mjs';
+import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['Martial art forms: the class key', 'Martial art forms: combat per form',
-  'Martial art forms: what may be chosen', 'Martial art powers: the level-1 picks'];
+  'Martial art forms: what may be chosen', 'Martial art powers: the level-1 picks',
+  'Martial art powers: banked at later levels'];
 
 // derive.js is a classic script: evaluated against a stand-in global, as
 // skill-rules.mjs does.
@@ -36,7 +41,7 @@ const deriveWindow = {};
 new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(deriveWindow, deriveWindow);
 const derive = deriveWindow.derive;
 
-export function run() {
+export async function run() {
   if (!SECTIONS.some(wantSection)) return;
 
 section('Martial art forms: the class key');
@@ -423,5 +428,107 @@ section('Martial art powers: the level-1 picks');
   check('and the validator accepts what the wizard saves', same(vc(pay), []), JSON.stringify(vc(pay)));
   Object.assign(WS, { cls: null, system: null, martialArts: [], martialFormCatalog: [], martialPowerCatalog: [], martialPowers: [] });
   check('a class with no forms saves no martial-art power', martialPowersPayload().length === 0);
+}
+
+section('Martial art powers: banked at later levels');
+{
+  // Plan sys-04 row 13: a form's `power_picks` past level 1 and the class's
+  // `extra_power_picks` bank on a level-up, as a Talent does, and are claimed
+  // on the sheet through resolvePowerPicks under row 11's gates. The class is
+  // shaped like the Worldly martial artist (N&S): extras at 6 and at 10, the
+  // level-10 one from Zenjoriki only.
+  const sys = 'ninjas-and-superspies';
+  const karate = { name: 'Karate', system: sys, power_categories: JSON.stringify(['atemi', 'chi_mastery']),
+    power_picks: JSON.stringify({ 1: 3, 3: 1, 6: 2 }) };
+  const kungFu = { name: 'Kung Fu', system: sys, power_categories: JSON.stringify(['body_hardening', 'special_kata']),
+    power_picks: JSON.stringify({ 1: 1, 3: 1 }) };
+  const forms = [karate, kungFu];
+  const cls = { name: 'Worldly', system: sys, martial_arts: { forms: 2, from: 'any',
+    extra_power_picks: { 1: 1, 6: 1, 10: { count: 1, categories: ['zenjoriki'] } } } };
+  const held = [{ name: 'Karate', role: 'primary', form_level: null }, { name: 'Kung Fu', role: 'secondary', form_level: null }];
+  const ctx = { cls, held, formCatalog: forms, system: sys };
+  const brief = (gs) => gs.map((g) => [g.level, g.slot, g.count, g.form, g.categories.join('+')]);
+  const same = (x, want) => JSON.stringify(x) === JSON.stringify(want);
+
+  const upTo10 = martialPowerGrantsFor({ ...ctx, fromLevel: 1, toLevel: 10 });
+  check('the grants per level: each held form\'s picks and the class\'s extras, none at level 1',
+    same(brief(upTo10), [
+      [3, 0, 1, 'Karate', 'atemi+chi_mastery'], [3, 1, 1, 'Kung Fu', 'body_hardening+special_kata'],
+      [6, 0, 2, 'Karate', 'atemi+chi_mastery'], [6, 1, 1, null, 'atemi+chi_mastery+body_hardening+special_kata'],
+      [10, 0, 1, null, 'zenjoriki']]), JSON.stringify(brief(upTo10)));
+  check('a Secondary form\'s picks bank too, and a span asks only the levels crossed',
+    same(brief(martialPowerGrantsFor({ ...ctx, fromLevel: 2, toLevel: 3 })).map((g) => g[3]), ['Karate', 'Kung Fu'])
+    && martialPowerGrantsFor({ ...ctx, fromLevel: 3, toLevel: 5 }).length === 0
+    && martialPowerGrantsFor({ ...ctx, held: [], fromLevel: 1, toLevel: 10 }).length === 0);
+
+  const banked = powerGrantsFor(cls, 5, 10, ctx).filter((g) => g.kind === 'martial_art_power');
+  check('powerGrantsFor banks them as kind martial_art_power, the form in `note` and the categories frozen',
+    banked.length === 3 && banked[0].note === 'Karate' && banked[1].note === null
+    && same(banked[2].categories, ['zenjoriki']) && banked.every((g) => g.from === null && g.spell_levels === null),
+    JSON.stringify(banked));
+  check('and none without the martial context, which is every caller that never banked them',
+    powerGrantsFor(cls, 1, 10).every((g) => g.kind !== 'martial_art_power'));
+
+  // The claim, through the real resolver on schema.sql in memory.
+  const mem = new DatabaseSync(':memory:');
+  mem.exec(readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8'));
+  const ins = mem.prepare('INSERT INTO martial_art_powers (name, category, polarity, chi_cost, form, min_level, system) VALUES (?,?,?,?,?,?,?)');
+  ins.run('Death Blow', 'atemi', null, 2, null, null, sys);
+  ins.run('Dim Mak', 'atemi', null, 4, null, null, sys);
+  ins.run('Late Blow', 'atemi', null, 2, null, 8, sys);
+  ins.run('Iron Shirt', 'body_hardening', null, 1, null, null, sys);
+  ins.run('Crane Kata', 'special_kata', null, null, 'Kung Fu', null, sys);
+  ins.run('Mind Over Body', 'zenjoriki', null, 3, null, null, sys);
+  const wrap = (sql) => ({
+    bind: (...b) => ({ all: async () => ({ results: mem.prepare(sql).all(...b) }) }),
+    all: async () => ({ results: mem.prepare(sql).all() }),
+  });
+  const env = { DB: { prepare: wrap, batch: async (s) => Promise.all(s.map((x) => x.all())) } };
+  const grants = powerGrantsFor(cls, 1, 10, ctx).filter((g) => g.kind === 'martial_art_power');
+  const claim = (picks, alignment = 'Principled', martial = { ...ctx, alignment }) => resolvePowerPicks(env, {
+    picks: picks.map(([name, level, slot]) => ({ kind: 'martial_art_power', name, granted_at_level: level, slot })),
+    grants, existingPowers: [{ type: 'martial_art', name: 'Death Blow', form: 'Karate' }], system: sys, martial });
+  const ok = await claim([['Iron Shirt', 3, 1], ['Mind Over Body', 10, 0], ['Crane Kata', 6, 1]]);
+  check('a banked pick within its grant resolves into `powers` as type martial_art, under its form',
+    ok.errors.length === 0 && same(ok.powers.map((p) => [p.type, p.name, p.form, p.pick || '', p.gained_at_level, p.cost]), [
+      ['martial_art', 'Iron Shirt', 'Kung Fu', '', 3, 1], ['martial_art', 'Mind Over Body', null, 'class', 10, 3],
+      ['martial_art', 'Crane Kata', 'Kung Fu', 'class', 6, null]]),
+    JSON.stringify({ e: ok.errors, p: ok.powers }));
+  check('and consumes the grant it was spent against, keyed by kind, level and slot',
+    ok.spent.get('martial_art_power:3:1') === 1 && ok.spent.get('martial_art_power:10:0') === 1
+    && remainingPowerGrants(grants, ok.spent).reduce((n, g) => n + g.count, 0) === 3);
+  const refused = async (picks, re, alignment) => {
+    const r = await claim(picks, alignment);
+    return r.powers.length === 0 && r.errors.length === 1 && re.test(r.errors[0]) ? '' : JSON.stringify(r.errors);
+  };
+  const gates = [
+    ['a power outside the grant\'s categories', [['Iron Shirt', 3, 0]], /Iron Shirt is Body Hardening; Karate picks from Atemi, Chi Mastery/],
+    ['the level-10 extra from anything but Zenjoriki', [['Dim Mak', 10, 0]], /Worldly's extra picks from Zenjoriki/, 'Diabolic'],
+    ['another form\'s kata from a form grant', [['Crane Kata', 6, 0]], /Crane Kata is Special Kata/],
+    ['a power above the level the grant is from', [['Late Blow', 6, 0]], /open from level 8/],
+    ['an evil-only power on a character who is not evil', [['Dim Mak', 3, 0]], /evil character only/],
+    ['a power already held', [['Death Blow', 3, 0]], /already known/],
+    ['a grant the character does not have', [['Iron Shirt', 4, 0]], /no Martial Art Power grant from level 4/],
+  ];
+  for (const [what, picks, re, alignment] of gates) {
+    const why = await refused(picks, re, alignment);
+    check(`a banked pick is refused: ${what}`, why === '', why);
+  }
+  const evil = await claim([['Dim Mak', 3, 0]], 'Diabolic');
+  check('and the evil-only power is open to a Diabolic one', evil.errors.length === 0, evil.errors.join('; '));
+  const noForms = await claim([['Iron Shirt', 3, 1]], 'Principled', null);
+  check('a pick with no martial context is refused, never taken ungated',
+    noForms.powers.length === 0 && /studies no martial art form/.test(noForms.errors[0] || ''), noForms.errors.join('; '));
+  mem.close();
+
+  // The routes: level-confirm banks with the context and refuses the pick in
+  // its own request; the spend endpoint hands the context to the resolver.
+  const route = (f) => readFileSync(join(repoRoot, 'functions', 'api', 'character-creator',
+    'characters', '[id]', f), 'utf8').replace(/\/\/.*$/gm, '');
+  check('level-confirm banks the martial grants and refuses a Martial Art Power in its own request',
+    /powerGrantsFor\(cls, character\.level, toLevel, martial\)/.test(route('level-confirm.js'))
+    && /kind === 'martial_art_power'\)\) \{\s*return json\(\{ error: 'A Martial Art Power is chosen from the banked picks/.test(route('level-confirm.js')));
+  check('and the spend endpoint judges a banked one with the held forms',
+    /martial,\s*\}\);/.test(route('power-picks.js')) && /martialContext\(/.test(route('power-picks.js')));
 }
 }
