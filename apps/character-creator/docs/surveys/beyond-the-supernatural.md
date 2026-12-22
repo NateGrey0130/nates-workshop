@@ -1,8 +1,8 @@
 # Beyond the Supernatural RPG (1st edition) — survey
 
-**Status:** `surveyed` — surveyed 2026-12-20; nothing imported. (2026-12-20)
+**Status:** `importing` — the skills described on printed 32-36 are tagged `beyond-the-supernatural` and carry this game's own bases (2026-12-22); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skill_system_bases 43
 
 Slug `beyond-the-supernatural`. Cached 2026-12-20 from
 `771633282-Palladium-Beyond-the-Supernatural.pdf`, 129 PDF pages, a **scan**
@@ -535,25 +535,26 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 
 Nate, 2026-12-20, each taken as this survey recommended:
 
-- **System value `beyond-the-supernatural`** (Q1). The import adds it to `GAME_SYSTEMS` and the system CHECKs; the book is not folded into Dead Reign or Nightbane.
-- **This 1st edition stays distinct from a future 2nd** (Q2). A 2nd edition gets its own slug and, if its rules differ, its own system value; the bare alias stays unclaimed.
-- **Spell P.P.E. and psionic I.S.P. are per-system values** (Q3). Where they disagree with Rifts rows the import adds separate rows or per-system costs and never corrects the Rifts rows.
-- **Data before code** (Q4). Skills, spells, psionics, gear, vehicles, creatures, then the nine classes with their purchases as prose; G2-G17 are findings of their own.
-- **p.46's two base attacks do not stack with the Hand to Hand tables' level-1 attacks** (Q5). The tables' level 1 restates the base, and one note on the sheet says so.
-- **The description heading wins on the three cost slips** (Q6). Impervious to Poison is imported as described, and each row notes the list figure.
-- **Suggestion (Hypnosis) is a new row** (Q7), not an alias; its cost and category match neither candidate.
+- **System value `beyond-the-supernatural`** (Q1). The import adds it to `GAME_SYSTEMS` and the system CHECKs; the book is not folded into Dead Reign or Nightbane. Not taken: folding it into an existing system.
+- **This 1st edition stays distinct from a future 2nd** (Q2). A 2nd edition gets its own slug and, if its rules differ, its own system value; the bare alias stays unclaimed. Not taken: one system value and one slug for both editions.
+- **Spell P.P.E. and psionic I.S.P. are per-system values** (Q3). Where they disagree with Rifts rows the import adds separate rows or per-system costs and never corrects the Rifts rows. Not taken: updating the held Rifts rows to this book's figures. Taken on the same recommendation: a held skill whose 1st-edition figures differ gets a `skill_system_bases` row (see *Editions*); not taken: a new skill row per edition.
+- **Data before code** (Q4). Skills, spells, psionics, gear, vehicles, creatures, then the nine classes with their purchases as prose; G2-G17 are findings of their own. Not taken: building the P.P.E.-purchase and education code first.
+- **p.46's two base attacks do not stack with the Hand to Hand tables' level-1 attacks** (Q5). The tables' level 1 restates the base, and one note on the sheet says so. Not taken: stacking them, which gives four attacks at level 1.
+- **The description heading wins on the three cost slips** (Q6). Impervious to Poison is imported as described, and each row notes the list figure. Not taken: the list (p.102) figure, and leaving Impervious to Poison out because the list omits it.
+- **Suggestion (Hypnosis) is a new row** (Q7), not an alias; its cost and category match neither candidate. Not taken: an alias to an existing power.
 
 ## Ledger
 
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/beyond-the-supernatural-survey` | registered in books.json (two-up: page_offset -127 plus 127 exceptions, 256 printed pages), survey written; nothing imported |
+| 2026-12-22 | `pal/data/beyond-the-supernatural-skills-27-36` | printed 27-36 (`~708-`): the 60 skills described on 32-36 are all held, so no skill row is added; 25 held rows whose `systems` array lacked it are tagged `beyond-the-supernatural` (the other 35 are NULL and reach every game); 43 `skill_system_bases` rows carry this game's base and per-level where they differ from the held row (Hand to Hand: Expert and Martial Arts as base 0 with a two-skill note). Acrobatics and Gymnastics get none (sub-skill figures, F181). The 17 programs of p.28 are not written: no table holds a named program yet. Applied `--remote` before the merge |
 
 ### What remains
 
-Nothing is imported, so `source-coverage.mjs` has no rows citing this book.
-The backlog it reports is the whole catalog's, and **none of it is this
-book's**:
+At the survey (2026-12-20) nothing was imported, so `source-coverage.mjs` had
+no rows citing this book. The backlog it reported then is the whole catalog's,
+and **none of it is this book's**:
 
 ```text
 BACKLOG       rows an importer created and nobody finished

@@ -8426,3 +8426,35 @@ from the code, not driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. reads the rolled type off the
 description and adjusts the copied N.P.C. by hand.
+
+### F181 - low - a game's own sub-skill figures and physical-skill bonuses have no per-system home, so Beyond the Supernatural's Acrobatics and Gymnastics keep the Rifts figures
+
+Beyond the Supernatural (1st edition), printed 36, gives Acrobatics and
+Gymnastics no single percentage: each lists its abilities with a figure of
+their own (Acrobatics reads Sense of Balance 60% +5%, Climb Rope 80% +2%,
+Climbing 40% +4% among others, off the OCR cache p019; not render-checked),
+plus attribute and combat bonuses. The held rows are base 30, per-level 5,
+with the sub-skills as "varies" in `note` and the bonuses in `skills.bonuses`
+(`--local`, 2026-12-22).
+
+`skill_system_bases` (migration 061, F83; `db/schema.sql`) holds one `base`,
+one `per_level` and a W.P.'s `level_bonuses` per skill and game, and its CHECK
+refuses a row carrying only a `note`. It has no `bonuses` column, so a
+physical skill whose bonuses differ in one game cannot say so. So
+`apps/character-creator/db/~708-beyond-the-supernatural-skills-27-36.sql`
+(branch `pal/data/beyond-the-supernatural-skills-27-36`) gives the two no
+row, and a Beyond the Supernatural character taking either shows the Rifts
+base 30% and the Rifts bonuses. Whether any other physical skill on printed
+35-37 prints bonuses that differ from the held row is **not measured**: the
+batch compared `base` and `per_level` only.
+
+**Proposal:** none chosen. Either (a) a `bonuses` column on
+`skill_system_bases`, with the sub-skills as a `note` that the CHECK admits
+alone, or (b) leave the two at the Rifts figures and let a class note carry
+the book's. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** the schema and the held rows above; the book's
+figures from OCR, not a render.
+
+**Confidence:** high on the mechanism; medium on the figures until a render.
+**Ongoing cost:** while open, two skills show another game's figures to a
+Beyond the Supernatural character.
