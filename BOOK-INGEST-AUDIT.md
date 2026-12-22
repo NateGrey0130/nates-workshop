@@ -8631,3 +8631,36 @@ pages were not re-read for this finding.
 
 **Confidence:** high that nothing holds these; low on whether anything should.
 **Ongoing cost:** none while declined; a G.M. reads them in the book.
+
+### F187 - low - an organisation whose members add the same skills and bonuses to any O.C.C. has no shape, so the Dead Rat is one NPC row and a player cannot join the gang
+
+Dead Reign Sourcebook 6: Hell Followed (printed 63-66) lets a character of
+any O.C.C. be a Dead Rat, and gives every member the same additions: the
+skills Radio: Basic, Chainsaw Combat, W.P. Blunt and Secret Sign Language, and
+flat bonuses to Perception, initiative, disarm, bat and chainsaw damage and
+saves vs Horror Factor. `combineClasses` in
+`apps/character-creator/js/combine.js` joins one race with one occupation, and
+nothing adds a third block over the pair. So
+`apps/character-creator/db/~749-dead-reign-hell-followed-npcs-a.sql` (branch
+`pal/data/dead-reign-hell-followed-npcs-a`) stores a generic `dead-rat` row in
+`notable_npcs`: a G.M. can read what to add, and a player whose character joins
+the gang gets none of it on the sheet unless it is entered by hand.
+
+**Related decision, named so it is not re-proposed by accident:** the plan
+importing this book took, on Nate's "yes to all recommendations" of
+2026-12-20, the Dead Rat as a generic NPC and not as a class or a template.
+`F150` is the creature half of the same gap, and names the Brass Guard II
+training package of Rifts Dimension Book 10: Hades as another left-out add-on.
+
+**Proposal:** none to build now. If wanted, the shape would be a small catalog
+of memberships, each with skill grants and a `bonuses` block of the kind
+`validateBonuses()` already reads, that a character holds beside its race and
+occupation. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** cache pages of printed 64-66 read 2026-12-22, and the
+composer's signature read the same day; no character was driven in a browser.
+How many other held books print an add-on over any O.C.C. is **not
+measured**.
+
+**Confidence:** high that nothing holds it; low on whether it is worth
+building, a product decision. **Ongoing cost:** while declined, none; built, a
+new catalog and a step in composition, kept for a handful of organisations.
