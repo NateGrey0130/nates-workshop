@@ -8458,3 +8458,39 @@ figures from OCR, not a render.
 **Confidence:** high on the mechanism; medium on the figures until a render.
 **Ongoing cost:** while open, two skills show another game's figures to a
 Beyond the Supernatural character.
+
+### F182 - low - a skill whose combat progression applies only to a character with no Hand to Hand skill has no shape, so Parkour's level 1-10 fighting progression is prose
+
+Dead Reign Sourcebook 7: In the Face of Death, printed 102-103, gives Parkour
+a fighting progression of its own for a character who has no Hand to Hand
+skill: one attack and 4 non-combat actions at level 1, more non-combat actions
+at 3, 6 and 10, +1 attack at 8, with roll, dodge, strike and entangle bonuses
+on the way. A character who has a Hand to Hand skill gets none of it; Parkour
+then stacks with that style instead. Zombie Survival Training (103-106) adds
++1 melee attack against zombies only and +2 non-combat melee actions to evade.
+
+`level_bonuses` (migration 025) applies every entry at or below the
+character's level unconditionally (`levelGrants` in
+`apps/character-creator/js/combine.js`, read 2026-12-22), and an entry with
+`applies_when` is totalled for display by `skillConditionalBonuses` and never
+summed. Nothing reads whether the character holds a Hand to Hand skill, and no
+key counts non-combat actions. So
+`apps/character-creator/db/~701-dead-reign-in-the-face-of-death-skills.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-skills`) puts the whole
+progression in each row's `note`, and a character who takes Parkour gets none
+of it on the sheet. The dice bonuses beside it (+1D6 S.D.C., +1D6 Spd) are the
+known skill-dice limit (`apps/character-creator/docs/catalog.md`), not this
+finding. How many held skills print a no-Hand-to-Hand progression is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, an `applies_when` value the
+combiner understands, such as `no hand to hand`, whose entries derive.js sums
+only when the character has no Hand to Hand skill, plus a non-combat actions
+key. **Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the two functions and the data script above, read 2026-12-22;
+reasoned from the code, not driven in a browser (no Dead Reign class exists
+to pick the skill through).
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Parkour character without a Hand to Hand
+skill reads the progression off the skill's note.
