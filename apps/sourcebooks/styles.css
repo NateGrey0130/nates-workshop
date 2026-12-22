@@ -72,3 +72,57 @@
 .sb-missing-line li + li { margin-top: 0.15rem; }
 .sb-none, .sb-error { color: var(--text-muted, var(--ink-soft)); }
 .sb-error { color: var(--danger, var(--red)); }
+
+/* Grouped by game system, then series (the Palladium page; the Marvel list
+   carries no groups and stays flat). The system heading is the ink band with
+   the board edge - where you are, not something to press; a series is a ruled
+   row on the tissue ground, its open state a board underline. */
+.sb-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; max-width: 60rem; margin: 0.5rem 0 1.25rem; }
+.sb-tools .sb-count-line { margin: 0; flex: 1 1 auto; }
+.sb-systems { display: flex; flex-direction: column; gap: 1.25rem; max-width: 60rem; }
+
+.sb-system-row, .sb-series-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem;
+  cursor: pointer; list-style: none;
+}
+.sb-system-row::-webkit-details-marker, .sb-series-row::-webkit-details-marker { display: none; }
+.sb-system-row::before, .sb-series-row::before {
+  content: ''; flex: none; width: 0.45em; height: 0.45em; align-self: center;
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: rotate(-45deg); transition: transform 0.15s ease;
+}
+.sb-system[open] > .sb-system-row::before, .sb-series[open] > .sb-series-row::before { transform: rotate(45deg); }
+.sb-system-row:focus-visible, .sb-series-row:focus-visible { outline: 2px solid var(--accent, var(--blue)); outline-offset: 2px; }
+
+.sb-system-row {
+  padding: 0.55rem 1rem; background: var(--text-primary, var(--ink)); color: var(--bg-card, var(--panel));
+  border-left: 6px solid var(--board, var(--accent, var(--blue)));
+}
+.sb-system-name, .sb-series-name {
+  font-family: var(--font-display, inherit); font-stretch: 75%; font-weight: 700;
+  text-transform: uppercase; line-height: 1.15;
+}
+.sb-system-name { flex: 1 1 auto; font-size: 1.45rem; letter-spacing: 0.03em; }
+.sb-system-row .sb-tally { color: var(--border-strong, var(--rule)); }
+.sb-system-row .sb-tally .sb-count { color: var(--bg-card, var(--panel)); }
+/* the warning ochre is a light-ground colour; on the ink band it would not read */
+.sb-system-row .sb-tally-note { color: inherit; }
+.sb-system-body {
+  display: flex; flex-direction: column; gap: 0.4rem;
+  margin-left: 3px; padding: 0.6rem 0 0 0.9rem; border-left: 1px solid var(--border-strong, var(--rule));
+}
+
+.sb-series-row { padding: 0.5rem 0.75rem; background: var(--bg-tertiary, var(--panel)); border: 1px solid var(--border-strong, var(--rule)); }
+.sb-series-row:hover .sb-series-name { text-decoration: underline; text-underline-offset: 0.15em; }
+.sb-series-name { flex: 1 1 12rem; font-size: 1.1rem; letter-spacing: 0.04em; }
+.sb-series[open] > .sb-series-row { box-shadow: inset 0 -2px 0 var(--board, var(--accent, var(--blue))); }
+.sb-series > .sb-list { padding: 0.45rem 0 0.6rem 0.9rem; }
+
+.sb-tally { font-size: 0.85rem; color: var(--text-muted, var(--ink-soft)); }
+.sb-tally-note { margin-left: 0.4rem; color: var(--warning, var(--blue)); }
+.sb-no {
+  flex: none; min-width: 2.2ch; text-align: right; font-size: 0.85rem;
+  font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: var(--text-muted, var(--ink-soft));
+}
+/* the number keeps its name on its line on a phone; the total wraps instead */
+.sb-no + .sb-title { flex: 1 1 0; min-width: 8rem; }
