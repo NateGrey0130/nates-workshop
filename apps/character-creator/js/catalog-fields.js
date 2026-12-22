@@ -377,6 +377,47 @@ export const CATALOGS = {
     ],
   },
 
+  // Named skill programs: Ninjas & Superspies' (printed 26-35), Splicers' and
+  // Beyond the Supernatural's, one shared catalog (migration 103, ruling of
+  // 2026-12-20; not taken: `skills.mos` copies per class). No rows and no
+  // picker yet; the data plans fill it.
+  //
+  // UNIQUE (name, system) with a one-column `uniqueField`, for the reason
+  // martialArtForms gives above, and `system` required for the same reason.
+  //
+  // NO `MERGE_REFS` ENTRY, for the reason vehicles gives below: nothing stores
+  // a program name yet, so a rename has nothing to reach.
+  //
+  // `skills` and `choose` are `longtext`: each element is an object, which
+  // `json_list` does not hold. The schema CHECKs both json_valid, and rows.js
+  // reports that refusal as a 422.
+  namedSkillPrograms: {
+    table: 'named_skill_programs',
+    label: 'Skill programs',
+    displayField: 'name',
+    uniqueField: 'name',
+    hasSource: true,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'system', label: 'System', type: 'select', options: [...GAME_SYSTEMS], required: true },
+      // allowOther for the reason talents' tier has it: Splicers and BTS print
+      // divisions of their own, and a stored value must never be rewritten.
+      { name: 'kind', label: 'Kind', type: 'select', allowOther: true,
+        options: ['gizmoteer', 'medical', 'espionage', 'military', 'basic'],
+        help: 'The book\'s division of programs. Blank when it prints none.' },
+      { name: 'skills', label: 'Skills', type: 'longtext', required: true,
+        help: 'JSON: [{"name":"Computer Operation","bonus":10,"choose_group":null}, ...]. '
+          + 'bonus is the program\'s +%, null for none; choose_group null for a skill granted '
+          + 'outright, else the group of a pick-N part.' },
+      { name: 'choose', label: 'Choices', type: 'longtext',
+        help: 'JSON, how many of each choose_group: [{"group":1,"count":2}]. Blank when nothing is chosen.' },
+      { name: 'note', label: 'Note', type: 'longtext',
+        help: 'What the book says about the program outside its list.' },
+      { name: 'description', label: 'Description', type: 'longtext' },
+      { name: 'source_book', label: 'Source book', type: 'text' },
+    ],
+  },
+
   // The Morphus tables: one row per ENTRY of Nightbane's 19 percentile tables
   // (printed 91-106), plus an `intro` row per table. Migration 068, survey D5.
   // READ since migration 069: a character's `second_form.results` names rows

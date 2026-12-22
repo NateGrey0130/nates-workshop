@@ -1371,6 +1371,32 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '101-bio-e-items.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bio_e_items');
 
+-- Named skill programs: Ninjas & Superspies', Splicers' and Beyond the
+-- Supernatural's, one shared catalog (ruling of 2026-12-20; not taken:
+-- `skills.mos` copies per class). Migration 103 says what each column holds.
+-- Keyed on (name, system): the games print programs of the same name.
+CREATE TABLE IF NOT EXISTS named_skill_programs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  system TEXT,
+  kind TEXT,                              -- the book's division: N&S gizmoteer, medical, ...
+  -- JSON array: [{"name", "bonus": int|null, "choose_group": int|null}]
+  skills TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(skills)),
+  -- JSON array: [{"group", "count"}]; NULL = nothing to choose
+  choose TEXT CHECK (choose IS NULL OR json_valid(choose)),
+  note TEXT,
+  source TEXT NOT NULL DEFAULT 'seed',
+  source_book TEXT,
+  description TEXT,
+  UNIQUE (name, system)
+);
+
+-- Guarded on the table 103 creates, and placed directly after its CREATE for
+-- the reason 063's line above gives.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '103-named-skill-programs.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'named_skill_programs');
+
 -- The Morphus tables: the tenth catalog, one row per ENTRY of the 19 percentile
 -- tables Nightbane prints on 91-106 (154 entries), plus one `intro` row per
 -- table for its preamble. Migration 068, from D5 of

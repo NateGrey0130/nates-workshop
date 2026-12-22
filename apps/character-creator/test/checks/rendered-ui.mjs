@@ -18,8 +18,8 @@ import { join } from 'node:path';
 
 import { appDir, repoRoot, check, section, wantSection, appPath } from '../harness.mjs';
 import { fixedFormulaValue } from '../../js/dice.js';
-import { parseClassMarkdown } from '../../js/parser.js';
-import { GAME_SYSTEMS } from '../../js/class-keys.js';
+import { parseClassMarkdown, needsOccupation, occAllowedForRace } from '../../js/parser.js';
+import { GAME_SYSTEMS, classSlotLabel, classSlotNote } from '../../js/class-keys.js';
 import { buildProposal, spellTraditionAllowed, spellTraditionsAllowed } from '../../js/leveling.js';
 
 // Every @media print block's body, brace-matched and concatenated.
@@ -105,6 +105,7 @@ const SECTIONS = [
   'A step change puts focus on the step\'s heading and announces it',
   'Every wizard select and input has a name',
   'A quiz answer says it is pressed, and a class card holds phrasing content',
+  'A game names its own class slots, and a class may take no occupation',
   'Undo instead of confirm for one-row deletes',
   'The GM dashboard',
   'The printed sheet',
@@ -1764,6 +1765,101 @@ export async function run() {
       check('a game with no classes says so on the Race step, by name, in both modes',
         !wrong.length, wrong.join(', '));
     }
+  }
+
+  // Beyond the Supernatural's character is a P.C.C. over an Educational Level
+  // (BTS p.13), held in the R.C.C. and O.C.C. slots as Heroes Unlimited holds
+  // a Power Category (ruling of 2026-12-20). The picker read R.C.C./O.C.C. for
+  // it, and a P.C.C. with fixed skills and no education (the Arcanist, BTS
+  // p.27) was still sent to the Occupation step. Run, not read: classGroups()
+  // and stepApplies() are cut out of app.js and called.
+  section('A game names its own class slots, and a class may take no occupation');
+  {
+    const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+    const groupsBody = functionBody(app, 'function classGroups(list) {');
+    const stepsBody = functionBody(app, 'function stepApplies(i) {');
+    const groupsConst = /const CLASS_GROUPS = (\[.*\]);/.exec(app)?.[1];
+    check('classGroups(), stepApplies() and CLASS_GROUPS are found', !!groupsBody && !!stepsBody && !!groupsConst);
+    if (groupsBody && groupsConst) {
+      const groupsFor = (system) => new Function('S', 'classSlotLabel', 'classSlotNote', 'list',
+        `const CLASS_GROUPS = ${groupsConst};\n${groupsBody}\n}\nreturn classGroups(list);`)(
+        { system }, classSlotLabel, classSlotNote,
+        [{ name: 'B', category: 'occ' }, { name: 'A', category: 'rcc' }])
+        .map(([label, note]) => `${label}/${note}`).join(', ');
+      check('the class picker groups a BTS list as P.C.C. and Educational Level',
+        groupsFor('beyond-the-supernatural') === 'P.C.C./psychic character classes, Educational Level/educations',
+        groupsFor('beyond-the-supernatural'));
+      const others = GAME_SYSTEMS.filter((g) => g !== 'beyond-the-supernatural')
+        .filter((g) => groupsFor(g) !== 'R.C.C./races, O.C.C./occupations');
+      check('and every other game\'s as R.C.C. and O.C.C., as before', !others.length, others.join(', '));
+    }
+    if (stepsBody) {
+      const ST = { ADVANCEMENT: 90, MORPHUS: 91, MARTIAL_ARTS: 92, BIO_E: 93, OCCUPATION: 3 };
+      const occStep = (rcc) => new Function('S', 'ST', 'morphusForm', 'classForms', 'bioESlots', 'abilityOccOptions',
+        `${stepsBody}\n}\nreturn stepApplies(ST.OCCUPATION);`)(
+        { rcc, system: 'beyond-the-supernatural', abilities: [], level: 1,
+          classes: [{ system: 'beyond-the-supernatural', category: 'occ', id: 'edu' }] },
+        ST, () => null, () => null, () => [], () => null);
+      const pcc = { id: 'p', category: 'rcc', system: 'beyond-the-supernatural' };
+      check('a P.C.C. that takes an education is sent to the Occupation step', occStep(pcc) === true);
+      check('one with takes_occ: false skips it', occStep({ ...pcc, takes_occ: false }) === false);
+    }
+    const mk = (extra) => parseClassMarkdown(['---', 'id: arcanist', 'name: Arcanist',
+      'system: beyond-the-supernatural', 'source_book: b', 'category: rcc', ...extra,
+      '---', '', '## Lore', '', 'x', ''].join('\n'));
+    const arcanist = mk(['takes_occ: false']);
+    check('takes_occ: false parses clean', arcanist.ok && !arcanist.warnings.some((w) => /takes_occ/.test(w)),
+      JSON.stringify([arcanist.errors, arcanist.warnings]));
+    check('takes_occ: true is refused (only false is written)',
+      mk(['takes_occ: true']).errors.some((e) => /takes_occ/.test(e)));
+    check('a class taking none never needs an occupation, skills or not', needsOccupation(arcanist.data) === false
+      && needsOccupation(mk([]).data) === true);
+    const refused = occAllowedForRace(arcanist.data, { id: 'edu', name: 'High School' });
+    check('and refuses every pairing, in its game\'s words (the create and NPC endpoints call this)',
+      refused.allowed === false && refused.reason === 'Arcanist takes no Educational Level.', refused.reason);
+    // The two other pages print the labels through the same function.
+    const sheet = readFileSync(appPath('sheet.js'), 'utf8');
+    const sheetHtml = readFileSync(join(repoRoot, 'apps', 'character-sheet', 'index.html'), 'utf8');
+    check('the sheet header labels the class by its game, "O.C.C." elsewhere',
+      /field\(globalThis\.skillCats\.classSlotLabel\([^)]*'O\.C\.C\.'\)/.test(sheet)
+        && /globalThis\.skillCats = \{[^}]*classSlotLabel/.test(sheetHtml));
+    // The G.M.'s NPC roller, driven in a vm as 'A creature pick reaches the
+    // games this one also sees' drives it: its one import() answered by the
+    // real class-keys.js, the form it draws read back.
+    const { runInNewContext } = await import('node:vm');
+    const { pathToFileURL } = await import('node:url');
+    const npcSrc = readFileSync(join(appDir, 'js', 'npc-sheets.js'), 'utf8');
+    const rollerForm = async (system, clsId) => {
+      const els = {};
+      const el = (id) => (els[id] ||= { id, innerHTML: '', textContent: '' });
+      const classes = [
+        { id: 'sensitive', name: 'Sensitive', system, category: 'rcc', skills: {} },
+        { id: 'arcanist', name: 'Arcanist', system, category: 'rcc', takes_occ: false, skills: {} },
+        { id: 'school', name: 'School', system, category: 'occ', skills: {} },
+      ];
+      const win = {
+        escHtml: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+        escJs: (s) => String(s), document: { getElementById: el }, console,
+        api: async (path) => (/^classes\?/.test(path) ? { classes } : {}),
+        __import: (s) => import(pathToFileURL(join(repoRoot, s)).href),
+      };
+      win.window = win;
+      runInNewContext(npcSrc.replace('import(CLASS_KEYS)', '__import(CLASS_KEYS)'), win);
+      win.npcSheets.mount({ campaignId: 1, system, containerId: 'np', roster: [] });
+      await win.npcSheets.openGen();
+      win.npcSheets.genSet('cls', clsId, true);
+      return el('np').innerHTML;
+    };
+    const btsSensitive = await rollerForm('beyond-the-supernatural', 'sensitive');
+    const btsArcanist = await rollerForm('beyond-the-supernatural', 'arcanist');
+    const riftsRace = await rollerForm('rifts', 'sensitive');
+    check('the G.M.\'s NPC roller groups a BTS game as P.C.C. and Educational Level, and asks for one',
+      btsSensitive.includes('<optgroup label="P.C.C.">') && btsSensitive.includes('<optgroup label="Educational Level">')
+        && /<label class="small">Educational Level/.test(btsSensitive));
+    check('and asks for none for a class taking none', !btsArcanist.includes('npcSheets.genSet(\'occ\''));
+    check('every other game\'s roller reads as it did',
+      riftsRace.includes('<optgroup label="Races (R.C.C.)">') && riftsRace.includes('<optgroup label="Occupations (O.C.C.)">')
+        && /<label class="small">Occupation/.test(riftsRace));
   }
 
   // ---------- The GM dashboard ----------

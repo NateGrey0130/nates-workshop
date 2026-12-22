@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `surveyed` — inventoried and diffed against production on 2026-12-20; nothing extracted. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-20)
+**Status:** `importing` — the skills batch (printed 9-10) is in production; spells, classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-22)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 3
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -208,6 +208,20 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
+| 2026-12-22 | `pal/data/nightbane-through-the-glass-darkly-skill` | `~740`: Divination, Imitate Voices & Impersonation, Principles of Magic as new `nightbane` skills; `~741`: Sculpting & Whittling redirects (`rename`) to the held Whittling & Sculpting (*Rifts Ultimate Edition*, 30% +5%, the same figures; untouched), which gains the `nightbane` tag. No `skill_system_bases` row: its base does not differ |
+
+### Figures the skills batch recorded, for a later ruling
+
+- **Principles of Magic** prints three starting figures by who takes it (9-10):
+  36% +2% for non-mages (the Mystic starts as one), 60% +2% for practitioners
+  of magic, 50% +2% for the Acolyte. The row holds 36% +2%; the other two are
+  in its note, and a class grant states its own base.
+- **Imitate Voices & Impersonation** (9) prints 36%/16% for voice and a
+  specific person's voice, and, with disguise and intelligence, 16% regional,
+  10% a specific known person, and "+12% +4%" for a specific occupation, a
+  bonus where its siblings print a base. The row holds the first figure (36%
+  +4%), as every split skill in the catalog does; the "+12%" is in its note as
+  printed.
 
 ### What remains
 

@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `surveyed` — surveyed 2026-12-20; nothing imported; content for the ninjas-and-superspies system. (2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); forms, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 10, skill_system_bases 3
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -357,6 +357,20 @@ reuse means adding `ninjas-and-superspies` to `systems`. Four bases disagree:
 Begging (book 8%+1%, catalog 30/3), Fasting (54%+4% vs 40/3), Archaeology
 (35%+5% vs 20/5), Chinese Antiquarianism (35% vs 30%).
 
+**Settled 2026-12-22 (`pal/data/mystic-china-skills`).** The four
+disagreements are `ninjas-and-superspies` rows in `skill_system_bases` (Begging
+8 +1, Fasting 54 +4, Archaeology 35 +5, Chinese Antiquarianism 35 +5), the
+catalog's figures in each row's note; `skills.base` is unchanged (Nate's
+ruling, 2026-12-20, newest book wins). Of the 35 reused rows, 31 carried a
+`systems` array without the tag and now carry it; four (Language: Other,
+W.P. Blunt, W.P. Chain, W.P. Knife) have `systems` NULL and already reach
+every game. Two more figures differ and are **not stored**, left for a later
+ruling: History, Chinese (book 45% +5%, catalog 40/5) and Language (Other
+Oriental) as Language: Other (book 55% +5%, catalog 50/5). Two app gaps the
+batch found are filed as `BOOK-INGEST-AUDIT.md` F184 (Chinese Language &
+Literacy's four stages hold one base, Stage 2) and F185 (W.P. Weapon
+Improvisation's chosen bonuses are notes).
+
 True gaps: Oriental Philosophies, Chinese Language & Literacy (4 stages),
 Chinese Calligraphic Codes & Code Breaking, W.P. Large Sword, W.P. Short Sword,
 W.P. Weapon Improvisation, W.P. Demon Snare, Arm Wrestling, Read/Acquire Magic,
@@ -526,6 +540,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
+| 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` figures, 3 of them citing this book (Begging replaces the Ninjas & Superspies row; Fasting is the same 54/4 there, so that row keeps its citation); both applied `--remote` before the merge; findings F184, F185 filed |
 
 ### What remains
 
@@ -548,4 +563,5 @@ BACKLOG       rows an importer created and nobody finished
   psionic text missing   0   nothing for the codex to show
 ```
 
-Nothing here moved any of these counts; nothing was imported.
+The survey moved none of these counts (2026-12-20); the skills batch
+(2026-12-22) wrote no stub.
