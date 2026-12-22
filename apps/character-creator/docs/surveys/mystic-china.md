@@ -367,8 +367,8 @@ W.P. Blunt, W.P. Chain, W.P. Knife) have `systems` NULL and already reach
 every game. Two more figures differ and are **not stored**, left for a later
 ruling: History, Chinese (book 45% +5%, catalog 40/5) and Language (Other
 Oriental) as Language: Other (book 55% +5%, catalog 50/5). Two app gaps the
-batch found are filed as `BOOK-INGEST-AUDIT.md` F180 (Chinese Language &
-Literacy's four stages hold one base, Stage 2) and F181 (W.P. Weapon
+batch found are filed as `BOOK-INGEST-AUDIT.md` F184 (Chinese Language &
+Literacy's four stages hold one base, Stage 2) and F185 (W.P. Weapon
 Improvisation's chosen bonuses are notes).
 
 True gaps: Oriental Philosophies, Chinese Language & Literacy (4 stages),
@@ -540,7 +540,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
-| 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` rows; both applied `--remote` before the merge; findings F180, F181 filed |
+| 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` rows; both applied `--remote` before the merge; findings F184, F185 filed |
 
 ### What remains
 

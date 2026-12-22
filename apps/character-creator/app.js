@@ -23,7 +23,7 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
-import { systemAllows, gearOffered } from './js/class-keys.js';
+import { systemAllows, gearOffered, classSlotLabel, classSlotNote } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
          abilityOccOptions, abilityGroupCounts, abilityGroupIndexFor,
@@ -566,7 +566,7 @@ function renderHome() {
   const offer = c && d ? `<div class="panel home-draft">
       <h2>Start a character as ${esc(c.name)}?</h2>
       <p>The codex sent you here to start a character as <b>${esc(c.name)}</b>
-         (${esc(c.category === 'rcc' ? 'R.C.C.' : c.category === 'occ' ? 'O.C.C.' : c.category || 'class')},
+         (${esc(c.category === 'rcc' || c.category === 'occ' ? classSlotLabel(c.system, c.category) : c.category || 'class')},
          ${esc(SYSTEM_LABEL[c.system] || c.system || '')}). You also have the unfinished
          ${esc(d.class_name || d.class_id || '')} build below, and there is one draft at a time.</p>
       <div class="nav">
@@ -1238,6 +1238,9 @@ function stepApplies(i) {
   if (!S.rcc) return true;
   // An ability that names practitioners claims the step whatever the category.
   if (abilityOccOptions(S.rcc, S.abilities)) return true;
+  // A class that takes no occupation (`takes_occ: false`, BTS p.27's Arcanist):
+  // the step is skipped, as it is for an O.C.C. played alone.
+  if (S.rcc.takes_occ === false) return false;
   return S.rcc.category === 'rcc'
     && S.classes.some((c) => c.system === S.system && c.category === 'occ');
 }
@@ -1469,7 +1472,9 @@ function raceBriefing() {
       <span class="muted">${fixed.map((e) => esc(e.name) + (e.base != null ? ` ${e.base}%` : '')).join(' &middot; ')}</span>
       ${groups > 0 ? `<span class="muted"> &middot; and ${groups} to choose on the Skills step</span>` : ''}</p>` : ''}
     ${startingLevelPicker()}
-    ${c.category === 'rcc' ? `<p class="small muted">${needsOccupation(c)
+    ${c.category === 'rcc' ? `<p class="small muted">${c.takes_occ === false
+      ? `This class takes no ${esc(classSlotLabel(c.system, 'occ'))}: there is no occupation step for it.`
+      : needsOccupation(c)
       ? 'This race grants nothing to choose on its own — an occupation is normally taken alongside it, on the step after the dice.'
       : 'An occupation may be taken alongside this race on the step after the dice.'}</p>` : ''}
   </div>`;
@@ -1566,9 +1571,13 @@ function setStartingLevel(v) {
 // R.C.C.s first, because that is the order of the step: the race is what you
 // are, and an O.C.C. taken alone is the human character. A category the parser
 // does not know about still gets a group rather than vanishing.
-const CLASS_GROUPS = [['rcc', 'R.C.C.', 'races'], ['occ', 'O.C.C.', 'occupations']];
+//
+// The labels are the game's (CLASS_SLOT_LABELS in js/class-keys.js): Beyond
+// the Supernatural's groups read P.C.C. and Educational Level, every other
+// game's R.C.C. and O.C.C.
+const CLASS_GROUPS = ['rcc', 'occ'];
 function classGroups(list) {
-  const seen = new Map(CLASS_GROUPS.map(([k]) => [k, []]));
+  const seen = new Map(CLASS_GROUPS.map((k) => [k, []]));
   for (const c of list) {
     const k = c.category || 'other';
     if (!seen.has(k)) seen.set(k, []);
@@ -1577,9 +1586,8 @@ function classGroups(list) {
   return [...seen]
     .filter(([, rows]) => rows.length)
     .map(([k, rows]) => {
-      const known = CLASS_GROUPS.find(([id]) => id === k);
       rows.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-      return [known ? known[1] : k, known ? known[2] : 'other classes', rows];
+      return [classSlotLabel(S.system, k), classSlotNote(S.system, k), rows];
     });
 }
 // ---------- class tags ----------
@@ -1630,8 +1638,8 @@ function classCard(c, score) {
   // <h3>, <div> and <p> they replace gave. The whole card stays the one target.
   return `<button type="button" class="pick${sel}" onclick="pickClass('${escJs(c.id)}')">
     <span class="pick-title">${esc(c.name)}</span>
-    <span class="tag">${esc(c.category)}</span><span class="tag">${esc(c.source_book)}</span>${
-      needsOccupation(c) ? '<span class="tag">pairs with an O.C.C.</span>' : ''}${badge}
+    <span class="tag">${esc(classSlotLabel(c.system, c.category, c.category))}</span><span class="tag">${esc(c.source_book)}</span>${
+      needsOccupation(c) ? `<span class="tag">pairs with an ${esc(classSlotLabel(c.system, 'occ'))}</span>` : ''}${badge}
     ${classTags(c).length ? `<span class="pick-tags">${tagReadout(c)}</span>` : ''}
     <span class="pick-blurb muted small">${esc(blurb(c.lore, 110))}</span>
   </button>`;
@@ -1925,7 +1933,7 @@ function occPicker() {
   // is — but never blocking, since some races genuinely stand alone.
   const needs = needsOccupation(S.rcc);
   return `<div class="panel-inset">
-    <h3>Occupation <span class="muted small">— ${needs ? 'normally required' : 'optional for this race'}</span></h3>
+    <h3>${esc(classSlotLabel(S.system, 'occ', 'Occupation'))} <span class="muted small">— ${needs ? 'normally required' : 'optional for this race'}</span></h3>
     <p class="muted small">${needs
       ? `<b>${esc(S.rcc.name)}</b> grants no related or secondary skills of its own, so alone it
          gives you nothing to choose. A character is normally a race <em>and</em> an occupation:
@@ -3119,7 +3127,7 @@ function renderOccupation() {
   const short = minimumShortfalls();
   $('app').innerHTML = `
   <div class="panel">
-    <h2>Occupation <span class="muted small">— what ${esc(S.rcc?.name || 'this character')} trained as</span></h2>
+    <h2>${esc(classSlotLabel(S.system, 'occ', 'Occupation'))} <span class="muted small">— what ${esc(S.rcc?.name || 'this character')} trained as</span></h2>
     ${occPicker()}
     ${S.occ ? abilityPicker('occ') : ''}
     ${shortfallPanel(short)}
@@ -6038,7 +6046,7 @@ function renderReview() {
       <input type="text" id="new-campaign" value="${esc(S.newCampaign)}" placeholder="New campaign name" aria-label="New campaign name" onchange="setDetail('newCampaign', this.value.trim())">
     </div>
 
-    <h3>${esc(S.cls.name)} <span class="muted small">(${esc(S.system)} · ${esc(S.cls.category)})</span>
+    <h3>${esc(S.cls.name)} <span class="muted small">(${esc(S.system)} · ${esc(classSlotLabel(S.system, S.cls.category, S.cls.category))})</span>
       — Level ${S.level}, ${(startingXp()).toLocaleString()} XP</h3>
     ${S.level > 1 ? `<p class="small muted">Starting above level 1: the pools below include
       every level's growth, and ${picksSpent()} of
