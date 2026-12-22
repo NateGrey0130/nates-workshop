@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~687-dead-reign-skill-bases-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~691-dead-reign-skill-bases-b.sql
 --
 -- Dead Reign (2008) prints its skill list on p.192-195 (cache p193-p196,
 -- page_offset 1; folios 193 and 194 confirmed on a 110 dpi render, which
@@ -111,4 +111,4 @@ SELECT 'spot values: Mathematics: Basic 72/3, Jet Aircraft 60/3, Boat: Ships 35/
      OR (skill_name = 'Preserve Food' AND base = 30 AND per_level = 5));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~687-dead-reign-skill-bases-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~691-dead-reign-skill-bases-b.sql');
