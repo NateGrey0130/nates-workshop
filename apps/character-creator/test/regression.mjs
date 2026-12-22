@@ -2885,6 +2885,60 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     cleanErr(npCleaned.stderr || ''));
 }
 
+// ── The cybernetics expense account (plan sys-04 row 17; N&S p17, p49-55) ──
+//
+// A class's `cybernetics` key caps what it may buy of category cybernetics
+// (js/cyber-account.js). The endpoint reads the items' own gear rows, so this
+// drives the real join: price, category and the kind in the name all come from
+// the table, and the request states only ids and quantities. A fixture class
+// and three fixture rows, removed again below.
+{
+  const NS = 'ninjas-and-superspies';
+  const cyMd = ['---', 'id: cy-probe', 'name: CY Probe', `system: ${NS}`, 'source_book: fixture',
+    'category: occ', 'tags: []', 'skills:', '  occ_skills: []',
+    'cybernetics: { account: 500000, max_items: 2, kinds: { implant: 2, disguise: 2 } }',
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const cyFixture = join(state, 'cyber-account-fixture.sql');
+  writeFileSync(cyFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + `VALUES ('cy-probe', 'CY Probe', '${NS}', 'published', '${cyMd.replace(/'/g, "''")}', 'regression', datetime('now'));\n`
+    + 'INSERT INTO gear (slug, name, system, category, cost) VALUES '
+    + `('cy-eye', 'CY Eye (Implant)', '${NS}', 'cybernetics', 200000), `
+    + `('cy-hook', 'CY Hook (Attachment)', '${NS}', 'cybernetics', 1000), `
+    + `('cy-heart', 'CY Heart (Implant)', '${NS}', 'cybernetics', 400000);\n`, 'utf8');
+  const cySeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cyFixture]);
+  check('the cybernetics-account fixture class and three gear rows are seeded', cySeeded.status === 0,
+    cleanErr(cySeeded.stderr || cySeeded.stdout || ''));
+  const cyCamp = await api('POST', '/campaigns', { name: 'Regression Cybernetics', system: NS });
+  const cyCampId = cyCamp.body?.id ?? cyCamp.body?.campaign?.id;
+  const listed = (await api('GET', '/items')).body?.items || [];
+  const idOf = (slug) => listed.find((r) => r.slug === slug)?.id;
+  check('/items sends the price and category the Equipment step counts by',
+    listed.some((r) => r.slug === 'cy-eye' && r.cost === 200000 && r.category === 'cybernetics'));
+  const cyMade = (items) => api('POST', '/characters', { campaign_id: cyCampId, name: 'Cyber Probe', class_id: 'cy-probe',
+    attributes: attrs, skills: [], abilities: [], pools: { hp: 30, sdc: 40, ppe: 0, isp: 0 }, bio: { money: '750' }, items });
+  const legal = await cyMade([{ item_id: idOf('cy-eye'), qty: 2 }, { custom_name: 'Rope', qty: 1 }]);
+  check('a character inside its cybernetics account is created', legal.status === 201, JSON.stringify(legal.body).slice(0, 400));
+  const back = (await api('GET', `/characters/${legal.body?.id}`)).body;
+  check('and the 100,000 left over is not in its money', String(back?.character?.bio?.money) === '750' && back?.items?.length === 2,
+    JSON.stringify([back?.character?.bio, back?.items?.length]));
+  for (const [why, rule, items] of [
+    ['an over-spend', 'cyber_account_overspent', [{ item_id: idOf('cy-eye') }, { item_id: idOf('cy-heart') }]],
+    ['a kind the class may not buy', 'cyber_account_kind', [{ item_id: idOf('cy-hook') }]],
+    ['one item too many', 'cyber_account_count', [{ item_id: idOf('cy-eye'), qty: 3 }]],
+  ]) {
+    const r = await cyMade(items);
+    check(`the create endpoint refuses ${why} (${rule})`,
+      r.status === 422 && (r.body?.violations || []).some((v) => v.rule === rule), JSON.stringify(r.body).slice(0, 400));
+  }
+  const cyClean = join(state, 'cyber-account-clean.sql');
+  writeFileSync(cyClean, `DELETE FROM character_items WHERE character_id IN (SELECT id FROM characters WHERE class_id = 'cy-probe');\n`
+    + "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'cy-probe';\n"
+    + "DELETE FROM gear WHERE slug IN ('cy-eye', 'cy-hook', 'cy-heart');\n", 'utf8');
+  const cyCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cyClean]);
+  check('and the cybernetics-account fixtures are removed again', cyCleaned.status === 0,
+    cleanErr(cyCleaned.stderr || ''));
+}
+
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
 //
 // Nightbane survey D5. A fixture class states a `second_form`; a character is

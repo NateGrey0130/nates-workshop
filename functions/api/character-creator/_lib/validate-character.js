@@ -26,6 +26,9 @@
 //     Bio-E items bought for them (bioEViolations)
 //   - when the caller supplies `programRows`: the named skill programs picked
 //     into the class's `skills.program_picks` slots (js/named-programs.js)
+//   - when the caller supplies `gearRows`: gear of another game or metal on a
+//     plague-bound Splicer, and what a class with an Implant/Cyber Expense
+//     Account bought with it (js/cyber-account.js)
 //
 // It does NOT check the class's fixed occ_skills list. That is not a choice, so
 // a mismatch means the class was edited or re-imported since the character was
@@ -61,6 +64,7 @@ import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasReco
          replay as bioEReplay } from '../../../../apps/character-creator/js/bio-e.js';
 import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
 import { programPickSlots, programFindings } from '../../../../apps/character-creator/js/named-programs.js';
+import { cyberAccount, cyberAccountState, cyberAccountFindings } from '../../../../apps/character-creator/js/cyber-account.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
 // `js/leveling.js` so the wizard can read the same implementation - it cannot
@@ -87,10 +91,10 @@ export async function loadSkillCategories(env) {
 
 // The gear rows a create request picked, and the gear redirects, for the
 // validator's gear rule. Null - nothing read, nothing judged - unless the
-// class is of a closed-gear game (CLOSED_GEAR_SYSTEMS), because no other game
-// restricts what gear a character holds.
+// class is of a closed-gear game (CLOSED_GEAR_SYSTEMS) or has a cybernetics
+// account, because nothing else restricts what gear a character holds.
 export async function loadGearRows(env, cls, items) {
-  if (!cls || !CLOSED_GEAR_SYSTEMS.includes(cls.system)) return { gearRows: null, gearRedirects: null };
+  if (!cls || !(CLOSED_GEAR_SYSTEMS.includes(cls.system) || cyberAccount(cls))) return { gearRows: null, gearRedirects: null };
   const ids = [...new Set((Array.isArray(items) ? items : [])
     .map((it) => Number(it?.item_id)).filter((n) => Number.isInteger(n) && n > 0))];
   if (!ids.length) return { gearRows: [], gearRedirects: {} };
@@ -99,7 +103,7 @@ export async function loadGearRows(env, cls, items) {
   for (let i = 0; i < ids.length; i += 90) {
     const part = ids.slice(i, i + 90);
     const r = await env.DB.prepare(
-      `SELECT id, slug, name, system, metal FROM gear WHERE id IN (${part.map(() => '?').join(', ')})`
+      `SELECT id, slug, name, system, metal, category, cost FROM gear WHERE id IN (${part.map(() => '?').join(', ')})`
     ).bind(...part).all();
     results.push(...r.results);
   }
@@ -507,6 +511,9 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
           : `${row.name} is metal, and the Nanobot Plague bars metal gear to ${cls.name || 'this class'}`,
       });
     }
+    // The Implant/Cyber Expense Account (N&S p17, p49-55), by the module the
+    // Equipment step refuses by: spent past the sum, the count or a kind's cap.
+    violations.push(...cyberAccountFindings(cyberAccountState({ cls, items, rows: gearRows, redirects: gearRedirects })));
   }
 
   const list = Array.isArray(skills) ? skills : [];

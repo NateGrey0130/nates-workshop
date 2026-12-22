@@ -18,6 +18,8 @@ import { poolsPayload, powersPayload, psiClass, martialPowersPayload, bioEPayloa
 import { skillBase, applySystemBases, systemBaseMap } from './js/skill-base.js';
 import { programPickSlots, slotOffer, slotIsAutomatic, slotLabel, heldPrograms, decodeProgram,
          programGrants, programFindings, partsFor } from './js/named-programs.js';
+import { cyberAccountState, cyberAccountFindings, cyberPickRefusal, cyberCountLine,
+         isCybernetic } from './js/cyber-account.js';
 import { applyPsionicCosts, psionicCostMap } from './js/psionic-costs.js';
 import { isFamilyName, isRepeatableRow, otherRowFor, familySkillName,
          promptFor } from './js/language-skills.js';
@@ -1184,7 +1186,7 @@ function stepBlocker(i) {
   // rail walked past an unmet minimum and an overspent point-buy pool.
   if (i === ST.ATTRIBUTES) return attributesBlocker().why;
   if (i === ST.MORPHUS) return morphusBlocker() || '';
-  if (i === ST.EQUIPMENT) return gearChoicesOutstanding().length ? 'Gear still to choose.' : '';
+  if (i === ST.EQUIPMENT) return gearChoicesOutstanding().length ? 'Gear still to choose.' : cyberBlocker();
   // The Occupation step's own gate (F125): without this the rail's forward
   // jump walked past a pick the step's Next button refuses to leave owed.
   if (i === ST.OCCUPATION) return occBlocker();
@@ -4578,6 +4580,35 @@ function toggleGearPick(gi, slug, limit) {
   render();
 }
 
+// ---------- the cybernetics account ----------
+// An Implant/Cyber Expense Account (N&S p17, p49-55; js/cyber-account.js): the
+// class's `cybernetics` key. Worked from the inventory on every draw, never
+// stored, so a removed row gives its price back and what is left at the save is
+// simply lost. It never touches S.bio.money.
+//
+// The last refusal, shown under the catalog picker. Not a build key: a sentence
+// about a click, gone with the next one.
+let cyberNote = '';
+const cyberCtx = () => ({ cls: S.cls, items: equipmentPayload(), rows: S.items, redirects: S.itemRedirects });
+const cyberState = () => cyberAccountState(cyberCtx());
+// Why the step may not be left. A pick is refused as it is made, so this is a
+// resumed draft whose class or prices have changed since.
+const cyberBlocker = () => cyberAccountFindings(cyberState())[0]?.message || '';
+// '' when `qty` of `row` may be added, else why not. Always '' for a class with
+// no account and for anything that is not cybernetics.
+const cyberRefusal = (row, qty) => cyberPickRefusal({ ...cyberCtx(), row, qty });
+
+function cyberAccountHtml() {
+  const st = cyberState();
+  if (!st) return '';
+  const unit = esc(rules.currencyLabel(S.cls?.system ?? S.system).toLowerCase());
+  const n = (v) => v.toLocaleString('en-US');
+  return `<h3>Cybernetics account</h3>
+    <p class="small" id="cyber-account"><b>${n(st.left)}</b> of ${n(st.account)} ${unit} left · ${esc(cyberCountLine(st))}</p>
+    <p class="muted small">It buys cybernetics from the catalog below and nothing else. Whatever is left when the
+      character is saved is lost; it is not added to your money.</p>`;
+}
+
 // ---------- martial arts ----------
 // The Martial Arts step (plan sys-04 row 10). A class with `martial_arts`
 // (js/class-keys.js) studies one form, or a Primary and a Secondary, chosen
@@ -5096,11 +5127,14 @@ function renderEquipment() {
   // every book imported, and picking one item out of a native dropdown that
   // long means scrolling past everything you did not want.
   const offered = gearOnOffer();
+  const account = cyberAccountHtml();
   const gearMatches = Picker.filter(offered, S.gearFilter);
   const nameCount = new Map();
   for (const it of gearMatches) nameCount.set(it.name, (nameCount.get(it.name) || 0) + 1);
   const catalogOpts = gearMatches.map((it) => {
-    const tag = nameCount.get(it.name) > 1 ? [it.source_book || it.system, it.cost != null ? it.cost : null].filter((x) => x != null && x !== '').join(', ') : '';
+    const tag = account && isCybernetic(it)
+      ? (it.cost != null ? it.cost.toLocaleString('en-US') : 'no price')
+      : nameCount.get(it.name) > 1 ? [it.source_book || it.system, it.cost != null ? it.cost : null].filter((x) => x != null && x !== '').join(', ') : '';
     return `<option value="${it.id}">${esc(it.name)}${tag ? ` (${esc(String(tag))})` : ''}</option>`;
   }).join('');
 
@@ -5136,6 +5170,7 @@ function renderEquipment() {
     : gearLabels.length === outstanding
       ? `Still to choose: ${gearLabels.join(', ')}.`
       : `${outstanding} gear choice${outstanding === 1 ? '' : 's'} still to make.`;
+  const stepWhy = gearWhy || cyberBlocker();
 
   $('app').innerHTML = `
   <div class="panel">
@@ -5145,6 +5180,7 @@ function renderEquipment() {
       <button type="button" class="btn btn-sm btn-ghost" onclick="undoRmEquip()">Undo</button></p>` : ''}
     ${choiceBlocks ? `<h3>Choose your starting gear</h3>
       <p class="muted small">Your class leaves these open.</p>${choiceBlocks}` : ''}
+    ${account}
     <h3>Add from item catalog</h3>
     ${offered.length ? `
       ${Picker.inputHtml({ id: 'cat-filter', value: S.gearFilter,
@@ -5154,7 +5190,8 @@ function renderEquipment() {
         <select id="cat-item" size="1" aria-label="Catalog item">${catalogOpts || '<option value="">— no match —</option>'}</select>
         <input type="number" id="cat-qty" value="1" min="1" aria-label="Quantity">
         <button class="btn btn-sm" ${gearMatches.length ? '' : 'disabled'} onclick="addCatalog()">Add</button>
-      </div>` : '<p class="muted small">Catalog is empty for this system.</p>'}
+      </div>
+      ${account ? `<p class="small warn" id="cyber-note" role="status">${esc(cyberNote)}</p>` : ''}` : '<p class="muted small">Catalog is empty for this system.</p>'}
     <h3>Add custom item</h3>
     <div class="rowline">
       <input type="text" id="cust-name" placeholder="Name" aria-label="Custom item name">
@@ -5164,26 +5201,33 @@ function renderEquipment() {
     </div>
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
-  ${gearWhy ?`<span class="nav-why">${esc(gearWhy)}</span>` : ''}
-  <button class="btn btn-primary" ${outstanding ? 'disabled' : ''} onclick="goStep(ST.POWERS)">Powers &rarr;</button></div>`;
+  ${stepWhy ? `<span class="nav-why">${esc(stepWhy)}</span>` : ''}
+  <button class="btn btn-primary" ${stepWhy ? 'disabled' : ''} onclick="goStep(ST.POWERS)">Powers &rarr;</button></div>`;
 }
 // The last row removed, kept so one Undo can put it back where it was. A
 // class-granted item has no other way to return short of re-picking the class.
 function rmEquip(i) {
   const [item] = S.equipment.splice(i, 1);
   S.removedEquip = item ? { item, at: i } : null;
+  cyberNote = '';
   render();
 }
 function undoRmEquip() {
   const r = S.removedEquip;
   if (!r) return;
+  // Something else may have been bought with the money since.
+  const row = S.items.find((it) => it.id === r.item.item_id);
+  cyberNote = row ? cyberRefusal(row, r.item.qty) : '';
+  if (cyberNote) { render(); return; }
   S.equipment.splice(Math.min(r.at, S.equipment.length), 0, r.item);
   S.removedEquip = null;
   render();
 }
 function addCatalog() {
   const item = gearOnOffer().find((it) => it.id === +$('cat-item').value);
-  if (item) S.equipment.push({ item_id: item.id, name: item.name, qty: Math.max(1, +$('cat-qty').value || 1), source: 'catalog' });
+  const qty = Math.max(1, +$('cat-qty').value || 1);
+  cyberNote = item ? cyberRefusal(item, qty) : '';
+  if (item && !cyberNote) S.equipment.push({ item_id: item.id, name: item.name, qty, source: 'catalog' });
   render();
 }
 function addCustom() {
@@ -6335,6 +6379,8 @@ async function save() {
     settleBioESpending();
     for (const f of bioEFindings(S.bioE || [], S.cls, S.bioECatalog)) problems.push(`${f} Go back to the Bio-E step.`);
   }
+  // The cybernetics account, over-spent only by a draft older than its prices.
+  for (const f of cyberAccountFindings(cyberState())) problems.push(`${f.message} Go back to the Equipment step.`);
   if (problems.length) {
     say(problems.length === 1 ? esc(problems[0])
       : `Before this can be saved:<ul class="err-list">${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);

@@ -447,8 +447,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
 
   const powerNames = [...new Set((b.powers || [])
     .map((pw) => String(pw?.name || '').trim()).filter(Boolean))];
-  // The gear picked, for a Splicers class only (CLOSED_GEAR_SYSTEMS): another
-  // game's gear, or metal on a class the Nanobot Plague attacks, refuses.
+  // The gear picked, for a Splicers class (CLOSED_GEAR_SYSTEMS): another game's
+  // gear, or metal on a class the Nanobot Plague attacks, refuses. And for a
+  // class with a cybernetics account (js/cyber-account.js): an over-spend does.
   const gear = await loadGearRows(env, cls, b.items);
   const { violations } = validateCharacter({
     items: b.items || [], gearRows: gear.gearRows, gearRedirects: gear.gearRedirects,
