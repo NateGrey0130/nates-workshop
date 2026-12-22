@@ -7267,6 +7267,19 @@ a product decision. **Ongoing cost:** none while declined; a random-table
 feature would be a new table, a roller and a G.M. page kept for tables most
 books do not print.
 
+**A second book, added 2026-12-22 (branch
+`pal/data/dead-reign-graveyard-earth-gear`):** Dead Reign Sourcebook 5:
+Graveyard Earth is almost entirely G.M. random tables, and none is imported:
+48 percentile tables (10 campaign setting, printed 8-9; 13 encounter, 25-31;
+16 safe haven, 32-44; 8 travel, 45-53; 1 for US troops, 62-63) plus a Beggars
+sub-table (47), counted in the survey's *Inventory*
+(`apps/character-creator/docs/surveys/dead-reign-graveyard-earth.md`). All
+are encounter- or setting-time tables of the item 1, 3 and 4 kind, none
+creation-time, so `F78`'s decision does not reach them. The book's one stat
+line, the claw hammer, is the only row it adds. This weakens the "most books
+do not print" cost line above for the Dead Reign sourcebooks; whether the
+other Dead Reign books print as many is **not measured**. Proposal unchanged.
+
 ### F148 - low - `psionic_powers` cannot express a prerequisite or a permanent I.S.P. cost
 
 Rifts Dimension Book 3: Phase World Sourcebook prints 16 Oni Ninja Techniques
@@ -8390,3 +8403,46 @@ from the code, not driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. rolls the base type and copies its
 attacks by hand.
+
+### F180 - low - a situational G.M. rule (a terrain penalty, a mounted bonus, a climate's zombie mix) has no home, so ten of Graveyard Earth's small rules are left in the book
+
+Dead Reign Sourcebook 5: Graveyard Earth closed out on 2026-12-22 (branch
+`pal/data/dead-reign-graveyard-earth-gear`) with one row imported, the claw
+hammer (`claw-hammer-dr`, printed 56). The survey's *Rules it adds or
+changes* (`apps/character-creator/docs/surveys/dead-reign-graveyard-earth.md`)
+lists eleven small rules the book adds to the core (its twelfth item, the
+random tables, is `F147`); one is the hammer, and the other ten are situational G.M. rules with no column or table to hold
+them:
+
+1. Bug Boys and Worm Meat zombies are more common in hot, humid regions, and
+   Sewer Crawlers and Floaters are found in swamps and rivers (printed 15).
+2. Most zombies cannot swim; named types can (printed 41).
+3. A sword or club blow to a zombie's head from horseback does +1D6 damage
+   (printed 44).
+4. Walking pace over uneven ground is about 4 mph (printed 46).
+5. Each car problem carries a run time and a repair time (printed 47).
+6. A bent airframe is -15% to piloting; repairs are gated on Basic Mechanics
+   or Aircraft Mechanics (printed 49-50).
+7. Pilot skill penalties by runway state, -10% to -70% (printed 50).
+8. A burning vessel that explodes does 4D6x10 to every vessel within 2,000
+   feet; a drifting container is -15% to piloting (printed 51).
+9. Dropping from a tree onto a zombie: 1D20, 11 or higher knocks it down,
+   with graded penalties for a bad landing (printed 55).
+10. 1D4x10% of an aircraft's passengers survive a crash (printed 64).
+
+None is a character's own bonus, so none belongs in a class's `bonuses`
+(which apply unconditionally); none is a creature's or an item's stat. The
+nearest held shapes are `special_abilities` prose on a class and a gear
+row's `description`, and none of these rules belongs to either. Rule 3 is the
+one a sheet could use, as a mounted-combat note, if the sheet ever gains one.
+Whether other books' situational rules were dropped the same way is **not
+measured**.
+
+**Proposal:** none to build. Record the gap so a later session does not look
+for a missing column, and decline unless a G.M. rules reference page is
+wanted for its own sake. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the survey's list, read 2026-12-22; the
+pages were not re-read for this finding.
+
+**Confidence:** high that nothing holds these; low on whether anything should.
+**Ongoing cost:** none while declined; a G.M. reads them in the book.

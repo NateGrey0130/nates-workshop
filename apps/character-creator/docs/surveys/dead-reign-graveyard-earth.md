@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 5: Graveyard Earth — survey
 
-**Status:** `surveyed` — a world overview and 48 percentile random tables (setting, encounters, safe havens, travel), a handful of small rules and one weapon with a damage number; no classes, skills, creatures or NPC stat blocks; nothing imported. (2026-12-20)
+**Status:** `imported` — the book's one stat line, the claw hammer, is in (2026-12-22); the 48 random tables, the small G.M. rules and the prose are left by decision (see *Imported, and what was not*). System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** gear 1
 
 Slug `dead-reign-graveyard-earth`. Cached from `Dead Reign - Graveyard Earth.pdf`,
 66 PDF pages, **text layer**. Copyright 2014; the copyright page (printed 2,
@@ -260,20 +260,71 @@ What is deliberately left, with the reason for each:
 
 1. **No `dead-reign` game system.** `GAME_SYSTEMS` in
    `apps/character-creator/js/class-keys.js` holds four systems; shared with
-   the core survey, filed once there.
+   the core survey, filed once there. *Closed before the import: the
+   `dead-reign` system exists, and migration 094 widened every `system`
+   CHECK (2026-12-22, read off `db/schema.sql`).*
 2. **`gear.system` CHECK** (`db/schema.sql`, migration 059) allows only
    rifts, palladium-fantasy, nightbane, heroes-unlimited and both; the one
    gear row here cannot carry `dead-reign` until it is widened. Same shape as
-   the `creatures.system` CHECK the core survey files.
+   the `creatures.system` CHECK the core survey files. *Closed by migration
+   094, as item 1.*
 3. **No home for random tables.** No D1 table holds a d100 table with ranges
    and results; this book is almost entirely such tables. Not a request to
-   build one, a record that nothing here can be imported without it.
+   build one, a record that nothing here can be imported without it. *Filed:
+   added to `BOOK-INGEST-AUDIT.md` `F147` (random tables, first filed for
+   Sovietski), 2026-12-22.*
 4. **No home for situational GM rules** (terrain penalties, mounted bonus,
    climate zombie mix). Prose-only by design today; recorded so a later
-   session does not look for a missing column.
+   session does not look for a missing column. *Filed: `BOOK-INGEST-AUDIT.md`
+   `F180`, 2026-12-22.*
+
+## Imported, and what was not
+
+Closed out 2026-12-22. One row is in production:
+
+- gear `claw-hammer-dr`, Claw Hammer, `dead-reign`, weapon, 1D6, S.D.C.
+  (`is_mega_damage` 0), no weight or price (the book prints neither for it),
+  cited `Graveyard Earth p.56`. Script
+  `apps/character-creator/db/~694-dead-reign-graveyard-earth-gear.sql`.
+  Production held no `Claw Hammer` and no `dead-reign` gear before it
+  (2026-12-22, `--remote`).
+
+The choices taken:
+
+- **Rulings, Nate, 2026-12-20:** "yes to all recommendations" for every
+  question in the systems summary and every survey question carrying a
+  recommendation; not taken: a ruling per question.
+- **A new row, not a reuse** of the `Hammer (tool)` rows (Revised Heroes
+  Unlimited and Nightbane at 1-4, Palladium Fantasy at 1D4), on the recommendation under *Catalog
+  diff*, 2026-12-20; not taken: reuse. The book prints 1D6.
+- Standing rules for this batch: data only; a name production holds for the
+  same thing is skipped and production wins on a value; every row
+  `dead-reign`, S.D.C., ASCII; facts in rows, not prose from the book.
+
+Not imported, by decision, with where each is recorded:
+
+- The 48 d100 tables and the Beggars sub-table (printed 8-63): no table holds
+  random tables (`BOOK-INGEST-AUDIT.md` `F147`).
+- The situational G.M. rules (terrain, the mounted head strike, the tree drop,
+  landing penalties, the fire ship, the climate zombie mix, and the others
+  listed under *Rules it adds or changes* 1-9 and 11): no home
+  (`BOOK-INGEST-AUDIT.md` `F180`).
+- The field kit's other 19 items (printed 56): weights only, no stats or
+  prices; the brief for this import forbids writing them.
+- The zombie types it names but does not define (printed 13, 15, 41): each is
+  imported from the book that prints its block.
+- The regional write-ups, the American Forces Overseas troop figures and the
+  campaign premises: prose.
+
+Differing figures, recorded as facts for a later ruling (production,
+`--remote`, 2026-12-22): this book's claw hammer is 1D6; the held
+`Hammer (tool)` rows are 1-4 (Revised Heroes Unlimited p.193-194, Nightbane
+RPG p.205) and 1D4 (Palladium RPG Main Book p.271). *Catalog diff* above
+named only the first two. Each stays as its own book prints it.
 
 ## Ledger
 
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-graveyard-earth registered in books.json, cache verified, survey written; nothing imported |
+| 2026-12-22 | `pal/data/dead-reign-graveyard-earth-gear` | 1 gear row (`claw-hammer-dr`, printed 56), gear catalog +1, applied `--remote` before the merge; status `imported`; random tables added to `F147`, G.M. rules filed as `F180` |
