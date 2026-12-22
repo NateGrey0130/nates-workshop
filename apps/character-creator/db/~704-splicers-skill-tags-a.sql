@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~695-splicers-skill-tags-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~704-splicers-skill-tags-a.sql
 --
 -- Splicers (2004) lists its skills on p.187-188 (cache p188-p189, page_offset
 -- 1) and describes them from p.189. This batch is every skill whose
@@ -16,7 +16,7 @@
 --
 -- Diffed against production on 2026-12-22 (catalog-diff.mjs --remote --table
 -- skills --compare base,per_level). Five are true gaps, added by
--- ~694-splicers-new-skills-a.sql. The other 55 are held, four of them under
+-- ~703-splicers-new-skills-a.sql. The other 55 are held, four of them under
 -- another name: Bartering as Barter, Brewing: Basic as Brewing, Tracking as
 -- Tracking (people), Demolitions Underwater as Demolitions: Underwater. Speak
 -- Native Language and Read & Write Native Language reuse Language: Native
@@ -92,4 +92,4 @@ SELECT 'three splicers skill_system_bases rows' AS assertion, count(*) AS got, 3
  WHERE system = 'splicers' AND skill_name IN ('Literacy: Other', 'Gardening', 'Holistic Medicine');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~695-splicers-skill-tags-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~704-splicers-skill-tags-a.sql');

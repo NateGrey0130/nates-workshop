@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~694-splicers-new-skills-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~703-splicers-new-skills-a.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -22,4 +22,4 @@ SELECT 'all 5 skills rows are in' AS assertion, count(*) AS got, 5 AS want
   FROM skills WHERE name IN ('Bio-Comms', 'Vital Points', 'Dentistry', 'Blind Fighting', 'Resist Torture') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~694-splicers-new-skills-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~703-splicers-new-skills-a.sql');
