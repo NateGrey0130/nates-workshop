@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and the first three of the masked lunatics (Brimstone, Fire, the Dead Rat); the O.C.C.s, zombies, other NPCs and gear follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and six of the masked lunatics (Brimstone, Fire, the Dead Rat, Snoose, Zombie Cop, Mr. Bananas / Mr. Kong); the O.C.C.s, zombies, the last two NPCs and gear follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 5, notable_npcs 3
+**Rows citing this book:** skills 5, notable_npcs 6
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -132,7 +132,7 @@ Counted by structure over all 168 cached pages, not by reading prose.
 | Fire (Brimstone's sidekicks, eight people) | 59-60 | occupation and alignment only per person; the block repeats Brimstone's attribute line, probably a copy error in the book |
 | Dead Rat (generic gang member) | 61-66 | 1D6; a template, see *Rules* |
 | Snoose (Jared Lancaster) | 66-69 | 5 |
-| Zombie Cop (Sgt. William Robert Hubner) | 70-71 | 9; a Half-Living, the only lunatic not on a Survivor occupation |
+| Zombie Cop (Sgt. William Robert Hubner) | 70-72 | 9; a Half-Living, Survivor O.C.C.: Police Patrol Officer |
 | Mr. Bananas / Mr. Kong (Tom Popek) | 72-75 | one block, two attribute, skill and bonus lines |
 | Skull Rider / Wicked-Pisser (Blake Giles) | 75-78 | 8 |
 | Mr. I Am No More | 156-158 | no level; W.P. and Hand to Hand proficiencies at 4th-5th |
@@ -155,6 +155,23 @@ facts for a later ruling:
 - **+2 to disarm is printed twice for a Dead Rat**: under Chainsaw Combat (65)
   and among the general bonuses (66). The row holds one +2 and the note repeats
   the chainsaw's; whether the two add is not said in the book.
+
+Read off the pages at the import of the next three (2026-12-22), also facts
+for a later ruling:
+
+- **Zombie Cop** runs on to 72, a page past where this table first ended him,
+  and his block (71) does give a Survivor occupation, Police Patrol Officer;
+  the table first said he had none.
+- **The 9mm pistol** is 3D6+6 a shot and 5D6+3 a three-shot burst for Snoose
+  (68) and 2D6+6 for Zombie Cop (71). Each row keeps what its own block prints.
+- **Snoose's shovel** is "2D4 or 1D8" under Weapons and 1D8 under W.P. Staff
+  (both 68). The attack holds both.
+- **Mr. Kong's initiative** is +4 in his bonuses (75) and +5 for his sudden
+  first attack in the text (73). His figures are in the row's notes: the
+  attribute, combat and skill fields hold Mr. Bananas. That a notable NPC
+  carries one stat block is `BOOK-INGEST-AUDIT` `F156`.
+- **Mr. Bananas / Mr. Kong's level (74)** is "special, as per personality",
+  with no number; stored as none.
 
 Named without stats: Death's Hand (155, level 6), Brad Ashley (narrator
 sidebars 86-97; his stats are in the core).
@@ -402,3 +419,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-hell-followed registered in books.json, cache verified, survey written; nothing imported |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-skills` | the five new skills (`~743-dead-reign-hell-followed-skills.sql`): Chainsaw Combat (65) as a W.P.-shaped row with its +1 strike and +2 disarm conditional on a chainsaw and its penalties a note, Secret Sign Language (66) 72/2, Repair/Upgrade Drone 60/4, Pilot/Control Drones 60/4 and Design and Make/Build a Drone from Scratch 46/4 (127); all five missing from production on 2026-12-22 (`catalog-diff --remote`); skills +5; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-a` | the first three masked lunatics (`~753-dead-reign-hell-followed-npcs-a.sql`): Brimstone (55-59), Fire (59-60) as one row for eight people, and the Dead Rat (61-66) as a generic NPC with its rolled values NULL and said in words, with 12 attacks between them; none held in production on 2026-12-22 (`catalog-diff --remote`); notable_npcs +3; applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-b` | three more masked lunatics (`~755-dead-reign-hell-followed-npcs-b.sql`): Snoose (66-69), Zombie Cop (70-72) and Mr. Bananas / Mr. Kong (72-75) as one row with both personalities, with 18 attacks between them; none held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +3; applied `--remote` before the merge |
