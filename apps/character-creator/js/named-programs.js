@@ -94,13 +94,13 @@ export function decodeProgram(row) {
 }
 
 // The catalog row of one program in one game, by name in any case.
-export function findProgram(catalog, name, system) {
+function findProgram(catalog, name, system) {
   return (catalog || []).find((r) => norm(r.name) === norm(name)
     && (system == null || r.system === system)) || null;
 }
 
 // Whether a slot takes a program: its kind, and its name where the slot names.
-export function slotAccepts(slot, row) {
+function slotAccepts(slot, row) {
   if (!slot || !row) return false;
   if (Array.isArray(slot.named) && !slot.named.some((n) => norm(n) === norm(row.name))) return false;
   if (slot.kinds === 'any') return true;

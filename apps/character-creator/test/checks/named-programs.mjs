@@ -153,6 +153,29 @@ section('Named skill programs by kind (N&S p26, p47-55)');
   check('a class without slots gets no named-program rows (the dep is optional)',
     skillsAtLevelOne(st, { skillByName: () => SKILLS, replaced: new Map(), iq: 0, psiClass: () => CLS,
       programSkills: () => [], pairedWith: () => '', resolveSkill: () => ({}) }).length === 0);
+  // A program skill the class already grants: one row, at the better bonus,
+  // or the create refuses it as `duplicate_skill` (ruling 2026-12-22).
+  const shared = (occBase, related = []) => {
+    const cls = { ...CLS, skills: { ...CLS.skills, occ_skills: [{ name: 'T Computer', base: occBase, per_level: 4 }] } };
+    return skillsAtLevelOne({ ...st, cls, related }, { skillByName: () => SKILLS, replaced: new Map(), iq: 0,
+      psiClass: () => cls, programSkills: () => [], pairedWith: () => '',
+      resolveSkill: (n, sk) => ({ base: sk?.base ?? 0, per_level: sk?.per_level ?? 0 }),
+      namedProgramSkills: () => grants });
+  };
+  const lower = shared(30).filter((r) => r.name === 'T Computer');
+  check('a program skill that is also an O.C.C. skill is ONE row, lifted to the program\'s 55 and naming it',
+    lower.length === 1 && lower[0].type === 'occ' && lower[0].pct === 55 && lower[0].program === 'T Thief'
+      && lower[0].per_level === 4, json(lower));
+  const higher = shared(70).filter((r) => r.name === 'T Computer');
+  check('and an O.C.C. skill already better than the program keeps its own number and no program',
+    higher.length === 1 && higher[0].pct === 70 && higher[0].program === undefined, json(higher));
+  const asRelated = shared(30, ['T Disguise']).filter((r) => r.name === 'T Disguise');
+  check('a related pick a program also grants stays one `related` row, so the related count does not move',
+    asRelated.length === 1 && asRelated[0].type === 'related', json(asRelated));
+  check('and the validator finds no duplicate in those rows',
+    !validateCharacter({ character: { level: 1 }, cls: { ...CLS, skills: { ...CLS.skills,
+      occ_skills: [{ name: 'T Computer' }] } }, skills: shared(30), attributes: {}, abilities: [], catalog: null,
+    powers: [], pools: {}, system: NS }).violations.some((v) => v.rule === 'duplicate_skill'));
 
   // ── the boundary ──
   check('a legal pick passes the create endpoint\'s validator', judge(CLS, picks, parts).length === 0,

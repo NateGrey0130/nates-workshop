@@ -2535,7 +2535,8 @@ check('a class with no variants is unaffected',
       && !/JSON\.stringify\(b\.skills/.test(createSrc));
   const wizSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
   check('the Skills step blocks until the kept skills are chosen, on its button and on the rail',
-    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\);/.test(wizSrc)
+    // Since plan sys-04 row 16 a named-program slot still owed holds it too.
+    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\) \|\| namedProgramBlocker\(\);/.test(wizSrc)
       // nextStep(), since the Martial Arts step (row 10) may come between.
       && /\$\{penaltyWhy \? 'disabled' : ''\} onclick="nextStep\(\)"/.test(wizSrc)
       && /\r?\n  togglePenaltyExempt,\r?\n/.test(wizSrc));
