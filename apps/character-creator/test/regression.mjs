@@ -3757,6 +3757,10 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 // reached only by the Chi-Gung Seng Ren naming them - Africa's case exactly -
 // and ~070-china-2-chi-gung-systems.sql restores the tag the untags clear.
 //
+// The Phase World Sourcebook joined on 2026-12-22: its 16 Oni Ninja Techniques
+// are `Special`, reached only by the Oni Ninja naming them, and
+// ~760-sync-repo-to-production-2026-12-22.sql restores the tag the untags clear.
+//
 // Aliens Unlimited joined on 2026-12-19: a Heroes Unlimited book, so its two
 // powers (~653-aliens-unlimited-psionics-skills.sql) carry heroes-unlimited,
 // and that file sorts after both untags, so a rebuild keeps the tag.
@@ -3783,7 +3787,8 @@ check('a hit on armour the character does not have is refused', noArmor.status =
       : /^Rifts Dimension Book 2: Phase World/.test(book || '') ? 'rifts'
         : /^Rifts World Book 12: Psyscape/.test(book || '') && ['Mind Bleeder', 'Super'].includes(category) ? 'rifts'
           : /^Rifts World Book 4: Africa/.test(book || '') && category === 'Special' ? 'rifts'
-            : /^Rifts World Book 25: China 2/.test(book || '') && category === 'Special' ? 'rifts' : null);
+            : /^Rifts World Book 25: China 2/.test(book || '') && category === 'Special' ? 'rifts'
+              : /^Rifts Dimension Book 3: Phase World Sourcebook/.test(book || '') && category === 'Special' ? 'rifts' : null);
   const wrong = rows.filter((r) => (r.system ?? null) !== gameOf(r.source_book, r.category));
   check('every psionic power from a single-game book carries that game, and every other one none',
     wrong.length === 0, wrong.map((r) => `${r.name}: ${r.system ?? 'NULL'}`).join(', '));
