@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `surveyed` — 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables; nothing imported. (2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22); the O.C.C.s, zombies, NPCs and gear follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 5
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -59,8 +59,10 @@ cache p050-p080 and p087-p161, and at p151 (folio 150, the XP tables).
 
 **The Contents is off by a page in both halves, in opposite directions.** For
 the lunatics it runs one page late: Brimstone Stats is listed 58 and starts
-57, Dead Rats Stats 65 starts 64, Chainsaw Combat 65 is on 64, Secret Sign
-Language 66 is on 65. For the O.C.C.s it gives each heading, and the stat
+57, Dead Rats Stats 65 starts 64. Chainsaw Combat (65, cache p066) and Secret
+Sign Language (66, cache p067) are where the Contents puts them; this survey
+first gave them as 64 and 65, which was one page early (corrected
+2026-12-22, read off the cache folios). For the O.C.C.s it gives each heading, and the stat
 blocks sit later in each entry: Drone Master 130-131, Federal Emergency
 Manager 132-133, Free Spirit 134-135, Naturalist 137-138, One-Man-Army
 140-141, One-Percenter 143-144, Zombie Prophet 149-150. The Quick Find Index
@@ -197,12 +199,12 @@ core cache.
 4. **Enclave creation (adds, 15-24).** Eight tables build a government
    enclave; player characters in an enclave (16) roll as Survivor variants or
    Soldier.
-5. **Chainsaw Combat (new skill, 64).** The core (116) prices the chainsaw at
+5. **Chainsaw Combat (new skill, 65).** The core (116) prices the chainsaw at
    3D6 with no combat rule. Trained: +1 strike, +2 disarm, 3D6+3 damage, but
    -1 parry/dodge and -1 attack; untrained: -1 strike, -3 parry/dodge, two
    attacks lost, no bonuses. Horror Factor 14 to humans and 15 to smart
    zombies; zombies hesitate before several saws.
-6. **Secret Sign Language (new skill, 65).** 72% +2% per level; Dead Rats only.
+6. **Secret Sign Language (new skill, 66).** 72% +2% per level; Dead Rats only.
 7. **Dead Rat template (adds, 63-65).** Not an O.C.C.: any O.C.C. joins, most
    are Survivors. Adds Radio: Basic, Chainsaw Combat, W.P. Blunt and Secret
    Sign Language, plus flat Perception, initiative, damage, disarm and Horror
@@ -379,3 +381,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-hell-followed registered in books.json, cache verified, survey written; nothing imported |
+| 2026-12-22 | `pal/data/dead-reign-hell-followed-skills` | the five new skills (`~694-dead-reign-hell-followed-skills.sql`): Chainsaw Combat (65) as a W.P.-shaped row with its +1 strike and +2 disarm conditional on a chainsaw and its penalties a note, Secret Sign Language (66) 72/2, Repair/Upgrade Drone 60/4, Pilot/Control Drones 60/4 and Design and Make/Build a Drone from Scratch 46/4 (127); all five missing from production on 2026-12-22 (`catalog-diff --remote`); skills +5; applied `--remote` before the merge |
