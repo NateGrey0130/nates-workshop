@@ -116,6 +116,43 @@ export function systemAllows(system, kind) {
   return !(Object.hasOwn(SYSTEMS_WITHOUT, kind) && SYSTEMS_WITHOUT[kind].includes(system));
 }
 
+// What a game calls its two class slots, where it does not call them R.C.C.
+// and O.C.C. Beyond the Supernatural's character is a Psychic Character Class
+// over an education (BTS p.13, survey G2), held as Heroes Unlimited holds a
+// Power Category and an Educational Level: the P.C.C. in the `rcc` slot, the
+// education in the `occ` slot (ruling of 2026-12-20, taken on the
+// recommendation; not taken: a third category value `pcc`). Each entry is
+// [label, the browse list's note]. A game not named here keeps R.C.C. and
+// O.C.C. Read by the wizard's class picker, Occupation step and review
+// (app.js), the sheet's header (apps/character-sheet/sheet.js) and the G.M.'s
+// NPC roller (js/npc-sheets.js).
+export const CLASS_SLOT_LABELS = {
+  'beyond-the-supernatural': {
+    rcc: ['P.C.C.', 'psychic character classes'],
+    occ: ['Educational Level', 'educations'],
+  },
+};
+const DEFAULT_SLOT_LABELS = { rcc: ['R.C.C.', 'races'], occ: ['O.C.C.', 'occupations'] };
+
+// The label of a class slot in a game. `fallback` is what a game with no
+// labels of its own gets, so a caller that printed something else before
+// (the raw category, or always "O.C.C.") keeps printing it there; left out,
+// it is R.C.C. or O.C.C., or the category itself for one neither names.
+export function classSlotLabel(system, category, fallback) {
+  const own = Object.hasOwn(CLASS_SLOT_LABELS, system || '') ? CLASS_SLOT_LABELS[system] : null;
+  if (own && Object.hasOwn(own, category || '')) return own[category][0];
+  if (fallback !== undefined) return fallback;
+  return Object.hasOwn(DEFAULT_SLOT_LABELS, category || '') ? DEFAULT_SLOT_LABELS[category][0] : category;
+}
+
+// The note beside a slot's group in the class browse list: 'races',
+// 'occupations', or the game's own.
+export function classSlotNote(system, category) {
+  const own = Object.hasOwn(CLASS_SLOT_LABELS, system || '') ? CLASS_SLOT_LABELS[system] : null;
+  if (own && Object.hasOwn(own, category || '')) return own[category][1];
+  return Object.hasOwn(DEFAULT_SLOT_LABELS, category || '') ? DEFAULT_SLOT_LABELS[category][1] : 'other classes';
+}
+
 export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',
   'attribute_requirements', 'attribute_maximums', 'attribute_dice',
@@ -270,6 +307,14 @@ export const CLASS_KEYS = [
   // combineClasses (concat), rolled into `characters.bio_e` by rollBioE in
   // js/leveling.js. Plan sys-03 row 11; spending the pools is rows 12-13.
   'bio_e_pools',
+  // A racial-slot class that takes no occupation at all - Beyond the
+  // Supernatural's Arcanist and Parapsychologist, whose skills are fixed and
+  // who take no education (BTS p.27). `takes_occ: false`; only false is
+  // written. Validated in js/parser.js; read by needsOccupation and
+  // occAllowedForRace there (so the create and NPC endpoints refuse a
+  // pairing), the wizard's stepApplies (app.js), which skips the Occupation
+  // step, and the G.M.'s NPC roller (js/npc-sheets.js).
+  'takes_occ',
 ];
 
 // The constructs a Splicer grows: the `bio_e_items.constructs` values
@@ -380,7 +425,7 @@ export const CLASS_MERGE = {
   // that owns each.
   occ_group: 'race', occ_restrictions: 'race', race_restrictions: 'race',
   overrides_race: 'race', yields_to_occupation: 'race', keeps_xp_table: 'race',
-  pairing_skills: 'race', pairing_counts: 'race',
+  pairing_skills: 'race', pairing_counts: 'race', takes_occ: 'race',
   supersedes_race: 'flag', ignores_style_attacks: 'flag', mdc_from_hp_sdc: 'flag',
   // Either half immune is immune: a race or an occupation may state it.
   nanobot_immune: 'flag',
