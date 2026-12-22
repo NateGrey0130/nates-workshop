@@ -320,10 +320,9 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
    -2 to initiative among its penalties. Neither is in its `combat` figures;
    `bonuses_note` gives both. A ruling on which is meant (or a net of 0) would
    be one data fix.
-10. The cougar here and the mountain lion of *Dark Places* (printed 41, on the
-    branch `pal/data/dead-reign-dark-places-animals`, not in production on
-    2026-12-22) are one animal in two books. See *Figures that differ* for a
-    ruling on whether Dead Reign keeps both rows.
+10. The cougar here and the mountain lion of *Dark Places* (printed 41) are one
+    animal in two books. **Ruled by Nate, 2026-12-22:** Dead Reign keeps this
+    row only, and the other book's figures are a note on it (`~754-`).
 
 ### Figures that differ
 
@@ -336,7 +335,7 @@ character does not see, so each animal has its own `dead-reign` row.
 | Black Bear | weight, males 130-550 lbs and females 90-240 lbs | `black-bear` (Rifts Canada): 250-320 pounds |
 | Grizzly Bear | 3 attacks; life span 20-40 years | `grizzly-bear` (Rifts Canada): 4 attacks; 20-30 years |
 | Wolf | P.P.E. 3D6 | `common-gray-wolf` (Rifts Canada): P.P.E. 5D6 |
-| Cougar | Prowl 85%; burst of 2D4 minutes; I.Q., P.S., P.P., P.P.E. and Horror Factor printed | *Dark Places* mountain lion (not in production): Prowl 66%; burst of 1D4 minutes; none of those five printed. H.P., S.D.C., attacks, damage and combat bonuses match |
+| Cougar | Prowl 85%; burst of 2D4 minutes; I.Q., P.S., P.P., P.P.E. and Horror Factor printed | *Dark Places* mountain lion (no row of its own; a note on this one, `~754-`): Prowl 66%; burst of 1D4 minutes; none of those five printed. H.P., S.D.C., attacks, damage and combat bonuses match |
 
 The boar's tail is printed as 8 inches (0.18 m), which do not agree; the row
 keeps both.
