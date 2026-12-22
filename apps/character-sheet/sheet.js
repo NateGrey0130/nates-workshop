@@ -3041,7 +3041,11 @@ function render() {
         ${/* A book NPC's class id is notable:<slug> (from-notable) - a source, not
              a class. What the book printed for this person is in bio.occupation. */ ''}
         ${/* A creature's is creature:<slug> (from-creature): the species is in bio.race. */ ''}
-        ${field('O.C.C.', escHtml(cls.name
+        ${/* The game's own name for the class (CLASS_SLOT_LABELS in
+              js/class-keys.js): a Beyond the Supernatural character's is its
+              P.C.C., or its Educational Level played alone. Every other game
+              keeps "O.C.C." here, whichever slot the class is in. */''}
+        ${field(globalThis.skillCats.classSlotLabel(cls.system ?? c.campaign_system, cls.category, 'O.C.C.'), escHtml(cls.name
           || (String(c.class_id).startsWith('notable:') ? (c.bio?.occupation || 'From the books')
             : String(c.class_id).startsWith('creature:') ? (c.bio?.race ? `${c.bio.race} (creature)` : 'A creature')
             : c.class_id)))}

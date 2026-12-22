@@ -121,9 +121,14 @@ window.npcSheets = (function () {
   // A race whose entry grants no related or secondary skills takes an
   // occupation, and the server refuses one without it - so the form asks rather
   // than letting the refusal be the first the G.M. hears of it. The same test
-  // js/parser.js needsOccupation() applies.
-  const takesOccupation = (c) => c?.category === 'rcc'
+  // js/parser.js needsOccupation() applies, `takes_occ: false` included.
+  const takesOccupation = (c) => c?.category === 'rcc' && c.takes_occ !== false
     && !(c.skills?.occ_related_skills?.count) && !(c.skills?.secondary_skills?.count);
+  // What this game calls the two slots (CLASS_SLOT_LABELS in js/class-keys.js,
+  // loaded by openGen): Beyond the Supernatural's P.C.C. and Educational Level.
+  // R.C.C. and O.C.C. until it loads, or if it cannot.
+  const slot = (category) => (S.gen.slotLabel ? S.gen.slotLabel(S.host.system, category)
+    : category === 'rcc' ? 'R.C.C.' : 'O.C.C.');
 
   function genForm() {
     const g = S.gen;
@@ -133,15 +138,21 @@ window.npcSheets = (function () {
     const jobs = g.classes.filter((c) => c.category !== 'rcc');
     const chosen = g.classes.find((c) => c.id === g.cls);
     const needsJob = takesOccupation(chosen);
+    // The default labels are written out as they always were; a game with its
+    // own names reads them alone ("P.C.C.", "Educational Level").
+    const own = slot('rcc') !== 'R.C.C.';
+    const raceGroup = own ? slot('rcc') : 'Races (R.C.C.)';
+    const jobGroup = own ? slot('occ') : 'Occupations (O.C.C.)';
+    const jobLabel = own ? slot('occ') : 'Occupation';
     return `<div class="panel-inset" style="margin-top:10px">
       <div class="rowline" style="flex-wrap:wrap">
         <label class="small">Class
           <select onchange="npcSheets.genSet('cls', this.value, true)">
             <option value="">— choose —</option>
-            <optgroup label="Races (R.C.C.)">${races.map((c) => option(c, g.cls)).join('')}</optgroup>
-            <optgroup label="Occupations (O.C.C.)">${jobs.map((c) => option(c, g.cls)).join('')}</optgroup>
+            <optgroup label="${esc(raceGroup)}">${races.map((c) => option(c, g.cls)).join('')}</optgroup>
+            <optgroup label="${esc(jobGroup)}">${jobs.map((c) => option(c, g.cls)).join('')}</optgroup>
           </select></label>
-        ${chosen?.category === 'rcc' ? `<label class="small">Occupation${needsJob ? '' : ' <span class="muted">(optional)</span>'}
+        ${chosen?.category === 'rcc' && chosen.takes_occ !== false ? `<label class="small">${esc(jobLabel)}${needsJob ? '' : ' <span class="muted">(optional)</span>'}
           <select onchange="npcSheets.genSet('occ', this.value, true)">
             <option value="">${needsJob ? '— choose one —' : '— none —'}</option>
             ${jobs.map((c) => option(c, g.occ)).join('')}
@@ -182,6 +193,8 @@ window.npcSheets = (function () {
       const res = await api(`classes?system=${encodeURIComponent(S.host.system)}`);
       S.gen.classes = [...res.classes].sort((a, b) => String(a.name).localeCompare(String(b.name)));
     } catch (err) { S.gen.msg = 'Could not load classes: ' + err.message; S.gen.err = true; S.gen.classes = []; }
+    // The slot labels, imported on first use as openPick imports ALSO_SEES.
+    try { S.gen.slotLabel = (await import(CLASS_KEYS)).classSlotLabel; } catch { S.gen.slotLabel = null; }
     render();
   }
   function closeGen() { S.gen.open = false; S.gen.msg = ''; render(); }
