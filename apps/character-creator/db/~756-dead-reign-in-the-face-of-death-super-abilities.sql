@@ -5,7 +5,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~755-dead-reign-in-the-face-of-death-super-abilities.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~756-dead-reign-in-the-face-of-death-super-abilities.sql
 --
 -- THE ROSTER IS THE BOOK'S OWN: the percentile table on printed 132 lists 19
 -- abilities and each has one heading on 132-139. The table's percentile range
@@ -130,4 +130,4 @@ SELECT 'the three held names still cite their own books' AS assertion, count(*) 
    AND source_book NOT LIKE 'In the Face of Death%';
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~755-dead-reign-in-the-face-of-death-super-abilities.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~756-dead-reign-in-the-face-of-death-super-abilities.sql');
