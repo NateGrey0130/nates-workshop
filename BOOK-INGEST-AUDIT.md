@@ -9086,3 +9086,35 @@ schema, no data. **Evidence:** the constant, both readers and the runs above.
 **Confidence:** high on the mechanism and the count. **Ongoing cost:** the list
 follows a catalog rename, as `F189` says of Splicers'; while declined, a player
 reads printed 191 for himself.
+
+### F199 - low - a class cannot state an attack bonus that holds only while no Hand to Hand style is held, so Dead Reign's Naturalist is one attack short from level 3 while untrained
+
+Hell Followed (printed 137) gives the Naturalist +1 melee attack while he has
+no Hand to Hand skill. Dead Reign's own schedule for such a character
+(`NO_STYLE_SCHEDULE` in `apps/character-creator/js/hand-to-hand.js`) is one
+attack at level 1, two at 3 and three at 9, so he should fight at two, three
+and four.
+
+A class has two ways to say it, and neither fits. `bonuses.combat.attacks` is
+added whether or not he has a style. `attacks_base` is a stated number, and
+`sumBonusGroups` (`js/combine.js`) keeps the higher of the class's and the
+schedule's. `apps/character-creator/db/add-dead-reign-naturalist-class.sql`
+(branch `pal/data/dead-reign-hell-followed-occs-b`) states two, and says the
+rest in the ability `Fights Without Training`. Run through those functions and
+`derive.combat` on 2026-12-23, the class untrained shows 2, 2, 2, 2 and 3
+attacks at levels 1, 2, 3, 6 and 9, and beside a style stating four it shows 4
+at each: right at levels 1 and 2 and with a style, one short from 3 on.
+
+`F182` is the same condition on a skill (Parkour). A shape for one should serve
+both.
+
+**Proposal:** none to build now. If wanted, a class block of combat bonuses that
+`bonusesFromSkills` takes in the branch where it already takes
+`noStyleBonuses`, since that branch knows no style is held and is handed the
+class. **Posture:** documentation only; no schema, no data, no code, no new
+gate. **Evidence:** the functions named and the run above; not driven in a
+browser. How many other classes print such a bonus is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building for
+one class. **Ongoing cost:** while declined, an untrained Naturalist's player
+adds one attack by hand from level 3, as the ability tells him.
