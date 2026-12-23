@@ -49,11 +49,11 @@ skills:
       - "Horsemanship"
       - { name: "Cowboy", only: ["Horsemanship: Cowboy", "Herding Cattle"], note: "This game files these under Horsemanship and Wilderness." }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics", "Locksmith", "Munitions Expert"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid", "Holistic Medicine", "Paramedic"] }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "Brewing: Medicinal", "First Aid", "Holistic Medicine", "Paramedic"] }
       - { name: "Physical", except: ["Acrobatics", "Wrestling", "Hand to Hand: Assassin", "Hand to Hand: Commando"], note: "Any except Acrobatics, Wrestling, Assassin or Commando; Martial Arts costs three selections (Dead Reign printed 190)." }
       - { name: "Science", bonus: 5 }
       - { name: "Technical", bonus: 10 }
-      - { name: "Pilot", note: "The book''s Transportation category." }
+      - { name: "Pilot", except: ["Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Pilot/Control Drones"], note: "The book''s Transportation category. Its jet fighters, combat helicopters and APCs & Tanks are Military skills (printed 193), which are closed; Pilot/Control Drones is the Drone Master''s own (Hell Followed printed 127)." }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Forked", "W.P. Grappling Hook", "W.P. Knife", "W.P. Paired Weapons", "W.P. Pole Arm", "W.P. Quick Draw", "W.P. Shield", "W.P. Slingshot", "W.P. Spear", "W.P. Staff", "W.P. Sword", "W.P. Targeting", "W.P. Whip", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun", "W.P. Submachine-Gun"], note: "Any ancient W.P.; of the modern ones Handguns, Rifles, Shotgun and Submachine-Gun only (Dead Reign printed 190)." }
       - "Wilderness"
   secondary_skills:
@@ -66,18 +66,18 @@ skills:
       - { name: "Electrical", only: ["Basic Electronics"] }
       - { name: "Horsemanship", only: ["Horsemanship: General"] }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid"] }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "Brewing: Medicinal", "First Aid"] }
       - { name: "Physical", except: ["Acrobatics", "Gymnastics", "Boxing", "Kick Boxing", "Wrestling", "Hand to Hand: Expert", "Hand to Hand: Martial Arts", "Hand to Hand: Assassin", "Hand to Hand: Commando"] }
       - { name: "Rogue", only: ["Gambling (Standard)", "Gambling (Dirty Tricks)", "Streetwise"] }
       - { name: "Science", only: ["Astronomy & Navigation", "Mathematics: Advanced"] }
       - "Technical"
-      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Boat: Ships", "Combat Driving"] }
+      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Boat: Ships", "Combat Driving", "Pilot/Control Drones"] }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Knife", "W.P. Shield", "W.P. Staff", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun"] }
       - { name: "Wilderness", except: ["Spelunking", "Wilderness Survival"] }
 restrictions:
   - "Pay: in the old world, generally very good. Now barter: repairing electronics and working sensory equipment are in demand (printed 89)."
   - "Tools of the trade: he may own items suited to this work, with the G.M.''s approval (printed 86)."
-extraction_notes: "Dead Reign printed 89; occupation table 21-23% (printed 86). COMMON TO THE OCCUPATIONS: stored as an O.C.C. restricted to the Survivor and the Masked Lunatic Hero per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per occupation). This class holds only what the occupation adds; attributes, P.P.E., the Horror Factor bonus, Common skills, equipment and the experience table are the Survivor''s (printed 85-86, 158). The standard Elective and Secondary categories are printed 190-191, Transportation stored as Pilot. Skill bases are Dead Reign''s own (printed 192-194) plus the printed bonus; a pick from a list uses the catalog base plus the printed bonus. A bonus printed once after ''A or B'' is read as applying to both, except to a skill with no percentage. Hand to Hand prices: an Elective selection, Martial Arts three (printed 190). No attribute minimum is printed. Occupational skills may start at level 1D4 if the G.M. allows (printed 86); not stored."
+extraction_notes: "Dead Reign printed 89; occupation table 21-23% (printed 86). COMMON TO THE OCCUPATIONS: stored as an O.C.C. restricted to the Survivor and the Masked Lunatic Hero per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per occupation). This class holds only what the occupation adds; attributes, P.P.E., the Horror Factor bonus, Common skills, equipment and the experience table are the Survivor''s (printed 85-86, 158). The standard Elective and Secondary categories are printed 190-191, Transportation stored as Pilot. The three military vehicle skills the book lists under Military (printed 193) are filed under Pilot in the catalog, so each Pilot list names them. BREWING: the lists of printed 190-191 say only Brewing; the book has Brewing under Domestic, an open category, and Brewing: Medicinal under Medical (printed 192-193), and both catalog rows are Medical, so both are open. Skill bases are Dead Reign''s own (printed 192-194) plus the printed bonus; a pick from a list uses the catalog base plus the printed bonus. A bonus printed once after ''A or B'' is read as applying to both, except to a skill with no percentage. Hand to Hand prices: an Elective selection, Martial Arts three (printed 190). No attribute minimum is printed. Occupational skills may start at level 1D4 if the G.M. allows (printed 86); not stored."
 ---
 
 ## Lore
