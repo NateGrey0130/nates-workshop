@@ -8716,3 +8716,34 @@ measured**.
 **Confidence:** high that nothing holds it; low on whether it is worth
 building, a product decision. **Ongoing cost:** while declined, none; built, a
 new catalog and a step in composition, kept for a handful of organisations.
+
+### F188 - low - a vehicle's own handling bonuses to its driver's skill have no shape, so Dead Reign's motorcycles keep theirs in the description and the sheet never adds them
+
+Dead Reign (printed 122) gives each named motorcycle percentages that change
+its rider's skill: the Suzuki Hayabusa +15% to high speed maneuvering, +5 to
+stunt riding (-5% with a passenger) and +5% on stability rolls, the Kawasaki
+Ninja 650R and Buell 1125R their own, and every bike -10% to the piloting
+skill per 50 lbs over its cargo limit. `vehicles` (`db/schema.sql`, read
+2026-12-22) has no bonus column; the only one in the vessel shape is
+`vehicle_weapons.bonus`, which belongs to a weapon system. So
+`apps/character-creator/db/~761-dead-reign-two-wheelers-a.sql` (branch
+`pal/data/dead-reign-two-wheelers-a`) writes the figures into `description`,
+and a player adds them by hand when rolling.
+
+It is not one book's shape: 90 production `vehicles` rows from 87 distinct
+`source_book` values, Rifts and Heroes Unlimited, have a description that
+matches a percentage "to" something followed by "pilot" or "maneuver"
+(`q.mjs --remote`, 2026-12-22, a loose pattern count; the rows were not read
+one by one). `F173` is the neighbouring gap, a self-directed machine's own
+attacks and combat bonuses; this one is a change to the driver's skill.
+
+**Proposal:** none to build now. If wanted, the smaller shape is a printed
+`handling` text column shown beside speed (`schema-change` counts a column at
+five places); adding the figures to a skill is larger, because most apply only
+to one kind of maneuver. **Posture:** documentation only; no schema, no code,
+no new gate. **Evidence:** the schema, the data script and the count above,
+read 2026-12-22; no character was driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player reads a vehicle's handling bonuses
+out of its description.
