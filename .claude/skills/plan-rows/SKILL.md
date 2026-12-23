@@ -232,7 +232,8 @@ row pays for. **One tick:**
      tick. First `node .claude/scripts/pr-d1-applied.mjs <n>`, on its own:
      exit 0 (it prints `D1 APPLIED` or `NO D1 FILES`) and only then merge it
      by the four steps below, write `state.md`, and carry on with the plan.
-     Any other exit is stop 3 of *The stops*.
+     `D1 NOT APPLIED` is *A green row whose D1 is not applied* below. Any
+     other exit is stop 3 of *The stops*.
    - `DRIVE row <id>`: spawn the row. A detail naming an open pull request
      with a red check and a head commit is the same spawn: the worker
      resumes that commit from its brief's branch.
@@ -281,7 +282,8 @@ pull request against the agent file; a fact about a row belongs in its brief.
 
 After each return, read `state.md` again and go by it. `MERGED`, `DROPPED`
 or `PUSHED` (an extraction row, *Before a brief is written* 6) with a
-`NEXT:` line: spawn that row. A report that begins `STOPPED`, unless it is
+`NEXT:` line: spawn that row, a `PUSHED` one only after *A second reader
+before the shipping row* below. A report that begins `STOPPED`, unless it is
 one of the two below that the driver handles from the report (a capped row
 with only the CI wait left, and a row that outgrew its brief): read the plan
 again, which prints `RESUME` for a first stop and `BLOCKED` for a second
@@ -291,6 +293,31 @@ it, because the classifier refused that write on three of five rows on
 2026-10-14 (Nate's ruling that day; the option he did not take was leaving
 the worker to try). Its report carries the lines instead, and the driver
 writes them.
+
+**A second reader before the shipping row.** The required checks cannot tell
+whether a number is the book's, and the shipping row writes production. So
+after a `PUSHED` return, spawn `book-reconcile` once per slice on the report's
+`Reconcile:` line, up to four at once in one message, in the foreground:
+
+```
+Agent  subagent_type: book-reconcile   run_in_background: false
+prompt:
+  Slice: <printed folios, at most 15 pages>
+  Book: <slug>, cache <absolute path to .cache/books/<slug>>
+  Rows: git show <commit>:<path>, for each file on the Reconcile line
+  Report only a value that contradicts the page, with the printed folio and
+  both readings. No style, naming or completeness remarks.
+```
+
+Append each disagreement to the shipping row's brief as
+`From row <id>: second reader, printed <folio>: <row> has <x>, the page reads
+<y>`. The shipping worker opens that page and fixes the row, or says in the
+pull request why the row is right: a disagreement is a question, not a
+verdict. Do not judge one yourself. **None of this is a stop**: a slice that
+failed or came back unfinished is appended as `From row <id>: not read a second
+time: <folios>` and named in the closing message. `Reconcile: none` skips it. A
+`PUSHED` report with no `Reconcile:` line is a line in the closing message, and
+the row is spawned.
 
 **A `READY` row and a `MERGE-FIRST` row are the rows the driver merges, and
 nothing else.** No word from Nate is needed in the session:
@@ -416,9 +443,20 @@ left. One call:
 passing makes the row `READY`: merge it by the four steps above and write
 `state.md` from the `NEXT:` line the report carries (`pr-worker` puts it
 there for this case). Checks still pending: the same command with `--watch`,
-at the Bash tool's ten-minute timeout, once. A red check, or a report that
+at the Bash tool's ten-minute timeout, once. **Before that merge**, run
+`node .claude/scripts/pr-d1-applied.mjs <n>`: a worker applies D1 only after
+green, so this one had not. A red check, or a report that
 names any other work left, goes to the split below. What this saves is
 measured in `reference/why.md`.
+
+**A green row whose D1 is not applied is applied by the driver.** The worker
+died or was capped between green and its apply. Load `ship-pr`, go to the
+row's worktree with the pull request's head commit checked out (or make one:
+`git worktree add --detach <path> <head commit>`), and apply the files
+`pr-d1-applied.mjs` named, in its order, with
+`node scripts/d1-apply.mjs --remote <files>` and no flag that skips a guard.
+Then run `pr-d1-applied.mjs <n>` again: exit 0 goes to the merge, anything
+else is stop 3. Never apply twice.
 
 **A row that outgrew its brief is split by an agent, not by the driver.** Two
 reports mean that: a `STOPPED` that stopped at the worker's cap with work
@@ -459,8 +497,8 @@ his ruling of 2026-10-12, no row cap, still holds):
 2. a merge, landing or drift step (steps 1 to 3 above) refused or failed:
    `pr-merge.mjs` exiting 1, never 3, which is retried by the next tick;
 3. a `--remote` D1 apply refused or failed, or, for a `MERGE-FIRST` row,
-   `pr-d1-applied.mjs` exiting other than 0 (`D1 NOT APPLIED` or
-   `D1 UNREADABLE`);
+   `pr-d1-applied.mjs` exiting other than 0 (`D1 UNREADABLE`, or
+   `D1 NOT APPLIED` still, after the driver's one apply);
 4. a choice with no recommendable option, including one whose only option
    breaks a `CLAUDE.md` never-rule, such as public access on the R2 bucket:
    `plan-tick.mjs` prints `BLOCKED` for a `STOPPED:` cause with no
@@ -485,6 +523,15 @@ seven it is:
 `BLOCKED: <the cause as a mechanism>; <what was tried>; <what unblocks it>`.
 A stop after a merge has landed (stop 6, or step 2 or 3 of the merge) names
 the row that is next in its last clause, since the merged row is done.
+
+**Tell Nate once, in the tick that writes the `BLOCKED` line.** After the
+release, take a bare `plan-tick.mjs` reading, then make one `PushNotification`
+call (load it with `ToolSearch`), under 200 characters:
+`<plan> blocked at row <id>: <what unblocks it>`. When every armed plan in that
+reading is `BLOCKED`, end it with `Nothing can run.` A tick that only reads a
+`BLOCKED` line an earlier tick wrote sends nothing, however many plans are
+blocked. A refused, missing or unsent notification is one line in the closing
+message, never a stop. It is a notice, not a question: do not wait for a reply.
 When a row is spawned a second time, its brief carries
 `From row <id>: attempt 2` (step 3, `RESUME`), so that the fifth stop is read
 off the brief by `plan-tick.mjs`, which prints `BLOCKED` for the row's next

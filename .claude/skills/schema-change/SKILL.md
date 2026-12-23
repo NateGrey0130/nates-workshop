@@ -48,7 +48,7 @@ See *Standing up a new environment* in
 
 ## Applying it
 
-Before the merge that needs it (`ship-pr` → *The ordering rule*).
+Once its pull request is green, before the merge that needs it (`ship-pr` → *The ordering rule*).
 
 ```bash
 node scripts/d1-apply.mjs --remote db/migrations/NNN-thing.sql

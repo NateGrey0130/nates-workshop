@@ -8964,6 +8964,56 @@ of forms, because this book's other seven new forms were **not checked**.
 **Ongoing cost:** while declined, a pick the book allows outside the
 level 1 categories is refused by the picker.
 
+**Also in the core game, 2026-12-23.** The first three Ninjas & Superspies
+forms (`apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`)
+all meet this. Bok Pai opens Atemi at levels 4 and 9, Chi Mastery at 12 and one
+Zenjoriki Power at 15 (printed 85-86); Ch'a Ch'uan opens Chi Mastery at 15 (87).
+Those are in the level notes. Aikido is open too wide instead: it takes two
+Atemi or Chi Mastery powers and one Zenjoriki Power at level 1 (85), and the
+row offers three picks across all three categories.
+
+Four of the next seven forms meet it too
+(`apps/character-creator/db/~796-ninjas-and-superspies-forms-chi-hsuan.sql`,
+printed 87-92). Chi Hsuan Men opens Chi Mastery at levels 7, 10 and 14; Ch'in-Na
+opens Body Hardening at 4 and 12 and adds a Zenjoriki Power at 13; Fong Ngan
+opens Chi Mastery at 14 and adds a Zenjoriki Power at 10 and 15; Hwarang-Do
+opens Chi Mastery at 6 and 11 and adds a Zenjoriki Power at 9 and 13. Those are
+in the level notes. Fu-Chiao Pai is a named grant instead: it receives
+Karumi-Jutsu at level 1 and any Zenjoriki Power at 14, so its row lists
+Zenjoriki and counts both, and every one of its picks is open too wide.
+Ch'in-Na's level 1 is two Atemi and one Invisibility, which the row offers as
+three picks across both.
+
+Four of the seven after those meet it as well
+(`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`,
+printed 92-97). Isshin-Ryu opens Chi Mastery at levels 4, 9 and 13 and adds a
+Zenjoriki Power at 15; Kyokushinkai opens Chi Mastery at 5, 9, 12 and 15 and
+adds a Zenjoriki Power at 14; Mien-Ch'uan adds a Zenjoriki Power at 9 and 14,
+and closes Body Hardening at 3 and 12, where the row still offers it. Lee Kwan
+Choo is open too wide: one of its two level 1 picks, its level 7 pick and one of
+its two at 15 are Zenjoriki and the rest are not, and the row offers every pick
+across all three categories. Isshin-Ryu (Bassai) and Kyokushinkai (Tamashiwara)
+each receive one power by name at level 1, counted among the picks.
+
+Four of the next seven meet it too
+(`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`,
+printed 97-103). Monkey Style opens Chi Mastery at levels 4, 8 and 15 and the
+ordinary Special Katas at 4 and 8. Its five Monkey Katas ride its own row and
+are not power rows, so a further one cannot be taken with a pick. Ninjitsu adds
+a Zenjoriki Power at 15, and its level 1 is two Invisibility and two from the
+other three categories, which the row offers as four picks across all four.
+Sankukai adds a Zenjoriki Power at 13. Snake Style is open too wide: two of its
+three level 1 picks and those of 5 and 11 are Zenjoriki and the rest are not,
+and the row offers every pick across all three categories.
+
+Two of the seven after those are open too wide in the same way
+(`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`,
+printed 103-108). One of Tai-Chi Ch'uan's three level 1 picks and those of 9 and
+15 are Zenjoriki, and so are one of Taido's three and those of 9 and 12; the
+rest are not, and each row offers every pick across all three categories. Tae
+Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
+a note.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -8991,6 +9041,21 @@ rows, read 2026-12-23; no level-up was run.
 **Confidence:** high on the mechanism; low on how many Ninjas & Superspies
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
+
+**Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
+existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
+notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
+Four more print it (printed 93-97), notes again in
+`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`:
+Isshin-Ryu at level 14, Kyokushinkai at 13, Lee Kwan Choo at 4 and 12, and
+Mien-Ch'uan at 4 and 10.
+Two more (printed 98 and 103), in
+`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`:
+Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
+`chi_multiplier` of 2 its row carries for level 1.
+Three more (printed 103-106), in
+`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
+level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
@@ -9052,7 +9117,136 @@ with dice in a note was **not checked**.
 worth building. **Ongoing cost:** while declined, a G.M. rolls each one by hand
 from its notes.
 
-### F198 - low - a skill pick group drops a skill already held, so a pick that would raise it cannot be taken, and Dead Reign's Soldier needs two variants for one choice
+### F198 - medium - Dead Reign's Secondary skill list is not enforced, so the wizard offers 116 skills the book bars
+
+Dead Reign (printed 191) says once, for every O.C.C., what may be taken as a
+Secondary skill. The app reads such a list from one place,
+`SECONDARY_SKILL_CATEGORIES` in `apps/character-creator/js/categories.js`, and
+on 2026-12-23 that constant holds `splicers` only. The wizard's picker and the
+validator (`functions/api/character-creator/_lib/validate-character.js`, rule
+`secondary_category`) both ask it through `secondaryCategoriesFor`, get null
+for `dead-reign`, and restrict nothing. The two classes of branch
+`pal/data/dead-reign-hell-followed-occs-a` were driven in the wizard on
+2026-12-23, and each was offered all 269 skills.
+
+The Dead Reign classes write the list on themselves instead, as
+`secondary_skills.categories`: 25 of the 28 held in production have one
+(`q.mjs --remote`, 2026-12-23, a `categories:` within 700 characters of the
+`secondary_skills:` key). Neither the picker nor that rule reads it. Running
+the real `categoryAllows` with the Federal Emergency Manager's copy over
+production's skills the same day: 269 offered, 153 on the list, 116 not, among
+them `Medical Doctor`, `Computer Hacking`, `Jet Aircraft` and
+`Hand to Hand: Assassin`.
+
+**Proposal:** a `dead-reign` entry in that constant, taken from printed 191 in
+the catalog's names, with a line in `SECONDARY_SKILL_NOTES` beside it, and a
+sample in `apps/character-creator/test/checks/character-validation.mjs` as
+Splicers has. Whether the 25 copies agree with each other is **not checked**;
+compare them first, since a class whose book prints its own exception would need
+more than a game-wide list. Barring the skills also makes the validator refuse
+them on a character already saved with one; how many there are is **not
+measured**. **Posture:** a rule the book prints, enforced as Splicers' is; no
+schema, no data. **Evidence:** the constant, both readers and the runs above.
+
+**Confidence:** high on the mechanism and the count. **Ongoing cost:** the list
+follows a catalog rename, as `F189` says of Splicers'; while declined, a player
+reads printed 191 for himself.
+
+### F199 - low - a class cannot state an attack bonus that holds only while no Hand to Hand style is held, so Dead Reign's Naturalist is one attack short from level 3 while untrained
+
+Hell Followed (printed 137) gives the Naturalist +1 melee attack while he has
+no Hand to Hand skill. Dead Reign's own schedule for such a character
+(`NO_STYLE_SCHEDULE` in `apps/character-creator/js/hand-to-hand.js`) is one
+attack at level 1, two at 3 and three at 9, so he should fight at two, three
+and four.
+
+A class has two ways to say it, and neither fits. `bonuses.combat.attacks` is
+added whether or not he has a style. `attacks_base` is a stated number, and
+`sumBonusGroups` (`js/combine.js`) keeps the higher of the class's and the
+schedule's. `apps/character-creator/db/add-dead-reign-naturalist-class.sql`
+(branch `pal/data/dead-reign-hell-followed-occs-b`) states two, and says the
+rest in the ability `Fights Without Training`. Run through those functions and
+`derive.combat` on 2026-12-23, the class untrained shows 2, 2, 2, 2 and 3
+attacks at levels 1, 2, 3, 6 and 9, and beside a style stating four it shows 4
+at each: right at levels 1 and 2 and with a style, one short from 3 on.
+
+`F182` is the same condition on a skill (Parkour). A shape for one should serve
+both.
+
+**Proposal:** none to build now. If wanted, a class block of combat bonuses that
+`bonusesFromSkills` takes in the branch where it already takes
+`noStyleBonuses`, since that branch knows no style is held and is handed the
+class. **Posture:** documentation only; no schema, no data, no code, no new
+gate. **Evidence:** the functions named and the run above; not driven in a
+browser. How many other classes print such a bonus is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building for
+one class. **Ongoing cost:** while declined, an untrained Naturalist's player
+adds one attack by hand from level 3, as the ability tells him.
+
+### F200 - low - a class cannot add to the Trust/Intimidate or Charm/Impress percentage, so the One-Percenter's +15% and +10% are left to the player
+
+Hell Followed (printed 143) gives the One-Percenter +15% to evoke
+Trust/Intimidate and +10% to Charm/Impress, whatever his M.A. or P.B. The sheet
+shows both percentages. `deriveBio` in `apps/character-creator/js/derive.js`
+reads them off the attribute chart, and the exported `bio` beside it passes the
+class's bonuses in only through `effective()`, which raises the attribute.
+`saves`, just above it, also adds the class's own block with `addBonus`;
+`bio` has no such step, so a class has nowhere to put a percentage.
+
+`apps/character-creator/db/add-one-percenter-class.sql` (branch
+`pal/data/dead-reign-hell-followed-occs-c`) says it in the ability `Trust and
+Charm`. He is not the first: a wording search of production's live classes
+(`q.mjs --remote`, 2026-12-23) found ten that give such a percentage in words.
+`amorph`, `uteni`, `ng-sales-rep`, `sovietski-soldier`,
+`sovietski-spetsnaz-intel`, `septumbran-witch-wolf` and `free-spirit` state it
+flat, and `saloon-girl`, `phlebus` and `federal-emergency-manager` on a
+condition. A search by wording can miss others.
+
+**Proposal:** a `bonuses.bio` block with the two keys the sheet already draws,
+`invoke_trust_pct` and `charm_impress_pct`, checked by `validateBonuses`,
+summed where the other blocks are, added in `derive.bio` and named in `parts` so
+the hover text accounts for it. Then one data script moves the flat ones, each
+read against its own page first. Whether the total stops at the chart's 98% is
+**not settled** by the page. **Posture:** a shape and its readers; no schema, no
+new gate. **Evidence:** the functions and the search named above, read and not
+driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more bonus block to carry; while declined, the player adds the figure by
+hand, as the ability tells him.
+
+### F201 - low - a martial art form cannot switch off attribute bonuses in combat, so Taido's fighter keeps the P.S. and P.P. bonuses its page bars
+
+Ninjas & Superspies (printed 105) says no P.S., P.P. or Spd. bonus to damage,
+strike, parry or dodge applies while fighting in Taido, however high the
+attribute. `bonusesFromSkills` in `apps/character-creator/js/combine.js` folds
+a held form's level table into the bonuses, and `derive.combat` in
+`apps/character-creator/js/derive.js` adds them to `deriveCombat`, which reads
+the attribute chart for every character. Nothing on a `martial_art_forms` row
+reaches that step.
+
+Run on the branch, with the shipped row at level 1 and every other attribute at
+10: P.S. 20 shows +6 damage where P.S. 10 shows none, and P.P. 20 shows +3 to
+strike, parry and dodge where P.P. 10 shows none. (The form's own +1 to each
+attribute is in those figures.)
+
+The row (`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`)
+says it in the description.
+
+**Proposal:** a flag in the form's `bonuses` JSON, such as
+`ignores_attribute_combat_bonuses`, carried through by `bonusesFromSkills` and
+read by `derive.combat` and by `parts` beside it, so the hover text agrees; then
+one data script sets it on Taido. **Posture:** a shape and its readers; no
+schema, no new gate. **Evidence:** the functions named and the run above; not
+driven in a browser. A wording search of this book's form pages and of Mystic
+China found the bar on no other form; a search by wording can miss one.
+
+**Confidence:** high on the mechanism; low on whether one form is worth it.
+**Ongoing cost:** while declined, a Taido fighter with a high P.S. or P.P. shows
+bonuses the player has to take off by hand, as the description tells him.
+
+### F202 - low - a skill pick group drops a skill already held, so a pick that would raise it cannot be taken, and Dead Reign's Soldier needs two variants for one choice
 
 Dead Reign's Soldier (printed 82-84) holds Automobile as a Common skill at
 its base. Two of its picks then offer Automobile again at a higher figure:

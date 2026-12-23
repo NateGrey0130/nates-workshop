@@ -39,8 +39,9 @@ second pair of eyes on a run you already did.
    A branch that takes a numbered finding names the menu in its slug and
    commit subject (`CLAUDE.md` → *Naming*; the examples are in `audit-menu`).
 2. **Make the change.**
-3. **Apply schema and data FIRST**, if the change needs them. See
-   [the ordering rule](#the-ordering-rule). This step is wrong by default.
+3. **Leave production alone for now.** If the change needs schema or data
+   there, it is applied after step 6 is green and before step 7. See
+   [the ordering rule](#the-ordering-rule).
 4. **Verify**, at the layer the change lives in:
    - **always**, the character creator's smoke suite, whatever the change
      touches, because it also pins every skill, agent, audit menu and app tile:
@@ -98,10 +99,12 @@ second pair of eyes on a run you already did.
    - **Nothing regresses, checked, not assumed**: what could have broken and the
      check that says it did not. An absence claim is proved by reading.
    - **Decline path**: the honest case for not doing this.
-   - **Verification**: the flagless pass lines. Touched D1? Say which files are
-     **already applied**.
+   - **Verification**: the flagless pass lines. Touched D1? Name the
+     files to **apply before the merge**.
 
    `.github/pull_request_template.md` carries the same six for the browser.
+   **Touched D1? Once `smoke`, `menus` and `regression` are green, apply now**,
+   from this branch at the pushed commit ([the ordering rule](#the-ordering-rule)).
 7. **Merge**, only when asked. It deploys. Re-run the freshness check first.
    Run the merge as a command on its own (the hook refuses it chained):
    ```bash
@@ -265,16 +268,20 @@ any manual pruning.
 
 ## The ordering rule
 
-**Schema and data are applied to production BEFORE the merge that needs them**,
-because Pages deploys the moment `main` moves:
+**Schema and data are applied to production AFTER the pull request is green and
+BEFORE the merge that needs them**, because Pages deploys the moment `main`
+moves:
 
 ```bash
 node scripts/d1-apply.mjs --remote db/migrations/NNN-thing.sql
 ```
 
-The PR body then says which files are **already applied**, so a reviewer does
-not look for a deploy step. This writes production ahead of review, so know the
-recovery first: D1 Time Travel (a rolling 30 days) and `scripts/d1-backup.mjs`
+The script refuses `--remote` for a file that is not on `origin/main` unless an
+open pull request has this checkout's commit as its head and the three required
+checks passed. A push after the apply means a new wait. `--allow-unchecked`
+skips that and needs Nate's word. **Copy the `restore point` line it prints into
+your report**: it is the way back. Recovery is D1 Time Travel (a rolling 30
+days), which rewinds the whole database, and `scripts/d1-backup.mjs`
 (`apps/character-creator/docs/operations.md` → *Recovery*). No backup is
 prescribed per apply. Migrations themselves: `schema-change`.
 

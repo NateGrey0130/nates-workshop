@@ -170,7 +170,11 @@ your turn end on it with nothing reported, and a green pull request then sits
 unmerged until someone looks (Splynn row 38, #2296: 302 minutes). This one call is the whole wait, with one
 exception: straight after `gh pr create` it can exit 1 reporting no checks, or
 return before `smoke`, `menus` and `regression` are all listed. Re-run it until
-all three required checks appear, then let it run to the end. **Green
+all three required checks appear, then let it run to the end. **A row
+with D1 files applies them now**, on green and not before:
+`node scripts/d1-apply.mjs --remote <files>` refuses until the checks have
+passed. Put the `restore point` line it prints in your report. A refused or
+failed apply is `STOPPED`. **Green, with any D1 applied,
 ends the row as `READY`, at once.** Do not run `pr-landed.mjs --wait` or
 `drift-check.mjs` after it: both read a merge that has not happened.
 
@@ -203,6 +207,10 @@ writing nothing).
 - **`PUSHED`**: an extraction row (its brief ends at a pushed branch and no
   pull request) whose branch is pushed. Its brief says what it appends to the
   shipping row's brief; the state file names the shipping row on `NEXT:`.
+  Your report carries one line the driver hands to a second reader:
+  `Reconcile: <book slug>; <each data file's repo path>; <printed folios its
+  rows were read from, in slices of at most 15 pages, split by ' | '>`, or
+  `Reconcile: none` when no row came from a book.
 - **`DROPPED`**: every claim in the brief failed to reproduce, so there is
   nothing to fix. No branch, no pull request. What you ran and what it showed
   goes in your report, because no pull request body will hold it.

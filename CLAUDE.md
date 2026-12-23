@@ -39,7 +39,7 @@ path and D1 table.
    `main` moved and touched any path you touched, or any shared path, merge
    `origin/main` into your branch and re-run the suites before you push.
 2. Name the branch and title by *Naming* below. Check that the name is free.
-3. D1 changes are applied **before** the merge (`ship-pr`). Nate merges, or a
+3. D1 changes are applied once the PR is green and **before** the merge (`ship-pr`). Nate merges, or a
    plan driver merging a row reported `READY`, or one `plan-tick.mjs` reads
    as `MERGE-FIRST` (*Permissions* below).
 
@@ -135,7 +135,7 @@ driver session). The second is `node scripts/d1-apply.mjs --remote *`, so that a
 plan's worker applies its own row (Nate, 2026-12-23: eleven pull requests
 waited on refused applies while all 15 armed plans stood blocked; the option he did not take was clearing the
 refusals by hand twice a day). It is allowed in that spelling only, and never
-with `--skip-preflight` or `--allow-number` unless Nate asks. `gh pr create`,
+with `--skip-preflight`, `--allow-number` or `--allow-unchecked` unless Nate asks. `gh pr create`,
 `git push/commit/checkout` and `wrangler d1 execute` are absent **on purpose**.
 Do not add them, and do not widen the `gh api` or `d1-apply.mjs` entries. The allowed
 merge is still bound by the `ship-pr` skill's order (D1 applied first, every required check green, the merge as its

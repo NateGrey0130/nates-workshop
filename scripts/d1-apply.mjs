@@ -11,6 +11,14 @@
 //   branch on origin already uses under a different name is REFUSED before
 //   anything is applied. --allow-number overrides.
 //
+// - Under --remote, a file whose bytes are not already on origin/main is
+//   REFUSED unless an open pull request has this checkout's commit as its head
+//   and its required checks are green (d1-gate-lib.mjs). Data goes in before the
+//   merge, so those checks are the only review it gets. --allow-unchecked
+//   overrides. --check does not ask.
+// - Under --remote, the D1 Time Travel bookmark is printed before the first
+//   apply: the point to restore to. A restore rewinds the WHOLE database.
+//
 // - Globs are expanded by this script, sorted, because PowerShell does not
 //   expand them for native commands and the same command should work in both
 //   shells. A file whose first-column comment says `-- local-only` is SKIPPED
@@ -66,7 +74,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { trailingSelects, stripComments, statements, expressionDepth, D1_MAX_EXPR_DEPTH, sequenceCollisions } from './sql-statements.mjs';
 import { assertionMismatches, preflightReadbacks } from './readback-lib.mjs';
-import { d1Batch, d1Query, dbFromArgv, localD1Args, repoRoot } from './d1-query-lib.mjs';
+import { d1Batch, d1Query, dbFromArgv, localD1Args, repoRoot, runWrangler } from './d1-query-lib.mjs';
+import { bookmarkFrom, filesNeedingGreen, gateRefusal } from './d1-gate-lib.mjs';
 
 // --db <palladium|marvel|tools>, default palladium: which group's database the
 // files go to (d1-query-lib.mjs). Removed from args here, so the group's name
@@ -82,6 +91,9 @@ const checkOnly = args.includes('--check');
 // --allow-number: apply a file whose sequence number another branch also
 // carries. For the day the other branch is the one that will be renumbered.
 const allowNumber = args.includes('--allow-number');
+// --allow-unchecked: apply a file no green pull request carries. For the day
+// production needs a repair faster than CI, or GitHub cannot be read.
+const allowUnchecked = args.includes('--allow-unchecked');
 // Globs are expanded HERE, not by the shell. PowerShell does not expand them
 // for native commands at all, so `db/*.sql` reaches this script as a literal
 // and dies as 'no such file'. Doing it here means one documented command
@@ -212,6 +224,44 @@ for (const f of files) {
   }
 }
 
+// ── the green gate: production takes only what the required checks have read ──
+//
+// Fails CLOSED: a git or gh that cannot answer is a refusal, because "could not
+// tell" is not "green". Before the replay below, so a refusal costs seconds.
+if (remote && !checkOnly && allowUnchecked) {
+  console.log('\n!! --allow-unchecked: applying without asking whether the required checks passed. !!');
+} else if (remote && !checkOnly) {
+  const ask = (cmd, a) => {
+    const r = spawnSync(cmd, a, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 1e8 });
+    return r.status === 0 ? r.stdout.trim() : null;
+  };
+  const refuse = (why) => die(`NOTHING was applied: ${why}. Production is written before the merge, so the required `
+    + 'checks come first (ship-pr, The ordering rule). --allow-unchecked bypasses this.');
+  if (ask('git', ['fetch', '--quiet', 'origin']) === null) refuse('could not fetch origin');
+  const head = ask('git', ['rev-parse', 'HEAD']);
+  const readings = files.map((f) => {
+    const rel = path.relative(repoRoot, path.resolve(f)).replace(/\\/g, '/');
+    return { file: rel, disk: ask('git', ['hash-object', '--', path.resolve(f)]),
+      head: ask('git', ['rev-parse', '--verify', '--quiet', `HEAD:${rel}`]),
+      main: ask('git', ['rev-parse', '--verify', '--quiet', `origin/main:${rel}`]) };
+  });
+  let pr = null;
+  if (filesNeedingGreen(readings).length) {
+    const open = ask('gh', ['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,headRefOid']);
+    if (open === null) refuse('gh could not list the open pull requests');
+    const hit = JSON.parse(open).find((p) => p.headRefOid === head);
+    if (hit) {
+      const view = ask('gh', ['pr', 'view', String(hit.number), '--json', 'statusCheckRollup']);
+      if (view === null) refuse(`gh could not read the checks of #${hit.number}`);
+      pr = { number: hit.number, checks: JSON.parse(view).statusCheckRollup ?? [] };
+    }
+  }
+  const why = gateRefusal({ files: readings, pr, head });
+  if (why) refuse(why);
+  console.log(pr ? `\ngreen gate: #${pr.number} carries these files and its required checks passed.`
+    : '\ngreen gate: every file is already on origin/main, or is local book text.');
+}
+
 // ── pre-flight: the read-back assertions, in a scratch replay, before any apply ──
 //
 // Each given data script's trailing SELECTs are evaluated right after that
@@ -327,6 +377,16 @@ if (remote && !process.env.CLOUDFLARE_API_TOKEN) {
   console.log('ok');
 } else if (remote) {
   console.log('CLOUDFLARE_API_TOKEN set - skipping auth warm-up.');
+}
+
+// ── the way back, printed before the first write ──
+//
+// A warning when it cannot be read, not a refusal: Time Travel also restores to
+// a timestamp, and that is printed either way.
+if (remote) {
+  const mark = bookmarkFrom(runWrangler(['d1', 'time-travel', 'info', binding, '--json']).stdout);
+  console.log(`\nrestore point (${binding}, ${new Date().toISOString()}): ${mark ?? 'WARNING - bookmark could not be read; use the timestamp'}`);
+  console.log('  Restoring rewinds the WHOLE database, player data included (operations.md, Recovery).');
 }
 
 const target = remote ? '--remote' : '--local';
