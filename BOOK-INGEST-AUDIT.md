@@ -9118,3 +9118,35 @@ browser. How many other classes print such a bonus is **not measured**.
 **Confidence:** high on the mechanism; low on whether it is worth building for
 one class. **Ongoing cost:** while declined, an untrained Naturalist's player
 adds one attack by hand from level 3, as the ability tells him.
+
+### F200 - low - a class cannot add to the Trust/Intimidate or Charm/Impress percentage, so the One-Percenter's +15% and +10% are left to the player
+
+Hell Followed (printed 143) gives the One-Percenter +15% to evoke
+Trust/Intimidate and +10% to Charm/Impress, whatever his M.A. or P.B. The sheet
+shows both percentages. `deriveBio` in `apps/character-creator/js/derive.js`
+reads them off the attribute chart, and the exported `bio` beside it passes the
+class's bonuses in only through `effective()`, which raises the attribute.
+`saves`, just above it, also adds the class's own block with `addBonus`;
+`bio` has no such step, so a class has nowhere to put a percentage.
+
+`apps/character-creator/db/add-one-percenter-class.sql` (branch
+`pal/data/dead-reign-hell-followed-occs-c`) says it in the ability `Trust and
+Charm`. He is not the first: a wording search of production's live classes
+(`q.mjs --remote`, 2026-12-23) found ten that give such a percentage in words.
+`amorph`, `uteni`, `ng-sales-rep`, `sovietski-soldier`,
+`sovietski-spetsnaz-intel`, `septumbran-witch-wolf` and `free-spirit` state it
+flat, and `saloon-girl`, `phlebus` and `federal-emergency-manager` on a
+condition. A search by wording can miss others.
+
+**Proposal:** a `bonuses.bio` block with the two keys the sheet already draws,
+`invoke_trust_pct` and `charm_impress_pct`, checked by `validateBonuses`,
+summed where the other blocks are, added in `derive.bio` and named in `parts` so
+the hover text accounts for it. Then one data script moves the flat ones, each
+read against its own page first. Whether the total stops at the chart's 98% is
+**not settled** by the page. **Posture:** a shape and its readers; no schema, no
+new gate. **Evidence:** the functions and the search named above, read and not
+driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more bonus block to carry; while declined, the player adds the figure by
+hand, as the ability tells him.
