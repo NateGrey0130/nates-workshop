@@ -232,7 +232,8 @@ row pays for. **One tick:**
      tick. First `node .claude/scripts/pr-d1-applied.mjs <n>`, on its own:
      exit 0 (it prints `D1 APPLIED` or `NO D1 FILES`) and only then merge it
      by the four steps below, write `state.md`, and carry on with the plan.
-     Any other exit is stop 3 of *The stops*.
+     `D1 NOT APPLIED` is *A green row whose D1 is not applied* below. Any
+     other exit is stop 3 of *The stops*.
    - `DRIVE row <id>`: spawn the row. A detail naming an open pull request
      with a red check and a head commit is the same spawn: the worker
      resumes that commit from its brief's branch.
@@ -442,9 +443,20 @@ left. One call:
 passing makes the row `READY`: merge it by the four steps above and write
 `state.md` from the `NEXT:` line the report carries (`pr-worker` puts it
 there for this case). Checks still pending: the same command with `--watch`,
-at the Bash tool's ten-minute timeout, once. A red check, or a report that
+at the Bash tool's ten-minute timeout, once. **Before that merge**, run
+`node .claude/scripts/pr-d1-applied.mjs <n>`: a worker applies D1 only after
+green, so this one had not. A red check, or a report that
 names any other work left, goes to the split below. What this saves is
 measured in `reference/why.md`.
+
+**A green row whose D1 is not applied is applied by the driver.** The worker
+died or was capped between green and its apply. Load `ship-pr`, go to the
+row's worktree with the pull request's head commit checked out (or make one:
+`git worktree add --detach <path> <head commit>`), and apply the files
+`pr-d1-applied.mjs` named, in its order, with
+`node scripts/d1-apply.mjs --remote <files>` and no flag that skips a guard.
+Then run `pr-d1-applied.mjs <n>` again: exit 0 goes to the merge, anything
+else is stop 3. Never apply twice.
 
 **A row that outgrew its brief is split by an agent, not by the driver.** Two
 reports mean that: a `STOPPED` that stopped at the worker's cap with work
@@ -485,8 +497,8 @@ his ruling of 2026-10-12, no row cap, still holds):
 2. a merge, landing or drift step (steps 1 to 3 above) refused or failed:
    `pr-merge.mjs` exiting 1, never 3, which is retried by the next tick;
 3. a `--remote` D1 apply refused or failed, or, for a `MERGE-FIRST` row,
-   `pr-d1-applied.mjs` exiting other than 0 (`D1 NOT APPLIED` or
-   `D1 UNREADABLE`);
+   `pr-d1-applied.mjs` exiting other than 0 (`D1 UNREADABLE`, or
+   `D1 NOT APPLIED` still, after the driver's one apply);
 4. a choice with no recommendable option, including one whose only option
    breaks a `CLAUDE.md` never-rule, such as public access on the R2 bucket:
    `plan-tick.mjs` prints `BLOCKED` for a `STOPPED:` cause with no
