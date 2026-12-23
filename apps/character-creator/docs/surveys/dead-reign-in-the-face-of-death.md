@@ -495,4 +495,4 @@ No figure in this batch differs from a held row.
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-skills` | 4 new skills (Parkour, Zombie Survival Training, Civil Engineer, Metalworking) and Military Fortification's Dead Reign base 30/5 with its `dead-reign` tag, pp.102-109 |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-powers` | 19 Masked Lunatic super abilities, pp.132-139 |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-kid-occs` | 3 kid O.C.C.s (Rat Runner, Urban Explorer, Zombie Nerd) with five age variants each and their XP ladders, pp.117-125, 141-142; applied `--remote` before the merge |
-| 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-lunatic` | the Masked Lunatic Hero (`dead-reign-masked-lunatic`) with its XP ladder, pp.127-131, 139-141; applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-lunatic` | the Masked Lunatic Hero (`dead-reign-masked-lunatic`) with its XP ladder, pp.127-131, 139-141; the script goes to production before the merge |
