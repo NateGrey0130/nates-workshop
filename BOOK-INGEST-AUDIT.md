@@ -8991,3 +8991,34 @@ rows, read 2026-12-23; no level-up was run.
 **Confidence:** high on the mechanism; low on how many Ninjas & Superspies
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
+
+### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
+
+Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
+an ordinary suit: a magical A.R. by suit type, an extra 50 S.D.C. (Lesser) or
+100 (Greater), and S.D.C. that comes back every 12 hours. It prints no total.
+`apps/character-creator/db/~780-nightbane-nightlands-gear.sql` (branch
+`pal/data/nightbane-nightlands-gear`) stores the A.R. in `ar`, leaves `sdc`
+NULL on all six rows and writes the extra, the recovery rate and the core
+suit's S.D.C. in `description`. Two of the six (double mail) have no core suit
+to add to at all.
+
+The nearest shape is `enchantments` with `applies_to` = `armor`, and it does
+not reach either column. `enchantEffect` in `apps/character-sheet/sheet.js`
+reads `combat`, `saves` and `attributes` from an enchantment's `bonuses` and
+prints them under the item; nothing there adds to the suit's own figures.
+Production's 11 armor enchantments all hold NULL `bonuses`
+(`q.mjs --remote`, 2026-12-23), Palladium Fantasy's own `magic-sdc` and
+`armor-rating-enhancement` among them, so the gap is not this book's alone.
+`F165` is the regeneration half, for weapons.
+
+**Proposal:** none to build now. If wanted, an `armor` group in an
+enchantment's `bonuses` (`ar`, `sdc`) that the sheet adds to the worn suit,
+with the artifact armors then held as enchantments on a core suit.
+**Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** printed 18, the sheet function and the count above, read
+2026-12-23; no page was opened in a browser.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a player adds the extra S.D.C.
+to the ordinary suit's figure by hand.
