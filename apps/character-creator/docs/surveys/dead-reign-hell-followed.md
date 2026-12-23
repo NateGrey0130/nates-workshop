@@ -187,7 +187,7 @@ a later ruling:
   for the Wanderer.
 - **He is one `notable_npcs` row and no `creatures` row** (ruled 2026-12-20,
   below). His S.D.C. by location (158) is prose in the row's notes, and his
-  Main Body is its S.D.C.: `BOOK-INGEST-AUDIT` `F191`.
+  Main Body is its S.D.C.: `BOOK-INGEST-AUDIT` `F192`.
 
 Named without stats: Death's Hand (155, level 6), Brad Ashley (narrator
 sidebars 86-97; his stats are in the core).
@@ -437,4 +437,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-skills` | the five new skills (`~743-dead-reign-hell-followed-skills.sql`): Chainsaw Combat (65) as a W.P.-shaped row with its +1 strike and +2 disarm conditional on a chainsaw and its penalties a note, Secret Sign Language (66) 72/2, Repair/Upgrade Drone 60/4, Pilot/Control Drones 60/4 and Design and Make/Build a Drone from Scratch 46/4 (127); all five missing from production on 2026-12-22 (`catalog-diff --remote`); skills +5; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-a` | the first three masked lunatics (`~753-dead-reign-hell-followed-npcs-a.sql`): Brimstone (55-59), Fire (59-60) as one row for eight people, and the Dead Rat (61-66) as a generic NPC with its rolled values NULL and said in words, with 12 attacks between them; none held in production on 2026-12-22 (`catalog-diff --remote`); notable_npcs +3; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-b` | three more masked lunatics (`~755-dead-reign-hell-followed-npcs-b.sql`): Snoose (66-69), Zombie Cop (70-72) and Mr. Bananas / Mr. Kong (72-75) as one row with both personalities, with 18 attacks between them; none held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +3; applied `--remote` before the merge |
-| 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-c` | the last two notable NPCs (`~764-dead-reign-hell-followed-npcs-c.sql`): Skull Rider / Wicked-Pisser (75-78) and Mr. I Am No More (156-158), with 9 attacks between them; neither held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +2; applied `--remote` before the merge |
+| 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-c` | the last two notable NPCs (`~766-dead-reign-hell-followed-npcs-c.sql`): Skull Rider / Wicked-Pisser (75-78) and Mr. I Am No More (156-158), with 9 attacks between them; neither held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +2; applied `--remote` before the merge |
