@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 33, skill_system_bases 76
+**Rows citing this book:** martial_art_forms 3, skills 33, skill_system_bases 80
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -457,7 +457,8 @@ held.
 The four AGENT names match `Hand to Hand: Basic`, `Expert`, `Assassin` and
 `Martial Arts` (RUE p.316 and seed, `systems` NULL), but **the tables
 differ**: the catalog's Basic gives `attacks_base` 4 at level 1, the book's
-Basic (Agent) gives 2. No Hand to Hand row has a per-system table today.
+Basic (Agent) gives 2. No Hand to Hand row had a per-system table on the survey
+date; the four have had one for this game since 2026-12-23 (`~795`).
 
 Ten named forms already exist as Rifts-only rows (`systems` `["rifts"]`):
 Aikido, Jujutsu (catalog `Jujitsu`), Ninjitsu, **Zanji Shinjinken-Ryu
@@ -576,7 +577,7 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
 2. **G2 — per-system Hand to Hand tables.** Basic (Agent) gives 2 attacks at
    level 1 (p83) against the catalog row's 4; Expert, Assassin and Martial Arts
    (Agent) likewise (p83-84). `skill_system_bases.level_bonuses` is the slot;
-   its CHECK admits four systems.
+   its CHECK admits four systems. Done 2026-12-23 (`~795`).
 3. **G3 — skill programs inside the O.C.C.** Programs counted by kind (p47-55),
    named skills across categories with per-program bonuses, best bonus wins on
    duplicates (p26). `skills.mos` is the nearest mechanism; the HU survey's
@@ -649,8 +650,22 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (184 pp, text layer); `ninjas-and-superspies` registered in `books.json`; survey written; offset +1 verified; nothing imported |
 | 2026-12-22 | `pal/data/ninjas-and-superspies-prowl-skill-bases` | `~705-ninjas-and-superspies-skill-bases.sql`: 77 `skill_system_bases` rows (`ninjas-and-superspies`, p.37-46) for every held skill whose printed figures differ from `skills.base`, 59 of them equal to the HU row; Prowl 46/4 and the HU row's 46/8 both confirmed on renders, so no HU `fix-`; `skill_system_bases` 0 to 77 for this system; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-skills` | `~771`: the 33 new skills (p.38-46), tagged `["ninjas-and-superspies"]` alone, `skills` 576 to 609; `~772`: the tag appended to 61 held skills, no figure changed; both applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-agent-aikido` | `~795-ninjas-and-superspies-forms-agent-aikido.sql`: 4 `skill_system_bases` rows, this game's own 15-level tables for `Hand to Hand: Basic`, `Expert`, `Assassin` and `Martial Arts` (p.83-84), and 3 `martial_art_forms` rows, Aikido, Bok Pai and Ch'a Ch'uan (p.84-87); held Hand to Hand rows not touched; applied `--remote` before the merge |
 
 ### What remains
+
+**The AGENT style prices disagree, and nothing prices them yet.** Stored as
+printed, in each `~795` row's note, for a later ruling:
+
+| style | p.9, in skills | class pages (p.49-55), in secondary skills |
+|---|---|---|
+| Basic | 1 | free where offered |
+| Expert | 2 | 1 (p.49-54), or free (p.52, 55) |
+| Assassin | 3 | free where offered (p.54-55) |
+| Martial Arts | 3 | 1 (Professional Free Agent, p.52) or 2 (p.49-54), or free (p.54-55) |
+
+Assassin's level 9 kick damage is printed as 1D6, what the style already does
+at level 1; stored as printed.
 
 **Intelligence has no `ninjas-and-superspies` row in `skill_system_bases`.**
 This book prints it as Military Intelligence at 42% +4% (p.42); `skills.base`

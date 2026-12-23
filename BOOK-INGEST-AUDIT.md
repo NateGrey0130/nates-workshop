@@ -8964,6 +8964,14 @@ of forms, because this book's other seven new forms were **not checked**.
 **Ongoing cost:** while declined, a pick the book allows outside the
 level 1 categories is refused by the picker.
 
+**Also in the core game, 2026-12-23.** The first three Ninjas & Superspies
+forms (`apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`)
+all meet this. Bok Pai opens Atemi at levels 4 and 9, Chi Mastery at 12 and one
+Zenjoriki Power at 15 (printed 85-86); Ch'a Ch'uan opens Chi Mastery at 15 (87).
+Those are in the level notes. Aikido is open too wide instead: it takes two
+Atemi or Chi Mastery powers and one Zenjoriki Power at level 1 (85), and the
+row offers three picks across all three categories.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -8991,6 +8999,10 @@ rows, read 2026-12-23; no level-up was run.
 **Confidence:** high on the mechanism; low on how many Ninjas & Superspies
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
+
+**Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
+existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
+notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
