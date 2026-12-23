@@ -8984,6 +8984,17 @@ Zenjoriki and counts both, and every one of its picks is open too wide.
 Ch'in-Na's level 1 is two Atemi and one Invisibility, which the row offers as
 three picks across both.
 
+Four of the seven after those meet it as well
+(`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`,
+printed 92-97). Isshin-Ryu opens Chi Mastery at levels 4, 9 and 13 and adds a
+Zenjoriki Power at 15; Kyokushinkai opens Chi Mastery at 5, 9, 12 and 15 and
+adds a Zenjoriki Power at 14; Mien-Ch'uan adds a Zenjoriki Power at 9 and 14,
+and closes Body Hardening at 3 and 12, where the row still offers it. Lee Kwan
+Choo is open too wide: one of its two level 1 picks, its level 7 pick and one of
+its two at 15 are Zenjoriki and the rest are not, and the row offers every pick
+across all three categories. Isshin-Ryu (Bassai) and Kyokushinkai (Tamashiwara)
+each receive one power by name at level 1, counted among the picks.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9015,6 +9026,10 @@ declined, the sheet shows the undoubled Chi maximum from that level on.
 **Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
 existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
 notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
+Four more print it (printed 93-97), notes again in
+`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`:
+Isshin-Ryu at level 14, Kyokushinkai at 13, Lee Kwan Choo at 4 and 12, and
+Mien-Ch'uan at 4 and 10.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
