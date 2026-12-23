@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23); the O.C.C.s and zombies follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and the first three of the eleven new zombies (2026-12-23); the O.C.C.s and the other eight zombies follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 5, gear 4, notable_npcs 8
+**Rows citing this book:** skills 5, gear 4, creatures 3, notable_npcs 8
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -123,6 +123,27 @@ Counted by structure over all 168 cached pages, not by reading prose.
 | Toxic Zombie | 117-121 | 14 |
 | Vandal Zombie | 121-124 | 13, 17 in a mob of 40+ |
 | Mr. I Am No More (a Mock Zombie) | 156-158 | 13 |
+
+Read off the pages at the import of the first three (2026-12-23), and kept as
+facts for a later ruling. None was held in production, so no figure differs
+from a held row; these are the places where the book disagrees with itself:
+
+- **Cannibal Muncher, P.P.E. from another zombie.** The text (92) gives half
+  the regeneration that a living victim gives; the stat block (92-93) treats
+  the two alike. The row's pools note holds both.
+- **Dead Mound Giant, decapitation.** The shared zombie text (96) lists it
+  among the ways to kill one; the giant's own Vulnerabilities (96) say it
+  cannot be decapitated. The row follows the second.
+- **Dead Mound Giant, lesser zombies commanded.** The table's note (95) says
+  3D6+6; the Vandal Zombie line (96) calls the usual number 3D6. The row holds
+  3D6+6, with the Vandal's 4D6 more.
+- **Dead Mound Giant, human-sized heads.** 3D6 of them under S.D.C. by
+  Location (95), 1D6+4 under the bite (96). Each is stored where it is printed.
+- **Two strengths are the book's "typical" figure**: the Brute's P.S. is 2.5
+  times the living strength (87) and the Muncher's twice (92). The rows store
+  3D6+21 and 2D6+18 and the note gives the multiple.
+- **The Giant's I.Q., M.E. and M.A. (95)** are those of the type in control,
+  with no figure; not stored, and said in the note.
 
 ### Notable NPCs
 
@@ -456,3 +477,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-b` | three more masked lunatics (`~755-dead-reign-hell-followed-npcs-b.sql`): Snoose (66-69), Zombie Cop (70-72) and Mr. Bananas / Mr. Kong (72-75) as one row with both personalities, with 18 attacks between them; none held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +3; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-c` | the last two notable NPCs (`~768-dead-reign-hell-followed-npcs-c.sql`): Skull Rider / Wicked-Pisser (75-78) and Mr. I Am No More (156-158), with 9 attacks between them; neither held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +2; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-gear` | the four gear lines production did not hold (`~779-dead-reign-hell-followed-gear.sql`): Pitchfork, Switchblade, 10mm Pistol and the padded leather jacket; the rest of the lunatics' gear and the Point-Blank vest are held under other rows and skipped, with the differing figures under *Gear* above; gear +4; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-a` | the first three new zombies (`~785-dead-reign-hell-followed-zombies-a.sql`): Armored Brute (86-90), Cannibal Muncher (91-93) and Dead Mound Giant (93-96), with 18 `stat_attacks`, and `~786-dead-reign-hell-followed-zombie-locations-a.sql`: their 26 `creature_locations`; the Brute's armor and weapon tables and the Giant's controller table are named in the descriptions and are not rows; none held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +3; applied `--remote` before the merge |
