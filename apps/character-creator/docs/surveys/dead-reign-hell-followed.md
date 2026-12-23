@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and all eleven new zombies (2026-12-23), and five of the seven O.C.C.s, the Drone Master, the Federal Emergency Manager, the Free Spirit, the Naturalist and the One-Man-Army (2026-12-23); the other two follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `imported` — all 7 survivor O.C.C.s, the five new skills, the eight notable NPCs (seven masked-lunatic blocks and Mr. I Am No More), the eleven new zombies and the four gear lines the catalog did not hold are in; the disasters, the illness, enclave, relief-center, zombie and drone tables and the prose are left out on purpose, listed under *Extraction plan*. System `dead-reign`. (2026-12-23)
 
-**Rows citing this book:** classes 5, skills 5, gear 4, creatures 11, notable_npcs 8
+**Rows citing this book:** classes 7, skills 5, gear 4, creatures 11, notable_npcs 8
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -54,7 +54,7 @@ cache p050-p080 and p087-p161, and at p151 (folio 150, the XP tables).
 | 119-121 | Save vs Illness/Disease/Poison; Infection; Infection Symptoms and Penalties; permanent side effects | 14+ save; 6, 6 and 7 results; 91-00 on the last becomes a Half-Living |
 | 128-130 | Drone Construction Tables a-g | power, movement, controls, sensors, armor, weapons and IEDs, cargo |
 | 139-140 | One-Man-Army Bonus Gear (pick one, a-f) | |
-| 144-145 | One-Percenter Powerful Backing (pick one, a-d) | NPC considerations |
+| 144-145 | One-Percenter Powerful Backing (pick one, a-f) | NPC considerations |
 | 150 | Experience Point Tables | 5 ladders for the 7 O.C.C.s (below) |
 
 **The Contents is off by a page in both halves, in opposite directions.** For
@@ -442,6 +442,30 @@ facts for a later ruling:
   limits (its 190), which nothing printed here lifts.
 - **His bonus gear a-f (140)** is a choice in words, not granted items.
 
+Read off the pages at the import of the last two (2026-12-23), and kept as
+facts for a later ruling:
+
+- **The One-Percenter is a playable class flagged NPC-leaning** (ruled
+  2026-12-20, below), in an ability and in his notes.
+- **His M.A. bonus is +11 (143)**, far above any other here. Stored as printed.
+- **Powerful Backing prints six options, a-f (144-145)**, under the NPC
+  considerations; this survey first said a-d. All six are a pick-one in words.
+- **His cash (144), 2D6x100,000**, is in words with the bonds, stocks and
+  valuables, and not in `starting_money`: the page doubts its worth.
+- **His three Transportation skills (144)** may include one Horsemanship at
+  +10% in place of +12%. Stored as a choice of two at +12% and a choice of one
+  that offers either.
+- **His Common Skills are +10% on all four (143)**, stored as printed like the
+  Federal Emergency Manager's: 98% and 90% for Language and Literacy.
+- **His +15% to Trust/Intimidate and +10% to Charm/Impress (143)** are in words:
+  `BOOK-INGEST-AUDIT` `F200`.
+- **The Zombie Prophet's Zombie Lore (148)** is the O.C.C. skill Lore: Zombies
+  at 80%, the core's 30% and the printed +50%. Identifying a zombie's type, 88%
+  +1% a level, is an ability in words and not a skill row.
+- **Zombie Mode's penalties are printed twice.** The list on 145 leaves out the
+  lost attack and the P.B. penalty that 148 gives; the class holds the fuller.
+- **His Secondary Skills (150) start at level 2**, with none at level 1.
+
 ## Catalog diff
 
 Run against **production** (`--remote`), 2026-12-20.
@@ -519,16 +543,26 @@ reference core skills; its zombie rules reference core zombie types). Once a
 5. Gear with numbers: the 21 lunatic items and the Point-Blank vest, where
    they carry damage or A.R./S.D.C.
 
+Done 2026-12-23, except that the drone skills became skills rows and Mr. I Am
+No More is an NPC only.
+
 What is deliberately left, with the reason for each:
 
-- The 22 disasters, the illness table, enclave and relief-center tables, the
-  Armored Brute, Dead Mound Giant and Shopping Cart tables, and the Toxic
-  Zombie infection tables: no home for random tables or situational rules.
-- Drone construction tables a-g and the drone parts: a build system, not
-  catalog gear.
-- The Dead Rat template as a class: it is not one; its skill grants could ride
-  as a template note if the creator ever gains templates.
-- Conspiracy theories, urban survivors, cults, the comic: prose and images.
+- The 22 disasters and the Random Illness Table (30-53; the illness table is
+  reprinted from *Dark Places*), the enclave creation and relief-center tables
+  (15-29), the Armored Brute armor and weapon tables, the Dead Mound Giant
+  controller table, the Shopping Cart table and the Toxic Zombie infection
+  tables (88-121): no home for random tables or situational rules.
+- Drone construction tables a-g and the drone parts (128-130): a build system,
+  not catalog gear.
+- The One-Man-Army bonus gear and the One-Percenter backing picks as tables
+  (139-145): held as choices in words on the two classes.
+- The Dead Rat template as a class (63-65): it is not one, and is a generic NPC
+  instead; its skill grants could ride as a template note if the creator ever
+  gains templates (`BOOK-INGEST-AUDIT` `F187`).
+- Conspiracy theories, urban survivors, cults and the Safekeepers (9-15,
+  151-156) and the comic (79-85): prose and images.
+- Death's Hand and Brad Ashley: named here with no stats.
 
 ## Gaps to file
 
@@ -556,6 +590,8 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **The Dead Reign Naturalist takes the id `dead-reign-naturalist`** (gap 3), since `naturalist` is the Rifts class.
 - **The Federal Emergency Manager ladder is transcribed as printed** (authority tables), with the likely L13/L14 misprint recorded in the class's notes rather than the core's figure substituted.
 - **Mr. I Am No More is one `notable_npcs` row**, a named individual, and not a `creatures` row as well, though the inventory above counts him in both lists.
+- **The One-Percenter is a playable class flagged NPC-leaning**, not a `notable_npcs` row.
+- **The experience ladders are transcribed as printed**, all five of them.
 
 ## Ledger
 
@@ -573,3 +609,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-d` | the last three new zombies (`~791-dead-reign-hell-followed-zombies-d.sql`): Swimmer (114-117), Toxic (117-121) and Vandal (121-124), with 18 `stat_attacks`, and `~792-dead-reign-hell-followed-zombie-locations-d.sql`: their 24 `creature_locations`; the Toxic Zombie's infection tables (119-121) are not imported; none held in production on 2026-12-23 (`q.mjs --remote` by slug and name); creatures +3; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-occs-a` | the first two O.C.C.s (`add-drone-master-class.sql`, `add-federal-emergency-manager-class.sql`): Drone Master (124-131) and Federal Emergency Manager (131-133), each with its experience ladder from 150; the drone construction tables (128-130) are not imported; neither held in production on 2026-12-23 (`q.mjs --remote` by id and name); classes +2; applied `--remote` before the merge. That Dead Reign's Secondary list is not enforced is `BOOK-INGEST-AUDIT` `F198` |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-occs-b` | the next three O.C.C.s (`add-free-spirit-class.sql`, `add-dead-reign-naturalist-class.sql`, `add-one-man-army-class.sql`): Free Spirit (133-135), Naturalist (135-138) under the id `dead-reign-naturalist`, and One-Man-Army (138-141), each with its experience ladder from 150; none held in production on 2026-12-23 (`q.mjs --remote` by id and name; the one `Naturalist` there is the Rifts class); classes +3; applied `--remote` before the merge. The Naturalist's attack without a fighting style is `BOOK-INGEST-AUDIT` `F199` |
+| 2026-12-23 | `pal/data/dead-reign-hell-followed-occs-c` | the last two O.C.C.s (`add-one-percenter-class.sql`, `add-zombie-prophet-class.sql`): One-Percenter (141-145) and Zombie Prophet (145-150), which share one experience ladder from 150; neither held in production on 2026-12-23 (`q.mjs --remote` by id and name); classes +2; applied `--remote` before the merge. This closes the import. That a class cannot add to the Trust/Intimidate and Charm/Impress percentages is `BOOK-INGEST-AUDIT` `F200` |
