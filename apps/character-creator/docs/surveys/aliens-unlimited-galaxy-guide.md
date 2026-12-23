@@ -1,6 +1,6 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the races Bwadenn, Krakyt and Kaech Ne Tobru and the three dinosaurs of Jerrick 7 (printed 36, 50-57, 63) shipped 2026-12-23; the rest of the extraction plan follows. (surveyed 2026-12-20)
+**Status:** `importing` — the races Bwadenn, Krakyt and Kaech Ne Tobru and the three dinosaurs of Jerrick 7 (printed 36, 50-57, 63) are in the repo (2026-12-23); the rest of the extraction plan follows. (surveyed 2026-12-20)
 
 **Rows citing this book:** creatures 6
 
@@ -310,4 +310,4 @@ Facts for a later ruling; what was stored is named for each.
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/aliens-unlimited-galaxy-guide-survey` | `aliens-unlimited-galaxy-guide` registered in `books.json`; survey written. Nothing imported. |
-| 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-a` | `~771-aliens-unlimited-galaxy-guide-races-a.sql`: 6 `creatures` rows and 16 `stat_attacks`, `heroes-unlimited`, S.D.C., read off renders of printed 36, 50, 51, 54-57 and 63: Bwadenn, Krakyt and Kaech Ne Tobru (`playable` 1, `category` `alien`), Velociraptor, Tyrannosaurus Rex (Jerrick 7) and Plesiosaur (`category` `animal`). M.D.C. conversions are in `pools_note`; Summon Ally Spirit is prose in `natural_abilities`; race gear is prose in `description`. No new gap: the playable races are `BOOK-INGEST-AUDIT` F175 and the pools that grow by level are F169. Applied `--remote` before the merge. |
+| 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-a` | `~771-aliens-unlimited-galaxy-guide-races-a.sql`: 6 `creatures` rows and 16 `stat_attacks`, `heroes-unlimited`, S.D.C., read off renders of printed 36, 50, 51, 54-57 and 63: Bwadenn, Krakyt and Kaech Ne Tobru (`playable` 1, `category` `alien`), Velociraptor, Tyrannosaurus Rex (Jerrick 7) and Plesiosaur (`category` `animal`). M.D.C. conversions are in `pools_note`; Summon Ally Spirit is prose in `natural_abilities`; race gear is prose in `description`. No new gap: the playable races are `BOOK-INGEST-AUDIT` F175 and the pools that grow by level are F169. Not yet applied `--remote` when this line was written; the apply is owed before the merge. |
