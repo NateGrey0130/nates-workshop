@@ -1,8 +1,8 @@
 # Splicers Role-Playing Game (core book) — survey
 
-**Status:** `importing` — the first two skill batches are in (descriptions on printed 189-202: 15 new skills, 71 held skills tagged `splicers`, 18 `splicers` skill bases) (2026-12-22); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; three Wilderness skills on printed 203 are not tagged yet, see *Ledger*) (2026-12-22); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 15, skill_system_bases 18
+**Rows citing this book:** skills 20, skill_system_bases 24
 
 Slug `splicers`. Cached 2026-12-20 from `Splicers - Core.pdf`, 226 PDF pages,
 **text layer** (no OCR). Palladium, copyright 2004, First Printing October
@@ -579,6 +579,8 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
    shows.
 10. **Secondary list misses on held names** (added 2026-12-22) - filed as
     `BOOK-INGEST-AUDIT` `F189`.
+11. **A W.P. schedule that differs by O.C.C.** (added 2026-12-22) - filed as
+    `BOOK-INGEST-AUDIT` `F193`.
 
 ## Open questions for Nate
 
@@ -636,6 +638,7 @@ Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 
 | 2026-12-20 | `pal/docs/splicers-survey` | registered in books.json (offset +1, 223 printed pages), survey written; nothing imported |
 | 2026-12-22 | `pal/data/splicers-skills-pp184-194` | skills described on printed 189-194: `~703-splicers-new-skills-a.sql` adds 5 (Bio-Comms, Vital Points, Dentistry, Blind Fighting, Resist Torture); `~704-splicers-skill-tags-a.sql` appends `splicers` to 31 held rows' `systems` (24 NULL left, they reach every game) and adds 3 `splicers` skill bases (Literacy: Other 40/5, Gardening 34/4, Holistic Medicine 30/5). Speak Native Language and Read & Write Native Language reuse `Language: Native Tongue` and `Literacy: Native Language` at the catalog's figures; the book prints 88%/1% and 80%/2%. Sleight of Hand and Use & Recognize Poison (Rogue, p.197-198) and Trap & Mine Detection (p.195) are left for the next batches |
 | 2026-12-22 | `pal/data/splicers-skills-pp195-202` | skills described on printed 195-202: `~757-splicers-new-skills-b.sql` adds 10 (Sleight of Hand, Use & Recognize Poison, Machine Lore, Machine Technology, Operate Bio-Equipment, Host Armor Combat, Pilot Wing Packs, Seamanship, Teamster, War Mount Combat); `~758-splicers-skill-tags-b.sql` appends `splicers` to 40 held rows' `systems` (22 NULL left, they reach every game) and adds 15 `splicers` skill bases. Horsemanship: Racing (p.200) is a note on the `splicers` figure of `Horsemanship: General`, not a row. Genetics, a gap at the survey, is Dead Reign's row tagged. Acrobatics and Gymnastics print a percentage per stunt and get no figure (`BOOK-INGEST-AUDIT` `F181`). The Secondary list's misses on held names are `F189` there. Skin & Prepare Animal Hides, Spelunking and Track & Trap Animals (p.203) and the W.P.s are left for the next batch |
+| 2026-12-22 | `pal/data/splicers-skills-pp203-206` | the 26 W.P.s described on printed 203-206: `~766-splicers-new-skills-c.sql` adds 5 (W.P. Armor, W.P. Bio-Weapons: Heavy, W.P. Bio-Weapons: Light, W.P. Modern Weapons (Guns), W.P. Reverse Stroke); `~767-splicers-skill-tags-c.sql` appends `splicers` to 16 held rows' `systems` (5 NULL left, they reach every game) and adds 6 `splicers` skill bases: five carry this book's own schedule (Bola, Lance, Net, Rope, Siege Weapons), and W.P. Axe's records that the book prints it as W.P. Battle Axe, a gap at the survey. The Technojacker's own Modern Weapons schedule is in that row's note (`BOOK-INGEST-AUDIT` `F193`). **Still untagged:** Skin & Prepare Animal Hides, Spelunking and Track & Trap Animals (p.203) are held rows whose `systems` lack `splicers`, so no Splicers character is offered them; the extraction took the W.P.s only |
 
 ### What remains
 
