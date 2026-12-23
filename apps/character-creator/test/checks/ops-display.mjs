@@ -99,6 +99,10 @@ export async function run() {
     const f = feed([session({ name: 'Plan driver', status: 'idle', agents: [worker] })], [plan('sys-02-beta', 'NEXT: row 3 (brief: rows/3.md).', { lockText })]);
     check('the worker leads, named by its plan and row, and an idle driver is shown waiting on it', f.agents.map((a) => `${a.role}|${a.name}|${a.tool}`).join() === 'Worker|Beta Book, row 3|Run,Driver|Plan driver|Wait'
       && f.agents[0].plan === 'sys-02-beta' && f.plans[0].status === 'live', JSON.stringify(f.agents));
+    const two = feed([session({ name: 'Plan driver', status: 'idle', agents: [{ ...worker, meta: { agentType: 'pr-worker', description: 'Extract row 3' } }, { ...worker, id: 'agent-2', meta: { agentType: 'pr-worker', description: 'sys-01 row 2' } }] })],
+      [plan('sys-01-alpha', 'NEXT: row 2 (brief: rows/2.md).', { lockText }), plan('sys-02-beta', 'NEXT: row 3 (brief: rows/3.md).', { lockText })]);
+    check('one driver with two extraction rows shows each worker on its own plan', two.agents.map((a) => `${a.role}|${a.plan}|${a.name}`).join() === 'Worker|sys-02-beta|Beta Book, row 3,Worker|sys-01-alpha|Alpha Book, row 2,Driver|null|Plan driver',
+      JSON.stringify(two.agents.map((a) => [a.role, a.plan, a.name])));
     check('idle, dead and long-silent sessions are not running', feed([session({ status: 'idle' }), session({ alive: false }), session({ writtenMs: ago(90), statusMs: ago(90) })]).agents.length === 0);
     const ask = feed([session({ tally: foldLine(newTally(), use('q', 'AskUserQuestion', {}, 3)) })]);
     check('a session stopped on a question is red and not at work', ask.needs.length === 1 && ask.agents.length === 0);
