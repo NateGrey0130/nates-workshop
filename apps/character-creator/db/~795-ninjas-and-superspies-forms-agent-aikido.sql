@@ -5,7 +5,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~794-ninjas-and-superspies-forms-agent-aikido.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql
 --
 -- Revised Ninjas & Superspies (1990, slug ninjas-and-superspies). Cache page =
 -- printed page + 1; printed 83-87 were read whole on 125 dpi renders and every
@@ -81,4 +81,4 @@ SELECT 'Aikido is the exclusive one and doubles Chi' AS assertion, count(*) AS g
    AND exclusive = 1 AND secondary_years IS NULL AND json_extract(bonuses, '$.chi_multiplier') = 2;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~794-ninjas-and-superspies-forms-agent-aikido.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~795-ninjas-and-superspies-forms-agent-aikido.sql');
