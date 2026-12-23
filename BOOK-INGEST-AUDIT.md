@@ -8867,7 +8867,7 @@ S.D.C. for eight locations, in the form its zombies use.
 creature, and its `creature_slug` references `creatures` alone. He is a named
 individual and so a `notable_npcs` row (Nate's ruling of 2026-12-20), which
 leaves the list no table:
-`apps/character-creator/db/~766-dead-reign-hell-followed-npcs-c.sql` stores his
+`apps/character-creator/db/~768-dead-reign-hell-followed-npcs-c.sql` stores his
 Main Body as `sdc` and the other seven in `bonuses_note`.
 
 **What is lost is small.** `functions/api/character-creator/campaigns/[id]/npcs/from-notable.js`
