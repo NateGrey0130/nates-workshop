@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~763-dead-reign-hell-followed-npcs-c.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~764-dead-reign-hell-followed-npcs-c.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -41,4 +41,4 @@ SELECT 'and the notables 9' AS assertion, count(*) AS got, 9 AS want
   FROM stat_attacks WHERE owner_kind = 'notable_npc' AND owner_slug IN ('skull-rider', 'mr-i-am-no-more');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~763-dead-reign-hell-followed-npcs-c.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~764-dead-reign-hell-followed-npcs-c.sql');
