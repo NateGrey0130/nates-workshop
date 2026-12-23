@@ -8972,6 +8972,18 @@ Those are in the level notes. Aikido is open too wide instead: it takes two
 Atemi or Chi Mastery powers and one Zenjoriki Power at level 1 (85), and the
 row offers three picks across all three categories.
 
+Four of the next seven forms meet it too
+(`apps/character-creator/db/~796-ninjas-and-superspies-forms-chi-hsuan.sql`,
+printed 87-92). Chi Hsuan Men opens Chi Mastery at levels 7, 10 and 14; Ch'in-Na
+opens Body Hardening at 4 and 12 and adds a Zenjoriki Power at 13; Fong Ngan
+opens Chi Mastery at 14 and adds a Zenjoriki Power at 10 and 15; Hwarang-Do
+opens Chi Mastery at 6 and 11 and adds a Zenjoriki Power at 9 and 13. Those are
+in the level notes. Fu-Chiao Pai is a named grant instead: it receives
+Karumi-Jutsu at level 1 and any Zenjoriki Power at 14, so its row lists
+Zenjoriki and counts both, and every one of its picks is open too wide.
+Ch'in-Na's level 1 is two Atemi and one Invisibility, which the row offers as
+three picks across both.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
