@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `surveyed` — inventoried and diffed against production on 2026-12-20; nothing extracted. A sourcebook for the existing `nightbane` system. (2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; the Talents, Morphus tables, education packages and NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-23; surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** skills 3, skill_system_bases 4
 
 Slug `nightbane-survival-guide`. Cached 2026-12-20 from
 `Nightbane - Sourcebook 1 - Survival Guide.pdf`, 162 PDF pages, **text layer**.
@@ -152,6 +152,19 @@ are held) and **Lore: Factions**. The 38 matches agree with the publisher's
 note on 54 that most are reprints; Boats: Paddle Types/Canoe/Kayak matched only
 by alias to the held Boat: Paddle Types/Canoe/Kayak.
 
+**Skills, diffed again on 2026-12-23** (576 production rows): 39 held, 3
+missing. Business & Finance had arrived with Dead Reign at the same 35% +5%.
+The held rows' own figures and citations are untouched. Where this book prints
+a different figure:
+
+| skill | held row | this book | page | what was done |
+|---|---|---|---|---|
+| Excavation | 40% +5% | 30% +5% | 58 | `skill_system_bases` row |
+| Firefighting | 30% +5% | 40% +5% | 58 | `skill_system_bases` row |
+| History | 30% +5% | 60%/40% +4% (general / one region or subject) | 58 | `skill_system_bases` row, base 60, the pair in its note |
+| W.P. Shotgun | +1 strike at 1, 3, 6, 10, 14 | +1 strike at 3, 6, 10, 14 | 60 | `skill_system_bases` row with its own schedule |
+| Find Contraband | 26% +4% | 26% +5% in the list, 26% +4% in the description | 54, 57 | none; the description agrees with the held row |
+
 **Gear.** The book's H&K MP5 is the held `9mm MP5 Heckler & Koch` (two rows);
 a false gap. The three shotguns inside W.P. Shotgun have no exact match; the
 held sawed-off and police shotguns are specific named models from other books.
@@ -160,13 +173,13 @@ belong to NPCs.
 
 ## Extraction plan
 
-Nothing is extracted by this survey. Proposed, in order:
+The survey itself extracted nothing; the ledger says what is in. In order:
 
 1. 22 Talents (7 common, 15 Elite), with their Morphus-trait requirements in
    the description.
 2. 28 Morphus tables (252 rows), once the replacement question is settled.
-3. 4 new skills (Netwise, Business & Finance, Construction, Lore: Factions) and
-   a second citation on the 38 held reprints.
+3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
+   the `nightbane` tag on the 39 held reprints.
 4. The 12 education packages, once the package question is settled.
 5. 5 NPC stat blocks to `notable_npcs`, with Balashi's Scarab Armband and
    Heron's implants riding with them.
@@ -211,11 +224,12 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
+| 2026-12-23 | `pal/data/nightbane-survival-guide-skills` | 3 new skills (Netwise, Construction, Lore: Factions; `~777`); 39 held skills tagged `nightbane`, 4 `skill_system_bases` rows and a redirect for the Boats spelling (`~778`). Catalog skills 576 to 579. Applied `--remote` first. No app gap found. |
 
 ### What remains
 
-`node scripts/source-coverage.mjs --remote` (2026-12-20) lists no line for this
-book: no row cites it. Its BACKLOG block on that run, for comparison after an
+`node scripts/source-coverage.mjs --remote` (2026-12-20, before any import)
+listed no line for this book. Its BACKLOG block on that run, for comparison after an
 import:
 
 ```
