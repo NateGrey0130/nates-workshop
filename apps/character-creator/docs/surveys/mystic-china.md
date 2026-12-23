@@ -557,7 +557,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
 | 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` figures, 3 of them citing this book (Begging replaces the Ninjas & Superspies row; Fasting is the same 54/4 there, so that row keeps its citation); both applied `--remote` before the merge; findings F184, F185 filed |
-| 2026-12-23 | `pal/data/mystic-china-forms-an-yin-to-hsien-hsia` | `~773`: 7 `martial_art_forms` rows, the first of any book: An Yin, Ba Gua, Bak Mei, Chao Ta, Gui Long, Han Yu and Hsien Hsia (171-177, 182-185); applied `--remote` before the merge; findings F194, F195 filed |
+| 2026-12-23 | `pal/data/mystic-china-forms-an-yin-to-hsien-hsia` | `~773`: 7 `martial_art_forms` rows, the first of any book: An Yin, Ba Gua, Bak Mei, Chao Ta, Gui Long, Han Yu and Hsien Hsia (171-177, 182-185); not yet applied `--remote` when this line was written, and owed before the merge; findings F194, F195 filed |
 
 ### What remains
 
