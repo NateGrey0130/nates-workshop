@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~769-aliens-unlimited-galaxy-guide-races-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~771-aliens-unlimited-galaxy-guide-races-a.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -53,4 +53,4 @@ SELECT 'the creatures carry 16 attacks' AS assertion, count(*) AS got, 16 AS wan
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('bwadenn', 'krakyt', 'velociraptor', 'tyrannosaurus-rex-jerrick-7', 'plesiosaur', 'kaech-ne-tobru');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~769-aliens-unlimited-galaxy-guide-races-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~771-aliens-unlimited-galaxy-guide-races-a.sql');
