@@ -9022,3 +9022,32 @@ with the artifact armors then held as enchantments on a core suit.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, a player adds the extra S.D.C.
 to the ordinary suit's figure by hand.
+
+### F197 - low - a generic NPC whose figures are printed as dice has no column for them, so Dead Reign's Retro-Savage and Death Priest join a campaign with no attributes and no pools
+
+Dead Reign (printed 60-62 and 68-69) stats its two NPC-only O.C.C.s as types,
+not people: level, S.D.C. and P.P.E. are dice, and so are the Death Priest's
+eight attributes. `notable_npcs` (`db/schema.sql`) holds `level`, `hp`,
+`sdc` and `ppe` as INTEGER, and `campaigns/:id/npcs/from-notable` copies
+`attributes` onto the new sheet unrolled. So
+`apps/character-creator/db/~783-dead-reign-villain-npcs.sql` (branch
+`pal/data/dead-reign-villain-npcs`) leaves all of them NULL and writes the
+dice in `bonuses_note`. A G.M. who adds a Death Priest gets a level 1 sheet
+with empty attributes and pools, and the dice in its notes.
+
+`creatures` is the table that holds formulas, and its route
+(`from-creature`, through `js/creature-roll.js`) rolls them. It has no
+column for level, race, O.C.C., equipment or money, which is most of what
+these two entries print. The `dead-rat` row of `F187` has the same empty
+columns; `F187` is about a player joining the gang, not about rolling an NPC.
+
+**Proposal:** none to build now. If wanted, a `dice` JSON column on
+`notable_npcs` (sheet key to formula) that `from-notable` rolls with the
+roller `from-creature` already uses. **Posture:** documentation only; no
+schema, no code, no new gate. **Evidence:** the schema and both routes, read
+2026-12-23; no NPC was added to a campaign. How many other rows are types
+with dice in a note was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a G.M. rolls each one by hand
+from its notes.
