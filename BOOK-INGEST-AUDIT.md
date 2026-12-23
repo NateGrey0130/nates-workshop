@@ -9051,3 +9051,30 @@ with dice in a note was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, a G.M. rolls each one by hand
 from its notes.
+
+### F198 - low - a skill pick group drops a skill already held, so a pick that would raise it cannot be taken, and Dead Reign's Soldier needs two variants for one choice
+
+Dead Reign's Soldier (printed 82-84) holds Automobile as a Common skill at
+its base. Two of its picks then offer Automobile again at a higher figure:
+the O.C.C. skill *Automobile or Truck (+10%)*, and the Transportation
+Specialist's *Automobile or Motorcycle (+5%)*.
+
+The wizard's choice group (`apps/character-creator/app.js`, the
+`alreadyHeld` filter) leaves out every option the character already holds, and
+`functions/api/character-creator/_lib/validate-character.js` refuses a skill
+listed twice (`duplicate_skill`). That is right for a pick that adds nothing;
+here the pick is worth 10% or 5% on the held skill. So
+`apps/character-creator/db/add-dead-reign-soldier-class.sql` (branch
+`pal/data/dead-reign-mos`) stores the first as two variants, where the higher
+base wins, and the second can only be taken as the motorcycle.
+
+**Proposal:** none to build now. If wanted, a `raises_held: true` on a pick
+group that keeps a held skill on offer when the group's figure is higher, and
+replaces the held entry instead of adding a second. **Posture:** documentation
+only; no schema, no code, no new gate. **Evidence:** the filter, the
+validator and the script, read 2026-12-23; the wizard was not opened. How many
+other classes print such a pick was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, such a class needs a variant
+per option, or the player raises the skill by hand.
