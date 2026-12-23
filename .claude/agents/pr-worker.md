@@ -28,7 +28,8 @@ was re-reading the same material; a brief that is missing something is a
 2. If it names a pull request as still merging, run
    `node .claude/scripts/pr-landed.mjs <n>`. Anything but exit 0 is `STOPPED`:
    you do not build on a row that has not landed.
-3. `git fetch origin`, and start your branch from `origin/main`, unless the
+3. `git fetch origin` (other workers share this repository: `cannot lock ref`
+   means one was fetching too, so run it again), and start your branch from `origin/main`, unless the
    state file's `Resume:` line or the brief names a commit to resume from
    (next section).
 
@@ -55,8 +56,8 @@ one to open.
 You were started in a worktree of your own, and three things follow.
 
 - **It has no local D1.** Before the first suite runs:
-  `mkdir -p .wrangler/state`, then
-  `cp -r /c/Users/natha/Projects/nates-apps/.wrangler/state/. .wrangler/state/`.
+  `node .claude/scripts/local-d1-copy.mjs`, never `cp -r`: another driver may be
+  writing that database, and a plain copy of it can come out malformed.
   **The copy can be behind `main`'s migrations.** Then
   `node scripts/d1-apply.mjs --check --local db/migrations/*.sql`, and every
   file it does not mark `ALREADY RECORDED` goes to the copy in one call, in its
@@ -86,7 +87,7 @@ this tree.** Two shapes cost rows 3, 4 and 5 a retry each on 2026-11-05:
   `git add <file>; git commit …`, two `git`s on one line, a pipe or `$(...)`:
   each is refused as too complex to verify. One plain `git` command per call,
   run from here. A `cd` is never needed: a path outside this tree is written
-  out absolute, the way the state copy above is. A `gh` call carrying `--jq`,
+  out absolute. A `gh` call carrying `--jq`,
   `$(...)`, a pipe or `;` has been refused too (`pr-landed.mjs` exists for
   that); filter output with a node script written with `Write`.
 - **`node` with a computed program or argument.** `for a in …; do node
@@ -170,7 +171,11 @@ your turn end on it with nothing reported, and a green pull request then sits
 unmerged until someone looks (Splynn row 38, #2296: 302 minutes). This one call is the whole wait, with one
 exception: straight after `gh pr create` it can exit 1 reporting no checks, or
 return before `smoke`, `menus` and `regression` are all listed. Re-run it until
-all three required checks appear, then let it run to the end. **Green
+all three required checks appear, then let it run to the end. **A row
+with D1 files applies them now**, on green and not before:
+`node scripts/d1-apply.mjs --remote <files>` refuses until the checks have
+passed. Put the `restore point` line it prints in your report. A refused or
+failed apply is `STOPPED`. **Green, with any D1 applied,
 ends the row as `READY`, at once.** Do not run `pr-landed.mjs --wait` or
 `drift-check.mjs` after it: both read a merge that has not happened.
 
@@ -203,6 +208,10 @@ writing nothing).
 - **`PUSHED`**: an extraction row (its brief ends at a pushed branch and no
   pull request) whose branch is pushed. Its brief says what it appends to the
   shipping row's brief; the state file names the shipping row on `NEXT:`.
+  Your report carries one line the driver hands to a second reader:
+  `Reconcile: <book slug>; <each data file's repo path>; <printed folios its
+  rows were read from, in slices of at most 15 pages, split by ' | '>`, or
+  `Reconcile: none` when no row came from a book.
 - **`DROPPED`**: every claim in the brief failed to reproduce, so there is
   nothing to fix. No branch, no pull request. What you ran and what it showed
   goes in your report, because no pull request body will hold it.

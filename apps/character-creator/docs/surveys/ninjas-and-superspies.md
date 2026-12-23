@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 33, skill_system_bases 76
+**Rows citing this book:** martial_art_forms 31, skills 33, skill_system_bases 80
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -174,7 +174,7 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Fong Ngan (Phoenix Eye) | 90 | | 10 (5) | 4 | Body Hardening, Techniques |
 | Fu-Chiao Pai (Tiger Claw) | 90-91 | | 8 (4) | 2 | Body Hardening, Special Kata, Zenjoriki |
 | Hwarang-Do | 91-92 | yes | 6 | 3 | Body Hardening, Techniques, Special Kata |
-| Isshin-Ryu Karate | 92-93 | | 10 (6) | 3 | Special Kata |
+| Isshin-Ryu Karate | 92-93 | | 10 (6) | 3 | Techniques, Special Kata |
 | Jujutsu | 93-94 | | 9 (5) | 2 | Atemi, Techniques, Special Kata |
 | Kuo-Ch'uan (Dog Boxing) | 94 | | 14 (7) | 2 | Invisibility, Body Hardening, Techniques |
 | Kyokushinkai Karate | 94-95 | | 8 (6) | 3 | Techniques, Special Kata |
@@ -191,7 +191,7 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Sumo | 103-104 | yes | 6 | 2 | Body Hardening, Techniques |
 | Tae Kwon Do Karate | 104 | | 8 (5) | 4 | Body Hardening, Techniques, Special Kata |
 | Tai-Chi Ch'uan | 104-105 | | 15 (6) | 2 | Chi Mastery, Special Kata, Zenjoriki |
-| Taido | 105-106 | | 10 (5) | 2 | Chi Mastery, Techniques, Zenjoriki |
+| Taido | 105-106 | | 10 (8) | 2 | Chi Mastery, Techniques, Zenjoriki |
 | T'ang-Su Karate | 106 | | 8 (5) | 3 | Body Hardening, Techniques |
 | Te | 106-107 | | 8 (5) | 3 | Body Hardening, Techniques, Special Kata |
 | Thai Kick Boxing | 107-108 | yes | 6 | 3 | Body Hardening, Techniques, Special Kata |
@@ -203,8 +203,9 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Zanji Shinjinken-Ryu | 113 | | 10 (6) | 4 | Body Hardening, Techniques |
 
 Nine EXCLUSIVE forms, all for the Dedicated Martial Artist only. Seven forms
-print their own special katas inside the entry (Bok Pai, Choy-Li-Fut, Monkey
-Style, Shao-Lin, Thai Kick Boxing, Wu Shu T'sung one each; Zanji two); these
+print their own special katas inside the entry (Bok Pai, Choy-Li-Fut,
+Shao-Lin, Thai Kick Boxing, Wu Shu T'sung one each; Zanji two; Monkey Style
+five); these
 are not on the p114 list. A form entry carries entrance requirements read
 against unmodified attributes, costume and stance, one-time bonuses
 (attributes, Chi, a Chi multiplier for Aikido, Snake Style and Tien-Hsueh,
@@ -457,7 +458,8 @@ held.
 The four AGENT names match `Hand to Hand: Basic`, `Expert`, `Assassin` and
 `Martial Arts` (RUE p.316 and seed, `systems` NULL), but **the tables
 differ**: the catalog's Basic gives `attacks_base` 4 at level 1, the book's
-Basic (Agent) gives 2. No Hand to Hand row has a per-system table today.
+Basic (Agent) gives 2. No Hand to Hand row had a per-system table on the survey
+date; the four have had one for this game since 2026-12-23 (`~795`).
 
 Ten named forms already exist as Rifts-only rows (`systems` `["rifts"]`):
 Aikido, Jujutsu (catalog `Jujitsu`), Ninjitsu, **Zanji Shinjinken-Ryu
@@ -576,7 +578,7 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
 2. **G2 — per-system Hand to Hand tables.** Basic (Agent) gives 2 attacks at
    level 1 (p83) against the catalog row's 4; Expert, Assassin and Martial Arts
    (Agent) likewise (p83-84). `skill_system_bases.level_bonuses` is the slot;
-   its CHECK admits four systems.
+   its CHECK admits four systems. Done 2026-12-23 (`~795`).
 3. **G3 — skill programs inside the O.C.C.** Programs counted by kind (p47-55),
    named skills across categories with per-program bonuses, best bonus wins on
    duplicates (p26). `skills.mos` is the nearest mechanism; the HU survey's
@@ -649,8 +651,82 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (184 pp, text layer); `ninjas-and-superspies` registered in `books.json`; survey written; offset +1 verified; nothing imported |
 | 2026-12-22 | `pal/data/ninjas-and-superspies-prowl-skill-bases` | `~705-ninjas-and-superspies-skill-bases.sql`: 77 `skill_system_bases` rows (`ninjas-and-superspies`, p.37-46) for every held skill whose printed figures differ from `skills.base`, 59 of them equal to the HU row; Prowl 46/4 and the HU row's 46/8 both confirmed on renders, so no HU `fix-`; `skill_system_bases` 0 to 77 for this system; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-skills` | `~771`: the 33 new skills (p.38-46), tagged `["ninjas-and-superspies"]` alone, `skills` 576 to 609; `~772`: the tag appended to 61 held skills, no figure changed; both applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-agent-aikido` | `~795-ninjas-and-superspies-forms-agent-aikido.sql`: 4 `skill_system_bases` rows, this game's own 15-level tables for `Hand to Hand: Basic`, `Expert`, `Assassin` and `Martial Arts` (p.83-84), and 3 `martial_art_forms` rows, Aikido, Bok Pai and Ch'a Ch'uan (p.84-87); held Hand to Hand rows not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-chi-hsuan` | `~796-ninjas-and-superspies-forms-chi-hsuan.sql`: 7 `martial_art_forms` rows, Chi Hsuan Men, Ch'in-Na, Choy-Li-Fut, Drunken Style Kung Fu, Fong Ngan, Fu-Chiao Pai and Hwarang-Do (p.87-92), this book's forms 3 to 10; the Rifts Jade Fan and Drunken Style skills rows not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-isshin` | `~797-ninjas-and-superspies-forms-isshin.sql`: 7 `martial_art_forms` rows, Isshin-Ryu Karate, Jujutsu, Kuo-Ch'uan, Kyokushinkai Karate, Lee Kwan Choo, Li-Chia and Mien-Ch'uan (p.92-97), this book's forms 11 to 17; the Rifts Jujitsu and Dog Boxing skills rows not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-monkey` | `~798-ninjas-and-superspies-forms-monkey.sql`: 7 `martial_art_forms` rows, Monkey Style Kung Fu, Moo Gi Gong, Ninjitsu, Pao Pat Mei, Sankukai Karate, Shao-Lin Kung Fu and Snake Style Kung Fu (p.97-103), this book's forms 18 to 24; the Rifts Monkey Style, Ninjitsu and Shao-Lin skills rows not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-sumo-to-thai` | `~799-ninjas-and-superspies-forms-sumo.sql`: 7 `martial_art_forms` rows, Sumo, Tae Kwon Do Karate, Tai-Chi Ch'uan, Taido, T'ang-Su Karate, Te and Thai Kick Boxing (p.103-108), this book's forms 25 to 31; the Rifts Tai-Chi skills row and the skill Kick Boxing not touched; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the seven forms of `~799` disagree with themselves or stay
+unclear**, stored as printed, for a later ruling:
+
+- Thai Kick Boxing is exclusive and fills both form slots (p.107), yet it
+  prints the forms whose study it shortens (p.108), as Ninjitsu does. The list
+  is in the description.
+- Thai Kick Boxing's weight example does not follow its own rule (p.108): a roll
+  of 10, times ten, plus 80 pounds is 180, and the example says 90. The rule is
+  stored and the example is in the row's note.
+- Tai-Chi Ch'uan's level 12 prints a bonus to "parry or Dodge" where every other
+  line has Parry/Dodge (p.105). It is stored as both.
+- Taido asks for an Honorable alignment (p.105). It is read by p.18's own group:
+  Principled, Unprincipled or Aberrant.
+
+This survey's form table gave Taido 5 years as a Secondary form until
+2026-12-23. The text layer prints the digit as S; a 300 dpi render of p.105
+shows 8, which the row holds.
+
+**Where the seven forms of `~798` disagree with themselves or stay
+unclear**, stored as printed, for a later ruling:
+
+- Ninjitsu is exclusive and fills both form slots (p.9, 99), yet it prints the
+  forms whose study it shortens (p.100), as Chi Hsuan Men and Hwarang-Do do.
+  The list is in the description.
+- Ninjitsu's level 5 grants a "Martial Art Skill" and names no category
+  (p.100). It is counted as a power pick.
+- Moo Gi Gong's level 5 prints one "with any object" after a parry bonus and an
+  entangle bonus (p.99). It is read as belonging to the entangle alone, so the
+  parry bonus is stored as unconditional.
+- Snake Style admits dishonorable and evil alignments (p.102), and p.18 calls
+  Aberrant, an evil alignment, honorable. Aberrant is read as shut out.
+- Shao-Lin and Snake Style call Pao Pat Mei Pao Kung Fu (p.102-103), as
+  Fu-Chiao Pai does.
+
+**Where the seven forms of `~797` disagree with themselves or stay
+unclear**, stored as printed, for a later ruling:
+
+- Kyokushinkai's level 11 critical strike on a natural 18, 19 or 20 repeats
+  what level 6 already gave (p.95).
+- Kuo-Ch'uan's level 13 grants a "Martial Art Skill" and names no category
+  (p.94), as Ch'in-Na's level 8 does. It is counted as a power pick.
+
+**Where the seven forms of `~796` disagree with themselves**, stored as
+printed, for a later ruling:
+
+- Fu-Chiao Pai says it has no attribute restrictions, and the next sentence
+  prints minimums of M.A. 8, P.S. 10 and P.E. 8 (p.90-91). The minimums are
+  stored.
+- Chi Hsuan Men and Hwarang-Do are exclusive, yet each prints the forms whose
+  study it shortens (p.87, 91-92). The list is in the description.
+- Ch'in-Na's level 8 grants a "Martial Art Skill" and names no category
+  (p.88). It is counted as a power pick.
+- p.81 lists Drunk Style where the entry is headed Drunken Style of Kung Fu
+  (p.89), and Fu-Chiao Pai calls Pao Pat Mei Pao Kung Fu (p.91). The rows take
+  the entry's heading and the p.81 name.
+
+**The AGENT style prices disagree, and nothing prices them yet.** Stored as
+printed, in each `~795` row's note, for a later ruling:
+
+| style | p.9, in skills | class pages (p.49-55), in secondary skills |
+|---|---|---|
+| Basic | 1 | free where offered |
+| Expert | 2 | 1 (p.49-54), or free (p.52, 55) |
+| Assassin | 3 | free where offered (p.54-55) |
+| Martial Arts | 3 | 1 (Professional Free Agent, p.52) or 2 (p.49-54), or free (p.54-55) |
+
+Assassin's level 9 kick damage is printed as 1D6, what the style already does
+at level 1; stored as printed.
 
 **Intelligence has no `ninjas-and-superspies` row in `skill_system_bases`.**
 This book prints it as Military Intelligence at 42% +4% (p.42); `skills.base`

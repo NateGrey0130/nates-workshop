@@ -885,6 +885,8 @@ scripts/
 │                           Refuses non-ASCII, honours `-- local-only`, and
 │                           enforces each script's read-back assertions - in a
 │                           scratch replay before applying, and on the target after
+├── d1-gate-lib.mjs         Whether a --remote apply may go: its files are on
+│                           main, or in a green pull request at this commit
 ├── d1-query-lib.mjs        One statement, one line, rows back. The banner-skip
 │                           and buffer size that every caller needs
 ├── d1-backup.mjs           One JSON file per table, on disk, because
