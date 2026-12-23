@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 7: In the Face of Death — survey
 
-**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and the three kid O.C.C.s are in (2026-12-22), the Masked Lunatic Hero follows. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), the villain Survivor variant and templates follow. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 3, skills 4, skill_system_bases 1, super_abilities 19
+**Rows citing this book:** classes 4, skills 4, skill_system_bases 1, super_abilities 19
 
 Slug `dead-reign-in-the-face-of-death`. Cached from
 `866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf`, 166 PDF pages, **text layer**.
@@ -49,7 +49,7 @@ one. One constant offset, no exception region.
 | 113 | Youngster alignment | d100, six alignments |
 | 114-116 | Kid Personality Traits | d100, 11 traits with attribute, skill and Perception modifiers |
 | 116 | Family/Survivor Status | d100, 10 entries |
-| 129 | Masked Lunatic Hand to Hand | d100 in quarters: Basic, Expert, Martial Arts, Commando |
+| 131 | Masked Lunatic Hand to Hand | d100 in quarters: Basic, Expert, Martial Arts, Commando |
 | 132 | Super Abilities Random Table | d100, 19 entries, three rolls |
 | 133 | Crazed Look fear reaction | d100, 5 entries |
 | 141-142 | Experience tables | 7 ladders (below) |
@@ -261,7 +261,7 @@ S.D.C., combat or skill bonuses.
 | Masked Lunatic Hero | 129-141 | Masked Lunatic (Hero or Villain) |
 
 The Masked Lunatic is built on the core Survivor's occupation package with a random Hand to Hand
-(129) and three super ability rolls. The three kid O.C.C.s carry the +30% XP rule for ages 18 and
+(131) and three super ability rolls. The three kid O.C.C.s carry the +30% XP rule for ages 18 and
 under.
 
 **The Villain Survivors/Ordinary People O.C.C. (146) has no stat block.** The heading opens two
@@ -376,7 +376,9 @@ Left, with the reason:
 5. **Super ability name collisions.** Three Masked Lunatic abilities share a name with a held row
    (Powers Unlimited One, Skraypers) and differ in mechanics; `super_abilities` needs a system or variant split before
    they can coexist.
-6. **No home for Deadly Weakness or Pushed Beyond the Limit** (136-140).
+6. **No home for Deadly Weakness or Pushed Beyond the Limit** (136-140). **Settled by 2026-12-22 as
+   text:** both apply only in a situation, so Deadly Weakness is a special ability on the class and
+   Pushed Beyond the Limit is in its super ability's description.
 
 Question for Nate: the Zombie Researcher ladder (142) repeats the Masked Lunatic numbers.
 Recommended: import it as printed with a note, and use it for the Endless Dead Zombie Researcher
@@ -462,6 +464,29 @@ resolves against production; no stub row was written.
 No figure in this batch differs from a held row: Lore: Zombies at 50% +5% is the Zombie Nerd's own
 printed grant, not a second base for the skill.
 
+## The Masked Lunatic batch, printed 127-131 and 139-141
+
+One published class, `dead-reign-masked-lunatic` (`add-dead-reign-masked-lunatic-class.sql`), with the
+Masked Lunatic ladder from 141. Every skill, gear and super ability name resolves against
+production; no stub row was written.
+
+- **It sits in the race slot** and is paired with a Survivor occupation, by the 2026-12-20 ruling in
+  plan sys-02-dead-reign-code. The kid O.C.C.s are excluded as occupations.
+- **No occupation accepts it yet.** On 2026-12-22 production's only Dead Reign occupations are the
+  Wheelman and Zombie Researcher ones, each locked to its own race. When the core or Civilization
+  Gone Survivor occupations are in, a `fix-` script adds `dead-reign-masked-lunatic` to each one's
+  `race_restrictions.only`. Until then the class cannot be paired.
+- **Hand to Hand is a pick of one** from Basic, Expert, Martial Arts and Commando, with the book's
+  percentile ranges (131) in its note.
+- **The super abilities are a pick of three** from the 19 rows; their bonuses are text
+  (`BOOK-INGEST-AUDIT.md` `F153`).
+- **Prose only:** the Deadly Weaknesses (139-140), the hero tropes (128-129), the alignment split
+  (129), and P.P.E. for ages under 30 (the core, Dead Reign p.85; the stored figure is over 29).
+- **Not stored:** the core's 1D4 starting level for occupational skills (Dead Reign p.86). It is the
+  core Survivor's rule, so it is settled with that class.
+
+No figure in this batch differs from a held row.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -470,4 +495,4 @@ printed grant, not a second base for the skill.
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-skills` | 4 new skills (Parkour, Zombie Survival Training, Civil Engineer, Metalworking) and Military Fortification's Dead Reign base 30/5 with its `dead-reign` tag, pp.102-109 |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-powers` | 19 Masked Lunatic super abilities, pp.132-139 |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-kid-occs` | 3 kid O.C.C.s (Rat Runner, Urban Explorer, Zombie Nerd) with five age variants each and their XP ladders, pp.117-125, 141-142; applied `--remote` before the merge |
-
+| 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-lunatic` | the Masked Lunatic Hero (`dead-reign-masked-lunatic`) with its XP ladder, pp.127-131, 139-141; the script goes to production before the merge |

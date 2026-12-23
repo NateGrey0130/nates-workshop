@@ -8861,7 +8861,37 @@ new gate. **Evidence:** the schema, the data script and the count above, read
 **Ongoing cost:** while declined, a player reads a vehicle's range out of its
 description, and no list can be sorted or filtered by it.
 
-### F192 - low - a W.P. whose schedule differs by O.C.C. has one schedule per game, so a Splicers Technojacker is shown the general Modern Weapons bonuses
+### F192 - low - a notable NPC's S.D.C. by location has no rows, so Mr. I Am No More's hands, head and legs are prose where a zombie's are read from a table
+
+Dead Reign Sourcebook 6: Hell Followed (printed 158) prints Mr. I Am No More's
+S.D.C. for eight locations, in the form its zombies use.
+`creature_locations` (`db/schema.sql`, migration 095) holds that list for a
+creature, and its `creature_slug` references `creatures` alone. He is a named
+individual and so a `notable_npcs` row (Nate's ruling of 2026-12-20), which
+leaves the list no table:
+`apps/character-creator/db/~768-dead-reign-hell-followed-npcs-c.sql` stores his
+Main Body as `sdc` and the other seven in `bonuses_note`.
+
+**What is lost is small.** `functions/api/character-creator/campaigns/[id]/npcs/from-notable.js`
+copies `bonuses_note` into the campaign NPC's notes, and
+`from-creature.js` beside it writes a creature's locations into the notes too,
+because damage tracking per location was not taken (2026-12-20). So the G.M.
+reads the same facts at the table either way. The difference is the Codex,
+which draws a creature's locations as a list and his as a sentence.
+
+**Proposal:** none to build now. If wanted, an `owner_kind` and `owner_slug`
+pair on the locations table, as `stat_attacks` has. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** printed 158, the
+schema and the two endpoints, read 2026-12-22; production the same day held 15
+`notable_npcs` rows, all Rifts, whose notes, natural abilities or description
+contain "by location" (`q.mjs --remote`). That is a text match: whether each
+of the 15 carries a full list was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, each such NPC's list is
+written into its notes by hand.
+
+### F193 - low - a W.P. whose schedule differs by O.C.C. has one schedule per game, so a Splicers Technojacker is shown the general Modern Weapons bonuses
 
 Splicers, printed 204, gives W.P. Modern Weapons (guns!) +1 to strike at levels
 1, 5, 10 and 15, and at levels 1, 3, 6, 9, 12 and 15 for the Technojacker
