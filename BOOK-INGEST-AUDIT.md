@@ -8995,6 +8995,17 @@ its two at 15 are Zenjoriki and the rest are not, and the row offers every pick
 across all three categories. Isshin-Ryu (Bassai) and Kyokushinkai (Tamashiwara)
 each receive one power by name at level 1, counted among the picks.
 
+Four of the next seven meet it too
+(`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`,
+printed 97-103). Monkey Style opens Chi Mastery at levels 4, 8 and 15 and the
+ordinary Special Katas at 4 and 8. Its five Monkey Katas ride its own row and
+are not power rows, so a further one cannot be taken with a pick. Ninjitsu adds
+a Zenjoriki Power at 15, and its level 1 is two Invisibility and two from the
+other three categories, which the row offers as four picks across all four.
+Sankukai adds a Zenjoriki Power at 13. Snake Style is open too wide: two of its
+three level 1 picks and those of 5 and 11 are Zenjoriki and the rest are not,
+and the row offers every pick across all three categories.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9030,6 +9041,10 @@ Four more print it (printed 93-97), notes again in
 `apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`:
 Isshin-Ryu at level 14, Kyokushinkai at 13, Lee Kwan Choo at 4 and 12, and
 Mien-Ch'uan at 4 and 10.
+Two more (printed 98 and 103), in
+`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`:
+Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
+`chi_multiplier` of 2 its row carries for level 1.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
