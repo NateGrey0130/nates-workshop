@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), and the Sentinel and Survivalist (printed 20-24), imported; the Zombie Hunter, the vehicles and the gear still to come. (2026-12-22)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28; its script awaits the `--remote` apply), imported; the vehicles and the gear still to come. (2026-12-23)
 
-**Rows citing this book:** classes 21, creatures 14
+**Rows citing this book:** classes 22, creatures 14
 
 **MOS:** dead-reign-researcher-chemist 3 choose 1
 
@@ -303,6 +303,12 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 
 1. No XP table for the five O.C.C.s, and no pointer to a core table: a ruling
    on which of the core's seven each uses (data once ruled). **Ruled 2026-12-20: as recommended, see *Rulings*.**
+   **Fact for a later ruling (2026-12-23):** *In the Face of Death* (printed
+   141-142) says it supplies the missing ladders for these five. Its Zombie
+   Hunter ladder starts level 2 at 2,051 and level 15 at 354,501, as the stored
+   Reaper ladder does; the levels between were not compared. Its Sentinel
+   (1,926 / 300,001) and Survivalist (2,001 / 329,401) ladders differ from the
+   stored ones (2,101 / 328,801 and 2,051 / 354,501).
 2. `Lore: Zombies` is missing from `skills` and the core survey's diff missed
    it; add it to the core's import (core p.77).
 3. The Wheelman occupation (24-26) and the Researcher's profession (28-30) are
@@ -312,7 +318,7 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
    to its parent class.
 4. Secondary skills granted at later levels (21-30): check whether the creator
    can grant them; code if not. **Checked 2026-12-22:** it can, through
-   `secondary_skills.schedule`; all four O.C.C.s imported so far use it.
+   `secondary_skills.schedule`; all five O.C.C.s use it.
 5. Survivalist orientation and belief tables (23): optional background tables,
    code beside the core's Special Aptitude tables (core gap 5). **2026-12-22:**
    both tables are notes on the Survivalist; the Devil row's +1 vs Horror Factor
@@ -363,12 +369,13 @@ keeps both.
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-animals` | the alligator, black bear, grizzly bear, cougar, wild boar and wolf (printed 93-96) as 6 `dead-reign` creatures with 15 attacks (`~752-`), no body locations printed; creatures citing this book 8 to 14; applied `--remote` before the merge. The held Rifts bears and wolf are untouched (*Figures that differ*). No new finding: nothing in this batch needs the app to change |
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-packages` | the Wheelman and the Zombie Researcher as 2 race-slot classes, with 8 Wheelman jobs and 9 Researcher professions as 17 O.C.C.s, each restricted to its parent (printed 24-26, 28-30); classes citing this book 0 to 19; applied `--remote` before the merge. XP ladders by the ruling above: the Wheelman takes the core's Hound Master, the Researcher its Shepherd of the Damned. The Chemist's three specialties are a pick of one package. Gas cans, antibiotics, surgical masks, notebook, digital recorder and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-classes-a` | the Sentinel and the Survivalist as 2 O.C.C.s (printed 20-24; `add-dead-reign-sentinel-class.sql`, `add-dead-reign-survivalist-class.sql`); classes citing this book 19 to 21; applied `--remote` before the merge. XP ladders by the ruling above: the Sentinel takes the core's Soldier, the Survivalist its Reaper. Pitons, climbing hammer, lightsticks, laser pointer, gas can, camp stove, extendable baton and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
+| 2026-12-23 | `pal/data/dead-reign-endless-dead-classes-b` | the Zombie Hunter as 1 O.C.C. (printed 26-28; `add-dead-reign-zombie-hunter-class.sql`); classes citing this book 21 to 22; **not yet applied `--remote`** when this line was written (the apply was refused in that session), and it must be before the merge. XP ladder by the ruling above: the core's Reaper. Its +1 to strike with long-range weapons is a special ability, not in the totals. The lures, traps and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 
 ### What remains
 
 The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
-and 2026-12-22) and four of the five O.C.C.s of step 1: the Zombie Hunter of
-step 1, and steps 3 and 4.
+and 2026-12-22) and the five O.C.C.s of step 1 (the last on 2026-12-23): steps
+3 and 4.
 The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
