@@ -8773,8 +8773,10 @@ The wizard's picker, the level-up grants and the validator
 each other and are wrong together. The checks in
 `apps/character-creator/test/checks/character-validation.mjs` (from line 665,
 read the same day) use a hand-written sample that holds none of the six.
-Skills described outside printed 195-202, the W.P.s among them, are **not
-measured**.
+The 26 W.P.s of printed 203-206 were run the same way on 2026-12-22 (branch
+`pal/data/splicers-skills-pp203-206`) and agree with printed 186: only the two
+Bio-Weapons, Lance, Paired Weapons and Siege Weapons are refused. Skills
+described outside printed 195-206 are **not measured**.
 
 **Proposal:** in that constant, add `Cardsharp` to the Rogue `only`,
 `Forced March` to the Military `only`, `Ventriloquism` to the Technical
@@ -8858,3 +8860,35 @@ new gate. **Evidence:** the schema, the data script and the count above, read
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player reads a vehicle's range out of its
 description, and no list can be sorted or filtered by it.
+
+### F192 - low - a W.P. whose schedule differs by O.C.C. has one schedule per game, so a Splicers Technojacker is shown the general Modern Weapons bonuses
+
+Splicers, printed 204, gives W.P. Modern Weapons (guns!) +1 to strike at levels
+1, 5, 10 and 15, and at levels 1, 3, 6, 9, 12 and 15 for the Technojacker
+O.C.C. A schedule lives in `skills.level_bonuses`, and
+`skill_system_bases.level_bonuses` replaces it for one game
+(`applySystemBases` in `apps/character-creator/js/skill-base.js`); neither is
+keyed on the class. So
+`apps/character-creator/db/~766-splicers-new-skills-c.sql` (branch
+`pal/data/splicers-skills-pp203-206`) stores the general schedule and puts the
+Technojacker's in the row's `note`. `skillConditionalBonuses` in
+`apps/character-creator/js/combine.js` totals the stored one, so a
+Technojacker's sheet will be +1 short at levels 3-4, 6-8 and 10-11, and +2
+short at 9 and from 12 up.
+
+`F184` is the neighbouring gap: a percentage that depends on how the skill was
+taken. How many other held skills print a schedule for one class is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, an optional schedule on the class's
+own skill grant that replaces the row's, read where `applySystemBases` applies
+the game's. A second skill row for the one class needs no code, but it would be
+a second name for one printed skill.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** printed 204, the script and the two functions above, read
+2026-12-22; reasoned from the code, not driven in a browser, because no
+Splicers class is held yet.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Technojacker's player adds the difference
+from the skill's note.
