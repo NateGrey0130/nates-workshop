@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~773-beyond-the-supernatural-new-skills.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~774-beyond-the-supernatural-new-skills.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -30,4 +30,4 @@ SELECT 'all 7 skills rows are in' AS assertion, count(*) AS got, 7 AS want
   FROM skills WHERE name IN ('Swimming Advanced', 'Contortionist', 'Race Car', 'Space Shuttle', 'Psychotherapy', 'Journalism', 'Lore: Ghosts and Faeries') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~773-beyond-the-supernatural-new-skills.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~774-beyond-the-supernatural-new-skills.sql');

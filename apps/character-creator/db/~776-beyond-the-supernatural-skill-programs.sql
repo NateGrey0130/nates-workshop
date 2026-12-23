@@ -4,11 +4,11 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~775-beyond-the-supernatural-skill-programs.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~776-beyond-the-supernatural-skill-programs.sql
 --
 -- Names, contents and the count of 17 read off a 230 dpi render of printed 28;
 -- the availability limits are the Special Restrictions on printed 27. Sorts
--- after ~773-beyond-the-supernatural-new-skills.sql, whose
+-- after ~774-beyond-the-supernatural-new-skills.sql, whose
 -- skills four of these programs name.
 --
 -- Every skill is named as the catalog holds it. A "select N" program offers
@@ -105,4 +105,4 @@ SELECT 'every choose group offers at least its count' AS assertion, count(*) AS 
        >= json_extract(c.value, '$.count');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~775-beyond-the-supernatural-skill-programs.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~776-beyond-the-supernatural-skill-programs.sql');

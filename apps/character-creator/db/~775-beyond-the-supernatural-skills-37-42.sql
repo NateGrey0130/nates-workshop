@@ -4,11 +4,11 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- and adds rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~774-beyond-the-supernatural-skills-37-42.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~775-beyond-the-supernatural-skills-37-42.sql
 --
 -- The book is a two-up scan: printed F is cache p(floor(F/2)+1), even folios on
 -- the left half. Every figure was read off a 230 dpi render, folios confirmed.
--- Sorts after ~773-beyond-the-supernatural-new-skills.sql, which adds the 7 true gaps.
+-- Sorts after ~774-beyond-the-supernatural-new-skills.sql, which adds the 7 true gaps.
 --
 -- Diffed against production on 2026-12-23 (catalog-diff.mjs --remote --table
 -- skills --compare base,per_level). Sleight of Hand, a gap when the book was
@@ -231,4 +231,4 @@ SELECT 'spot values: Automobile 76/4, Biology 40/5, Weapon Systems 50/2, Art 40/
      OR (skill_name = 'Art' AND base = 40 AND per_level = 4));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~774-beyond-the-supernatural-skills-37-42.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~775-beyond-the-supernatural-skills-37-42.sql');
