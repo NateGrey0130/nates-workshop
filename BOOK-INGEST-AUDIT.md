@@ -9006,6 +9006,14 @@ Sankukai adds a Zenjoriki Power at 13. Snake Style is open too wide: two of its
 three level 1 picks and those of 5 and 11 are Zenjoriki and the rest are not,
 and the row offers every pick across all three categories.
 
+Two of the seven after those are open too wide in the same way
+(`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`,
+printed 103-108). One of Tai-Chi Ch'uan's three level 1 picks and those of 9 and
+15 are Zenjoriki, and so are one of Taido's three and those of 9 and 12; the
+rest are not, and each row offers every pick across all three categories. Tae
+Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
+a note.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9045,6 +9053,9 @@ Two more (printed 98 and 103), in
 `apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`:
 Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
 `chi_multiplier` of 2 its row carries for level 1.
+Three more (printed 103-106), in
+`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
+level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
@@ -9204,3 +9215,33 @@ driven in a browser.
 **Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
 one more bonus block to carry; while declined, the player adds the figure by
 hand, as the ability tells him.
+
+### F201 - low - a martial art form cannot switch off attribute bonuses in combat, so Taido's fighter keeps the P.S. and P.P. bonuses its page bars
+
+Ninjas & Superspies (printed 105) says no P.S., P.P. or Spd. bonus to damage,
+strike, parry or dodge applies while fighting in Taido, however high the
+attribute. `bonusesFromSkills` in `apps/character-creator/js/combine.js` folds
+a held form's level table into the bonuses, and `derive.combat` in
+`apps/character-creator/js/derive.js` adds them to `deriveCombat`, which reads
+the attribute chart for every character. Nothing on a `martial_art_forms` row
+reaches that step.
+
+Run on the branch, with the shipped row at level 1 and every other attribute at
+10: P.S. 20 shows +6 damage where P.S. 10 shows none, and P.P. 20 shows +3 to
+strike, parry and dodge where P.P. 10 shows none. (The form's own +1 to each
+attribute is in those figures.)
+
+The row (`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`)
+says it in the description.
+
+**Proposal:** a flag in the form's `bonuses` JSON, such as
+`ignores_attribute_combat_bonuses`, carried through by `bonusesFromSkills` and
+read by `derive.combat` and by `parts` beside it, so the hover text agrees; then
+one data script sets it on Taido. **Posture:** a shape and its readers; no
+schema, no new gate. **Evidence:** the functions named and the run above; not
+driven in a browser. A wording search of this book's form pages and of Mystic
+China found the bar on no other form; a search by wording can miss one.
+
+**Confidence:** high on the mechanism; low on whether one form is worth it.
+**Ongoing cost:** while declined, a Taido fighter with a high P.S. or P.P. shows
+bonuses the player has to take off by hand, as the description tells him.

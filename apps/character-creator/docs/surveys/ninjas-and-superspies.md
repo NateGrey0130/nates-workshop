@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** martial_art_forms 24, skills 33, skill_system_bases 80
+**Rows citing this book:** martial_art_forms 31, skills 33, skill_system_bases 80
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -191,7 +191,7 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Sumo | 103-104 | yes | 6 | 2 | Body Hardening, Techniques |
 | Tae Kwon Do Karate | 104 | | 8 (5) | 4 | Body Hardening, Techniques, Special Kata |
 | Tai-Chi Ch'uan | 104-105 | | 15 (6) | 2 | Chi Mastery, Special Kata, Zenjoriki |
-| Taido | 105-106 | | 10 (5) | 2 | Chi Mastery, Techniques, Zenjoriki |
+| Taido | 105-106 | | 10 (8) | 2 | Chi Mastery, Techniques, Zenjoriki |
 | T'ang-Su Karate | 106 | | 8 (5) | 3 | Body Hardening, Techniques |
 | Te | 106-107 | | 8 (5) | 3 | Body Hardening, Techniques, Special Kata |
 | Thai Kick Boxing | 107-108 | yes | 6 | 3 | Body Hardening, Techniques, Special Kata |
@@ -655,8 +655,27 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-chi-hsuan` | `~796-ninjas-and-superspies-forms-chi-hsuan.sql`: 7 `martial_art_forms` rows, Chi Hsuan Men, Ch'in-Na, Choy-Li-Fut, Drunken Style Kung Fu, Fong Ngan, Fu-Chiao Pai and Hwarang-Do (p.87-92), this book's forms 3 to 10; the Rifts Jade Fan and Drunken Style skills rows not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-isshin` | `~797-ninjas-and-superspies-forms-isshin.sql`: 7 `martial_art_forms` rows, Isshin-Ryu Karate, Jujutsu, Kuo-Ch'uan, Kyokushinkai Karate, Lee Kwan Choo, Li-Chia and Mien-Ch'uan (p.92-97), this book's forms 11 to 17; the Rifts Jujitsu and Dog Boxing skills rows not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-monkey` | `~798-ninjas-and-superspies-forms-monkey.sql`: 7 `martial_art_forms` rows, Monkey Style Kung Fu, Moo Gi Gong, Ninjitsu, Pao Pat Mei, Sankukai Karate, Shao-Lin Kung Fu and Snake Style Kung Fu (p.97-103), this book's forms 18 to 24; the Rifts Monkey Style, Ninjitsu and Shao-Lin skills rows not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-sumo-to-thai` | `~799-ninjas-and-superspies-forms-sumo.sql`: 7 `martial_art_forms` rows, Sumo, Tae Kwon Do Karate, Tai-Chi Ch'uan, Taido, T'ang-Su Karate, Te and Thai Kick Boxing (p.103-108), this book's forms 25 to 31; the Rifts Tai-Chi skills row and the skill Kick Boxing not touched; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the seven forms of `~799` disagree with themselves or stay
+unclear**, stored as printed, for a later ruling:
+
+- Thai Kick Boxing is exclusive and fills both form slots (p.107), yet it
+  prints the forms whose study it shortens (p.108), as Ninjitsu does. The list
+  is in the description.
+- Thai Kick Boxing's weight example does not follow its own rule (p.108): a roll
+  of 10, times ten, plus 80 pounds is 180, and the example says 90. The rule is
+  stored and the example is in the row's note.
+- Tai-Chi Ch'uan's level 12 prints a bonus to "parry or Dodge" where every other
+  line has Parry/Dodge (p.105). It is stored as both.
+- Taido asks for an Honorable alignment (p.105). It is read by p.18's own group:
+  Principled, Unprincipled or Aberrant.
+
+This survey's form table gave Taido 5 years as a Secondary form until
+2026-12-23. The text layer prints the digit as S; a 300 dpi render of p.105
+shows 8, which the row holds.
 
 **Where the seven forms of `~798` disagree with themselves or stay
 unclear**, stored as printed, for a later ruling:
