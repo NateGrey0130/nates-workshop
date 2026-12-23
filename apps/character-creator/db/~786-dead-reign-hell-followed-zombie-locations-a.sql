@@ -6,7 +6,7 @@
 -- after the bestiary script that writes the three creatures, because each row
 -- references creatures(slug).
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~785-dead-reign-hell-followed-zombie-locations-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~786-dead-reign-hell-followed-zombie-locations-a.sql
 --
 -- Every part the book prints, in printed order (ordinal), Main Body included;
 -- the creature row's own sdc is the same Main Body figure. A repeated part's
@@ -54,4 +54,4 @@ SELECT 'the Main Body matches the creature sdc' AS assertion, count(*) AS got, 3
  WHERE l.location = 'Main Body' AND l.sdc = c.sdc AND l.creature_slug IN ('armored-brute', 'cannibal-muncher', 'dead-mound-giant');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~785-dead-reign-hell-followed-zombie-locations-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~786-dead-reign-hell-followed-zombie-locations-a.sql');
