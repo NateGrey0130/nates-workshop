@@ -1,8 +1,10 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96) imported; everything else still to come. (2026-12-22)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), imported; the other 3 O.C.C.s, the vehicles and the gear still to come. (2026-12-22)
 
-**Rows citing this book:** creatures 14
+**Rows citing this book:** classes 19, creatures 14
+
+**MOS:** dead-reign-researcher-chemist 3 choose 1
 
 Slug `dead-reign-endless-dead`. Cached 2026-12-20 from `Dead Reign - Endless
 Dead.pdf`, 98 PDF pages, **text layer**. Copyright 2012; the copyright page
@@ -306,8 +308,11 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 3. The Wheelman occupation (24-26) and the Researcher's profession (28-30) are
    second-choice skill packages: the same need as the core's Survivor
    occupation and Soldier M.O.S. (core gap 1).
+   **Settled 2026-12-22:** each job and profession is its own O.C.C., restricted
+   to its parent class.
 4. Secondary skills granted at later levels (21-30): check whether the creator
-   can grant them; code if not.
+   can grant them; code if not. **Checked 2026-12-22:** it can, through
+   `secondary_skills.schedule`; the 17 classes use it.
 5. Survivalist orientation and belief tables (23): optional background tables,
    code beside the core's Special Aptitude tables (core gap 5).
 6. Improvised vehicle armor and mods (34-37) as modifications to a vehicle: no
@@ -315,7 +320,9 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 7. (Resolved in this PR: the registry note now records that p097 carries folio 96 inside its art key.)
 8. Survival Knife (1D6+1 here, 1D6 in RUE) and Rifle Launched Grenade (15 ft
    here, 20 ft in HU/Nightbane): differing figures to record when the Dead
-   Reign rows are written.
+   Reign rows are written. This book also disagrees with itself on the knife:
+   2D4 in the O.C.C. equipment (printed 26, 30), 1D6+1 on the military zombie
+   table (printed 61). The two classes state 2D4.
 9. The Walking Grave (printed 19) prints +2 on initiative among its bonuses and
    -2 to initiative among its penalties. Neither is in its `combat` figures;
    `bonuses_note` gives both. A ruling on which is meant (or a net of 0) would
@@ -323,6 +330,9 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 10. The cougar here and the mountain lion of *Dark Places* (printed 41) are one
     animal in two books. **Ruled by Nate, 2026-12-22:** Dead Reign keeps this
     row only, and the other book's figures are a note on it (`~754-`).
+11. Basic Engineering (+10%, printed 30, the Physicist) is defined in neither
+    this book nor the core's skill list (core p.192-193). Stored as a pick of
+    Mechanical or Electrical Engineer; a ruling may name another skill.
 
 ### Figures that differ
 
@@ -349,11 +359,13 @@ keeps both.
 | 2026-12-21 | `pal/data/dead-reign-endless-dead-zombies-a` | the Fast-Slow Zombie, Fused Zombie, Multi-Zombie and Parasite Juggernaut (printed 7-13) as 4 `dead-reign` creatures with 25 attacks (`~697-`) and 38 body locations (`~698-`); creatures citing this book 0 to 4; applied `--remote` before the merge. Chained Zombies and the six Multi-Zombie types are prose in their parent's row; the type table's per-type combat figures have no shape: BOOK-INGEST-AUDIT.md F180 |
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-zombies-b` | the Silent Sloucher, Spare-Parts Thinker, Twin Speedster Zombie and Walking Grave (printed 13-19) as 4 `dead-reign` creatures with 23 attacks (`~747-`) and 35 body locations (`~748-`); creatures citing this book 4 to 8; applied `--remote` before the merge. The Walking Grave's three forms are prose in its row: each has its own Spd, and the stored one is the Humanoid's, the same gap as BOOK-INGEST-AUDIT.md F180. Its initiative awaits a ruling (*Gaps to file* 9) |
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-animals` | the alligator, black bear, grizzly bear, cougar, wild boar and wolf (printed 93-96) as 6 `dead-reign` creatures with 15 attacks (`~752-`), no body locations printed; creatures citing this book 8 to 14; applied `--remote` before the merge. The held Rifts bears and wolf are untouched (*Figures that differ*). No new finding: nothing in this batch needs the app to change |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-packages` | the Wheelman and the Zombie Researcher as 2 race-slot classes, with 8 Wheelman jobs and 9 Researcher professions as 17 O.C.C.s, each restricted to its parent (printed 24-26, 28-30); classes citing this book 0 to 19; applied `--remote` before the merge. XP ladders by the ruling above: the Wheelman takes the core's Hound Master, the Researcher its Shepherd of the Damned. The Chemist's three specialties are a pick of one package. Gas cans, antibiotics, surgical masks, notebook, digital recorder and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 
 ### What remains
 
 The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
-and 2026-12-22): steps 1, 3 and 4.
+and 2026-12-22) and the Wheelman and Zombie Researcher of step 1: the Sentinel,
+Survivalist and Zombie Hunter of step 1, and steps 3 and 4.
 The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the

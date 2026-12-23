@@ -368,7 +368,7 @@ Left, with the reason:
 3. **Age-banded creation.** The creator cannot express age-dependent attribute dice, per-band skill
    penalties and Elective/Secondary limits, or a +30% XP multiplier for ages 18 and under (111-112,
    117). Mechanic the schema cannot express. **Mostly closed by 2026-12-22:** a variant carries the
-   dice, pools, skill penalty and pick counts. What is left is `BOOK-INGEST-AUDIT.md` `F188`
+   dice, pools, skill penalty and pick counts. What is left is `BOOK-INGEST-AUDIT.md` `F190`
    and the +30% XP, prose by the ruling below.
 4. **Supplemental martial skills.** Parkour and Zombie Survival Training stack with one Hand to Hand
    and Parkour has its own no-Hand-to-Hand progression; they must be modelled as skills, not as a
@@ -453,7 +453,7 @@ resolves against production; no stub row was written.
   older. A variant holds the attribute dice, base Hit Points, S.D.C. and P.P.E., the O.C.C. skill
   penalty with its kept skills, and the Elective and Secondary counts. Automobile is added from 16.
 - **Prose in `restrictions`:** +30% XP to age 18, the attribute dice of choice, and the extra 1D6
-  on a physical total of 16 or higher (`F188`).
+  on a physical total of 16 or higher (`F190`).
 - **Readings taken:** half of three Electives at 16-18 is one, rounded down. The age penalty covers
   the Common Skills too, since they sit with the O.C.C. skills. Spelunking prints (+15) with no
   percent sign and is +15%. No Elective or Secondary categories are printed, so the core's standard
