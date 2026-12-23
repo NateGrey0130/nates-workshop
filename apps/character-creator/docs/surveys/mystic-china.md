@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); forms, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); the first seven of its 14 new martial art forms, An Yin to Hsien Hsia, are in (2026-12-23); the other seven forms, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 7
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -177,19 +177,19 @@ revisions.** "Catalog" is production on 2026-12-20.
 
 | form | printed | attacks | new or N&S | catalog |
 |---|---|---|---|---|
-| An Yin Kung Fu (Meditative/Mudra) | 171 | 2 | new | missing |
-| Ba Gua Kung Fu (Eight Trigrams) | 172 | 2 | new | missing |
-| Bak Mei Kung Fu (White Eyebrow) | 173-174 | 1 | new | missing |
+| An Yin Kung Fu (Meditative/Mudra) | 171 | 2 | new | in, 2026-12-23 |
+| Ba Gua Kung Fu (Eight Trigrams) | 172 | 2 | new | in, 2026-12-23 |
+| Bak Mei Kung Fu (White Eyebrow) | 173-174 | 1 | new | in, 2026-12-23 |
 | Bok Pai Kung Fu (Crane Style) | 174-175 | 2 | N&S, revised: +4 Spd and +10 S.D.C. added, Chi Katas allowed | missing |
-| Chao Ta Kung Fu (Performance) | 175-177 | 2 | new | missing |
+| Chao Ta Kung Fu (Performance) | 175-177 | 2 | new | in, 2026-12-23 |
 | Chi Hsuan Men (White Jade Fan), exclusive | 177-178 | 2 | N&S, light: Advanced Atemi and Demon Hunter options at level picks | China 2 `Hand to Hand: Jade Fan (Chi Hsuan Men)` |
 | Ch'in-Na (Seizing) | 178-179 | 2 | N&S, light | missing |
 | Choy-Li-Fut Kung Fu (Boxing) | 179-180 | 2 | N&S, light | missing |
 | Drunken Style (Pu Kung Fu) | 180-181 | 2 | N&S, light | China 2 `Hand to Hand: Drunken Style Kung Fu` |
 | Fu-Chiao Pai Kung Fu (Tiger Claw) | 181-182 | 2 | N&S, revised: Demon Hunter option | missing |
-| Gui Long Kung Fu (Dragon Spirit) | 182-183 | 3 | new | missing |
-| Han Yu Kung Fu (Chi Katas) | 183-184 | 2 | new | missing |
-| Hsien Hsia Kung Fu (Immortality) | 184-185 | 1 | new | missing |
+| Gui Long Kung Fu (Dragon Spirit) | 182-183 | 3 | new | in, 2026-12-23 |
+| Han Yu Kung Fu (Chi Katas) | 183-184 | 2 | new | in, 2026-12-23 |
+| Hsien Hsia Kung Fu (Immortality) | 184-185 | 1 | new | in, 2026-12-23 |
 | Hsing-I Kung Fu (Mind Shaping) | 185-186 | 2 | new | missing |
 | Kuo-Ch'uan Kung Fu (Dog Boxing) | 186-187 | 2 | N&S, light: Demon Hunter at level picks | China 2 `Hand to Hand: Dog Boxing Kung Fu (Kuo-Ch'uan)` |
 | Lee Kwan Choo (Non-Violent) | 187-188 | 1 | N&S, light | missing |
@@ -211,6 +211,22 @@ Production held 7 of the 29, all from China 2 (`SELECT name, source_book FROM
 skills WHERE name LIKE 'Hand to Hand%'` --remote, 22 rows). Those 7 are Rifts
 adaptations, so for N&S play all 29 are gaps. The Triad Assassin's level table
 restates the full bonuses at each level rather than adding to the last.
+
+**What the first seven rows settled (2026-12-23, off renders).** A form is a
+`martial_art_forms` row under its plain name (the table of migration 098), not
+a `Hand to Hand:` skill as the extraction plan below has it. The book spells
+one category both Zenjorike and Zenjoriki; the rows say Zenjoriki.
+
+**Five katas are printed inside their forms and are not on the master list**, so
+the 40 new powers counted below do not include them: Ba Gua Circle Kata and Pun
+Gung Bi Weapon Kata (Ba Gua, 172), Greased Lightning, Kung Sao and Ni Huei
+(Chao Ta, 175-177). Their rules are in the form descriptions. Each still needs
+a `martial_art_powers` row, category `special_kata`, with `form` set to the
+form's name; until then Chao Ta has none of its own katas to pick.
+
+What the rows cannot carry: Mudra picks, powers a form names outright, and a
+category that opens at a later level (`BOOK-INGEST-AUDIT` `F194`); and Chi
+doubled at a later level (`F195`). All of it is in each row's level notes.
 
 ## Martial art powers by category — master list printed 149
 
@@ -541,6 +557,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
 | 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` figures, 3 of them citing this book (Begging replaces the Ninjas & Superspies row; Fasting is the same 54/4 there, so that row keeps its citation); both applied `--remote` before the merge; findings F184, F185 filed |
+| 2026-12-23 | `pal/data/mystic-china-forms-an-yin-to-hsien-hsia` | `~773`: 7 `martial_art_forms` rows, the first of any book: An Yin, Ba Gua, Bak Mei, Chao Ta, Gui Long, Han Yu and Hsien Hsia (171-177, 182-185); applied `--remote` before the merge; findings F194, F195 filed |
 
 ### What remains
 
