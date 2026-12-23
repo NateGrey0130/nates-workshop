@@ -65,15 +65,25 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
 ## Permissions
 
 - **Repo allowlist** (`.claude/settings.json`) allows commands that report
-  or query, and one write: `gh pr merge`. Push, commit, checkout,
-  `d1-apply.mjs` and `wrangler d1 execute` are absent so that each one costs a
-  deliberate keystroke. The merge was added 2026-10-18 on Nate's word so that a
+  or query, and two writes: `gh pr merge` and
+  `node scripts/d1-apply.mjs --remote *`. Push, commit, checkout and
+  `wrangler d1 execute` are absent so that each one costs a deliberate
+  keystroke. The merge was added 2026-10-18 on Nate's word so that a
   plan driver (the `plan-rows` skill) merges a green row without his word
   typed in that session: in auto mode an action matching an allow rule
   resolves before the classifier, and a word typed in one session does not
   reach the next. The rule is a prefix match, so `--repo` and `--merge` are
   the skill's to supply; `guard-bash.sh` rule 4 still refuses a merge that
-  shares its call with anything. The `gh api` entry is pinned to `commits/`,
+  shares its call with anything. The apply was added 2026-12-23, also on
+  Nate's word: the classifier refused workers' production applies, each
+  refusal is a stop, and that night eleven pull requests waited on one while
+  all 15 armed plans stood blocked. What still stands in front of an apply is `skill-gate.mjs`
+  (`ship-pr` or `schema-change` loaded first) and the script's own guards:
+  the number check, the ASCII and CR checks and the read-back replay. That
+  rule is a prefix match too, so it cannot exclude `--skip-preflight` or
+  `--allow-number`; `CLAUDE.md` forbids both without Nate's word, and nothing
+  enforces it. Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
+  The `gh api` entry is pinned to `commits/`,
   because a wildcard cannot exclude `-X DELETE`. `settings.json` rejects
   comment keys, so this rationale lives here.
 - **Working-directory allowlist**
