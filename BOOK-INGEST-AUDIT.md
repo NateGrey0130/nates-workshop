@@ -8748,6 +8748,47 @@ read 2026-12-22; no character was driven in a browser.
 **Ongoing cost:** while declined, a player reads a vehicle's handling bonuses
 out of its description.
 
+### F189 - medium - the Splicers Secondary list misses held skills filed under another name or category, so five skills the book allows are refused and one it bars is offered
+
+`SECONDARY_SKILL_CATEGORIES.splicers` in
+`apps/character-creator/js/categories.js` (line 287, read 2026-12-22) writes
+printed 186's list of what can be self-taught in the catalog's category names.
+`categoryAllows` compares a skill's own name and category with it, and the
+catalog files some of these skills elsewhere. The real function was run over
+the held and new skills of printed 195-202 on 2026-12-22, against a local D1
+with this batch applied (branch `pal/data/splicers-skills-pp195-202`):
+
+| skill in the catalog | catalog category | printed 186 | the app |
+|---|---|---|---|
+| `Cardsharp` | Rogue | allowed (Card Shark) | refused: the list names `Card Shark` |
+| `Breaking/Taming Wild Horse` | Cowboy | allowed (Transportation) | refused: no `Cowboy` entry |
+| `Trick Riding` | Cowboy | allowed (Transportation) | refused: no `Cowboy` entry |
+| `Herding Cattle` | Cowboy | allowed (Wilderness, as Herding) | refused: no `Cowboy` entry |
+| `Forced March` | Military | allowed (Physical) | refused: `Military` is an `only` list without it |
+| `Ventriloquism` | Technical | barred (Rogue, not one of its four) | offered: `Technical` bars only its own four |
+
+The wizard's picker, the level-up grants and the validator
+(`functions/api/character-creator/_lib/validate-character.js`, rule
+`secondary_category`, read the same day) all read this list, so they agree with
+each other and are wrong together. The checks in
+`apps/character-creator/test/checks/character-validation.mjs` (from line 665,
+read the same day) use a hand-written sample that holds none of the six.
+Skills described outside printed 195-202, the W.P.s among them, are **not
+measured**.
+
+**Proposal:** in that constant, add `Cardsharp` to the Rogue `only`,
+`Forced March` to the Military `only`, `Ventriloquism` to the Technical
+`except`, and an entry `{ name: 'Cowboy', only: ['Breaking/Taming Wild
+Horse', 'Herding Cattle', 'Trick Riding'] }`; add the six to the check's
+sample. Run the same comparison over the whole printed 187-188 list first, once
+the plan's skill batches are in, so it is corrected once. **Posture:** a
+correction to an existing rule; no new gate, no schema, no data. **Evidence:**
+the run above.
+
+**Confidence:** high on the six, which were run; the picker was not driven in
+a browser, because no Splicers class is held yet. **Ongoing cost:** none beyond
+the list, which has to follow a catalog rename as it does now.
+
 ### F190 - low - a variant cannot offer an attribute bonus the player places, and no attribute roll reads its extra die on the total, so the kid O.C.C.s' age bands leave both to be rolled by hand
 
 Dead Reign Sourcebook 7: In the Face of Death (printed 111-112) gives each
