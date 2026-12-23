@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and the first eight of the eleven new zombies (2026-12-23); the O.C.C.s and the other three zombies follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and all eleven new zombies (2026-12-23); the O.C.C.s follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 5, gear 4, creatures 8, notable_npcs 8
+**Rows citing this book:** skills 5, gear 4, creatures 11, notable_npcs 8
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -180,6 +180,22 @@ The same for the Seeker and the Shopper (2026-12-23), neither held in production
   2D6+18 for the Seeker (106) and 2D6+16 for the Shopper (113).
 - **The Random Shopping Cart Items table (110-113) is not imported**: no table
   holds random tables (ruling of 2026-12-20).
+
+The same for the Swimmer, the Toxic and the Vandal (2026-12-23), none of them
+held in production:
+
+- **Toxic, how long near one is too long.** 30 minutes within 15 ft puts the
+  poison in the body, and more than 15 minutes calls for the save against the
+  stench (both 119). They are two effects, and the row holds both.
+- **Toxic, fear of fire.** It is H.F. 16 to the Toxic (119) and the Swimmer
+  (117) and 14 to the Vandal (124). Each is stored as printed.
+- **Vandal, other zombies.** The text says Vandals never attack or fight other
+  zombies (122), then has them go after what Shoppers and Pattern Zombies carry
+  and scuffle with the owners (123). The row holds the second.
+- **P.S. is again the "typical" figure** for all three: twice the living
+  strength (116, 118, 123), stored as 2D6+18.
+- **The Toxic Zombie's illness save, infection and symptom tables (119-121) are
+  not imported** (ruling of 2026-12-20); the row's description names them.
 
 ### Notable NPCs
 
@@ -516,3 +532,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-a` | the first three new zombies (`~785-dead-reign-hell-followed-zombies-a.sql`): Armored Brute (86-90), Cannibal Muncher (91-93) and Dead Mound Giant (93-96), with 18 `stat_attacks`, and `~786-dead-reign-hell-followed-zombie-locations-a.sql`: their 26 `creature_locations`; the Brute's armor and weapon tables and the Giant's controller table are named in the descriptions and are not rows; none held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +3; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-b` | the second three new zombies (`~787-dead-reign-hell-followed-zombies-b.sql`): Dead Weight (97-99), Kidnapper (100-102) and Screamer (102-105), with 14 `stat_attacks`, and `~788-dead-reign-hell-followed-zombie-locations-b.sql`: their 30 `creature_locations`, 14 of them the Dead Weight's two sets; none held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +3; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-c` | the seventh and eighth new zombies (`~789-dead-reign-hell-followed-zombies-c.sql`): Seeker (105-108) and Shopper (108-114), with 11 `stat_attacks`, and `~790-dead-reign-hell-followed-zombie-locations-c.sql`: their 16 `creature_locations`; the shopping cart table (110-113) is not imported; neither held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +2; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-d` | the last three new zombies (`~791-dead-reign-hell-followed-zombies-d.sql`): Swimmer (114-117), Toxic (117-121) and Vandal (121-124), with 18 `stat_attacks`, and `~792-dead-reign-hell-followed-zombie-locations-d.sql`: their 24 `creature_locations`; the Toxic Zombie's infection tables (119-121) are not imported; none held in production on 2026-12-23 (`q.mjs --remote` by slug and name); creatures +3; applied `--remote` before the merge |
