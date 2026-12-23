@@ -8964,6 +8964,48 @@ of forms, because this book's other seven new forms were **not checked**.
 **Ongoing cost:** while declined, a pick the book allows outside the
 level 1 categories is refused by the picker.
 
+**Also in the core game, 2026-12-23.** The first three Ninjas & Superspies
+forms (`apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`)
+all meet this. Bok Pai opens Atemi at levels 4 and 9, Chi Mastery at 12 and one
+Zenjoriki Power at 15 (printed 85-86); Ch'a Ch'uan opens Chi Mastery at 15 (87).
+Those are in the level notes. Aikido is open too wide instead: it takes two
+Atemi or Chi Mastery powers and one Zenjoriki Power at level 1 (85), and the
+row offers three picks across all three categories.
+
+Four of the next seven forms meet it too
+(`apps/character-creator/db/~796-ninjas-and-superspies-forms-chi-hsuan.sql`,
+printed 87-92). Chi Hsuan Men opens Chi Mastery at levels 7, 10 and 14; Ch'in-Na
+opens Body Hardening at 4 and 12 and adds a Zenjoriki Power at 13; Fong Ngan
+opens Chi Mastery at 14 and adds a Zenjoriki Power at 10 and 15; Hwarang-Do
+opens Chi Mastery at 6 and 11 and adds a Zenjoriki Power at 9 and 13. Those are
+in the level notes. Fu-Chiao Pai is a named grant instead: it receives
+Karumi-Jutsu at level 1 and any Zenjoriki Power at 14, so its row lists
+Zenjoriki and counts both, and every one of its picks is open too wide.
+Ch'in-Na's level 1 is two Atemi and one Invisibility, which the row offers as
+three picks across both.
+
+Four of the seven after those meet it as well
+(`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`,
+printed 92-97). Isshin-Ryu opens Chi Mastery at levels 4, 9 and 13 and adds a
+Zenjoriki Power at 15; Kyokushinkai opens Chi Mastery at 5, 9, 12 and 15 and
+adds a Zenjoriki Power at 14; Mien-Ch'uan adds a Zenjoriki Power at 9 and 14,
+and closes Body Hardening at 3 and 12, where the row still offers it. Lee Kwan
+Choo is open too wide: one of its two level 1 picks, its level 7 pick and one of
+its two at 15 are Zenjoriki and the rest are not, and the row offers every pick
+across all three categories. Isshin-Ryu (Bassai) and Kyokushinkai (Tamashiwara)
+each receive one power by name at level 1, counted among the picks.
+
+Four of the next seven meet it too
+(`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`,
+printed 97-103). Monkey Style opens Chi Mastery at levels 4, 8 and 15 and the
+ordinary Special Katas at 4 and 8. Its five Monkey Katas ride its own row and
+are not power rows, so a further one cannot be taken with a pick. Ninjitsu adds
+a Zenjoriki Power at 15, and its level 1 is two Invisibility and two from the
+other three categories, which the row offers as four picks across all four.
+Sankukai adds a Zenjoriki Power at 13. Snake Style is open too wide: two of its
+three level 1 picks and those of 5 and 11 are Zenjoriki and the rest are not,
+and the row offers every pick across all three categories.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -8991,6 +9033,18 @@ rows, read 2026-12-23; no level-up was run.
 **Confidence:** high on the mechanism; low on how many Ninjas & Superspies
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
+
+**Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
+existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
+notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
+Four more print it (printed 93-97), notes again in
+`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`:
+Isshin-Ryu at level 14, Kyokushinkai at 13, Lee Kwan Choo at 4 and 12, and
+Mien-Ch'uan at 4 and 10.
+Two more (printed 98 and 103), in
+`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`:
+Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
+`chi_multiplier` of 2 its row carries for level 1.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 

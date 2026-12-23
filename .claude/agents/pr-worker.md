@@ -207,6 +207,10 @@ writing nothing).
 - **`PUSHED`**: an extraction row (its brief ends at a pushed branch and no
   pull request) whose branch is pushed. Its brief says what it appends to the
   shipping row's brief; the state file names the shipping row on `NEXT:`.
+  Your report carries one line the driver hands to a second reader:
+  `Reconcile: <book slug>; <each data file's repo path>; <printed folios its
+  rows were read from, in slices of at most 15 pages, split by ' | '>`, or
+  `Reconcile: none` when no row came from a book.
 - **`DROPPED`**: every claim in the brief failed to reproduce, so there is
   nothing to fix. No branch, no pull request. What you ran and what it showed
   goes in your report, because no pull request body will hold it.
