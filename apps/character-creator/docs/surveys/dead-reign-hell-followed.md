@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and the first six of the eleven new zombies (2026-12-23); the O.C.C.s and the other five zombies follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and the first eight of the eleven new zombies (2026-12-23); the O.C.C.s and the other three zombies follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 5, gear 4, creatures 6, notable_npcs 8
+**Rows citing this book:** skills 5, gear 4, creatures 8, notable_npcs 8
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -163,6 +163,23 @@ either (the `screamer` it holds is a Rifts creature, so this one is
   Kidnapper print 1D6+3. Stored as printed.
 - **P.S. is again the "typical" figure** for all three: twice the living
   strength (98, 101, 104), stored as 2D6+18.
+
+The same for the Seeker and the Shopper (2026-12-23), neither held in production:
+
+- **Range while dormant.** Both senses run 25, 50 and 100 ft by the size of the
+  group, and a quarter of that while dormant. The Seeker's example is 6.1 ft /
+  1.9 m (106) and the Shopper's 12.5 ft / 3.8 m (113), where a quarter of 25 ft
+  is 6.25. Each is stored as printed.
+- **Seeker, who rises as a Seeker.** The text (106) says the people it marks
+  often do; the stat block (108) gives anyone it slays a 01-60% chance. The row
+  holds the 01-60%.
+- **Seeker, Horror Factor.** 14 in the stat block (106); 12 for the look it
+  gives a person as it marks them (105). The row's figure is 14 and the note
+  holds the 12.
+- **P.S. is again the "typical" figure**: twice the living strength, stored as
+  2D6+18 for the Seeker (106) and 2D6+16 for the Shopper (113).
+- **The Random Shopping Cart Items table (110-113) is not imported**: no table
+  holds random tables (ruling of 2026-12-20).
 
 ### Notable NPCs
 
@@ -498,3 +515,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-gear` | the four gear lines production did not hold (`~779-dead-reign-hell-followed-gear.sql`): Pitchfork, Switchblade, 10mm Pistol and the padded leather jacket; the rest of the lunatics' gear and the Point-Blank vest are held under other rows and skipped, with the differing figures under *Gear* above; gear +4; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-a` | the first three new zombies (`~785-dead-reign-hell-followed-zombies-a.sql`): Armored Brute (86-90), Cannibal Muncher (91-93) and Dead Mound Giant (93-96), with 18 `stat_attacks`, and `~786-dead-reign-hell-followed-zombie-locations-a.sql`: their 26 `creature_locations`; the Brute's armor and weapon tables and the Giant's controller table are named in the descriptions and are not rows; none held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +3; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-b` | the second three new zombies (`~787-dead-reign-hell-followed-zombies-b.sql`): Dead Weight (97-99), Kidnapper (100-102) and Screamer (102-105), with 14 `stat_attacks`, and `~788-dead-reign-hell-followed-zombie-locations-b.sql`: their 30 `creature_locations`, 14 of them the Dead Weight's two sets; none held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +3; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-c` | the seventh and eighth new zombies (`~789-dead-reign-hell-followed-zombies-c.sql`): Seeker (105-108) and Shopper (108-114), with 11 `stat_attacks`, and `~790-dead-reign-hell-followed-zombie-locations-c.sql`: their 16 `creature_locations`; the shopping cart table (110-113) is not imported; neither held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +2; applied `--remote` before the merge |
