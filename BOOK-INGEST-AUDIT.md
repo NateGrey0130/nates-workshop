@@ -8716,3 +8716,44 @@ measured**.
 **Confidence:** high that nothing holds it; low on whether it is worth
 building, a product decision. **Ongoing cost:** while declined, none; built, a
 new catalog and a step in composition, kept for a handful of organisations.
+
+### F188 - low - a variant cannot offer an attribute bonus the player places, and no attribute roll reads its extra die on the total, so the kid O.C.C.s' age bands leave both to be rolled by hand
+
+Dead Reign Sourcebook 7: In the Face of Death (printed 111-112) gives each
+age band attribute dice and then extra ones the player places: at 13-15, +1 to
+one mental and +1D4 to one physical attribute of choice; at 16-18, +1D4 to one
+mental and +1D6 to two physical; at 19-21, +1D4 to two mental and +1D6 to two
+physical; at 22-30, +1D4 to one mental and +1D4 to two physical. From 16 up, a
+physical attribute whose result is 16 or higher rolls one more 1D6.
+`apps/character-creator/db/add-rat-runner-class.sql`,
+`add-urban-explorer-class.sql` and `add-zombie-nerd-class.sql` beside it
+(branch `pal/data/dead-reign-in-the-face-of-death-kid-occs`) store the bands
+as variants and carry these two rules in `restrictions`:
+
+1. **The placed bonus.** A `bonuses.attributes` key must be a named attribute
+   (`BONUS_ATTRS`, `apps/character-creator/js/parser.js`), so a
+   variant cannot say "one of choice". A `special_abilities` pick group can
+   offer options that each add dice to one attribute, but it belongs to the
+   whole class: `VARIANT_OVERRIDES` does not list it, and the bands differ in
+   how many picks they give and in which dice.
+2. **The extra die.** `rollAttribute` in `apps/character-creator/js/dice.js`
+   adds its exceptional die on the dice alone, at 12 on 2D6 and 16 on 3D6, as
+   Palladium Fantasy p.14 prints it. This book reads the total: a 1D6+6 never
+   earns the die in the app, and a 2D6+3 earns it only on a 12.
+
+**The +30% experience for ages 18 and under (printed 111) is not a gap.** A
+variant may state its own `xp_table` (`F108`), so the three young bands could
+each carry a longer ladder. It is prose because Nate ruled on 2026-12-20 that
+the kids' XP stays prose until the system plan decides it.
+
+**Proposal:** none to build now. If wanted, a `choose` form under a
+variant's `bonuses.attributes` (how many, from which attributes, what dice)
+that the Attributes step asks for, and a per-variant flag that reads the exceptional
+threshold on the total. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** printed 111-112 and `parser.js`, `dice.js`, and
+`js/abilities.js`, read 2026-12-22; no character was driven in a browser. How many other held classes
+print an attribute bonus of choice is **not measured**.
+
+**Confidence:** high on both mechanisms, read from the code; low on whether it
+is worth building. **Ongoing cost:** while declined, a player of a kid O.C.C.
+rolls the extra dice by hand.

@@ -86,7 +86,7 @@ skills:
     - { name: "Detect Ambush", bonus: 5, note: "+5%" }
     - { name: "Find Contraband", bonus: 20, note: "+20%; here it means tracking down hard-to-find goods, medicine, weapons, information or services through dangerous people." }
     - { name: "Land Navigation", bonus: 14, note: "+14%" }
-    - { name: "Parkour", base: 0, per_level: 0 }
+    - { name: "Parkour", bonus: 0, note: "No bonus printed." }
     - { name: "Prowl", bonus: 10, note: "+10%" }
     - { name: "Roadwise", bonus: 24, note: "+24%" }
     - { name: "Streetwise", bonus: 10, note: "+10%" }
@@ -149,7 +149,7 @@ equipment_starting:
   - { item_id: "flashlight-hu", qty: 1 }
   - { choose: 1, label: "weapon for the W.P.", qty: 1, from: ["baseball-bat-wood", "baseball-bat-aluminum", "large-crowbar", "claw-hammer-dr", "fire-axe", "machete", "knife-survival", "quarterstaff-hu", "short-spear-hu", "long-spear-hu", "modern-compound-bow", "light-crossbow"] }
 restrictions:
-  - "Age: roll or pick 10-12 (01-20%), 13-15 (21-50%), 16-18 (51-80%) or 19-21 (81-00%); the age is the variant. Roll by hand and add: age 13-15, +1 to one mental and +1D4 to one physical attribute; 16-18, +1D4 to one mental and +1D6 to two physical; 19-21, +1D4 to two mental and +1D6 to two physical; 22-30, +1D4 to one mental and +1D4 to two physical. From 16 up, a physical attribute that totals 16 or more gets one more 1D6 (printed 111-112)."
+  - "Age: roll or pick 10-12 (01-20%), 13-15 (21-50%), 16-18 (51-80%) or 19-21 (81-00%); the age is the variant. Roll by hand and add: age 13-15, +1 to one mental and +1D4 to one physical attribute; 16-18, +1D4 to one mental and +1D6 to two physical; 19-21, +1D4 to two mental and +1D6 to two physical; 22-30, +1D4 to one mental and +1D4 to two physical. From 16 up, a physical attribute that totals 16 or more gets one more 1D6, unless its roll already added one (printed 111-112)."
   - "A character of 18 or younger needs 30% more experience for each level than the table shows (printed 111, 117)."
   - "A skateboard may be taken instead of the bicycle. Also starts with 1D4 pillowcases used as sacks, 1D4 chemical lights (12 hours) or road flares (3D6+30 minutes), 1D4 pieces of chalk, a can of spray paint, a smartphone with a working camera, a wristwatch, six feet of cord that holds his weight, two pens, a notepad and personal items (printed 119)."
   - "Special gear depends on what the community has: night vision goggles, optics, walkie-talkies, sports pads or light armor, nothing heavier than studded and padded leather (printed 120)."

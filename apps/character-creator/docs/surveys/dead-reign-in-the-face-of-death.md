@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 7: In the Face of Death — survey
 
-**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base and the 19 super abilities are in (2026-12-22), the classes follow. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and the three kid O.C.C.s are in (2026-12-22), the Masked Lunatic Hero follows. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 4, super_abilities 19, skill_system_bases 1
+**Rows citing this book:** classes 3, skills 4, skill_system_bases 1, super_abilities 19
 
 Slug `dead-reign-in-the-face-of-death`. Cached from
 `866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf`, 166 PDF pages, **text layer**.
@@ -350,7 +350,8 @@ value until it exists. Then:
 
 Left, with the reason:
 
-- The kid age bands and +30% XP: the creator cannot express them (gap 3).
+- The +30% XP for ages 18 and under and the age bands' attribute dice of choice: prose on the three
+  kid O.C.C.s (gap 3). The rest of each age band is stored; see *The kid O.C.C. batch*.
 - The d100 tables (encounters, breach, traits, family, fear): no home for random tables (as
   `dead-reign-graveyard-earth.md` records).
 - The Reference Guide: an index to other books, used to route their imports.
@@ -366,7 +367,9 @@ Left, with the reason:
    templates) and `creatures`; each needs widening before this book's rows can be written.
 3. **Age-banded creation.** The creator cannot express age-dependent attribute dice, per-band skill
    penalties and Elective/Secondary limits, or a +30% XP multiplier for ages 18 and under (111-112,
-   117). Mechanic the schema cannot express.
+   117). Mechanic the schema cannot express. **Mostly closed by 2026-12-22:** a variant carries the
+   dice, pools, skill penalty and pick counts. What is left is `BOOK-INGEST-AUDIT.md` `F188`
+   and the +30% XP, prose by the ruling below.
 4. **Supplemental martial skills.** Parkour and Zombie Survival Training stack with one Hand to Hand
    and Parkour has its own no-Hand-to-Hand progression; they must be modelled as skills, not as a
    second Hand to Hand style. Check at import.
@@ -384,7 +387,9 @@ until an errata says otherwise. **Ruled 2026-12-20: as recommended, see *Rulings
 Nate, 2026-12-20, each taken as this survey recommended:
 
 - **The Zombie Researcher ladder (142) is imported as printed, with a note that it repeats the Masked Lunatic numbers** (the question above). It serves the Endless Dead Zombie Researcher until an errata says otherwise; `dead-reign-endless-dead.md` gap 1 was ruled to the nearest core table, so that import reconciles the two.
-- **The kid age bands and +30% XP stay prose** (gap 3) until the creator can express them.
+- **The kid age bands and +30% XP stay prose** (gap 3) until the creator can express them. It has
+  since learned the bands (`occ_skill_penalty` and `secondary_skills_count` on a variant), so they
+  are stored; the +30% XP is still prose.
 
 ## The skills batch, printed 102-109
 
@@ -438,6 +443,25 @@ printed name; production held none of them on 2026-12-22.
 
 No figure in this batch differs from a held row: no name was reused.
 
+## The kid O.C.C. batch, printed 117-125
+
+Rat Runner, Urban Explorer and Zombie Nerd are published classes (`rat-runner`, `urban-explorer`,
+`zombie-nerd`; `add-<id>-class.sql`), each with its ladder from 141-142. Every skill and gear name
+resolves against production; no stub row was written.
+
+- **The age bands (111-112) are five variants on each class:** 10-12, 13-15, 16-18, 19-21 and 22 or
+  older. A variant holds the attribute dice, base Hit Points, S.D.C. and P.P.E., the O.C.C. skill
+  penalty with its kept skills, and the Elective and Secondary counts. Automobile is added from 16.
+- **Prose in `restrictions`:** +30% XP to age 18, the attribute dice of choice, and the extra 1D6
+  on a physical total of 16 or higher (`F188`).
+- **Readings taken:** half of three Electives at 16-18 is one, rounded down. The age penalty covers
+  the Common Skills too, since they sit with the O.C.C. skills. Spelunking prints (+15) with no
+  percent sign and is +15%. No Elective or Secondary categories are printed, so the core's standard
+  lists (Dead Reign p.190-191) are used.
+
+No figure in this batch differs from a held row: Lore: Zombies at 50% +5% is the Zombie Nerd's own
+printed grant, not a second base for the skill.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -445,4 +469,5 @@ No figure in this batch differs from a held row: no name was reused.
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-in-the-face-of-death registered in books.json, cache verified, survey written; nothing imported |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-skills` | 4 new skills (Parkour, Zombie Survival Training, Civil Engineer, Metalworking) and Military Fortification's Dead Reign base 30/5 with its `dead-reign` tag, pp.102-109 |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-powers` | 19 Masked Lunatic super abilities, pp.132-139 |
+| 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-kid-occs` | 3 kid O.C.C.s (Rat Runner, Urban Explorer, Zombie Nerd) with five age variants each and their XP ladders, pp.117-125, 141-142; applied `--remote` before the merge |
 
