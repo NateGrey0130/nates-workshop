@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), imported; the vehicles and the gear still to come. (2026-12-23)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), and 12 vehicles (printed 31-33, 60), imported; the gear still to come. (2026-12-23)
 
-**Rows citing this book:** classes 22, creatures 14
+**Rows citing this book:** classes 22, creatures 14, vehicles 12
 
 **MOS:** dead-reign-researcher-chemist 3 choose 1
 
@@ -370,12 +370,13 @@ keeps both.
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-packages` | the Wheelman and the Zombie Researcher as 2 race-slot classes, with 8 Wheelman jobs and 9 Researcher professions as 17 O.C.C.s, each restricted to its parent (printed 24-26, 28-30); classes citing this book 0 to 19; applied `--remote` before the merge. XP ladders by the ruling above: the Wheelman takes the core's Hound Master, the Researcher its Shepherd of the Damned. The Chemist's three specialties are a pick of one package. Gas cans, antibiotics, surgical masks, notebook, digital recorder and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-classes-a` | the Sentinel and the Survivalist as 2 O.C.C.s (printed 20-24; `add-dead-reign-sentinel-class.sql`, `add-dead-reign-survivalist-class.sql`); classes citing this book 19 to 21; applied `--remote` before the merge. XP ladders by the ruling above: the Sentinel takes the core's Soldier, the Survivalist its Reaper. Pitons, climbing hammer, lightsticks, laser pointer, gas can, camp stove, extendable baton and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 | 2026-12-23 | `pal/data/dead-reign-endless-dead-classes-b` | the Zombie Hunter as 1 O.C.C. (printed 26-28; `add-dead-reign-zombie-hunter-class.sql`); classes citing this book 21 to 22; applied `--remote` before the merge. XP ladder by the ruling above: the core's Reaper. Its +1 to strike with long-range weapons is a special ability, not in the totals. The lures, traps and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
+| 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicles` | `~784-dead-reign-endless-dead-vehicles.sql`: 12 `vehicles` rows with 2 `vehicle_locations` and 1 `vehicle_weapons`, system `dead-reign`, all S.D.C., each citing its printed page: the ATV (31), semi-truck with trailer (32), school bus (32-33), coach, farm tractor, bobcat, bulldozer, backhoe, industrial dump truck and armored car (33), and the military Humvee and EOD robot (60). None was held (`catalog-diff --remote`, 2026-12-23: matched 0, missing 12), so no figure differs from a held row; the ATVs and bulldozer held under `rifts` are different M.D.C. machines. The 13 reprints of core vehicles are skipped. An open "+" cost stores the low end; the semi's main body is its cab; the Humvee and the robot print no price. Vehicles citing this book 0 to 12; the script goes to production before the merge. No new finding: the printed travel range is kept in the description, which is BOOK-INGEST-AUDIT.md F191 |
 
 ### What remains
 
 The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
-and 2026-12-22) and the five O.C.C.s of step 1 (the last on 2026-12-23): steps
-3 and 4.
+and 2026-12-22), the five O.C.C.s of step 1 (the last on 2026-12-23) and the 12
+vehicles of step 3 (2026-12-23): step 4.
 The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
