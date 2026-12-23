@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables are in; classes, creatures, gear and NPCs remain. A sourcebook for the existing `nightbane` system. (2026-12-22)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables and the gear are in; classes, creatures and NPCs remain. A sourcebook for the existing `nightbane` system. (2026-12-22)
 
-**Rows citing this book:** talents 1, morphus_characteristics 18
+**Rows citing this book:** gear 19, talents 1, morphus_characteristics 18
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -49,7 +49,7 @@ Counted by structure (`Alignment:`, `Attribute Requirements`, `O.C.C. Skills`,
 | Artifacts of Power | 18-20 | a three-tier build-your-own artifact system: Lesser 7 powers, Greater 12, Greatest 4 base abilities + 16 special; 6 armor variants |
 | Sword Bearer O.C.C. | 20 | 1 O.C.C. |
 | Lords of Night (Moloch, Lilith, Magog) | 21-44 | 11 NPC stat blocks (3 Nightlords, 8 avatars) |
-| City-states: Doom's Harbor, Devil's City, Typhoon | 45-84 | 18 NPC stat blocks; Darkblade weapon table (8 weapons, 77); the Horn of Destiny (77) |
+| City-states: Doom's Harbor, Devil's City, Typhoon | 45-84 | 18 NPC stat blocks; Darkblade weapon table (8 weapons, 78); the Horn of Destiny (78) |
 | Other communities: Jagged Tooth, the Warcamp, Mu-Talan, Atlantis Foundation | 85-105 | 11 NPC stat blocks; Flint People R.C.C. (100); Mu-Talan patrol gear (100) |
 | Denizens of the Nightlands | 106-127 | 11 creature stat blocks; Doppleganger Warlord variant; Shadow Warlock O.C.C. (113-114); Hell Rider O.C.C. (122-123); Geo-Immortal O.C.C. (125-127); 2 NPC stat blocks |
 | Demons of the Netherworld | 128-141 | 8 demon stat blocks; 4 NPC stat blocks |
@@ -90,9 +90,19 @@ Paraphrased, with the printed page:
   at level 1 and one per level after, level gates applying, never bought with
   permanent P.P.E.; Mirror Walk costs them 6 P.P.E. This is the first non-Nightbane
   class granted Talents.
-- **Darkblades** (77): ignore A.R. except magic armor and a Nightlord's armor;
-  damage by weapon size. The pole arm is 6D6 on 77 but 5D6 in two NPC entries
-  (112, 124): an internal conflict, the table should win.
+- **Darkblades** (78): ignore A.R. except magic armor and a Nightlord's armor;
+  damage by weapon size. The list on 78 disagrees with later entries on three
+  weapons, and the list is what is stored (ruled 2026-12-20 for the pole arm;
+  the same reading was applied to the other two at import):
+
+  | weapon | list (78), stored | elsewhere |
+  |---|---|---|
+  | pole arm | 6D6 | 5D6 (113, 125) |
+  | short sword | 2D6 | 3D6 (80, 81) |
+  | battle axe | 4D6 | 5D6 (94) |
+- **Artifact armor** (18): the A.R. is printed, the S.D.C. only as an extra
+  (+50 Lesser, +100 Greater) over an ordinary suit. No total is stored; see
+  BOOK-INGEST-AUDIT.md F193.
 - **Hell Rider O.C.C.** (122): the experience table depends on the race taking
   it (humans and Dopplegangers the core Nemtar/Hollow Men ladder; Nightbane and
   Flint People keep their own).
@@ -203,6 +213,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
 | 2026-12-22 | `pal/data/nightbane-nightlands-talent-morphus` | Mark of the Nightbane (Elite, printed 143) as 1 `nightbane` talent (`~709-`); the Mineral and Plant Life tables (printed 141-142) as 18 `morphus_characteristics` rows, 16 entries and 2 intros, reached by G.M. choice only (`~710-`); talents citing this book 0 to 1, Morphus rows 0 to 18; applied `--remote` before the merge. The five reprinted Talents (Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear, Shadow Storm) stay on their Dark Conversions rows, untouched per the ruling: a `--remote` read on 2026-12-22 found both costs of each agree with this book (15/12, 8/6, 15/20, 5/4, 10/4). No character can reach the two new tables in the generator: BOOK-INGEST-AUDIT.md F183 |
+| 2026-12-23 | `pal/data/nightbane-nightlands-gear` | 19 `nightbane` gear rows (`~769-`): 8 Darkblades and the Horn of Destiny (printed 78, which this survey had as 77), the Mu-Talan sword, spear, cloth armor and shield (100), 3 Lesser and 3 Greater artifact armors (18); gear citing this book 0 to 19; applied `--remote` before the merge. The core's Darkblade Scimitar (`Nightbane RPG p.164-165`) is a different weapon and is untouched. Filed BOOK-INGEST-AUDIT.md F193 |
 
 ### What remains
 
