@@ -45,7 +45,8 @@
       "Bash(node .claude/scripts/plan-tick.mjs *)",
       "Bash(node .claude/scripts/pr-landed.mjs *)",
       "Bash(node .claude/scripts/pr-merge.mjs *)",
-      "Bash(git pull --ff-only origin main)"
+      "Bash(git pull --ff-only origin main)",
+      "Bash(node scripts/d1-apply.mjs --remote *)"
     ]
   },
   "hooks": {

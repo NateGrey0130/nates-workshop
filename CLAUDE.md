@@ -128,13 +128,17 @@ ones, or say in the PR body that you did not.
 
 ## Permissions and the hook are deliberate
 
-`.claude/settings.json` allows reporting commands and one write: `gh pr merge`,
-so that a plan driver merges a green row without a word typed in its session
-(Nate, 2026-10-18; the option he did not take was typing the word once per
-driver session). `d1-apply.mjs`, `gh pr create`, `git push/commit/checkout` and
-`wrangler d1 execute` are absent **on purpose**. Do not add them, and do not
-widen the `gh api` entry. The allowed merge is still bound by the `ship-pr`
-skill's order (D1 applied first, every required check green, the merge as its
+`.claude/settings.json` allows reporting commands and two writes. The first is
+`gh pr merge`, so that a plan driver merges a green row without a word typed in
+its session (Nate, 2026-10-18; the option he did not take was typing the word once per
+driver session). The second is `node scripts/d1-apply.mjs --remote *`, so that a
+plan's worker applies its own row (Nate, 2026-12-23: eleven pull requests
+waited on refused applies while all 15 armed plans stood blocked; the option he did not take was clearing the
+refusals by hand twice a day). It is allowed in that spelling only, and never
+with `--skip-preflight` or `--allow-number` unless Nate asks. `gh pr create`,
+`git push/commit/checkout` and `wrangler d1 execute` are absent **on purpose**.
+Do not add them, and do not widen the `gh api` or `d1-apply.mjs` entries. The allowed
+merge is still bound by the `ship-pr` skill's order (D1 applied first, every required check green, the merge as its
 own call) and by the `plan-rows` skill, which merges only a row a worker
 reported `READY`, or one `plan-tick.mjs` reads as `MERGE-FIRST`. The plan
 driver is a run of the scheduled task `plan-driver`: nothing is asked after
