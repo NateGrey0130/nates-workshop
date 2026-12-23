@@ -8888,3 +8888,72 @@ of the 15 carries a full list was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, each such NPC's list is
 written into its notes by hand.
+
+### F194 - low - a martial art form's power picks draw on one category list at every level, so five Mystic China forms cannot offer a category that opens later, and Chao Ta's katas and exercises share one pick
+
+Mystic China's advancement tables change what a pick may be from level to level:
+An Yin opens Chi Mastery at levels 6 and 10 only (printed 171), Han Yu at 15
+only (184), Chao Ta opens Demon Hunter exercises at 12 and 15 (177), and Bak
+Mei and Gui Long each add one Zenjoriki Power at 15 (174, 183). Chao Ta also
+says which of its picks are Body Hardening and which are one of its own katas.
+
+`martialPowerBuckets` in `apps/character-creator/js/martial-forms.js` gives
+every bucket of a form the form's whole `power_categories`. A `power_picks`
+entry written as `{ count, categories }` is half read: `picksAtLevel` takes its
+`count`, and nothing takes its `categories`, though the class's
+`extra_power_picks` honours the same shape. So
+`apps/character-creator/db/~773-mystic-china-forms-a.sql` lists only what is
+open at level 1, leaves the two level 15 Zenjoriki Powers out of `power_picks`,
+and says the rest in each level's note.
+
+**One category is open too wide.** Chao Ta may take its own three katas and no
+other (175-177). A power row's `form` keeps another form's kata out, but
+`powerRefusal` lets a `special_kata` row with no `form` through, so Chao Ta
+will be offered Ninjas & Superspies' general katas once those rows exist.
+
+**Two neighbours of the same gap.** A form cannot grant a power by name: Hsien
+Hsia's five Zenjoriki Powers are fixed (184-185), and Gui Long knows the Sword
+Chi Technique at level 1 (182). And a form cannot offer Mudra, which An Yin
+picks at six levels (171); the ruling of 2026-12-20 files those as `spells`
+rows, and a form's picks read `martial_art_powers` alone.
+
+**Proposal:** let a form's `power_picks` entry carry `categories`, as
+`extra_power_picks` does: one read in `martialPowerBuckets`, a line of help in
+`catalog-fields.js`, a check, then the seven rows restated by a data script.
+Where a level grants two kinds of pick, an entry would have to be a list. Named
+grants and Mudra are left as notes unless wanted. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the module and
+the rows, read 2026-12-23; no character was built with one of these forms.
+
+**Confidence:** high on the mechanism, read from the code; medium on the count
+of forms, because this book's other seven new forms were **not checked**.
+**Ongoing cost:** while declined, a pick the book allows outside the
+level 1 categories is refused by the picker.
+
+### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
+
+Six of the seven forms in
+`apps/character-creator/db/~773-mystic-china-forms-a.sql` print "Double
+existing Chi" at one level (An Yin 13, Ba Gua 10, Bak Mei 8, Gui Long 10,
+Han Yu 13) or two (Hsien Hsia 5 and 15); Chao Ta alone does not.
+`chiMultiplierOf` in `apps/character-creator/js/leveling.js` reads one
+`chi_multiplier` from a form's one-time `bonuses`, and `rollStartingChi` applies
+it at creation. `chiGrowth` beside it moves `chi_max` on a level-up only for a
+raised P.E. A level table entry has no key that either reads, so the doubling
+is in the entry's `note`.
+
+A `chi_multiplier` on the row would be wrong rather than partial: it would
+double the Chi of a level 1 character.
+
+**Proposal:** a `chi_multiplier` on a `level_bonuses` entry, applied to
+`chi_max` by `buildProposal` when the form crosses that level, and at creation
+for a character made above it. It needs one ruling first: whether two studied
+forms that each double at a later level compound, since the N&S rule against
+compounding (printed 16, as the comment on `chiMultiplierOf` records it) is
+applied there to starting Chi. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the three functions and the seven
+rows, read 2026-12-23; no level-up was run.
+
+**Confidence:** high on the mechanism; low on how many Ninjas & Superspies
+core forms do the same, which was **not checked**. **Ongoing cost:** while
+declined, the sheet shows the undoubled Chi maximum from that level on.
