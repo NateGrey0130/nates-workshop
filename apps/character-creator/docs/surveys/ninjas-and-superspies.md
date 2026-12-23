@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skill_system_bases 76
+**Rows citing this book:** skills 33, skill_system_bases 76
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -432,6 +432,26 @@ Rating; Aerial Navigation; Orbital and Interplanetary Navigation; RPG Design;
 W.P. Large Sword; W.P. Short Sword; W.P. Black Powder; W.P. Machinegun; W.P.
 Energy Weapons.
 
+**Settled 2026-12-23 (`pal/data/ninjas-and-superspies-skills`): 33 written,
+not 36.** Every figure was read off a render and agrees with the text layer.
+Three of the 36 turned out to be held:
+
+- **W.P. Large Sword and W.P. Short Sword** came in with Mystic China (`~706`,
+  its p.13), with the level schedule this book prints on p.46.
+- **Military Intelligence** (p.42) is the catalog's **Intelligence**: Heroes
+  Unlimited p.31 prints the same description under that name. Its `systems` is
+  NULL, so it already reaches this game. Its base does not: see *What remains*.
+
+Of the 117 reused skills, 43 have `systems` NULL and need no tag, 13 were
+tagged by Mystic China (`~707`), and the other 61 had an array that shut this
+game out; `~772` appends the tag to those. Read as printed and noted on the
+row: Helicopter Mechanics and Jet Aircraft Mechanics print two percentages
+(diagnosis 30%, repair 20%, both +5%) and store the first; Commercial Vehicles
+and Freight Hauler print a percentage and no description; Air-to-Air Combat's
+10% +2% is a bonus to the Pilot skill in Aerial Combat Rolls, not a roll of its
+own. Fencing and Archery are listed on p.36 and described nowhere; both are
+held.
+
 ### Hand to Hand forms: 41 — 14 names held, 27 missing
 
 The four AGENT names match `Hand to Hand: Basic`, `Expert`, `Assassin` and
@@ -585,7 +605,8 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     this game's entry in `CHARTS`.
 11. **G11 — saves and recovery text.** Pain 14 in, Magic 12 out (p132); S.D.C.
     at 5 per hour of rest (p15).
-12. **G12 — skills.** 36 missing; 29 matched rows exclude HU in `systems`;
+12. **G12 — skills.** Done 2026-12-23 except Intelligence's base (*What
+    remains*). As surveyed: 36 missing; 29 matched rows exclude HU in `systems`;
     15 need a per-system base. Evidence: *Catalog diff*.
 13. **G13 — Prowl.** Book 46+4, HU override 46/8, base row 25+5. Settled on
     renders 2026-12-22: this book prints 46% +4% (p.44) and Revised Heroes
@@ -627,12 +648,18 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (184 pp, text layer); `ninjas-and-superspies` registered in `books.json`; survey written; offset +1 verified; nothing imported |
 | 2026-12-22 | `pal/data/ninjas-and-superspies-prowl-skill-bases` | `~705-ninjas-and-superspies-skill-bases.sql`: 77 `skill_system_bases` rows (`ninjas-and-superspies`, p.37-46) for every held skill whose printed figures differ from `skills.base`, 59 of them equal to the HU row; Prowl 46/4 and the HU row's 46/8 both confirmed on renders, so no HU `fix-`; `skill_system_bases` 0 to 77 for this system; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-skills` | `~771`: the 33 new skills (p.38-46), tagged `["ninjas-and-superspies"]` alone, `skills` 576 to 609; `~772`: the tag appended to 61 held skills, no figure changed; both applied `--remote` before the merge |
 
 ### What remains
 
+**Intelligence has no `ninjas-and-superspies` row in `skill_system_bases`.**
+This book prints it as Military Intelligence at 42% +4% (p.42); `skills.base`
+is 32 +4 and the heroes-unlimited row is 42 +4, so a character of this game is
+offered 32%. The skills batch wrote no bases, so the row is still to be added.
+
 `WORKSHOP_OCR_CACHE=C:/Users/natha/Projects/nates-apps/.cache/books node scripts/source-coverage.mjs --remote`,
-run 2026-12-20. **This book has no line under `BY BOOK`**: no production row
-cites it, so there is nothing to trace. The caches line lists it as present:
+run 2026-12-20, before anything was imported. **This book had no line under
+`BY BOOK`**: no production row cited it, so there was nothing to trace. The caches line lists it as present:
 
 ```
 caches:       84 of 86 registered books present; ... ninjas-and-superspies (184) ...
@@ -648,4 +675,4 @@ BACKLOG       rows an importer created and nobody finished
   psionic text missing   0   nothing for the codex to show
 ```
 
-None of these is this book's: nothing has been imported from it.
+None of these was this book's: nothing had been imported from it on that date.
