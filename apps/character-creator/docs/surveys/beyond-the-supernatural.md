@@ -1,8 +1,8 @@
 # Beyond the Supernatural RPG (1st edition) — survey
 
-**Status:** `importing` — the skills described on printed 32-36 are tagged `beyond-the-supernatural` and carry this game's own bases (2026-12-22); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 (2026-12-23); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skill_system_bases 43
+**Rows citing this book:** skills 7, skill_system_bases 95, named_skill_programs 17
 
 Slug `beyond-the-supernatural`. Cached 2026-12-20 from
 `771633282-Palladium-Beyond-the-Supernatural.pdf`, 129 PDF pages, a **scan**
@@ -503,6 +503,10 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     vs 5, p.106; Compulsion 15 vs 20, p.111); the Parapsychology skill (p.62)
     has no description (pp.32-41); W.P. Staff is listed (p.31) but not
     described, and W.P. Targeting is described (p.41) but not listed.
+21. **A skill printed twice with two bases.** Seven Espionage skills are printed
+    again under Stage Magic (p.39) at another percentage. Already filed, from
+    Mystic China, as `BOOK-INGEST-AUDIT.md` `F184`; the Stage Magic figure is
+    in each row's note.
 
 ## Open questions for Nate
 
@@ -549,6 +553,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/beyond-the-supernatural-survey` | registered in books.json (two-up: page_offset -127 plus 127 exceptions, 256 printed pages), survey written; nothing imported |
 | 2026-12-22 | `pal/data/beyond-the-supernatural-skills-27-36` | printed 27-36 (`~708-`): the 60 skills described on 32-36 are all held, so no skill row is added; 25 held rows whose `systems` array lacked it are tagged `beyond-the-supernatural` (the other 35 are NULL and reach every game); 43 `skill_system_bases` rows carry this game's base and per-level where they differ from the held row (Hand to Hand: Expert and Martial Arts as base 0 with a two-skill note). Acrobatics and Gymnastics get none (sub-skill figures, F181). The 17 programs of p.28 are not written: no table holds a named program yet. Applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/beyond-the-supernatural-skills-37-42` | printed 37-42, and the programs of printed 28. `~774-`: 7 new skills (Swimming Advanced, Contortionist, Race Car, Space Shuttle, Psychotherapy, Journalism, Lore: Ghosts and Faeries); the eighth gap, Sleight of Hand, was held by then from Splicers. `~775-`: 41 held rows tagged, 52 `skill_system_bases` rows, and the Stage Magic base (p.39) noted on six rows of `~708-`. `~776-`: the 17 programs of p.28 in `named_skill_programs`: Communications, Computer, Domestic, Electrical, Espionage, Journalist/Investigation, Language, Mechanical, Medical, Military, Pilot Advanced, Physical, Science, Stage Magic, Technical, W.P. Ancient Weapons, W.P. Modern Weapons. Their educational-level limits (p.27) are in each `note` and nothing enforces them (G3). Applied `--remote` before the merge |
 
 ### What remains
 
