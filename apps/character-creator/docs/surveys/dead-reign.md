@@ -1,8 +1,8 @@
 # Dead Reign — survey
 
-**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for every category of the list (Communication to Wilderness), and every held skill on the list is tagged `dead-reign` (2026-12-21), and the firearms the catalog did not hold (p.107-113, 2026-12-21), and the melee weapons and body armor it did not hold (p.114-120, 125, 2026-12-22), and the bicycle, skateboard and three street bikes (p.121-122, 2026-12-22), and the cruisers, chopper, bobber, enduros and dirt bikes (p.123-124, 2026-12-22); the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the eleven new skills are in (2026-12-21), and the skill bases for every category of the list (Communication to Wilderness), and every held skill on the list is tagged `dead-reign` (2026-12-21), and the firearms the catalog did not hold (p.107-113, 2026-12-21), and the melee weapons and body armor it did not hold (p.114-120, 125, 2026-12-22), and the bicycle, skateboard and three street bikes (p.121-122, 2026-12-22), and the cruisers, chopper, bobber, enduros and dirt bikes (p.123-124, 2026-12-22), and the SUV, six aircraft and two armored vehicles nobody held (p.125-126, 2026-12-22); the rest of the extraction plan follows. A core rulebook of its own game, the `dead-reign` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 46, vehicles 14, skills 11, skill_system_bases 50
+**Rows citing this book:** gear 46, vehicles 23, skills 11, skill_system_bases 50
 
 Slug `dead-reign`. Cached 2026-12-20 from `Dead Reign - Core.pdf`, 226 PDF pages,
 **text layer**. Copyright 2008; the copyright page prints PDF Edition - September
@@ -408,6 +408,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-22 | `pal/data/dead-reign-melee-armor` | `~745-dead-reign-melee-armor.sql`: 24 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page: 13 melee weapons (p.114-117, 120: three baseball bats, large crowbar, maul hammer, sledge hammer, fire axe, box cutter, kukri, rapier, chainsaw, tree trimming saw, folding shovel) and 11 pieces of armor or protective gear (p.117, 125: hard leather, studded and padded leather, modern reinforced leather, shark bite, bicycling helmet and pads, ballistic nylon jacket, four leather riding suits). Skipped as held for the same thing (production wins on a value difference): the rest of the melee list, both nightsticks, the hand and hatchet axes, the sap glove, Flak Vest and the other armor, the cattle prod, chemical mace, entry tool and Kel-lite flashlights under HU and Nightbane; the ball-peen and claw hammers, medium crowbar and motorcycle helmet under `dead-reign`. The very long bo staff is taken as the held Bo Staff: see *Where the book disagrees with itself*. Gear citing this book 22 -> 46; the script goes to production before the merge. No new app gap: the prowl/movement penalties sit in the descriptions, which is BOOK-INGEST-AUDIT.md F161. |
 | 2026-12-22 | `pal/data/dead-reign-two-wheelers-a` | `~761-dead-reign-two-wheelers-a.sql`: 5 `vehicles` rows with 8 `vehicle_locations`, system `dead-reign`, all S.D.C., each citing its printed page: the bicycle and skateboard (p.121), the Suzuki Hayabusa, Kawasaki Ninja 650R and Buell 1125R (p.122). None was held (`catalog-diff --remote`, 2026-12-22: matched 0, missing 5); the horse of p.121 is gear's held Riding Horse and is not a row here. Ranges store the low end (bicycle S.D.C. 40-70, both costs); the motorcycles print no A.R., so theirs is NULL; the Hayabusa's and Buell's +5 to stunt riding is printed without a percent sign and is recorded that way. The other motorcycles (p.123-124) are a later batch. Vehicles citing this book 0 -> 5; the script goes to production before the merge. App gap filed: BOOK-INGEST-AUDIT.md F188 (a vehicle's handling bonuses are prose). The bicycle's S.D.C. range is repeated in its description because of F177. |
 | 2026-12-22 | `pal/data/dead-reign-two-wheelers-b` | `~762-dead-reign-two-wheelers-b.sql`: 9 `vehicles` rows with 18 `vehicle_locations`, system `dead-reign`, all S.D.C., each citing its printed page: the Harley Davidson XL1200R Sportster, Honda Goldwing, Honda CB750 Chopper and 1934 Indian 401 Bobber (p.123), the KLR 650 (p.123-124), and the DR 650, BMW F 650 GS, KTM 450 EXC and Honda 250 (p.124). None was held (`catalog-diff --remote`, 2026-12-22: matched 0, missing 9), so no figure differs from a held row. With the three street bikes of `~761` that is all 12 named motorcycles. No A.R. is printed, so it is NULL; a cost range or open "+" cost stores the low end; a weight is printed only by kind (cruisers and Harleys, enduros), so five rows have none. Three readings of the print, each also in the row: the Sportster's mileage is printed "50 mph" and is taken as 50 mpg; the CB750 is printed as crew one, no passenger, yet has a -10% passenger penalty, and carries 100 lbs against 90 lbs for choppers in general. Vehicles citing this book 5 -> 14; applied `--remote` before the merge. No new app gap: the handling bonuses are prose, which is BOOK-INGEST-AUDIT.md F188. |
+| 2026-12-22 | `pal/data/dead-reign-cars-aircraft` | `~763-dead-reign-cars-aircraft.sql`: 9 `vehicles` rows with 10 `vehicle_locations` and 10 `vehicle_weapons`, system `dead-reign`, all S.D.C., each citing its printed page: the SUV (p.125), the glider, autogyro, hot-air balloon, commercial and military combat helicopters, airliner, LAV-25 and M1A1 (p.126). The other 16 of the 25 machines printed p.125-126 are held under Heroes Unlimited, which a Dead Reign character can reach, and are skipped; where their figures differ production wins, and the table *Vehicle figures that differ from the held rows* below lists both. The two helicopters are generic, and Heroes Unlimited holds only named models and a light observation type, so they are rows. An open "+" cost stores the low end; a cost with no figure is NULL with a note; the balloon's main body is its gondola. The semi's cargo trailer is a price with no stats and is not a row. Vehicles citing this book 14 -> 23, which ends the extraction plan's step 4; applied `--remote` before the merge. App gap filed: BOOK-INGEST-AUDIT.md F191 (how far a vehicle travels has no column). |
 
 ### Skill bases that differ from the catalog
 
@@ -471,6 +472,36 @@ Reign's; each Dead Reign figure is now a `skill_system_bases` row.
 Language: Native Tongue and Literacy: Native Language are the two the
 *Skills* section flags as possible catalog oddities; the catalog rows are left
 as production holds them.
+
+### Vehicle figures that differ from the held rows
+
+The 16 machines of printed 125-126 the catalog already holds, all from
+*Revised Heroes Unlimited* (p.221-223), read `--remote` 2026-12-22. Nothing
+was written to them; the list is here for a later ruling. A dash means the
+S.D.C. or speed is the same. Where both books print only a different rounding
+of the same mph in km, that is not listed. Costs are Dead Reign's low end.
+
+| held row | A.R. held / printed | S.D.C. held / printed | speed held / printed | cost held / printed | page |
+|---|---|---|---|---|---|
+| Compact | 5 / 7 | - | - | $6,500 / $18,000 | 125 |
+| Mid-Size | 6 / 8 | 350 / 360 | 110 / 120 mph | $9,500 / $19,000 | 125 |
+| Full-Size Sedan | 7 / 8 | - | - | $15,000 / $24,000 | 125 |
+| Luxury Sedan | 7 / 9 | - | - | $25,000 / $48,000 | 125 |
+| Sports Car | 5 / 7 | 350 / 290 | - | $20,000 / $38,000 | 125 |
+| Mini Van | 6 / 9 | - | - | $15,000 / $22,000 | 125 |
+| Full-Size Van | 7 / 10 | - | - | $9,000 / $20,000 | 125 |
+| Jeep (4 wheel drive) | 6 / 9 | - | - | $12,000 / $26,000 | 125 |
+| Small Truck | 6 / 8 | - | - | $8,000 / $18,000 | 126 |
+| 16ft Truck (U-Haul type) | 7 / 9 | - | - | $20,000 / $29,000 | 126 |
+| 24ft Truck (U-Haul Type) | 8 / 10 | - | - | $50,000 / $45,000 | 126 |
+| Semi-Truck (Cab only) | 10 / 12 | - | - | same | 126 |
+| Single Engine | 4 / 7 | - | - | none held / $170,000 | 126 |
+| Twin Engine | 5 / 8 | - | - | none held / $280,000 | 126 |
+| Small Jet | 5 / 9 | - | - | none held / $450,000 | 126 |
+| M-48A3 Patton II | 18 / 16 | - | - | $500,000 / "Millions" | 126 |
+
+Only A.R., main body S.D.C., speed and cost were compared, not range, crew,
+weight or armament.
 
 ### What remains
 

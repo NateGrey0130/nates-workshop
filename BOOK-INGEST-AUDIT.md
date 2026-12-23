@@ -8829,3 +8829,32 @@ print an attribute bonus of choice is **not measured**.
 **Confidence:** high on both mechanisms, read from the code; low on whether it
 is worth building. **Ongoing cost:** while declined, a player of a kid O.C.C.
 rolls the extra dice by hand.
+
+### F191 - low - how far a vehicle travels has no column, so nine Dead Reign machines keep their printed range in the description
+
+Dead Reign (printed 125-126) prints a travel range for every automobile and
+aircraft and each armored vehicle: 200 miles for the SUV, 680 for the commercial
+helicopter, 410 for the LAV-25. `vehicles` (`db/schema.sql`, read
+2026-12-22) has speed in three regimes, size, weight, crew and cost, and no
+range; the `range` in the vessel shape is `vehicle_weapons.range`, a
+weapon's. So `apps/character-creator/db/~763-dead-reign-cars-aircraft.sql`
+(branch `pal/data/dead-reign-cars-aircraft`) writes it into `description`
+on all nine of its rows.
+
+It is not one book's shape: 305 production `vehicles` rows, 189 of them
+Rifts, have a description that matches `range:` or `range` followed by
+`mile` (`q.mjs --remote`, 2026-12-22, before this script was applied). That
+is a loose pattern count: some of the matches will be a weapon's or a sensor's
+range, and the rows were not read one by one. `F188` is the neighbouring gap,
+handling bonuses kept in the same field.
+
+**Proposal:** none to build now. If wanted, a printed `travel_range` text
+column shown beside speed (`schema-change` counts a column at five places);
+it would be taken best together with `F188`'s `handling` column, since both
+touch the same places. **Posture:** documentation only; no schema, no code, no
+new gate. **Evidence:** the schema, the data script and the count above, read
+2026-12-22; no page was opened in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player reads a vehicle's range out of its
+description, and no list can be sorted or filtered by it.
