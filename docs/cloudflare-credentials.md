@@ -79,10 +79,11 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
   refusal is a stop, and that night eleven pull requests waited on one while
   all 15 armed plans stood blocked. What still stands in front of an apply is `skill-gate.mjs`
   (`ship-pr` or `schema-change` loaded first) and the script's own guards:
-  the number check, the ASCII and CR checks and the read-back replay. That
-  rule is a prefix match too, so it cannot exclude `--skip-preflight` or
-  `--allow-number`; `CLAUDE.md` forbids both without Nate's word, and nothing
-  enforces it. Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
+  the green gate (the pull request's required checks passed), the number
+  check, the ASCII and CR checks and the read-back replay. That rule is a
+  prefix match too, so it cannot exclude `--skip-preflight`, `--allow-number`
+  or `--allow-unchecked`; `CLAUDE.md` forbids all three without Nate's word,
+  and nothing enforces it. Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
   The `gh api` entry is pinned to `commits/`,
   because a wildcard cannot exclude `-X DELETE`. `settings.json` rejects
   comment keys, so this rationale lives here.
