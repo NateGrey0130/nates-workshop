@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** martial_art_forms 10, skills 33, skill_system_bases 80
+**Rows citing this book:** martial_art_forms 17, skills 33, skill_system_bases 80
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -174,7 +174,7 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Fong Ngan (Phoenix Eye) | 90 | | 10 (5) | 4 | Body Hardening, Techniques |
 | Fu-Chiao Pai (Tiger Claw) | 90-91 | | 8 (4) | 2 | Body Hardening, Special Kata, Zenjoriki |
 | Hwarang-Do | 91-92 | yes | 6 | 3 | Body Hardening, Techniques, Special Kata |
-| Isshin-Ryu Karate | 92-93 | | 10 (6) | 3 | Special Kata |
+| Isshin-Ryu Karate | 92-93 | | 10 (6) | 3 | Techniques, Special Kata |
 | Jujutsu | 93-94 | | 9 (5) | 2 | Atemi, Techniques, Special Kata |
 | Kuo-Ch'uan (Dog Boxing) | 94 | | 14 (7) | 2 | Invisibility, Body Hardening, Techniques |
 | Kyokushinkai Karate | 94-95 | | 8 (6) | 3 | Techniques, Special Kata |
@@ -652,8 +652,17 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/ninjas-and-superspies-skills` | `~771`: the 33 new skills (p.38-46), tagged `["ninjas-and-superspies"]` alone, `skills` 576 to 609; `~772`: the tag appended to 61 held skills, no figure changed; both applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-agent-aikido` | `~795-ninjas-and-superspies-forms-agent-aikido.sql`: 4 `skill_system_bases` rows, this game's own 15-level tables for `Hand to Hand: Basic`, `Expert`, `Assassin` and `Martial Arts` (p.83-84), and 3 `martial_art_forms` rows, Aikido, Bok Pai and Ch'a Ch'uan (p.84-87); held Hand to Hand rows not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-chi-hsuan` | `~796-ninjas-and-superspies-forms-chi-hsuan.sql`: 7 `martial_art_forms` rows, Chi Hsuan Men, Ch'in-Na, Choy-Li-Fut, Drunken Style Kung Fu, Fong Ngan, Fu-Chiao Pai and Hwarang-Do (p.87-92), this book's forms 3 to 10; the Rifts Jade Fan and Drunken Style skills rows not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-isshin` | `~797-ninjas-and-superspies-forms-isshin.sql`: 7 `martial_art_forms` rows, Isshin-Ryu Karate, Jujutsu, Kuo-Ch'uan, Kyokushinkai Karate, Lee Kwan Choo, Li-Chia and Mien-Ch'uan (p.92-97), this book's forms 11 to 17; the Rifts Jujitsu and Dog Boxing skills rows not touched; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the seven forms of `~797` disagree with themselves or stay
+unclear**, stored as printed, for a later ruling:
+
+- Kyokushinkai's level 11 critical strike on a natural 18, 19 or 20 repeats
+  what level 6 already gave (p.95).
+- Kuo-Ch'uan's level 13 grants a "Martial Art Skill" and names no category
+  (p.94), as Ch'in-Na's level 8 does. It is counted as a power pick.
 
 **Where the seven forms of `~796` disagree with themselves**, stored as
 printed, for a later ruling:
