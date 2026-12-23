@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~769-ninjas-and-superspies-skills.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~771-ninjas-and-superspies-skills.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -74,4 +74,4 @@ SELECT 'all 33 skills rows are in' AS assertion, count(*) AS got, 33 AS want
   FROM skills WHERE name IN ('Microwave Communications', 'Telephone Networks', 'Computer Networks', 'Supercomputers', 'Desert Survival', 'Mountaineering', 'Sports', 'Circuit Board Micro-Electronics', 'Hojo-Jutsu', 'Marxism-Leninism-Maoism', 'Microfilm/Microfiche/Microdot Technology', 'Helicopter Mechanics', 'Jet Aircraft Mechanics', 'Plastic Surgery', 'Aircraft Armor & Weaponry', 'Armorer', 'Pilot Professional Race Car', 'Commercial Vehicles', 'Freight Hauler', 'Air-to-Air Combat', 'Instrument Rating', 'Aerial Navigation', 'Orbital and Interplanetary Navigation', 'RPG Design', 'W.P. Artillery', 'W.P. Assault Rifle', 'W.P. Grenade', 'W.P. Infantry Missiles', 'W.P. Mortar', 'W.P. Vehicle Mounted Weapons', 'W.P. Black Powder', 'W.P. Machinegun', 'W.P. Energy Weapons') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~769-ninjas-and-superspies-skills.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~771-ninjas-and-superspies-skills.sql');

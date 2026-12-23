@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~770-ninjas-and-superspies-skill-tags.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~772-ninjas-and-superspies-skill-tags.sql
 --
 -- The book's list prints 153 skills. 117 are held, under the names the survey's
 -- *False gaps* table resolves (Electronic Counter-Measures as Electronic
@@ -62,4 +62,4 @@ SELECT 'the 61 skills carry ninjas-and-superspies once' AS assertion, count(*) A
    'W.P. Military Flamethrowers', 'W.P. Rifles', 'W.P. Submachine-Gun', 'Weapon Systems');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~770-ninjas-and-superspies-skill-tags.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~772-ninjas-and-superspies-skill-tags.sql');
