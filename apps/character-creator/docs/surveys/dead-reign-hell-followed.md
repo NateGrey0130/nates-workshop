@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22); the O.C.C.s, zombies and gear follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23); the O.C.C.s and zombies follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 5, notable_npcs 8
+**Rows citing this book:** skills 5, gear 4, notable_npcs 8
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -207,6 +207,23 @@ improvised armors and 16 favorite weapons from the Armored Brute tables
 and drone weapons; the Point-Blank vest (A.R. 11, S.D.C. 70, 133); the
 One-Man-Army Weaponized Deathmobile and Tricked Out Personal Weapons
 modifications (140). No item in the book has a price.
+
+Read off the pages at the import of the gear (2026-12-23), and kept as facts
+for a later ruling. Four lines became rows: pitchfork 3D6 (55), switchblade
+1D6 (55), 10mm pistol 4D6 or 6D6+3 a three-shot burst (78), and the padded
+leather jacket A.R. 10, S.D.C. 12 (68). Every other line is held for the same
+thing under `dead-reign`, `heroes-unlimited` or `nightbane`, and was skipped.
+Where the held row differs from this book, production was left as it is:
+
+| line | this book prints | held |
+|---|---|---|
+| 9mm pistol | 5D6 (55); 3D6+6, or 5D6+3 a burst of three (68); 2D6+6 (71) | Medium to Heavy Handgun, 2D6 |
+| Point-Blank vest | A.R. 11, S.D.C. 70 (58, 78, 133) | Point Blank Vest, A.R. 10, S.D.C. 70 |
+| wood bat | 2D4 (65) | Baseball Bat, Wood, 1D8 |
+| large shovel | 2D4 or 1D8 (68) | Shovel, 1-6 |
+| survival knife | 2D4 (68, 71, 78, 133) | Knife: Survival, no damage |
+| police baton | 2D4 (71) | two nightsticks, 1D4 and 1D6 |
+| brass knuckles | +1D4 to a punch (73, 75) | Brass Knuckles, 1D6 |
 
 ### Zero of these, and how that was checked
 
@@ -438,3 +455,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-a` | the first three masked lunatics (`~753-dead-reign-hell-followed-npcs-a.sql`): Brimstone (55-59), Fire (59-60) as one row for eight people, and the Dead Rat (61-66) as a generic NPC with its rolled values NULL and said in words, with 12 attacks between them; none held in production on 2026-12-22 (`catalog-diff --remote`); notable_npcs +3; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-b` | three more masked lunatics (`~755-dead-reign-hell-followed-npcs-b.sql`): Snoose (66-69), Zombie Cop (70-72) and Mr. Bananas / Mr. Kong (72-75) as one row with both personalities, with 18 attacks between them; none held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +3; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-hell-followed-npcs-c` | the last two notable NPCs (`~768-dead-reign-hell-followed-npcs-c.sql`): Skull Rider / Wicked-Pisser (75-78) and Mr. I Am No More (156-158), with 9 attacks between them; neither held in production on 2026-12-22 (`q.mjs --remote` by slug and name); notable_npcs +2; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/dead-reign-hell-followed-gear` | the four gear lines production did not hold (`~779-dead-reign-hell-followed-gear.sql`): Pitchfork, Switchblade, 10mm Pistol and the padded leather jacket; the rest of the lunatics' gear and the Point-Blank vest are held under other rows and skipped, with the differing figures under *Gear* above; gear +4; applied `--remote` before the merge |
