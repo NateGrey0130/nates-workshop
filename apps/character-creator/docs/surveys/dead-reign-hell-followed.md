@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 6: Hell Followed — survey
 
-**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and all eleven new zombies (2026-12-23); the O.C.C.s follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — the five new skills are in (Chainsaw Combat, Secret Sign Language and the three drone skills, 2026-12-22), and all eight notable NPCs (the seven masked-lunatic blocks and Mr. I Am No More, 2026-12-22), and the four gear lines the catalog did not hold (2026-12-23), and all eleven new zombies (2026-12-23), and the first two of the seven O.C.C.s, the Drone Master and the Federal Emergency Manager (2026-12-23); the other five follow. 7 survivor O.C.C.s, 11 new zombies plus a Mock Zombie NPC, 8 masked-lunatic NPC blocks, a 22-entry disaster subsystem, drone building, enclave and relief-center tables. System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 5, gear 4, creatures 11, notable_npcs 8
+**Rows citing this book:** classes 2, skills 5, gear 4, creatures 11, notable_npcs 8
 
 Slug `dead-reign-hell-followed`. Cached from `Dead Reign - Hell Followed.pdf`,
 168 PDF pages, **text layer**, 160 printed pages. Copyright 2016; the copyright
@@ -404,6 +404,27 @@ core cache.
   *Endless Dead* p.31 for vehicles.
 - **The Dead Rat is not a class** (63-65); it is a template over any O.C.C.
 
+Read off the pages at the import of the first two (2026-12-23), and kept as
+facts for a later ruling:
+
+- **The Federal Emergency Manager's experience ladder (150)** prints level 13 as
+  229,201-238,300 and level 14 as 238,301-329,400, where the core Hound Master
+  table, the same everywhere else, has 279,300 and 279,301. Stored as printed
+  (ruled 2026-12-20, below).
+- **The Federal Emergency Manager's Common Skills (133) are +10% on all four**,
+  where the core (its 190) gives a highly skilled class +4% on Language and
+  Literacy. Stored at the printed +10%: 98% and 90%.
+- **He may change Hand to Hand: Basic to Expert or Martial Arts for Electives,
+  and Physical is not among his seven Elective categories (133).** The class
+  lists Physical with those two styles only, so the change can be picked.
+- **"Any except Heavy Weapons" (133)** is read as W.P. Heavy Military Weapons
+  alone; Military Flamethrowers and Trick Shooting stay open to him.
+- **The Drone Master's Electives (130) name Electrical, Mechanical and Physical
+  with no exclusions.** Electrical and Mechanical are open whole; Physical keeps
+  the core's standard exclusions.
+- **His vest and survival knife** are granted from the held rows, whose figures
+  differ from the printed A.R. 11 and 2D4 (133): the table under *Gear* above.
+
 ## Catalog diff
 
 Run against **production** (`--remote`), 2026-12-20.
@@ -533,3 +554,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-b` | the second three new zombies (`~787-dead-reign-hell-followed-zombies-b.sql`): Dead Weight (97-99), Kidnapper (100-102) and Screamer (102-105), with 14 `stat_attacks`, and `~788-dead-reign-hell-followed-zombie-locations-b.sql`: their 30 `creature_locations`, 14 of them the Dead Weight's two sets; none held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +3; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-c` | the seventh and eighth new zombies (`~789-dead-reign-hell-followed-zombies-c.sql`): Seeker (105-108) and Shopper (108-114), with 11 `stat_attacks`, and `~790-dead-reign-hell-followed-zombie-locations-c.sql`: their 16 `creature_locations`; the shopping cart table (110-113) is not imported; neither held in production on 2026-12-23 (`q.mjs --remote` by name); creatures +2; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/dead-reign-hell-followed-zombies-d` | the last three new zombies (`~791-dead-reign-hell-followed-zombies-d.sql`): Swimmer (114-117), Toxic (117-121) and Vandal (121-124), with 18 `stat_attacks`, and `~792-dead-reign-hell-followed-zombie-locations-d.sql`: their 24 `creature_locations`; the Toxic Zombie's infection tables (119-121) are not imported; none held in production on 2026-12-23 (`q.mjs --remote` by slug and name); creatures +3; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/dead-reign-hell-followed-occs-a` | the first two O.C.C.s (`add-drone-master-class.sql`, `add-federal-emergency-manager-class.sql`): Drone Master (124-131) and Federal Emergency Manager (131-133), each with its experience ladder from 150; the drone construction tables (128-130) are not imported; neither held in production on 2026-12-23 (`q.mjs --remote` by id and name); classes +2; applied `--remote` before the merge. That Dead Reign's Secondary list is not enforced is `BOOK-INGEST-AUDIT` `F198` |

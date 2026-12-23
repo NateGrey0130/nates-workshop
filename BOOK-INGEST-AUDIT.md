@@ -9051,3 +9051,38 @@ with dice in a note was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, a G.M. rolls each one by hand
 from its notes.
+
+### F198 - medium - Dead Reign's Secondary skill list is not enforced, so the wizard offers 116 skills the book bars
+
+Dead Reign (printed 191) says once, for every O.C.C., what may be taken as a
+Secondary skill. The app reads such a list from one place,
+`SECONDARY_SKILL_CATEGORIES` in `apps/character-creator/js/categories.js`, and
+on 2026-12-23 that constant holds `splicers` only. The wizard's picker and the
+validator (`functions/api/character-creator/_lib/validate-character.js`, rule
+`secondary_category`) both ask it through `secondaryCategoriesFor`, get null
+for `dead-reign`, and restrict nothing. The two classes of branch
+`pal/data/dead-reign-hell-followed-occs-a` were driven in the wizard on
+2026-12-23, and each was offered all 269 skills.
+
+The Dead Reign classes write the list on themselves instead, as
+`secondary_skills.categories`: 25 of the 28 held in production have one
+(`q.mjs --remote`, 2026-12-23, a `categories:` within 700 characters of the
+`secondary_skills:` key). Neither the picker nor that rule reads it. Running
+the real `categoryAllows` with the Federal Emergency Manager's copy over
+production's skills the same day: 269 offered, 153 on the list, 116 not, among
+them `Medical Doctor`, `Computer Hacking`, `Jet Aircraft` and
+`Hand to Hand: Assassin`.
+
+**Proposal:** a `dead-reign` entry in that constant, taken from printed 191 in
+the catalog's names, with a line in `SECONDARY_SKILL_NOTES` beside it, and a
+sample in `apps/character-creator/test/checks/character-validation.mjs` as
+Splicers has. Whether the 25 copies agree with each other is **not checked**;
+compare them first, since a class whose book prints its own exception would need
+more than a game-wide list. Barring the skills also makes the validator refuse
+them on a character already saved with one; how many there are is **not
+measured**. **Posture:** a rule the book prints, enforced as Splicers' is; no
+schema, no data. **Evidence:** the constant, both readers and the runs above.
+
+**Confidence:** high on the mechanism and the count. **Ongoing cost:** the list
+follows a catalog rename, as `F189` says of Splicers'; while declined, a player
+reads printed 191 for himself.
