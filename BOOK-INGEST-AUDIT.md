@@ -8578,6 +8578,15 @@ there is no step at which a player or G.M. can open one by choice. The rows
 reach the Codex's catalog and nothing else. The same will hold for any later
 table ruled reachable by G.M. choice.
 
+**Extended 2026-12-24:** Nightbane Survival Guide (printed 69) lets a player
+roll on its Aquatic Animal Form table in place of the core Animal Form table.
+That is the player's choice, not the G.M.'s, and no core roll leads there
+either. The table and the five it routes to, 42 rows in
+`apps/character-creator/db/~821-nightbane-survival-guide-morphus-aquatic.sql`,
+are held the same way. A step built for this finding has to offer a substitute
+for a pending table as well as an extra one, and F217 has to be taken with it
+or before it.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -9608,3 +9617,157 @@ bonuses was **not checked**.
 
 **Confidence:** high on the mechanism, read from the code. **Ongoing cost:**
 while declined, a player adds each exercise's bonuses to the sheet by hand.
+
+### F213 - low - a creature whose A.R. or Horror Factor is printed as dice has no column for them, so every Bontu copied into a campaign has the lowest of both
+
+Aliens Unlimited Galaxy Guide (printed 125-126) rolls the Bontu's natural A.R.
+as 2D4+7 and its Horror Factor as 1D6+6. `creatures.ar` and
+`creatures.horror_factor` (`db/schema.sql`) are INTEGER, where the pools and
+attributes beside them hold formulas. So
+`apps/character-creator/db/~816-aliens-unlimited-galaxy-guide-riath-b.sql`
+stores the low ends, 9 and 7, and puts the dice in `pools_note`.
+
+`from-creature.js` in `functions/api/character-creator/campaigns/[id]/npcs/`
+rolls the pools and attributes of each individual and writes `ar` and
+`horror_factor` into its notes as stored. Six Bontu added at once all read
+Natural A.R. 9 and Horror Factor 7, with the dice further down the same notes.
+
+**Proposal:** none to build now. If wanted, let both columns hold a formula in
+the grammar `apps/character-creator/js/creature-roll.js` already reads, and
+roll them there with the pools. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the schema, the script and the
+endpoint above, read 2026-12-24; no Bontu was added to a campaign. How many
+other held creatures print either figure as dice was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a G.M. rolls the two figures
+by hand from the notes.
+
+### F214 - low - a spell priced by who casts it has one price, so Through the Glass Darkly's Mirror spells cost any caster but a Mirrormage half what the book says
+
+Through the Glass Darkly (Nightbane World Book Three, printed 71) prints its 19
+Mirror spells at the Mirrormage's price and charges any other caster double. The
+book lets a Mystic learn them from 4th level (printed 12). `spells.ppe` holds one
+number and no key of a class scales it. So
+`apps/character-creator/db/~819-nightbane-through-the-glass-darkly-spells-d.sql`
+stores the Mirrormage's price and puts the double in `ppe_note` (Nate,
+2026-12-20).
+
+A picked spell is saved with `cost` from `spells.ppe` and `cost_note` from
+`ppe_note` (`apps/character-creator/js/wizard-payload.js` and
+`functions/api/character-creator/_lib/power-picks.js`). The sheet's use button
+takes `cost` off the pool, so a Mystic's Man in the Mirror spends 120 and not 240,
+with the note beside it. No class can pick a Mirror spell from a level-gated list
+until one names `mirror` in `magic.spell_traditions_allowed` (`F57`), and none
+does yet. `F204` is the same shape for a psychic power priced by its list.
+
+**Proposal:** none to build now. If wanted, a class key that multiplies the cost
+of one tradition's spells, applied where the two files above write `cost`, and
+set on `nb-mystic` when it is given the `mirror` tradition. **Posture:**
+documentation only; no schema, no data, no code, no new gate. **Evidence:** the
+page, the script and the code above, read 2026-12-24 and not driven in a browser.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a player who is not a
+Mirrormage reads the note and spends the other half by hand.
+
+### F215 - low - Chi Mastery's three automatic abilities are granted with the category, not with a Chi Mastery pick, so a character who picks none of its skills still gets them
+
+Ninjas & Superspies (printed 118) gives Chi Awareness, Chi Relaxation and Chi
+Combat to a character who chooses any Chi Mastery skill, and calls those without
+one totally vulnerable in Chi combat. The rows are in
+`apps/character-creator/db/~820-ninjas-and-superspies-powers-b.sql` with the
+polarity `automatic`.
+
+`grantedMartialPowers` in `apps/character-creator/js/martial-forms.js` asks
+only whether a held form opens the category. Run 2026-12-24 with Aikido's local
+row and three level 1 picks, two Atemi and one Zenjoriki: it grants all three,
+and `martialPowerFindings` accepts them with no violation and no warning.
+`apps/character-creator/test/checks/martial-arts.mjs` pins the grant by
+category.
+
+**Proposal:** grant them only when a picked power is Chi Mastery's, at creation
+and when a later level's pick is the first one, and move the pinned checks with
+it. **Posture:** one function and its callers; no schema. It takes abilities
+from characters who hold them now, so those need checking first. **Evidence:**
+the function and the run above; not driven in a browser. Whether the claim of a
+banked pick can add a granted power was **not checked**.
+
+**Confidence:** high on the mechanism and on the page's words. **Ongoing cost:**
+while declined, a character of a Chi Mastery form can defend against negative
+Chi and regain Chi in an hour without having paid a pick for it.
+
+### F216 - low - Weapon Kata is one power that names no weapon and can be held once, so a second weapon cannot be taken
+
+Ninjas & Superspies (printed 123) makes a Weapon Kata good for one W.P. and one
+martial art form, and gives the full W.P. for the weapon named. A character may
+want one per weapon. It is one row in
+`apps/character-creator/db/~820-ninjas-and-superspies-powers-b.sql`.
+
+A pick is saved as a name, form, category and Chi cost
+(`martialPowersPayload` in `apps/character-creator/js/wizard-payload.js`), so
+the weapon is not recorded and its W.P. is not granted. Run 2026-12-24 with
+Isshin-Ryu Karate's local row and Weapon Kata picked twice,
+`martialPowerFindings` in `apps/character-creator/js/martial-forms.js` refuses
+the second as `martial_power_duplicate`. The same run accepts it for Tae Kwon Do,
+whose page bars it (printed 104); F194 records that bar as a note.
+
+**Proposal:** none to build now. If wanted, a flag on `martial_art_powers` for a
+power that takes a choice, the choice saved with the pick, and the duplicate
+rule read on name and choice together. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the page, the functions and
+the run above; not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a
+column. **Ongoing cost:** while declined, the player writes the weapon and its
+W.P. in by hand.
+
+### F217 - low - the generator has no rule for the Aquatic Animal Form combinations, so once a character can reach them it would offer a combination inside a combination and add every animal's bonuses together
+
+Nightbane Survival Guide (printed 75) has two combination entries on its
+Aquatic Animal Form table. Both ignore and reroll 96% or higher. A combination
+of two gives one animal's whole set of bonuses, chosen or rolled on 1D6. A
+combination of three adds two chosen sets and drops the third. The rows are in
+`apps/character-creator/db/~821-nightbane-survival-guide-morphus-aquatic.sql`
+with the rule in `route_rule`, which the generator does not read.
+
+`MORPHUS_RULES` in `apps/character-creator/js/morphus.js` has no entry for
+either. Run 2026-12-24 with the repo's rows and one Appearance route pointed at
+the table in memory: both combinations offer the 96-98 and 99-00 entries again,
+and the finished Morphus keeps every animal's bonuses, with nothing in `omit`.
+`rulesDisagreeWithRows` reports nothing, because it checks the rules against
+the rows and not the rows for a missing rule. Nothing is wrong for a character
+today: no row routes to the table (F183).
+
+**Proposal:** two map entries with `children: { from: 96 }`, and a second kind
+of combination beside `animalBonuses`: that one rolls 1D6 per bonus, as the core
+table does, and this one keeps or drops an animal's whole set. **Posture:** one
+module and the step that asks which set; no schema. **Evidence:** the page, the
+module and the run above; not driven in a browser.
+
+**Confidence:** high on the mechanism and on the page's words. **Ongoing cost:**
+none until F183 is taken; after that, too many bonuses on every aquatic
+combination.
+
+### F218 - low - a Morphus entry has one set of bonuses, so three Dolphin/Whale entries that print a set per species give the sheet only what the two share
+
+Nightbane Survival Guide (printed 76-77) prints separate bonuses for a dolphin
+and for a whale under Full Cetacean, Were-Cetacean and Humanoid Dolphin or
+Whale. A `morphus_characteristics` row has one `bonuses` block and one
+`horror_factor`, and its `sub_choices` are labels that carry no numbers. So
+`apps/character-creator/db/~821-nightbane-survival-guide-morphus-aquatic.sql`
+stores the figures both species share and describes the rest by species. All
+three lose their S.D.C. that way, and two lose their Horror Factor. The core
+Insectoid rows treat hard and soft bodies the same way.
+
+**Proposal:** none to build now. If wanted, a `bonuses` and a `horror_factor`
+per sub-choice, read where `rollTraitResult` in
+`apps/character-creator/js/second-form.js` rolls a result; the sub-choice would
+then have to be made before the dice. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the script, the table in
+`db/schema.sql` and the generator, read 2026-12-24; reasoned from the code, not
+run.
+
+**Confidence:** high on the mechanism; low on whether it is worth a column.
+**Ongoing cost:** while declined, the player adds the species' own figures by
+hand.
