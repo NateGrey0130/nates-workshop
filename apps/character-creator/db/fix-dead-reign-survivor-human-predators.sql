@@ -12,7 +12,7 @@
 -- add-dead-reign-survivor-class.sql, which writes the class.
 --
 -- related_skills_count and secondary_skills_count are what the book says and
--- do not reach the paired occupation yet (BOOK-INGEST-AUDIT.md F206), so the
+-- do not reach the paired occupation yet (BOOK-INGEST-AUDIT.md F209), so the
 -- restriction says it to the player.
 
 UPDATE imported_classes SET markdown = replace(markdown, char(10) || 'equipment_starting:' || char(10), '
@@ -177,7 +177,7 @@ extraction_notes: "Dead Reign printed 85-87;')
    AND instr(markdown, 'Human Predators (In the Face of Death') = 0
    AND instr(markdown, char(10) || 'extraction_notes: "Dead Reign printed 85-87;') > 0;
 
-UPDATE imported_classes SET markdown = replace(markdown, 'are listed in the restrictions."' || char(10) || '---' || char(10), 'are listed in the restrictions. The seven Human Predator variants are In the Face of Death printed 148-151: catalog bases plus the printed bonus, a bonus printed after a pair of skills read as covering both; the skill counts they set to 0 do not reach the occupation, see BOOK-INGEST-AUDIT.md F206."
+UPDATE imported_classes SET markdown = replace(markdown, 'are listed in the restrictions."' || char(10) || '---' || char(10), 'are listed in the restrictions. The seven Human Predator variants are In the Face of Death printed 148-151: catalog bases plus the printed bonus, a bonus printed after a pair of skills read as covering both; the skill counts they set to 0 do not reach the occupation, see BOOK-INGEST-AUDIT.md F209."
 ---
 ')
  WHERE class_id = 'dead-reign-survivor'
