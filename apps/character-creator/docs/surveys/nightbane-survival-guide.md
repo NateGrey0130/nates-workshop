@@ -4,6 +4,8 @@
 
 **Rows citing this book:** classes 6, skills 3, skill_system_bases 4
 
+**MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1
+
 Slug `nightbane-survival-guide`. Cached 2026-12-20 from
 `Nightbane - Sourcebook 1 - Survival Guide.pdf`, 162 PDF pages, **text layer**.
 Copyright 2009, first printing July 2009. The copyright line calls it World
