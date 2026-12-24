@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~841-beyond-the-supernatural-spells-120-127.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~845-beyond-the-supernatural-spells-120-127.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -49,4 +49,4 @@ SELECT 'all 11 spells rows are in' AS assertion, count(*) AS got, 11 AS want
   FROM spells WHERE name IN ('Beyond the Supernatural: Curse: Paranoia', 'Beyond the Supernatural: Wards', 'Beyond the Supernatural: Curse: Neurosis', 'Immure Entity', 'Beyond the Supernatural: Metamorphosis: Mist', 'Beyond the Supernatural: Summon and Control Rain', 'Beyond the Supernatural: Create Golem', 'Beyond the Supernatural: Protection Circle: Superior', 'Beyond the Supernatural: Summon Lesser Being', 'Summon Greater Being', 'Beyond the Supernatural: Transformation') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~841-beyond-the-supernatural-spells-120-127.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~845-beyond-the-supernatural-spells-120-127.sql');
