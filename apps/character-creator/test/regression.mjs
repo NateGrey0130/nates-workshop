@@ -6468,6 +6468,10 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     // Rifts Japan printed 131: the AT-D52 bullet mine fires a 4D6 M.D. round,
     // and the plastic tube holding it has 20 S.D.C. of its own.
     'at-d52-bullet-anti-personnel-mine',
+    // Revised Ninjas & Superspies printed 68: the Claw Hand is an artificial
+    // hand that is itself the weapon. Its blade does 2D6, and the book gives
+    // the hand A.R. 16 and S.D.C. 60.
+    'claw-hand-attachment',
   ]);
   const damageAsSdc = rows.filter((r) => r.sdc != null && /\dD\d/.test(r.damage || '')
     && !SELF_SDC.has(r.slug));
