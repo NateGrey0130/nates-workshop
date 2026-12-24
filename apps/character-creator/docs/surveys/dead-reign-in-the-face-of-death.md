@@ -1,6 +1,6 @@
 # Dead Reign Sourcebook 7: In the Face of Death — survey
 
-**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), the villain Survivor variant and templates follow. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), and the 7 predator archetypes are variants of the core Survivor (2026-12-24); the 4 villain templates follow. System `dead-reign`. (surveyed 2026-12-20)
 
 **Rows citing this book:** classes 4, skills 4, skill_system_bases 1, super_abilities 19
 
@@ -487,6 +487,26 @@ production; no stub row was written.
 
 No figure in this batch differs from a held row.
 
+## The Human Predators batch, printed 146-151
+
+Seven variants on the core's `dead-reign-survivor`
+(`fix-dead-reign-survivor-human-predators.sql`), by the 2026-12-20 ruling that the archetypes are
+variants and not classes. No row of this book's own: the Survivor cites the core, so the *Rows* line
+does not move.
+
+- **A plain Survivor variant comes first**, because the wizard makes a variant compulsory.
+- **Stored on each archetype:** its attribute bonuses, the S.D.C. bonus where one is printed, and the
+  replacement skill list as occupational skills at the catalog base plus the printed bonus. A bonus
+  printed after a pair of skills is read as covering both.
+- **The replaced Elective and Secondary picks are set to 0 and still offered**, because a variant's
+  counts do not reach the paired occupation: `BOOK-INGEST-AUDIT.md` `F209`. A restriction on the
+  class tells the player to take none.
+- **Text only, in the restrictions:** the seven alignment splits, the starting skill level of 1 to 3
+  by how long the apocalypse has run, and the Lion or Wolf's larger S.D.C. bonus for the Beta (+25)
+  and the Alpha (+30); +20 is the figure stored.
+
+The extraction recorded no figure that differs from a held row.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -496,3 +516,4 @@ No figure in this batch differs from a held row.
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-powers` | 19 Masked Lunatic super abilities, pp.132-139 |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-kid-occs` | 3 kid O.C.C.s (Rat Runner, Urban Explorer, Zombie Nerd) with five age variants each and their XP ladders, pp.117-125, 141-142; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-lunatic` | the Masked Lunatic Hero (`dead-reign-masked-lunatic`) with its XP ladder, pp.127-131, 139-141; the script goes to production before the merge |
+| 2026-12-24 | `pal/data/dead-reign-in-the-face-of-death-villains` | 7 Human Predator archetypes and a plain Survivor as variants of `dead-reign-survivor`, pp.146-151; no new catalog row; the script goes to production before the merge |
