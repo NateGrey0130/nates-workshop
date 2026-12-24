@@ -1,8 +1,10 @@
 # Dead Reign Sourcebook 1: Civilization Gone — survey
 
-**Status:** `importing` — madman and villain templates, 15 Survivor occupation packages (bandit, raider, Street Gang Protector), a 16-entry phobia/obsession table, illness penalties, 3 new zombies, 9 small weapons and about 25 home-search and camp tables; no new O.C.C. or skill; the 3 zombies and 7 of the 9 weapons imported (the other 2 reuse held rows). (2026-12-21)
+**Status:** `imported` — the 3 new zombies, 7 of the 9 weapons (the other 2 reuse held rows), and the 8 Street Gang Protector packages and the Zombie Killing Maniac as 9 Survivor occupations are in; the madman and villain templates, the bandit and raider packages, the phobia table, the illness rules and the random tables are left out, with the reasons under *Extraction plan*. (2026-12-24)
 
-**Rows citing this book:** gear 7, creatures 3
+**Rows citing this book:** classes 9, gear 7, creatures 3
+
+**MOS:** dead-reign-sgp-ex-factory-worker 2 choose 1
 
 Slug `dead-reign-civilization-gone`. Cached from `Dead Reign - Civilization
 Gone.pdf` (the manifest names it `DeadReign-CivilizationGone.pdf`), 66 PDF
@@ -260,7 +262,7 @@ packages restate core occupations (core 89-93).
 
 ## Classes
 
-None playable as an O.C.C. The 15 occupation packages and the Zombie Killing
+None is printed as an O.C.C.; nine are stored as one (see the *Ledger*, 2026-12-24). The 15 occupation packages and the Zombie Killing
 Maniac add-on are rolled on the core's Survivor/Ordinary Person O.C.C. and use
 its XP table. The 10 villain templates (and 3 Messianic sub-types) are NPC
 prose with no stat blocks.
@@ -390,3 +392,4 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/dead-reign-graveyard-earth-survey` | dead-reign-civilization-gone registered in books.json, cache verified, survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-civilization-gone-zombies` | the Juggernaut, Trash Crawler and Pretty Zombie (printed 39-43) as 3 `dead-reign` creatures with 11 attacks (`~687-`) and 24 body locations (`~688-`); creatures citing this book 0 to 3; applied `--remote` before the merge. The Pretty Zombie's base-type attacks are prose: BOOK-INGEST-AUDIT.md F179 |
 | 2026-12-21 | `pal/data/dead-reign-civilization-gone-weapons` | 7 small weapons (printed 53-55) as `dead-reign` gear (`~692-`): large pocket knife, sword cane, heavy walking stick, cricket bat, medium crowbar, ball-peen hammer, pocket knife (slug `pocket-knife-dr`); brass knuckles, sap gloves (as Slap Glove), machete and short sword skipped as held heroes-unlimited/nightbane rows a dead-reign character reaches; gear citing this book 0 to 7; applied `--remote` before the merge. No app gap found |
+| 2026-12-24 | `pal/data/dead-reign-civilization-gone-packages` | 9 `add-dead-reign-*-class.sql`, one O.C.C. each: the eight Street Gang Protector packages (printed 30-33, ids `dead-reign-sgp-*`) and the Zombie Killing Maniac (20-22); and `fix-dead-reign-survivor-occupations-civilization-gone.sql`, which adds them to the front of the Survivor's occupation list. Automobile or Motorcycle is two variants on three of them, and the Factory Worker's background is a pick of two packages, both as on the core occupations. The Factory Worker's Secondary line is read as three at each of levels 1, 3, 7, 11 and 15, as the core's is (core 91). Berserker Combat is an ability on the Maniac. Classes citing this book 0 to 9; the scripts go to production before the merge. App gaps met are already filed: a pick cannot raise a held skill (`BOOK-INGEST-AUDIT.md` `F202`), no cap on Electives across categories (`F208`), and no add-on over an occupation, so the Maniac does not carry the pre-apocalypse occupation's skills the book lets him keep (`F187`) |
