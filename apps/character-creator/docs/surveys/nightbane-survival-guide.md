@@ -1,10 +1,10 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; the first six of the 12 education packages (printed 60-63) are in; the other six packages, the Talents, Morphus tables and NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-23; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; the Talents, Morphus tables and NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-24; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 6, skills 3, skill_system_bases 4
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4
 
-**MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1
+**MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
 Slug `nightbane-survival-guide`. Cached 2026-12-20 from
 `Nightbane - Sourcebook 1 - Survival Guide.pdf`, 162 PDF pages, **text layer**.
@@ -62,7 +62,7 @@ Counted by structure over all 162 cached pages.
 | Transformation rules | 49-50 | optional M.E. save to keep the Facade under stress |
 | Random character detail tables (optional) | 50-54 | 12 tables (sex, age, witnesses, alignment, height, birth order, aptitude bonuses, disposition and others) |
 | New skills | 54-60 | 42 skill descriptions in 9 categories |
-| Education table | 60-64 | 12 percentile skill packages for the Nightbane R.C.C. |
+| Education table | 60-65 | 12 percentile skill packages for the Nightbane R.C.C. |
 | Psychology; optional insanity table | 65-67 | one insanity table with Phobia (20) and Obsession (20) sub-tables |
 | Anatomy of a Morphus; bonus caps | 68-70 | rules |
 | Morphus tables | 70-101 | 28 tables and sub-tables, 252 rows; a 37-option Gimmick Toy Switches pick-list (83-84) |
@@ -111,7 +111,7 @@ Paraphrased, with the printed page:
   rounded down; S.D.C. above 180 is cut to the greater of 180 or half.
 - **Transformation under stress** (49-50): an optional M.E. save keeps the
   Facade, with stepped penalties; the same check governs changing back.
-- **Education packages** (60-64): an optional replacement for the core Basic
+- **Education packages** (60-65): an optional replacement for the core Basic
   Nightbane Skill Package (core printed 89); each sets R.C.C. skills, related
   picks and secondary picks.
 - **Undercover Ops replaces Fieldcraft** (55).
@@ -182,6 +182,12 @@ the class's `extraction_notes`):
 | Associate and Bachelor Degree | 62 | three special training skills at +10% / +20% | the training bonus replaces the category's own bonus and is not added to it |
 | First Responder | 62-63 | +20% after "two Pilot ... and two from Medical or Technical" | +20% on the two Medical or Technical picks only |
 | First Responder | 62-63 | Espionage and some modern weapons for law enforcement only | offered to the whole package, the condition in a note |
+| Light and Heavy Laborer | 63 | special training skills at +15% / +20% | the training bonus replaces the category's own bonus and is not added to it |
+| Heavy Laborer | 63 | a Pilot speciality, silent on the exclusions of the package's Pilot line | the speciality keeps those exclusions |
+| Computer/Electronics | 64 | Writing +10% | nothing carries it: the catalog holds no Writing skill for this game |
+| Military/Soldier | 64 | +20% on the special training picks | on the Military and the Communications or Espionage picks; a W.P. has no percentage, and the page excludes Physical |
+| Military/Soldier | 64 | Pilot "Any" | Military: Jet Fighters and Military: Tanks & APCs are named outright, because neither row is tagged `nightbane` though the core book lists both |
+| Driver/Delivery/Trucker | 64-65 | three skills from Technical (+15%) or Pilot (+20%) | the three may be mixed between the two |
 
 The experience ladder, starting cash and free Talents are not printed with the
 packages; they are copied from the core `nb-package-basic`.
@@ -195,11 +201,11 @@ The survey itself extracted nothing; the ledger says what is in. In order:
 2. 28 Morphus tables (252 rows), once the replacement question is settled.
 3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
    the `nightbane` tag on the 39 held reprints.
-4. The 12 education packages. **Six done 2026-12-23** (01-40% of the table,
-   printed 60-63): Street Schooled, Street Thug, High School Educated,
-   Associate Degree, Bachelor Degree, Rescue/First Responder. The other six are
-   to come, and `nb-nightbane` does not name any of the twelve in its
-   `occ_restrictions` yet, so no character can take one until it does.
+4. **Done 2026-12-24:** the 12 education packages, printed 60-65. The first six
+   went in on 2026-12-23. The last six are Laborer/Worker: Light,
+   Heavy Laborer/Construction, Mechanic & Repair, Computer/Electronics,
+   Military/Soldier and Driver/Delivery/Trucker. `nb-nightbane` names all
+   twelve in its `occ_restrictions`, so a Nightbane can take any of them.
 5. 5 NPC stat blocks to `notable_npcs`, with Balashi's Scarab Armband and
    Heron's implants riding with them.
 
@@ -245,6 +251,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
 | 2026-12-23 | `pal/data/nightbane-survival-guide-skills` | 3 new skills (Netwise, Construction, Lore: Factions; `~777`); 39 held skills tagged `nightbane`, 4 `skill_system_bases` rows and a redirect for the Boats spelling (`~778`). Catalog skills 576 to 579. Applied `--remote` first. No app gap found. |
 | 2026-12-23 | `pal/data/nightbane-survival-guide-packages-a` | 6 education packages as package O.C.C.s, printed 60-63 (`add-nb-package-street-schooled`, `-street-thug`, `-high-school`, `-associates`, `-bachelors`, `-first-responder`). Classes from this book 0 to 6. Applied `--remote` before the merge. No app gap found. |
+| 2026-12-24 | `pal/data/nightbane-survival-guide-packages-b` | the last 6 education packages, printed 63-65 (`add-nb-package-light-laborer`, `-heavy-laborer`, `-mechanic`, `-computer`, `-soldier`, `-driver`), and `fix-nb-nightbane-education-packages`, which adds all twelve to `nb-nightbane`'s `occ_restrictions`. Classes from this book 6 to 12. Applied `--remote` before the merge. No app gap found. |
 
 ### What remains
 
