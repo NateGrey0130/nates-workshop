@@ -1,8 +1,8 @@
 # Splicers Role-Playing Game (core book) — survey
 
-**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; three Wilderness skills on printed 203 are not tagged yet, see *Ledger*) (2026-12-22), and the gear on printed 129-142 (the 52 rows of the equipment chapter) and 62-64 (the 7 robot weapons) (2026-12-23), and the android and four drones on printed 29-36 (5 of the 21 machines) (2026-12-23), and the four robots starting on printed 36-44 (9 of the 21) (2026-12-24), and the five robots starting on printed 45-53 (14 of the 21) (2026-12-24), and the last six robots, starting on printed 54-62, which close the machines (20 rows for the 21 counted) (2026-12-24); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; three Wilderness skills on printed 203 are not tagged yet, see *Ledger*) (2026-12-22), and the gear on printed 129-142 (the 52 rows of the equipment chapter) and 62-64 (the 7 robot weapons) (2026-12-23), and the android and four drones on printed 29-36 (5 of the 21 machines) (2026-12-23), and the four robots starting on printed 36-44 (9 of the 21) (2026-12-24), and the five robots starting on printed 45-53 (14 of the 21) (2026-12-24), and the last six robots, starting on printed 54-62, which close the machines (20 rows for the 21 counted) (2026-12-24), and the first three war mounts, on printed 110-118 (3 of the 9) (2026-12-24); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 59, skills 20, skill_system_bases 24, vehicles 20
+**Rows citing this book:** gear 59, vehicles 20, skills 20, skill_system_bases 24, creatures 3
 
 Slug `splicers`. Cached 2026-12-20 from `Splicers - Core.pdf`, 226 PDF pages,
 **text layer** (no OCR). Palladium, copyright 2004, First Printing October
@@ -315,7 +315,7 @@ and is the natural test fixture.
 A War Mount is a living M.D.C. creature with Supernatural P.S., its own
 attacks and bio-weapons, and a Bio-E pool of about 2D10+15 on a generic mount.
 A mount may buy only eyes, other senses, anatomical features, limbs/legs/feet,
-tails and melee bio-weapons from the Host Armor catalog (p.109). Rider and
+tails and Offensive Bio-Weapons from the Host Armor catalog (p.110). Rider and
 mount combine attacks and bonuses. The Outrider's personal mount gets 2D4x10+20
 Bio-E and +12 per level (p.151).
 
@@ -581,6 +581,9 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     `BOOK-INGEST-AUDIT` `F189`.
 11. **A W.P. schedule that differs by O.C.C.** (added 2026-12-22) - filed as
     `BOOK-INGEST-AUDIT` `F193`.
+12. **A linked rider and mount fight as one** (added 2026-12-24) - filed as
+    `BOOK-INGEST-AUDIT` `F224`. Where the mount's own Main Body is dice, it is
+    rolled twice into a campaign: `F223` there.
 
 ## Open questions for Nate
 
@@ -646,6 +649,7 @@ Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 
 | 2026-12-24 | `pal/data/splicers-machines-pp36-44` | the four robots whose blocks start on printed 36-44: `~817-splicers-machines-pp36-44.sql` adds 4 `splicers` rows to `vehicles` (Assault Slayer p.38-40, Battle Track p.40-42, Cable Snake p.42-43, Flying Strike Ship p.43-45), with 33 `vehicle_locations` and 18 `vehicle_weapons`; applied `--remote` before the merge. What every robot shares (p.36-38) is repeated in each description. **Left for the next batches:** the 12 other robots, from the Hunter-Searcher Probe on printed 45. No new app gap: attributes and bonuses as prose are `BOOK-INGEST-AUDIT` `F173`, location notes `F177` |
 | 2026-12-24 | `pal/data/splicers-machines-pp45-53` | the five robots whose blocks start on printed 45-53: `~828-splicers-machines-pp45-53.sql` adds 5 `splicers` rows to `vehicles` (Hunter-Searcher Probe p.45-46, Land Dominator p.46-49, Popper Mine p.49-50, Repair Wagon p.50-52, Sentry Tower p.52-54), with 51 `vehicle_locations` and 22 `vehicle_weapons`; applied `--remote` before the merge. Where the book disagrees with itself the row records both: the Hunter-Searcher Probe's missile payload (4 on the payload line, six elsewhere) and the Sentry Tower's ring launchers (2 in the heading, 8 in the M.D.C. list). The Popper Mine prints no weapon number 3. A force field is a `vehicle_locations` row with its recharge in the note. **Left for the next batches:** the 7 other robots, from printed 54. No new app gap: attributes and bonuses as prose are `BOOK-INGEST-AUDIT` `F173`, location notes `F177` |
 | 2026-12-24 | `pal/data/splicers-machines-pp54-62` | the last six robots, whose blocks start on printed 54-62: `~829-splicers-machines-pp54-62.sql` adds 6 `splicers` rows to `vehicles` (Sewer Prowler p.54-55, Skitter Pod p.56-57, Sky Fighter p.57-58, Slicer Robot p.59-60, Steel Trooper p.60-61, Transport Platform p.61-62), with 45 `vehicle_locations` and 19 `vehicle_weapons`; applied `--remote` before the merge. **That closes the machines:** 20 rows for the survey's 21, because the Mini-Transport Platform (p.62) has no block of its own and is a note on the Transport Platform. Where the book disagrees with itself the row records it: the Sewer Prowler has 16 legs and 14 leg ejectors though the text gives every leg one, and the Sky Fighter flies 120 hours without overheating but rests after 240, and its 35 ft length is printed as 10.9 m. No new app gap: attributes and bonuses as prose are `BOOK-INGEST-AUDIT` `F173`, location notes `F177` |
+| 2026-12-24 | `pal/data/splicers-war-mounts-pp109-118` | the first three war mounts, printed 110-118: `~843-splicers-war-mounts-pp109-118.sql` adds 3 `splicers` rows to `creatures` (Behemoth p.110-113, Dracos p.113-116, Gorehound p.116-118) with 36 `stat_attacks`; `~844-splicers-war-mounts-pp109-118-locations.sql` adds their 26 `creature_locations`; applied `--remote` before the merge. The features all War Mounts share (p.109-110) are repeated in each row, and the Bio-E pool, 2D10+15 for about half of all mounts, is prose with its six groups (*Gaps to file* 4). Printed oddities kept: the Dracos Tail Strike names no damage type (stored as M.D.), and the Gorehound prints Spd 110 beside a top speed of 100 mph. **Left for the next batch:** the 6 other entries, from the Grendel on printed 118. New app gaps: `BOOK-INGEST-AUDIT` `F223` and `F224` |
 
 ### What remains
 
