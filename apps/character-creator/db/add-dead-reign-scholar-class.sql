@@ -36,7 +36,7 @@ skills:
     - { choose: 1, from: [{ name: "Creative Writing", bonus: 20 }, { name: "Technical Writing", bonus: 20 }], note: "Creative or Technical Writing (+20%)." }
     - { name: "Cryptography", base: 45, per_level: 5, note: "+20%" }
     - { name: "History", base: 75, per_level: 4, note: "+15%" }
-    - { choose: 1, from: [{ name: "Language: Other", bonus: 15 }], note: "Language: Other, spoken (+15%)." }
+    - { choose: 1, from: ["Language: Other"], bonus: 15, note: "Language: Other, spoken (+15%)." }
     - { choose: 1, from: [{ name: "Literacy: Other", bonus: 20 }], note: "Literacy: Other Language, written (+20%)." }
     - { name: "Research", base: 65, per_level: 5, note: "+25%" }
     - { name: "Public Speaking", base: 45, per_level: 5, note: "+15%" }

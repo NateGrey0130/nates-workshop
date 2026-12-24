@@ -48,7 +48,7 @@ skills:
     - { name: "Computer Programming", base: 60, per_level: 3, note: "+10%" }
     - { choose: 1, from: [{ name: "Creative Writing", bonus: 10 }, { name: "Technical Writing", bonus: 10 }], note: "Creative or Technical Writing (+10%)." }
     - { choose: 1, from: ["Kick Boxing", "Athletics (general)"], note: "Kick Boxing or General Athletics." }
-    - { choose: 1, from: [{ name: "Language: Other", bonus: 15 }], note: "Language: Other (+15%)." }
+    - { choose: 1, from: ["Language: Other"], bonus: 15, note: "Language: Other (+15%)." }
     - { name: "Philosophy", base: 50, per_level: 5, note: "+10%" }
     - { choose: 1, from: [{ name: "Play Musical Instrument", bonus: 15 }, { name: "Dance", bonus: 15 }], note: "Play Musical Instrument or Dance (+15%)." }
     - { name: "Research", base: 60, per_level: 5, note: "+20%" }
