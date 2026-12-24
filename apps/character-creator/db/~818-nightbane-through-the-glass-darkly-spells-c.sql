@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~812-nightbane-through-the-glass-darkly-spells-c.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~818-nightbane-through-the-glass-darkly-spells-c.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -56,4 +56,4 @@ SELECT 'all 18 spells rows are in' AS assertion, count(*) AS got, 18 AS want
   FROM spells WHERE name IN ('Fleshsculptor: Open Living Flesh', 'Fleshsculptor: Restore Living Flesh', 'Fleshsculptor: Remove Skin', 'Fleshsculptor: Remove Tumor', 'Fleshsculptor: Replace Limb', 'Fleshsculptor: Meld Living Flesh & Bone', 'Fleshsculptor: Sculpt Senses', 'Fleshsculptor: Absorb Object', 'Fleshsculptor: Remove Living Bone', 'Fleshsculptor: Create Living Tattoo', 'Fleshsculptor: Living Hell - Temporary', 'Fleshsculptor: Age', 'Fleshsculptor: Destroy Undead Flesh', 'Fleshsculptor: Total Replacement', 'Fleshsculptor: Living Hell - Permanent', 'Fleshsculptor: Embodiment', 'Fleshsculptor: Mindsculpt', 'Fleshsculptor: Reconstructive Restoration') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~812-nightbane-through-the-glass-darkly-spells-c.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~818-nightbane-through-the-glass-darkly-spells-c.sql');
