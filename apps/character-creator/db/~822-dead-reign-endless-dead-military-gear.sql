@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~812-dead-reign-endless-dead-military-gear.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~822-dead-reign-endless-dead-military-gear.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -64,4 +64,4 @@ SELECT 'all 24 gear rows are in' AS assertion, count(*) AS got, 24 AS want
   FROM gear WHERE slug IN ('razor-wire', 'c4-prepared-charge', 'breaching-charge', 'claymore-mine', 'ordnance-disposal-suit', 'squad-automatic-weapon', 'mk-19-automatic-grenade-launcher', 'javelin-antitank-weapon', '60mm-mortar-round', '60mm-mortar', 'mre-ration-pack', 'field-kitchen', 'collapsible-riot-baton', 'sidewinder-flashlight', 'emergency-blanket-metalized', 'light-stick-12-hour', 'basic-trauma-management-kit', 'water-purification-tablets', 'individual-water-purification-system', 'ballistic-hearing-protection', 'laser-pointer', 'military-field-backpack', 'medics-backpack', 'military-weapons-backpack') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~812-dead-reign-endless-dead-military-gear.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~822-dead-reign-endless-dead-military-gear.sql');
