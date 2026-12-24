@@ -3204,9 +3204,10 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 
   const traits = await api('GET', '/catalogs/traits?catalog=morphus');
   check('catalogs/traits serves every Morphus row, JSON decoded',
-    // 173 core rows (zzzzzzzzzzzzz-nb-morphus-characteristics.sql) and 18 from
-    // Nightlands (~710-nightbane-nightlands-morphus.sql).
-    traits.status === 200 && traits.body.rows?.length === 191
+    // 173 core rows (zzzzzzzzzzzzz-nb-morphus-characteristics.sql), 18 from
+    // Nightlands (~710-nightbane-nightlands-morphus.sql) and 42 from the Survival
+    // Guide (~821-nightbane-survival-guide-morphus-aquatic.sql).
+    traits.status === 200 && traits.body.rows?.length === 233
     && Array.isArray(traits.body.rows.find((r) => r.key === 'Appearance: Bizarre')?.routes),
     JSON.stringify(traits.body).slice(0, 200));
   const traitsRes = await fetch(BASE + '/catalogs/traits?catalog=morphus');
@@ -3278,9 +3279,10 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 
 // ── A spell burns P.P.E. out of the caster's base (BOOK-INGEST-AUDIT F101, 3 of 3) ──
 //
-// Six catalog spells carry `ppe_permanent` (migration 067), filled by a data
+// Seven catalog spells carry `ppe_permanent` (migration 067): one inserted with
+// it (Castle of Oblivion, `~819`) and six filled by a data
 // script that must sort AFTER the scripts inserting those spells - so the first
-// question is whether a database built from nothing has all six. Then the real
+// question is whether a database built from nothing has all seven. Then the real
 // burn route, on a fixture class that grants three spells outright: two that
 // burn and one that does not. Removed again at the end.
 {
@@ -3294,10 +3296,11 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     return [];
   };
   const burners = q("SELECT name, ppe_permanent FROM spells WHERE ppe_permanent IS NOT NULL ORDER BY name");
-  check('a database built from nothing carries all six permanent burns',
+  check('a database built from nothing carries all seven permanent burns',
     JSON.stringify(burners.map((r) => [r.name, r.ppe_permanent])) === JSON.stringify([
       ['Bone: Return from the Grave', '3'], ['Close Rift', '2'], ['Enchant Weapon (Minor)', '2D4'],
-      ['Ley Line Restoration', '6D6'], ['Ley Line Resurrection', '2D6'], ['Nature: Sacred Oath', '2D6']]),
+      ['Ley Line Restoration', '6D6'], ['Ley Line Resurrection', '2D6'],
+      ['Mirror: Castle of Oblivion', '15'], ['Nature: Sacred Oath', '2D6']]),
     JSON.stringify(burners));
 
   const fixture = join(state, 'f101-burner.sql');

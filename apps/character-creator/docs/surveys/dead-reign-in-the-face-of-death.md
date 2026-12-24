@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 7: In the Face of Death — survey
 
-**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), and the 7 predator archetypes are variants of the core Survivor (2026-12-24); the 4 villain templates follow. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), and the 7 predator archetypes are variants of the core Survivor (2026-12-24), and the 4 NPC villain templates are notable NPCs (2026-12-24). System `dead-reign`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 4, skills 4, skill_system_bases 1, super_abilities 19
+**Rows citing this book:** classes 4, skills 4, skill_system_bases 1, super_abilities 19, notable_npcs 4
 
 Slug `dead-reign-in-the-face-of-death`. Cached from
 `866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf`, 166 PDF pages, **text layer**.
@@ -275,7 +275,7 @@ O.C.C.; this survey counts it as a variant of the core class.
   replacement skill list: Lone Hunter 148, Lions and Wolves 148, Jackals/Hyenas/Coyotes 149, Rats
   149-150, Vipers 150, Vultures 150, Weasels 150-151. No XP ladder of their own.
 - **NPC villain templates (4), 151-158**, each labelled an NPC villain and built on a Survivor at
-  1D6+1 levels: Cannibal 151-153, Flesh Peddler 152-154, Gutter Rat/Snitch 154-156, Skinner 156-158
+  1D6+1 levels: Cannibal 151-152, Flesh Peddler 152-154, Gutter Rat/Snitch 154-156, Skinner 156-158
   (P.S. 14+). Cannibal, Flesh Peddler and Gutter Rat share the Bandit/Thief ladder; Skinner uses the
   Survivalist ladder. NPC-only by the book's own labelling.
 
@@ -507,6 +507,23 @@ does not move.
 
 The extraction recorded no figure that differs from a held row.
 
+## The NPC villain batch, printed 151-158
+
+Four rows in `notable_npcs` (`~826-dead-reign-in-the-face-of-death-npcs.sql`), system `dead-reign`,
+with 8 `stat_attacks`, by the 2026-12-20 ruling that the templates go where the core's NPC villains
+go and are not classes: Cannibal (151-152), Flesh Peddler (152-154), Gutter Rat/Snitch (154-156) and
+Skinner (156-158). None was held in production on 2026-12-24.
+
+- **Each is generic**, built on the core Survivor at level 1D6+1, so level, attributes, hit points,
+  S.D.C. and P.P.E. are NULL and the printed bonuses are in `bonuses_note`, as for the core's
+  Retro-Savage and Death Priest (`BOOK-INGEST-AUDIT.md` `F197`).
+- **The Gutter Rat's +3 Perception is conditional**, so it is in `bonuses_note` and not in `combat`.
+- **An attack row only where the block prints damage:** the knives and the machete.
+- **Reading taken:** the Flesh Peddler's I.D. Undercover Agents or Palming prints 10% with no plus
+  sign and is +10%.
+
+No figure in this batch differs from a held row: no name was reused.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -517,3 +534,4 @@ The extraction recorded no figure that differs from a held row.
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-kid-occs` | 3 kid O.C.C.s (Rat Runner, Urban Explorer, Zombie Nerd) with five age variants each and their XP ladders, pp.117-125, 141-142; applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-lunatic` | the Masked Lunatic Hero (`dead-reign-masked-lunatic`) with its XP ladder, pp.127-131, 139-141; the script goes to production before the merge |
 | 2026-12-24 | `pal/data/dead-reign-in-the-face-of-death-villains` | 7 Human Predator archetypes and a plain Survivor as variants of `dead-reign-survivor`, pp.146-151; no new catalog row; the script goes to production before the merge |
+| 2026-12-24 | `pal/data/dead-reign-in-the-face-of-death-npcs` | 4 NPC villain templates (Cannibal, Flesh Peddler, Gutter Rat/Snitch, Skinner) as `notable_npcs` with 8 `stat_attacks`, pp.151-158; the script goes to production before the merge |

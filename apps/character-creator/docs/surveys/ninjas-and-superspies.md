@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); the first 21 of the 49 martial art powers, the Arts of Invisibility, Atemi and Body Hardening, are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 33, skill_system_bases 80, martial_art_powers 21, martial_art_forms 37
+**Rows citing this book:** skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -228,7 +228,7 @@ none (p123).
 | Chi Mastery, positive or negative | 3 | Hardened Chi, Soft Chi, Find Weakness (120) |
 | Chi Mastery, negative (evil only) | 3 | One Finger Chi, Fist Gesture (120), Dark Chi (121) |
 | Martial Art Techniques | 6 | Falling, Kaijutsu (121); One Life One Shot One Hit One Kill, Breaking, Awareness, Sword Drawing (122) |
-| Special Katas | 6 | Fortress Penetration, One Mind, Warrior Spirit, Five Principles, Windmill, Weapon Kata (122) |
+| Special Katas | 6 | Fortress Penetration, One Mind, Warrior Spirit, Five Principles, Windmill, Weapon Kata (122-123) |
 | Zenjoriki | 4 | Calm Minds (123); Karumi-Jutsu, Mind Walk, Vibrating Palm (124) |
 
 ## Game system
@@ -657,8 +657,27 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-sumo-to-thai` | `~799-ninjas-and-superspies-forms-sumo.sql`: 7 `martial_art_forms` rows, Sumo, Tae Kwon Do Karate, Tai-Chi Ch'uan, Taido, T'ang-Su Karate, Te and Thai Kick Boxing (p.103-108), this book's forms 25 to 31; the Rifts Tai-Chi skills row and the skill Kick Boxing not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-tien` | `~801-ninjas-and-superspies-forms-tien.sql`: 6 `martial_art_forms` rows, Tien-Hsueh, Wui Wing Chun, Wu Shu T'sung, Xing Chiao, Yu-Sool and Zanji Shinjinken-Ryu (p.108-113), this book's forms 32 to 37, the last; the Rifts Zanji skills row not touched; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-a` | `~813-ninjas-and-superspies-powers-a.sql`: 21 `martial_art_powers` rows, the seven Arts of Invisibility, seven Atemi Abilities and seven Body Hardening Exercises (p.114-117, 162), this book's powers 1 to 21 of 49 and the table's first rows; the Rifts Japan wordings in class `special_abilities` not touched; F210 to F212 filed; applied `--remote` before the merge |
+| 2026-12-24 | `pal/data/ninjas-and-superspies-powers-b` | `~820-ninjas-and-superspies-powers-b.sql`: 28 `martial_art_powers` rows, Chi Mastery 12, Martial Art Techniques 6, Special Katas 6 and Zenjoriki 4 (p.114, 118-124), this book's powers 22 to 49, the last; F215 and F216 filed; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the 28 powers of `~820` disagree with themselves or stay unclear**,
+stored as printed, for a later ruling:
+
+- Negative Chi skills are for evil alignments only in the p.114 list. Page 120
+  does not repeat it, and p.118 says negative Chi is not necessarily evil. The
+  rows follow the list.
+- Falling (p.121) states no damage for 50-60 ft, 360-400 ft or over 1,200 ft.
+- Dragon Chi's natural places add "3 or 6" points (p.119), and the example calls
+  one a six Chi place, so 3 there may be a total or an addition.
+- One Mind must be the first and only attack of the melee, and the next
+  paragraph lets the remaining attacks go on without bonuses (p.123). The row
+  takes the second.
+- Kaijutsu's range is 40 ft for every yell, and the Death Yell needs a victim
+  under 20 ft away (p.121-122). The row gives both.
+- Awareness (+6 initiative, +2 parry, +4 dodge) and Sword Drawing (+1 initiative
+  at levels 1, 3, 6, 9, 12 and 15) print permanent bonuses (p.122), so
+  `BOOK-INGEST-AUDIT.md` F212 reaches them as well as Body Hardening.
 
 **Where the 21 powers of `~813` disagree with themselves or stay unclear**,
 stored as printed, for a later ruling:
