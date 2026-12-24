@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); 17 of its 39 new martial art powers are in, Advanced Atemi and Advanced Chi Mastery (2026-12-24); the other 22 powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 17
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -291,8 +291,15 @@ trade of a power for a skill program, or the forms it shortens.
 
 ## Martial art powers by category — master list printed 149
 
-**No per-power Chi or other costs were extracted.** The descriptions print
-them once; an import reads them off the page (G2).
+**The survey extracted no per-power Chi or other costs.** The descriptions
+print them once; an import reads them off the page (G2).
+
+**In since 2026-12-24 (`~846`):** Advanced Atemi 7 and Advanced Chi Mastery
+9 + 1, every figure read off renders of 149-156. No name was held before, so no
+figure differs from production. No Advanced Atemi power prints a Chi cost.
+Activate Negative Chi has a row of its own for its cost and damage, though 155
+prints it as one use of Control Negative Chi (F222). Long-Distance Dim Mak is
+barred to good alignments (152), which the picker does not enforce (F211).
 
 | category | printed | new? | powers |
 |---|---|---|---|
@@ -309,6 +316,11 @@ them once; an import reads them off the page (G2).
 | Additional Martial Art Techniques | 159-161 | **NEW, 6** | Eight Horse Stomp, Light Body Climbing, Sword Chi Technique, Sung Chi, Shift Internal Organs, Vital Harmony |
 | Zenjoriki | — | N&S, not reprinted | 4 |
 | Additional Zenjoriki (Xian Chi) | 161-163 | **NEW, 3** | Discorporate, Mind Walk (expanded), Spirit Burst |
+
+**Corrected 2026-12-24:** the Demon Hunter exercises are 7, not 8. The text
+layer breaks "Ao Dah Jong" in two on the list (149); 156 prints it as number 1
+of 7. So the list has 38 new powers and the book 39 with Activate Negative Chi,
+wherever this survey says 39 and 40.
 
 39 on the list plus Activate Negative Chi: **40 new**. The 48 N&S powers the
 list names belong to the N&S survey; they are N&S's 49 less Evasion. Cache
@@ -557,7 +569,8 @@ What is deliberately left, with the reason for each:
 2. **G2. Chi spell and power costs.** Convert Chi to P.P.E. costs 1 P.P.E. or 6
    Chi, and Living Chi spells spend the caster's Chi on top of P.P.E.; the
    spells table carries P.P.E. only. The 35 mudra cost Chi alone (0-20,
-   103-104). The 40 new powers' costs were not extracted.
+   103-104). The 40 new powers' costs were not extracted by the survey; the
+   first 17 were on 2026-12-24.
 3. **G3. A frozen martial-art level.** The Antiquarian rolls a fixed form level
    once (49-52) and the Wu Shih's form stays at 3rd (67-68); neither
    advances. The creator advances a form with the class.
@@ -623,6 +636,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/mystic-china-forms-shih-ba-ban-to-triad` | `~808`: 3 `martial_art_forms` rows: Shih Ba Ban Wu Yi, Tong Lun and Triad Assassin (194-196, 200-203), the last of this book's 14 new forms; applied `--remote` before the merge; finding F207 filed |
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-a` | `~812`: a `variant_note` on 8 Ninjas & Superspies `martial_art_forms` rows, Bok Pai to Lee Kwan Choo (174-175, 177-182, 186-188), 8 of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-b` | `~823`: a `variant_note` on 7 Ninjas & Superspies `martial_art_forms` rows, Mien-Ch'uan to Tien-Hsueh (190-192, 196-200), the last of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
+| 2026-12-24 | `pal/data/mystic-china-powers-adv-atemi-chi` | `~846`: 17 `martial_art_powers` rows, the first of this book: Advanced Atemi 7 (150-152) and Advanced Chi Mastery 10 (153-156), 17 of its 39; applied `--remote` before the merge; finding F222 filed, F211 extended |
 
 ### What remains
 

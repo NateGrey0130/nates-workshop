@@ -9598,6 +9598,14 @@ choice is Nate's if the stricter rule was meant.
 while declined, a selfish character cannot take a power the book leaves open to
 him.
 
+**Extended 2026-12-24:** Mystic China's Long-Distance Dim Mak (printed 152) has
+the same bar, good alignments never, and fails the other way: nobody is refused.
+Its row in `apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql`
+says "Never used by good alignments", which has no "evil" in it, and the name
+match wants a name that starts with Dim Mak. Run 2026-12-24 with that row and an
+Advanced Atemi bucket: `powerRefusal` allows Principled, Scrupulous, Anarchist
+and Diabolic alike. The two bars proposed above would cover it.
+
 ### F212 - low - a martial art power has no bonuses column, so what Body Hardening adds never reaches the sheet
 
 Ninjas & Superspies' seven Body Hardening Exercises (printed 117) are mostly
@@ -9854,3 +9862,31 @@ not run.
 **Confidence:** high on the mechanism; low on whether one entry is worth it.
 **Ongoing cost:** while declined, the player rolls the animal by hand and adds
 half of it.
+
+### F222 - low - a martial art power cannot be marked as part of another, so Activate Negative Chi is offered as a pick of its own beside Control Negative Chi
+
+Mystic China (printed 155) prints Activate Negative Chi as the first of three
+uses of Control Negative Chi, with its own cost and damage, and its master list
+(printed 149, read 2026-12-24) does not name it.
+`apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql` gives it
+a row, category `advanced_chi_mastery`, so that the figures are held, and says
+in the description that it is not a separate choice.
+
+Run 2026-12-24 with the shipped rows, a Diabolic character and an Advanced Chi
+Mastery bucket: `powerRefusal` in `apps/character-creator/js/martial-forms.js`
+allows both. A player can spend a second pick on a use he already has, or take
+the one use alone. A `martial_art_powers` row (`db/schema.sql`) has no column
+naming a parent. The `automatic` polarity is not a substitute: it would grant
+the use to every character whose form opens the category.
+
+**Proposal:** a nullable `part_of` column holding the parent power's name;
+`powerRefusal` refuses such a row and names the parent, and one data script
+fills this one. The cheaper option is to drop the row, since the parent's
+description could carry the cost and damage. **Posture:** one column and one
+reader, or one data script; it refuses a pick now allowed. **Evidence:** the
+function and the run; not driven in a browser. Whether the book's other 22 new
+powers have the same shape was **not checked**.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a
+column. **Ongoing cost:** while declined, only the row's description warns the
+player off a wasted pick.
