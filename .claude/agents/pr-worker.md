@@ -174,8 +174,13 @@ return before `smoke`, `menus` and `regression` are all listed. Re-run it until
 all three required checks appear, then let it run to the end. **A row
 with D1 files applies them now**, on green and not before:
 `node scripts/d1-apply.mjs --remote <files>` refuses until the checks have
-passed. Put the `restore point` line it prints in your report. A refused or
-failed apply is `STOPPED`. **Green, with any D1 applied,
+passed. **Send it as one plain command and nothing else in the call**: every
+path written out, no `{a,b}` or `$(...)`, no `cd` before it, no `>`, `|`, `;`
+or `&&` after it. The allow rule is for that spelling only, and any other goes
+to the auto mode classifier, which refused six such applies on 2026-12-23 and
+none of the 19 plain ones. Long output is saved to a file the result names:
+read that in a second call. Put the `restore point` line it prints in your
+report. A refused or failed apply is `STOPPED`. **Green, with any D1 applied,
 ends the row as `READY`, at once.** Do not run `pr-landed.mjs --wait` or
 `drift-check.mjs` after it: both read a merge that has not happened.
 
