@@ -4,13 +4,13 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~802-beyond-the-supernatural-psionic-costs-76-83.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~806-beyond-the-supernatural-psionic-costs-76-83.sql
 --
 -- Every figure was read off a render, folios confirmed (a two-up scan: printed
 -- F is cache p(floor(F/2)+1)). Diffed against production on 2026-12-23
 -- (catalog-diff.mjs --remote --table psionic_powers --compare isp): 30 of the
 -- 32 names match and none disagrees on the number. Impervious to Fire/Heat
--- (p.80) is the held Impervious to Fire, and Suggestion (Hypnosis) is ~801.
+-- (p.80) is the held Impervious to Fire, and Suggestion (Hypnosis) is ~805.
 --
 -- Five powers print a variable cost where the held row has a bare number and
 -- no isp_note. Each gets this game's row: isp the minimum, isp_note the
@@ -70,4 +70,4 @@ SELECT 'five psionic schedules written' AS assertion, count(*) AS got, 5 AS want
      OR (power_name = 'Total Recall' AND isp = 2));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~802-beyond-the-supernatural-psionic-costs-76-83.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~806-beyond-the-supernatural-psionic-costs-76-83.sql');

@@ -3768,7 +3768,7 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 // and that file sorts after both untags, so a rebuild keeps the tag.
 //
 // Beyond the Supernatural (1st edition) joined on 2026-12-23: a game of its
-// own, so its Suggestion (Hypnosis) (~801-beyond-the-supernatural-suggestion.sql)
+// own, so its Suggestion (Hypnosis) (~805-beyond-the-supernatural-suggestion.sql)
 // carries beyond-the-supernatural, and that file sorts after both untags too.
 //
 // A book this list does not name is expected to hold NULL, which is also what a

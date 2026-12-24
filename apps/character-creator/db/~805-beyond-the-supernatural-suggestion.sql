@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~801-beyond-the-supernatural-suggestion.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~805-beyond-the-supernatural-suggestion.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -26,4 +26,4 @@ SELECT 'all 1 psionic_powers rows are in' AS assertion, count(*) AS got, 1 AS wa
   FROM psionic_powers WHERE name IN ('Suggestion (Hypnosis)') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~801-beyond-the-supernatural-suggestion.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~805-beyond-the-supernatural-suggestion.sql');

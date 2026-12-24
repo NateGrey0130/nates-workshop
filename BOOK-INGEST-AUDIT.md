@@ -9308,7 +9308,7 @@ Beyond the Supernatural (1st edition) prints Suggestion (Hypnosis) twice: 2
 I.S.P. per idea on the Sensitive list (printed 90) and 4 on the Healer list
 (printed 78). `psionic_powers.name` is UNIQUE and holds one `category` and one
 `isp`, and `psionic_system_costs` is keyed on power and game. So
-`apps/character-creator/db/~801-beyond-the-supernatural-suggestion.sql` (branch
+`apps/character-creator/db/~805-beyond-the-supernatural-suggestion.sql` (branch
 `pal/data/beyond-the-supernatural-psionics-76-83`) files it as Sensitive at 2,
 with the other price in `isp_note`. A class offered the Healer list by category
 is not offered it at all, and one that names it pays 2.
