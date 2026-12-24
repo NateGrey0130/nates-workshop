@@ -9014,6 +9014,26 @@ rest are not, and each row offers every pick across all three categories. Tae
 Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
 a note.
 
+Five of the last six meet it
+(`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`,
+printed 108-113); Wu Shu T'sung does not. Wui Wing Chun opens Chi Mastery at
+level 3 only and adds a Zenjoriki Power at 13. Xing Chiao opens Chi Mastery at 5
+and 11. Yu-Sool adds a Zenjoriki Power at 15 and bars Weapon Katas from its
+level 1 picks. Zanji opens Chi Mastery and Special Katas at 3, 7 and 11, where it
+closes Martial Art Techniques, which the row still offers, and adds a Zenjoriki
+Power at 15. Tien-Hsueh is open too wide: one of its four level 1 picks and
+those of 5, 10 and 13 are Zenjoriki and the rest are not, and the row offers
+every pick across all four categories.
+
+**Three of Mystic China's next four forms meet it, 2026-12-23**
+(`apps/character-creator/db/~802-mystic-china-forms-b.sql`, printed 185-194).
+Liang Hsiung opens Martial Art Techniques at levels 12 and 15 only. Hsing-I
+narrows after level 1 to Chi Mastery or a Chi Kata, so its row, which still
+offers the other Special Katas, is open too wide; it adds a Zenjoriki Power at
+15 and is granted Hua Chin by name. Shan Tung's two level 1 picks are one Chi
+Mastery and one Technique, and the row offers two across both. Pao Chih does not
+meet it.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9042,6 +9062,13 @@ rows, read 2026-12-23; no level-up was run.
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
 
+**Counted in the core game, 2026-12-23.** With all 37 Ninjas & Superspies forms
+in, 16 carry the doubling as a level note, by a wording search of the rows;
+five of them are in
+`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`
+(Tien-Hsueh 4, 8 and 15; Wui Wing Chun 9 and 15; Xing Chiao 8 and 15; Yu-Sool 7
+and 14; Zanji 9).
+
 **Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
 existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
 notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
@@ -9056,6 +9083,13 @@ Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
 Three more (printed 103-106), in
 `apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
 level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
+Two more from Mystic China (printed 185-193), in
+`apps/character-creator/db/~802-mystic-china-forms-b.sql`: Hsing-I at level 10
+and Pao Chih at 11.
+
+**A flat pool gain at a later level is lost the same way.** That file also holds
+Hsing-I's +5 S.D.C. at level 6 and Shan Tung's +10 Chi at 8 as notes, because
+a level entry's pools are not read.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
@@ -9272,3 +9306,91 @@ other classes print such a pick was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, such a class needs a variant
 per option, or the player raises the skill by hand.
+
+### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
+
+Beyond the Supernatural (1st edition), printed 77, describes Induce Pain at 2
+I.S.P. per minute, the price and name of a row already held.
+`psionic_powers.system` holds one game or none, and that row says `nightbane`.
+The wizard's `inSystem` (`apps/character-creator/app.js`) and the `keep` filter
+in `loadPowerCatalog`
+(`functions/api/character-creator/_lib/power-picks.js`) both drop a row whose
+game is neither the character's nor empty. `ALSO_SEES` in
+`apps/character-creator/js/class-keys.js` lets this game see Nightbane's gear
+and creatures, and its comment says powers are not included.
+
+`loadPowerCatalog`, run 2026-12-23 with that row stubbed in: 1 power for
+`nightbane`, 0 for `beyond-the-supernatural`. The name is UNIQUE, so a second
+row under the same name is not possible, and a `psionic_system_costs` row
+changes a price, not who is offered the power.
+
+**Proposal:** none chosen. Either (a) `psionic_powers.system` becomes a list, as
+`skills.systems` is; (b) powers read `ALSO_SEES`, which would also offer every
+Heroes Unlimited and Nightbane power to three games; or (c) the tag is cleared,
+which offers the power to every game, Rifts included. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the two filters and
+the run above; the wizard was not opened. The survey counts 3 Nightbane rows
+among this book's powers; the other two were **not checked** here.
+
+**Confidence:** high on the mechanism; low on which option is right.
+**Ongoing cost:** while open, a Beyond the Supernatural character cannot pick a
+power the book prints.
+
+### F204 - low - a psychic power priced by the list it is taken from has one price, so Beyond the Supernatural's Suggestion (Hypnosis) costs a Healer 2 where the book says 4
+
+Beyond the Supernatural (1st edition) prints Suggestion (Hypnosis) twice: 2
+I.S.P. per idea on the Sensitive list (printed 90) and 4 on the Healer list
+(printed 78). `psionic_powers.name` is UNIQUE and holds one `category` and one
+`isp`, and `psionic_system_costs` is keyed on power and game. So
+`apps/character-creator/db/~805-beyond-the-supernatural-suggestion.sql` (branch
+`pal/data/beyond-the-supernatural-psionics-76-83`) files it as Sensitive at 2,
+with the other price in `isp_note`. A class offered the Healer list by category
+is not offered it at all, and one that names it pays 2.
+
+Nightbane prints the same split, held as a note on its Hypnotic Suggestion
+price (`apps/character-creator/db/zzzzzzzzzzzzzzzz-f102-per-system-wp-isp.sql`).
+`F184` is the same shape for a skill. Death Trance may be a third case: it is 1
+as a Physical power (printed 78), and the survey reads 2 elsewhere in the book,
+which was **not re-read** for this finding.
+
+**Proposal:** none to build now. If wanted, a `category` in the key of
+`psionic_system_costs`, empty for every row held today, read where a pick knows
+which list it came from. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the schema and the script, read 2026-12-23;
+reasoned from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Healer's player reads the note and spends the
+extra 2 by hand.
+
+### F205 - low - a race cannot add or take a percentage on a named skill, so the Flint People's -30% to four skills is left to the player
+
+Nightlands (Nightbane World Book Two, printed 101) gives the Flint People -30%
+to swim, climb, acrobatics and gymnastics, whichever occupation teaches them. A
+class can put a `base` or a `bonus` only on a skill or category it offers
+itself. A variant's `skill_overrides` restates a skill its parent grants, and
+`occ_skill_penalty` is one figure over all the O.C.C. skills
+(`apps/character-creator/js/parser.js`). No key reaches a named skill that comes
+from the other half of a pairing.
+
+`apps/character-creator/db/add-nb-flint-people-class.sql` (branch
+`pal/data/nightbane-nightlands-classes-a`) says it in `side_effects`. It is not
+the first: a wording search of the racial `add-*-class.sql` scripts (2026-12-23)
+shows the same shape in prose on `klied` and `nikari` (-20% to Swimming and
+Prowl) and `aardan-tek` (-10% to swimming skills).
+The search can miss others, and the scripts may
+since have been corrected in production, which was **not read**. `F138` met the
+bonus side, where `felinoid`'s +10% to Climbing and Acrobatics stayed prose for
+the same reason.
+
+**Proposal:** a class key listing `{ name, percent }`, applied once to a held
+skill of that name where the wizard and the level-up settle its percentage, as
+`withIqBonus` in `apps/character-creator/js/leveling.js` applies I.Q., and
+recorded on the row so the sheet can explain the number. Then one data script
+moves the flat ones, each read against its own page. **Posture:** a shape and its
+readers; no schema, no new gate. **Evidence:** the functions and scripts named
+above, read and not driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more key to carry through a pairing; while declined, the player subtracts
+the figure by hand, as the class tells him.

@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); the first seven of its 14 new martial art forms, An Yin to Hsien Hsia, are in (2026-12-23); the other seven forms, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); 11 of its 14 new martial art forms, An Yin to Shan Tung, are in (2026-12-23); the other three forms, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 7
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 11
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -190,14 +190,14 @@ revisions.** "Catalog" is production on 2026-12-20.
 | Gui Long Kung Fu (Dragon Spirit) | 182-183 | 3 | new | in, 2026-12-23 |
 | Han Yu Kung Fu (Chi Katas) | 183-184 | 2 | new | in, 2026-12-23 |
 | Hsien Hsia Kung Fu (Immortality) | 184-185 | 1 | new | in, 2026-12-23 |
-| Hsing-I Kung Fu (Mind Shaping) | 185-186 | 2 | new | missing |
+| Hsing-I Kung Fu (Mind Shaping) | 185-186 | 2 | new | in, 2026-12-23 |
 | Kuo-Ch'uan Kung Fu (Dog Boxing) | 186-187 | 2 | N&S, light: Demon Hunter at level picks | China 2 `Hand to Hand: Dog Boxing Kung Fu (Kuo-Ch'uan)` |
 | Lee Kwan Choo (Non-Violent) | 187-188 | 1 | N&S, light | missing |
-| Liang Hsiung Kung Fu (Demon Combat) | 188-190 | 3 | new | missing; **not** Lemuria's `Hand to Hand: Demon Combat`, a different form sharing the subtitle |
+| Liang Hsiung Kung Fu (Demon Combat) | 188-190 | 3 | new | in, 2026-12-23; **not** Lemuria's `Hand to Hand: Demon Combat`, a different form sharing the subtitle |
 | Mien-Ch'uan Kung Fu (Cotton Fist) | 190-191 | 1 | N&S, light | missing |
 | Monkey Style Kung Fu (Monkey Katas) | 191-192 | 2 | N&S, light | China 2 `Hand to Hand: Monkey Style Kung Fu (Tai Sing Pek Kwar)` |
-| Pao Chih (Animus Development) | 192-193 | 1 | new | missing |
-| Shan Tung Kung Fu (Black Tiger) | 193-194 | 2 | new | missing |
+| Pao Chih (Animus Development) | 192-193 | 1 | new | in, 2026-12-23 |
+| Shan Tung Kung Fu (Black Tiger) | 193-194 | 2 | new | in, 2026-12-23 |
 | Shih Ba Ban Wu Yi (Eighteen Weapons) | 194-196 | 3 | new | China 2 `Hand to Hand: Eighteen Weapons Kung Fu (Shih Ba Ban Wu Yi)` |
 | Pao Pat Mei Kung Fu (Leopard Style) | 196-197 | 3 | N&S, light | missing |
 | Shao-Lin Kung Fu (Classic Style) | 197 | 3 | N&S, light: Chi Katas and Demon Hunter added | China 2 `Hand to Hand: Shao-Lin Kung Fu` |
@@ -227,6 +227,15 @@ form's name; until then Chao Ta has none of its own katas to pick.
 What the rows cannot carry: Mudra picks, powers a form names outright, and a
 category that opens at a later level (`BOOK-INGEST-AUDIT` `F194`); and Chi
 doubled at a later level (`F195`). All of it is in each row's level notes.
+
+**What the next four rows settled (2026-12-23, off renders).** Two readings
+were chosen. Pao Chih's level 1 can be read as three picks with the Animus among
+them; the row grants the Animus, on which every later level builds, and counts
+three Chi Mastery picks beside it (192-193). Hsing-I's Crane Fist bonuses at
+level 14 are stored as printed, in the level's note, though the form has no
+Crane Fist (186). Hua Chin is in the Hsing-I row, not a power row. A later
+level's flat pool gain (Hsing-I +5 S.D.C. at 6, Shan Tung +10 Chi at 8) is a
+note as well (`F195`).
 
 ## Martial art powers by category — master list printed 149
 
@@ -558,6 +567,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/ninjas-and-superspies-survey` | cache built (210 pp, text layer); `mystic-china` registered in `books.json`; survey written; offset +1 verified by folio |
 | 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` figures, 3 of them citing this book (Begging replaces the Ninjas & Superspies row; Fasting is the same 54/4 there, so that row keeps its citation); both applied `--remote` before the merge; findings F184, F185 filed |
 | 2026-12-23 | `pal/data/mystic-china-forms-an-yin-to-hsien-hsia` | `~773`: 7 `martial_art_forms` rows, the first of any book: An Yin, Ba Gua, Bak Mei, Chao Ta, Gui Long, Han Yu and Hsien Hsia (171-177, 182-185); applied `--remote` before the merge; findings F194, F195 filed |
+| 2026-12-23 | `pal/data/mystic-china-forms-hsing-i-to-shan-tung` | `~802`: 4 `martial_art_forms` rows: Hsing-I, Liang Hsiung, Pao Chih and Shan Tung (185-186, 188-190, 192-194), 11 of this book's 14; applied `--remote` before the merge; F194 and F195 extended |
 
 ### What remains
 
