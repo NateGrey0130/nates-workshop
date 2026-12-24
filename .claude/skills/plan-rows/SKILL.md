@@ -89,6 +89,14 @@ other fact lives in a pull request. The measurement behind this is in
    local branch: confirm `git ls-remote --heads origin <branch>` shows the
    commit it names, then `git branch -D <branch>`, so the shipping row's
    `checkout -b` does not find the name taken.
+   **An extraction brief carries two marks, and both are needed**: a title
+   ending `(extract)`, and this line, word for word up to the full stop:
+   ```
+End: commit and push the branch, open NO pull request, apply nothing --remote.
+   ```
+   `plan-tick.mjs` reads them (`laneOf`) to run the row beside other plans.
+   With either one missing, the row waits for the shipping lane, which is slow
+   and safe. Never put them on a row that changes code or schema.
 7. **A survey row is not written for a book that is already surveyed.** After
    `git fetch origin`, check `origin/main`, not a stale tree: run
    `git show origin/main:apps/character-creator/docs/surveys/<slug>.md`
@@ -171,9 +179,22 @@ for the idle time between drivers; the option he did not take was keeping
 planning session may call `mcp__scheduled-tasks__run_scheduled_task` on
 `plan-driver`; a refusal there is not a stop, since the next tick comes
 anyway. It is not a reason to type the tick's prompt into a session by hand
-either, or to drive the chain from the planning session. One plan is driven
-at a time (Nate, 2026-11-21; the option he did not take was one driver per
-group): a tick takes the first plan that needs it.
+either, or to drive the chain from the planning session.
+
+**Two lanes** (Nate, 2026-12-23, replacing "one row at a time" of 2026-11-21;
+the option he did not take was keeping one plan at a time):
+
+- **The extraction lane** holds up to four rows at once, each on its own plan
+  (`MAX_EXTRACTIONS` in `.claude/scripts/plan-tick-lib.mjs`). Only a row whose
+  brief carries both marks (*Before a brief is written* 6) goes here.
+- **The shipping lane** holds one row across every plan: every other row, and
+  every `MERGE-FIRST` and `ADVANCE`. A shipping row writes production before
+  its merge, so a second one would fail the first one's drift check.
+
+One plan never has two drivers, and one session holds the shipping lane alone,
+or extraction rows only. Several runs of `plan-driver` can be in progress, but
+how many the app allows is not documented (`reference/why.md`), so the lanes
+do not wait for one run each: **one run takes every free extraction place.**
 
 The driver's model is whatever the task's edit form holds, and only Nate
 sets it. The Sonnet driver is a trial (Nate, 2026-10-22; the option he did
@@ -192,20 +213,23 @@ that opens a brief or a book cache is planning in the context every later
 row pays for. **One tick:**
 
 1. `node .claude/scripts/plan-tick.mjs` prints one line per armed plan,
-   `<plan>: <VERDICT> <detail>`; the verdicts and their order are in
+   `<plan>: <VERDICT> <detail>`, those that can be claimed first, in the order
+   to take them, each ending `[shipping lane]` or `[extraction lane]`; the verdicts and their order are in
    `.claude/scripts/plan-tick-lib.mjs`. Only an armed plan is printed, so
-   every verdict below is on an armed plan. Take the first plan whose
-   verdict is `MERGE-FIRST`, `DRIVE`, `ADVANCE` or `RESUME`, the four that
-   can be claimed. If none is, and a plan reads `DONE`, run the `DONE`
+   every verdict below is on an armed plan. Only `MERGE-FIRST`, `DRIVE`,
+   `ADVANCE` and `RESUME` can be claimed. **When the first line is
+   `[shipping lane]`, take that one plan and nothing else. When it is
+   `[extraction lane]`, take every `[extraction lane]` plan**, in the order
+   printed, until a claim is refused. If none can be claimed, and a plan reads `DONE`, run the `DONE`
    clean-up for it (below): a driver died between writing `DONE` and
    disarming the plan. Otherwise end in one line and start nothing:
-   - `LIVE`: a driver is working that plan (its lock, a worktree, its
+   - `LIVE`: a driver is working that plan (its lock, its own session's
      transcript, or a required check pending).
-   - `WAIT <plan> is live`: another plan's driver is working, and one plan is
-     driven at a time.
+   - `WAIT <plan> holds the shipping lane`: another plan is shipping.
+   - `WAIT 4 extraction rows are live`: every extraction place is taken.
    - `WAIT <plan> merges first`: another plan's pull request is
      `MERGE-FIRST`, its D1 already in production, so it is merged before any
-     other plan moves: a merge here would fail its drift check on that plan's
+     other plan ships: a merge here would fail its drift check on that plan's
      rows (2026-12-10, when one failed merge stopped two other plans that
      way). A tick takes that plan.
    - `BLOCKED`: a person reads it. When that plan's `state.md` still begins
@@ -222,8 +246,10 @@ row pays for. **One tick:**
      instead, the count kept in `unknown.count` beside `armed`, and that
      `STOP` is written like any other.
    - nothing armed (`plan-tick: no plan is armed`).
-2. `node .claude/scripts/plan-tick.mjs --claim <plan>`. Exit 1 means
-   another driver got there first, or the verdict moved: end in one line.
+2. `node .claude/scripts/plan-tick.mjs --claim <plan>`, once per plan taken.
+   Exit 1 means another driver got there first, the lane is full, or the
+   verdict moved: go on with the plans already claimed, or with none, end in
+   one line.
    Exit 0 prints `pass --owner <id> to --heartbeat and --release`: **keep
    that id**, since every later lock call in this tick passes it, and one
    with another id, or none, is refused.
@@ -231,7 +257,7 @@ row pays for. **One tick:**
    - `MERGE-FIRST #<n>`: a green pull request no worker reported to this
      tick. First `node .claude/scripts/pr-d1-applied.mjs <n>`, on its own:
      exit 0 (it prints `D1 APPLIED` or `NO D1 FILES`) and only then merge it
-     by the four steps below, write `state.md`, and carry on with the plan.
+     by the four steps below, write `state.md`, and go to step 5.
      `D1 NOT APPLIED` is *A green row whose D1 is not applied* below. Any
      other exit is stop 3 of *The stops*.
    - `DRIVE row <id>`: spawn the row. A detail naming an open pull request
@@ -243,7 +269,7 @@ row pays for. **One tick:**
      `state.md`. **Never merge it again and never drive the row again.** Run
      the merge's steps 2 to 6 for `#<n>` (step 1 is done), replace
      `state.md` whole with `NEXT: row <m>` (or `DONE`) and the row as
-     `MERGED #<n>` by an earlier driver, and carry on with the plan.
+     `MERGED #<n>` by an earlier driver, and go to step 5.
    - `RESUME row <id> (<branch> <commit>, <cause>) as attempt <n>`, or
      `(nothing pushed, <cause>)`: a worker stopped and wrote `STOPPED:`, and
      this is its one resume. Append `From row <id>: attempt <n>` to the
@@ -253,11 +279,19 @@ row pays for. **One tick:**
      below, leave `state.md` as the worker wrote it (its `Resume:` line is
      what the new worker merges from), and spawn the row.
 4. `node .claude/scripts/plan-tick.mjs --heartbeat <plan> --owner <id>`
-   before every spawn and after every return, so a later tick reads the lock
-   as live.
-5. `node .claude/scripts/plan-tick.mjs --release <plan> --owner <id>` at
-   every stop, at `DONE`, and at the budget line (below), before the closing
-   message.
+   before every spawn, after every return and before every merge, once per
+   plan held. **Exit 1 means this tick has lost the plan**: another driver has
+   its place, and the lock is gone, so there is nothing to release. Do not spawn, merge or write `state.md` for it, do not claim it
+   back over that driver, and name it in the closing message. A pull request
+   left open and green is found by a later tick as `MERGE-FIRST`.
+5. **A claim is for one row.** When the row is done (merged, its `state.md`
+   written; or `PUSHED` and read a second time, below; or `DROPPED`),
+   `node .claude/scripts/plan-tick.mjs --release <plan> --owner <id>`, for
+   every plan held, then go to step 1 and take what it prints. **Never go
+   straight on to the plan's next row**: it may need the other lane, and in the
+   shipping lane a finished draft of another plan may have waited longer. The
+   tick ends when step 1 has nothing to claim, at a stop with no other plan
+   to take, or at the budget line, always released first.
 
 **Reading the plan again mid-tick.** A bare `plan-tick.mjs` run while this
 tick holds the lock prints `LIVE` for its own lock, so it says nothing new.
@@ -265,10 +299,13 @@ When a step below says to go by the script, it is three calls:
 `--release <plan> --owner <id>`, the bare run, then step 1 again on what it
 prints, a fresh `--claim` included (a new owner id, kept as before).
 
-One row is one spawn, in the foreground:
+One row is one spawn, in the foreground. **Extraction rows claimed together
+are spawned together, one `Agent` call each in ONE message**, and the tick goes
+on when all have returned:
 
 ```
 Agent  subagent_type: pr-worker   run_in_background: false
+description: <plan> row <id>
 prompt:
   State file: <absolute path to state.md>
   Row brief:  <absolute path to rows\<id>.md>
@@ -280,10 +317,12 @@ pull request against the agent file; a fact about a row belongs in its brief.
 **A worker return with no outcome line is not a stop**: read the plan again
 (above) and go by its verdict for the plan.
 
-After each return, read `state.md` again and go by it. `MERGED`, `DROPPED`
-or `PUSHED` (an extraction row, *Before a brief is written* 6) with a
-`NEXT:` line: spawn that row, a `PUSHED` one only after *A second reader
-before the shipping row* below. A report that begins `STOPPED`, unless it is
+After each return, read `state.md` again and go by it. `DROPPED`, or
+`PUSHED` (an extraction row, *Before a brief is written* 6) once *A second
+reader before the shipping row* below has run, with a `NEXT:` line: the row is
+done (step 5). **An extraction-lane driver never merges, never applies
+`--remote` and never pulls `main`**; a worker that reports `READY` there has
+its lines written to `state.md`, and the shipping lane merges it. A report that begins `STOPPED`, unless it is
 one of the two below that the driver handles from the report (a capped row
 with only the CI wait left, and a row that outgrew its brief): read the plan
 again, which prints `RESUME` for a first stop and `BLOCKED` for a second
@@ -296,8 +335,10 @@ writes them.
 
 **A second reader before the shipping row.** The required checks cannot tell
 whether a number is the book's, and the shipping row writes production. So
-after a `PUSHED` return, spawn `book-reconcile` once per slice on the report's
-`Reconcile:` line, up to four at once in one message, in the foreground:
+after a `PUSHED` return, **still under that plan's extraction lock**, so that
+nobody ships the draft unread, spawn `book-reconcile` once per slice on the
+report's `Reconcile:` line, up to four at once in one message, in the
+foreground:
 
 ```
 Agent  subagent_type: book-reconcile   run_in_background: false
@@ -317,7 +358,7 @@ verdict. Do not judge one yourself. **None of this is a stop**: a slice that
 failed or came back unfinished is appended as `From row <id>: not read a second
 time: <folios>` and named in the closing message. `Reconcile: none` skips it. A
 `PUSHED` report with no `Reconcile:` line is a line in the closing message, and
-the row is spawned.
+the row is done all the same.
 
 **A `READY` row and a `MERGE-FIRST` row are the rows the driver merges, and
 nothing else.** No word from Nate is needed in the session:
@@ -386,7 +427,8 @@ goes on.
    the `--port` in its command line, then unlink every junction the
    reparse-point scan names, then `git worktree remove <its path>`, then
    `git branch -D <the row's branch>` (capital `D`, since local `main` may be
-   behind). Its closing-message line is `worktree <path>: removed`, or
+   behind). **Only the tree holding this row's branch**: the others may have
+   another lane's worker in them now. Its closing-message line is `worktree <path>: removed`, or
    `refused: <the call and its message>`, or `failed: <what it printed>`.
 6. **Refresh the Plan Board**, https://claude.ai/artifact/RNdwDDxNnP9A7m9F5tNyfF.
    `node .claude/scripts/plan-board.mjs --export <a scratchpad dir>` writes
@@ -401,7 +443,7 @@ goes on.
    `no tool: <the name ToolSearch did not find>`, or `failed: <what it printed>`.
 
 Then replace `state.md` whole, with the `NEXT:` line from the report first and
-the row as `MERGED` by the driver, and spawn the next row. A refusal is not a
+the row as `MERGED` by the driver, and go to step 5 of *One tick*. A refusal is not a
 request for Nate's word: if a call in steps 1 to 3 is refused or fails, stop
 (*The stops* below, stop 2), except `pr-merge.mjs` exiting 3, which leaves
 the row `READY` as step 1 says. In step 4 a migration that fails is stop 6, and
@@ -420,11 +462,17 @@ message. Five things, in order, none of them a stop either:
    the id to pass. A refused release is one line;
 2. step 6 once more, so the board shows the plan finished;
 3. the `worktree` skill's reparse-point scan over every worktree the plan's
-   rows left, removing each as in step 5;
+   rows left, removing each as in step 5. A tree is this plan's only when it
+   holds a branch a brief of this plan names, or is detached at a commit on one
+   (`git branch -r --contains <commit>`). **Leave every other tree, and one you
+   cannot place, and name it**: another lane may be working in it;
 4. **archive this plan's finished driver sessions**:
    `mcp__scheduled-tasks__list_task_runs` on `plan-driver`, and
    `mcp__ccd_session_mgmt__archive_session` for each run since the armed time
-   that succeeded, never the run doing it. Load both with `ToolSearch`;
+   whose status is `succeeded` and whose last activity is over 30 minutes
+   old, never the run doing it. A run that is `running`, `needs_input` or
+   `not_connected` may be another lane's driver: leave it. Load both with
+   `ToolSearch`;
 5. **if no plan is still armed** (a bare `plan-tick.mjs` prints
    `plan-tick: no plan is armed`), leave the `plan-driver` task disabled:
    `mcp__scheduled-tasks__update_scheduled_task` on `plan-driver` with it
@@ -480,8 +528,9 @@ each claim it carries forward against the code that day, writes the new
 briefs (`9a`, `9b`, … under *What a brief carries*; the first resumes the
 pushed branch and commit, the last takes the old row's `Next row:`, the old
 brief stays), and returns the ids and the resume point and nothing else.
-The driver then replaces `state.md` whole with a `NEXT:` line naming the
-first new row, and spawns it. Nate is not asked (his ruling, 2026-10-15: a
+An extraction row splits into extraction rows, each with both marks. The driver
+then replaces `state.md` whole with a `NEXT:` line naming the first new row,
+and goes to step 5. Nate is not asked (his ruling, 2026-10-15: a
 row that stops at the cap with its work pushed is resumed without asking
 him; the option he did not take was a stop at every cap). The split is told
 to him in the closing message. One thing is the driver's before that spawn:
@@ -560,8 +609,8 @@ neither the brief nor the code.
 It arrives as the UserPromptSubmit line (`session-budget: context is …,
 past 200k`), or as the post-merge line (`session-budget: a PR just merged
 and this session holds …`) once the figure it prints is 150k or more. Then
-the driver finishes the row in hand, replaces `state.md` whole, runs
-`--release <plan> --owner <id>`, writes its closing message and ends. It starts no
+the driver finishes the row or rows in hand, replaces `state.md` whole, runs
+`--release <plan> --owner <id>` for each plan held, writes its closing message and ends. It starts no
 session: the next tick picks the plan up, and needs no word from Nate,
 since the allow rule above is what lets it merge. The post-merge line fires
 from 150k (`WARN_AT` in `.claude/hooks/session-budget.mjs`), so below that a
