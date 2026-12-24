@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; the Talents, Morphus tables, education packages and NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-23; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; the first six of the 12 education packages (printed 60-63) are in; the other six packages, the Talents, Morphus tables and NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-23; surveyed 2026-12-20)
 
-**Rows citing this book:** skills 3, skill_system_bases 4
+**Rows citing this book:** classes 6, skills 3, skill_system_bases 4
 
 Slug `nightbane-survival-guide`. Cached 2026-12-20 from
 `Nightbane - Sourcebook 1 - Survival Guide.pdf`, 162 PDF pages, **text layer**.
@@ -171,6 +171,19 @@ held sawed-off and police shotguns are specific named models from other books.
 The cybermagic implants, the Echelon chamber and the Scarab Armband are new and
 belong to NPCs.
 
+**Education packages, readings to rule on later** (2026-12-23; each is also in
+the class's `extraction_notes`):
+
+| package | page | the page prints | stored as |
+|---|---|---|---|
+| Street Thug | 61 | "Body Building, Wrestling or Boxing (pick one)" | Body Building, plus one of Wrestling or Boxing; it can equally mean one of all three |
+| Associate and Bachelor Degree | 62 | three special training skills at +10% / +20% | the training bonus replaces the category's own bonus and is not added to it |
+| First Responder | 62-63 | +20% after "two Pilot ... and two from Medical or Technical" | +20% on the two Medical or Technical picks only |
+| First Responder | 62-63 | Espionage and some modern weapons for law enforcement only | offered to the whole package, the condition in a note |
+
+The experience ladder, starting cash and free Talents are not printed with the
+packages; they are copied from the core `nb-package-basic`.
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
@@ -180,7 +193,11 @@ The survey itself extracted nothing; the ledger says what is in. In order:
 2. 28 Morphus tables (252 rows), once the replacement question is settled.
 3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
    the `nightbane` tag on the 39 held reprints.
-4. The 12 education packages, once the package question is settled.
+4. The 12 education packages. **Six done 2026-12-23** (01-40% of the table,
+   printed 60-63): Street Schooled, Street Thug, High School Educated,
+   Associate Degree, Bachelor Degree, Rescue/First Responder. The other six are
+   to come, and `nb-nightbane` does not name any of the twelve in its
+   `occ_restrictions` yet, so no character can take one until it does.
 5. 5 NPC stat blocks to `notable_npcs`, with Balashi's Scarab Armband and
    Heron's implants riding with them.
 
@@ -225,6 +242,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
 | 2026-12-23 | `pal/data/nightbane-survival-guide-skills` | 3 new skills (Netwise, Construction, Lore: Factions; `~777`); 39 held skills tagged `nightbane`, 4 `skill_system_bases` rows and a redirect for the Boats spelling (`~778`). Catalog skills 576 to 579. Applied `--remote` first. No app gap found. |
+| 2026-12-23 | `pal/data/nightbane-survival-guide-packages-a` | 6 education packages as package O.C.C.s, printed 60-63 (`add-nb-package-street-schooled`, `-street-thug`, `-high-school`, `-associates`, `-bachelors`, `-first-responder`). Classes from this book 0 to 6. Applied `--remote` before the merge. No app gap found. |
 
 ### What remains
 
