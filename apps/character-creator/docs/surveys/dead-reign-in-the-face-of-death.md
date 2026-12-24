@@ -1,6 +1,6 @@
 # Dead Reign Sourcebook 7: In the Face of Death — survey
 
-**Status:** `importing` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), and the 7 predator archetypes are variants of the core Survivor (2026-12-24), and the 4 NPC villain templates are notable NPCs (2026-12-24). System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `imported` — a city-survival sourcebook: 8 skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) with 19 super abilities, a villain Survivor variant with 7 predator archetypes and 4 NPC villain templates, kids-as-characters rules, 7 XP ladders, 32 traps and barriers and a cross-book Reference Guide; the four new skills, Military Fortification's Dead Reign base, the 19 super abilities and all four O.C.C.s are in (2026-12-22), and the 7 predator archetypes are variants of the core Survivor (2026-12-24), and the 4 NPC villain templates are notable NPCs (2026-12-24), and the ladders for the five Endless Dead O.C.C.s are on those classes (2026-12-24); what was left out on purpose is under *What remains*. System `dead-reign`. (surveyed 2026-12-20)
 
 **Rows citing this book:** classes 4, skills 4, skill_system_bases 1, super_abilities 19, notable_npcs 4
 
@@ -356,7 +356,7 @@ Left, with the reason:
   `dead-reign-graveyard-earth.md` records).
 - The Reference Guide: an index to other books, used to route their imports.
 - Structure S.D.C., trap, medicine and fuel rules: GM prose.
-- The XP ladders for the five Endless Dead O.C.C.s: import with those classes.
+- The XP ladders for the five Endless Dead O.C.C.s: in since 2026-12-24, see *The Endless Dead ladders batch*.
 
 ## Gaps to file
 
@@ -388,7 +388,7 @@ until an errata says otherwise. **Ruled 2026-12-20: as recommended, see *Rulings
 
 Nate, 2026-12-20, each taken as this survey recommended:
 
-- **The Zombie Researcher ladder (142) is imported as printed, with a note that it repeats the Masked Lunatic numbers** (the question above). It serves the Endless Dead Zombie Researcher until an errata says otherwise; `dead-reign-endless-dead.md` gap 1 was ruled to the nearest core table, so that import reconciles the two.
+- **The Zombie Researcher ladder (142) is imported as printed, with a note that it repeats the Masked Lunatic numbers** (the question above). It serves the Endless Dead Zombie Researcher until an errata says otherwise; `dead-reign-endless-dead.md` gap 1 was ruled to the nearest core table; *The Endless Dead ladders batch* supersedes that.
 - **The kid age bands and +30% XP stay prose** (gap 3) until the creator can express them. It has
   since learned the bands (`occ_skill_penalty` and `secondary_skills_count` on a variant), so they
   are stored; the +30% XP is still prose.
@@ -472,10 +472,10 @@ production; no stub row was written.
 
 - **It sits in the race slot** and is paired with a Survivor occupation, by the 2026-12-20 ruling in
   plan sys-02-dead-reign-code. The kid O.C.C.s are excluded as occupations.
-- **No occupation accepts it yet.** On 2026-12-22 production's only Dead Reign occupations are the
-  Wheelman and Zombie Researcher ones, each locked to its own race. When the core or Civilization
-  Gone Survivor occupations are in, a `fix-` script adds `dead-reign-masked-lunatic` to each one's
-  `race_restrictions.only`. Until then the class cannot be paired.
+- **Every Survivor occupation accepts it, since 2026-12-24.** None did when the class went in. The
+  core's 42 occupations were written with `dead-reign-masked-lunatic` in `race_restrictions.only`,
+  and `fix-dead-reign-occupations-masked-lunatic.sql` adds it to the nine Civilization Gone
+  packages.
 - **Hand to Hand is a pick of one** from Basic, Expert, Martial Arts and Commando, with the book's
   percentile ranges (131) in its note.
 - **The super abilities are a pick of three** from the 19 rows; their bonuses are text
@@ -524,6 +524,48 @@ Skinner (156-158). None was held in production on 2026-12-24.
 
 No figure in this batch differs from a held row: no name was reused.
 
+## The Endless Dead ladders batch, printed 141-142
+
+`fix-dead-reign-endless-dead-xp-ladders.sql` puts the printed ladders on the five Endless Dead
+O.C.C.s. No row of this book's own: they cite Endless Dead, so neither book's *Rows* line moves.
+
+**This supersedes a ruling.** Endless Dead prints no ladder, so its survey (*Rulings* and gap 1) took
+the nearest core table for each class. By the ruling of 2026-12-20 the printed ladder wins and the
+nearest-table note goes; that survey's text is the record of the earlier choice, not of what is
+stored.
+
+| class | ladder here | page | core table it had | change |
+|---|---|---|---|---|
+| `dead-reign-sentinel` | Urban Explorer & Sentinel | 142 | Soldier: 2,101 / 328,801 | ladder and note; now 1,926 / 300,001 |
+| `dead-reign-survivalist` | Survivalist, Wheelman, Skinner & Zombie Nerd | 141 | Reaper: 2,051 / 354,501 | ladder and note; now 2,001 / 329,401 |
+| `dead-reign-wheelman` | Survivalist, Wheelman, Skinner & Zombie Nerd | 141 | Hound Master | note only, equal at every level |
+| `dead-reign-zombie-hunter` | Zombie Hunter & Raider | 142 | Reaper | note only, equal at every level |
+| `dead-reign-zombie-researcher` | Zombie Researcher Scientist | 142 | Shepherd of the Damned | note only, equal at every level |
+
+The two figures are where level 2 and level 15 start. The Zombie Researcher's note says its ladder
+repeats the Masked Lunatic's; it is stored as printed.
+
+## What remains
+
+Nothing is queued. Left out on purpose:
+
+- **The +30% XP to age 18 as a mechanic** (111, 117), and the parts of the age bands `F190` covers:
+  prose on the three kid O.C.C.s. The rest of each band is stored as variants.
+- **The d100 tables:** city encounters (12-29), perimeter breach (76-78), age (111), alignment (113),
+  personality traits (114-116), family status (116) and crazed look (133). No table holds random
+  tables.
+- **The Reference Guide** (28-29): an index, used to route the other Dead Reign books.
+- **Structure S.D.C., trap, medicine and fuel rules** (76, 78-85, 94-99): GM prose.
+- **The 32 traps and barriers** (72-85), taken on the recommendation 2026-12-20. Not taken: two pairs
+  of gear batches of about 16 traps each.
+- **The kit items with a number:** pocket knife or box cutter, road flare (119), large survival knife
+  and machete (152), bicycle and skateboard speeds (107-108). Taken on the same recommendation.
+- **The Villain Survivor heading** (146): no stat block; its seven archetypes are in.
+- **The Heroes Unlimited crossover idea** (140-141): no mechanics.
+
+One figure still differs from a held row and waits for a ruling: Bicycling (Expanded), under *The
+skills batch*.
+
 ## Ledger
 
 | date | branch | what went in |
@@ -535,3 +577,4 @@ No figure in this batch differs from a held row: no name was reused.
 | 2026-12-22 | `pal/data/dead-reign-in-the-face-of-death-lunatic` | the Masked Lunatic Hero (`dead-reign-masked-lunatic`) with its XP ladder, pp.127-131, 139-141; the script goes to production before the merge |
 | 2026-12-24 | `pal/data/dead-reign-in-the-face-of-death-villains` | 7 Human Predator archetypes and a plain Survivor as variants of `dead-reign-survivor`, pp.146-151; no new catalog row; the script goes to production before the merge |
 | 2026-12-24 | `pal/data/dead-reign-in-the-face-of-death-npcs` | 4 NPC villain templates (Cannibal, Flesh Peddler, Gutter Rat/Snitch, Skinner) as `notable_npcs` with 8 `stat_attacks`, pp.151-158; the script goes to production before the merge |
+| 2026-12-24 | `pal/data/dead-reign-in-the-face-of-death-ed-xp` | the printed ladders for the five Endless Dead O.C.C.s, pp.141-142 (Sentinel and Survivalist change; the other three change their note only), and the Masked Lunatic on the nine Civilization Gone occupation packages; no new row, so the *Rows* line does not move; the scripts go to production before the merge; book closed |

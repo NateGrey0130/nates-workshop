@@ -2848,6 +2848,40 @@
    "series": "Sourcebooks",
    "number": 6,
    "short": "Hell Followed"
+  },
+  {
+   "slug": "dead-reign-in-the-face-of-death",
+   "title": "Dead Reign Sourcebook 7: In the Face of Death",
+   "code": "dead-reign-in-the-face-of-death",
+   "status": "imported",
+   "date": "2026-12-24",
+   "added": [
+    [
+     "Classes",
+     4
+    ],
+    [
+     "Notable NPCs",
+     4
+    ],
+    [
+     "Skill system bases",
+     1
+    ],
+    [
+     "Skills",
+     4
+    ],
+    [
+     "Super abilities",
+     19
+    ]
+   ],
+   "total": 32,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 7,
+   "short": "In the Face of Death"
   }
  ],
  "missing": [
