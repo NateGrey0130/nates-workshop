@@ -9771,3 +9771,27 @@ run.
 **Confidence:** high on the mechanism; low on whether it is worth a column.
 **Ongoing cost:** while declined, the player adds the species' own figures by
 hand.
+
+### F219 - low - a Hand to Hand style is paid for in related skills only, so Dead Reign's Half-Living cannot buy the Martial Arts its book sells for one O.C.C. skill
+
+Dead Reign's Half-Living (printed 71) has Hand to Hand: Expert, which "can be
+changed to Martial Arts at the cost of one O.C.C. skill", and it has no Elective
+skills at all. `skills.hand_to_hand.costs` is a price in related-skill picks
+(`apps/character-creator/js/hand-to-hand.js`), and this class has none to spend.
+With `costs: { martial_arts: 1 }`, as
+`apps/character-creator/db/add-dead-reign-half-living-class.sql` (branch
+`pal/data/dead-reign-classes-a`) stores it, `handToHandBlock` refuses the style
+as `too_dear` on the related list and as `wrong_list` on the secondary list. The
+player is told to settle the swap with the G.M. in a restriction line.
+
+**Proposal:** none to build now. If wanted, a `pay_with: occ_skill` beside
+`costs`, which lets the player name the granted O.C.C. skill to give up, drops it
+from the character and grants the style; the server would have to accept the
+missing grant. A variant per skill given up is the other way, and is about
+twenty variants. **Posture:** documentation only; no schema, no code, no new
+gate. **Evidence:** `handToHandBlock` run on this class, 2026-12-24, with the
+answers above; the wizard was not opened. How many other classes print such a
+price was **not checked**.
+
+**Confidence:** high on the mechanism; low on whether one class is worth it.
+**Ongoing cost:** while declined, the player and the G.M. make the swap by hand.
