@@ -14,7 +14,8 @@
 -- Stub rows for anything the class references that the catalog lacks.
 -- The "STUB" marker is load-bearing: it is how the gear importer later
 -- recognises a row as still needing stats.
-INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('stereo-cd-player-nb', 'Stereo/CD Player', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.14-16');
+-- Its stereo-cd-player-nb stub is written by add-nb-acolyte-class.sql, which
+-- runs first.
 INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('wristwatch-nb', 'Wristwatch', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.14-16');
 
 

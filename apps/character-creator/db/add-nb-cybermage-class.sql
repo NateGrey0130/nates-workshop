@@ -14,11 +14,11 @@
 -- Stub rows for anything the class references that the catalog lacks.
 -- The "STUB" marker is load-bearing: it is how the gear importer later
 -- recognises a row as still needing stats.
+-- Its stereo-cd-player-nb and pocket-calculator-nb stubs are written by
+-- add-nb-acolyte-class.sql and its wristwatch-nb stub by
+-- add-nb-channeller-class.sql, which run first.
 INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('workshop-tools-nb', 'Workshop Tools', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.17-18');
 INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('electrical-and-mechanical-components-nb', 'Electrical and Mechanical Components', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.17-18');
-INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('stereo-cd-player-nb', 'Stereo/CD Player', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.17-18');
-INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('wristwatch-nb', 'Wristwatch', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.17-18');
-INSERT OR IGNORE INTO gear (slug, name, system, description, source_book) VALUES ('pocket-calculator-nb', 'Pocket Calculator', 'nightbane', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Through the Glass Darkly p.17-18');
 
 
 -- The class itself. INSERT ... WHERE NOT EXISTS rather than INSERT OR IGNORE,
