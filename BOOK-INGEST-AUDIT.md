@@ -9330,7 +9330,9 @@ Heroes Unlimited and Nightbane power to three games; or (c) the tag is cleared,
 which offers the power to every game, Rifts included. **Posture:** documentation
 only; no schema, no data, no code, no new gate. **Evidence:** the two filters and
 the run above; the wizard was not opened. The survey counts 3 Nightbane rows
-among this book's powers; the other two were **not checked** here.
+among this book's powers. The other two are Divination (printed 86, 3 I.S.P.) and
+Mediumship/Clairsentience (printed 87, 4 I.S.P.), both tagged `nightbane` at the
+same prices in production, read 2026-12-23.
 
 **Confidence:** high on the mechanism; low on which option is right.
 **Ongoing cost:** while open, a Beyond the Supernatural character cannot pick a
@@ -9349,9 +9351,10 @@ is not offered it at all, and one that names it pays 2.
 
 Nightbane prints the same split, held as a note on its Hypnotic Suggestion
 price (`apps/character-creator/db/zzzzzzzzzzzzzzzz-f102-per-system-wp-isp.sql`).
-`F184` is the same shape for a skill. Death Trance may be a third case: it is 1
-as a Physical power (printed 78), and the survey reads 2 elsewhere in the book,
-which was **not re-read** for this finding.
+`F184` is the same shape for a skill. Death Trance is a third case: 1 as a
+Physical power (printed 78) and 2 as a Sensitive one (printed 85), stored as 1
+with both prices in `isp_note` by
+`apps/character-creator/db/~807-beyond-the-supernatural-psionic-costs-84-91.sql`.
 
 **Proposal:** none to build now. If wanted, a `category` in the key of
 `psionic_system_costs`, empty for every row held today, read where a pick knows
@@ -9425,3 +9428,183 @@ named above, read 2026-12-23; no character was driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player writes the fitted parts in the
 vehicle's notes and works out the changed figures by hand.
+
+### F207 - low - a martial art form's conditional bonuses and level notes never reach the sheet, so the Triad Assassin's pistol figures are only in its catalog row
+
+Mystic China (printed 201-203) gives Triad Assassin Training no general strike
+bonus. Every strike and damage figure belongs to one kind of attack with an
+automatic pistol: an aimed shot, a burst, a simultaneous burst or a pistol whip.
+A skill's `level_bonuses` entry says that with `applies_when`, and the sheet
+shows it as a weapon bonus. A form's entry cannot.
+`bonusesFromSkills` in `apps/character-creator/js/combine.js` skips a form entry
+that carries `applies_when`, which is right for the combat block, and
+`skillConditionalBonuses` and `skillLevelNotes` beside it are called only on the
+character's skill rows, in
+`functions/api/character-creator/characters/[id].js`. That route reads no
+`martial_art_forms` row. So a held form's notes do not reach the sheet either,
+and the form rows lean on their notes for critical strikes, death blows and
+power picks.
+
+Run on the branch with the shipped row: a level 1 entry of +4 to strike under
+`applies_when` was added to a copy, and `combatPerForm` gave the same parry,
+dodge, roll and attacks with no strike and nothing to say one was held back.
+`skillConditionalBonuses`, handed the same form row, returned the +4 correctly,
+so the reader works and is not called.
+
+`apps/character-creator/db/~808-mystic-china-forms-c.sql` (branch
+`pal/data/mystic-china-forms-shih-ba-ban-to-triad`) therefore puts each level's
+pistol figures whole in that level's `note`. They could not be added up in any
+case where the book lowers one (pistol whip falls from +2 at level 3 to +1 at 4).
+
+**Proposal:** in the character route, load the rows the character's
+`martial_arts` list names and return, per form at that form's own level
+(`heldFormLevel`), what `skillLevelNotes` and `skillConditionalBonuses` make of
+them, for the sheet to show under the form's name. **Posture:** two readers
+called on more rows; no schema, no data, no new gate. **Evidence:** the functions
+and the route named above, and the run; not driven in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while declined, a player
+reads a form's level notes off the catalog row or the book, not off the sheet.
+
+### F208 - low - a class cannot cap its related skills across categories, so the Factory Worker's limit of two Rogue or Physical Electives is only a note
+
+Dead Reign's Factory Worker (printed 91) picks six Electives, and one who grew
+up in a tough city may take up to two of them from Rogue or Physical.
+`skills.occ_related_skills` holds a count, a category list and `minimums`, a
+floor over one category or a union of several. It has no matching ceiling:
+`validateRelatedMinimums` and `relatedFloorStatus` in
+`apps/character-creator/js/categories.js` read floors only, and
+`functions/api/character-creator/_lib/validate-character.js` checks each related
+skill against its category alone (`categoryAllows`), then the floors.
+
+So `apps/character-creator/db/add-dead-reign-factory-worker-class.sql` (branch
+`pal/data/dead-reign-occupations-b`) opens Rogue with the limit in its note, and
+the picker lets all six Electives be Rogue skills.
+
+**Proposal:** `maximums` beside `minimums`, the same `{ count, category }` or
+`{ count, categories }` shape, refused by the server when passed and shown as a
+running total by the picker; then one data script sets it on this class.
+**Posture:** a new key and its readers; no schema. It would refuse a save, so
+characters already built past a cap need a decision. **Evidence:** the functions
+and the script named above, read 2026-12-24; the wizard was not opened. How many
+other classes print such a cap was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it, since this cap also depends on a background the app does not
+record. **Ongoing cost:** while declined, the player and the G.M. keep the limit
+by hand from the note.
+
+### F209 - low - a race variant's skill counts do not reach the paired occupation, so Dead Reign's Human Predators are still offered the Electives and Secondary skills their book takes away
+
+In the Face of Death (printed 148-151) gives seven villain archetypes of the
+Survivor a fixed skill list in place of the occupation's Elective and Secondary
+skills. The Survivor is a race here and its occupation a separate class, so
+`apps/character-creator/db/fix-dead-reign-survivor-human-predators.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-villains`) stores the seven as
+variants that add the list and set `related_skills_count: 0` and
+`secondary_skills_count: 0`.
+
+The added skills arrive and the two counts do nothing. `applyVariant`
+(`apps/character-creator/js/parser.js`) moves a count only on a block the class
+itself has, and the Survivor has neither; `combineClasses`
+(`apps/character-creator/js/combine.js`) then takes both blocks from the
+occupation. Run through `composeClass` on 2026-12-23 with the Con Artist, all
+seven came out with 7 related and 5 secondary picks, the same as the plain
+Survivor. `pairing_counts` does trim a pairing, but it is a class key and not in
+`VARIANT_OVERRIDES`, so it would cut the plain Survivor too. A restriction on
+the class tells the player to take none of those picks.
+
+**Proposal:** add `pairing_counts` to `VARIANT_OVERRIDES`, with its validation
+run on a variant's copy, then one data script giving the seven variants
+`{ related: { cap: 0 }, secondary: { cap: 0 } }`. It trims creation counts only,
+so an occupation's later `schedule` picks would still arrive. **Posture:** one
+key on an existing list; no schema, no new gate. **Evidence:** the `composeClass`
+run above; the wizard was not opened. How many other race variants want this was
+**not checked**.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while declined, the
+player leaves the picks empty by hand, as the class tells him.
+
+### F210 - low - a martial art power names one form and one level, so Dim Mak is offered to every Atemi form from level 7 and Tien-Hsueh is not granted it
+
+Ninjas & Superspies (printed 116) opens Dim Mak to four forms only: automatic
+for Tien-Hsueh, at level 7 for Chi Hsuan Men, 11 for Jujutsu and 12 for Ch'in-Na.
+A `martial_art_powers` row holds one `form` and one `min_level`
+(`db/schema.sql`), so
+`apps/character-creator/db/~813-ninjas-and-superspies-powers-a.sql` leaves
+`form` NULL, stores 7, and says the rest in the description.
+
+Run 2026-12-24 with the shipped row's values and a Diabolic character:
+`powerRefusal` in `apps/character-creator/js/martial-forms.js` allows it to an
+Aikido bucket at level 7 and to a Jujutsu bucket at 7, both of which the book
+refuses. `grantedMartialPowers` returns nothing for Tien-Hsueh, because
+`isAutomaticPower` knows only Chi Mastery's three and a polarity of
+`automatic`, which would grant it to every Atemi form. That form gains it at
+level 2 (printed 108), which is in its row's level note.
+
+F194 has the neighbouring gap, a form whose picks change category by level, and
+names two forms that are granted a power by name.
+
+**Proposal:** a JSON column on `martial_art_powers`, such as `form_levels`,
+form name to `{ level, granted }`; `powerRefusal` refuses a form it does not
+name or a level below that form's, `grantedMartialPowers` grants the marked
+one, and one data script fills Dim Mak. **Posture:** one column and two readers;
+it refuses picks now allowed, so held characters need checking first.
+**Evidence:** the functions above and the run; not driven in a browser. The
+book's other 28 powers were **not checked** for the same shape.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a
+column. **Ongoing cost:** while declined, the G.M. keeps the form list by hand
+from the description, and a Tien-Hsueh player writes Dim Mak in.
+
+### F211 - low - Dim Mak is refused to every character who is not evil, and its page bars only the good alignments
+
+Ninjas & Superspies (printed 117) says characters of good alignment never use
+Dim Mak. The good alignments are Principled and Scrupulous (printed 18). The
+selfish two, Unprincipled and Anarchist, are left open (117, read 2026-12-24).
+`powerIsEvilOnly` in `apps/character-creator/js/martial-forms.js` matches Dim
+Mak by name and calls it evil-only, whatever the row's `alignment` says.
+
+Run 2026-12-24 with the shipped row's values, a Chi Hsuan Men bucket at level 7:
+`powerRefusal` refuses Unprincipled and Anarchist with "is for an evil character
+only", the same as Principled. The function's comment also gives p120 for Dim
+Mak and p116 for the negative Chi powers; the rule for Dim Mak is on 117.
+`apps/character-creator/test/checks/martial-arts.mjs` and
+`apps/character-creator/test/regression.mjs` pin the evil-only reading.
+
+**Proposal:** drop the name match and give a power two bars, evil only and not
+good, read from the row's `alignment`, with the refusal worded for each; the
+pinned checks move with it. **Posture:** it loosens one refusal; no schema, no
+new gate. **Evidence:** the function and the run; not driven in a browser. The
+choice is Nate's if the stricter rule was meant.
+
+**Confidence:** high on the mechanism and on the page's words. **Ongoing cost:**
+while declined, a selfish character cannot take a power the book leaves open to
+him.
+
+### F212 - low - a martial art power has no bonuses column, so what Body Hardening adds never reaches the sheet
+
+Ninjas & Superspies' seven Body Hardening Exercises (printed 117) are mostly
+permanent bonuses: Stone Ox gives +2 P.E. and +25 S.D.C., Winter Training +2D6
+S.D.C., +1D6 hit points and +1 P.E., Iron Hand +1 P.S., +5 S.D.C. and +2 damage
+on hand strikes, and so on. `martial_art_powers` (`db/schema.sql`) has no
+`bonuses` column, though `martial_art_forms` and `skills` have one, so
+`apps/character-creator/db/~813-ninjas-and-superspies-powers-a.sql` states them
+in each description.
+
+A held power is stored in `characters.powers` as a name, form, category and Chi
+cost (`martialPowersPayload` in `apps/character-creator/js/wizard-payload.js`),
+so nothing downstream could add them either.
+
+**Proposal:** a `bonuses` JSON column in the class `bonuses` shape, as
+`martial_art_forms` has, folded in for each held power the way a held form's
+are, then one data script for the seven rows. Iron Hand's hand-strike damage and
+Kick Practice's kick bonuses hold only for those attacks and need a conditional
+entry, which F207 found the sheet does not show for a form. Dice (2D6, 1D6)
+would be rolled once. **Posture:** one column and its readers; no new gate.
+**Evidence:** the schema and the function named, read 2026-12-24; not driven in
+a browser. Whether later powers of this book or Mystic China's print permanent
+bonuses was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code. **Ongoing cost:**
+while declined, a player adds each exercise's bonuses to the sheet by hand.

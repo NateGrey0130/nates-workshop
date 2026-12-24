@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); the first 21 of the 49 martial art powers, the Arts of Invisibility, Atemi and Body Hardening, are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** martial_art_forms 37, skills 33, skill_system_bases 80
+**Rows citing this book:** skills 33, skill_system_bases 80, martial_art_powers 21, martial_art_forms 37
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -221,7 +221,7 @@ none (p123).
 | category | n | powers (printed page) |
 |---|---|---|
 | Arts of Invisibility | 7 | Stealth, Hiding, Evasion (114); Vanishing, Disguise, Escape, Mystic Invisibility (115; spends Chi) |
-| Atemi | 7 | Healing, Neural, Blood Flow, Grasping Hand, Open Hand, Withering Flesh, Dim Mak (116). Dim Mak is evil-only and permanently stops Chi healing; its cure is a quest (p162) |
+| Atemi | 7 | Healing, Neural, Blood Flow, Grasping Hand, Open Hand, Withering Flesh, Dim Mak (116). Dim Mak is barred to good alignments (117) and permanently stops Chi healing; its cure is a quest (p162) |
 | Body Hardening | 7 | Stone Ox, Winter Training, Iron Hand, Chi Gung (spends Chi), Dam Sum Sing, Wrist Hardening, Kick Practice (117) |
 | Chi Mastery, automatic | 3 | Chi Awareness, Chi Relaxation, Chi Combat (118) |
 | Chi Mastery, positive | 3 | Chi Healing, Dragon Chi, Body Chi (119) |
@@ -656,8 +656,25 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-monkey` | `~798-ninjas-and-superspies-forms-monkey.sql`: 7 `martial_art_forms` rows, Monkey Style Kung Fu, Moo Gi Gong, Ninjitsu, Pao Pat Mei, Sankukai Karate, Shao-Lin Kung Fu and Snake Style Kung Fu (p.97-103), this book's forms 18 to 24; the Rifts Monkey Style, Ninjitsu and Shao-Lin skills rows not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-sumo-to-thai` | `~799-ninjas-and-superspies-forms-sumo.sql`: 7 `martial_art_forms` rows, Sumo, Tae Kwon Do Karate, Tai-Chi Ch'uan, Taido, T'ang-Su Karate, Te and Thai Kick Boxing (p.103-108), this book's forms 25 to 31; the Rifts Tai-Chi skills row and the skill Kick Boxing not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-tien` | `~801-ninjas-and-superspies-forms-tien.sql`: 6 `martial_art_forms` rows, Tien-Hsueh, Wui Wing Chun, Wu Shu T'sung, Xing Chiao, Yu-Sool and Zanji Shinjinken-Ryu (p.108-113), this book's forms 32 to 37, the last; the Rifts Zanji skills row not touched; applied `--remote` before the merge |
+| 2026-12-24 | `pal/data/ninjas-and-superspies-powers-a` | `~813-ninjas-and-superspies-powers-a.sql`: 21 `martial_art_powers` rows, the seven Arts of Invisibility, seven Atemi Abilities and seven Body Hardening Exercises (p.114-117, 162), this book's powers 1 to 21 of 49 and the table's first rows; the Rifts Japan wordings in class `special_abilities` not touched; F210 to F212 filed; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the 21 powers of `~813` disagree with themselves or stay unclear**,
+stored as printed, for a later ruling:
+
+- The p.114 list has Neutral Atemi and the p.116 heading Neural Atemi. The row
+  takes the heading, and its note says so.
+- Dim Mak is barred to good alignments and nothing is said of the selfish ones
+  (p.117). The app refuses those too (`BOOK-INGEST-AUDIT.md` F211). This
+  survey called it evil-only until 2026-12-24.
+- Dim Mak comes with Tien-Hsueh automatically (p.116), and that form's own table
+  gives it at level 2 (p.108). The power row names no level for Tien-Hsueh; the
+  form row does.
+- Grasping Hand's +1 to damage at seven levels (p.116) does not say whether it
+  is added per melee round. It is stored in the words of the page.
+- Vanishing's example gives a first level character 20% with both penalties
+  (p.115), so its +1% per level is read as starting at level 2.
 
 **Where the six forms of `~801` disagree with themselves or stay unclear**,
 stored as printed, for a later ruling:

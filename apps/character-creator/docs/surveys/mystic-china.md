@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); 11 of its 14 new martial art forms, An Yin to Shan Tung, are in (2026-12-23); the other three forms, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); the reprinted forms' notes, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 11
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -198,14 +198,14 @@ revisions.** "Catalog" is production on 2026-12-20.
 | Monkey Style Kung Fu (Monkey Katas) | 191-192 | 2 | N&S, light | China 2 `Hand to Hand: Monkey Style Kung Fu (Tai Sing Pek Kwar)` |
 | Pao Chih (Animus Development) | 192-193 | 1 | new | in, 2026-12-23 |
 | Shan Tung Kung Fu (Black Tiger) | 193-194 | 2 | new | in, 2026-12-23 |
-| Shih Ba Ban Wu Yi (Eighteen Weapons) | 194-196 | 3 | new | China 2 `Hand to Hand: Eighteen Weapons Kung Fu (Shih Ba Ban Wu Yi)` |
+| Shih Ba Ban Wu Yi (Eighteen Weapons) | 194-196 | 3 | new | in, 2026-12-23, as `Shih Ba Ban Wu Yi`; beside China 2 `Hand to Hand: Eighteen Weapons Kung Fu (Shih Ba Ban Wu Yi)` |
 | Pao Pat Mei Kung Fu (Leopard Style) | 196-197 | 3 | N&S, light | missing |
 | Shao-Lin Kung Fu (Classic Style) | 197 | 3 | N&S, light: Chi Katas and Demon Hunter added | China 2 `Hand to Hand: Shao-Lin Kung Fu` |
 | Snake Style Kung Fu (She Shen) | 198 | 1 | N&S, light | missing |
 | Tai-Chi Ch'uan (Exercise Style) | 198-199 | 2 | N&S, revised: 3 powers where N&S gives 2 | China 2 `Hand to Hand: Tai-Chi Ch'uan` |
 | Tien-Hsueh Kung Fu (Touch Mastery), exclusive | 199-200 | 1 | N&S, light: Long-Distance Dim Mak option | missing |
-| Tong Lun Kung Fu (Praying Mantis) | 200-201 | 3 | new | missing |
-| Triad Assassin Training (Automatic Pistols) | 201-203 | 2 | new | missing |
+| Tong Lun Kung Fu (Praying Mantis) | 200-201 | 3 | new | in, 2026-12-23 |
+| Triad Assassin Training (Automatic Pistols) | 201-203 | 2 | new | in, 2026-12-23 |
 
 Production held 7 of the 29, all from China 2 (`SELECT name, source_book FROM
 skills WHERE name LIKE 'Hand to Hand%'` --remote, 22 rows). Those 7 are Rifts
@@ -236,6 +236,22 @@ level 14 are stored as printed, in the level's note, though the form has no
 Crane Fist (186). Hua Chin is in the Hsing-I row, not a power row. A later
 level's flat pool gain (Hsing-I +5 S.D.C. at 6, Shan Tung +10 Chi at 8) is a
 note as well (`F195`).
+
+**What the last three rows settled (2026-12-23, off renders).** The Triad
+Assassin's attacks, parry, dodge and roll are stored as the step from one level
+to the next, so that they add up to the printed totals (2 attacks at level 1, 4
+at 3, 5 at 7, 6 at 10, 7 at 13, 8 at 14). Its strike and damage figures belong
+to a kind of pistol shot, so each level's note gives them whole
+(`BOOK-INGEST-AUDIT` `F207`). Shih Ba Ban Wu Yi's +1 to strike and parry with
+any weapon is in its introduction and not in its level table (194), so it is in
+the description only.
+
+Printed figures of the Triad Assassin that disagree with each other, kept as
+printed for a later ruling (201-203): the Pistol Whip entry says 1D8 damage and
+the level table 1D6 at first; pistol whip falls from +2 to strike at level 3 to
++1 at 4; at level 5 the single bursts rise and the simultaneous ones do not;
+level 12 mentions no simultaneous burst; and the short burst is 3D6+3x2 at
+level 13 and 3D6x2 at 12, 14 and 15.
 
 ## Martial art powers by category — master list printed 149
 
@@ -568,6 +584,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-22 | `pal/data/mystic-china-skills` | `~706`: the 10 new skills, tagged `["ninjas-and-superspies"]`; `~707`: the tag appended to 31 held skills, and 4 `ninjas-and-superspies` `skill_system_bases` figures, 3 of them citing this book (Begging replaces the Ninjas & Superspies row; Fasting is the same 54/4 there, so that row keeps its citation); both applied `--remote` before the merge; findings F184, F185 filed |
 | 2026-12-23 | `pal/data/mystic-china-forms-an-yin-to-hsien-hsia` | `~773`: 7 `martial_art_forms` rows, the first of any book: An Yin, Ba Gua, Bak Mei, Chao Ta, Gui Long, Han Yu and Hsien Hsia (171-177, 182-185); applied `--remote` before the merge; findings F194, F195 filed |
 | 2026-12-23 | `pal/data/mystic-china-forms-hsing-i-to-shan-tung` | `~802`: 4 `martial_art_forms` rows: Hsing-I, Liang Hsiung, Pao Chih and Shan Tung (185-186, 188-190, 192-194), 11 of this book's 14; applied `--remote` before the merge; F194 and F195 extended |
+| 2026-12-23 | `pal/data/mystic-china-forms-shih-ba-ban-to-triad` | `~808`: 3 `martial_art_forms` rows: Shih Ba Ban Wu Yi, Tong Lun and Triad Assassin (194-196, 200-203), the last of this book's 14 new forms; applied `--remote` before the merge; finding F207 filed |
 
 ### What remains
 
