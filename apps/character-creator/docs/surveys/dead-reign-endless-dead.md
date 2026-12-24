@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), and 12 vehicles (printed 31-33, 60), imported; the gear still to come. (2026-12-23)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), and 12 vehicles (printed 31-33, 60), and 25 gear rows of vehicle armor, extras and vehicle weapons (printed 34-37), imported; the military gear (printed 59-62) still to come. (2026-12-23)
 
-**Rows citing this book:** classes 22, creatures 14, vehicles 12
+**Rows citing this book:** classes 22, creatures 14, gear 25, vehicles 12
 
 **MOS:** dead-reign-researcher-chemist 3 choose 1
 
@@ -324,7 +324,8 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
    both tables are notes on the Survivalist; the Devil row's +1 vs Horror Factor
    is not in its totals.
 6. Improvised vehicle armor and mods (34-37) as modifications to a vehicle: no
-   picker exists; gear rows until one does.
+   picker exists; gear rows until one does. **Filed 2026-12-23:**
+   BOOK-INGEST-AUDIT.md F206.
 7. (Resolved in this PR: the registry note now records that p097 carries folio 96 inside its art key.)
 8. Survival Knife (1D6+1 here, 1D6 in RUE) and Rifle Launched Grenade (15 ft
    here, 20 ft in HU/Nightbane): differing figures to record when the Dead
@@ -341,6 +342,10 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 11. Basic Engineering (+10%, printed 30, the Physicist) is defined in neither
     this book nor the core's skill list (core p.192-193). Stored as a pick of
     Mechanical or Electrical Engineer; a ruling may name another skill.
+12. The Hydraulic Breaker or Drop Hammer (printed 36) contradicts itself on
+    vehicles: its damage line includes a vehicle in front of the tool, and its
+    closing note says it cannot be used against vehicles. The row states both; a
+    ruling on which is meant would be one data fix.
 
 ### Figures that differ
 
@@ -371,12 +376,14 @@ keeps both.
 | 2026-12-22 | `pal/data/dead-reign-endless-dead-classes-a` | the Sentinel and the Survivalist as 2 O.C.C.s (printed 20-24; `add-dead-reign-sentinel-class.sql`, `add-dead-reign-survivalist-class.sql`); classes citing this book 19 to 21; applied `--remote` before the merge. XP ladders by the ruling above: the Sentinel takes the core's Soldier, the Survivalist its Reaper. Pitons, climbing hammer, lightsticks, laser pointer, gas can, camp stove, extendable baton and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 | 2026-12-23 | `pal/data/dead-reign-endless-dead-classes-b` | the Zombie Hunter as 1 O.C.C. (printed 26-28; `add-dead-reign-zombie-hunter-class.sql`); classes citing this book 21 to 22; applied `--remote` before the merge. XP ladder by the ruling above: the core's Reaper. Its +1 to strike with long-range weapons is a special ability, not in the totals. The lures, traps and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 | 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicles` | `~784-dead-reign-endless-dead-vehicles.sql`: 12 `vehicles` rows with 2 `vehicle_locations` and 1 `vehicle_weapons`, system `dead-reign`, all S.D.C., each citing its printed page: the ATV (31), semi-truck with trailer (32), school bus (32-33), coach, farm tractor, bobcat, bulldozer, backhoe, industrial dump truck and armored car (33), and the military Humvee and EOD robot (60). None was held (`catalog-diff --remote`, 2026-12-23: matched 0, missing 12), so no figure differs from a held row; the ATVs and bulldozer held under `rifts` are different M.D.C. machines. The 13 reprints of core vehicles are skipped. An open "+" cost stores the low end; the semi's main body is its cab; the Humvee and the robot print no price. Vehicles citing this book 0 to 12; the script goes to production before the merge. No new finding: the printed travel range is kept in the description, which is BOOK-INGEST-AUDIT.md F191 |
+| 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicle-gear` | `~804-dead-reign-endless-dead-vehicle-gear.sql`: 25 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page: 6 improvised vehicle armor grades (34-35), 10 extras and modifications (35-36) and 9 vehicle weapons (36-37). None was held (`catalog-diff --remote` and reads by name, 2026-12-23), so no figure differs from a held row. No price is printed, so `cost` is NULL. The armor is category `gear`, not `armor`, because nobody wears it: its `ar` and `sdc` are the printed A.R. and the S.D.C. added per side covered, and the chain link fencing prints no A.R. The Mounted Machine-Gun prints no damage and is the mounting, not the gun. Fuel tanks, the preservation table and alternative fuels (34) are GM rules, left out. Gear citing this book 0 to 25; applied `--remote` before the merge. New finding: a vehicle cannot carry a modification, BOOK-INGEST-AUDIT.md F206 |
 
 ### What remains
 
 The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
 and 2026-12-22), the five O.C.C.s of step 1 (the last on 2026-12-23) and the 12
-vehicles of step 3 (2026-12-23): step 4.
+vehicles of step 3 (2026-12-23), and the vehicle half of step 4 (printed 34-37,
+2026-12-23): the gear of printed 59-62.
 The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
