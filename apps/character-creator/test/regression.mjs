@@ -7819,6 +7819,13 @@ const POOL_TWINS_READ = {
     'dead-reign-engineer', 'dead-reign-entertainer', 'dead-reign-factory-worker',
     'dead-reign-farmer', 'dead-reign-firefighter', 'dead-reign-housekeeper',
     'dead-reign-journalist', 'dead-reign-groundskeeper',
+    'dead-reign-medical-doctor', 'dead-reign-paramedic', 'dead-reign-psychiatrist',
+    'dead-reign-veterinarian', 'dead-reign-police-officer', 'dead-reign-police-detective',
+    'dead-reign-police-undercover', 'dead-reign-police-swat', 'dead-reign-private-detective',
+    'dead-reign-professional-driver', 'dead-reign-professional-driver-big-rigs',
+    'dead-reign-professional-driver-specialized', 'dead-reign-scholar', 'dead-reign-store-clerk',
+    'dead-reign-store-retailer', 'dead-reign-college-student', 'dead-reign-survivalist-militia',
+    'dead-reign-wait-staff',
     // Nightbane Survival Guide printed 60-65: the education packages a
     // Nightbane may take in place of nb-package-basic, each paired only with
     // nb-nightbane as the core packages above are.
