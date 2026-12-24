@@ -10,13 +10,15 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check, repoRoot, section, wantSection } from '../harness.mjs';
-import { CLAIMABLE, FALLBACK_MS, MERGE_TICKS, STALE_MS, UNKNOWN_TICKS, attemptsOf, beatLock, claimLock, countMergeFirst, countUnknown, decide,
-  lockText, oneDriver, parseLock, readyNumber, releaseLock, requiredChecks, verdictLine } from '../../../../.claude/scripts/plan-tick-lib.mjs';
+import { CLAIMABLE, FALLBACK_MS, MAX_EXTRACTIONS, MERGE_TICKS, STALE_MS, UNKNOWN_TICKS, assignLanes, attemptsOf, beatLock, claimLock,
+  countMergeFirst, countUnknown, decide, laneOf, lockText, lostLane, parseLock, readyNumber, releaseLock, requiredChecks, sessionRefusal,
+  takeOrder, verdictLine } from '../../../../.claude/scripts/plan-tick-lib.mjs';
 import { ATTEMPTS, WAITS_MS, attemptVerdict, finalLine, isTransient } from '../../../../.claude/scripts/pr-merge-lib.mjs';
 import { d1FilesByDb, parseCheck, verdict as d1Verdict } from '../../../../.claude/scripts/pr-d1-lib.mjs';
 
 const SECTIONS = ['plan-tick.mjs: one verdict per plan, never guessed', 'plan-tick.mjs: the driver lock has one owner',
-  'plan-tick.mjs: one driver across plans, and an UNKNOWN that repeats stops',
+  'plan-tick.mjs: one shipping lane and four extraction rows across plans, and an UNKNOWN that repeats stops',
+  'local-d1-copy.mjs: a worker starts from a whole copy of the local D1',
   'pr-d1-applied.mjs: a pull request\'s D1 files are read from production, never assumed',
   'pr-merge.mjs: a merge GitHub failed is tried again, and never made twice'];
 
@@ -45,27 +47,26 @@ export function run() {
 
     const fresh = line({ stateText: next, brief, lock: L(5) });
     check('a lock with a heartbeat under 30 minutes is LIVE', fresh === 'p: LIVE driver.lock heartbeat 5m old (owner a77)', fresh);
-    const moved = tick({ stateText: next, brief, lock: L(45), gitMovedMs: now - 3 * min, transcriptMs: tquiet });
-    check('a stale lock with a worktree moved under 30 minutes ago is LIVE',
-      moved.verdict === 'LIVE' && /worktree moved 3m ago/.test(moved.detail), moved.detail);
-    const quiet = tick({ stateText: next, brief, lock: L(45), gitMovedMs: now - 40 * min, transcriptMs: tquiet });
-    check('a stale lock with nothing moved and the transcript quiet is not LIVE: the row is driven, and the stale lock named',
+    // Until 2026-12-23 the newest write to ANY worktree kept a lock live, so one
+    // lane's work would have kept another lane's dead lock alive for good.
+    const quiet = tick({ stateText: next, brief, lock: L(45), gitMovedMs: now - 3 * min, transcriptMs: tquiet });
+    check('a stale lock with its own transcript quiet is not LIVE, whatever another worktree wrote: the row is driven, and the stale lock named',
       quiet.verdict === 'DRIVE' && /stale \(45m, owner a77\)/.test(quiet.detail), `${quiet.verdict} ${quiet.detail}`);
-    check('no lock, and a worktree that moved, is not LIVE: the window needs the lock',
-      tick({ stateText: next, brief, gitMovedMs: now - min, transcriptMs: now - min }).verdict === 'DRIVE');
+    check('no lock, and a transcript that moved, is not LIVE: the window needs the lock',
+      tick({ stateText: next, brief, transcriptMs: now - min }).verdict === 'DRIVE');
     check('the window is 30 minutes', STALE_MS === 30 * min
       && tick({ stateText: next, brief, lock: L(30 - 1 / 60000), transcriptMs: tquiet }).verdict === 'LIVE'
       && tick({ stateText: next, brief, lock: L(30), transcriptMs: tquiet }).verdict === 'DRIVE');
 
-    // A driver waiting on a long foreground worker: heartbeat and worktrees
-    // 31 minutes quiet, which DROVE a second driver before the transcript counted.
-    const working = tick({ stateText: next, brief, lock: L(31), gitMovedMs: now - 31 * min, transcriptMs: now - 2 * min });
+    // A driver waiting on a long foreground worker: heartbeat 31 minutes quiet,
+    // which DROVE a second driver before the transcript counted.
+    const working = tick({ stateText: next, brief, lock: L(31), transcriptMs: now - 2 * min });
     check('a stale lock whose owner\'s transcript was written under 30 minutes ago is LIVE',
       working.verdict === 'LIVE' && /owner's transcript was written 2m ago/.test(working.detail), `${working.verdict} ${working.detail}`);
     check('the transcript window is 30 minutes too',
       tick({ stateText: next, brief, lock: L(45), transcriptMs: now - 30 * min + 1 }).verdict === 'LIVE'
         && tick({ stateText: next, brief, lock: L(45), transcriptMs: now - 30 * min }).verdict === 'DRIVE');
-    const fallback = tick({ stateText: next, brief, lock: L(31), gitMovedMs: now - 31 * min, transcriptMs: null });
+    const fallback = tick({ stateText: next, brief, lock: L(31), transcriptMs: null });
     check('no transcript found: the heartbeat holds the lock for the 90-minute fallback',
       FALLBACK_MS === 90 * min && fallback.verdict === 'LIVE' && /no transcript found for the owner, inside the 90m fallback/.test(fallback.detail)
         && tick({ stateText: next, brief, lock: L(90 - 1 / 60000) }).verdict === 'LIVE'
@@ -320,46 +321,94 @@ export function run() {
     }
   }
 
-  section('plan-tick.mjs: one driver across plans, and an UNKNOWN that repeats stops');
+  section('plan-tick.mjs: one shipping lane and four extraction rows across plans, and an UNKNOWN that repeats stops');
   {
     const now = Date.parse('2026-11-21T12:00:00Z');
+    const min = 60 * 1000;
     const brief = { exists: true, text: '# Row 4: x\n\nGroup `shared`, branch `shared/feat/thing`. Skills: `ship-pr`. Next row: 5.\n' };
     const next = 'NEXT: row 4 (brief: rows/4.md).\n';
     const r = (verdict, detail = '') => ({ verdict, detail });
 
-    // Each plan used to be decided alone: A LIVE and B DRIVE both printed.
-    const held = oneDriver([{ plan: 'a', result: r('LIVE', 'driver.lock heartbeat 1m old') }, { plan: 'b', result: r('DRIVE', 'row 4') },
-      { plan: 'c', result: r('MERGE-FIRST', '#9') }, { plan: 'd', result: r('ADVANCE', '#8 merged') }, { plan: 'e', result: r('RESUME', 'row 2') },
-      { plan: 'f', result: r('BLOCKED', 'x') }, { plan: 'g', result: r('UNKNOWN', 'gh failed') }]);
-    const lines = held.map(({ plan, result }) => verdictLine(plan, result));
-    check('while one plan is LIVE, every other plan\'s DRIVE, MERGE-FIRST, ADVANCE or RESUME is WAIT <plan> is live',
-      lines[0] === 'a: LIVE driver.lock heartbeat 1m old' && lines[1] === 'b: WAIT a is live (held back: DRIVE row 4)'
-        && ['c', 'd', 'e'].every((p, i) => held[i + 2].result.verdict === 'WAIT' && lines[i + 2].startsWith(`${p}: WAIT a is live (held back: `)),
-      lines.join(' | '));
+    // Which lane a row needs is read off its brief. The End: line is the one
+    // every (extract) brief of the sys-* plans carried on 2026-12-23.
+    const endLine = 'End: commit and push the branch, open NO pull request, apply nothing --remote. Append a line to `rows/5.md`.';
+    const row = (title, end = endLine) => ({ exists: true, text: `# Row 4: ${title}\r\n\r\nGroup \`palladium\`, branch \`pal/data/x\`. Skills: \`ship-pr\`. Next row: 5.\r\n${end}\r\n` });
+    check('a brief titled (extract), (extraction) or (extract, resumed) whose End: line opens no pull request and applies nothing --remote is an extraction row',
+      ['Skills, pp.27-36 (extract)', 'Skills (extraction)', 'Skills, pp.1-2 (the list) (extract, resumed)', 'Skills (finish the extraction)']
+        .every((t) => laneOf(row(t).text) === 'extract'));
+    const shipping = [row('Skills (ship)'), row('Skills, pp.27-36'), row('Skills (extract)', ''), row('Skills (extract)', 'End: push the branch.'),
+      row('Skills (extract)', 'End: open NO pull request.'), row('Extract the parser into a module'), row('Skills (extracted earlier)'), { text: '' }, { text: null }];
+    check('anything else needs the shipping lane: one mark without the other, a title that only says the word, no brief text',
+      shipping.every((b) => laneOf(b.text) === 'ship'), shipping.map((b) => laneOf(b.text)).join());
+    const tick2 = (input) => decide({ now, pulls: [], merged: [], ...input });
+    const xrow = row('Skills (extract)');
+    const xstop = 'STOPPED: the cap.\nResume: pal/data/x abc1234\nNEXT: row 4 (brief: rows/4.md).\n';
+    check('DRIVE and RESUME of an extraction row need the extraction lane, and of any other row the shipping lane',
+      tick2({ stateText: next, brief: xrow }).lane === 'extract' && tick2({ stateText: xstop, brief: xrow }).lane === 'extract'
+        && tick2({ stateText: next, brief }).lane === 'ship' && tick2({ stateText: xstop, brief }).lane === 'ship');
+    const checksOf = (conclusion) => ['smoke', 'menus', 'regression'].map((name) => ({ name, status: 'COMPLETED', conclusion }));
+    const withPull = (o) => tick2({ stateText: next, brief: xrow, ...o });
+    check('a row with a pull request ships, whatever its brief says: DRIVE on a red one, MERGE-FIRST, ADVANCE, and LIVE on a pending one',
+      [withPull({ pulls: [{ number: 9, headRefName: 'pal/data/x', statusCheckRollup: checksOf('FAILURE') }] }),
+        withPull({ pulls: [{ number: 9, headRefName: 'pal/data/x', statusCheckRollup: checksOf('SUCCESS') }] }),
+        withPull({ merged: [{ number: 9, headRefName: 'pal/data/x' }] }),
+        withPull({ pulls: [{ number: 9, headRefName: 'pal/data/x', statusCheckRollup: [] }] })]
+        .map((x) => `${x.verdict} ${x.lane}`).join() === 'DRIVE ship,MERGE-FIRST ship,ADVANCE ship,LIVE ship');
+    const laneLock = (lane) => parseLock(lockText(now, 'aaaa', 's1', lane));
+    check('a lock keeps its lane, a LIVE verdict carries it, and a lock written before there were lanes ships',
+      laneLock('extract').lane === 'extract' && laneLock('ship').lane === 'ship'
+        && tick2({ stateText: next, brief, lock: laneLock('extract') }).lane === 'extract'
+        && parseLock('{"time":"2026-11-21T00:00:00Z","owner":"ab","session":null}').lane === 'ship');
+
+    const X = (plan) => ({ plan, result: { ...r('DRIVE', 'row 4'), lane: 'extract' } });
+    const S = (plan, verdict = 'DRIVE', detail = 'row 4') => ({ plan, result: { ...r(verdict, detail), lane: 'ship' } });
+    const lines = (results, held) => assignLanes(results, held).map(({ plan, result }) => verdictLine(plan, result));
+    const H = (plan, lane, session = null) => ({ plan, lane, session });
+    const shipHeld = lines([S('b'), S('c', 'MERGE-FIRST', '#9'), S('d', 'ADVANCE', '#8 merged'), S('e', 'RESUME', 'row 2'), X('x'),
+      { plan: 'f', result: r('BLOCKED', 'x') }, { plan: 'g', result: r('UNKNOWN', 'gh failed') }], [H('a', 'ship')]);
+    check('while one plan holds the shipping lane, every other plan\'s shipping DRIVE, MERGE-FIRST, ADVANCE or RESUME is WAIT',
+      shipHeld[0] === 'b: WAIT a holds the shipping lane (held back: DRIVE row 4)'
+        && ['c', 'd', 'e'].every((p, i) => shipHeld[i + 1].startsWith(`${p}: WAIT a holds the shipping lane (held back: `)), shipHeld.join(' | '));
+    check('an extraction row runs beside the shipping lane', shipHeld[4] === 'x: DRIVE row 4', shipHeld[4]);
+    check('BLOCKED and UNKNOWN beside a held lane are left as they are', shipHeld[5] === 'f: BLOCKED x' && shipHeld[6] === 'g: UNKNOWN gh failed');
     check('WAIT cannot be claimed', !CLAIMABLE.includes('WAIT'));
-    check('BLOCKED and UNKNOWN beside a LIVE plan are left as they are', lines[5] === 'f: BLOCKED x' && lines[6] === 'g: UNKNOWN gh failed');
-    check('with no plan LIVE, nothing waits',
-      oneDriver([{ plan: 'a', result: r('DRIVE') }, { plan: 'b', result: r('DRIVE') }]).every(({ result }) => result.verdict === 'DRIVE'));
-    check('a plan does not wait on its own LIVE',
-      oneDriver([{ plan: 'a', result: r('LIVE') }])[0].result.verdict === 'LIVE');
+    check('a pull request with a check pending holds the shipping lane with no lock',
+      lines([S('a', 'LIVE', '#7 has smoke pending'), S('b'), X('x')])[1] === 'b: WAIT a holds the shipping lane (held back: DRIVE row 4)');
+    const three = ['p', 'q', 'r'].map((p) => H(p, 'extract'));
+    check('extraction rows run four at once, and the number is one constant',
+      MAX_EXTRACTIONS === 4 && lines([X('x')], three)[0] === 'x: DRIVE row 4');
+    const full = lines([X('x'), S('b')], [...three, H('s', 'extract')]);
+    check('a fifth extraction row waits, and four of them do not hold the shipping lane',
+      full[0] === 'x: WAIT 4 extraction rows are live (p, q, r, s) (held back: DRIVE row 4)' && full[1] === 'b: DRIVE row 4', full.join(' | '));
+    check('a plan held by its lock and LIVE in the results is one place, not two',
+      lines([{ plan: 'p', result: { ...r('LIVE'), lane: 'extract' } }, X('x')], three)[1] === 'x: DRIVE row 4');
 
     // 2026-12-10: #2498's merge failed on a GitHub server error with its D1 in
     // production; the two other plans then merged a row each and their drift
     // checks found #2498's rows, so all three stopped.
-    const first = oneDriver([{ plan: 'sbimp-5', result: r('DRIVE', 'row 3') }, { plan: 'sbimp-4', result: r('MERGE-FIRST', '#2498') },
-      { plan: 'sbimp-6', result: r('RESUME', 'row 3') }, { plan: 'sbimp-7', result: r('MERGE-FIRST', '#2510') },
-      { plan: 'sbimp-8', result: r('BLOCKED', 'x') }]).map(({ plan, result }) => verdictLine(plan, result));
-    check('with no plan LIVE, a MERGE-FIRST goes first: every other claimable verdict, another MERGE-FIRST too, is WAIT <plan> merges first',
+    const first = lines([S('sbimp-5', 'DRIVE', 'row 3'), S('sbimp-4', 'MERGE-FIRST', '#2498'), S('sbimp-6', 'RESUME', 'row 3'),
+      S('sbimp-7', 'MERGE-FIRST', '#2510'), { plan: 'sbimp-8', result: r('BLOCKED', 'x') }, X('sbimp-9')]);
+    check('a MERGE-FIRST goes first: every other shipping verdict, another MERGE-FIRST too, is WAIT <plan> merges first',
       first[1] === 'sbimp-4: MERGE-FIRST #2498' && first[0] === 'sbimp-5: WAIT sbimp-4 merges first (held back: DRIVE row 3)'
         && first[2] === 'sbimp-6: WAIT sbimp-4 merges first (held back: RESUME row 3)'
         && first[3] === 'sbimp-7: WAIT sbimp-4 merges first (held back: MERGE-FIRST #2510)' && first[4] === 'sbimp-8: BLOCKED x',
       first.join(' | '));
-    const claimOrder = oneDriver([{ plan: 'sbimp-7', result: r('MERGE-FIRST', '#2510') }, { plan: 'sbimp-4', result: r('MERGE-FIRST', '#2498') }]);
-    check('the first MERGE-FIRST by plan name goes, whichever plan --claim lists first',
-      claimOrder[0].result.verdict === 'WAIT' && claimOrder[1].result.verdict === 'MERGE-FIRST');
-    check('a LIVE plan still holds a MERGE-FIRST: one driver at a time comes first',
-      verdictLine('b', oneDriver([{ plan: 'a', result: r('LIVE') }, { plan: 'b', result: r('MERGE-FIRST', '#9') }])[1].result)
-        === 'b: WAIT a is live (held back: MERGE-FIRST #9)');
+    check('an extraction row does not wait for a MERGE-FIRST: it writes nothing a drift check reads', first[5] === 'sbimp-9: DRIVE row 4', first[5]);
+
+    const order = takeOrder([{ ...X('a'), stateMs: 1 }, { ...S('b'), stateMs: 50 }, { ...S('c'), stateMs: 10 }, { ...S('d', 'RESUME'), stateMs: 90 },
+      { plan: 'e', result: r('BLOCKED') }, { ...X('f'), stateMs: 0 }, { ...S('g', 'MERGE-FIRST'), stateMs: 99 }]).map((x) => x.plan).join('');
+    check('plans are printed in the order to take them: shipping first, the most urgent verdict, then the draft that has waited longest', order === 'gdcbfae', order);
+
+    check('a session that ships holds nothing else, and one with extraction rows may take more of them but not ship',
+      /still holds a \(shipping lane\); release it first/.test(sessionRefusal('extract', 's1', [H('a', 'ship', 's1')]))
+        && sessionRefusal('ship', 's1', [H('a', 'extract', 's1')]) !== null && sessionRefusal('extract', 's1', [H('a', 'extract', 's1')]) === null
+        && sessionRefusal('ship', 's1', [H('a', 'ship', 's2')]) === null && sessionRefusal('ship', null, [H('a', 'ship', null)]) === null);
+    const mine = parseLock(lockText(now - 60 * min, 'aaaa', 's1', 'ship'));
+    const at = (plan, lane, ageMin) => ({ plan, lane, timeMs: now - ageMin * min });
+    check('a lock is lost to a lane filled after it, never to an older lock, the other lane, or fewer extraction rows than there are places',
+      /shipping lane was taken by b/.test(lostLane(mine, [at('b', 'ship', 5)])) && lostLane(mine, [at('b', 'ship', 70)]) === null
+        && lostLane(mine, [at('b', 'extract', 5)]) === null && lostLane({ ...mine, lane: 'extract' }, ['b', 'c', 'd'].map((p) => at(p, 'extract', 5))) === null
+        && lostLane({ ...mine, lane: 'extract' }, ['b', 'c', 'd', 'e'].map((p) => at(p, 'extract', 5))) !== null);
 
     check('eight MERGE-FIRST ticks on one pull request become STOP, as for UNKNOWN', MERGE_TICKS === 8);
     let mtext = null;
@@ -375,6 +424,9 @@ export function run() {
     check('the STOP names the pull request and the count',
       /^MERGE-FIRST #2498 on 8 consecutive ticks, the merge failing on GitHub's side each time: #2498$/.test(mstop.result.detail), mstop.result.detail);
     check('another pull request starts again at one', countMergeFirst('#2498 7\n', r('MERGE-FIRST', '#2510 (row 6)')).text === '#2510 1\n');
+    check('a second reading of the same tick adds nothing to either count: several drivers read every few minutes',
+      countMergeFirst('#2498 7\n', r('MERGE-FIRST', '#2498'), true).text === '#2498 7\n' && countUnknown('7\n', r('UNKNOWN'), true).count === 7
+        && countUnknown(null, r('UNKNOWN'), true).count === 1);
     check('any other verdict clears the count, a WAIT included',
       ['DRIVE', 'WAIT', 'LIVE', 'UNKNOWN'].every((v) => countMergeFirst('#2498 7\n', r(v, '#2498')).text === null));
     check('an unreadable merge.count starts again at one', countMergeFirst('garbage', r('MERGE-FIRST', '#9')).text === '#9 1\n');
@@ -386,7 +438,6 @@ export function run() {
     const badStopped = tick2({ stateText: 'STOPPED: the cap.\nNEXT: row 4 (brief: rows/4.md).', brief, badLock: true });
     check('a STOPPED row under a lock that does not parse is RESUME, the lock named',
       badStopped.verdict === 'RESUME' && /does not parse/.test(badStopped.detail), `${badStopped.verdict} ${badStopped.detail}`);
-    function tick2(input) { return decide({ now, pulls: [], merged: [], ...input }); }
 
     check('eight UNKNOWN ticks become STOP (2026-12-03, with the 15-minute tick; not four)', UNKNOWN_TICKS === 8);
     let text = null;
@@ -423,12 +474,14 @@ export function run() {
       plan('c', stop, 'garbage\n');
       plan('d', null, null);
       const runTick = (...extra) => spawnSync(process.execPath, [script, '--root', root, ...extra], { encoding: 'utf8' });
-      const ticks = [1, 2, 3, 4, 5, 6, 7, 8].map(() => runTick());
+      // Each tick stands 15 minutes after the last: the count file is dated back.
+      const later = () => { const f = join(root, 'd', 'unknown.count'); const t = new Date(Date.now() - 15 * min); if (fs.existsSync(f)) fs.utimesSync(f, t, t); };
+      const ticks = [1, 2, 3, 4, 5, 6, 7, 8].map(() => { later(); return runTick(); });
       const out = (t, p) => t.stdout.split('\n').find((l) => l.startsWith(`${p}: `)) ?? '';
       check('the script: a LIVE plan makes another plan\'s RESUME print WAIT',
-        /^b: WAIT a is live \(held back: RESUME row 4/.test(out(ticks[0], 'b')), ticks[0].stdout + ticks[0].stderr);
+        /^b: WAIT a holds the shipping lane \(held back: RESUME row 4/.test(out(ticks[0], 'b')), ticks[0].stdout + ticks[0].stderr);
       check('the script: a corrupt lock is stale, named, and the plan waits like any other',
-        /^c: WAIT a is live \(held back: RESUME row 4 .*driver\.lock does not parse/.test(out(ticks[0], 'c')), out(ticks[0], 'c'));
+        /^c: WAIT a holds the shipping lane \(held back: RESUME row 4 .*driver\.lock does not parse/.test(out(ticks[0], 'c')), out(ticks[0], 'c'));
       check('the script: UNKNOWN on seven ticks exits 2, the eighth prints STOP and exits 0',
         ticks.slice(0, 7).every((t) => t.status === 2 && out(t, 'd') === 'd: UNKNOWN no state.md')
           && ticks[7].status === 0 && out(ticks[7], 'd') === 'd: STOP UNKNOWN on 8 consecutive ticks, the last: no state.md',
@@ -443,6 +496,108 @@ export function run() {
       const take = runTick('--claim', 'c', '--session', 'scratch-1');
       check('the script: --claim takes over a lock that does not parse',
         take.status === 0 && parseLock(fs.readFileSync(join(root, 'c', 'driver.lock'), 'utf8'))?.session === 'scratch-1', take.stdout + take.stderr);
+
+      // Claims at the same moment on different plans. Each plan's own lock file
+      // is exclusive and always was; what is shared is the lane.
+      const race = (label, briefText, n, before = () => {}) => {
+        const dir = join(root, label);
+        fs.mkdirSync(dir);
+        const names = Array.from({ length: n }, (_, i) => `p${i}`);
+        for (const name of names) {
+          fs.mkdirSync(join(dir, name, 'rows'), { recursive: true });
+          fs.writeFileSync(join(dir, name, 'armed'), 'armed\n');
+          fs.writeFileSync(join(dir, name, 'state.md'), stop);
+          fs.writeFileSync(join(dir, name, 'rows', '4.md'), briefText);
+        }
+        before(dir);
+        // spawnSync cannot run two at once, so one child starts them all.
+        const starter = `const { spawn } = require('node:child_process'); const [script, dir, ...names] = process.argv.slice(1);
+          for (const n of names) spawn(process.execPath, [script, '--root', dir, '--claim', n, '--session', 'race-' + n], { stdio: 'inherit' });`;
+        const out = spawnSync(process.execPath, ['-e', starter, script, dir, ...names], { encoding: 'utf8' });
+        const locks = names.filter((name) => fs.existsSync(join(dir, name, 'driver.lock')));
+        return { locks, claimed: (out.stdout.match(/: claimed the /g) ?? []).length, out: out.stdout + out.stderr, dir };
+      };
+      const ships = race('ships', brief.text, 6);
+      check('the script: six claims at once on six plans with a shipping row, and exactly one takes the shipping lane',
+        ships.locks.length === 1 && ships.claimed === 1, ships.out);
+      const extracts = race('extracts', xrow.text, 7);
+      check('the script: seven claims at once on seven extraction rows, and exactly four are taken',
+        extracts.locks.length === MAX_EXTRACTIONS && extracts.claimed === MAX_EXTRACTIONS, extracts.out);
+      const unarmed = race('unarmed', brief.text, 2, (dir) => {
+        fs.unlinkSync(join(dir, 'p0', 'armed'));
+        fs.writeFileSync(join(dir, 'p0', 'driver.lock'), lockText(Date.now(), 'aaaa', null, 'ship'));
+      });
+      check('the script: a plan disarmed under a working driver still holds the shipping lane',
+        unarmed.claimed === 0 && /p1: WAIT p0 holds the shipping lane/.test(unarmed.out), unarmed.out);
+
+      // A worker that ends PUSHED leaves its driver's extraction lock on a plan
+      // whose next row ships.
+      const pushed = extracts.locks[0];
+      const held = parseLock(fs.readFileSync(join(extracts.dir, pushed, 'driver.lock'), 'utf8'));
+      fs.writeFileSync(join(extracts.dir, pushed, 'state.md'), 'NEXT: row 5 (brief: rows/5.md).\n');
+      fs.writeFileSync(join(extracts.dir, pushed, 'rows', '5.md'), row('Skills (ship)', '').text);
+      const beat = spawnSync(process.execPath, [script, '--root', extracts.dir, '--heartbeat', pushed, '--owner', held.owner], { encoding: 'utf8' });
+      check('the script: a heartbeat under an extraction lock says the plan\'s shipping row is not this lock\'s to spawn',
+        beat.status === 0 && /row 5 needs the shipping lane and this lock holds the extraction lane: do not spawn it/.test(beat.stdout), beat.stdout + beat.stderr);
+
+      // A driver asleep for an hour lost the lane, then woke: the heartbeat call
+      // is itself a write to its transcript, so its old lock reads as live again.
+      const woken = race('woken', brief.text, 2, (dir) => {
+        for (const [p, age, who] of [['p0', 60, 'aaaa'], ['p1', 5, 'bbbb']]) fs.writeFileSync(join(dir, p, 'driver.lock'), lockText(Date.now() - age * min, who, `s-${who}`, 'ship'));
+        fs.mkdirSync(join(dir, 'transcripts', 'proj'), { recursive: true });
+        for (const who of ['aaaa', 'bbbb']) fs.writeFileSync(join(dir, 'transcripts', 'proj', `s-${who}.jsonl`), '{}\n');
+      });
+      const wake = (p, who) => spawnSync(process.execPath, [script, '--root', woken.dir, '--transcripts', join(woken.dir, 'transcripts'), '--heartbeat', p, '--owner', who], { encoding: 'utf8' });
+      const [sleeper, taker] = [wake('p0', 'aaaa'), wake('p1', 'bbbb')];
+      check('the script: a driver that slept and woke has lost the shipping lane and its old lock goes, while the one that took it keeps it',
+        sleeper.status === 1 && /shipping lane was taken by p1/.test(sleeper.stderr) && !fs.existsSync(join(woken.dir, 'p0', 'driver.lock')) && taker.status === 0,
+        sleeper.stdout + sleeper.stderr + taker.stdout + taker.stderr);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+
+    const skill = fs.readFileSync(join(repoRoot, '.claude', 'skills', 'plan-rows', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+    check('plan-rows teaches the marks laneOf reads: a title ending (extract) and the End: line, read back through laneOf',
+      laneOf(`# Row 4: x (extract)\n\n${/^End: .*$/m.exec(skill)?.[0] ?? ''}`) === 'extract' && /\(extract\)/.test(skill));
+    const readers = ['.claude/skills/plan-rows/SKILL.md', '.claude/skills/go/SKILL.md', '.claude/scripts/plan-tick.mjs', '.claude/scripts/plan-tick-lib.mjs'];
+    const stale = readers.filter((f) => /WAIT <plan> is live|one plan is\s+driven\s+at a\s+time|One plan is driven\s+at a time/.test(fs.readFileSync(join(repoRoot, f), 'utf8')));
+    check('no reader of the lanes still says one plan is driven at a time', !stale.length, stale.join(', '));
+  }
+
+  section('local-d1-copy.mjs: a worker starts from a whole copy of the local D1');
+  {
+    const root = fs.mkdtempSync(join(tmpdir(), 'local-d1-copy-'));
+    try {
+      const at = (tree, ...rest) => join(root, tree, 'v3', 'd1', ...rest);
+      for (const tree of ['main', 'tree']) fs.mkdirSync(at(tree), { recursive: true });
+      // A writer that keeps two tables in step, one transaction at a time, and
+      // folds its -wal in as it goes: what an apply does under a copy.
+      const writer = `const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(process.argv[1]);
+        db.exec("PRAGMA journal_mode = WAL; CREATE TABLE a (n INTEGER, pad TEXT); CREATE TABLE b (n INTEGER, pad TEXT)");
+        const step = () => db.exec("BEGIN; INSERT INTO a SELECT coalesce(max(n), 0) + 1, hex(randomblob(2000)) FROM a; INSERT INTO b SELECT coalesce(max(n), 0) + 1, hex(randomblob(2000)) FROM b; COMMIT");
+        for (let i = 0; i < 300; i++) step();
+        console.log('ready'); const end = Date.now() + Number(process.argv[2]);
+        while (Date.now() < end) { step(); if (Math.random() < 0.2) db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); }`;
+      const starter = `const { spawn, spawnSync } = require('node:child_process'); const fs = require('node:fs'); const { DatabaseSync } = require('node:sqlite');
+        const [writer, script, src, from, to, dest] = process.argv.slice(1); const w = spawn(process.execPath, ['-e', writer, src, '6000'], { stdio: ['ignore', 'pipe', 'inherit'] });
+        w.stdout.once('data', () => { const seen = []; for (let i = 0; i < 6; i++) {
+          const c = spawnSync(process.execPath, [script, '--from', from, '--to', to], { encoding: 'utf8' });
+          if (c.status !== 0) { seen.push(c.stderr); continue; }
+          const wal = fs.existsSync(dest + '-wal'); const db = new DatabaseSync(dest);
+          const one = (q) => Object.values(db.prepare(q).get())[0];
+          seen.push({ wal, ok: one('PRAGMA integrity_check'), a: one('SELECT max(n) FROM a'), b: one('SELECT max(n) FROM b') }); db.close(); }
+          w.kill(); console.log(JSON.stringify(seen)); });`;
+      const src = at('main', 'x.sqlite'), dest = at('tree', 'x.sqlite');
+      fs.writeFileSync(`${dest}-wal`, 'left by an older copy');
+      const copyScript = join(repoRoot, '.claude', 'scripts', 'local-d1-copy.mjs');
+      const ran = spawnSync(process.execPath, ['-e', starter, writer, copyScript, src, join(root, 'main'), join(root, 'tree'), dest], { encoding: 'utf8' });
+      const seen = JSON.parse(ran.stdout.trim().split('\n').at(-1) || '[]');
+      check('six copies taken while a writer commits and checkpoints are each whole: sound, both tables in step, no -wal carried over',
+        seen.length === 6 && seen.every((x) => x.ok === 'ok' && x.a >= 300 && x.a === x.b && !x.wal), ran.stdout + ran.stderr);
+      const self = spawnSync(process.execPath, [copyScript, '--from', join(root, 'main'), '--to', join(root, 'main')], { encoding: 'utf8' });
+      check('it refuses to copy a database onto itself', self.status === 1 && fs.existsSync(src), self.stderr);
+      const agent = fs.readFileSync(join(repoRoot, '.claude', 'agents', 'pr-worker.md'), 'utf8');
+      check('pr-worker starts from local-d1-copy.mjs, never from cp -r', /node \.claude\/scripts\/local-d1-copy\.mjs/.test(agent) && !/cp -r \S*\.wrangler/.test(agent));
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
