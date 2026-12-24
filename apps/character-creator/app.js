@@ -1323,6 +1323,7 @@ function resetBuild() {
   // cleared here without being named here - Talent picks were not, and carried
   // into the next character.
   Object.assign(S, freshBuild());
+  occRoll = null;
 }
 
 // The Race step (browse | guided)
@@ -1949,6 +1950,7 @@ function occPicker() {
     ${tagChips(all.filter((c) => pairs(c).allowed), S.occTagFilter, 'occ')}
     ${S.occTagFilter.length ? `<p class="muted small pick-count">${
       options.filter((c) => c.id === S.occ ? hasAllTags(c, S.occTagFilter) : true).length} of ${openCount} open occupations match</p>` : ''}
+    ${occRoller()}
     <div class="rowline">
       <select aria-label="Occupation" onchange="pickOcc(this.value)">
         <option value="">— none (this race stands alone) —</option>
@@ -1976,6 +1978,38 @@ function occPicker() {
       <p class="small">${occCountsLine(shown)}</p>`;
     })() : ''}
   </div>`;
+}
+
+// The last roll on the game's own table for this slot (js/rules.js
+// OCCUPATION_ROLLS), for display only and not part of the draft: what the
+// character holds is `S.occ`. It names its race, so a changed race drops it.
+let occRoll = null;
+
+// The dice beside the list, for a game whose book rolls this class: Beyond the
+// Supernatural's Educational Level (printed 27). Offered, never required - the
+// list below picks any level by hand.
+function occRoller() {
+  if (!rules.occupationRollTable(S.system)) return '';
+  const last = occRoll?.race === S.rcc?.id ? occRoll : null;
+  return `<p class="small" id="occ-roller"><button class="btn btn-sm" onclick="rollOcc()">🎲 Roll d100</button>
+      ${last ? ` Rolled <b>${last.roll}</b>: ${esc(last.name)}${last.why ? `. <span class="warn">Not taken: ${esc(last.why)}</span>` : ''}`
+    : ' <span class="muted">or choose below.</span>'}</p>`;
+}
+
+// Roll it and take the class the dice land on, through pickOcc like a hand
+// pick. A result this race may not take, or one the catalog does not hold,
+// is shown with its reason and the current pick stays.
+function rollOcc() {
+  if (!rules.occupationRollTable(S.system)) return;
+  const roll = evalDice('1d100');
+  const id = rules.occupationRollResult(S.system, roll);
+  const want = S.classes.find((c) => c.id === id);
+  const byRace = occAllowedForRace(S.rcc, want);
+  const verdict = byRace.allowed ? raceAllowedForOcc(want, S.rcc) : byRace;
+  const why = !want ? 'it is not in the catalog.' : verdict.allowed ? '' : verdict.reason;
+  occRoll = { race: S.rcc?.id, roll, name: want?.name || id, why };
+  if (why || id === S.occ) { render(); return; }
+  pickOcc(id);
 }
 
 // Abilities the class asks the player to choose. On the CLASS step and not a
@@ -6691,7 +6725,7 @@ Object.assign(window, {
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
   rollBio, rollBioAll, setLongLived,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,
-  resumeDraft, dismissDraft, pickVariant, pickOccVariant, pickOcc, takeAbility, dropAbility, rollAbilityGroup,
+  resumeDraft, dismissDraft, pickVariant, pickOccVariant, pickOcc, rollOcc, takeAbility, dropAbility, rollAbilityGroup,
   // The codex's ?class= link, when a draft was waiting.
   startOfferedClass, keepDraftOverClass,
   // The skill-program checkboxes are inline onchange handlers, so this is what

@@ -542,10 +542,49 @@
     return { roll, text, bonuses: rollBonusBlock(row?.[2], rollDice) };
   }
 
+  // A game whose book ROLLS the class in the occupation slot, as
+  // [upper bound, class id] rows on a d100, by system. The wizard's Occupation
+  // step offers the roll beside its list, and a hand pick stays open. A system
+  // missing here offers no roll: Heroes Unlimited prints such a table too and
+  // is left a pick on purpose (ruling of 2026-12-20).
+  //
+  // Beyond the Supernatural, printed 27, eleven bands. Each class's own page
+  // states its band in prose, and test/checks/occupation-roll.mjs holds the
+  // two together.
+  const OCCUPATION_ROLLS = {
+    'beyond-the-supernatural': {
+      label: 'Educational Level',
+      source: 'Beyond the Supernatural p.27',
+      rows: [
+        [9, 'bts-edu-high-school'],
+        [18, 'bts-edu-military'],
+        [27, 'bts-edu-trade-school'],
+        [36, 'bts-edu-one-year-college'],
+        [45, 'bts-edu-two-years-college'],
+        [54, 'bts-edu-three-years-college'],
+        [63, 'bts-edu-four-years-college'],
+        [72, 'bts-edu-military-specialist'],
+        [81, 'bts-edu-bachelors'],
+        [90, 'bts-edu-masters'],
+        [100, 'bts-edu-doctorate'],
+      ],
+    },
+  };
+
+  const occupationRollTable = (system) =>
+    (Object.hasOwn(OCCUPATION_ROLLS, system) ? OCCUPATION_ROLLS[system] : null);
+
+  // The class id a d100 result lands on, or null off the table.
+  function occupationRollResult(system, roll) {
+    if (!Number.isInteger(roll) || roll < 1) return null;
+    return occupationRollTable(system)?.rows.find(([max]) => roll <= max)?.[1] ?? null;
+  }
+
   global.rules = {
     ALIGNMENT_GROUPS, ALIGNMENTS, alignmentGroup, isAlignment, alignmentOptions,
     currencyLabel,
     BACKGROUND_TABLES, backgroundResult, backgroundRow, backgroundTablesFor, rollBackground,
     rollBonusBlock, sumBackgroundBonuses, describeBonuses,
+    OCCUPATION_ROLLS, occupationRollTable, occupationRollResult,
   };
 })(globalThis);
