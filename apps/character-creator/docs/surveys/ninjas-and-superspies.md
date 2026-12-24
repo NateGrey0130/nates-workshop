@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** martial_art_forms 31, skills 33, skill_system_bases 80
+**Rows citing this book:** martial_art_forms 37, skills 33, skill_system_bases 80
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -202,10 +202,9 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Yu-Sool | 112-113 | | 12 (8) | 2 | Body Hardening, Chi Mastery, Special Kata |
 | Zanji Shinjinken-Ryu | 113 | | 10 (6) | 4 | Body Hardening, Techniques |
 
-Nine EXCLUSIVE forms, all for the Dedicated Martial Artist only. Seven forms
+Nine EXCLUSIVE forms, all for the Dedicated Martial Artist only. Six forms
 print their own special katas inside the entry (Bok Pai, Choy-Li-Fut,
-Shao-Lin, Thai Kick Boxing, Wu Shu T'sung one each; Zanji two; Monkey Style
-five); these
+Shao-Lin, Thai Kick Boxing, Wu Shu T'sung one each; Monkey Style five); these
 are not on the p114 list. A form entry carries entrance requirements read
 against unmodified attributes, costume and stance, one-time bonuses
 (attributes, Chi, a Chi multiplier for Aikido, Snake Style and Tien-Hsueh,
@@ -656,8 +655,27 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-isshin` | `~797-ninjas-and-superspies-forms-isshin.sql`: 7 `martial_art_forms` rows, Isshin-Ryu Karate, Jujutsu, Kuo-Ch'uan, Kyokushinkai Karate, Lee Kwan Choo, Li-Chia and Mien-Ch'uan (p.92-97), this book's forms 11 to 17; the Rifts Jujitsu and Dog Boxing skills rows not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-monkey` | `~798-ninjas-and-superspies-forms-monkey.sql`: 7 `martial_art_forms` rows, Monkey Style Kung Fu, Moo Gi Gong, Ninjitsu, Pao Pat Mei, Sankukai Karate, Shao-Lin Kung Fu and Snake Style Kung Fu (p.97-103), this book's forms 18 to 24; the Rifts Monkey Style, Ninjitsu and Shao-Lin skills rows not touched; applied `--remote` before the merge |
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-sumo-to-thai` | `~799-ninjas-and-superspies-forms-sumo.sql`: 7 `martial_art_forms` rows, Sumo, Tae Kwon Do Karate, Tai-Chi Ch'uan, Taido, T'ang-Su Karate, Te and Thai Kick Boxing (p.103-108), this book's forms 25 to 31; the Rifts Tai-Chi skills row and the skill Kick Boxing not touched; applied `--remote` before the merge |
+| 2026-12-23 | `pal/data/ninjas-and-superspies-forms-tien` | `~801-ninjas-and-superspies-forms-tien.sql`: 6 `martial_art_forms` rows, Tien-Hsueh, Wui Wing Chun, Wu Shu T'sung, Xing Chiao, Yu-Sool and Zanji Shinjinken-Ryu (p.108-113), this book's forms 32 to 37, the last; the Rifts Zanji skills row not touched; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the six forms of `~801` disagree with themselves or stay unclear**,
+stored as printed, for a later ruling:
+
+- Tien-Hsueh, Wui Wing Chun and Wu Shu T'sung are exclusive, yet each prints
+  the forms whose study it shortens (p.109-111), as Ninjitsu does. The lists
+  are in the descriptions.
+- Wui Wing Chun's level 4 adds four levels to W.P. Naginata (p.110), which is
+  not one of the two weapon katas the form teaches.
+- Yu-Sool is limited to "Service" types and the entry does not say what those
+  are (p.112). The words are stored as a requirement that nothing judges.
+- Zanji marks a combination grab/slash as special to the form and prints no
+  rules for it (p.113).
+- Wu Shu T'sung calls Pao Pat Mei Pao Kung Fu (p.111), as Shao-Lin, Snake Style
+  and Fu-Chiao Pai do.
+
+This survey credited Zanji with two special katas of its own until 2026-12-23.
+p.113 prints none.
 
 **Where the seven forms of `~799` disagree with themselves or stay
 unclear**, stored as printed, for a later ruling:
