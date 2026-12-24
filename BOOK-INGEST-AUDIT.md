@@ -9014,6 +9014,15 @@ rest are not, and each row offers every pick across all three categories. Tae
 Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
 a note.
 
+**Three of Mystic China's next four forms meet it, 2026-12-23**
+(`apps/character-creator/db/~802-mystic-china-forms-b.sql`, printed 185-194).
+Liang Hsiung opens Martial Art Techniques at levels 12 and 15 only. Hsing-I
+narrows after level 1 to Chi Mastery or a Chi Kata, so its row, which still
+offers the other Special Katas, is open too wide; it adds a Zenjoriki Power at
+15 and is granted Hua Chin by name. Shan Tung's two level 1 picks are one Chi
+Mastery and one Technique, and the row offers two across both. Pao Chih does not
+meet it.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9056,6 +9065,13 @@ Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
 Three more (printed 103-106), in
 `apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
 level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
+Two more from Mystic China (printed 185-193), in
+`apps/character-creator/db/~802-mystic-china-forms-b.sql`: Hsing-I at level 10
+and Pao Chih at 11.
+
+**A flat pool gain at a later level is lost the same way.** That file also holds
+Hsing-I's +5 S.D.C. at level 6 and Shan Tung's +10 Chi at 8 as notes, because
+a level entry's pools are not read.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
