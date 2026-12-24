@@ -9661,3 +9661,54 @@ page, the script and the code above, read 2026-12-24 and not driven in a browser
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, a player who is not a
 Mirrormage reads the note and spends the other half by hand.
+
+### F215 - low - Chi Mastery's three automatic abilities are granted with the category, not with a Chi Mastery pick, so a character who picks none of its skills still gets them
+
+Ninjas & Superspies (printed 118) gives Chi Awareness, Chi Relaxation and Chi
+Combat to a character who chooses any Chi Mastery skill, and calls those without
+one totally vulnerable in Chi combat. The rows are in
+`apps/character-creator/db/~820-ninjas-and-superspies-powers-b.sql` with the
+polarity `automatic`.
+
+`grantedMartialPowers` in `apps/character-creator/js/martial-forms.js` asks
+only whether a held form opens the category. Run 2026-12-24 with Aikido's local
+row and three level 1 picks, two Atemi and one Zenjoriki: it grants all three,
+and `martialPowerFindings` accepts them with no violation and no warning.
+`apps/character-creator/test/checks/martial-arts.mjs` pins the grant by
+category.
+
+**Proposal:** grant them only when a picked power is Chi Mastery's, at creation
+and when a later level's pick is the first one, and move the pinned checks with
+it. **Posture:** one function and its callers; no schema. It takes abilities
+from characters who hold them now, so those need checking first. **Evidence:**
+the function and the run above; not driven in a browser. Whether the claim of a
+banked pick can add a granted power was **not checked**.
+
+**Confidence:** high on the mechanism and on the page's words. **Ongoing cost:**
+while declined, a character of a Chi Mastery form can defend against negative
+Chi and regain Chi in an hour without having paid a pick for it.
+
+### F216 - low - Weapon Kata is one power that names no weapon and can be held once, so a second weapon cannot be taken
+
+Ninjas & Superspies (printed 123) makes a Weapon Kata good for one W.P. and one
+martial art form, and gives the full W.P. for the weapon named. A character may
+want one per weapon. It is one row in
+`apps/character-creator/db/~820-ninjas-and-superspies-powers-b.sql`.
+
+A pick is saved as a name, form, category and Chi cost
+(`martialPowersPayload` in `apps/character-creator/js/wizard-payload.js`), so
+the weapon is not recorded and its W.P. is not granted. Run 2026-12-24 with
+Isshin-Ryu Karate's local row and Weapon Kata picked twice,
+`martialPowerFindings` in `apps/character-creator/js/martial-forms.js` refuses
+the second as `martial_power_duplicate`. The same run accepts it for Tae Kwon Do,
+whose page bars it (printed 104); F194 records that bar as a note.
+
+**Proposal:** none to build now. If wanted, a flag on `martial_art_powers` for a
+power that takes a choice, the choice saved with the pick, and the duplicate
+rule read on name and choice together. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the page, the functions and
+the run above; not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a
+column. **Ongoing cost:** while declined, the player writes the weapon and its
+W.P. in by hand.
