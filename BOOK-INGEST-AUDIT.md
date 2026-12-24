@@ -9344,3 +9344,35 @@ reasoned from the code, not driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a Healer's player reads the note and spends the
 extra 2 by hand.
+
+### F205 - low - a race cannot add or take a percentage on a named skill, so the Flint People's -30% to four skills is left to the player
+
+Nightlands (Nightbane World Book Two, printed 101) gives the Flint People -30%
+to swim, climb, acrobatics and gymnastics, whichever occupation teaches them. A
+class can put a `base` or a `bonus` only on a skill or category it offers
+itself. A variant's `skill_overrides` restates a skill its parent grants, and
+`occ_skill_penalty` is one figure over all the O.C.C. skills
+(`apps/character-creator/js/parser.js`). No key reaches a named skill that comes
+from the other half of a pairing.
+
+`apps/character-creator/db/add-nb-flint-people-class.sql` (branch
+`pal/data/nightbane-nightlands-classes-a`) says it in `side_effects`. It is not
+the first: a wording search of the racial `add-*-class.sql` scripts (2026-12-23)
+shows the same shape in prose on `klied` and `nikari` (-20% to Swimming and
+Prowl) and `aardan-tek` (-10% to swimming skills).
+The search can miss others, and the scripts may
+since have been corrected in production, which was **not read**. `F138` met the
+bonus side, where `felinoid`'s +10% to Climbing and Acrobatics stayed prose for
+the same reason.
+
+**Proposal:** a class key listing `{ name, percent }`, applied once to a held
+skill of that name where the wizard and the level-up settle its percentage, as
+`withIqBonus` in `apps/character-creator/js/leveling.js` applies I.Q., and
+recorded on the row so the sheet can explain the number. Then one data script
+moves the flat ones, each read against its own page. **Posture:** a shape and its
+readers; no schema, no new gate. **Evidence:** the functions and scripts named
+above, read and not driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more key to carry through a pairing; while declined, the player subtracts
+the figure by hand, as the class tells him.
