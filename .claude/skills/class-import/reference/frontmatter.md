@@ -400,9 +400,13 @@ skills:
   matter). `count` — how many programs, a whole number above zero.
 - `named` — optional: the slot takes only these programs. **A slot naming
   exactly `count` programs is granted outright**; the wizard only shows it.
+- `bonus` — optional, a whole number above zero: a bonus the CLASS gives every
+  skill of the programs taken into the slot, as Beyond the Supernatural's
+  Educational Level does (printed 27): `[{ kinds: any, count: 2, bonus: 10 }]`.
+  It ADDS to the program's own bonus.
 - A program's skills keep their own base and per-level, plus the program's
-  bonus. **A skill two programs grant keeps the better bonus, never the sum**
-  (N&S p26). A program's select-N parts are asked for on the Skills step.
+  bonus and the slot's. **A skill two programs grant keeps the better total,
+  never the sum** (N&S p26). A program's select-N parts are asked for on the Skills step.
 - The create endpoint refuses a program of the wrong kind, a slot short or
   over, a program held twice and a part answered wrongly
   (`js/named-programs.js`, the one reader). A shape error is a parse error.

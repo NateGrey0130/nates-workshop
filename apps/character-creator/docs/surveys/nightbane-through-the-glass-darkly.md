@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10) the 22 Sorcery spells (56-63) and the first 19 Fleshsculptor spells (64-67) are in production; the other 18 Fleshsculptor spells, the Mirror spells, classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-23)
+**Status:** `importing` — the skills batch (printed 9-10) the 22 Sorcery spells (56-63) and all 37 Fleshsculptor spells (64-71) are in production; the Mirror spells, classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-24)
 
-**Rows citing this book:** skills 3, spells 41
+**Rows citing this book:** skills 3, spells 59
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -213,6 +213,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-22 | `pal/data/nightbane-through-the-glass-darkly-skill` | `~740`: Divination, Imitate Voices & Impersonation, Principles of Magic as new `nightbane` skills; `~741`: Sculpting & Whittling redirects (`rename`) to the held Whittling & Sculpting (*Rifts Ultimate Edition*, 30% +5%, the same figures; untouched), which gains the `nightbane` tag. No `skill_system_bases` row: its base does not differ |
 | 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-a` | `~781`: the 22 Sorcery spells (56-63), levels 1-15. 21 bare names, `tradition` empty as on the core book's own spells; Create Zombie is `Nightbane: Create Zombie`. Every level and cost in the index (56) agrees with its stat block |
 | 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-b` | `~803`: 19 of the 37 Fleshsculptor spells, levels 1-5 in index order (64-67), as `Fleshsculptor: <name>` in a new tradition, `fleshsculptor`; spells 22 to 41. Applied `--remote` before the merge. Left for the next batch: levels 6-15 (67-71). Every level and cost in the index (64) agrees with its stat block |
+| 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-sp-c` | `~818`: the last 18 Fleshsculptor spells, levels 6-15 in index order (67-71), as `Fleshsculptor: <name>`; spells 41 to 59. Applied `--remote` before the merge. The tradition is complete at 37. Every level and cost in the index (64) agrees with its stat block |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -258,6 +259,25 @@ Nate, 2026-12-20, each taken as this survey recommended:
   so `ppe_permanent` is empty.
 - **Paralysis** (66) has its Saving Throw and P.P.E. lines on 67; they were read
   there and agree with the index (12).
+
+### Figures the second Fleshsculptor batch recorded, for a later ruling
+
+- **Meld Living Flesh & Bone** (68) costs 60 in the index and the stat block,
+  but its recharge paragraph gives the full amount invested as 50. The row holds
+  60 and `variant_note` records the 50.
+- **An optional permanent sacrifice**: Replace Limb (30), Meld Living Flesh &
+  Bone (60) and Total Replacement (190) let the caster give up base P.P.E. to
+  make the result last. It is a choice, not a cost of casting, so
+  `ppe_permanent` is empty and `ppe_note` states it.
+- **Destroy Undead Flesh** (70) is this book's Sorcery spell (61) at twice the
+  range, and **Age** (69) has the effect of the *Palladium Fantasy* spell Age at
+  another level and range. Neither is linked by `same_spell_as`, which holds
+  only for a pair whose ranges agree.
+- **Reconstructive Restoration** (71) does not name who loses the point of
+  P.P.E.; the row reads it as the patient.
+- **Rituals**: 5 of the 6 print no casting time of their own; they hold the
+  chapter's typical 1D4+4 minutes (56). Reconstructive Restoration prints twelve
+  hours.
 
 ### What remains
 
