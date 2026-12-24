@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23); the rest of the extraction plan follows. (surveyed 2026-12-20)
+**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24); the rest of the extraction plan follows. (surveyed 2026-12-20)
 
-**Rows citing this book:** creatures 9
+**Rows citing this book:** creatures 11
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -303,6 +303,16 @@ Facts for a later ruling; what was stored is named for each.
   ability is stored.
 - **Kreegor** (109) is this book's spelling of Phase World's Kreeghor; the
   row says Kreeghor.
+- **Heretshi self teleport** (119): listed among the first-level spells and
+  again as gained at tenth level. Both are stored, in `creatures.magic`.
+- **Heretshi Detect Concealment** (119): printed 10% without the plus sign
+  its neighbours carry; +10% is stored.
+- **Heretshi alignment** (119): the block prints no alignment line; the
+  Riathenor line on 111 is stored.
+- **Heretshi energy weapons** (120): the same as the Warrior's, but growing
+  from the front shoulders, occasionally the haunches or head. The Heat
+  Blaster's shoulder range (117) is stored; its 1200 feet forearm range is
+  the Warrior's only.
 
 ## Not verified
 
@@ -320,3 +330,4 @@ Facts for a later ruling; what was stored is named for each.
 | 2026-12-20 | `pal/docs/aliens-unlimited-galaxy-guide-survey` | `aliens-unlimited-galaxy-guide` registered in `books.json`; survey written. Nothing imported. |
 | 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-a` | `~782-aliens-unlimited-galaxy-guide-races-a.sql`: 6 `creatures` rows and 16 `stat_attacks`, `heroes-unlimited`, S.D.C., read off renders of printed 36, 50, 51, 54-57 and 63: Bwadenn, Krakyt and Kaech Ne Tobru (`playable` 1, `category` `alien`), Velociraptor, Tyrannosaurus Rex (Jerrick 7) and Plesiosaur (`category` `animal`). M.D.C. conversions are in `pools_note`; Summon Ally Spirit is prose in `natural_abilities`; race gear is prose in `description`. No new gap: the playable races are `BOOK-INGEST-AUDIT` F175 and the pools that grow by level are F169. Applied `--remote` before the merge. |
 | 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-b` | `~809-aliens-unlimited-galaxy-guide-races-b.sql`: 3 `creatures` rows, `heroes-unlimited`, S.D.C., `playable` 1, `category` `alien`, no `stat_attacks`: Perola, Toke Tuul and Mull Tiaii Fassinae, stat blocks read off renders of printed 71, 72, 85, 86, 108 and 109, which takes the book to 9 rows. Pools that grow by level are stored at first level with the rule in `pools_note`; race gear is prose in `description`, and the kisentite knife and the Tully Guard robot (86-87) wait for the gear batches. No new gap: `BOOK-INGEST-AUDIT` F175 and F169 cover them. Applied `--remote` before the merge. |
+| 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-riath-a` | `~810-aliens-unlimited-galaxy-guide-riath-a.sql`: 2 `creatures` rows and 41 `stat_attacks`, `heroes-unlimited`, S.D.C., `playable` 0, `category` `alien`: Riathenor Warrior (18 attacks) and Heretshi (23), stat blocks, weapons and spells read off renders of printed 111, 112 and 115-120, which takes the book to 11 rows. The held Riathenors row is unchanged. Hit points and A.R. are stored at first level with the rule in `pools_note`. A second reader's one correction, the Heretshi weapon mounts, is in. No new gap: `BOOK-INGEST-AUDIT` F169 covers the pools that grow. Applied `--remote` before the merge. |
