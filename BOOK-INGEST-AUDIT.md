@@ -9014,6 +9014,17 @@ rest are not, and each row offers every pick across all three categories. Tae
 Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
 a note.
 
+Five of the last six meet it
+(`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`,
+printed 108-113); Wu Shu T'sung does not. Wui Wing Chun opens Chi Mastery at
+level 3 only and adds a Zenjoriki Power at 13. Xing Chiao opens Chi Mastery at 5
+and 11. Yu-Sool adds a Zenjoriki Power at 15 and bars Weapon Katas from its
+level 1 picks. Zanji opens Chi Mastery and Special Katas at 3, 7 and 11, where it
+closes Martial Art Techniques, which the row still offers, and adds a Zenjoriki
+Power at 15. Tien-Hsueh is open too wide: one of its four level 1 picks and
+those of 5, 10 and 13 are Zenjoriki and the rest are not, and the row offers
+every pick across all four categories.
+
 **Three of Mystic China's next four forms meet it, 2026-12-23**
 (`apps/character-creator/db/~802-mystic-china-forms-b.sql`, printed 185-194).
 Liang Hsiung opens Martial Art Techniques at levels 12 and 15 only. Hsing-I
@@ -9050,6 +9061,13 @@ rows, read 2026-12-23; no level-up was run.
 **Confidence:** high on the mechanism; low on how many Ninjas & Superspies
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
+
+**Counted in the core game, 2026-12-23.** With all 37 Ninjas & Superspies forms
+in, 16 carry the doubling as a level note, by a wording search of the rows;
+five of them are in
+`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`
+(Tien-Hsueh 4, 8 and 15; Wui Wing Chun 9 and 15; Xing Chiao 8 and 15; Yu-Sool 7
+and 14; Zanji 9).
 
 **Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
 existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
