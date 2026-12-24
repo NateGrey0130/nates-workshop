@@ -337,6 +337,15 @@ with a group can be taken that way.
 - The server needed nothing: a pairing lists the race's abilities and then the
   occupation's, and its count already allowed both.
 
+## An Educational Level can be rolled
+
+Beyond the Supernatural rolls it on d100 (printed 27), so its Occupation step
+has a **Roll d100** button above the list. The roll takes the class whose band
+it lands on, and the list still picks any level by hand. The bands are
+`OCCUPATION_ROLLS` in `js/rules.js`, keyed by system; a system with no entry
+shows no button. Heroes Unlimited has none on purpose. A result the character's
+class may not take is shown with its reason and not taken.
+
 ## A held spell is headed by its tradition
 
 The sheet's power list heads general invocations *"Spells - Level N"*, as it
