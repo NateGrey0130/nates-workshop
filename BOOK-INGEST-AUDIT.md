@@ -9428,3 +9428,40 @@ named above, read 2026-12-23; no character was driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player writes the fitted parts in the
 vehicle's notes and works out the changed figures by hand.
+
+### F207 - low - a martial art form's conditional bonuses and level notes never reach the sheet, so the Triad Assassin's pistol figures are only in its catalog row
+
+Mystic China (printed 201-203) gives Triad Assassin Training no general strike
+bonus. Every strike and damage figure belongs to one kind of attack with an
+automatic pistol: an aimed shot, a burst, a simultaneous burst or a pistol whip.
+A skill's `level_bonuses` entry says that with `applies_when`, and the sheet
+shows it as a weapon bonus. A form's entry cannot.
+`bonusesFromSkills` in `apps/character-creator/js/combine.js` skips a form entry
+that carries `applies_when`, which is right for the combat block, and
+`skillConditionalBonuses` and `skillLevelNotes` beside it are called only on the
+character's skill rows, in
+`functions/api/character-creator/characters/[id].js`. That route reads no
+`martial_art_forms` row. So a held form's notes do not reach the sheet either,
+and the form rows lean on their notes for critical strikes, death blows and
+power picks.
+
+Run on the branch with the shipped row: a level 1 entry of +4 to strike under
+`applies_when` was added to a copy, and `combatPerForm` gave the same parry,
+dodge, roll and attacks with no strike and nothing to say one was held back.
+`skillConditionalBonuses`, handed the same form row, returned the +4 correctly,
+so the reader works and is not called.
+
+`apps/character-creator/db/~808-mystic-china-forms-c.sql` (branch
+`pal/data/mystic-china-forms-shih-ba-ban-to-triad`) therefore puts each level's
+pistol figures whole in that level's `note`. They could not be added up in any
+case where the book lowers one (pistol whip falls from +2 at level 3 to +1 at 4).
+
+**Proposal:** in the character route, load the rows the character's
+`martial_arts` list names and return, per form at that form's own level
+(`heldFormLevel`), what `skillLevelNotes` and `skillConditionalBonuses` make of
+them, for the sheet to show under the form's name. **Posture:** two readers
+called on more rows; no schema, no data, no new gate. **Evidence:** the functions
+and the route named above, and the run; not driven in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while declined, a player
+reads a form's level notes off the catalog row or the book, not off the sheet.
