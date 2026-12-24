@@ -1,6 +1,6 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to the first eight of the 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); the other seven forms' notes, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
 **Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14
 
@@ -194,16 +194,16 @@ revisions.** "Catalog" is production on 2026-12-20.
 | Kuo-Ch'uan Kung Fu (Dog Boxing) | 186-187 | 2 | N&S, light: Demon Hunter at level picks | N&S row `Kuo-Ch'uan`, noted 2026-12-24; beside China 2 `Hand to Hand: Dog Boxing Kung Fu (Kuo-Ch'uan)` |
 | Lee Kwan Choo (Non-Violent) | 187-188 | 1 | N&S, light | N&S row `Lee Kwan Choo`, noted 2026-12-24 |
 | Liang Hsiung Kung Fu (Demon Combat) | 188-190 | 3 | new | in, 2026-12-23; **not** Lemuria's `Hand to Hand: Demon Combat`, a different form sharing the subtitle |
-| Mien-Ch'uan Kung Fu (Cotton Fist) | 190-191 | 1 | N&S, light | missing |
-| Monkey Style Kung Fu (Monkey Katas) | 191-192 | 2 | N&S, light | China 2 `Hand to Hand: Monkey Style Kung Fu (Tai Sing Pek Kwar)` |
+| Mien-Ch'uan Kung Fu (Cotton Fist) | 190-191 | 1 | N&S, light: Sticky Hands and Chi Katas added | N&S row `Mien-Ch'uan`, noted 2026-12-24 |
+| Monkey Style Kung Fu (Monkey Katas) | 191-192 | 2 | N&S, light: Demon Hunter at level 15 | N&S row `Monkey Style Kung Fu`, noted 2026-12-24; beside China 2 `Hand to Hand: Monkey Style Kung Fu (Tai Sing Pek Kwar)` |
 | Pao Chih (Animus Development) | 192-193 | 1 | new | in, 2026-12-23 |
 | Shan Tung Kung Fu (Black Tiger) | 193-194 | 2 | new | in, 2026-12-23 |
 | Shih Ba Ban Wu Yi (Eighteen Weapons) | 194-196 | 3 | new | in, 2026-12-23, as `Shih Ba Ban Wu Yi`; beside China 2 `Hand to Hand: Eighteen Weapons Kung Fu (Shih Ba Ban Wu Yi)` |
-| Pao Pat Mei Kung Fu (Leopard Style) | 196-197 | 3 | N&S, light | missing |
-| Shao-Lin Kung Fu (Classic Style) | 197 | 3 | N&S, light: Chi Katas and Demon Hunter added | China 2 `Hand to Hand: Shao-Lin Kung Fu` |
-| Snake Style Kung Fu (She Shen) | 198 | 1 | N&S, light | missing |
-| Tai-Chi Ch'uan (Exercise Style) | 198-199 | 2 | N&S, revised: 3 powers where N&S gives 2 | China 2 `Hand to Hand: Tai-Chi Ch'uan` |
-| Tien-Hsueh Kung Fu (Touch Mastery), exclusive | 199-200 | 1 | N&S, light: Long-Distance Dim Mak option | missing |
+| Pao Pat Mei Kung Fu (Leopard Style) | 196-197 | 3 | N&S, light: Chi Katas at level picks | N&S row `Pao Pat Mei`, noted 2026-12-24 |
+| Shao-Lin Kung Fu (Classic Style) | 197 | 3 | N&S, light: Chi Katas and Demon Hunter added | N&S row `Shao-Lin Kung Fu`, noted 2026-12-24; beside China 2 `Hand to Hand: Shao-Lin Kung Fu` |
+| Snake Style Kung Fu (She Shen) | 198 | 1 | N&S, light: advanced Chi Mastery at level picks | N&S row `Snake Style Kung Fu`, noted 2026-12-24 |
+| Tai-Chi Ch'uan (Exercise Style) | 198-199 | 2 | N&S, revised: 3 powers where N&S gives 2 | N&S row `Tai-Chi Ch'uan`, noted 2026-12-24; beside China 2 `Hand to Hand: Tai-Chi Ch'uan` |
+| Tien-Hsueh Kung Fu (Touch Mastery), exclusive | 199-200 | 1 | N&S, light: Long-Distance Dim Mak option | N&S row `Tien-Hsueh`, noted 2026-12-24 |
 | Tong Lun Kung Fu (Praying Mantis) | 200-201 | 3 | new | in, 2026-12-23 |
 | Triad Assassin Training (Automatic Pistols) | 201-203 | 2 | new | in, 2026-12-23 |
 
@@ -270,7 +270,23 @@ Revised N&S p.85 prints both. The figures that differ, for a later ruling:
 
 The other differences are which power categories a pick offers (Chi Hsuan Men,
 Fu-Chiao Pai and most of the above), weapon kata names, and a skill or a
-language; they are in the notes only. No reprint gives the years of study, the
+language; they are in the notes only.
+
+**What the last seven reprints change (2026-12-24, off renders, against Revised
+N&S 96-109).** Stored the same way, as a `variant_note` and nothing else. The
+figures that differ, for a later ruling:
+
+| form | printed | Mystic China | Revised N&S (the row) |
+|---|---|---|---|
+| Mien-Ch'uan | 190 | a special attack added, Sticky Hands | none |
+| Pao Pat Mei | 196 | level 1: no death blow | death blow on a natural 20 |
+| Snake Style | 198 | level 2: no damage bonus; level 12: +2 parry and dodge | +1 damage; +1 |
+| Tai-Chi Ch'uan | 198-199 | +2 P.P.; three powers from Chi Mastery and Specialty Katas at level 1; level 7: +2 strike | +1; two; +1 |
+| Tien-Hsueh | 199-200 | level 2: no Dim Mak; level 9: Dim Mak on a natural 18 or better | Dim Mak at level 2; critical strike on 18 or better |
+
+Monkey Style and Shao-Lin differ in their pick categories only. Snake Style's
+M.E. and M.A. bonuses are printed "44" (198), in the page image too; that is
++4, as N&S prints. Of all 15, no reprint gives the years of study, the
 trade of a power for a skill program, or the forms it shortens.
 
 ## Martial art powers by category — master list printed 149
@@ -606,6 +622,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/mystic-china-forms-hsing-i-to-shan-tung` | `~802`: 4 `martial_art_forms` rows: Hsing-I, Liang Hsiung, Pao Chih and Shan Tung (185-186, 188-190, 192-194), 11 of this book's 14; applied `--remote` before the merge; F194 and F195 extended |
 | 2026-12-23 | `pal/data/mystic-china-forms-shih-ba-ban-to-triad` | `~808`: 3 `martial_art_forms` rows: Shih Ba Ban Wu Yi, Tong Lun and Triad Assassin (194-196, 200-203), the last of this book's 14 new forms; applied `--remote` before the merge; finding F207 filed |
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-a` | `~812`: a `variant_note` on 8 Ninjas & Superspies `martial_art_forms` rows, Bok Pai to Lee Kwan Choo (174-175, 177-182, 186-188), 8 of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
+| 2026-12-24 | `pal/data/mystic-china-form-reprints-b` | `~823`: a `variant_note` on 7 Ninjas & Superspies `martial_art_forms` rows, Mien-Ch'uan to Tien-Hsueh (190-192, 196-200), the last of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 
 ### What remains
 
