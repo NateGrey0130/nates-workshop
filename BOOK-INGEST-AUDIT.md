@@ -9686,6 +9686,13 @@ page, the script and the code above, read 2026-12-24 and not driven in a browser
 worth building. **Ongoing cost:** while declined, a player who is not a
 Mirrormage reads the note and spends the other half by hand.
 
+**Note, 2026-12-24 (still open):** two classes now reach the Mirror spells, by
+name in a list and not through `magic.spell_traditions_allowed`: `nb-mirrormage`,
+whose price the rows hold, and `nb-mystic` from 4th level, whose Intuitive Magic
+ability states the double. The Mirrormage has the mirror image of this gap:
+printed 21 gives him half P.P.E. on every spell, so the spells on his list that
+are not Mirror magic are listed at twice what he pays, and an ability says so.
+
 ### F215 - low - Chi Mastery's three automatic abilities are granted with the category, not with a Chi Mastery pick, so a character who picks none of its skills still gets them
 
 Ninjas & Superspies (printed 118) gives Chi Awareness, Chi Relaxation and Chi
