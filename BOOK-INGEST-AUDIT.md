@@ -9771,3 +9771,51 @@ run.
 **Confidence:** high on the mechanism; low on whether it is worth a column.
 **Ongoing cost:** while declined, the player adds the species' own figures by
 hand.
+
+### F219 - low - a Hand to Hand style is paid for in related skills only, so Dead Reign's Half-Living cannot buy the Martial Arts its book sells for one O.C.C. skill
+
+Dead Reign's Half-Living (printed 71) has Hand to Hand: Expert, which "can be
+changed to Martial Arts at the cost of one O.C.C. skill", and it has no Elective
+skills at all. `skills.hand_to_hand.costs` is a price in related-skill picks
+(`apps/character-creator/js/hand-to-hand.js`), and this class has none to spend.
+With `costs: { martial_arts: 1 }`, as
+`apps/character-creator/db/add-dead-reign-half-living-class.sql` (branch
+`pal/data/dead-reign-classes-a`) stores it, `handToHandBlock` refuses the style
+as `too_dear` on the related list and as `wrong_list` on the secondary list. The
+player is told to settle the swap with the G.M. in a restriction line.
+
+**Proposal:** none to build now. If wanted, a `pay_with: occ_skill` beside
+`costs`, which lets the player name the granted O.C.C. skill to give up, drops it
+from the character and grants the style; the server would have to accept the
+missing grant. A variant per skill given up is the other way, and is about
+twenty variants. **Posture:** documentation only; no schema, no code, no new
+gate. **Evidence:** `handToHandBlock` run on this class, 2026-12-24, with the
+answers above; the wizard was not opened. How many other classes print such a
+price was **not checked**.
+
+**Confidence:** high on the mechanism; low on whether one class is worth it.
+**Ongoing cost:** while declined, the player and the G.M. make the swap by hand.
+
+### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
+
+Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
+take one psychic power in place of one Secondary Skill at creation, up to all
+six. `apps/character-creator/db/add-nb-acolyte-class.sql` stores the trade as a
+pick-one group whose options carry the powers. An option can carry
+`related_skills_count` (`F24`), which `apps/character-creator/js/abilities.js`
+folds into the composed class. `grep secondary_skills_count` over
+`apps/character-creator/js/`, 2026-12-24, finds that key only in `parser.js`, on
+a class variant and never on an ability. So a character with six powers is still offered six Secondary Skills, and
+each option's text tells the player how many to take. The same page lets a new
+power replace a new related skill at levels 3, 6, 9 and 12; that is prose too.
+
+**Proposal:** none to build now. If wanted, a `secondary_skills_count` on an
+ability, folded beside `related_skills_count` in the same function, validated in
+`apps/character-creator/js/parser.js`, and one `fix-` script that sets it on the
+seven options. **Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the page and the code above, read 2026-12-24; the wizard was not
+opened. How many other classes print such a trade was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it. **Ongoing cost:** while declined, the player leaves the traded
+picks empty by hand.

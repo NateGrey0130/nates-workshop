@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
+**Rows citing this book:** gear 35, vehicles 1, skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -321,7 +321,7 @@ Run against **production** (`--remote`) on 2026-12-20. Read-only.
 | Hand to Hand forms (`skills`) | 41 | 4 AGENT names (tables differ) + 10 named forms held as Rifts rows | 27 named forms + 4 AGENT tables |
 | Martial Art Powers | 49 | 17 found as Rifts Japan wordings inside class `special_abilities` | 32; and no table holds powers at all |
 | skill programs | 38 | 0 (mechanism exists) | 38 |
-| `gear` | 356 | 318 | 38 (29 once the cartridges are set aside) |
+| `gear` | 356 | 311 | 45 (36 once the cartridges are set aside; corrected 2026-12-24, see *gear* below) |
 | `vehicles` | 20 conventional | 19 | 1 |
 | cybernetics (`gear`, category `cybernetics`) | 86 | 5 (raw) | 81 (raw, pending hand-check) |
 
@@ -494,7 +494,24 @@ The mechanism exists (`skills.mos`, `validateMos`, `characters.mos`, migration
 031; HU's education levels are `hu-edu-*` class rows using it). No row carries
 any N&S program.
 
-### gear: 356 entries — reuse 318, missing 38
+### gear: 356 entries — reuse 311, missing 45
+
+**Corrected 2026-12-24, when the gaps were extracted.** The hand-check below
+counted 318 reuse and 38 gaps. Two things were wrong with it:
+
+- The modern armor Vest (p156) is held: `armor-vest`, Revised Heroes Unlimited
+  p.212, with the same A.R. 10, S.D.C. 50 and $800. It is not a gap.
+- Eight items counted as reuse are held only under `rifts` (Rifts Japan),
+  which this system's characters do not reach: Kusari-Fundo, Shinobi-Zue, Ninja
+  Boots, Ninja Hang Glider, Reversible Clothing, Body Armor (concealed),
+  Designer Pockets and Fake Wounding. Each has a row of its own now.
+
+So the gaps are 35 gear rows (`~830`), one airplane (`~831`) and the 9
+cartridges, which stay out. **The same check has not been made** for the reused
+items on p143-144, 148-154 and 158-159: one held only under `rifts` or
+`palladium-fantasy` there is out of this system's reach too.
+
+What the hand-check of 2026-12-20 said:
 
 `node scripts/catalog-diff.mjs --remote --table gear --entries <parsed>.json`
 returned matched 250, missing 106; the 20 conventional vehicles were re-run
@@ -540,11 +557,11 @@ Mini-Laser. Do not count the 81 as gaps until that hand-check is done.
 5. **Skill programs**: 38, once G3 settles where they live.
 6. **Classes**: the 16 stat blocks, after 2-5, since each class names programs
    by kind and forms by list.
-7. **Gear**: 29 rows (the 38 less the 9 cartridges); tag the 318 reused rows'
+7. **Gear**: done 2026-12-24, 35 rows (`~830`); still open, tag the 318 reused rows'
    systems if the picker filters by system.
 8. **Cybernetics**: hand-check the 81, then import with costs, once G7 gives
    the account somewhere to draw from.
-9. **Vehicles**: the one missing airplane.
+9. **Vehicles**: the one missing airplane. Done 2026-12-24 (`~831`).
 
 Deliberately left, with the reason:
 
@@ -613,7 +630,8 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     renders 2026-12-22: this book prints 46% +4% (p.44) and Revised Heroes
     Unlimited prints 46% +8% (p.34), so both reads were right and the HU
     override stands; this system's row holds 46/4.
-14. **G14 — gear.** 29 missing items (p145-160) and one airplane.
+14. **G14 — gear.** 35 missing items (p145-157) and one airplane (p160).
+    Closed 2026-12-24 by `~830` and `~831`.
 15. **G15 — cybernetics diff unchecked.** 5 of 86 matched; 81 raw misses
     against a category of 467 mostly-Rifts rows, pending a hand-check before
     it means anything. Check the near-misses first (Micro-Manipulator Hand,
@@ -658,8 +676,23 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/ninjas-and-superspies-forms-tien` | `~801-ninjas-and-superspies-forms-tien.sql`: 6 `martial_art_forms` rows, Tien-Hsueh, Wui Wing Chun, Wu Shu T'sung, Xing Chiao, Yu-Sool and Zanji Shinjinken-Ryu (p.108-113), this book's forms 32 to 37, the last; the Rifts Zanji skills row not touched; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-a` | `~813-ninjas-and-superspies-powers-a.sql`: 21 `martial_art_powers` rows, the seven Arts of Invisibility, seven Atemi Abilities and seven Body Hardening Exercises (p.114-117, 162), this book's powers 1 to 21 of 49 and the table's first rows; the Rifts Japan wordings in class `special_abilities` not touched; F210 to F212 filed; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-b` | `~820-ninjas-and-superspies-powers-b.sql`: 28 `martial_art_powers` rows, Chi Mastery 12, Martial Art Techniques 6, Special Katas 6 and Zenjoriki 4 (p.114, 118-124), this book's powers 22 to 49, the last; F215 and F216 filed; applied `--remote` before the merge |
+| 2026-12-24 | `pal/data/ninjas-and-superspies-gear` | `~830-ninjas-and-superspies-gear.sql`: 35 `gear` rows (p.145-147, 155-157), this book's first, eight of them names Rifts Japan also holds; `~831-ninjas-and-superspies-airplane.sql`: 1 `vehicles` row, Twin Engine (large) (p.160); no reused row touched; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the gear of `~830` and `~831` stays unclear**, stored as printed, for
+a later ruling:
+
+- The large twin-engine airplane's range is printed "1500 (2413km)" with no
+  unit on the first figure (p.160). 2413 km is 1500 miles, and the row says so.
+- The cotton karate outfit is called "Guras" (p.147). The row keeps the word.
+- Three weights are floors, "just over" 1 lb for the .22 Advantage and the .357
+  derringer and "over" 4 lb for the .44 Super IV (p.155). `weight_lbs` holds the
+  floor and the description says which.
+- The Plastic Automatic Pistol has no damage of its own (p.155); the row's
+  `damage` is empty.
+- Extra S.D.C. is sold per 5 points up to 100 (p.157), so its row has no `sdc`
+  figure and the price is per 5 points.
 
 **Where the 28 powers of `~820` disagree with themselves or stay unclear**,
 stored as printed, for a later ruling:
