@@ -9608,3 +9608,28 @@ bonuses was **not checked**.
 
 **Confidence:** high on the mechanism, read from the code. **Ongoing cost:**
 while declined, a player adds each exercise's bonuses to the sheet by hand.
+
+### F213 - low - a creature whose A.R. or Horror Factor is printed as dice has no column for them, so every Bontu copied into a campaign has the lowest of both
+
+Aliens Unlimited Galaxy Guide (printed 125-126) rolls the Bontu's natural A.R.
+as 2D4+7 and its Horror Factor as 1D6+6. `creatures.ar` and
+`creatures.horror_factor` (`db/schema.sql`) are INTEGER, where the pools and
+attributes beside them hold formulas. So
+`apps/character-creator/db/~816-aliens-unlimited-galaxy-guide-riath-b.sql`
+stores the low ends, 9 and 7, and puts the dice in `pools_note`.
+
+`from-creature.js` in `functions/api/character-creator/campaigns/[id]/npcs/`
+rolls the pools and attributes of each individual and writes `ar` and
+`horror_factor` into its notes as stored. Six Bontu added at once all read
+Natural A.R. 9 and Horror Factor 7, with the dice further down the same notes.
+
+**Proposal:** none to build now. If wanted, let both columns hold a formula in
+the grammar `apps/character-creator/js/creature-roll.js` already reads, and
+roll them there with the pools. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the schema, the script and the
+endpoint above, read 2026-12-24; no Bontu was added to a campaign. How many
+other held creatures print either figure as dice was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a G.M. rolls the two figures
+by hand from the notes.
