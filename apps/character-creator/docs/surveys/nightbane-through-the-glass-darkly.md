@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10) and the 22 Sorcery spells (56-63) are in production; the Fleshsculptor and Mirror spells, classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-23)
+**Status:** `importing` — the skills batch (printed 9-10) the 22 Sorcery spells (56-63) and the first 19 Fleshsculptor spells (64-67) are in production; the other 18 Fleshsculptor spells, the Mirror spells, classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-23)
 
-**Rows citing this book:** skills 3, spells 22
+**Rows citing this book:** skills 3, spells 41
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -182,8 +182,10 @@ rituals with no mechanics; organisations and sites (lore).
 
 - Mirror magic's price depends on the caster's class (double for non-Mirrormages):
   `spells.ppe` holds one number.
-- A tradition restricted to one class (Fleshsculptor magic) is not enforced by
-  any picker filter known to this survey.
+- A tradition restricted to one class (Fleshsculptor magic): **no gap**, read
+  2026-12-23. A level-gated pick reaches a tradition's spells only where the class
+  names it in `magic.spell_traditions_allowed` (`BOOK-INGEST-AUDIT` `F57`), so
+  the Fleshsculptor, and the Mystic from 4th level, must name `fleshsculptor`.
 - Nemesis R.C.C. is a template laid over another race: no class shape for it.
 - Familiars bought with permanent P.P.E. have no table.
 
@@ -209,7 +211,8 @@ Nate, 2026-12-20, each taken as this survey recommended:
 |---|---|---|
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
 | 2026-12-22 | `pal/data/nightbane-through-the-glass-darkly-skill` | `~740`: Divination, Imitate Voices & Impersonation, Principles of Magic as new `nightbane` skills; `~741`: Sculpting & Whittling redirects (`rename`) to the held Whittling & Sculpting (*Rifts Ultimate Edition*, 30% +5%, the same figures; untouched), which gains the `nightbane` tag. No `skill_system_bases` row: its base does not differ |
-| 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-a` | `~769`: the 22 Sorcery spells (56-63), levels 1-15. 21 bare names, `tradition` empty as on the core book's own spells; Create Zombie is `Nightbane: Create Zombie`. Every level and cost in the index (56) agrees with its stat block |
+| 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-a` | `~781`: the 22 Sorcery spells (56-63), levels 1-15. 21 bare names, `tradition` empty as on the core book's own spells; Create Zombie is `Nightbane: Create Zombie`. Every level and cost in the index (56) agrees with its stat block |
+| 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-b` | `~803`: 19 of the 37 Fleshsculptor spells, levels 1-5 in index order (64-67), as `Fleshsculptor: <name>` in a new tradition, `fleshsculptor`; spells 22 to 41. Applied `--remote` before the merge. Left for the next batch: levels 6-15 (67-71). Every level and cost in the index (64) agrees with its stat block |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -240,6 +243,21 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **Rituals**: 7 of the 9 print no casting time of their own; they
   hold the chapter's typical 1D4+4 minutes (56). Fatal Growth and
   Mictlantecutli's Command print one.
+
+### Figures the first Fleshsculptor batch recorded, for a later ruling
+
+- **Destroy Dead Flesh** and **Reanimate Flesh** (64) say they are the Sorcery
+  spells of those names (57, 56) at another level, cost and duration, so
+  `same_spell_as` links them; the Sorcery rows are untouched.
+- **Seven costs vary**: Destroy Dead Flesh by the 100 lbs, Sense Life Essence by
+  whether the caster also sees, Alter Flesh/Skin by the skin chosen (12-20),
+  Elongated Appendage by duration (15 or 30), and Disfigure Flesh/Skin, Sculpt
+  Flesh and Summon Tattoo by whether the change is permanent (50, 60, 30).
+  `ppe` holds the smallest and `ppe_note` the schedule.
+- **Sculpt Flesh** (65): the 60 P.P.E. of a permanent change recovers as usual,
+  so `ppe_permanent` is empty.
+- **Paralysis** (66) has its Saving Throw and P.P.E. lines on 67; they were read
+  there and agree with the index (12).
 
 ### What remains
 
