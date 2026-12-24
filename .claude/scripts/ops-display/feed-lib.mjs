@@ -368,7 +368,7 @@ export function buildFeed({ now, plans: raws, sessions, task, problems = [] }) {
   const parsed = raws.map(parsePlan);
   const plans = [];
   const needs = [];
-  const byLock = new Map(); // session id -> the plan it is driving
+  const byLock = new Map(); // session id -> the plans it is driving: several, when they are extraction rows
   for (const plan of parsed) {
     const s = planStatus(plan, parsed, now);
     if (s.status === 'done') continue;
@@ -377,19 +377,21 @@ export function buildFeed({ now, plans: raws, sessions, task, problems = [] }) {
       needs.push({ id: `plan:${plan.folder}`, plan: plan.folder, name: plan.name, title: s.title, short: s.short, what: s.what, pr: s.pr, sinceMs: plan.raw.movedMs });
     }
     const lock = plan.raw.lockText ? parseLock(plan.raw.lockText) : null;
-    if (lock?.session && s.status === 'live') byLock.set(lock.session, plan);
+    if (lock?.session && s.status === 'live') byLock.set(lock.session, [...(byLock.get(lock.session) ?? []), plan]);
   }
 
   const agents = [];
   for (const session of sessions) {
     if (!session.alive) continue;
-    const drives = byLock.get(session.id) ?? null;
+    const driving = byLock.get(session.id) ?? [];
+    const drives = driving.length === 1 ? driving[0] : null;
     const running = session.agents.filter((a) => agentRunning({ ...a, parentAlive: true, now }));
     for (const a of running) {
       const said = String(a.meta?.description ?? '');
       const row = /\brow\s+(\d+[a-z]*)\b/i.exec(said)?.[1] ?? null;
       const prefix = /\b([a-z]+-\d+[a-z]*)\b/.exec(said)?.[1] ?? null;
-      const plan = (prefix && parsed.find((p) => p.folder === prefix || p.folder.startsWith(`${prefix}-`))) || drives;
+      const plan = (prefix && parsed.find((p) => p.folder === prefix || p.folder.startsWith(`${prefix}-`)))
+        || drives || (row && driving.find((p) => p.state.nextId === row)) || null;
       const role = roleOf(a.meta?.agentType);
       agents.push({ id: a.id, role, plan: plan?.folder ?? null, start: a.startedMs, tally: a.tally, writtenMs: a.writtenMs,
         name: role === 'Worker' && plan && row ? `${plan.name}, row ${row}` : clip(said || role, 48),
@@ -397,7 +399,7 @@ export function buildFeed({ now, plans: raws, sessions, task, problems = [] }) {
     }
     const busy = session.status === 'busy' && now - Math.max(session.writtenMs ?? 0, session.statusMs ?? 0) < SILENT_MS;
     const asking = askingNow(session.tally);
-    const driver = drives !== null || /^plan driver$/i.test(session.name ?? '');
+    const driver = driving.length > 0 || /^plan driver$/i.test(session.name ?? '');
     if (asking) {
       needs.push({ id: `ask:${session.id}`, plan: null, name: clip(session.name || 'A session', 48), title: 'Answer its question', short: 'Answer its question',
         what: 'It stopped to ask you something', pr: null, sinceMs: session.tally.lastMs || session.statusMs });

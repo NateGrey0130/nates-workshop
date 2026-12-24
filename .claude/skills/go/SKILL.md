@@ -112,9 +112,9 @@ edit form, and never a stop.
 
 - **`LIVE`**: name what it printed and do nothing. A driver is working, and
   a second one would write `state.md` over it.
-- **`WAIT`**: another plan's driver is working, and one plan is driven at a
-  time. Name the plan it printed and do nothing else; a later tick takes
-  this one.
+- **`WAIT`**: the lane this row needs is full: one row ships at a time across
+  every plan, and four extraction rows run beside it. Name what it printed and
+  do nothing else; a later tick takes this one.
 - **`DRIVE` or `MERGE-FIRST`**: the plan is armed; do nothing else. The next
   tick drives or merges it, not this session.
 - **`ADVANCE`**: the row's pull request has merged, and the driver that
