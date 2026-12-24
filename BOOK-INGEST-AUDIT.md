@@ -9014,6 +9014,26 @@ rest are not, and each row offers every pick across all three categories. Tae
 Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
 a note.
 
+Five of the last six meet it
+(`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`,
+printed 108-113); Wu Shu T'sung does not. Wui Wing Chun opens Chi Mastery at
+level 3 only and adds a Zenjoriki Power at 13. Xing Chiao opens Chi Mastery at 5
+and 11. Yu-Sool adds a Zenjoriki Power at 15 and bars Weapon Katas from its
+level 1 picks. Zanji opens Chi Mastery and Special Katas at 3, 7 and 11, where it
+closes Martial Art Techniques, which the row still offers, and adds a Zenjoriki
+Power at 15. Tien-Hsueh is open too wide: one of its four level 1 picks and
+those of 5, 10 and 13 are Zenjoriki and the rest are not, and the row offers
+every pick across all four categories.
+
+**Three of Mystic China's next four forms meet it, 2026-12-23**
+(`apps/character-creator/db/~802-mystic-china-forms-b.sql`, printed 185-194).
+Liang Hsiung opens Martial Art Techniques at levels 12 and 15 only. Hsing-I
+narrows after level 1 to Chi Mastery or a Chi Kata, so its row, which still
+offers the other Special Katas, is open too wide; it adds a Zenjoriki Power at
+15 and is granted Hua Chin by name. Shan Tung's two level 1 picks are one Chi
+Mastery and one Technique, and the row offers two across both. Pao Chih does not
+meet it.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9042,6 +9062,13 @@ rows, read 2026-12-23; no level-up was run.
 core forms do the same, which was **not checked**. **Ongoing cost:** while
 declined, the sheet shows the undoubled Chi maximum from that level on.
 
+**Counted in the core game, 2026-12-23.** With all 37 Ninjas & Superspies forms
+in, 16 carry the doubling as a level note, by a wording search of the rows;
+five of them are in
+`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`
+(Tien-Hsueh 4, 8 and 15; Wui Wing Chun 9 and 15; Xing Chiao 8 and 15; Yu-Sool 7
+and 14; Zanji 9).
+
 **Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
 existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
 notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
@@ -9056,6 +9083,13 @@ Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
 Three more (printed 103-106), in
 `apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
 level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
+Two more from Mystic China (printed 185-193), in
+`apps/character-creator/db/~802-mystic-china-forms-b.sql`: Hsing-I at level 10
+and Pao Chih at 11.
+
+**A flat pool gain at a later level is lost the same way.** That file also holds
+Hsing-I's +5 S.D.C. at level 6 and Shan Tung's +10 Chi at 8 as notes, because
+a level entry's pools are not read.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
@@ -9328,3 +9362,66 @@ reasoned from the code, not driven in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a Healer's player reads the note and spends the
 extra 2 by hand.
+
+### F205 - low - a race cannot add or take a percentage on a named skill, so the Flint People's -30% to four skills is left to the player
+
+Nightlands (Nightbane World Book Two, printed 101) gives the Flint People -30%
+to swim, climb, acrobatics and gymnastics, whichever occupation teaches them. A
+class can put a `base` or a `bonus` only on a skill or category it offers
+itself. A variant's `skill_overrides` restates a skill its parent grants, and
+`occ_skill_penalty` is one figure over all the O.C.C. skills
+(`apps/character-creator/js/parser.js`). No key reaches a named skill that comes
+from the other half of a pairing.
+
+`apps/character-creator/db/add-nb-flint-people-class.sql` (branch
+`pal/data/nightbane-nightlands-classes-a`) says it in `side_effects`. It is not
+the first: a wording search of the racial `add-*-class.sql` scripts (2026-12-23)
+shows the same shape in prose on `klied` and `nikari` (-20% to Swimming and
+Prowl) and `aardan-tek` (-10% to swimming skills).
+The search can miss others, and the scripts may
+since have been corrected in production, which was **not read**. `F138` met the
+bonus side, where `felinoid`'s +10% to Climbing and Acrobatics stayed prose for
+the same reason.
+
+**Proposal:** a class key listing `{ name, percent }`, applied once to a held
+skill of that name where the wizard and the level-up settle its percentage, as
+`withIqBonus` in `apps/character-creator/js/leveling.js` applies I.Q., and
+recorded on the row so the sheet can explain the number. Then one data script
+moves the flat ones, each read against its own page. **Posture:** a shape and its
+readers; no schema, no new gate. **Evidence:** the functions and scripts named
+above, read and not driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more key to carry through a pairing; while declined, the player subtracts
+the figure by hand, as the class tells him.
+
+### F206 - low - a modification fitted to an owned vehicle has no shape, so Endless Dead's vehicle armor, extras and mounted weapons are plain gear that changes nothing on the vehicle
+
+Dead Reign Sourcebook 3: Endless Dead (printed 34-37) prints 25 things to fit to
+a vehicle. Six armor grades add S.D.C. to each side covered, and all but the
+lightest also set an A.R. and cut the top speed by 10% to 35%. Ten extras change range,
+fuel, seating or a piloting penalty. Nine weapons mostly add to a ram.
+`character_vehicles` (`db/schema.sql`, read 2026-12-23) holds an owned
+vehicle's slug, names, current damage by location and notes, and nothing for a
+fitted part. So
+`apps/character-creator/db/~804-dead-reign-endless-dead-vehicle-gear.sql`
+(branch `pal/data/dead-reign-endless-dead-vehicle-gear`) stores them as `gear`
+rows. A character can carry one, and his vehicle's own figures stay as printed
+in its catalog row.
+
+`F176` is the same gap for a carried weapon and `F160` for a suit of armor.
+`F170` is the neighbouring one, a catalog vehicle that is a modified unit of
+another. How many other held books print parts to fit to a vehicle is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, the shape that matches the
+`enchantments` precedent is a JSON list of gear slugs on the
+`character_vehicles` row, shown on the vehicle's card with each part's own
+text. Adding up the A.R., S.D.C. and speed is larger, because the armor is
+fitted per side and no vehicle row or location stands for a side. **Posture:** documentation only;
+no schema, no code, no new gate. **Evidence:** the schema and the data script
+named above, read 2026-12-23; no character was driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player writes the fitted parts in the
+vehicle's notes and works out the changed figures by hand.

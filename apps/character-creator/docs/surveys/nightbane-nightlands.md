@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables and the gear are in; classes, creatures and NPCs remain. A sourcebook for the existing `nightbane` system. (2026-12-22)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and three of the classes are in; the Hell Rider, Geo-Immortal and Doppleganger Warlord, creatures and NPCs remain. A sourcebook for the existing `nightbane` system. (2026-12-23)
 
-**Rows citing this book:** gear 19, talents 1, morphus_characteristics 18
+**Rows citing this book:** classes 3, gear 19, talents 1, morphus_characteristics 18
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -50,7 +50,7 @@ Counted by structure (`Alignment:`, `Attribute Requirements`, `O.C.C. Skills`,
 | Sword Bearer O.C.C. | 20 | 1 O.C.C. |
 | Lords of Night (Moloch, Lilith, Magog) | 21-44 | 11 NPC stat blocks (3 Nightlords, 8 avatars) |
 | City-states: Doom's Harbor, Devil's City, Typhoon | 45-84 | 18 NPC stat blocks; Darkblade weapon table (8 weapons, 78); the Horn of Destiny (78) |
-| Other communities: Jagged Tooth, the Warcamp, Mu-Talan, Atlantis Foundation | 85-105 | 11 NPC stat blocks; Flint People R.C.C. (100); Mu-Talan patrol gear (100) |
+| Other communities: Jagged Tooth, the Warcamp, Mu-Talan, Atlantis Foundation | 85-105 | 11 NPC stat blocks; Flint People R.C.C. (100-101); Mu-Talan patrol gear (100) |
 | Denizens of the Nightlands | 106-127 | 11 creature stat blocks; Doppleganger Warlord variant; Shadow Warlock O.C.C. (113-114); Hell Rider O.C.C. (122-123); Geo-Immortal O.C.C. (125-127); 2 NPC stat blocks |
 | Demons of the Netherworld | 128-141 | 8 demon stat blocks; 4 NPC stat blocks |
 | The Nightbane: new Morphus tables and Talents | 141-142 | 2 Morphus tables (8 rows each), 6 Talents |
@@ -120,7 +120,7 @@ Paraphrased, with the printed page:
 | class | printed | playable | ladder |
 |---|---|---|---|
 | Sword Bearer O.C.C. | 20 | yes, no restriction stated | none named |
-| Flint People R.C.C. | 99-100 | yes | core Ashmedai, Psychic & Sorcerer |
+| Flint People R.C.C. | 100-101 | yes | core Ashmedai, Psychic & Sorcerer |
 | Shadow Warlock O.C.C. | 113-114 | yes | core Nightbane & Guardian |
 | Hell Rider O.C.C. | 122-123 | yes; NPCs at 1D4+3 | by race (see above) |
 | Geo-Immortal O.C.C. | 125-127 | **optional**, G.M.'s leave, starts at level 1-2 | none named |
@@ -186,10 +186,16 @@ Not filed in `BOOK-INGEST-AUDIT.md` by this session (parallel surveys would
 collide on numbers); for the importing session:
 
 - A class granted Nightbane Talents (Shadow Warlock, one per level) has no
-  carrier: Talents are picked only by the Nightbane R.C.C. today.
+  carrier. **False, not filed:** the class key `talents` works on any class, and
+  `nb-shadow-warlock` uses it (2026-12-23).
 - `morphus_characteristics.routes` has no way to say a table is reached by G.M.
   choice or by an unstated roll. **Filed as F183** (2026-12-22).
 - A build-your-own artifact (Sword Bearer's three Greatest powers) has no model.
+  **Part false, not filed:** `nb-sword-bearer` holds the powers as a choice of
+  three from sixteen; their effects are text, because each holds only while the
+  Artifact is worn or wielded (2026-12-23).
+- A race's percentage on named skills (Flint People, -30% to four, printed 101)
+  has no key. **Filed as F205** (2026-12-23).
 
 ## Questions for Nate
 
@@ -214,6 +220,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-20 | `pal/docs/nightbane-nightlands-survey` | registered in `books.json`; survey written; offset +1 verified; nothing extracted |
 | 2026-12-22 | `pal/data/nightbane-nightlands-talent-morphus` | Mark of the Nightbane (Elite, printed 143) as 1 `nightbane` talent (`~709-`); the Mineral and Plant Life tables (printed 141-142) as 18 `morphus_characteristics` rows, 16 entries and 2 intros, reached by G.M. choice only (`~710-`); talents citing this book 0 to 1, Morphus rows 0 to 18; applied `--remote` before the merge. The five reprinted Talents (Animate Shadow, Darkbonds, Remove Facade, Shadows of Fear, Shadow Storm) stay on their Dark Conversions rows, untouched per the ruling: a `--remote` read on 2026-12-22 found both costs of each agree with this book (15/12, 8/6, 15/20, 5/4, 10/4). No character can reach the two new tables in the generator: BOOK-INGEST-AUDIT.md F183 |
 | 2026-12-23 | `pal/data/nightbane-nightlands-gear` | 19 `nightbane` gear rows (`~780-`): 8 Darkblades and the Horn of Destiny (printed 78, which this survey had as 77), the Mu-Talan sword, spear, cloth armor and shield (100), 3 Lesser and 3 Greater artifact armors (18); gear citing this book 0 to 19; applied `--remote` before the merge. The core's Darkblade Scimitar (`Nightbane RPG p.164-165`) is a different weapon and is untouched. Filed BOOK-INGEST-AUDIT.md F196 |
+| 2026-12-23 | `pal/data/nightbane-nightlands-classes-a` | 3 `nightbane` classes: `nb-sword-bearer` (printed 19-20), `nb-flint-people` (100-101, which this survey had as 99-100) and `nb-shadow-warlock` (113-114); classes citing this book 0 to 3; applied `--remote` before the merge. The Sword Bearer takes the Nightbane & Guardian ladder by the ruling above. Flint warriors have no O.C.C.: the book edits the core Resistance/Spook Squad package (101), which the app holds for the Nightbane only. A Flint mage keeps the race's 5D6 P.P.E., as no exception is printed. Filed BOOK-INGEST-AUDIT.md F205 |
 
 ### What remains
 
