@@ -8578,6 +8578,15 @@ there is no step at which a player or G.M. can open one by choice. The rows
 reach the Codex's catalog and nothing else. The same will hold for any later
 table ruled reachable by G.M. choice.
 
+**Extended 2026-12-24:** Nightbane Survival Guide (printed 69) lets a player
+roll on its Aquatic Animal Form table in place of the core Animal Form table.
+That is the player's choice, not the G.M.'s, and no core roll leads there
+either. The table and the five it routes to, 42 rows in
+`apps/character-creator/db/~821-nightbane-survival-guide-morphus-aquatic.sql`,
+are held the same way. A step built for this finding has to offer a substitute
+for a pending table as well as an extra one, and F217 has to be taken with it
+or before it.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -9712,3 +9721,101 @@ the run above; not driven in a browser.
 **Confidence:** high on the mechanism; low on whether one power is worth a
 column. **Ongoing cost:** while declined, the player writes the weapon and its
 W.P. in by hand.
+
+### F217 - low - the generator has no rule for the Aquatic Animal Form combinations, so once a character can reach them it would offer a combination inside a combination and add every animal's bonuses together
+
+Nightbane Survival Guide (printed 75) has two combination entries on its
+Aquatic Animal Form table. Both ignore and reroll 96% or higher. A combination
+of two gives one animal's whole set of bonuses, chosen or rolled on 1D6. A
+combination of three adds two chosen sets and drops the third. The rows are in
+`apps/character-creator/db/~821-nightbane-survival-guide-morphus-aquatic.sql`
+with the rule in `route_rule`, which the generator does not read.
+
+`MORPHUS_RULES` in `apps/character-creator/js/morphus.js` has no entry for
+either. Run 2026-12-24 with the repo's rows and one Appearance route pointed at
+the table in memory: both combinations offer the 96-98 and 99-00 entries again,
+and the finished Morphus keeps every animal's bonuses, with nothing in `omit`.
+`rulesDisagreeWithRows` reports nothing, because it checks the rules against
+the rows and not the rows for a missing rule. Nothing is wrong for a character
+today: no row routes to the table (F183).
+
+**Proposal:** two map entries with `children: { from: 96 }`, and a second kind
+of combination beside `animalBonuses`: that one rolls 1D6 per bonus, as the core
+table does, and this one keeps or drops an animal's whole set. **Posture:** one
+module and the step that asks which set; no schema. **Evidence:** the page, the
+module and the run above; not driven in a browser.
+
+**Confidence:** high on the mechanism and on the page's words. **Ongoing cost:**
+none until F183 is taken; after that, too many bonuses on every aquatic
+combination.
+
+### F218 - low - a Morphus entry has one set of bonuses, so three Dolphin/Whale entries that print a set per species give the sheet only what the two share
+
+Nightbane Survival Guide (printed 76-77) prints separate bonuses for a dolphin
+and for a whale under Full Cetacean, Were-Cetacean and Humanoid Dolphin or
+Whale. A `morphus_characteristics` row has one `bonuses` block and one
+`horror_factor`, and its `sub_choices` are labels that carry no numbers. So
+`apps/character-creator/db/~821-nightbane-survival-guide-morphus-aquatic.sql`
+stores the figures both species share and describes the rest by species. All
+three lose their S.D.C. that way, and two lose their Horror Factor. The core
+Insectoid rows treat hard and soft bodies the same way.
+
+**Proposal:** none to build now. If wanted, a `bonuses` and a `horror_factor`
+per sub-choice, read where `rollTraitResult` in
+`apps/character-creator/js/second-form.js` rolls a result; the sub-choice would
+then have to be made before the dice. **Posture:** documentation only; no
+schema, no data, no code, no new gate. **Evidence:** the script, the table in
+`db/schema.sql` and the generator, read 2026-12-24; reasoned from the code, not
+run.
+
+**Confidence:** high on the mechanism; low on whether it is worth a column.
+**Ongoing cost:** while declined, the player adds the species' own figures by
+hand.
+
+### F219 - low - a Hand to Hand style is paid for in related skills only, so Dead Reign's Half-Living cannot buy the Martial Arts its book sells for one O.C.C. skill
+
+Dead Reign's Half-Living (printed 71) has Hand to Hand: Expert, which "can be
+changed to Martial Arts at the cost of one O.C.C. skill", and it has no Elective
+skills at all. `skills.hand_to_hand.costs` is a price in related-skill picks
+(`apps/character-creator/js/hand-to-hand.js`), and this class has none to spend.
+With `costs: { martial_arts: 1 }`, as
+`apps/character-creator/db/add-dead-reign-half-living-class.sql` (branch
+`pal/data/dead-reign-classes-a`) stores it, `handToHandBlock` refuses the style
+as `too_dear` on the related list and as `wrong_list` on the secondary list. The
+player is told to settle the swap with the G.M. in a restriction line.
+
+**Proposal:** none to build now. If wanted, a `pay_with: occ_skill` beside
+`costs`, which lets the player name the granted O.C.C. skill to give up, drops it
+from the character and grants the style; the server would have to accept the
+missing grant. A variant per skill given up is the other way, and is about
+twenty variants. **Posture:** documentation only; no schema, no code, no new
+gate. **Evidence:** `handToHandBlock` run on this class, 2026-12-24, with the
+answers above; the wizard was not opened. How many other classes print such a
+price was **not checked**.
+
+**Confidence:** high on the mechanism; low on whether one class is worth it.
+**Ongoing cost:** while declined, the player and the G.M. make the swap by hand.
+
+### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
+
+Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
+take one psychic power in place of one Secondary Skill at creation, up to all
+six. `apps/character-creator/db/add-nb-acolyte-class.sql` stores the trade as a
+pick-one group whose options carry the powers. An option can carry
+`related_skills_count` (`F24`), which `apps/character-creator/js/abilities.js`
+folds into the composed class. `grep secondary_skills_count` over
+`apps/character-creator/js/`, 2026-12-24, finds that key only in `parser.js`, on
+a class variant and never on an ability. So a character with six powers is still offered six Secondary Skills, and
+each option's text tells the player how many to take. The same page lets a new
+power replace a new related skill at levels 3, 6, 9 and 12; that is prose too.
+
+**Proposal:** none to build now. If wanted, a `secondary_skills_count` on an
+ability, folded beside `related_skills_count` in the same function, validated in
+`apps/character-creator/js/parser.js`, and one `fix-` script that sets it on the
+seven options. **Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the page and the code above, read 2026-12-24; the wizard was not
+opened. How many other classes print such a trade was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it. **Ongoing cost:** while declined, the player leaves the traded
+picks empty by hand.
