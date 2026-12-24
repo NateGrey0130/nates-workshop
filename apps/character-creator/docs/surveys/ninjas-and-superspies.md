@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 35, vehicles 1, skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
+**Rows citing this book:** gear 58, vehicles 1, skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -542,6 +542,13 @@ be the same item under another name and are the first to check:
 Micro-Manipulator Hand, Nightsight, Razor Sharp Nails, Retractable Claws and
 Mini-Laser. Do not count the 81 as gaps until that hand-check is done.
 
+**Hand-checked 2026-12-24 for the attachments that start on p.65-67**: all 23
+(6 eyes, 10 eye options, 7 hands) are gaps, and `~841` adds them. Three of the
+near-misses above are among them and are other things: the held Mini-Laser is a
+$300,000 hand tool, the held Night Sight (Passive) a sight, and the held hands
+are Rifts bionics. The rest of the 86, from basic hand 8, Container Hand
+(p.68), are still to check.
+
 ## Extraction plan
 
 **Proposed. Nothing ships until the system value exists (G1).** In order:
@@ -632,7 +639,7 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     override stands; this system's row holds 46/4.
 14. **G14 — gear.** 35 missing items (p145-157) and one airplane (p160).
     Closed 2026-12-24 by `~830` and `~831`.
-15. **G15 — cybernetics diff unchecked.** 5 of 86 matched; 81 raw misses
+15. **G15 — cybernetics diff partly checked (23 done, `~841`).** As surveyed: 5 of 86 matched; 81 raw misses
     against a category of 467 mostly-Rifts rows, pending a hand-check before
     it means anything. Check the near-misses first (Micro-Manipulator Hand,
     Nightsight, Razor Sharp Nails, Retractable Claws, Mini-Laser).
@@ -677,8 +684,25 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-a` | `~813-ninjas-and-superspies-powers-a.sql`: 21 `martial_art_powers` rows, the seven Arts of Invisibility, seven Atemi Abilities and seven Body Hardening Exercises (p.114-117, 162), this book's powers 1 to 21 of 49 and the table's first rows; the Rifts Japan wordings in class `special_abilities` not touched; F210 to F212 filed; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-b` | `~820-ninjas-and-superspies-powers-b.sql`: 28 `martial_art_powers` rows, Chi Mastery 12, Martial Art Techniques 6, Special Katas 6 and Zenjoriki 4 (p.114, 118-124), this book's powers 22 to 49, the last; F215 and F216 filed; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-gear` | `~830-ninjas-and-superspies-gear.sql`: 35 `gear` rows (p.145-147, 155-157), this book's first, eight of them names Rifts Japan also holds; `~831-ninjas-and-superspies-airplane.sql`: 1 `vehicles` row, Twin Engine (large) (p.160); no reused row touched; applied `--remote` before the merge |
+| 2026-12-24 | `pal/data/ninjas-and-superspies-cyber-a` | `~841-ninjas-and-superspies-cyber-a.sql`: 23 `gear` rows, category `cybernetics` (p.65-68): 6 basic eye replacements, 10 eye augmentation options and 7 basic hand replacements, this book's first cybernetics, `gear` 35 to 58 for this book; no held bionic row touched; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the 23 attachments of `~841` disagree with the book or stay
+unclear**, stored as printed, for a later ruling:
+
+- The Spike Thrower's damage is printed "1D8" with a damaged glyph after it, a
+  1 struck over an a (p.66, read again on a 400 dpi render). The row holds 1D8.
+- Nightsight's range is printed 600 ft and 189 m (p.66). 600 ft is 183 m, so
+  the row keeps the feet alone.
+- The p.66 cost example prices a Video-Nerve, a Camera and three Glass Eyes at
+  $32,500; their own entries add up to $40,900. The rows follow the entries.
+- Four hands print no A.R. (Realistic, Micro-Manipulator, Neural Interface and
+  External Attachment). Their rows hold 4, the base p.68 gives such hands. The
+  External Attachment Hand prints no S.D.C. either, and its row has none.
+- Each eye augmentation option is named `(Attachment)`, so it counts as one
+  against a class's attachment cap. The book prints the options under
+  Cyber-Attachments and does not say how they count.
 
 **Where the gear of `~830` and `~831` stays unclear**, stored as printed, for
 a later ruling:
