@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~841-mystic-china-powers-adv-atemi-chi.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql
 --
 -- Mystic China (1995, slug mystic-china), a Ninjas & Superspies sourcebook.
 -- Cache page = printed page + 1; printed 149-156 were read whole on 130 dpi
@@ -84,4 +84,4 @@ SELECT 'the ten Chi costs add up to 18' AS assertion, sum(chi_cost) AS got, 18 A
   FROM martial_art_powers WHERE category = 'advanced_chi_mastery' AND source_book LIKE 'Mystic China p.%';
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~841-mystic-china-powers-adv-atemi-chi.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~846-mystic-china-powers-adv-atemi-chi.sql');

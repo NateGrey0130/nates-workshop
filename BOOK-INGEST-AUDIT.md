@@ -9600,7 +9600,7 @@ him.
 
 **Extended 2026-12-24:** Mystic China's Long-Distance Dim Mak (printed 152) has
 the same bar, good alignments never, and fails the other way: nobody is refused.
-Its row in `apps/character-creator/db/~841-mystic-china-powers-adv-atemi-chi.sql`
+Its row in `apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql`
 says "Never used by good alignments", which has no "evil" in it, and the name
 match wants a name that starts with Dim Mak. Run 2026-12-24 with that row and an
 Advanced Atemi bucket: `powerRefusal` allows Principled, Scrupulous, Anarchist
@@ -9868,7 +9868,7 @@ half of it.
 Mystic China (printed 155) prints Activate Negative Chi as the first of three
 uses of Control Negative Chi, with its own cost and damage, and its master list
 (printed 149, read 2026-12-24) does not name it.
-`apps/character-creator/db/~841-mystic-china-powers-adv-atemi-chi.sql` gives it
+`apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql` gives it
 a row, category `advanced_chi_mastery`, so that the figures are held, and says
 in the description that it is not a separate choice.
 

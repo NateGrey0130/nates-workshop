@@ -294,7 +294,7 @@ trade of a power for a skill program, or the forms it shortens.
 **The survey extracted no per-power Chi or other costs.** The descriptions
 print them once; an import reads them off the page (G2).
 
-**In since 2026-12-24 (`~841`):** Advanced Atemi 7 and Advanced Chi Mastery
+**In since 2026-12-24 (`~846`):** Advanced Atemi 7 and Advanced Chi Mastery
 9 + 1, every figure read off renders of 149-156. No name was held before, so no
 figure differs from production. No Advanced Atemi power prints a Chi cost.
 Activate Negative Chi has a row of its own for its cost and damage, though 155
@@ -636,7 +636,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/mystic-china-forms-shih-ba-ban-to-triad` | `~808`: 3 `martial_art_forms` rows: Shih Ba Ban Wu Yi, Tong Lun and Triad Assassin (194-196, 200-203), the last of this book's 14 new forms; applied `--remote` before the merge; finding F207 filed |
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-a` | `~812`: a `variant_note` on 8 Ninjas & Superspies `martial_art_forms` rows, Bok Pai to Lee Kwan Choo (174-175, 177-182, 186-188), 8 of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-b` | `~823`: a `variant_note` on 7 Ninjas & Superspies `martial_art_forms` rows, Mien-Ch'uan to Tien-Hsueh (190-192, 196-200), the last of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
-| 2026-12-24 | `pal/data/mystic-china-powers-adv-atemi-chi` | `~841`: 17 `martial_art_powers` rows, the first of this book: Advanced Atemi 7 (150-152) and Advanced Chi Mastery 10 (153-156), 17 of its 39; applied `--remote` before the merge; finding F222 filed, F211 extended |
+| 2026-12-24 | `pal/data/mystic-china-powers-adv-atemi-chi` | `~846`: 17 `martial_art_powers` rows, the first of this book: Advanced Atemi 7 (150-152) and Advanced Chi Mastery 10 (153-156), 17 of its 39; applied `--remote` before the merge; finding F222 filed, F211 extended |
 
 ### What remains
 
