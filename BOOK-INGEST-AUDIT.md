@@ -8587,6 +8587,13 @@ are held the same way. A step built for this finding has to offer a substitute
 for a pending table as well as an extra one, and F217 has to be taken with it
 or before it.
 
+**Extended again 2026-12-24:** the same book's Biomechanical: Aquatic and
+Biomechanical III tables (printed 82-85) are the player's or G.M.'s choice in
+place of the core Biomechanical table (printed 69). Their 22 rows, in
+`apps/character-creator/db/~832-nightbane-survival-guide-morphus-artificial.sql`,
+are held the same way: a core result that calls for Biomechanical offers only
+the core table.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -9591,6 +9598,14 @@ choice is Nate's if the stricter rule was meant.
 while declined, a selfish character cannot take a power the book leaves open to
 him.
 
+**Extended 2026-12-24:** Mystic China's Long-Distance Dim Mak (printed 152) has
+the same bar, good alignments never, and fails the other way: nobody is refused.
+Its row in `apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql`
+says "Never used by good alignments", which has no "evil" in it, and the name
+match wants a name that starts with Dim Mak. Run 2026-12-24 with that row and an
+Advanced Atemi bucket: `powerRefusal` allows Principled, Scrupulous, Anarchist
+and Diabolic alike. The two bars proposed above would cover it.
+
 ### F212 - low - a martial art power has no bonuses column, so what Body Hardening adds never reaches the sheet
 
 Ninjas & Superspies' seven Body Hardening Exercises (printed 117) are mostly
@@ -9819,3 +9834,115 @@ opened. How many other classes print such a trade was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether one
 class is worth it. **Ongoing cost:** while declined, the player leaves the traded
 picks empty by hand.
+
+### F221 - low - a Morphus route is all or nothing, so the Stuffed Animal's animal, taken at half its S.D.C., Spd and bonuses, is rolled by hand
+
+Nightbane Survival Guide (printed 81-82) has a Stuffed Animal entry on its
+Artificial Appearance table. The player rolls on any Animal Form table for the
+kind of animal and keeps its abilities at half the S.D.C., Spd and bonuses, or
+takes a classic Teddy Bear with no roll.
+`apps/character-creator/db/~832-nightbane-survival-guide-morphus-artificial.sql`
+stores no `routes` on the row and puts the rule in `route_rule`, which the
+generator does not read.
+
+`MORPHUS_RULES` in `apps/character-creator/js/morphus.js` can make a route
+depend on a sub-choice (`routesOnlyWith`), so the Teddy Bear half has a shape.
+Nothing there halves what a routed result gives: `animalBonuses` only chooses
+which animal's bonuses apply. A plain route would add the animal's bonuses in
+full. Nothing is wrong for a character today: no row routes to the table yet.
+
+**Proposal:** none to build now. If wanted, two sub-choices on the row, a
+`routes` to Animal Form, and a map entry with `routesOnlyWith` and a new
+`halveChildren`, applied where `morphusResults` builds the stored results.
+The book does not say how a half is rounded, so that needs a ruling.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the row and the module, read 2026-12-24; reasoned from the code,
+not run.
+
+**Confidence:** high on the mechanism; low on whether one entry is worth it.
+**Ongoing cost:** while declined, the player rolls the animal by hand and adds
+half of it.
+
+### F222 - low - a martial art power cannot be marked as part of another, so Activate Negative Chi is offered as a pick of its own beside Control Negative Chi
+
+Mystic China (printed 155) prints Activate Negative Chi as the first of three
+uses of Control Negative Chi, with its own cost and damage, and its master list
+(printed 149, read 2026-12-24) does not name it.
+`apps/character-creator/db/~846-mystic-china-powers-adv-atemi-chi.sql` gives it
+a row, category `advanced_chi_mastery`, so that the figures are held, and says
+in the description that it is not a separate choice.
+
+Run 2026-12-24 with the shipped rows, a Diabolic character and an Advanced Chi
+Mastery bucket: `powerRefusal` in `apps/character-creator/js/martial-forms.js`
+allows both. A player can spend a second pick on a use he already has, or take
+the one use alone. A `martial_art_powers` row (`db/schema.sql`) has no column
+naming a parent. The `automatic` polarity is not a substitute: it would grant
+the use to every character whose form opens the category.
+
+**Proposal:** a nullable `part_of` column holding the parent power's name;
+`powerRefusal` refuses such a row and names the parent, and one data script
+fills this one. The cheaper option is to drop the row, since the parent's
+description could carry the cost and damage. **Posture:** one column and one
+reader, or one data script; it refuses a pick now allowed. **Evidence:** the
+function and the run; not driven in a browser. Whether the book's other 22 new
+powers have the same shape was **not checked**.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a
+column. **Ongoing cost:** while declined, only the row's description warns the
+player off a wasted pick.
+
+### F223 - low - a creature whose Main Body is dice is rolled twice, so a Gorehound copied into a campaign has one M.D.C. pool and another in its notes
+
+Splicers (printed 117) prints the Gorehound's main body as 4D10+180 plus its
+P.E. The figure is stored twice, in `creatures.mdc` and in the Main Body row of
+`creature_locations`
+(`apps/character-creator/db/~844-splicers-war-mounts-pp109-118-locations.sql`).
+`rollCreature` in `apps/character-creator/js/creature-roll.js` rolls the pools
+and then each location, each on its own. Run 2026-12-24 with the shipped rows,
+one Gorehound came out with a pool of 215 and a Main Body of 218.
+`functions/api/character-creator/campaigns/[id]/npcs/from-creature.js` puts the
+first in `mdc_max` and writes the second into the notes.
+
+It is not one book's shape: in production the same day, before this script was
+applied, 34 creatures held a Main Body whose dice are the same as their own
+pool (`q.mjs --remote`), all in S.D.C. The Behemoth and Dracos are not
+affected, because theirs are fixed numbers.
+
+**Proposal:** in `rollCreature`, a location named exactly `Main Body` whose
+`sdc` or `mdc` formula equals the row's own takes the pool already rolled, with
+a smoke case that fails today. **Posture:** one function; no schema, no data,
+no new gate; individuals already in a campaign keep their notes. **Evidence:**
+the run and the count above, and both files read 2026-12-24; not driven in a
+browser.
+
+**Confidence:** high, it was run. **Ongoing cost:** while declined, the G.M.
+picks which of two main bodies is the real one.
+
+### F224 - low - a rider and a linked mount fight as one, and the sheet has no shape for it, so a Splicers rider adds his War Mount's attacks and bonuses by hand
+
+Splicers (printed 110) joins a rider and a true War Mount while the neural link
+holds: their attacks per melee and combat bonuses are added together and the
+rider decides how to spend them, and the two separate again when he dismounts.
+The mounts are `creatures` rows (Nate's ruling of 2026-12-20). A character can
+own a machine through `character_vehicles` (`db/schema.sql`), whose
+`vehicle_slug` references `vehicles` alone, so a mount cannot be attached to its
+rider's sheet, and nothing adds its bonuses while it is ridden. The rule is
+prose in the `natural_abilities` of the Behemoth and the Dracos
+(`apps/character-creator/db/~843-splicers-war-mounts-pp109-118.sql`).
+
+`F139` was closed on 2026-10-15 holding the neighbouring gap, that no class can
+grant a creature as a mount (the Blood Rider), and `F173` is the same want for a
+robot's bonuses. The sheet already lists bonuses that apply only in a named
+situation (`apps/character-sheet/sheet.js`, *Conditional bonuses*), fed from
+skills and not from a creature.
+
+**Proposal:** none to build now. If wanted, a character's creature companion, a
+row of its own like `character_vehicles` with `creature_slug`, and its
+`combat` shown on the sheet as one conditional line, "while linked", never
+added to the totals. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** printed 110, the schema and the sheet, read
+2026-12-24; no page was opened in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building
+before the Outrider is imported. **Ongoing cost:** while declined, the player
+keeps the mount as a campaign NPC and does the sum himself.
