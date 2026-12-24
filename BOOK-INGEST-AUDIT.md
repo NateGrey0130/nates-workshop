@@ -9524,3 +9524,112 @@ run above; the wizard was not opened. How many other race variants want this was
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while declined, the
 player leaves the picks empty by hand, as the class tells him.
+
+### F210 - low - a martial art power names one form and one level, so Dim Mak is offered to every Atemi form from level 7 and Tien-Hsueh is not granted it
+
+Ninjas & Superspies (printed 116) opens Dim Mak to four forms only: automatic
+for Tien-Hsueh, at level 7 for Chi Hsuan Men, 11 for Jujutsu and 12 for Ch'in-Na.
+A `martial_art_powers` row holds one `form` and one `min_level`
+(`db/schema.sql`), so
+`apps/character-creator/db/~813-ninjas-and-superspies-powers-a.sql` leaves
+`form` NULL, stores 7, and says the rest in the description.
+
+Run 2026-12-24 with the shipped row's values and a Diabolic character:
+`powerRefusal` in `apps/character-creator/js/martial-forms.js` allows it to an
+Aikido bucket at level 7 and to a Jujutsu bucket at 7, both of which the book
+refuses. `grantedMartialPowers` returns nothing for Tien-Hsueh, because
+`isAutomaticPower` knows only Chi Mastery's three and a polarity of
+`automatic`, which would grant it to every Atemi form. That form gains it at
+level 2 (printed 108), which is in its row's level note.
+
+F194 has the neighbouring gap, a form whose picks change category by level, and
+names two forms that are granted a power by name.
+
+**Proposal:** a JSON column on `martial_art_powers`, such as `form_levels`,
+form name to `{ level, granted }`; `powerRefusal` refuses a form it does not
+name or a level below that form's, `grantedMartialPowers` grants the marked
+one, and one data script fills Dim Mak. **Posture:** one column and two readers;
+it refuses picks now allowed, so held characters need checking first.
+**Evidence:** the functions above and the run; not driven in a browser. The
+book's other 28 powers were **not checked** for the same shape.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a
+column. **Ongoing cost:** while declined, the G.M. keeps the form list by hand
+from the description, and a Tien-Hsueh player writes Dim Mak in.
+
+### F211 - low - Dim Mak is refused to every character who is not evil, and its page bars only the good alignments
+
+Ninjas & Superspies (printed 117) says characters of good alignment never use
+Dim Mak. The good alignments are Principled and Scrupulous (printed 18). The
+selfish two, Unprincipled and Anarchist, are left open (117, read 2026-12-24).
+`powerIsEvilOnly` in `apps/character-creator/js/martial-forms.js` matches Dim
+Mak by name and calls it evil-only, whatever the row's `alignment` says.
+
+Run 2026-12-24 with the shipped row's values, a Chi Hsuan Men bucket at level 7:
+`powerRefusal` refuses Unprincipled and Anarchist with "is for an evil character
+only", the same as Principled. The function's comment also gives p120 for Dim
+Mak and p116 for the negative Chi powers; the rule for Dim Mak is on 117.
+`apps/character-creator/test/checks/martial-arts.mjs` and
+`apps/character-creator/test/regression.mjs` pin the evil-only reading.
+
+**Proposal:** drop the name match and give a power two bars, evil only and not
+good, read from the row's `alignment`, with the refusal worded for each; the
+pinned checks move with it. **Posture:** it loosens one refusal; no schema, no
+new gate. **Evidence:** the function and the run; not driven in a browser. The
+choice is Nate's if the stricter rule was meant.
+
+**Confidence:** high on the mechanism and on the page's words. **Ongoing cost:**
+while declined, a selfish character cannot take a power the book leaves open to
+him.
+
+### F212 - low - a martial art power has no bonuses column, so what Body Hardening adds never reaches the sheet
+
+Ninjas & Superspies' seven Body Hardening Exercises (printed 117) are mostly
+permanent bonuses: Stone Ox gives +2 P.E. and +25 S.D.C., Winter Training +2D6
+S.D.C., +1D6 hit points and +1 P.E., Iron Hand +1 P.S., +5 S.D.C. and +2 damage
+on hand strikes, and so on. `martial_art_powers` (`db/schema.sql`) has no
+`bonuses` column, though `martial_art_forms` and `skills` have one, so
+`apps/character-creator/db/~813-ninjas-and-superspies-powers-a.sql` states them
+in each description.
+
+A held power is stored in `characters.powers` as a name, form, category and Chi
+cost (`martialPowersPayload` in `apps/character-creator/js/wizard-payload.js`),
+so nothing downstream could add them either.
+
+**Proposal:** a `bonuses` JSON column in the class `bonuses` shape, as
+`martial_art_forms` has, folded in for each held power the way a held form's
+are, then one data script for the seven rows. Iron Hand's hand-strike damage and
+Kick Practice's kick bonuses hold only for those attacks and need a conditional
+entry, which F207 found the sheet does not show for a form. Dice (2D6, 1D6)
+would be rolled once. **Posture:** one column and its readers; no new gate.
+**Evidence:** the schema and the function named, read 2026-12-24; not driven in
+a browser. Whether later powers of this book or Mystic China's print permanent
+bonuses was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code. **Ongoing cost:**
+while declined, a player adds each exercise's bonuses to the sheet by hand.
+
+### F213 - low - a creature whose A.R. or Horror Factor is printed as dice has no column for them, so every Bontu copied into a campaign has the lowest of both
+
+Aliens Unlimited Galaxy Guide (printed 125-126) rolls the Bontu's natural A.R.
+as 2D4+7 and its Horror Factor as 1D6+6. `creatures.ar` and
+`creatures.horror_factor` (`db/schema.sql`) are INTEGER, where the pools and
+attributes beside them hold formulas. So
+`apps/character-creator/db/~816-aliens-unlimited-galaxy-guide-riath-b.sql`
+stores the low ends, 9 and 7, and puts the dice in `pools_note`.
+
+`from-creature.js` in `functions/api/character-creator/campaigns/[id]/npcs/`
+rolls the pools and attributes of each individual and writes `ar` and
+`horror_factor` into its notes as stored. Six Bontu added at once all read
+Natural A.R. 9 and Horror Factor 7, with the dice further down the same notes.
+
+**Proposal:** none to build now. If wanted, let both columns hold a formula in
+the grammar `apps/character-creator/js/creature-roll.js` already reads, and
+roll them there with the pools. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the schema, the script and the
+endpoint above, read 2026-12-24; no Bontu was added to a campaign. How many
+other held creatures print either figure as dice was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a G.M. rolls the two figures
+by hand from the notes.

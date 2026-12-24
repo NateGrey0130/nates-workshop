@@ -2724,6 +2724,32 @@
    "series": "Core rules"
   },
   {
+   "slug": "dead-reign-civilization-gone",
+   "title": "Dead Reign Sourcebook 1: Civilization Gone",
+   "code": "dead-reign-civilization-gone",
+   "status": "imported",
+   "date": "2026-12-24",
+   "added": [
+    [
+     "Classes",
+     9
+    ],
+    [
+     "Creatures",
+     3
+    ],
+    [
+     "Gear",
+     7
+    ]
+   ],
+   "total": 19,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 1,
+   "short": "Civilization Gone"
+  },
+  {
    "slug": "dead-reign-dark-places",
    "title": "Dead Reign Sourcebook 2: Dark Places",
    "code": "dead-reign-dark-places",
@@ -2740,6 +2766,36 @@
    "series": "Sourcebooks",
    "number": 2,
    "short": "Dark Places"
+  },
+  {
+   "slug": "dead-reign-endless-dead",
+   "title": "Dead Reign Sourcebook 3: Endless Dead",
+   "code": "dead-reign-endless-dead",
+   "status": "imported",
+   "date": "2026-12-24",
+   "added": [
+    [
+     "Classes",
+     22
+    ],
+    [
+     "Creatures",
+     14
+    ],
+    [
+     "Gear",
+     49
+    ],
+    [
+     "Vehicles",
+     12
+    ]
+   ],
+   "total": 97,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 3,
+   "short": "Endless Dead"
   },
   {
    "slug": "dead-reign-graveyard-earth",
