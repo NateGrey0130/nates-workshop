@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; the Talents, Morphus tables and NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-24; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; 6 of the 28 Morphus tables, the aquatic ones (printed 75-80), are in; the other Morphus tables, the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-24; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 42
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -192,13 +192,28 @@ the class's `extraction_notes`):
 The experience ladder, starting cash and free Talents are not printed with the
 packages; they are copied from the core `nb-package-basic`.
 
+**Aquatic Morphus tables, readings to rule on later** (2026-12-24; each is also
+in the row's `note` or `route_rule`):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Aquatic Animal Form, Combination of Two / Three | 75 | one animal's whole set of bonuses / two sets, the third dropped | the rule in `route_rule`; the core table rolls 1D6 per attribute instead (F217) |
+| Full Cetacean, Were-Cetacean, Humanoid Dolphin or Whale | 76-77 | one set of bonuses for a dolphin, another for a whale | what both share in `bonuses`, the rest described by species (F218) |
+| Puffer Fish Skin | 78 | +2 Horror Factor while inflated | described, not in `horror_factor` |
+| Shark Head | 80 | +1 on initiative twice in one entry | +1, once |
+| Full Shark Form, Were-Shark, Shark Head | 79-80 | a further +2 to strike with a bite | described, not in `bonuses` |
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
 
 1. 22 Talents (7 common, 15 Elite), with their Morphus-trait requirements in
    the description.
-2. 28 Morphus tables (252 rows), once the replacement question is settled.
+2. 28 Morphus tables (252 rows). **Done 2026-12-24:** the six aquatic tables,
+   printed 75-80 (Aquatic Animal Form, Crustacean, Dolphin/Whale, Fish,
+   Octopus/Squid, Shark): 36 entries and one intro row per table, 42 rows. The
+   Shark table ends on printed 80. No core row routes to them: a player takes
+   Aquatic Animal Form in place of Animal Form by choice (69, F183).
 3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
    the `nightbane` tag on the 39 held reprints.
 4. **Done 2026-12-24:** the 12 education packages, printed 60-65. The first six
@@ -252,6 +267,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/nightbane-survival-guide-skills` | 3 new skills (Netwise, Construction, Lore: Factions; `~777`); 39 held skills tagged `nightbane`, 4 `skill_system_bases` rows and a redirect for the Boats spelling (`~778`). Catalog skills 576 to 579. Applied `--remote` first. No app gap found. |
 | 2026-12-23 | `pal/data/nightbane-survival-guide-packages-a` | 6 education packages as package O.C.C.s, printed 60-63 (`add-nb-package-street-schooled`, `-street-thug`, `-high-school`, `-associates`, `-bachelors`, `-first-responder`). Classes from this book 0 to 6. Applied `--remote` before the merge. No app gap found. |
 | 2026-12-24 | `pal/data/nightbane-survival-guide-packages-b` | the last 6 education packages, printed 63-65 (`add-nb-package-light-laborer`, `-heavy-laborer`, `-mechanic`, `-computer`, `-soldier`, `-driver`), and `fix-nb-nightbane-education-packages`, which adds all twelve to `nb-nightbane`'s `occ_restrictions`. Classes from this book 6 to 12. Applied `--remote` before the merge. No app gap found. |
+| 2026-12-24 | `pal/data/nightbane-survival-guide-mor-aquatic` | 6 aquatic Morphus tables, printed 75-80, 42 rows (`~821`). Morphus rows from this book 0 to 42. Applied `--remote` before the merge. F217 and F218 filed, F183 extended. |
 
 ### What remains
 
