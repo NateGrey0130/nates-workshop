@@ -7819,11 +7819,20 @@ const POOL_TWINS_READ = {
     'dead-reign-engineer', 'dead-reign-entertainer', 'dead-reign-factory-worker',
     'dead-reign-farmer', 'dead-reign-firefighter', 'dead-reign-housekeeper',
     'dead-reign-journalist', 'dead-reign-groundskeeper',
-    // Nightbane Survival Guide printed 60-63: the education packages a
+    'dead-reign-medical-doctor', 'dead-reign-paramedic', 'dead-reign-psychiatrist',
+    'dead-reign-veterinarian', 'dead-reign-police-officer', 'dead-reign-police-detective',
+    'dead-reign-police-undercover', 'dead-reign-police-swat', 'dead-reign-private-detective',
+    'dead-reign-professional-driver', 'dead-reign-professional-driver-big-rigs',
+    'dead-reign-professional-driver-specialized', 'dead-reign-scholar', 'dead-reign-store-clerk',
+    'dead-reign-store-retailer', 'dead-reign-college-student', 'dead-reign-survivalist-militia',
+    'dead-reign-wait-staff',
+    // Nightbane Survival Guide printed 60-65: the education packages a
     // Nightbane may take in place of nb-package-basic, each paired only with
     // nb-nightbane as the core packages above are.
     'nb-package-street-schooled', 'nb-package-street-thug', 'nb-package-high-school',
-    'nb-package-associates', 'nb-package-bachelors', 'nb-package-first-responder'];
+    'nb-package-associates', 'nb-package-bachelors', 'nb-package-first-responder',
+    'nb-package-light-laborer', 'nb-package-heavy-laborer', 'nb-package-mechanic',
+    'nb-package-computer', 'nb-package-soldier', 'nb-package-driver'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
