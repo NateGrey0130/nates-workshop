@@ -36,6 +36,12 @@
    "series": [
     "Core rules"
    ]
+  },
+  {
+   "system": "Dead Reign",
+   "series": [
+    "Sourcebooks"
+   ]
   }
  ],
  "books": [
@@ -2716,6 +2722,76 @@
    "total": 995,
    "system": "Nightbane",
    "series": "Core rules"
+  },
+  {
+   "slug": "dead-reign-dark-places",
+   "title": "Dead Reign Sourcebook 2: Dark Places",
+   "code": "dead-reign-dark-places",
+   "status": "imported",
+   "date": "2026-12-22",
+   "added": [
+    [
+     "Creatures",
+     8
+    ]
+   ],
+   "total": 8,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 2,
+   "short": "Dark Places"
+  },
+  {
+   "slug": "dead-reign-graveyard-earth",
+   "title": "Dead Reign Sourcebook 5: Graveyard Earth",
+   "code": "dead-reign-graveyard-earth",
+   "status": "imported",
+   "date": "2026-12-22",
+   "added": [
+    [
+     "Gear",
+     1
+    ]
+   ],
+   "total": 1,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 5,
+   "short": "Graveyard Earth"
+  },
+  {
+   "slug": "dead-reign-hell-followed",
+   "title": "Dead Reign Sourcebook 6: Hell Followed",
+   "code": "dead-reign-hell-followed",
+   "status": "imported",
+   "date": "2026-12-23",
+   "added": [
+    [
+     "Classes",
+     7
+    ],
+    [
+     "Creatures",
+     11
+    ],
+    [
+     "Gear",
+     4
+    ],
+    [
+     "Notable NPCs",
+     8
+    ],
+    [
+     "Skills",
+     5
+    ]
+   ],
+   "total": 35,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 6,
+   "short": "Hell Followed"
   }
  ],
  "missing": [

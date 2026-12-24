@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `surveyed` — surveyed 2026-12-20; nothing imported. (2026-12-20)
+**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23); the rest of the extraction plan follows. (surveyed 2026-12-20)
 
-**Rows citing this book:** none
+**Rows citing this book:** creatures 9
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -280,10 +280,35 @@ Not filed in `BOOK-INGEST-AUDIT.md` by this survey: HU2 skill programs
 and precision weapons priced as a percentage (144-148); playable races
 (the gap `aliens-unlimited` filed).
 
+## Figures the book prints two ways
+
+Facts for a later ruling; what was stored is named for each.
+
+- **Velociraptor length** (54): 12-16 feet, converted as 3.6 to 4 m. 16 feet
+  is 4.9 m, and 4.9 m is stored.
+- **Kaech Ne Tobru spells per level** (63): new spells from second level come
+  from levels 1-6 or 7-11, and spell levels 7-15 open at eighth level. Both
+  limits are stored as printed, in `creatures.magic`.
+- **Tyrannosaurus Rex claw** (55): the block's Weapons line adds the P.S.
+  damage bonus to every claw attack, while the claw's own line prints 3D6 as
+  the typical figure. 3D6 is stored and the note carries the rule.
+- **Tyrannosaurus Rex** against the held Rifts New West row of that name: 400
+  plus 1D4x100 M.D.C. and P.S. 50+2D6 there, 3D6x10+220 S.D.C. and P.S.
+  30+4D6 here. Two blocks, so this one is `Tyrannosaurus Rex (Jerrick 7)`
+  and the held row is untouched.
+- **Mull Tiaii Fassinae height** (108): 6 feet plus 4D6 inches, glossed as six
+  and a half to eight feet. The dice start at 6 ft 4 in; the dice are stored.
+- **Mull Tiaii Fassinae sight** (108-109): the description has them see in
+  complete darkness, the natural ability gives nightvision to 600 feet. The
+  ability is stored.
+- **Kreegor** (109) is this book's spelling of Phase World's Kreeghor; the
+  row says Kreeghor.
+
 ## Not verified
 
 - Whether the PDF lacks pages after printed 224, which ends mid-spell.
-- The Mull race's spelling; the skill counts of two programs.
+- The Mull race's spelling (the row uses its heading's, printed 108); the
+  skill counts of two programs.
 - No figure of a held row was compared; names only.
 - Equipment names come from the cache text, not renders.
 - `source-coverage.mjs --remote` was not run: no row cites the book.
@@ -293,3 +318,5 @@ and precision weapons priced as a percentage (144-148); playable races
 | date | branch | what went in |
 |---|---|---|
 | 2026-12-20 | `pal/docs/aliens-unlimited-galaxy-guide-survey` | `aliens-unlimited-galaxy-guide` registered in `books.json`; survey written. Nothing imported. |
+| 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-a` | `~782-aliens-unlimited-galaxy-guide-races-a.sql`: 6 `creatures` rows and 16 `stat_attacks`, `heroes-unlimited`, S.D.C., read off renders of printed 36, 50, 51, 54-57 and 63: Bwadenn, Krakyt and Kaech Ne Tobru (`playable` 1, `category` `alien`), Velociraptor, Tyrannosaurus Rex (Jerrick 7) and Plesiosaur (`category` `animal`). M.D.C. conversions are in `pools_note`; Summon Ally Spirit is prose in `natural_abilities`; race gear is prose in `description`. No new gap: the playable races are `BOOK-INGEST-AUDIT` F175 and the pools that grow by level are F169. Applied `--remote` before the merge. |
+| 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-b` | `~809-aliens-unlimited-galaxy-guide-races-b.sql`: 3 `creatures` rows, `heroes-unlimited`, S.D.C., `playable` 1, `category` `alien`, no `stat_attacks`: Perola, Toke Tuul and Mull Tiaii Fassinae, stat blocks read off renders of printed 71, 72, 85, 86, 108 and 109, which takes the book to 9 rows. Pools that grow by level are stored at first level with the rule in `pools_note`; race gear is prose in `description`, and the kisentite knife and the Tully Guard robot (86-87) wait for the gear batches. No new gap: `BOOK-INGEST-AUDIT` F175 and F169 cover them. Applied `--remote` before the merge. |

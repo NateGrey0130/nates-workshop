@@ -37,6 +37,8 @@ import { wranglerShellWords } from '../../../scripts/d1-query-lib.mjs';
 import { creatureFormulaGaps } from '../js/creature-roll.js';
 import { grantsLiteracyPlaceholder } from '../../../scripts/class-check-lib.mjs';
 import { normalizeBookTitle } from '../js/book-title.js';
+import { heldPrograms, programGrants } from '../js/named-programs.js';
+import { skillsAtLevelOne } from '../js/wizard-rules.js';
 import { choosePort, refuseIfTaken, runMarker, waitForOwnServer } from './dev-server.mjs';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
@@ -2520,12 +2522,14 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     campaign_id: campaignId, name: 'Chi Probe', class_id: cls.id, attributes: attrs, skills: occSkills,
     abilities: [], pools: { hp: 30, sdc: 40, ppe: 20, isp: 0, chi: 18 }, ...extra,
   });
-  const forms = [{ name: 'Tai-Chi Ch\'uan', role: 'primary', form_level: null },
+  const forms = [{ name: 'Fixture Ch\'uan', role: 'primary', form_level: null },
                  { name: 'Jujitsu', role: 'secondary', form_level: 3 }];
   // Since row 10 the create endpoint judges each form against the class and
-  // the `martial_art_forms` catalog (js/martial-forms.js), which has no rows
-  // yet. So the forms are held by a fixture class that studies two, from two
-  // fixture catalog rows, all three removed again below.
+  // the `martial_art_forms` catalog (js/martial-forms.js), whose rows
+  // are the books' own. So the forms are held by a fixture class that studies
+  // two, from two fixture catalog rows, all three removed again below. A
+  // fixture form takes a name no book prints: (name, system) is unique, and
+  // Tai-Chi Ch'uan served here until its real row arrived (~799).
   const maMd = ['---', 'id: ma-probe', 'name: MA Probe', 'system: ninjas-and-superspies', 'source_book: fixture',
     'category: occ', 'tags: []',
     'martial_arts: { forms: 2, from: any, extra_power_picks: { 1: 1, 3: { count: 1, categories: [zenjoriki] } } }',
@@ -2535,7 +2539,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     + "VALUES ('ma-probe', 'MA Probe', 'ninjas-and-superspies', 'published', '" + maMd.replace(/'/g, "''")
     + "', 'regression', datetime('now'));\n"
     + "INSERT INTO martial_art_forms (name, system, years, secondary_years, power_categories, power_picks, source, source_book) VALUES "
-    + "('Tai-Chi Ch''uan', 'ninjas-and-superspies', 4, 2, '[\"atemi\",\"chi_mastery\"]', '{\"1\":3,\"3\":1}', 'regression', 'fixture'), "
+    + "('Fixture Ch''uan', 'ninjas-and-superspies', 4, 2, '[\"atemi\",\"chi_mastery\"]', '{\"1\":3,\"3\":1}', 'regression', 'fixture'), "
     + "('Jujitsu', 'ninjas-and-superspies', 3, 2, NULL, NULL, 'regression', 'fixture');\n"
     // Row 11's fixture powers: three Atemi, one of them evil-only, and Chi
     // Mastery's automatic Chi Awareness, granted with the category. Row 13
@@ -2571,10 +2575,10 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   c = (await api('GET', `/characters/${made.body.id}`)).body?.character;
   check('and a spend below the maximum sticks', c?.chi_current === 5, JSON.stringify(c?.chi_current));
 
-  // Row 11: the level-1 Martial Art Power picks. Tai-Chi grants three from
+  // Row 11: the level-1 Martial Art Power picks. Fixture Ch'uan grants three from
   // Atemi and Chi Mastery and the class one more; Chi Mastery's automatic
   // power is granted, not picked. They ride in `powers` as type martial_art.
-  const M = (name, extra = {}) => ({ type: 'martial_art', name, form: "Tai-Chi Ch'uan", cost: 2, ...extra });
+  const M = (name, extra = {}) => ({ type: 'martial_art', name, form: "Fixture Ch'uan", cost: 2, ...extra });
   const legalPowers = [M('Chi Awareness Fixture', { granted: true }), M('Fixture Blow'), M('Fixture Strike'),
     M('Fixture Calm'), M('Fixture Touch', { pick: 'class' })];
   // In a Ninjas & Superspies campaign: a banked pick is read from the catalog
@@ -2609,7 +2613,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('and on a Diabolic one it is not', evil.status === 201, JSON.stringify(evil.body).slice(0, 300));
 
   // Row 13: the picks past level 1 bank on a level-up and are claimed on the
-  // sheet. At level 3 Tai-Chi grants one more from Atemi and Chi Mastery and
+  // sheet. At level 3 Fixture Ch'uan grants one more from Atemi and Chi Mastery and
   // the class one from Zenjoriki only; Jujitsu grants none.
   const ppId = picked.body?.id;
   const maPending = async () => (await api('GET', `/characters/${ppId}/power-picks`)).body?.pending || [];
@@ -2621,9 +2625,9 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     JSON.stringify(maInDialog.body).slice(0, 200));
   const maLevelled = await api('POST', `/characters/${ppId}/level-confirm`, { to_level: 3, pools: {}, picks: [] });
   const maBanked = (await maPending()).filter((g) => g.kind === 'martial_art_power');
-  check('levelled to 3, it banks two Martial Art Power picks: one under Tai-Chi, one the class\'s with no form',
+  check('levelled to 3, it banks two Martial Art Power picks: one under Fixture Ch\'uan, one the class\'s with no form',
     maLevelled.status === 200 && JSON.stringify(maBanked.map((g) => [g.granted_at_level, g.slot, g.count, g.form,
-      (g.categories || []).join('+')])) === JSON.stringify([[3, 0, 1, "Tai-Chi Ch'uan", 'atemi+chi_mastery'],
+      (g.categories || []).join('+')])) === JSON.stringify([[3, 0, 1, "Fixture Ch'uan", 'atemi+chi_mastery'],
       [3, 1, 1, null, 'zenjoriki']]),
     JSON.stringify({ status: maLevelled.status, err: maLevelled.body?.error, pending: maBanked }).slice(0, 500));
   const maSpend = (picks) => api('POST', `/characters/${ppId}/power-picks`,
@@ -2639,10 +2643,10 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const maTook = await maSpend([['Fixture Jab', 0], ['Fixture Stillness', 1]]);
   const maAfter = (await api('GET', `/characters/${ppId}`)).body?.character;
   const maGained = (maAfter?.powers || []).filter((x) => x.gained_at_level === 3);
-  check('the legal picks land in powers as type martial_art at level 3, under Tai-Chi and as the class\'s',
+  check('the legal picks land in powers as type martial_art at level 3, under Fixture Ch\'uan and as the class\'s',
     maTook.status === 200 && (await maPending()).filter((g) => g.kind === 'martial_art_power').length === 0
     && JSON.stringify(maGained.map((x) => [x.type, x.name, x.form, x.pick || '', x.gained_at_level])) === JSON.stringify([
-      ['martial_art', 'Fixture Jab', "Tai-Chi Ch'uan", '', 3], ['martial_art', 'Fixture Stillness', null, 'class', 3]]),
+      ['martial_art', 'Fixture Jab', "Fixture Ch'uan", '', 3], ['martial_art', 'Fixture Stillness', null, 'class', 3]]),
     JSON.stringify({ status: maTook.status, body: maTook.body, gained: maGained }).slice(0, 500));
 
   const plain = await api('POST', '/characters', chiBody({ name: 'No Chi', pools: { hp: 30, sdc: 40, ppe: 20, isp: 0 } }));
@@ -2772,6 +2776,169 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const bioCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', bioCleanup]);
   check('the Bio-E fixture class is unpublished and its items removed', bioCleaned.status === 0,
     cleanErr(bioCleaned.stderr || ''));
+}
+
+// ── Named skill programs picked by kind (migration 103; plan sys-04 row 16) ──
+//
+// A Ninjas & Superspies O.C.C. states its program slots under
+// `skills.program_picks`, and the picks travel in the create request as
+// `program_picks` / `program_parts`: not stored, judged by the create endpoint
+// against the game's `named_skill_programs` rows (js/named-programs.js). The
+// skills they grant are in `skills`, built here by the wizard's own
+// skillsAtLevelOne from the module's grants, so the rows stored are the rows
+// the wizard would send. A fixture class and four fixture programs, removed
+// again below; the catalog has no N&S rows yet.
+{
+  const NS = 'ninjas-and-superspies';
+  const slots = '[{ kinds: [espionage], count: 2 }, { kinds: any, count: 1, named: [NP Basic Military, NP Linguist] }]';
+  const npMd = ['---', 'id: np-probe', 'name: NP Probe', `system: ${NS}`, 'source_book: fixture',
+    'category: occ', 'tags: []', 'skills:', '  occ_skills: [{ name: NP Computer }]', `  program_picks: ${slots}`,
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const prog = (name, kind, skills, choose = null) => `('${name}', '${NS}', '${kind}', '${JSON.stringify(skills)}', `
+    + `${choose ? `'${JSON.stringify(choose)}'` : 'NULL'}, 'regression', 'fixture')`;
+  const npFixture = join(state, 'named-programs-fixture.sql');
+  writeFileSync(npFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + `VALUES ('np-probe', 'NP Probe', '${NS}', 'published', '` + npMd.replace(/'/g, "''")
+    + "', 'regression', datetime('now'));\n"
+    + 'INSERT INTO named_skill_programs (name, system, kind, skills, choose, source, source_book) VALUES '
+    + [prog('NP Spy', 'espionage', [{ name: 'NP Computer', bonus: 10, choose_group: null },
+                                     { name: 'NP Disguise', bonus: 10, choose_group: null },
+                                     { name: 'NP Surveillance', bonus: 5, choose_group: null }]),
+       prog('NP Thief', 'espionage', [{ name: 'NP Computer', bonus: 15, choose_group: null },
+                                      { name: 'NP Surveillance', bonus: 20, choose_group: null }]),
+       prog('NP Basic Military', 'military', [{ name: 'NP Rifle', bonus: null, choose_group: null }]),
+       prog('NP Linguist', 'basic', [{ name: 'NP Lang A', bonus: 5, choose_group: 1 },
+                                     { name: 'NP Lang B', bonus: 5, choose_group: 1 },
+                                     { name: 'NP Lang C', bonus: 5, choose_group: 1 }], [{ group: 1, count: 2 }]),
+    ].join(', ') + ';\n', 'utf8');
+  const npSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', npFixture]);
+  check('the named-program fixture class and four programs are seeded', npSeeded.status === 0,
+    cleanErr(npSeeded.stderr || npSeeded.stdout || ''));
+  const npCamp = await api('POST', '/campaigns', { name: 'Regression Named Programs', system: NS });
+  const npCampId = npCamp.body?.id ?? npCamp.body?.campaign?.id;
+  check('a Ninjas & Superspies campaign is created for the named-program probes', !!npCampId,
+    JSON.stringify(npCamp.body).slice(0, 200));
+
+  // The rows the wizard would send for these picks: the module's grants
+  // through skillsAtLevelOne, the O.C.C. skill at a class base of 30.
+  const catalog = (await api('GET', '/catalogs')).body?.namedSkillPrograms || [];
+  check('/catalogs sends the four fixture programs the wizard offers from',
+    ['NP Spy', 'NP Thief', 'NP Basic Military', 'NP Linguist'].every((n) =>
+      catalog.some((r) => r.name === n && r.system === NS)), JSON.stringify(catalog.map((r) => r.name)));
+  const npCls = { id: 'np-probe', name: 'NP Probe', system: NS, skills: { occ_skills: [{ name: 'NP Computer' }],
+    program_picks: [{ kinds: ['espionage'], count: 2 }, { kinds: 'any', count: 1, named: ['NP Basic Military', 'NP Linguist'] }] } };
+  const base = new Map(['NP Computer', 'NP Disguise', 'NP Surveillance', 'NP Lang A', 'NP Lang B', 'NP Lang C']
+    .map((n) => [n, { name: n, category: 'Fixture', base: 40, per_level: 5 }]).concat([['NP Rifle', { name: 'NP Rifle', category: 'Fixture', base: 0, per_level: 0 }]]));
+  const rowsFor = (picks, parts) => skillsAtLevelOne({ cls: npCls, groupPicks: {}, related: [], secondary: [], attrs: {} }, {
+    skillByName: () => base, replaced: new Map(), iq: 0, psiClass: () => npCls, programSkills: () => [],
+    pairedWith: () => '', resolveSkill: () => ({ base: 30, per_level: 5 }),
+    namedProgramSkills: () => programGrants(heldPrograms(npCls, picks, catalog, NS), parts) });
+  const legalPicks = [{ slot: 0, name: 'NP Spy' }, { slot: 0, name: 'NP Thief' }, { slot: 1, name: 'NP Linguist' }];
+  const legalParts = { 'NP Linguist': { 1: ['NP Lang A', 'NP Lang B'] } };
+  const npBody = (extra) => ({
+    campaign_id: npCampId, name: 'Program Probe', class_id: 'np-probe', attributes: attrs,
+    skills: rowsFor(legalPicks, legalParts), program_picks: legalPicks, program_parts: legalParts,
+    abilities: [], pools: { hp: 30, sdc: 40, ppe: 0, isp: 0 }, ...extra,
+  });
+  const made = await api('POST', '/characters', npBody({}));
+  check('a character holding two espionage programs and a named one, its part answered, is created',
+    made.status === 201, JSON.stringify(made.body).slice(0, 400));
+  const held = (await api('GET', `/characters/${made.body?.id}`)).body?.character?.skills || [];
+  const one = (n) => held.filter((r) => r.name === n);
+  check('and its program skills read back carrying their program',
+    one('NP Disguise')[0]?.type === 'program' && one('NP Disguise')[0]?.program === 'NP Spy'
+      && one('NP Lang A')[0]?.program === 'NP Linguist' && one('NP Lang B').length === 1 && one('NP Lang C').length === 0,
+    JSON.stringify(held).slice(0, 600));
+  check('a skill in two programs is stored once, at the better bonus (+20 of NP Thief, never +25)',
+    one('NP Surveillance').length === 1 && one('NP Surveillance')[0].pct === 60
+      && one('NP Surveillance')[0].program === 'NP Thief', JSON.stringify(one('NP Surveillance')));
+  check('a program skill that is also an O.C.C. skill is ONE occ row, lifted to the program\'s 55',
+    one('NP Computer').length === 1 && one('NP Computer')[0].type === 'occ' && one('NP Computer')[0].pct === 55
+      && one('NP Computer')[0].program === 'NP Thief', JSON.stringify(one('NP Computer')));
+
+  for (const [why, rule, extra] of [
+    ['a military program in the espionage slot', 'program_pick_kind',
+      { program_picks: [{ slot: 0, name: 'NP Spy' }, { slot: 0, name: 'NP Basic Military' }, legalPicks[2]] }],
+    ['an espionage program in the slot naming two others', 'program_pick_kind',
+      { program_picks: [legalPicks[0], legalPicks[1], { slot: 1, name: 'NP Spy' }] }],
+    ['the espionage slot one short', 'program_pick_count',
+      { program_picks: [legalPicks[0], legalPicks[2]] }],
+    ['a program held twice', 'program_pick_twice',
+      { program_picks: [legalPicks[0], legalPicks[0], legalPicks[2]] }],
+    ['a program the game does not have', 'program_pick_unknown',
+      { program_picks: [legalPicks[0], { slot: 0, name: 'NP Nope' }, legalPicks[2]] }],
+    ['a part answered with a skill it does not offer', 'program_part_offer',
+      { program_parts: { 'NP Linguist': { 1: ['NP Lang A', 'NP Disguise'] } } }],
+    ['a part answered short', 'program_part_count',
+      { program_parts: { 'NP Linguist': { 1: ['NP Lang A'] } } }],
+    ['no picks sent at all', 'program_pick_count', { program_picks: undefined, program_parts: undefined }],
+  ]) {
+    const r = await api('POST', '/characters', npBody({ name: 'Bad Programs', ...extra }));
+    check(`create refuses ${why}, the rule named (${rule})`,
+      r.status === 422 && (r.body?.violations || []).some((v) => v.rule === rule),
+      JSON.stringify(r.body).slice(0, 300));
+  }
+
+  const npCleanup = join(state, 'named-programs-cleanup.sql');
+  writeFileSync(npCleanup, "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'np-probe';\n"
+    + "DELETE FROM named_skill_programs WHERE source = 'regression';\n", 'utf8');
+  const npCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', npCleanup]);
+  check('the named-program fixture class is unpublished and its programs removed', npCleaned.status === 0,
+    cleanErr(npCleaned.stderr || ''));
+}
+
+// ── The cybernetics expense account (plan sys-04 row 17; N&S p17, p49-55) ──
+//
+// A class's `cybernetics` key caps what it may buy of category cybernetics
+// (js/cyber-account.js). The endpoint reads the items' own gear rows, so this
+// drives the real join: price, category and the kind in the name all come from
+// the table, and the request states only ids and quantities. A fixture class
+// and three fixture rows, removed again below.
+{
+  const NS = 'ninjas-and-superspies';
+  const cyMd = ['---', 'id: cy-probe', 'name: CY Probe', `system: ${NS}`, 'source_book: fixture',
+    'category: occ', 'tags: []', 'skills:', '  occ_skills: []',
+    'cybernetics: { account: 500000, max_items: 2, kinds: { implant: 2, disguise: 2 } }',
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const cyFixture = join(state, 'cyber-account-fixture.sql');
+  writeFileSync(cyFixture, "INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) "
+    + `VALUES ('cy-probe', 'CY Probe', '${NS}', 'published', '${cyMd.replace(/'/g, "''")}', 'regression', datetime('now'));\n`
+    + 'INSERT INTO gear (slug, name, system, category, cost) VALUES '
+    + `('cy-eye', 'CY Eye (Implant)', '${NS}', 'cybernetics', 200000), `
+    + `('cy-hook', 'CY Hook (Attachment)', '${NS}', 'cybernetics', 1000), `
+    + `('cy-heart', 'CY Heart (Implant)', '${NS}', 'cybernetics', 400000);\n`, 'utf8');
+  const cySeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cyFixture]);
+  check('the cybernetics-account fixture class and three gear rows are seeded', cySeeded.status === 0,
+    cleanErr(cySeeded.stderr || cySeeded.stdout || ''));
+  const cyCamp = await api('POST', '/campaigns', { name: 'Regression Cybernetics', system: NS });
+  const cyCampId = cyCamp.body?.id ?? cyCamp.body?.campaign?.id;
+  const listed = (await api('GET', '/items')).body?.items || [];
+  const idOf = (slug) => listed.find((r) => r.slug === slug)?.id;
+  check('/items sends the price and category the Equipment step counts by',
+    listed.some((r) => r.slug === 'cy-eye' && r.cost === 200000 && r.category === 'cybernetics'));
+  const cyMade = (items) => api('POST', '/characters', { campaign_id: cyCampId, name: 'Cyber Probe', class_id: 'cy-probe',
+    attributes: attrs, skills: [], abilities: [], pools: { hp: 30, sdc: 40, ppe: 0, isp: 0 }, bio: { money: '750' }, items });
+  const legal = await cyMade([{ item_id: idOf('cy-eye'), qty: 2 }, { custom_name: 'Rope', qty: 1 }]);
+  check('a character inside its cybernetics account is created', legal.status === 201, JSON.stringify(legal.body).slice(0, 400));
+  const back = (await api('GET', `/characters/${legal.body?.id}`)).body;
+  check('and the 100,000 left over is not in its money', String(back?.character?.bio?.money) === '750' && back?.items?.length === 2,
+    JSON.stringify([back?.character?.bio, back?.items?.length]));
+  for (const [why, rule, items] of [
+    ['an over-spend', 'cyber_account_overspent', [{ item_id: idOf('cy-eye') }, { item_id: idOf('cy-heart') }]],
+    ['a kind the class may not buy', 'cyber_account_kind', [{ item_id: idOf('cy-hook') }]],
+    ['one item too many', 'cyber_account_count', [{ item_id: idOf('cy-eye'), qty: 3 }]],
+  ]) {
+    const r = await cyMade(items);
+    check(`the create endpoint refuses ${why} (${rule})`,
+      r.status === 422 && (r.body?.violations || []).some((v) => v.rule === rule), JSON.stringify(r.body).slice(0, 400));
+  }
+  const cyClean = join(state, 'cyber-account-clean.sql');
+  writeFileSync(cyClean, `DELETE FROM character_items WHERE character_id IN (SELECT id FROM characters WHERE class_id = 'cy-probe');\n`
+    + "UPDATE imported_classes SET status = 'draft' WHERE class_id = 'cy-probe';\n"
+    + "DELETE FROM gear WHERE slug IN ('cy-eye', 'cy-hook', 'cy-heart');\n", 'utf8');
+  const cyCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cyClean]);
+  check('and the cybernetics-account fixtures are removed again', cyCleaned.status === 0,
+    cleanErr(cyCleaned.stderr || ''));
 }
 
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
@@ -3592,9 +3759,21 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 // reached only by the Chi-Gung Seng Ren naming them - Africa's case exactly -
 // and ~070-china-2-chi-gung-systems.sql restores the tag the untags clear.
 //
+// The Phase World Sourcebook joined on 2026-12-22: its 16 Oni Ninja Techniques
+// are `Special`, reached only by the Oni Ninja naming them, and
+// ~760-sync-repo-to-production-2026-12-22.sql restores the tag the untags clear.
+//
 // Aliens Unlimited joined on 2026-12-19: a Heroes Unlimited book, so its two
 // powers (~653-aliens-unlimited-psionics-skills.sql) carry heroes-unlimited,
 // and that file sorts after both untags, so a rebuild keeps the tag.
+//
+// Beyond the Supernatural (1st edition) joined on 2026-12-23: a game of its
+// own, so its Suggestion (Hypnosis) (~805-beyond-the-supernatural-suggestion.sql)
+// carries beyond-the-supernatural, and that file sorts after both untags too.
+//
+// A book this list does not name is expected to hold NULL, which is also what a
+// wiped tag leaves, so a NEW book's wipe passes here. checks/undone-tags.mjs in
+// smoke catches that one: it reads the tag each script sets, not this list.
 {
   const q = (sql) => {
     const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json',
@@ -3614,11 +3793,13 @@ check('a hit on armour the character does not have is refused', noArmor.status =
   check('psionic powers are readable for the game-tag check', rows.length > 0, err || 'no rows');
 
   const gameOf = (book, category) => (/^(Powers Unlimited |Revised Heroes Unlimited|Aliens Unlimited )/.test(book || '') ? 'heroes-unlimited'
+    : /^Beyond the Supernatural \(1st edition\)/.test(book || '') ? 'beyond-the-supernatural'
     : /^Nightbane RPG/.test(book || '') ? 'nightbane'
       : /^Rifts Dimension Book 2: Phase World/.test(book || '') ? 'rifts'
         : /^Rifts World Book 12: Psyscape/.test(book || '') && ['Mind Bleeder', 'Super'].includes(category) ? 'rifts'
           : /^Rifts World Book 4: Africa/.test(book || '') && category === 'Special' ? 'rifts'
-            : /^Rifts World Book 25: China 2/.test(book || '') && category === 'Special' ? 'rifts' : null);
+            : /^Rifts World Book 25: China 2/.test(book || '') && category === 'Special' ? 'rifts'
+              : /^Rifts Dimension Book 3: Phase World Sourcebook/.test(book || '') && category === 'Special' ? 'rifts' : null);
   const wrong = rows.filter((r) => (r.system ?? null) !== gameOf(r.source_book, r.category));
   check('every psionic power from a single-game book carries that game, and every other one none',
     wrong.length === 0, wrong.map((r) => `${r.name}: ${r.system ?? 'NULL'}`).join(', '));
@@ -7611,7 +7792,38 @@ const POOL_TWINS_READ = {
     // Rifts Sourcebook Three: Mindwerks printed 42-43: the Psi-Bloodhound is a
     // M.O.M. conversion done to psi-stalkers and mutant dog boys only, so it
     // pairs only with mutant-psi-stalker and mutant-dog. A human is neither.
-    'psi-bloodhound'];
+    'psi-bloodhound',
+    // Dead Reign Sourcebook 3: Endless Dead printed 24-26: the eight jobs on
+    // the Wheelman's occupation table. Each is a Wheelman's prior job and is
+    // offered to nobody else, so it pairs only with dead-reign-wheelman. (Taken
+    // on the plan's recommendation, 2026-12-22; not taken: adding "none".)
+    'dead-reign-wheelman-trucker', 'dead-reign-wheelman-highway-patrol-police-officer',
+    'dead-reign-wheelman-construction-worker', 'dead-reign-wheelman-bus-driver',
+    'dead-reign-wheelman-taxi-driver', 'dead-reign-wheelman-delivery-ambulance-driver',
+    'dead-reign-wheelman-farmer', 'dead-reign-wheelman-racing-stunt-driver',
+    // Endless Dead printed 29-30: the Zombie Researcher's nine professions,
+    // each paired only with dead-reign-zombie-researcher for the same reason.
+    'dead-reign-researcher-anthropologist', 'dead-reign-researcher-chemist',
+    'dead-reign-researcher-crime-scene-investigator', 'dead-reign-researcher-medical-doctor',
+    'dead-reign-researcher-military-research-scientist', 'dead-reign-researcher-paranormal-investigator',
+    'dead-reign-researcher-physicist', 'dead-reign-researcher-research-scientist',
+    'dead-reign-researcher-veterinarian',
+    // Dead Reign printed 86-90: the occupations a Survivor held before the Wave,
+    // each paired only with dead-reign-survivor and dead-reign-masked-lunatic.
+    'dead-reign-commercial-illustrator', 'dead-reign-arts-crafts', 'dead-reign-amateur-competitor',
+    'dead-reign-extreme-sports', 'dead-reign-fighting-competitor', 'dead-reign-sportsman',
+    'dead-reign-automotive-mechanic', 'dead-reign-builder', 'dead-reign-communications-engineer',
+    'dead-reign-computer-programmer', 'dead-reign-computer-technician',
+    'dead-reign-construction-worker', 'dead-reign-con-artist',
+    'dead-reign-hit-man', 'dead-reign-professional-thief', 'dead-reign-thug',
+    'dead-reign-engineer', 'dead-reign-entertainer', 'dead-reign-factory-worker',
+    'dead-reign-farmer', 'dead-reign-firefighter', 'dead-reign-housekeeper',
+    'dead-reign-journalist', 'dead-reign-groundskeeper',
+    // Nightbane Survival Guide printed 60-63: the education packages a
+    // Nightbane may take in place of nb-package-basic, each paired only with
+    // nb-nightbane as the core packages above are.
+    'nb-package-street-schooled', 'nb-package-street-thug', 'nb-package-high-school',
+    'nb-package-associates', 'nb-package-bachelors', 'nb-package-first-responder'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),

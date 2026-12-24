@@ -7267,6 +7267,19 @@ a product decision. **Ongoing cost:** none while declined; a random-table
 feature would be a new table, a roller and a G.M. page kept for tables most
 books do not print.
 
+**A second book, added 2026-12-22 (branch
+`pal/data/dead-reign-graveyard-earth-gear`):** Dead Reign Sourcebook 5:
+Graveyard Earth is almost entirely G.M. random tables, and none is imported:
+48 percentile tables (10 campaign setting, printed 8-9; 13 encounter, 25-31;
+16 safe haven, 32-44; 8 travel, 45-53; 1 for US troops, 62-63) plus a Beggars
+sub-table (47), counted in the survey's *Inventory*
+(`apps/character-creator/docs/surveys/dead-reign-graveyard-earth.md`). All
+are encounter- or setting-time tables of the item 1, 3 and 4 kind, none
+creation-time, so `F78`'s decision does not reach them. The book's one stat
+line, the claw hammer, is the only row it adds. This weakens the "most books
+do not print" cost line above for the Dead Reign sourcebooks; whether the
+other Dead Reign books print as many is **not measured**. Proposal unchanged.
+
 ### F148 - low - `psionic_powers` cannot express a prerequisite or a permanent I.S.P. cost
 
 Rifts Dimension Book 3: Phase World Sourcebook prints 16 Oni Ninja Techniques
@@ -7526,6 +7539,16 @@ measured**.
 **Confidence:** high that no column holds the numbers and derive reads none;
 low on whether it is worth building. **Ongoing cost:** while declined, the
 player adds an ability's numbers by hand from its text.
+
+**Widened 2026-12-22 to a third system.** Dead Reign Sourcebook 7: In the
+Face of Death (printed 132-139) gives its Masked Lunatic 19 super abilities,
+which are packages of attribute, S.D.C., combat and skill bonuses with
+penalties. `apps/character-creator/db/~756-dead-reign-in-the-face-of-death-super-abilities.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-powers`) stores each package
+in `description`. Two of its shapes are not in the proposal above: bonuses that
+apply only during a rage or surge, and a printed rule (132) that a character
+with several abilities takes the highest of duplicate bonuses while S.D.C.,
+attribute bonuses, attacks and penalties add up.
 
 ### F154 - low - a super ability's granted spells, psionics and P.P.E. or I.S.P. pool are prose, so a character who takes one can cast none of them
 
@@ -8358,6 +8381,48 @@ exists yet. **Ongoing cost:** while open, the Dead Reign bases shipped by this
 book's skill rows reach a character only through a class that names the
 skill.
 
+**Taken, 2026-12-22 (branch `pal/audit/book-ingest-audit-f178-skill-tags`),
+shape (a), and the Dead Reign half was already done.** This branch adds no data
+script, because the work landed between the finding and the taking.
+`~693-dead-reign-skill-tags.sql` (branch `pal/data/dead-reign-skill-tags`,
+applied `--remote` 2026-12-22 03:51 UTC by `data_script_runs`) appended
+`dead-reign` to every held skill on the book's list, the names equal to the
+catalog's figures included. The posture above, documentation only, is what this
+branch keeps to.
+
+- **Corrected premises, `--remote` 2026-12-22.** The skills table holds 566
+  rows: 92 with `systems` NULL and 177 naming `dead-reign`. Of the 51 skills
+  with a `dead-reign` base, none is out of reach. A Dead Reign class exists only
+  on the open branch `pal/data/dead-reign-endless-dead-packages`, not in
+  production.
+- **Checked against the book, not the script.** The list on p.192-195 was read
+  again out of the cache and matched by name: 163 of its skills are tagged, 52
+  are NULL, and one catalog row is neither, `No Hand to Hand Combat Skill`
+  (`["rifts"]`). `~693` leaves that one out on purpose: it is the absence of a
+  skill, and its row carries no bonus or note.
+- **Driven in the picker.** A clean build of the repo gives production's counts
+  (566, 177, 92), so a rebuild keeps the tag. With that branch's Wheelman and
+  Trucker loaded locally, the secondary list offers 269 skills (177 + 92).
+  Computer Repair and Locksmith can be taken as related picks, at Dead Reign's
+  30% and 35%, and `W.P. Bola`, `W.P. Net` and the Nightbane geomancy lore,
+  none of them on the Dead Reign list, are not offered.
+
+**The other games have the same gap, and each has a queued row that closes it.**
+Held skills on each book's own list, matched by name through its survey's
+renames, `--remote` 2026-12-22:
+
+| game | on the list and held | tagged | NULL | not offered | closed by |
+|---|---|---|---|---|---|
+| Splicers (p.187-188) | 145 | 36 | 51 | 58 | plan `sys-13-splicers` rows 3-6 (p.195-206) |
+| Ninjas & Superspies (p.36) | 119 | 15 | 43 | 61 | plan `sys-14-ninjas-and-superspies` rows 3-4 |
+| Beyond the Supernatural (p.30-31) | 108 | 25 | 48 | 35 | plan `sys-16-bts` rows 3-4 (p.37-42) |
+
+Of the 79 skills with a `ninjas-and-superspies` base, 45 are not offered yet;
+for the other two games it is none. Nothing is written here for the three,
+because a second script would duplicate those rows. The rule for who keeps the
+list is the one those plans already follow: the row that imports a book's skill
+list tags the held ones.
+
 ### F179 - low - a creature that fights as a base type rolled on percentile has no shape, so a rolled Pretty Zombie copies into a campaign with no attacks and no combat bonuses
 
 Dead Reign Sourcebook 1: Civilization Gone, printed 43, gives the Pretty
@@ -8575,3 +8640,856 @@ from the code, not driven in a browser.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player adds the chosen bonuses by hand.
+
+### F186 - low - a situational G.M. rule (a terrain penalty, a mounted bonus, a climate's zombie mix) has no home, so ten of Graveyard Earth's small rules are left in the book
+
+Dead Reign Sourcebook 5: Graveyard Earth closed out on 2026-12-22 (branch
+`pal/data/dead-reign-graveyard-earth-gear`) with one row imported, the claw
+hammer (`claw-hammer-dr`, printed 56). The survey's *Rules it adds or
+changes* (`apps/character-creator/docs/surveys/dead-reign-graveyard-earth.md`)
+lists eleven small rules the book adds to the core (its twelfth item, the
+random tables, is `F147`); one is the hammer, and the other ten are situational G.M. rules with no column or table to hold
+them:
+
+1. Bug Boys and Worm Meat zombies are more common in hot, humid regions, and
+   Sewer Crawlers and Floaters are found in swamps and rivers (printed 15).
+2. Most zombies cannot swim; named types can (printed 41).
+3. A sword or club blow to a zombie's head from horseback does +1D6 damage
+   (printed 44).
+4. Walking pace over uneven ground is about 4 mph (printed 46).
+5. Each car problem carries a run time and a repair time (printed 47).
+6. A bent airframe is -15% to piloting; repairs are gated on Basic Mechanics
+   or Aircraft Mechanics (printed 49-50).
+7. Pilot skill penalties by runway state, -10% to -70% (printed 50).
+8. A burning vessel that explodes does 4D6x10 to every vessel within 2,000
+   feet; a drifting container is -15% to piloting (printed 51).
+9. Dropping from a tree onto a zombie: 1D20, 11 or higher knocks it down,
+   with graded penalties for a bad landing (printed 55).
+10. 1D4x10% of an aircraft's passengers survive a crash (printed 64).
+
+None is a character's own bonus, so none belongs in a class's `bonuses`
+(which apply unconditionally); none is a creature's or an item's stat. The
+nearest held shapes are `special_abilities` prose on a class and a gear
+row's `description`, and none of these rules belongs to either. Rule 3 is the
+one a sheet could use, as a mounted-combat note, if the sheet ever gains one.
+Whether other books' situational rules were dropped the same way is **not
+measured**.
+
+**Proposal:** none to build. Record the gap so a later session does not look
+for a missing column, and decline unless a G.M. rules reference page is
+wanted for its own sake. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the survey's list, read 2026-12-22; the
+pages were not re-read for this finding.
+
+**Confidence:** high that nothing holds these; low on whether anything should.
+**Ongoing cost:** none while declined; a G.M. reads them in the book.
+
+### F187 - low - an organisation whose members add the same skills and bonuses to any O.C.C. has no shape, so the Dead Rat is one NPC row and a player cannot join the gang
+
+Dead Reign Sourcebook 6: Hell Followed (printed 63-66) lets a character of
+any O.C.C. be a Dead Rat, and gives every member the same additions: the
+skills Radio: Basic, Chainsaw Combat, W.P. Blunt and Secret Sign Language, and
+flat bonuses to Perception, initiative, disarm, bat and chainsaw damage and
+saves vs Horror Factor. `combineClasses` in
+`apps/character-creator/js/combine.js` joins one race with one occupation, and
+nothing adds a third block over the pair. So
+`apps/character-creator/db/~753-dead-reign-hell-followed-npcs-a.sql` (branch
+`pal/data/dead-reign-hell-followed-npcs-a`) stores a generic `dead-rat` row in
+`notable_npcs`: a G.M. can read what to add, and a player whose character joins
+the gang gets none of it on the sheet unless it is entered by hand.
+
+**Related decision, named so it is not re-proposed by accident:** the plan
+importing this book took, on Nate's "yes to all recommendations" of
+2026-12-20, the Dead Rat as a generic NPC and not as a class or a template.
+`F150` is the creature half of the same gap, and names the Brass Guard II
+training package of Rifts Dimension Book 10: Hades as another left-out add-on.
+
+**Proposal:** none to build now. If wanted, the shape would be a small catalog
+of memberships, each with skill grants and a `bonuses` block of the kind
+`validateBonuses()` already reads, that a character holds beside its race and
+occupation. **Posture:** documentation only; no schema, no data, no code, no
+new gate. **Evidence:** cache pages of printed 64-66 read 2026-12-22, and the
+composer's signature read the same day; no character was driven in a browser.
+How many other held books print an add-on over any O.C.C. is **not
+measured**.
+
+**Confidence:** high that nothing holds it; low on whether it is worth
+building, a product decision. **Ongoing cost:** while declined, none; built, a
+new catalog and a step in composition, kept for a handful of organisations.
+
+### F188 - low - a vehicle's own handling bonuses to its driver's skill have no shape, so Dead Reign's motorcycles keep theirs in the description and the sheet never adds them
+
+Dead Reign (printed 122) gives each named motorcycle percentages that change
+its rider's skill: the Suzuki Hayabusa +15% to high speed maneuvering, +5 to
+stunt riding (-5% with a passenger) and +5% on stability rolls, the Kawasaki
+Ninja 650R and Buell 1125R their own, and every bike -10% to the piloting
+skill per 50 lbs over its cargo limit. `vehicles` (`db/schema.sql`, read
+2026-12-22) has no bonus column; the only one in the vessel shape is
+`vehicle_weapons.bonus`, which belongs to a weapon system. So
+`apps/character-creator/db/~761-dead-reign-two-wheelers-a.sql` (branch
+`pal/data/dead-reign-two-wheelers-a`) writes the figures into `description`,
+and a player adds them by hand when rolling.
+
+It is not one book's shape: 90 production `vehicles` rows from 87 distinct
+`source_book` values, Rifts and Heroes Unlimited, have a description that
+matches a percentage "to" something followed by "pilot" or "maneuver"
+(`q.mjs --remote`, 2026-12-22, a loose pattern count; the rows were not read
+one by one). `F173` is the neighbouring gap, a self-directed machine's own
+attacks and combat bonuses; this one is a change to the driver's skill.
+
+**Proposal:** none to build now. If wanted, the smaller shape is a printed
+`handling` text column shown beside speed (`schema-change` counts a column at
+five places); adding the figures to a skill is larger, because most apply only
+to one kind of maneuver. **Posture:** documentation only; no schema, no code,
+no new gate. **Evidence:** the schema, the data script and the count above,
+read 2026-12-22; no character was driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player reads a vehicle's handling bonuses
+out of its description.
+
+### F189 - medium - the Splicers Secondary list misses held skills filed under another name or category, so five skills the book allows are refused and one it bars is offered
+
+`SECONDARY_SKILL_CATEGORIES.splicers` in
+`apps/character-creator/js/categories.js` (line 287, read 2026-12-22) writes
+printed 186's list of what can be self-taught in the catalog's category names.
+`categoryAllows` compares a skill's own name and category with it, and the
+catalog files some of these skills elsewhere. The real function was run over
+the held and new skills of printed 195-202 on 2026-12-22, against a local D1
+with this batch applied (branch `pal/data/splicers-skills-pp195-202`):
+
+| skill in the catalog | catalog category | printed 186 | the app |
+|---|---|---|---|
+| `Cardsharp` | Rogue | allowed (Card Shark) | refused: the list names `Card Shark` |
+| `Breaking/Taming Wild Horse` | Cowboy | allowed (Transportation) | refused: no `Cowboy` entry |
+| `Trick Riding` | Cowboy | allowed (Transportation) | refused: no `Cowboy` entry |
+| `Herding Cattle` | Cowboy | allowed (Wilderness, as Herding) | refused: no `Cowboy` entry |
+| `Forced March` | Military | allowed (Physical) | refused: `Military` is an `only` list without it |
+| `Ventriloquism` | Technical | barred (Rogue, not one of its four) | offered: `Technical` bars only its own four |
+
+The wizard's picker, the level-up grants and the validator
+(`functions/api/character-creator/_lib/validate-character.js`, rule
+`secondary_category`, read the same day) all read this list, so they agree with
+each other and are wrong together. The checks in
+`apps/character-creator/test/checks/character-validation.mjs` (from line 665,
+read the same day) use a hand-written sample that holds none of the six.
+The 26 W.P.s of printed 203-206 were run the same way on 2026-12-22 (branch
+`pal/data/splicers-skills-pp203-206`) and agree with printed 186: only the two
+Bio-Weapons, Lance, Paired Weapons and Siege Weapons are refused. Skills
+described outside printed 195-206 are **not measured**.
+
+**Proposal:** in that constant, add `Cardsharp` to the Rogue `only`,
+`Forced March` to the Military `only`, `Ventriloquism` to the Technical
+`except`, and an entry `{ name: 'Cowboy', only: ['Breaking/Taming Wild
+Horse', 'Herding Cattle', 'Trick Riding'] }`; add the six to the check's
+sample. Run the same comparison over the whole printed 187-188 list first, once
+the plan's skill batches are in, so it is corrected once. **Posture:** a
+correction to an existing rule; no new gate, no schema, no data. **Evidence:**
+the run above.
+
+**Confidence:** high on the six, which were run; the picker was not driven in
+a browser, because no Splicers class is held yet. **Ongoing cost:** none beyond
+the list, which has to follow a catalog rename as it does now.
+
+### F190 - low - a variant cannot offer an attribute bonus the player places, and no attribute roll reads its extra die on the total, so the kid O.C.C.s' age bands leave both to be rolled by hand
+
+Dead Reign Sourcebook 7: In the Face of Death (printed 111-112) gives each
+age band attribute dice and then extra ones the player places: at 13-15, +1 to
+one mental and +1D4 to one physical attribute of choice; at 16-18, +1D4 to one
+mental and +1D6 to two physical; at 19-21, +1D4 to two mental and +1D6 to two
+physical; at 22-30, +1D4 to one mental and +1D4 to two physical. From 16 up, a
+physical attribute whose result is 16 or higher rolls one more 1D6.
+`apps/character-creator/db/add-rat-runner-class.sql`,
+`add-urban-explorer-class.sql` and `add-zombie-nerd-class.sql` beside it
+(branch `pal/data/dead-reign-in-the-face-of-death-kid-occs`) store the bands
+as variants and carry these two rules in `restrictions`:
+
+1. **The placed bonus.** A `bonuses.attributes` key must be a named attribute
+   (`BONUS_ATTRS`, `apps/character-creator/js/parser.js`), so a
+   variant cannot say "one of choice". A `special_abilities` pick group can
+   offer options that each add dice to one attribute, but it belongs to the
+   whole class: `VARIANT_OVERRIDES` does not list it, and the bands differ in
+   how many picks they give and in which dice.
+2. **The extra die.** `rollAttribute` in `apps/character-creator/js/dice.js`
+   adds its exceptional die on the dice alone, at 12 on 2D6 and 16 on 3D6, as
+   Palladium Fantasy p.14 prints it. This book reads the total: a 1D6+6 never
+   earns the die in the app, and a 2D6+3 earns it only on a 12.
+
+**The +30% experience for ages 18 and under (printed 111) is not a gap.** A
+variant may state its own `xp_table` (`F108`), so the three young bands could
+each carry a longer ladder. It is prose because Nate ruled on 2026-12-20 that
+the kids' XP stays prose until the system plan decides it.
+
+**Proposal:** none to build now. If wanted, a `choose` form under a
+variant's `bonuses.attributes` (how many, from which attributes, what dice)
+that the Attributes step asks for, and a per-variant flag that reads the exceptional
+threshold on the total. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** printed 111-112 and `parser.js`, `dice.js`, and
+`js/abilities.js`, read 2026-12-22; no character was driven in a browser. How many other held classes
+print an attribute bonus of choice is **not measured**.
+
+**Confidence:** high on both mechanisms, read from the code; low on whether it
+is worth building. **Ongoing cost:** while declined, a player of a kid O.C.C.
+rolls the extra dice by hand.
+
+### F191 - low - how far a vehicle travels has no column, so nine Dead Reign machines keep their printed range in the description
+
+Dead Reign (printed 125-126) prints a travel range for every automobile and
+aircraft and each armored vehicle: 200 miles for the SUV, 680 for the commercial
+helicopter, 410 for the LAV-25. `vehicles` (`db/schema.sql`, read
+2026-12-22) has speed in three regimes, size, weight, crew and cost, and no
+range; the `range` in the vessel shape is `vehicle_weapons.range`, a
+weapon's. So `apps/character-creator/db/~763-dead-reign-cars-aircraft.sql`
+(branch `pal/data/dead-reign-cars-aircraft`) writes it into `description`
+on all nine of its rows.
+
+It is not one book's shape: 305 production `vehicles` rows, 189 of them
+Rifts, have a description that matches `range:` or `range` followed by
+`mile` (`q.mjs --remote`, 2026-12-22, before this script was applied). That
+is a loose pattern count: some of the matches will be a weapon's or a sensor's
+range, and the rows were not read one by one. `F188` is the neighbouring gap,
+handling bonuses kept in the same field.
+
+**Proposal:** none to build now. If wanted, a printed `travel_range` text
+column shown beside speed (`schema-change` counts a column at five places);
+it would be taken best together with `F188`'s `handling` column, since both
+touch the same places. **Posture:** documentation only; no schema, no code, no
+new gate. **Evidence:** the schema, the data script and the count above, read
+2026-12-22; no page was opened in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player reads a vehicle's range out of its
+description, and no list can be sorted or filtered by it.
+
+### F192 - low - a notable NPC's S.D.C. by location has no rows, so Mr. I Am No More's hands, head and legs are prose where a zombie's are read from a table
+
+Dead Reign Sourcebook 6: Hell Followed (printed 158) prints Mr. I Am No More's
+S.D.C. for eight locations, in the form its zombies use.
+`creature_locations` (`db/schema.sql`, migration 095) holds that list for a
+creature, and its `creature_slug` references `creatures` alone. He is a named
+individual and so a `notable_npcs` row (Nate's ruling of 2026-12-20), which
+leaves the list no table:
+`apps/character-creator/db/~768-dead-reign-hell-followed-npcs-c.sql` stores his
+Main Body as `sdc` and the other seven in `bonuses_note`.
+
+**What is lost is small.** `functions/api/character-creator/campaigns/[id]/npcs/from-notable.js`
+copies `bonuses_note` into the campaign NPC's notes, and
+`from-creature.js` beside it writes a creature's locations into the notes too,
+because damage tracking per location was not taken (2026-12-20). So the G.M.
+reads the same facts at the table either way. The difference is the Codex,
+which draws a creature's locations as a list and his as a sentence.
+
+**Proposal:** none to build now. If wanted, an `owner_kind` and `owner_slug`
+pair on the locations table, as `stat_attacks` has. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** printed 158, the
+schema and the two endpoints, read 2026-12-22; production the same day held 15
+`notable_npcs` rows, all Rifts, whose notes, natural abilities or description
+contain "by location" (`q.mjs --remote`). That is a text match: whether each
+of the 15 carries a full list was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, each such NPC's list is
+written into its notes by hand.
+
+### F193 - low - a W.P. whose schedule differs by O.C.C. has one schedule per game, so a Splicers Technojacker is shown the general Modern Weapons bonuses
+
+Splicers, printed 204, gives W.P. Modern Weapons (guns!) +1 to strike at levels
+1, 5, 10 and 15, and at levels 1, 3, 6, 9, 12 and 15 for the Technojacker
+O.C.C. A schedule lives in `skills.level_bonuses`, and
+`skill_system_bases.level_bonuses` replaces it for one game
+(`applySystemBases` in `apps/character-creator/js/skill-base.js`); neither is
+keyed on the class. So
+`apps/character-creator/db/~766-splicers-new-skills-c.sql` (branch
+`pal/data/splicers-skills-pp203-206`) stores the general schedule and puts the
+Technojacker's in the row's `note`. `skillConditionalBonuses` in
+`apps/character-creator/js/combine.js` totals the stored one, so a
+Technojacker's sheet will be +1 short at levels 3-4, 6-8 and 10-11, and +2
+short at 9 and from 12 up.
+
+`F184` is the neighbouring gap: a percentage that depends on how the skill was
+taken. How many other held skills print a schedule for one class is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, an optional schedule on the class's
+own skill grant that replaces the row's, read where `applySystemBases` applies
+the game's. A second skill row for the one class needs no code, but it would be
+a second name for one printed skill.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** printed 204, the script and the two functions above, read
+2026-12-22; reasoned from the code, not driven in a browser, because no
+Splicers class is held yet.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Technojacker's player adds the difference
+from the skill's note.
+
+### F194 - low - a martial art form's power picks draw on one category list at every level, so five Mystic China forms cannot offer a category that opens later, and Chao Ta's katas and exercises share one pick
+
+Mystic China's advancement tables change what a pick may be from level to level:
+An Yin opens Chi Mastery at levels 6 and 10 only (printed 171), Han Yu at 15
+only (184), Chao Ta opens Demon Hunter exercises at 12 and 15 (177), and Bak
+Mei and Gui Long each add one Zenjoriki Power at 15 (174, 183). Chao Ta also
+says which of its picks are Body Hardening and which are one of its own katas.
+
+`martialPowerBuckets` in `apps/character-creator/js/martial-forms.js` gives
+every bucket of a form the form's whole `power_categories`. A `power_picks`
+entry written as `{ count, categories }` is half read: `picksAtLevel` takes its
+`count`, and nothing takes its `categories`, though the class's
+`extra_power_picks` honours the same shape. So
+`apps/character-creator/db/~773-mystic-china-forms-a.sql` lists only what is
+open at level 1, leaves the two level 15 Zenjoriki Powers out of `power_picks`,
+and says the rest in each level's note.
+
+**One category is open too wide.** Chao Ta may take its own three katas and no
+other (175-177). A power row's `form` keeps another form's kata out, but
+`powerRefusal` lets a `special_kata` row with no `form` through, so Chao Ta
+will be offered Ninjas & Superspies' general katas once those rows exist.
+
+**Two neighbours of the same gap.** A form cannot grant a power by name: Hsien
+Hsia's five Zenjoriki Powers are fixed (184-185), and Gui Long knows the Sword
+Chi Technique at level 1 (182). And a form cannot offer Mudra, which An Yin
+picks at six levels (171); the ruling of 2026-12-20 files those as `spells`
+rows, and a form's picks read `martial_art_powers` alone.
+
+**Proposal:** let a form's `power_picks` entry carry `categories`, as
+`extra_power_picks` does: one read in `martialPowerBuckets`, a line of help in
+`catalog-fields.js`, a check, then the seven rows restated by a data script.
+Where a level grants two kinds of pick, an entry would have to be a list. Named
+grants and Mudra are left as notes unless wanted. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the module and
+the rows, read 2026-12-23; no character was built with one of these forms.
+
+**Confidence:** high on the mechanism, read from the code; medium on the count
+of forms, because this book's other seven new forms were **not checked**.
+**Ongoing cost:** while declined, a pick the book allows outside the
+level 1 categories is refused by the picker.
+
+**Also in the core game, 2026-12-23.** The first three Ninjas & Superspies
+forms (`apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`)
+all meet this. Bok Pai opens Atemi at levels 4 and 9, Chi Mastery at 12 and one
+Zenjoriki Power at 15 (printed 85-86); Ch'a Ch'uan opens Chi Mastery at 15 (87).
+Those are in the level notes. Aikido is open too wide instead: it takes two
+Atemi or Chi Mastery powers and one Zenjoriki Power at level 1 (85), and the
+row offers three picks across all three categories.
+
+Four of the next seven forms meet it too
+(`apps/character-creator/db/~796-ninjas-and-superspies-forms-chi-hsuan.sql`,
+printed 87-92). Chi Hsuan Men opens Chi Mastery at levels 7, 10 and 14; Ch'in-Na
+opens Body Hardening at 4 and 12 and adds a Zenjoriki Power at 13; Fong Ngan
+opens Chi Mastery at 14 and adds a Zenjoriki Power at 10 and 15; Hwarang-Do
+opens Chi Mastery at 6 and 11 and adds a Zenjoriki Power at 9 and 13. Those are
+in the level notes. Fu-Chiao Pai is a named grant instead: it receives
+Karumi-Jutsu at level 1 and any Zenjoriki Power at 14, so its row lists
+Zenjoriki and counts both, and every one of its picks is open too wide.
+Ch'in-Na's level 1 is two Atemi and one Invisibility, which the row offers as
+three picks across both.
+
+Four of the seven after those meet it as well
+(`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`,
+printed 92-97). Isshin-Ryu opens Chi Mastery at levels 4, 9 and 13 and adds a
+Zenjoriki Power at 15; Kyokushinkai opens Chi Mastery at 5, 9, 12 and 15 and
+adds a Zenjoriki Power at 14; Mien-Ch'uan adds a Zenjoriki Power at 9 and 14,
+and closes Body Hardening at 3 and 12, where the row still offers it. Lee Kwan
+Choo is open too wide: one of its two level 1 picks, its level 7 pick and one of
+its two at 15 are Zenjoriki and the rest are not, and the row offers every pick
+across all three categories. Isshin-Ryu (Bassai) and Kyokushinkai (Tamashiwara)
+each receive one power by name at level 1, counted among the picks.
+
+Four of the next seven meet it too
+(`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`,
+printed 97-103). Monkey Style opens Chi Mastery at levels 4, 8 and 15 and the
+ordinary Special Katas at 4 and 8. Its five Monkey Katas ride its own row and
+are not power rows, so a further one cannot be taken with a pick. Ninjitsu adds
+a Zenjoriki Power at 15, and its level 1 is two Invisibility and two from the
+other three categories, which the row offers as four picks across all four.
+Sankukai adds a Zenjoriki Power at 13. Snake Style is open too wide: two of its
+three level 1 picks and those of 5 and 11 are Zenjoriki and the rest are not,
+and the row offers every pick across all three categories.
+
+Two of the seven after those are open too wide in the same way
+(`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`,
+printed 103-108). One of Tai-Chi Ch'uan's three level 1 picks and those of 9 and
+15 are Zenjoriki, and so are one of Taido's three and those of 9 and 12; the
+rest are not, and each row offers every pick across all three categories. Tae
+Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
+a note.
+
+Five of the last six meet it
+(`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`,
+printed 108-113); Wu Shu T'sung does not. Wui Wing Chun opens Chi Mastery at
+level 3 only and adds a Zenjoriki Power at 13. Xing Chiao opens Chi Mastery at 5
+and 11. Yu-Sool adds a Zenjoriki Power at 15 and bars Weapon Katas from its
+level 1 picks. Zanji opens Chi Mastery and Special Katas at 3, 7 and 11, where it
+closes Martial Art Techniques, which the row still offers, and adds a Zenjoriki
+Power at 15. Tien-Hsueh is open too wide: one of its four level 1 picks and
+those of 5, 10 and 13 are Zenjoriki and the rest are not, and the row offers
+every pick across all four categories.
+
+**Three of Mystic China's next four forms meet it, 2026-12-23**
+(`apps/character-creator/db/~802-mystic-china-forms-b.sql`, printed 185-194).
+Liang Hsiung opens Martial Art Techniques at levels 12 and 15 only. Hsing-I
+narrows after level 1 to Chi Mastery or a Chi Kata, so its row, which still
+offers the other Special Katas, is open too wide; it adds a Zenjoriki Power at
+15 and is granted Hua Chin by name. Shan Tung's two level 1 picks are one Chi
+Mastery and one Technique, and the row offers two across both. Pao Chih does not
+meet it.
+
+### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
+
+Six of the seven forms in
+`apps/character-creator/db/~773-mystic-china-forms-a.sql` print "Double
+existing Chi" at one level (An Yin 13, Ba Gua 10, Bak Mei 8, Gui Long 10,
+Han Yu 13) or two (Hsien Hsia 5 and 15); Chao Ta alone does not.
+`chiMultiplierOf` in `apps/character-creator/js/leveling.js` reads one
+`chi_multiplier` from a form's one-time `bonuses`, and `rollStartingChi` applies
+it at creation. `chiGrowth` beside it moves `chi_max` on a level-up only for a
+raised P.E. A level table entry has no key that either reads, so the doubling
+is in the entry's `note`.
+
+A `chi_multiplier` on the row would be wrong rather than partial: it would
+double the Chi of a level 1 character.
+
+**Proposal:** a `chi_multiplier` on a `level_bonuses` entry, applied to
+`chi_max` by `buildProposal` when the form crosses that level, and at creation
+for a character made above it. It needs one ruling first: whether two studied
+forms that each double at a later level compound, since the N&S rule against
+compounding (printed 16, as the comment on `chiMultiplierOf` records it) is
+applied there to starting Chi. **Posture:** documentation only; no schema, no
+data, no code, no new gate. **Evidence:** the three functions and the seven
+rows, read 2026-12-23; no level-up was run.
+
+**Confidence:** high on the mechanism; low on how many Ninjas & Superspies
+core forms do the same, which was **not checked**. **Ongoing cost:** while
+declined, the sheet shows the undoubled Chi maximum from that level on.
+
+**Counted in the core game, 2026-12-23.** With all 37 Ninjas & Superspies forms
+in, 16 carry the doubling as a level note, by a wording search of the rows;
+five of them are in
+`apps/character-creator/db/~801-ninjas-and-superspies-forms-tien.sql`
+(Tien-Hsueh 4, 8 and 15; Wui Wing Chun 9 and 15; Xing Chiao 8 and 15; Yu-Sool 7
+and 14; Zanji 9).
+
+**Also in the core game, 2026-12-23.** Aikido and Bok Pai each print "Double
+existing Chi" at level 10 (Ninjas & Superspies, printed 85 and 86); both are
+notes in `apps/character-creator/db/~795-ninjas-and-superspies-forms-agent-aikido.sql`.
+Four more print it (printed 93-97), notes again in
+`apps/character-creator/db/~797-ninjas-and-superspies-forms-isshin.sql`:
+Isshin-Ryu at level 14, Kyokushinkai at 13, Lee Kwan Choo at 4 and 12, and
+Mien-Ch'uan at 4 and 10.
+Two more (printed 98 and 103), in
+`apps/character-creator/db/~798-ninjas-and-superspies-forms-monkey.sql`:
+Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
+`chi_multiplier` of 2 its row carries for level 1.
+Three more (printed 103-106), in
+`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
+level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
+Two more from Mystic China (printed 185-193), in
+`apps/character-creator/db/~802-mystic-china-forms-b.sql`: Hsing-I at level 10
+and Pao Chih at 11.
+
+**A flat pool gain at a later level is lost the same way.** That file also holds
+Hsing-I's +5 S.D.C. at level 6 and Shan Tung's +10 Chi at 8 as notes, because
+a level entry's pools are not read.
+
+### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
+
+Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
+an ordinary suit: a magical A.R. by suit type, an extra 50 S.D.C. (Lesser) or
+100 (Greater), and S.D.C. that comes back every 12 hours. It prints no total.
+`apps/character-creator/db/~780-nightbane-nightlands-gear.sql` (branch
+`pal/data/nightbane-nightlands-gear`) stores the A.R. in `ar`, leaves `sdc`
+NULL on all six rows and writes the extra, the recovery rate and the core
+suit's S.D.C. in `description`. Two of the six (double mail) have no core suit
+to add to at all.
+
+The nearest shape is `enchantments` with `applies_to` = `armor`, and it does
+not reach either column. `enchantEffect` in `apps/character-sheet/sheet.js`
+reads `combat`, `saves` and `attributes` from an enchantment's `bonuses` and
+prints them under the item; nothing there adds to the suit's own figures.
+Production's 11 armor enchantments all hold NULL `bonuses`
+(`q.mjs --remote`, 2026-12-23), Palladium Fantasy's own `magic-sdc` and
+`armor-rating-enhancement` among them, so the gap is not this book's alone.
+`F165` is the regeneration half, for weapons.
+
+**Proposal:** none to build now. If wanted, an `armor` group in an
+enchantment's `bonuses` (`ar`, `sdc`) that the sheet adds to the worn suit,
+with the artifact armors then held as enchantments on a core suit.
+**Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** printed 18, the sheet function and the count above, read
+2026-12-23; no page was opened in a browser.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a player adds the extra S.D.C.
+to the ordinary suit's figure by hand.
+
+### F197 - low - a generic NPC whose figures are printed as dice has no column for them, so Dead Reign's Retro-Savage and Death Priest join a campaign with no attributes and no pools
+
+Dead Reign (printed 60-62 and 68-69) stats its two NPC-only O.C.C.s as types,
+not people: level, S.D.C. and P.P.E. are dice, and so are the Death Priest's
+eight attributes. `notable_npcs` (`db/schema.sql`) holds `level`, `hp`,
+`sdc` and `ppe` as INTEGER, and `campaigns/:id/npcs/from-notable` copies
+`attributes` onto the new sheet unrolled. So
+`apps/character-creator/db/~783-dead-reign-villain-npcs.sql` (branch
+`pal/data/dead-reign-villain-npcs`) leaves all of them NULL and writes the
+dice in `bonuses_note`. A G.M. who adds a Death Priest gets a level 1 sheet
+with empty attributes and pools, and the dice in its notes.
+
+`creatures` is the table that holds formulas, and its route
+(`from-creature`, through `js/creature-roll.js`) rolls them. It has no
+column for level, race, O.C.C., equipment or money, which is most of what
+these two entries print. The `dead-rat` row of `F187` has the same empty
+columns; `F187` is about a player joining the gang, not about rolling an NPC.
+
+**Proposal:** none to build now. If wanted, a `dice` JSON column on
+`notable_npcs` (sheet key to formula) that `from-notable` rolls with the
+roller `from-creature` already uses. **Posture:** documentation only; no
+schema, no code, no new gate. **Evidence:** the schema and both routes, read
+2026-12-23; no NPC was added to a campaign. How many other rows are types
+with dice in a note was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a G.M. rolls each one by hand
+from its notes.
+
+### F198 - medium - Dead Reign's Secondary skill list is not enforced, so the wizard offers 116 skills the book bars
+
+Dead Reign (printed 191) says once, for every O.C.C., what may be taken as a
+Secondary skill. The app reads such a list from one place,
+`SECONDARY_SKILL_CATEGORIES` in `apps/character-creator/js/categories.js`, and
+on 2026-12-23 that constant holds `splicers` only. The wizard's picker and the
+validator (`functions/api/character-creator/_lib/validate-character.js`, rule
+`secondary_category`) both ask it through `secondaryCategoriesFor`, get null
+for `dead-reign`, and restrict nothing. The two classes of branch
+`pal/data/dead-reign-hell-followed-occs-a` were driven in the wizard on
+2026-12-23, and each was offered all 269 skills.
+
+The Dead Reign classes write the list on themselves instead, as
+`secondary_skills.categories`: 25 of the 28 held in production have one
+(`q.mjs --remote`, 2026-12-23, a `categories:` within 700 characters of the
+`secondary_skills:` key). Neither the picker nor that rule reads it. Running
+the real `categoryAllows` with the Federal Emergency Manager's copy over
+production's skills the same day: 269 offered, 153 on the list, 116 not, among
+them `Medical Doctor`, `Computer Hacking`, `Jet Aircraft` and
+`Hand to Hand: Assassin`.
+
+**Proposal:** a `dead-reign` entry in that constant, taken from printed 191 in
+the catalog's names, with a line in `SECONDARY_SKILL_NOTES` beside it, and a
+sample in `apps/character-creator/test/checks/character-validation.mjs` as
+Splicers has. Whether the 25 copies agree with each other is **not checked**;
+compare them first, since a class whose book prints its own exception would need
+more than a game-wide list. Barring the skills also makes the validator refuse
+them on a character already saved with one; how many there are is **not
+measured**. **Posture:** a rule the book prints, enforced as Splicers' is; no
+schema, no data. **Evidence:** the constant, both readers and the runs above.
+
+**Confidence:** high on the mechanism and the count. **Ongoing cost:** the list
+follows a catalog rename, as `F189` says of Splicers'; while declined, a player
+reads printed 191 for himself.
+
+### F199 - low - a class cannot state an attack bonus that holds only while no Hand to Hand style is held, so Dead Reign's Naturalist is one attack short from level 3 while untrained
+
+Hell Followed (printed 137) gives the Naturalist +1 melee attack while he has
+no Hand to Hand skill. Dead Reign's own schedule for such a character
+(`NO_STYLE_SCHEDULE` in `apps/character-creator/js/hand-to-hand.js`) is one
+attack at level 1, two at 3 and three at 9, so he should fight at two, three
+and four.
+
+A class has two ways to say it, and neither fits. `bonuses.combat.attacks` is
+added whether or not he has a style. `attacks_base` is a stated number, and
+`sumBonusGroups` (`js/combine.js`) keeps the higher of the class's and the
+schedule's. `apps/character-creator/db/add-dead-reign-naturalist-class.sql`
+(branch `pal/data/dead-reign-hell-followed-occs-b`) states two, and says the
+rest in the ability `Fights Without Training`. Run through those functions and
+`derive.combat` on 2026-12-23, the class untrained shows 2, 2, 2, 2 and 3
+attacks at levels 1, 2, 3, 6 and 9, and beside a style stating four it shows 4
+at each: right at levels 1 and 2 and with a style, one short from 3 on.
+
+`F182` is the same condition on a skill (Parkour). A shape for one should serve
+both.
+
+**Proposal:** none to build now. If wanted, a class block of combat bonuses that
+`bonusesFromSkills` takes in the branch where it already takes
+`noStyleBonuses`, since that branch knows no style is held and is handed the
+class. **Posture:** documentation only; no schema, no data, no code, no new
+gate. **Evidence:** the functions named and the run above; not driven in a
+browser. How many other classes print such a bonus is **not measured**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building for
+one class. **Ongoing cost:** while declined, an untrained Naturalist's player
+adds one attack by hand from level 3, as the ability tells him.
+
+### F200 - low - a class cannot add to the Trust/Intimidate or Charm/Impress percentage, so the One-Percenter's +15% and +10% are left to the player
+
+Hell Followed (printed 143) gives the One-Percenter +15% to evoke
+Trust/Intimidate and +10% to Charm/Impress, whatever his M.A. or P.B. The sheet
+shows both percentages. `deriveBio` in `apps/character-creator/js/derive.js`
+reads them off the attribute chart, and the exported `bio` beside it passes the
+class's bonuses in only through `effective()`, which raises the attribute.
+`saves`, just above it, also adds the class's own block with `addBonus`;
+`bio` has no such step, so a class has nowhere to put a percentage.
+
+`apps/character-creator/db/add-one-percenter-class.sql` (branch
+`pal/data/dead-reign-hell-followed-occs-c`) says it in the ability `Trust and
+Charm`. He is not the first: a wording search of production's live classes
+(`q.mjs --remote`, 2026-12-23) found ten that give such a percentage in words.
+`amorph`, `uteni`, `ng-sales-rep`, `sovietski-soldier`,
+`sovietski-spetsnaz-intel`, `septumbran-witch-wolf` and `free-spirit` state it
+flat, and `saloon-girl`, `phlebus` and `federal-emergency-manager` on a
+condition. A search by wording can miss others.
+
+**Proposal:** a `bonuses.bio` block with the two keys the sheet already draws,
+`invoke_trust_pct` and `charm_impress_pct`, checked by `validateBonuses`,
+summed where the other blocks are, added in `derive.bio` and named in `parts` so
+the hover text accounts for it. Then one data script moves the flat ones, each
+read against its own page first. Whether the total stops at the chart's 98% is
+**not settled** by the page. **Posture:** a shape and its readers; no schema, no
+new gate. **Evidence:** the functions and the search named above, read and not
+driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more bonus block to carry; while declined, the player adds the figure by
+hand, as the ability tells him.
+
+### F201 - low - a martial art form cannot switch off attribute bonuses in combat, so Taido's fighter keeps the P.S. and P.P. bonuses its page bars
+
+Ninjas & Superspies (printed 105) says no P.S., P.P. or Spd. bonus to damage,
+strike, parry or dodge applies while fighting in Taido, however high the
+attribute. `bonusesFromSkills` in `apps/character-creator/js/combine.js` folds
+a held form's level table into the bonuses, and `derive.combat` in
+`apps/character-creator/js/derive.js` adds them to `deriveCombat`, which reads
+the attribute chart for every character. Nothing on a `martial_art_forms` row
+reaches that step.
+
+Run on the branch, with the shipped row at level 1 and every other attribute at
+10: P.S. 20 shows +6 damage where P.S. 10 shows none, and P.P. 20 shows +3 to
+strike, parry and dodge where P.P. 10 shows none. (The form's own +1 to each
+attribute is in those figures.)
+
+The row (`apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`)
+says it in the description.
+
+**Proposal:** a flag in the form's `bonuses` JSON, such as
+`ignores_attribute_combat_bonuses`, carried through by `bonusesFromSkills` and
+read by `derive.combat` and by `parts` beside it, so the hover text agrees; then
+one data script sets it on Taido. **Posture:** a shape and its readers; no
+schema, no new gate. **Evidence:** the functions named and the run above; not
+driven in a browser. A wording search of this book's form pages and of Mystic
+China found the bar on no other form; a search by wording can miss one.
+
+**Confidence:** high on the mechanism; low on whether one form is worth it.
+**Ongoing cost:** while declined, a Taido fighter with a high P.S. or P.P. shows
+bonuses the player has to take off by hand, as the description tells him.
+
+### F202 - low - a skill pick group drops a skill already held, so a pick that would raise it cannot be taken, and Dead Reign's Soldier needs two variants for one choice
+
+Dead Reign's Soldier (printed 82-84) holds Automobile as a Common skill at
+its base. Two of its picks then offer Automobile again at a higher figure:
+the O.C.C. skill *Automobile or Truck (+10%)*, and the Transportation
+Specialist's *Automobile or Motorcycle (+5%)*.
+
+The wizard's choice group (`apps/character-creator/app.js`, the
+`alreadyHeld` filter) leaves out every option the character already holds, and
+`functions/api/character-creator/_lib/validate-character.js` refuses a skill
+listed twice (`duplicate_skill`). That is right for a pick that adds nothing;
+here the pick is worth 10% or 5% on the held skill. So
+`apps/character-creator/db/add-dead-reign-soldier-class.sql` (branch
+`pal/data/dead-reign-mos`) stores the first as two variants, where the higher
+base wins, and the second can only be taken as the motorcycle.
+
+**Proposal:** none to build now. If wanted, a `raises_held: true` on a pick
+group that keeps a held skill on offer when the group's figure is higher, and
+replaces the held entry instead of adding a second. **Posture:** documentation
+only; no schema, no code, no new gate. **Evidence:** the filter, the
+validator and the script, read 2026-12-23; the wizard was not opened. How many
+other classes print such a pick was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, such a class needs a variant
+per option, or the player raises the skill by hand.
+
+### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
+
+Beyond the Supernatural (1st edition), printed 77, describes Induce Pain at 2
+I.S.P. per minute, the price and name of a row already held.
+`psionic_powers.system` holds one game or none, and that row says `nightbane`.
+The wizard's `inSystem` (`apps/character-creator/app.js`) and the `keep` filter
+in `loadPowerCatalog`
+(`functions/api/character-creator/_lib/power-picks.js`) both drop a row whose
+game is neither the character's nor empty. `ALSO_SEES` in
+`apps/character-creator/js/class-keys.js` lets this game see Nightbane's gear
+and creatures, and its comment says powers are not included.
+
+`loadPowerCatalog`, run 2026-12-23 with that row stubbed in: 1 power for
+`nightbane`, 0 for `beyond-the-supernatural`. The name is UNIQUE, so a second
+row under the same name is not possible, and a `psionic_system_costs` row
+changes a price, not who is offered the power.
+
+**Proposal:** none chosen. Either (a) `psionic_powers.system` becomes a list, as
+`skills.systems` is; (b) powers read `ALSO_SEES`, which would also offer every
+Heroes Unlimited and Nightbane power to three games; or (c) the tag is cleared,
+which offers the power to every game, Rifts included. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the two filters and
+the run above; the wizard was not opened. The survey counts 3 Nightbane rows
+among this book's powers. The other two are Divination (printed 86, 3 I.S.P.) and
+Mediumship/Clairsentience (printed 87, 4 I.S.P.), both tagged `nightbane` at the
+same prices in production, read 2026-12-23.
+
+**Confidence:** high on the mechanism; low on which option is right.
+**Ongoing cost:** while open, a Beyond the Supernatural character cannot pick a
+power the book prints.
+
+### F204 - low - a psychic power priced by the list it is taken from has one price, so Beyond the Supernatural's Suggestion (Hypnosis) costs a Healer 2 where the book says 4
+
+Beyond the Supernatural (1st edition) prints Suggestion (Hypnosis) twice: 2
+I.S.P. per idea on the Sensitive list (printed 90) and 4 on the Healer list
+(printed 78). `psionic_powers.name` is UNIQUE and holds one `category` and one
+`isp`, and `psionic_system_costs` is keyed on power and game. So
+`apps/character-creator/db/~805-beyond-the-supernatural-suggestion.sql` (branch
+`pal/data/beyond-the-supernatural-psionics-76-83`) files it as Sensitive at 2,
+with the other price in `isp_note`. A class offered the Healer list by category
+is not offered it at all, and one that names it pays 2.
+
+Nightbane prints the same split, held as a note on its Hypnotic Suggestion
+price (`apps/character-creator/db/zzzzzzzzzzzzzzzz-f102-per-system-wp-isp.sql`).
+`F184` is the same shape for a skill. Death Trance is a third case: 1 as a
+Physical power (printed 78) and 2 as a Sensitive one (printed 85), stored as 1
+with both prices in `isp_note` by
+`apps/character-creator/db/~807-beyond-the-supernatural-psionic-costs-84-91.sql`.
+
+**Proposal:** none to build now. If wanted, a `category` in the key of
+`psionic_system_costs`, empty for every row held today, read where a pick knows
+which list it came from. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the schema and the script, read 2026-12-23;
+reasoned from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Healer's player reads the note and spends the
+extra 2 by hand.
+
+### F205 - low - a race cannot add or take a percentage on a named skill, so the Flint People's -30% to four skills is left to the player
+
+Nightlands (Nightbane World Book Two, printed 101) gives the Flint People -30%
+to swim, climb, acrobatics and gymnastics, whichever occupation teaches them. A
+class can put a `base` or a `bonus` only on a skill or category it offers
+itself. A variant's `skill_overrides` restates a skill its parent grants, and
+`occ_skill_penalty` is one figure over all the O.C.C. skills
+(`apps/character-creator/js/parser.js`). No key reaches a named skill that comes
+from the other half of a pairing.
+
+`apps/character-creator/db/add-nb-flint-people-class.sql` (branch
+`pal/data/nightbane-nightlands-classes-a`) says it in `side_effects`. It is not
+the first: a wording search of the racial `add-*-class.sql` scripts (2026-12-23)
+shows the same shape in prose on `klied` and `nikari` (-20% to Swimming and
+Prowl) and `aardan-tek` (-10% to swimming skills).
+The search can miss others, and the scripts may
+since have been corrected in production, which was **not read**. `F138` met the
+bonus side, where `felinoid`'s +10% to Climbing and Acrobatics stayed prose for
+the same reason.
+
+**Proposal:** a class key listing `{ name, percent }`, applied once to a held
+skill of that name where the wizard and the level-up settle its percentage, as
+`withIqBonus` in `apps/character-creator/js/leveling.js` applies I.Q., and
+recorded on the row so the sheet can explain the number. Then one data script
+moves the flat ones, each read against its own page. **Posture:** a shape and its
+readers; no schema, no new gate. **Evidence:** the functions and scripts named
+above, read and not driven in a browser.
+
+**Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
+one more key to carry through a pairing; while declined, the player subtracts
+the figure by hand, as the class tells him.
+
+### F206 - low - a modification fitted to an owned vehicle has no shape, so Endless Dead's vehicle armor, extras and mounted weapons are plain gear that changes nothing on the vehicle
+
+Dead Reign Sourcebook 3: Endless Dead (printed 34-37) prints 25 things to fit to
+a vehicle. Six armor grades add S.D.C. to each side covered, and all but the
+lightest also set an A.R. and cut the top speed by 10% to 35%. Ten extras change range,
+fuel, seating or a piloting penalty. Nine weapons mostly add to a ram.
+`character_vehicles` (`db/schema.sql`, read 2026-12-23) holds an owned
+vehicle's slug, names, current damage by location and notes, and nothing for a
+fitted part. So
+`apps/character-creator/db/~804-dead-reign-endless-dead-vehicle-gear.sql`
+(branch `pal/data/dead-reign-endless-dead-vehicle-gear`) stores them as `gear`
+rows. A character can carry one, and his vehicle's own figures stay as printed
+in its catalog row.
+
+`F176` is the same gap for a carried weapon and `F160` for a suit of armor.
+`F170` is the neighbouring one, a catalog vehicle that is a modified unit of
+another. How many other held books print parts to fit to a vehicle is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, the shape that matches the
+`enchantments` precedent is a JSON list of gear slugs on the
+`character_vehicles` row, shown on the vehicle's card with each part's own
+text. Adding up the A.R., S.D.C. and speed is larger, because the armor is
+fitted per side and no vehicle row or location stands for a side. **Posture:** documentation only;
+no schema, no code, no new gate. **Evidence:** the schema and the data script
+named above, read 2026-12-23; no character was driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player writes the fitted parts in the
+vehicle's notes and works out the changed figures by hand.
+
+### F207 - low - a martial art form's conditional bonuses and level notes never reach the sheet, so the Triad Assassin's pistol figures are only in its catalog row
+
+Mystic China (printed 201-203) gives Triad Assassin Training no general strike
+bonus. Every strike and damage figure belongs to one kind of attack with an
+automatic pistol: an aimed shot, a burst, a simultaneous burst or a pistol whip.
+A skill's `level_bonuses` entry says that with `applies_when`, and the sheet
+shows it as a weapon bonus. A form's entry cannot.
+`bonusesFromSkills` in `apps/character-creator/js/combine.js` skips a form entry
+that carries `applies_when`, which is right for the combat block, and
+`skillConditionalBonuses` and `skillLevelNotes` beside it are called only on the
+character's skill rows, in
+`functions/api/character-creator/characters/[id].js`. That route reads no
+`martial_art_forms` row. So a held form's notes do not reach the sheet either,
+and the form rows lean on their notes for critical strikes, death blows and
+power picks.
+
+Run on the branch with the shipped row: a level 1 entry of +4 to strike under
+`applies_when` was added to a copy, and `combatPerForm` gave the same parry,
+dodge, roll and attacks with no strike and nothing to say one was held back.
+`skillConditionalBonuses`, handed the same form row, returned the +4 correctly,
+so the reader works and is not called.
+
+`apps/character-creator/db/~808-mystic-china-forms-c.sql` (branch
+`pal/data/mystic-china-forms-shih-ba-ban-to-triad`) therefore puts each level's
+pistol figures whole in that level's `note`. They could not be added up in any
+case where the book lowers one (pistol whip falls from +2 at level 3 to +1 at 4).
+
+**Proposal:** in the character route, load the rows the character's
+`martial_arts` list names and return, per form at that form's own level
+(`heldFormLevel`), what `skillLevelNotes` and `skillConditionalBonuses` make of
+them, for the sheet to show under the form's name. **Posture:** two readers
+called on more rows; no schema, no data, no new gate. **Evidence:** the functions
+and the route named above, and the run; not driven in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while declined, a player
+reads a form's level notes off the catalog row or the book, not off the sheet.
+
+### F208 - low - a class cannot cap its related skills across categories, so the Factory Worker's limit of two Rogue or Physical Electives is only a note
+
+Dead Reign's Factory Worker (printed 91) picks six Electives, and one who grew
+up in a tough city may take up to two of them from Rogue or Physical.
+`skills.occ_related_skills` holds a count, a category list and `minimums`, a
+floor over one category or a union of several. It has no matching ceiling:
+`validateRelatedMinimums` and `relatedFloorStatus` in
+`apps/character-creator/js/categories.js` read floors only, and
+`functions/api/character-creator/_lib/validate-character.js` checks each related
+skill against its category alone (`categoryAllows`), then the floors.
+
+So `apps/character-creator/db/add-dead-reign-factory-worker-class.sql` (branch
+`pal/data/dead-reign-occupations-b`) opens Rogue with the limit in its note, and
+the picker lets all six Electives be Rogue skills.
+
+**Proposal:** `maximums` beside `minimums`, the same `{ count, category }` or
+`{ count, categories }` shape, refused by the server when passed and shown as a
+running total by the picker; then one data script sets it on this class.
+**Posture:** a new key and its readers; no schema. It would refuse a save, so
+characters already built past a cap need a decision. **Evidence:** the functions
+and the script named above, read 2026-12-24; the wizard was not opened. How many
+other classes print such a cap was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it, since this cap also depends on a background the app does not
+record. **Ongoing cost:** while declined, the player and the G.M. keep the limit
+by hand from the note.

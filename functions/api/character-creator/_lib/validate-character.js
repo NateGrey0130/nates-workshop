@@ -24,6 +24,11 @@
 //     (advisory only — Manual entry exists for numbers a table decided)
 //   - when the caller supplies `bioERows`: a Splicer's constructs and the
 //     Bio-E items bought for them (bioEViolations)
+//   - when the caller supplies `programRows`: the named skill programs picked
+//     into the class's `skills.program_picks` slots (js/named-programs.js)
+//   - when the caller supplies `gearRows`: gear of another game or metal on a
+//     plague-bound Splicer, and what a class with an Implant/Cyber Expense
+//     Account bought with it (js/cyber-account.js)
 //
 // It does NOT check the class's fixed occ_skills list. That is not a choice, so
 // a mismatch means the class was edited or re-imported since the character was
@@ -58,6 +63,8 @@ import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
 import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasRecord as bioEHasRecord,
          replay as bioEReplay } from '../../../../apps/character-creator/js/bio-e.js';
 import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
+import { programPickSlots, programFindings } from '../../../../apps/character-creator/js/named-programs.js';
+import { cyberAccount, cyberAccountState, cyberAccountFindings } from '../../../../apps/character-creator/js/cyber-account.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
 // `js/leveling.js` so the wizard can read the same implementation - it cannot
@@ -84,10 +91,10 @@ export async function loadSkillCategories(env) {
 
 // The gear rows a create request picked, and the gear redirects, for the
 // validator's gear rule. Null - nothing read, nothing judged - unless the
-// class is of a closed-gear game (CLOSED_GEAR_SYSTEMS), because no other game
-// restricts what gear a character holds.
+// class is of a closed-gear game (CLOSED_GEAR_SYSTEMS) or has a cybernetics
+// account, because nothing else restricts what gear a character holds.
 export async function loadGearRows(env, cls, items) {
-  if (!cls || !CLOSED_GEAR_SYSTEMS.includes(cls.system)) return { gearRows: null, gearRedirects: null };
+  if (!cls || !(CLOSED_GEAR_SYSTEMS.includes(cls.system) || cyberAccount(cls))) return { gearRows: null, gearRedirects: null };
   const ids = [...new Set((Array.isArray(items) ? items : [])
     .map((it) => Number(it?.item_id)).filter((n) => Number.isInteger(n) && n > 0))];
   if (!ids.length) return { gearRows: [], gearRedirects: {} };
@@ -96,7 +103,7 @@ export async function loadGearRows(env, cls, items) {
   for (let i = 0; i < ids.length; i += 90) {
     const part = ids.slice(i, i + 90);
     const r = await env.DB.prepare(
-      `SELECT id, slug, name, system, metal FROM gear WHERE id IN (${part.map(() => '?').join(', ')})`
+      `SELECT id, slug, name, system, metal, category, cost FROM gear WHERE id IN (${part.map(() => '?').join(', ')})`
     ).bind(...part).all();
     results.push(...r.results);
   }
@@ -133,6 +140,19 @@ export async function loadBioERows(env, entries) {
     results.push(...(r.results || []));
   }
   return results;
+}
+
+// The `named_skill_programs` rows of one game (migration 103), for the
+// validator's named-program rule (js/named-programs.js). Null - nothing read,
+// nothing judged - unless the class picks programs by kind. One game's rows
+// are a few dozen, so they are read whole rather than by the names sent: a
+// slot granted outright names its programs on the class, not in the request.
+export async function loadNamedProgramRows(env, cls, system) {
+  if (!programPickSlots(cls).length) return null;
+  const { results } = await env.DB.prepare(
+    'SELECT name, system, kind, skills, choose FROM named_skill_programs WHERE system = ?'
+  ).bind(system ?? cls.system ?? null).all();
+  return results || [];
 }
 
 // A Splicer's constructs as created (`characters.bio_e`, migration 102), judged
@@ -304,6 +324,7 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
                                     secondForm, traitRows = null, formRows = null, martialPowerRows = null,
                                     items = null, gearRows = null, gearRedirects = null,
                                     bioE = null, bioERows = null,
+                                    programRows = null, programPicks = null, programParts = null,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -431,6 +452,18 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
     violations.push(...bioEViolations({ cls, entries: bioE, rows: bioERows,
       level: Number.isInteger(character?.level) ? character.level : 1 }));
   }
+  // Named skill programs picked by kind (N&S printed 47-55; plan sys-04 row
+  // 16). Judged only when the caller hands over the game's program rows
+  // (`programRows`), which the create endpoint does for a class with
+  // `skills.program_picks`: a program in a slot whose kind or names it does
+  // not fit, one held twice, a slot holding a different number than it takes,
+  // a program the game lacks, or a select-N part answered with the wrong
+  // number or a skill it does not offer REFUSES. The wizard holds the step
+  // until none is left, so only a crafted request or a client bug sends one.
+  if (Array.isArray(programRows)) {
+    violations.push(...programFindings({ cls, picks: programPicks, parts: programParts,
+      catalog: programRows, system: system ?? cls.system ?? null }));
+  }
   // A totem animal (BOOK-INGEST-AUDIT.md F56). Warned rather than refused, like
   // the MOS: Spirit West printed 37 says every Native American has one, and a
   // character with none is missing skills and bonuses nothing else mentions.
@@ -478,6 +511,9 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
           : `${row.name} is metal, and the Nanobot Plague bars metal gear to ${cls.name || 'this class'}`,
       });
     }
+    // The Implant/Cyber Expense Account (N&S p17, p49-55), by the module the
+    // Equipment step refuses by: spent past the sum, the count or a kind's cap.
+    violations.push(...cyberAccountFindings(cyberAccountState({ cls, items, rows: gearRows, redirects: gearRedirects })));
   }
 
   const list = Array.isArray(skills) ? skills : [];

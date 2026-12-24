@@ -191,6 +191,10 @@
     attributes: 'a', vitals: 'a', experience: 'a', 'saving-throws': 'a', combat: 'a',
     resources: 'a', stage: 'a',
     'class-skills': 'b', 'related-skills': 'b', 'secondary-skills': 'b',
+    // Drawn only for a character holding program skills. Unmapped until
+    // 2026-12-22, so its rows were filed as loose cells with no skill names -
+    // the `powers` failure described below, on a second box.
+    'skill-programs': 'b',
     // `vessels` sits beside `equipment` in b: it is a list you scan, and it
     // wants the column that takes the slack - a Glitter Boy prints eight
     // locations and four weapon systems, which is the longest thing on the

@@ -233,7 +233,7 @@ db/
                               schema_migrations; see Production configuration
 ```
 
-Twenty-two modules are imported by both the browser and the Workers runtime, or
+Twenty-four modules are imported by both the browser and the Workers runtime, or
 written to be: `js/parser.js`, `js/class-keys.js` (through the parser: the
 class keys and how a race and an occupation merge each), `js/abilities.js`,
 `js/class-tags.js`, `js/combine.js` and `js/categories.js` (through the parser
@@ -243,7 +243,10 @@ combine rules and the related-skill category rules),
 `js/psionic-costs.js`, `js/catalog-fields.js`, `js/compose.js`, `js/psionics.js`
 (through compose), `js/language-skills.js`, `js/hand-to-hand.js`,
 `js/leveling.js`, `js/bio-e.js` (through leveling: a level-up banks each
-construct's new Bio-E by its rules), `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
+construct's new Bio-E by its rules), `js/named-programs.js` (the named skill
+programs a class picks by kind: the wizard offers by it and the create endpoint
+refuses by it), `js/cyber-account.js` (the cybernetics expense account, shared
+the same way), `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
 `js/book-registry.js` (the Codex route resolves each row's `source_book` to a
 book with them; the second is generated from `scripts/books.json` by
 `scripts/book-registry-module.mjs`, because Pages bundles nothing from
@@ -882,6 +885,8 @@ scripts/
 │                           Refuses non-ASCII, honours `-- local-only`, and
 │                           enforces each script's read-back assertions - in a
 │                           scratch replay before applying, and on the target after
+├── d1-gate-lib.mjs         Whether a --remote apply may go: its files are on
+│                           main, or in a green pull request at this commit
 ├── d1-query-lib.mjs        One statement, one line, rows back. The banner-skip
 │                           and buffer size that every caller needs
 ├── d1-backup.mjs           One JSON file per table, on disk, because

@@ -1,8 +1,10 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; the first 4 of its 8 zombies imported (printed 7-13). (2026-12-21)
+**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), and 12 vehicles (printed 31-33, 60), and 25 gear rows of vehicle armor, extras and vehicle weapons (printed 34-37), imported; the military gear (printed 59-62) still to come. (2026-12-23)
 
-**Rows citing this book:** creatures 4
+**Rows citing this book:** classes 22, creatures 14, gear 25, vehicles 12
+
+**MOS:** dead-reign-researcher-chemist 3 choose 1
 
 Slug `dead-reign-endless-dead`. Cached 2026-12-20 from `Dead Reign - Endless
 Dead.pdf`, 98 PDF pages, **text layer**. Copyright 2012; the copyright page
@@ -264,7 +266,7 @@ survey names under *Creatures*.
 
 Written when blocked on the core: nothing could be written until `dead-reign`
 existed as a `system` (core survey, gap 1 of *What the creator would need*).
-The 2026-12-21 zombie rows carry `system` `dead-reign`. The steps:
+The creature rows of 2026-12-21 and 2026-12-22 carry `system` `dead-reign`. The steps:
 
 1. 5 O.C.C.s from pp.20-30 — requirements, bonuses, O.C.C./Elective/Secondary
    skills, Hand to Hand, special abilities, equipment, trade goods; the XP
@@ -301,21 +303,65 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 
 1. No XP table for the five O.C.C.s, and no pointer to a core table: a ruling
    on which of the core's seven each uses (data once ruled). **Ruled 2026-12-20: as recommended, see *Rulings*.**
+   **Fact for a later ruling (2026-12-23):** *In the Face of Death* (printed
+   141-142) says it supplies the missing ladders for these five. Its Zombie
+   Hunter ladder starts level 2 at 2,051 and level 15 at 354,501, as the stored
+   Reaper ladder does; the levels between were not compared. Its Sentinel
+   (1,926 / 300,001) and Survivalist (2,001 / 329,401) ladders differ from the
+   stored ones (2,101 / 328,801 and 2,051 / 354,501).
 2. `Lore: Zombies` is missing from `skills` and the core survey's diff missed
    it; add it to the core's import (core p.77).
 3. The Wheelman occupation (24-26) and the Researcher's profession (28-30) are
    second-choice skill packages: the same need as the core's Survivor
    occupation and Soldier M.O.S. (core gap 1).
+   **Settled 2026-12-22:** each job and profession is its own O.C.C., restricted
+   to its parent class.
 4. Secondary skills granted at later levels (21-30): check whether the creator
-   can grant them; code if not.
+   can grant them; code if not. **Checked 2026-12-22:** it can, through
+   `secondary_skills.schedule`; all five O.C.C.s use it.
 5. Survivalist orientation and belief tables (23): optional background tables,
-   code beside the core's Special Aptitude tables (core gap 5).
+   code beside the core's Special Aptitude tables (core gap 5). **2026-12-22:**
+   both tables are notes on the Survivalist; the Devil row's +1 vs Horror Factor
+   is not in its totals.
 6. Improvised vehicle armor and mods (34-37) as modifications to a vehicle: no
-   picker exists; gear rows until one does.
+   picker exists; gear rows until one does. **Filed 2026-12-23:**
+   BOOK-INGEST-AUDIT.md F206.
 7. (Resolved in this PR: the registry note now records that p097 carries folio 96 inside its art key.)
 8. Survival Knife (1D6+1 here, 1D6 in RUE) and Rifle Launched Grenade (15 ft
    here, 20 ft in HU/Nightbane): differing figures to record when the Dead
-   Reign rows are written.
+   Reign rows are written. This book also disagrees with itself on the knife:
+   2D4 in the O.C.C. equipment (printed 21, 24, 26, 30), 1D6+1 on the military
+   zombie table (printed 61). The four classes state 2D4.
+9. The Walking Grave (printed 19) prints +2 on initiative among its bonuses and
+   -2 to initiative among its penalties. Neither is in its `combat` figures;
+   `bonuses_note` gives both. A ruling on which is meant (or a net of 0) would
+   be one data fix.
+10. The cougar here and the mountain lion of *Dark Places* (printed 41) are one
+    animal in two books. **Ruled by Nate, 2026-12-22:** Dead Reign keeps this
+    row only, and the other book's figures are a note on it (`~754-`).
+11. Basic Engineering (+10%, printed 30, the Physicist) is defined in neither
+    this book nor the core's skill list (core p.192-193). Stored as a pick of
+    Mechanical or Electrical Engineer; a ruling may name another skill.
+12. The Hydraulic Breaker or Drop Hammer (printed 36) contradicts itself on
+    vehicles: its damage line includes a vehicle in front of the tool, and its
+    closing note says it cannot be used against vehicles. The row states both; a
+    ruling on which is meant would be one data fix.
+
+### Figures that differ
+
+Read off production (`--remote`) on 2026-12-22, for a later ruling. Nothing was
+overwritten. The held bears and wolf are `rifts` rows, which a Dead Reign
+character does not see, so each animal has its own `dead-reign` row.
+
+| animal | this book prints | the other row holds |
+|---|---|---|
+| Black Bear | weight, males 130-550 lbs and females 90-240 lbs | `black-bear` (Rifts Canada): 250-320 pounds |
+| Grizzly Bear | 3 attacks; life span 20-40 years | `grizzly-bear` (Rifts Canada): 4 attacks; 20-30 years |
+| Wolf | P.P.E. 3D6 | `common-gray-wolf` (Rifts Canada): P.P.E. 5D6 |
+| Cougar | Prowl 85%; burst of 2D4 minutes; I.Q., P.S., P.P., P.P.E. and Horror Factor printed | *Dark Places* mountain lion (no row of its own; a note on this one, `~754-`): Prowl 66%; burst of 1D4 minutes; none of those five printed. H.P., S.D.C., attacks, damage and combat bonuses match |
+
+The boar's tail is printed as 8 inches (0.18 m), which do not agree; the row
+keeps both.
 
 ## Ledger
 
@@ -324,12 +370,21 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
 | 2026-12-20 | — | cache built (98 pp), offset +1 verified |
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-endless-dead-zombies-a` | the Fast-Slow Zombie, Fused Zombie, Multi-Zombie and Parasite Juggernaut (printed 7-13) as 4 `dead-reign` creatures with 25 attacks (`~697-`) and 38 body locations (`~698-`); creatures citing this book 0 to 4; applied `--remote` before the merge. Chained Zombies and the six Multi-Zombie types are prose in their parent's row; the type table's per-type combat figures have no shape: BOOK-INGEST-AUDIT.md F180 |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-zombies-b` | the Silent Sloucher, Spare-Parts Thinker, Twin Speedster Zombie and Walking Grave (printed 13-19) as 4 `dead-reign` creatures with 23 attacks (`~747-`) and 35 body locations (`~748-`); creatures citing this book 4 to 8; applied `--remote` before the merge. The Walking Grave's three forms are prose in its row: each has its own Spd, and the stored one is the Humanoid's, the same gap as BOOK-INGEST-AUDIT.md F180. Its initiative awaits a ruling (*Gaps to file* 9) |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-animals` | the alligator, black bear, grizzly bear, cougar, wild boar and wolf (printed 93-96) as 6 `dead-reign` creatures with 15 attacks (`~752-`), no body locations printed; creatures citing this book 8 to 14; applied `--remote` before the merge. The held Rifts bears and wolf are untouched (*Figures that differ*). No new finding: nothing in this batch needs the app to change |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-packages` | the Wheelman and the Zombie Researcher as 2 race-slot classes, with 8 Wheelman jobs and 9 Researcher professions as 17 O.C.C.s, each restricted to its parent (printed 24-26, 28-30); classes citing this book 0 to 19; applied `--remote` before the merge. XP ladders by the ruling above: the Wheelman takes the core's Hound Master, the Researcher its Shepherd of the Damned. The Chemist's three specialties are a pick of one package. Gas cans, antibiotics, surgical masks, notebook, digital recorder and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
+| 2026-12-22 | `pal/data/dead-reign-endless-dead-classes-a` | the Sentinel and the Survivalist as 2 O.C.C.s (printed 20-24; `add-dead-reign-sentinel-class.sql`, `add-dead-reign-survivalist-class.sql`); classes citing this book 19 to 21; applied `--remote` before the merge. XP ladders by the ruling above: the Sentinel takes the core's Soldier, the Survivalist its Reaper. Pitons, climbing hammer, lightsticks, laser pointer, gas can, camp stove, extendable baton and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
+| 2026-12-23 | `pal/data/dead-reign-endless-dead-classes-b` | the Zombie Hunter as 1 O.C.C. (printed 26-28; `add-dead-reign-zombie-hunter-class.sql`); classes citing this book 21 to 22; applied `--remote` before the merge. XP ladder by the ruling above: the core's Reaper. Its +1 to strike with long-range weapons is a special ability, not in the totals. The lures, traps and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
+| 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicles` | `~784-dead-reign-endless-dead-vehicles.sql`: 12 `vehicles` rows with 2 `vehicle_locations` and 1 `vehicle_weapons`, system `dead-reign`, all S.D.C., each citing its printed page: the ATV (31), semi-truck with trailer (32), school bus (32-33), coach, farm tractor, bobcat, bulldozer, backhoe, industrial dump truck and armored car (33), and the military Humvee and EOD robot (60). None was held (`catalog-diff --remote`, 2026-12-23: matched 0, missing 12), so no figure differs from a held row; the ATVs and bulldozer held under `rifts` are different M.D.C. machines. The 13 reprints of core vehicles are skipped. An open "+" cost stores the low end; the semi's main body is its cab; the Humvee and the robot print no price. Vehicles citing this book 0 to 12; the script goes to production before the merge. No new finding: the printed travel range is kept in the description, which is BOOK-INGEST-AUDIT.md F191 |
+| 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicle-gear` | `~804-dead-reign-endless-dead-vehicle-gear.sql`: 25 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page: 6 improvised vehicle armor grades (34-35), 10 extras and modifications (35-36) and 9 vehicle weapons (36-37). None was held (`catalog-diff --remote` and reads by name, 2026-12-23), so no figure differs from a held row. No price is printed, so `cost` is NULL. The armor is category `gear`, not `armor`, because nobody wears it: its `ar` and `sdc` are the printed A.R. and the S.D.C. added per side covered, and the chain link fencing prints no A.R. The Mounted Machine-Gun prints no damage and is the mounting, not the gun. Fuel tanks, the preservation table and alternative fuels (34) are GM rules, left out. Gear citing this book 0 to 25; applied `--remote` before the merge. New finding: a vehicle cannot carry a modification, BOOK-INGEST-AUDIT.md F206 |
 
 ### What remains
 
-The extraction plan, less the first four zombies of step 5 (2026-12-21): the
-other four zombies (printed 13-19), the three animals, and steps 1, 3 and 4.
-The figures below were measured before that import. `node scripts/source-coverage.mjs --remote`
+The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
+and 2026-12-22), the five O.C.C.s of step 1 (the last on 2026-12-23) and the 12
+vehicles of step 3 (2026-12-23), and the vehicle half of step 4 (printed 34-37,
+2026-12-23): the gear of printed 59-62.
+The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
 book's line would read:

@@ -1033,6 +1033,10 @@ export function combineClasses(rcc, occ) {
   // very class it was built for, silently, with every test still passing.
   const programs = occ.skills?.skill_programs ?? rcc.skills?.skill_programs;
   if (programs) out.skills.skill_programs = programs;
+  // Named programs picked by kind (js/named-programs.js), carried the same
+  // way and for the same reason: the occupation's slots, else the race's.
+  const programPicks = occ.skills?.program_picks ?? rcc.skills?.program_picks;
+  if (programPicks) out.skills.program_picks = programPicks;
   // The Hand to Hand price list (js/hand-to-hand.js) is bought out of RELATED
   // skills, and related skills are the occupation's - so in a pairing the
   // occupation's list is the only one, and an occupation that states none
@@ -1066,6 +1070,10 @@ export function combineClasses(rcc, occ) {
   // does; the race's is the fallback.
   const martialArts = occ.martial_arts ?? rcc.martial_arts;
   if (martialArts !== undefined) out.martial_arts = martialArts;
+  // The Implant/Cyber Expense Account (js/cyber-account.js) comes with the job,
+  // so the occupation's stands, else the race's. Never the two added together.
+  const cybernetics = occ.cybernetics ?? rcc.cybernetics;
+  if (cybernetics !== undefined) out.cybernetics = cybernetics;
 
   out.bonuses = sumBonusGroups(rcc.bonuses, occ.bonuses);
 

@@ -382,6 +382,34 @@ skills:
   a style by name, and the regression suite fails any skill row that states
   `attacks_base` under another spelling — it would stack.
 
+### `program_picks` — named skill programs, picked by kind
+
+A Ninjas & Superspies O.C.C. takes skill programs by kind: *"3 Espionage + 1
+other"*, *"Basic Military + 4 Military + 2 Basic"* (printed 47-55). The
+programs are rows of the `named_skill_programs` catalog (migration 103); the
+class states only its slots. One line, under `skills`:
+
+```yaml
+skills:
+  program_picks: [{ kinds: [espionage], count: 3 }, { kinds: any, count: 1 }]
+  # Basic Military granted, then four Military and two Basic:
+  # program_picks: [{ kinds: any, count: 1, named: [Basic Military] }, { kinds: [military], count: 4 }, { kinds: [basic], count: 2 }]
+```
+
+- `kinds` — `any`, or the catalog `kind` values the slot takes (case does not
+  matter). `count` — how many programs, a whole number above zero.
+- `named` — optional: the slot takes only these programs. **A slot naming
+  exactly `count` programs is granted outright**; the wizard only shows it.
+- A program's skills keep their own base and per-level, plus the program's
+  bonus. **A skill two programs grant keeps the better bonus, never the sum**
+  (N&S p26). A program's select-N parts are asked for on the Skills step.
+- The create endpoint refuses a program of the wrong kind, a slot short or
+  over, a program held twice and a part answered wrongly
+  (`js/named-programs.js`, the one reader). A shape error is a parse error.
+- **Not `skill_programs`**, which picks whole skill CATEGORIES at one flat
+  percentage (the Triax robot soldier). A pairing takes the occupation's
+  slots, else the race's.
+
 ### `martial_arts` — the forms a Ninjas & Superspies class studies
 
 A top-level key, not under `skills`. How many martial art forms the class
@@ -427,6 +455,36 @@ equipment_starting:
 Every slug — including every option inside a `from` — needs a gear row. A
 choice's `qty` must be a plain number: it is re-derived each render, so a dice
 value there would re-roll on every repaint.
+
+### `cybernetics` — an account that buys cybernetics only
+
+Six Ninjas & Superspies O.C.C.s get an Implant/Cyber Expense Account beside
+their cash: it buys cybernetics at creation and cannot be saved (printed 17,
+49-55). A top-level key, one line:
+
+```yaml
+cybernetics: { account: 1000000, max_items: 4, kinds: { attachment: 1, disguise: 4, implant: 4 } }
+```
+
+- `account` — **required**, a whole number, no commas and no `$`. It is not
+  `starting_money` and is never added to it; what is left is lost.
+- `max_items` — how many items in all; `null` or absent, no limit.
+- `kinds` — `null` or absent, any kind. Otherwise **the only kinds the class
+  may buy**, each with a count, or `null` for no limit of its own. The three
+  are `attachment`, `disguise` and `implant`. "Four, at most one an
+  attachment" is the line above: all three are named, because a kind left out
+  is refused. "Two implants or disguises" is
+  `max_items: 2, kinds: { implant: 2, disguise: 2 }`.
+- **Only gear of category `cybernetics` counts**, at its `cost` times its
+  quantity. A row with no `cost` is refused. Gear `equipment_starting` names is
+  granted, not bought, and custom items are not counted.
+- **A gear row's kind is read off its NAME**, because `gear` has no column for
+  it: a trailing `(Implant)`, `(Disguise)` or `(Attachment)`, else the one kind
+  word the name contains. A row naming none is refused to a class with `kinds`,
+  so an N&S cybernetics row ends its name with its kind.
+- `js/cyber-account.js` is the one reader: a malformed block is a parse ERROR,
+  the Equipment step shows the remainder and refuses a pick by it, and the
+  create endpoint refuses by it. A pairing takes the occupation's, else the race's.
 
 ## Powers
 

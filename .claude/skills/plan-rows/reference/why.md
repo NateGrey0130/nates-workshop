@@ -81,6 +81,30 @@ nobody at the keyboard. So the scheduled task is the driver, each run one
 tick under `plan-tick.mjs`'s lock (#2317), and a driver at its budget line
 releases the lock and ends rather than starting a successor.
 
+## Starting the driver: two lanes
+
+Nate, 2026-12-23: up to four extraction rows at once beside one shipping lane,
+to use a spare token allowance; about ten plans stood ready behind one. Not
+taken: keeping one plan at a time. Shipping stays single because of 2026-12-10,
+when one plan's rows were in production before their merge and two other plans'
+drift checks stopped on them.
+
+Read the same day from the app's run history: two `plan-driver` runs in
+progress at once is ordinary, one due run was skipped with `per_task_limit`, and
+the limit itself is written nowhere. `run_scheduled_task` refuses while a run is
+in progress. So one run fills every free extraction place instead of counting
+on one run per lane.
+
+Measured the same day: on the old script, two of six claims made at one moment
+on six plans each took the only driver's place. And of 15 `cp -r` copies of a
+database another process was writing, 2 were malformed, which is why a worker
+starts from `.claude/scripts/local-d1-copy.mjs`: the shipping lane applies each
+merge to the local database extraction workers copy.
+
+Two extraction drafts can pick the same `~NNN-` number. The shipping row settles
+it: `d1-apply.mjs --remote` reads every branch on origin and refuses
+`NUMBER TAKEN`, and only one row ships at a time.
+
 ## Starting the driver: the Sonnet trial's yardstick
 
 The trial is judged against the 0.72M per merge the Opus drivers measured on

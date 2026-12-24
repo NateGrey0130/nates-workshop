@@ -574,10 +574,13 @@ import { run as namegenChecks } from './checks/namegen.mjs';
 import { run as cityCreatorChecks } from './checks/city-creator.mjs';
 import { run as auditMenuChecks } from './checks/audit-menus.mjs';
 import { run as sequenceNumberChecks } from './checks/sequence-numbers.mjs';
+import { run as d1ApplyGateChecks } from './checks/d1-apply-gate.mjs';
+import { run as undoneTagChecks } from './checks/undone-tags.mjs';
 import { run as groundTruthChecks } from './checks/ground-truth-report.mjs';
 import { run as deploySweepChecks } from './checks/deploy-sweep-verdicts.mjs';
 import { run as planBoardChecks } from './checks/plan-board-status.mjs';
 import { run as planTickChecks } from './checks/plan-tick-verdict.mjs';
+import { run as opsDisplayChecks } from './checks/ops-display.mjs';
 import { run as prLandedChecks } from './checks/pr-landed-verdict.mjs';
 import { run as sourcebookChecks } from './checks/sourcebooks-list.mjs';
 import { run as catalogEditorChecks } from './checks/catalog-editor.mjs';
@@ -596,6 +599,8 @@ import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
 import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
 import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
+import { run as namedProgramChecks } from './checks/named-programs.mjs';
+import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
@@ -2534,7 +2539,8 @@ check('a class with no variants is unaffected',
       && !/JSON\.stringify\(b\.skills/.test(createSrc));
   const wizSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
   check('the Skills step blocks until the kept skills are chosen, on its button and on the rail',
-    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\);/.test(wizSrc)
+    // Since plan sys-04 row 16 a named-program slot still owed holds it too.
+    /if \(i === ST\.SKILLS\) return penaltyBlocker\(\) \|\| namedProgramBlocker\(\);/.test(wizSrc)
       // nextStep(), since the Martial Arts step (row 10) may come between.
       && /\$\{penaltyWhy \? 'disabled' : ''\} onclick="nextStep\(\)"/.test(wizSrc)
       && /\r?\n  togglePenaltyExempt,\r?\n/.test(wizSrc));
@@ -5492,6 +5498,11 @@ bioEDeriveChecks();
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 await martialArtChecks();
 
+// Named skill programs picked by kind, N&S p26, p47-55: checks/named-programs.mjs.
+namedProgramChecks();
+
+// The cybernetics expense account, N&S p17, p49-55: checks/cybernetics-account.mjs.
+await cyberAccountChecks();
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
 // a percentile table, and an entry's name repeats across tables - so the three
@@ -8842,10 +8853,13 @@ namegenChecks();
 cityCreatorChecks();
 auditMenuChecks();
 sequenceNumberChecks();
+d1ApplyGateChecks();
+undoneTagChecks();
 groundTruthChecks();
 deploySweepChecks();
 planBoardChecks();
 planTickChecks();
+await opsDisplayChecks();
 prLandedChecks();
 sourcebookChecks();
 

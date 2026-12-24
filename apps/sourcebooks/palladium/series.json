@@ -33,6 +33,13 @@
    "series": [
     { "name": "Core rules", "match": ["^Nightbane RPG"] }
    ]
+  },
+  {
+   "name": "Dead Reign",
+   "series": [
+    { "name": "Core rules", "match": ["^Dead Reign$"] },
+    { "name": "Sourcebooks", "match": ["^Dead Reign Sourcebook (\\d+)"] }
+   ]
   }
  ]
 }

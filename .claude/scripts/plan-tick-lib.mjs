@@ -11,10 +11,10 @@
 //                         stopped a second time, or with no recommendation.
 //                         A person reads it, nothing drives it
 //   LIVE <why>            a driver is working: the lock's heartbeat is fresh, or
-//                         the lock exists and a worktree moved or the owner's
-//                         transcript was written recently (with no transcript
-//                         found, a longer fallback on the heartbeat), or the
-//                         row's pull request has a required check pending
+//                         the lock exists and its owner's transcript was
+//                         written recently (with no transcript found, a longer
+//                         fallback on the heartbeat), or the row's pull request
+//                         has a required check pending
 //   ADVANCE ...           the pull request the plan is waiting on has already
 //                         merged: a driver died between the merge and the
 //                         state.md write. `ADVANCE row <id> merged #<n> (next row
@@ -38,16 +38,29 @@
 //                         `Next row:`, a STOPPED naming no row, or a first line
 //                         nothing here can parse
 //
-// Two more are taken across ticks and plans, by the script, after the above:
+// LANES. Every claimable verdict belongs to one of two lanes, and a claim takes a
+// place in it (assignLanes; Nate, 2026-12-23, in place of one driver at a time):
 //
-//   WAIT <plan> is live   another armed plan is LIVE, so this plan's DRIVE,
-//                         MERGE-FIRST, ADVANCE or RESUME waits: one driver at a
-//                         time across every plan (oneDriver)
+//   extraction   a DRIVE or RESUME of a row laneOf() recognises from its brief: it
+//                ends at a pushed branch, with no pull request, no --remote apply
+//                and no merge. Up to MAX_EXTRACTIONS at once, each on its own plan
+//   shipping     everything else, one at a time across every plan: a shipping row
+//                writes production before its merge, so a second one's drift check
+//                would find rows whose files are not on main
+//
+// More verdicts are taken across ticks and plans, by the script, after the above:
+//
+//   WAIT <plan> holds the shipping lane
+//                         another plan's lock, armed or not, or its pull request
+//                         with a check pending, holds the lane this verdict needs
+//   WAIT <n> extraction rows are live (<plans>)
+//                         every extraction place is taken
 //   WAIT <plan> merges first
-//                         no plan is LIVE and another armed plan is MERGE-FIRST:
-//                         its D1 is already in production, so a merge on this
-//                         plan would fail its drift check on that plan's rows
-//                         (2026-12-10). The first MERGE-FIRST by name goes first
+//                         the shipping lane is free and another armed plan is
+//                         MERGE-FIRST: its D1 is already in production, so a merge
+//                         on this plan would fail its drift check on that plan's
+//                         rows (2026-12-10). The first MERGE-FIRST by name goes
+//                         first. An extraction row does not wait for it
 //   STOP UNKNOWN on <n> consecutive ticks
 //                         the same plan was UNKNOWN on UNKNOWN_TICKS ticks in a
 //                         row, counted in its unknown.count (countUnknown)
@@ -65,9 +78,11 @@ import { parseBrief, parseState } from './plan-board-lib.mjs';
 
 export { parseBrief, parseState };
 
-// The staleness window for the heartbeat, the worktrees and the owner's
-// transcript. A dated starting value (2026-11-21, taken on the recommendation
-// over 20 or 90 minutes), to be re-measured against real runs.
+// The staleness window for the heartbeat and the owner's transcript. A dated
+// starting value (2026-11-21, taken on the recommendation over 20 or 90
+// minutes), to be re-measured against real runs. Until 2026-12-23 the newest
+// write to ANY worktree counted too, so one lane's work would have kept another
+// lane's dead lock alive; a worker's own writes are in its driver's transcripts.
 export const STALE_MS = 30 * 60 * 1000;
 
 // When no transcript is found for the lock's owner, the heartbeat alone keeps
@@ -95,12 +110,34 @@ export function attemptsOf(id, briefText) {
   return most;
 }
 
+// How many extraction rows run at once, beside the one shipping lane (Nate,
+// 2026-12-23). The only place the number is written in code.
+export const MAX_EXTRACTIONS = 4;
+
+// The lane a row needs, read off its brief: 'extract' only when BOTH marks are
+// there, the title's closing bracket ("(extract)", "(extraction)", "(extract,
+// resumed)") and an `End:` line that opens no pull request and applies nothing
+// --remote. Anything else, one mark alone included, is 'ship': an extraction row
+// taken for a shipping one waits its turn, and the reverse would put two plans
+// in production at once.
+export function laneOf(briefText) {
+  const lines = String(briefText ?? '').split(/\r?\n/);
+  const title = (lines.find((l) => l.trim()) ?? '').trim();
+  const end = lines.find((l) => /^End:/.test(l)) ?? '';
+  return /\([^()]*\bextract(?:ion)?\b[^()]*\)$/i.test(title)
+    && /\bopen no pull request\b/i.test(end) && /\bapply nothing --remote(?![\w-])/i.test(end) ? 'extract' : 'ship';
+}
+
+export const laneName = (lane) => (lane === 'extract' ? 'extraction lane' : 'shipping lane');
+
 // main's ruleset 22209348 requires these three.
 export const REQUIRED_CHECKS = ['smoke', 'menus', 'regression'];
 
 const PASSING = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
 
-// The lock is JSON: {"time": ISO string, "owner": id, "session": id or null}.
+// The lock is JSON: {"time": ISO string, "owner": id, "session": id or null,
+// "lane": "ship" or "extract"}. A lock with no lane is one written before
+// 2026-12-23, whose driver ships, so anything but "extract" reads as "ship".
 // `owner` is a random id the claim prints and every later call passes back as
 // --owner; `session` is the claiming Claude session, whose transcript writes
 // count as the owner being alive. Anything else is null, which the script
@@ -115,14 +152,31 @@ export function parseLock(text) {
     if (!Number.isFinite(timeMs) || typeof lock.owner !== 'string' || !ID.test(lock.owner)) return null;
     const session = lock.session ?? null;
     if (session !== null && (typeof session !== 'string' || !ID.test(session))) return null;
-    return { timeMs, owner: lock.owner, session };
+    return { timeMs, owner: lock.owner, session, lane: lock.lane === 'extract' ? 'extract' : 'ship' };
   } catch {
     return null;
   }
 }
 
-export function lockText(timeMs, owner, session = null) {
-  return `${JSON.stringify({ time: new Date(timeMs).toISOString(), owner, session })}\n`;
+export function lockText(timeMs, owner, session = null, lane = 'ship') {
+  return `${JSON.stringify({ time: new Date(timeMs).toISOString(), owner, session, lane })}\n`;
+}
+
+// Is the lock's own driver alive? Read off the lock and its own session's
+// transcripts and nothing else. transcriptMs is the newest write to the owner's
+// JSONL or a subagent's under it, null when none was found. Returns
+// { live, why }.
+export function lockLive(lock, transcriptMs, now) {
+  const age = now - lock.timeMs;
+  const beat = `driver.lock heartbeat ${ago(age)} old`;
+  if (age < STALE_MS) return { live: true, why: `${beat} (owner ${lock.owner})` };
+  if (transcriptMs !== null && now - transcriptMs < STALE_MS) {
+    return { live: true, why: `${beat}, but the owner's transcript was written ${ago(now - transcriptMs)} ago` };
+  }
+  if (transcriptMs === null && age < FALLBACK_MS) {
+    return { live: true, why: `${beat}, no transcript found for the owner, inside the ${ago(FALLBACK_MS)} fallback` };
+  }
+  return { live: false, why: `${beat} (owner ${lock.owner})` };
 }
 
 export const validId = (id) => typeof id === 'string' && ID.test(id);
@@ -176,7 +230,7 @@ function held(fs, path, owner) {
 export function beatLock(fs, path, owner, nowMs) {
   const { lock, why } = held(fs, path, owner);
   if (!lock) return { ok: false, why };
-  fs.writeFileSync(path, lockText(nowMs, lock.owner, lock.session), 'utf8');
+  fs.writeFileSync(path, lockText(nowMs, lock.owner, lock.session, lock.lane), 'utf8');
   return { ok: true, why: '' };
 }
 
@@ -229,7 +283,6 @@ const ago = (ms) => `${Math.max(0, Math.floor(ms / 60000))}m`;
 //                 stopped row under STOPPED), or null when it names none
 //   lock          null (no driver.lock, or one that does not parse) or parseLock's answer
 //   badLock       true when a driver.lock exists and does not parse: stale, named
-//   gitMovedMs    the newest worktree index or logs/HEAD write, in ms, or null
 //   transcriptMs  the newest write to the lock owner's session transcript (its
 //                 JSONL or a subagent's under it), in ms, or null when none was
 //                 found, which falls back to FALLBACK_MS on the heartbeat
@@ -237,13 +290,14 @@ const ago = (ms) => `${Math.max(0, Math.floor(ms / 60000))}m`;
 //   merged        the recently merged pull requests from gh (number,
 //                 headRefName, mergedAt), or null when not read
 //   now           ms
-// Returns { verdict, detail, state }. UNKNOWN only when the answer turned on
+// Returns { verdict, detail, state, lane }, lane being the one the verdict needs
+// or, for LIVE, holds. UNKNOWN only when the answer turned on
 // pull requests, open or merged, that were not given; a fresh lock answers
 // LIVE without them.
-export function decide({ stateText, brief = null, lock = null, badLock = false, gitMovedMs = null, transcriptMs = null, pulls = null, merged = null, now }) {
+export function decide({ stateText, brief = null, lock = null, badLock = false, transcriptMs = null, pulls = null, merged = null, now }) {
   const state = parseState(stateText);
   const first = state.first;
-  const out = (verdict, detail = '') => ({ verdict, detail, state });
+  const out = (verdict, detail = '', lane = 'ship') => ({ verdict, detail, state, lane });
 
   if (state.kind === 'DONE') return out('DONE');
   if (state.kind === 'BLOCKED') return out('BLOCKED', first.replace(/^BLOCKED:\s*/, ''));
@@ -253,18 +307,8 @@ export function decide({ stateText, brief = null, lock = null, badLock = false, 
   // worktree index, but its session's transcript (the worker's included) is
   // still being written.
   if (lock) {
-    const lockAge = now - lock.timeMs;
-    const beat = `driver.lock heartbeat ${ago(lockAge)} old`;
-    if (lockAge < STALE_MS) return out('LIVE', `${beat} (owner ${lock.owner})`);
-    if (gitMovedMs !== null && now - gitMovedMs < STALE_MS) {
-      return out('LIVE', `${beat}, but a worktree moved ${ago(now - gitMovedMs)} ago`);
-    }
-    if (transcriptMs !== null && now - transcriptMs < STALE_MS) {
-      return out('LIVE', `${beat}, but the owner's transcript was written ${ago(now - transcriptMs)} ago`);
-    }
-    if (transcriptMs === null && lockAge < FALLBACK_MS) {
-      return out('LIVE', `${beat}, no transcript found for the owner, inside the ${ago(FALLBACK_MS)} fallback`);
-    }
+    const { live, why } = lockLive(lock, transcriptMs, now);
+    if (live) return out('LIVE', why, lock.lane);
   }
 
   // A worker's stop. Resumed once from the commit it pushed; a second stop, or
@@ -287,7 +331,7 @@ export function decide({ stateText, brief = null, lock = null, badLock = false, 
       return out('BLOCKED', `row ${id} stopped again after attempt ${attempts} (rows/${id}.md): ${cause}`);
     }
     const from = state.resume ? `${state.resume.branch} ${state.resume.commit}` : 'nothing pushed';
-    return out('RESUME', `row ${id} (${from}, ${cause}) as attempt ${Math.max(attempts, 1) + 1}${lockNote}`);
+    return out('RESUME', `row ${id} (${from}, ${cause}) as attempt ${Math.max(attempts, 1) + 1}${lockNote}`, laneOf(brief.text));
   }
 
   // The pull request the plan is waiting on: READY's, or the next row's branch's.
@@ -333,40 +377,89 @@ export function decide({ stateText, brief = null, lock = null, badLock = false, 
     if (checks?.green) return out('MERGE-FIRST', `#${pr.number} (row ${state.nextId}, ${pr.headRefName}, every required check passing)${staleLock}`);
     let detail = briefInfo.branch ? `branch ${briefInfo.branch}` : 'its brief names no branch';
     if (pr) detail += `, #${pr.number} open with ${checks.failing.join(', ')} failing, resume ${pr.headRefOid ?? 'head commit not read'}`;
-    return out('DRIVE', `row ${state.nextId} (${detail}${staleLock})`);
+    // An open pull request is a shipping row's, whatever the brief says.
+    return out('DRIVE', `row ${state.nextId} (${detail}${staleLock})`, pr ? 'ship' : laneOf(brief.text));
   }
 
   return out('STOP', `state.md begins "${first || '(nothing)'}", which is none of DONE, BLOCKED:, STOPPED:, READY: or NEXT: row <id>; plan-board reads it as UNKNOWN too`);
 }
 
-// One driver at a time across every armed plan ("one plan at a time"). Each
-// plan's verdict is decided alone, so plan A LIVE and plan B DRIVE both used to
-// print and two drivers ran. While any plan is LIVE, every other plan whose
-// verdict would start a driver (CLAIMABLE) is WAIT, which cannot be claimed.
+// The lanes across plans. Each plan's verdict is decided alone; this holds back
+// the ones whose lane has no place left, as WAIT, which cannot be claimed.
 //
-// With no plan LIVE, a MERGE-FIRST goes before every other plan's claimable
+// results: [{ plan, result }], result as decide() returns it; same shape back.
+// held: [{ plan, lane }], every live driver.lock under the plans directory, an
+// unarmed plan's included: disarming a plan does not stop its driver. A LIVE
+// result with no lock is a pull request with a check pending, a shipping row's.
+//
+// With the shipping lane free, a MERGE-FIRST goes before every other shipping
 // verdict. Its pull request's D1 is in production and its files are not on
 // main, so any other plan's merge would fail its drift check on those rows and
 // write BLOCKED: on 2026-12-10 one failed merge stopped two other plans that
-// way. The first MERGE-FIRST by plan name is the one that goes, so a --claim,
-// which lists its own plan first, reads the same order as a bare tick.
-// results: [{ plan, result }], result as decide() returns it; same shape back.
-export function oneDriver(results) {
-  const live = results.filter((r) => r.result.verdict === 'LIVE').map((r) => r.plan);
+// way. The first MERGE-FIRST by plan name is the one that goes, so a --claim
+// reads the same order as a bare tick.
+export function assignLanes(results, held = []) {
+  const holders = { ship: new Set(), extract: new Set() };
+  for (const h of held) holders[h.lane === 'extract' ? 'extract' : 'ship'].add(h.plan);
+  for (const { plan, result } of results) {
+    if (result.verdict === 'LIVE') holders[result.lane === 'extract' ? 'extract' : 'ship'].add(plan);
+  }
   const merging = results.filter((r) => r.result.verdict === 'MERGE-FIRST').map((r) => r.plan).sort()[0];
   return results.map(({ plan, result }) => {
     if (!CLAIMABLE.includes(result.verdict)) return { plan, result };
-    const held = `${result.verdict}${result.detail ? ` ${result.detail}` : ''}`;
-    const other = live.find((p) => p !== plan);
-    if (other !== undefined) {
-      return { plan, result: { ...result, verdict: 'WAIT', detail: `${other} is live (held back: ${held})` } };
+    const wait = (why) => ({ plan, result: { ...result, verdict: 'WAIT',
+      detail: `${why} (held back: ${result.verdict}${result.detail ? ` ${result.detail}` : ''})` } });
+    const lane = result.lane === 'extract' ? 'extract' : 'ship';
+    const others = [...holders[lane]].filter((p) => p !== plan).sort();
+    if (lane === 'extract') {
+      return others.length >= MAX_EXTRACTIONS ? wait(`${others.length} extraction rows are live (${others.join(', ')})`) : { plan, result };
     }
-    if (merging !== undefined && merging !== plan) {
-      return { plan, result: { ...result, verdict: 'WAIT', detail: `${merging} merges first (held back: ${held})` } };
-    }
+    if (others.length) return wait(`${others[0]} holds the shipping lane`);
+    if (merging !== undefined && merging !== plan) return wait(`${merging} merges first`);
     return { plan, result };
   });
 }
+
+// The order a tick prints plans in, which is the order a driver takes them:
+// shipping before extraction, what production is already ahead of before what it
+// is not, then the plan whose state.md has stood longest, so a plan that has
+// just moved goes behind every finished draft that is waiting. What cannot be
+// claimed follows, by name. rows: [{ plan, result, stateMs }].
+const URGENCY = ['MERGE-FIRST', 'ADVANCE', 'RESUME', 'DRIVE'];
+export function takeOrder(rows) {
+  const key = ({ result, stateMs }) => (CLAIMABLE.includes(result.verdict)
+    ? [result.lane === 'extract' ? 1 : 0, URGENCY.indexOf(result.verdict), stateMs ?? 0] : [2, 0, 0]);
+  return [...rows].sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || a.plan.localeCompare(b.plan);
+  });
+}
+
+// One session drives one lane: a shipping row alone, or several extraction rows
+// together. It would otherwise ship while its extraction workers' locks lean on
+// the same transcript. Returns why this session may not claim, or null.
+// held: [{ plan, lane, session }], the live locks of other plans.
+export function sessionRefusal(lane, session, held) {
+  if (session === null) return null;
+  const clash = held.find((h) => h.session === session && (h.lane !== 'extract' || lane !== 'extract'));
+  return clash ? `this session still holds ${clash.plan} (${laneName(clash.lane)}); release it first` : null;
+}
+
+// Has this lock's place gone to someone else? A driver silent past the window is
+// taken for dead and its place claimed. When it wakes, its transcript is written
+// again, so its old lock reads as live: what settles it is who beat last. Counts
+// the locks in the same lane written after this one; a lane never holds more
+// than its places otherwise. held: [{ plan, lane, timeMs }], the live locks of
+// other plans. Returns why the lock is lost, or null.
+export function lostLane(lock, held) {
+  const others = held.filter((h) => h.lane === lock.lane && h.timeMs > lock.timeMs).map((h) => h.plan);
+  if (others.length < (lock.lane === 'extract' ? MAX_EXTRACTIONS : 1)) return null;
+  return `the ${laneName(lock.lane)} was taken by ${others.join(', ')} while this driver was silent`;
+}
+
+// Several drivers read the plans in one 15-minute tick, so a repeat is counted
+// at most once in this long: a count is of ticks, not of readings.
+export const COUNT_GAP_MS = 10 * 60 * 1000;
 
 // An UNKNOWN that repeats becomes a STOP, so the driver writes a BLOCKED line
 // instead of ticking on it forever with nothing written anywhere. Counted per
@@ -376,11 +469,12 @@ export function oneDriver(results) {
 export const UNKNOWN_TICKS = 8;
 
 // countText: the plan's unknown.count as read, or null. Returns the count to
-// write (0: delete the file) and the result to print.
-export function countUnknown(countText, result) {
+// write (0: delete the file) and the result to print. `again` says the count was
+// written under COUNT_GAP_MS ago, so this reading adds nothing to it.
+export function countUnknown(countText, result, again = false) {
   if (result.verdict !== 'UNKNOWN') return { count: 0, result };
   const prev = /^\s*(\d+)\s*$/.exec(String(countText ?? ''));
-  const count = (prev ? Number(prev[1]) : 0) + 1;
+  const count = prev && again ? Number(prev[1]) : (prev ? Number(prev[1]) : 0) + 1;
   if (count < UNKNOWN_TICKS) return { count, result };
   return { count, result: { ...result, verdict: 'STOP', detail: `UNKNOWN on ${count} consecutive ticks, the last: ${result.detail}` } };
 }
@@ -397,17 +491,17 @@ export function verdictLine(plan, result) {
 // `#<pr> <count>`; another pull request starts again at one, and any other
 // verdict clears it. Eight ticks, as for UNKNOWN: about two hours of GitHub
 // failing before a person is asked (2026-12-11, a starting value). Counted on
-// the verdict after oneDriver, so a MERGE-FIRST held back by a LIVE plan is not
-// counted.
+// the verdict after assignLanes, so a MERGE-FIRST held back by another plan is not
+// counted. `again` as for countUnknown.
 export const MERGE_TICKS = 8;
 
 // countText: the plan's merge.count as read, or null. Returns the text to
 // write (null: delete the file) and the result to print.
-export function countMergeFirst(countText, result) {
+export function countMergeFirst(countText, result, again = false) {
   const pr = result.verdict === 'MERGE-FIRST' ? /^#(\d+)\b/.exec(result.detail ?? '')?.[1] ?? null : null;
   if (pr === null) return { text: null, result };
   const prev = /^#(\d+)\s+(\d+)\s*$/.exec(String(countText ?? '').trim());
-  const count = prev && prev[1] === pr ? Number(prev[2]) + 1 : 1;
+  const count = prev && prev[1] === pr ? Number(prev[2]) + (again ? 0 : 1) : 1;
   const text = `#${pr} ${count}\n`;
   if (count < MERGE_TICKS) return { text, result };
   return { text, result: { ...result, verdict: 'STOP', detail: `MERGE-FIRST #${pr} on ${count} consecutive ticks, the merge failing on GitHub's side each time: ${result.detail}` } };

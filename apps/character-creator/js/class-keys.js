@@ -315,6 +315,12 @@ export const CLASS_KEYS = [
   // pairing), the wizard's stepApplies (app.js), which skips the Occupation
   // step, and the G.M.'s NPC roller (js/npc-sheets.js).
   'takes_occ',
+  // An Implant/Cyber Expense Account (Ninjas & Superspies p17, p49-55): money
+  // that buys gear of category `cybernetics` and nothing else, at creation
+  // and not after - `cybernetics: { account, max_items, kinds }`. Validated,
+  // shown and refused by js/cyber-account.js (parser.js, the wizard's
+  // Equipment step, the create validator); carried by combineClasses.
+  'cybernetics',
 ];
 
 // The constructs a Splicer grows: the `bio_e_items.constructs` values
@@ -367,6 +373,9 @@ export const SKILLS_KEYS = [
   // js/hand-to-hand.js, parser.js, app.js, sheet.js, _lib/skill-picks.js - the
   // class's price list for changing or buying a Hand to Hand style.
   'hand_to_hand',
+  // js/named-programs.js, parser.js, app.js, _lib/validate-character.js - the
+  // named skill programs a class picks by kind (plan sys-04 row 16).
+  'program_picks',
 ];
 
 // WHAT A RACE AND AN OCCUPATION DO WITH EACH KEY when one character holds
@@ -432,6 +441,8 @@ export const CLASS_MERGE = {
   totem: 'occupation-first',
   // The forms a character studies are taught: the occupation's, as a totem.
   martial_arts: 'occupation-first',
+  // The agency pays the account, so it is the occupation's too.
+  cybernetics: 'occupation-first',
   // A Splicer's constructs: either half may grow one, and a character holds
   // every construct both state, the race's first.
   bio_e_pools: 'concat',
