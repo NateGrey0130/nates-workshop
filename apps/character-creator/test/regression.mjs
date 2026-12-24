@@ -3767,6 +3767,10 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 // powers (~653-aliens-unlimited-psionics-skills.sql) carry heroes-unlimited,
 // and that file sorts after both untags, so a rebuild keeps the tag.
 //
+// Beyond the Supernatural (1st edition) joined on 2026-12-23: a game of its
+// own, so its Suggestion (Hypnosis) (~805-beyond-the-supernatural-suggestion.sql)
+// carries beyond-the-supernatural, and that file sorts after both untags too.
+//
 // A book this list does not name is expected to hold NULL, which is also what a
 // wiped tag leaves, so a NEW book's wipe passes here. checks/undone-tags.mjs in
 // smoke catches that one: it reads the tag each script sets, not this list.
@@ -3789,6 +3793,7 @@ check('a hit on armour the character does not have is refused', noArmor.status =
   check('psionic powers are readable for the game-tag check', rows.length > 0, err || 'no rows');
 
   const gameOf = (book, category) => (/^(Powers Unlimited |Revised Heroes Unlimited|Aliens Unlimited )/.test(book || '') ? 'heroes-unlimited'
+    : /^Beyond the Supernatural \(1st edition\)/.test(book || '') ? 'beyond-the-supernatural'
     : /^Nightbane RPG/.test(book || '') ? 'nightbane'
       : /^Rifts Dimension Book 2: Phase World/.test(book || '') ? 'rifts'
         : /^Rifts World Book 12: Psyscape/.test(book || '') && ['Mind Bleeder', 'Super'].includes(category) ? 'rifts'
