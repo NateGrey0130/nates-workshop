@@ -27,10 +27,20 @@ race_restrictions:
   only: ["none", "dead-reign-survivor"]
   note: "A Survivor/Ordinary Person occupation package (Civilization Gone printed 30; Dead Reign printed 86): rolled on the Survivor O.C.C. and on nothing else."
 xp_table: [0, 1876, 3751, 7251, 14101, 21201, 31201, 41201, 51201, 71201, 101501, 136501, 186501, 236501, 286501]
+variants:
+  - id: automobile
+    name: "Reformed Thug/Gang Banger, drives an Automobile (+14%)"
+    skills_additional:
+      occ_skills:
+        - { name: "Automobile", base: 74, per_level: 3, note: "+14%; Automobile or Motorcycle." }
+  - id: motorcycle
+    name: "Reformed Thug/Gang Banger, rides a Motorcycle (+14%)"
+    skills_additional:
+      occ_skills:
+        - { name: "Motorcycles & Snowmobiles", base: 74, per_level: 4, note: "+14%; Automobile or Motorcycle." }
 skills:
   hand_to_hand: { costs: { expert: 1, martial_arts: 3 } }
   occ_skills:
-    - { choose: 1, from: ["Automobile", "Motorcycles & Snowmobiles"], bonus: 14, note: "Automobile or Motorcycle (+14%)." }
     - { name: "Barter", bonus: 10, note: "+10%" }
     - { choose: 1, from: ["Climbing", "Running"], bonus: 15, note: "Climb or Running (+15%)." }
     - { name: "Hand to Hand: Basic", bonus: 0 }
@@ -58,11 +68,11 @@ skills:
       - "Horsemanship"
       - { name: "Cowboy", only: ["Horsemanship: Cowboy", "Herding Cattle"], note: "This game files these under Horsemanship and Wilderness." }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics", "Locksmith", "Munitions Expert"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid", "Holistic Medicine", "Paramedic"] }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "Brewing: Medicinal", "First Aid", "Holistic Medicine", "Paramedic"] }
       - { name: "Physical", except: ["Acrobatics", "Wrestling", "Hand to Hand: Assassin", "Hand to Hand: Commando"], note: "Any except Acrobatics, Wrestling, Assassin or Commando; Martial Arts costs three selections (Dead Reign printed 190)." }
       - "Science"
       - { name: "Technical", bonus: 10 }
-      - { name: "Pilot", note: "The book''s Transportation category." }
+      - { name: "Pilot", except: ["Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Pilot/Control Drones"], note: "The book''s Transportation category. Its jet fighters, combat helicopters and APCs & Tanks are Military skills (Dead Reign printed 193), which are closed; Pilot/Control Drones is the Drone Master''s own (Hell Followed printed 127)." }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Forked", "W.P. Grappling Hook", "W.P. Knife", "W.P. Paired Weapons", "W.P. Pole Arm", "W.P. Quick Draw", "W.P. Shield", "W.P. Slingshot", "W.P. Spear", "W.P. Staff", "W.P. Sword", "W.P. Targeting", "W.P. Whip", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun", "W.P. Submachine-Gun"], note: "Any ancient W.P.; of the modern ones Handguns, Rifles, Shotgun and Submachine-Gun only (Dead Reign printed 190)." }
       - "Wilderness"
       - { name: "Rogue", bonus: 10 }
@@ -75,12 +85,12 @@ skills:
       - { name: "Electrical", only: ["Basic Electronics"] }
       - { name: "Horsemanship", only: ["Horsemanship: General"] }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid"] }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "Brewing: Medicinal", "First Aid"] }
       - { name: "Physical", except: ["Acrobatics", "Gymnastics", "Boxing", "Kick Boxing", "Wrestling", "Hand to Hand: Expert", "Hand to Hand: Martial Arts", "Hand to Hand: Assassin", "Hand to Hand: Commando"] }
       - { name: "Rogue", only: ["Gambling (Standard)", "Gambling (Dirty Tricks)", "Streetwise"] }
       - { name: "Science", only: ["Astronomy & Navigation", "Mathematics: Advanced"] }
       - "Technical"
-      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Boat: Ships", "Combat Driving"] }
+      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Boat: Ships", "Combat Driving", "Pilot/Control Drones"] }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Knife", "W.P. Shield", "W.P. Staff", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun"] }
       - { name: "Wilderness", except: ["Spelunking", "Wilderness Survival"] }
 bonuses:
@@ -91,7 +101,7 @@ special_abilities:
 restrictions:
   - "Alignment for a player character no better than Scrupulous, and more likely Unprincipled, Anarchist or Aberrant; a non-player character can be evil (printed 33)."
   - "Street Gang Protectors share supplies, gear, food and valuables equally with their team and with those in need, take no payment for help, and accept gifts that help the work (printed 30-33). Typical alignment of the group: Principled 30%, Scrupulous 40%, Unprincipled 20%, Anarchist 10% (printed 30)."
-extraction_notes: "Civilization Gone printed 33. Special bonuses +1 Perception and +5% to one Rogue or Occupational skill (a special ability: the skill is the player''s choice); Street Gang Protector bonus +2D6+6 S.D.C., all accumulative. The book prints no old-world pay line for this package. COMMON TO THE PACKAGES: stored as an O.C.C. restricted to the Survivor race per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per package). Elective is the book''s word for O.C.C. Related; the standard Elective and Secondary categories are Dead Reign printed 190-191, Transportation stored as Pilot. Each Street Gang Protector bonus skill pair is one pick at +10% added to the catalog''s Dead Reign base. EXPERIENCE: the Survivor/Ordinary People ladder, Dead Reign printed 158, lower bound of each band. MONEY: none; pay is barter (printed 30-33). S.D.C. and hit points are the game''s (Dead Reign printed 149); the package''s S.D.C. dice are a pool bonus. Survivor occupational skills starting at level 1D4 (Dead Reign printed 86) is not stored."
+extraction_notes: "Civilization Gone printed 33. Special bonuses +1 Perception and +5% to one Rogue or Occupational skill (a special ability: the skill is the player''s choice); Street Gang Protector bonus +2D6+6 S.D.C., all accumulative. The book prints no old-world pay line for this package. COMMON TO THE PACKAGES: stored as an O.C.C. restricted to the Survivor race per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per package). Elective is the book''s word for O.C.C. Related; the standard Elective and Secondary categories are Dead Reign printed 190-191, Transportation stored as Pilot. Each Street Gang Protector bonus skill pair is one pick at +10% added to the catalog''s Dead Reign base. EXPERIENCE: the Survivor/Ordinary People ladder, Dead Reign printed 158, lower bound of each band. MONEY: none; pay is barter (printed 30-33). S.D.C. and hit points are the game''s (Dead Reign printed 149); the package''s S.D.C. dice are a pool bonus. Survivor occupational skills starting at level 1D4 (Dead Reign printed 86) is not stored. BREWING AND MILITARY VEHICLES: the book has Brewing under Domestic and Brewing: Medicinal under Medical, and its jet fighters, combat helicopters and APCs & Tanks under Military (Dead Reign printed 192-193); the catalog files the first two under Medical and the last three under Pilot, so each list names them. VEHICLE PICK: Automobile is also a Common skill, so the printed ''Automobile or Motorcycle'' is two variants, as on the core occupations; the higher figure wins (BOOK-INGEST-AUDIT.md F202)."
 ---
 
 ## Lore

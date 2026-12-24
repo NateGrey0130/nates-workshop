@@ -27,21 +27,37 @@ race_restrictions:
   only: ["none", "dead-reign-survivor"]
   note: "A Survivor/Ordinary Person occupation package (Civilization Gone printed 30; Dead Reign printed 86): rolled on the Survivor O.C.C. and on nothing else."
 xp_table: [0, 1876, 3751, 7251, 14101, 21201, 31201, 41201, 51201, 71201, 101501, 136501, 186501, 236501, 286501]
+variants:
+  - id: automobile
+    name: "Ex-Factory Worker, drives an Automobile (+6%)"
+    skills_additional:
+      occ_skills:
+        - { name: "Automobile", base: 66, per_level: 3, note: "+6%; Automobile or Motorcycle." }
+  - id: motorcycle
+    name: "Ex-Factory Worker, rides a Motorcycle (+6%)"
+    skills_additional:
+      occ_skills:
+        - { name: "Motorcycles & Snowmobiles", base: 66, per_level: 4, note: "+6%; Automobile or Motorcycle." }
 skills:
   hand_to_hand: { costs: { expert: 1, martial_arts: 3 } }
   occ_skills:
-    - { choose: 1, from: ["Automobile", "Motorcycles & Snowmobiles"], bonus: 6, note: "Automobile or Motorcycle (+6%)." }
     - { choose: 1, from: ["Athletics (general)", "Outdoorsmanship"], note: "Athletics (General) or Outdoorsmanship." }
     - { name: "General Repair & Maintenance", bonus: 10, note: "+10%" }
     - { name: "Physical Labor", bonus: 0 }
-    - { choose: 1, from: ["Gambling (Standard)", "Streetwise"], bonus: 10, note: "Gambling or Streetwise (+10%)." }
+    - { choose: 1, from: ["Gambling (Standard)", "Gambling (Dirty Tricks)", "Streetwise"], bonus: 10, note: "Gambling or Streetwise (+10%)." }
     - { name: "Hand to Hand: Basic", bonus: 0 }
     - { choose: 1, from: ["Salvage", "First Aid"], bonus: 15, note: "Salvage or First Aid (+15%)." }
-    - { choose: 2, categories: ["Physical", "Rogue"], bonus: 10, note: "Two Physical or two Rogue skills of choice (+10%): the book has both from one category." }
-    - { choose: 2, categories: ["Mechanical", "Military"], bonus: 10, note: "Two Mechanical or two Military skills of choice (+10%): both from one category. Taking Military makes the character ex-military, who also gets W.P. Rifles and Military Etiquette (printed 31)." }
+    - { choose: 2, categories: [{ name: "Physical", except_prefix: ["Hand to Hand:"] }, "Rogue"], bonus: 10, note: "Two Physical or two Rogue skills of choice (+10%), not one of each. Hand to Hand styles are left out: a style is changed at its Elective price." }
     - { choose: 1, from: ["General Repair & Maintenance", "Tailing"], bonus: 10, note: "Street Gang Protector bonus skill: General Repair or Tailing (+10%)." }
     - { choose: 1, from: ["Streetwise", "Land Navigation"], bonus: 10, note: "Street Gang Protector bonus skill: Streetwise or Land Navigation (+10%)." }
     - { choose: 2, from: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Forked", "W.P. Grappling Hook", "W.P. Knife", "W.P. Paired Weapons", "W.P. Pole Arm", "W.P. Quick Draw", "W.P. Shield", "W.P. Slingshot", "W.P. Spear", "W.P. Staff", "W.P. Sword", "W.P. Targeting", "W.P. Whip", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun", "W.P. Submachine-Gun", "W.P. Heavy Military Weapons", "W.P. Military Flamethrowers", "W.P. Trick Shooting"], note: "Street Gang Protector bonus skills: two W.P.s of choice, Ancient or Modern." }
+  mos:
+    choose: 1
+    label: "Background"
+    note: "Two Mechanical skills, or two Military skills if he is ex-military (printed 31)."
+    options:
+      - { id: "civilian", name: "Civilian", skills: [{ choose: 2, categories: [{ name: "Mechanical", except: ["Design and Make/Build a Drone from Scratch", "Repair/Upgrade Drone"] }], bonus: 10, note: "Two Mechanical skills of choice (+10%)." }] }
+      - { id: "ex-military", name: "Ex-military", skills: [{ choose: 2, categories: ["Military", { name: "Pilot", only: ["Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs"] }], bonus: 10, note: "Two Military skills of choice (+10%)." }, { name: "W.P. Rifles", base: 0, per_level: 0 }, { name: "Military Etiquette", base: 35, per_level: 5 }] }
   occ_related_skills:
     count: 6
     note: "Select six from the standard available categories; +10% on Communication, Domestic and Transportation skills. A character who grew up in a tough city may take a total of two skills from Rogue or Physical (printed 31)."
@@ -53,13 +69,15 @@ skills:
       - "Horsemanship"
       - { name: "Cowboy", only: ["Horsemanship: Cowboy", "Herding Cattle"], note: "This game files these under Horsemanship and Wilderness." }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics", "Locksmith", "Munitions Expert"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid", "Holistic Medicine", "Paramedic"] }
+      - { name: "Medical", only: ["Brewing"], bonus: 10, note: "This game files Brewing under Domestic (Dead Reign printed 192)." }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing: Medicinal", "First Aid", "Holistic Medicine", "Paramedic"] }
       - { name: "Physical", except: ["Acrobatics", "Wrestling", "Hand to Hand: Assassin", "Hand to Hand: Commando"], note: "Any except Acrobatics, Wrestling, Assassin or Commando; Martial Arts costs three selections (Dead Reign printed 190)." }
       - "Science"
       - "Technical"
-      - { name: "Pilot", bonus: 10, note: "The book''s Transportation category." }
+      - { name: "Pilot", except: ["Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Pilot/Control Drones"], bonus: 10, note: "The book''s Transportation category. Its jet fighters, combat helicopters and APCs & Tanks are Military skills (Dead Reign printed 193), which are closed; Pilot/Control Drones is the Drone Master''s own (Hell Followed printed 127)." }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Forked", "W.P. Grappling Hook", "W.P. Knife", "W.P. Paired Weapons", "W.P. Pole Arm", "W.P. Quick Draw", "W.P. Shield", "W.P. Slingshot", "W.P. Spear", "W.P. Staff", "W.P. Sword", "W.P. Targeting", "W.P. Whip", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun", "W.P. Submachine-Gun"], note: "Any ancient W.P.; of the modern ones Handguns, Rifles, Shotgun and Submachine-Gun only (Dead Reign printed 190)." }
       - "Wilderness"
+      - { name: "Rogue", note: "Only if he grew up in a tough city such as New York, Detroit, Chicago or Los Angeles, and then at most two Electives from Rogue and Physical together (printed 31)." }
   secondary_skills:
     count: 3
     schedule: [{ level: 3, count: 3 }, { level: 7, count: 3 }, { level: 11, count: 3 }, { level: 15, count: 3 }]
@@ -70,12 +88,12 @@ skills:
       - { name: "Electrical", only: ["Basic Electronics"] }
       - { name: "Horsemanship", only: ["Horsemanship: General"] }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid"] }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "Brewing: Medicinal", "First Aid"] }
       - { name: "Physical", except: ["Acrobatics", "Gymnastics", "Boxing", "Kick Boxing", "Wrestling", "Hand to Hand: Expert", "Hand to Hand: Martial Arts", "Hand to Hand: Assassin", "Hand to Hand: Commando"] }
       - { name: "Rogue", only: ["Gambling (Standard)", "Gambling (Dirty Tricks)", "Streetwise"] }
       - { name: "Science", only: ["Astronomy & Navigation", "Mathematics: Advanced"] }
       - "Technical"
-      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Boat: Ships", "Combat Driving"] }
+      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Boat: Ships", "Combat Driving", "Pilot/Control Drones"] }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Knife", "W.P. Shield", "W.P. Staff", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun"] }
       - { name: "Wilderness", except: ["Spelunking", "Wilderness Survival"] }
 bonuses:
@@ -83,7 +101,7 @@ bonuses:
   attributes: { PS: "1d4" }
 restrictions:
   - "Street Gang Protectors share supplies, gear, food and valuables equally with their team and with those in need, take no payment for help, and accept gifts that help the work (printed 30-33). Typical alignment of the group: Principled 30%, Scrupulous 40%, Unprincipled 20%, Anarchist 10% (printed 30)."
-extraction_notes: "Civilization Gone printed 31. Street Gang Protector bonuses: +2D6 S.D.C., +1D4 P.S. The ex-military W.P. Rifles and Military Etiquette are conditional on the Military pick and are a note on that pick. Gambling is stored as Gambling (Standard). The tough-city Rogue allowance is a note: Rogue is not offered as an Elective category. COMMON TO THE PACKAGES: stored as an O.C.C. restricted to the Survivor race per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per package). Elective is the book''s word for O.C.C. Related; the standard Elective and Secondary categories are Dead Reign printed 190-191, Transportation stored as Pilot. Each Street Gang Protector bonus skill pair is one pick at +10% added to the catalog''s Dead Reign base. EXPERIENCE: the Survivor/Ordinary People ladder, Dead Reign printed 158, lower bound of each band. MONEY: none; pay is barter (printed 30-33). S.D.C. and hit points are the game''s (Dead Reign printed 149); the package''s S.D.C. dice are a pool bonus. Survivor occupational skills starting at level 1D4 (Dead Reign printed 86) is not stored."
+extraction_notes: "Civilization Gone printed 31. Street Gang Protector bonuses: +2D6 S.D.C., +1D4 P.S. EX-MILITARY: the background is a pick of two packages, as on the core Factory Worker; W.P. Rifles and Military Etiquette come with the ex-military one, Etiquette with no bonus printed. TOUGH CITY: the limit of two Rogue or Physical Electives is a note for the player and the G.M. (BOOK-INGEST-AUDIT.md F208). COMMON TO THE PACKAGES: stored as an O.C.C. restricted to the Survivor race per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per package). Elective is the book''s word for O.C.C. Related; the standard Elective and Secondary categories are Dead Reign printed 190-191, Transportation stored as Pilot. Each Street Gang Protector bonus skill pair is one pick at +10% added to the catalog''s Dead Reign base. EXPERIENCE: the Survivor/Ordinary People ladder, Dead Reign printed 158, lower bound of each band. MONEY: none; pay is barter (printed 30-33). S.D.C. and hit points are the game''s (Dead Reign printed 149); the package''s S.D.C. dice are a pool bonus. Survivor occupational skills starting at level 1D4 (Dead Reign printed 86) is not stored. BREWING AND MILITARY VEHICLES: the book has Brewing under Domestic and Brewing: Medicinal under Medical, and its jet fighters, combat helicopters and APCs & Tanks under Military (Dead Reign printed 192-193); the catalog files the first two under Medical and the last three under Pilot, so each list names them. VEHICLE PICK: Automobile is also a Common skill, so the printed ''Automobile or Motorcycle'' is two variants, as on the core occupations; the higher figure wins (BOOK-INGEST-AUDIT.md F202). HELD SKILL: one of the bonus-skill pairs offers General Repair & Maintenance, which the package already grants; adding its +10% to the held figure is left to the player (BOOK-INGEST-AUDIT.md F202)."
 ---
 
 ## Lore

@@ -57,11 +57,12 @@ skills:
       - "Horsemanship"
       - { name: "Cowboy", only: ["Horsemanship: Cowboy", "Herding Cattle"], note: "This game files these under Horsemanship and Wilderness." }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics", "Locksmith", "Munitions Expert"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid", "Holistic Medicine", "Paramedic"] }
+      - { name: "Medical", only: ["Brewing"], bonus: 10, note: "This game files Brewing under Domestic (Dead Reign printed 192)." }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing: Medicinal", "First Aid", "Holistic Medicine", "Paramedic"] }
       - { name: "Physical", except: ["Acrobatics", "Wrestling", "Hand to Hand: Assassin", "Hand to Hand: Commando"], note: "Any except Acrobatics, Wrestling, Assassin or Commando; Martial Arts costs three selections (Dead Reign printed 190)." }
       - { name: "Science", bonus: 10 }
       - { name: "Technical", bonus: 10 }
-      - { name: "Pilot", note: "The book''s Transportation category." }
+      - { name: "Pilot", except: ["Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Pilot/Control Drones"], note: "The book''s Transportation category. Its jet fighters, combat helicopters and APCs & Tanks are Military skills (Dead Reign printed 193), which are closed; Pilot/Control Drones is the Drone Master''s own (Hell Followed printed 127)." }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Forked", "W.P. Grappling Hook", "W.P. Knife", "W.P. Paired Weapons", "W.P. Pole Arm", "W.P. Quick Draw", "W.P. Shield", "W.P. Slingshot", "W.P. Spear", "W.P. Staff", "W.P. Sword", "W.P. Targeting", "W.P. Whip", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun", "W.P. Submachine-Gun"], note: "Any ancient W.P.; of the modern ones Handguns, Rifles, Shotgun and Submachine-Gun only (Dead Reign printed 190)." }
       - "Wilderness"
       - "Rogue"
@@ -75,12 +76,12 @@ skills:
       - { name: "Electrical", only: ["Basic Electronics"] }
       - { name: "Horsemanship", only: ["Horsemanship: General"] }
       - { name: "Mechanical", only: ["Basic Mechanics", "Automotive Mechanics"] }
-      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "First Aid"] }
+      - { name: "Medical", only: ["Animal Husbandry", "Brewing", "Brewing: Medicinal", "First Aid"] }
       - { name: "Physical", except: ["Acrobatics", "Gymnastics", "Boxing", "Kick Boxing", "Wrestling", "Hand to Hand: Expert", "Hand to Hand: Martial Arts", "Hand to Hand: Assassin", "Hand to Hand: Commando"] }
       - { name: "Rogue", only: ["Gambling (Standard)", "Gambling (Dirty Tricks)", "Streetwise"] }
       - { name: "Science", only: ["Astronomy & Navigation", "Mathematics: Advanced"] }
       - "Technical"
-      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Boat: Ships", "Combat Driving"] }
+      - { name: "Pilot", except: ["Airplane", "Helicopter", "Jet Aircraft", "Military: Jet Fighters", "Military: Combat Helicopter", "Military: Tanks & APCs", "Boat: Ships", "Combat Driving", "Pilot/Control Drones"] }
       - { name: "Weapon Proficiencies", only: ["W.P. Archery", "W.P. Axe", "W.P. Blunt", "W.P. Chain", "W.P. Knife", "W.P. Shield", "W.P. Staff", "W.P. Handguns", "W.P. Rifles", "W.P. Shotgun"] }
       - { name: "Wilderness", except: ["Spelunking", "Wilderness Survival"] }
 bonuses:
@@ -92,7 +93,7 @@ special_abilities:
   - { choose: 1, from: ["Ex-College Student: +1 Initiative", "Ex-College Student: +1 Perception"] }
 restrictions:
   - "Street Gang Protectors share supplies, gear, food and valuables equally with their team and with those in need, take no payment for help, and accept gifts that help the work (printed 30-33). Typical alignment of the group: Principled 30%, Scrupulous 40%, Unprincipled 20%, Anarchist 10% (printed 30)."
-extraction_notes: "Civilization Gone printed 30. Street Gang Protector bonuses: +2D6+2 S.D.C., +1D6 Spd, and +1 on initiative or Perception (a pick of two). The heroic kid is probably 18-24. COMMON TO THE PACKAGES: stored as an O.C.C. restricted to the Survivor race per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per package). Elective is the book''s word for O.C.C. Related; the standard Elective and Secondary categories are Dead Reign printed 190-191, Transportation stored as Pilot. Each Street Gang Protector bonus skill pair is one pick at +10% added to the catalog''s Dead Reign base. EXPERIENCE: the Survivor/Ordinary People ladder, Dead Reign printed 158, lower bound of each band. MONEY: none; pay is barter (printed 30-33). S.D.C. and hit points are the game''s (Dead Reign printed 149); the package''s S.D.C. dice are a pool bonus. Survivor occupational skills starting at level 1D4 (Dead Reign printed 86) is not stored."
+extraction_notes: "Civilization Gone printed 30. Street Gang Protector bonuses: +2D6+2 S.D.C., +1D6 Spd, and +1 on initiative or Perception (a pick of two). The heroic kid is probably 18-24. COMMON TO THE PACKAGES: stored as an O.C.C. restricted to the Survivor race per the sys-02-dead-reign-code ruling of 2026-12-20 (one class per package). Elective is the book''s word for O.C.C. Related; the standard Elective and Secondary categories are Dead Reign printed 190-191, Transportation stored as Pilot. Each Street Gang Protector bonus skill pair is one pick at +10% added to the catalog''s Dead Reign base. EXPERIENCE: the Survivor/Ordinary People ladder, Dead Reign printed 158, lower bound of each band. MONEY: none; pay is barter (printed 30-33). S.D.C. and hit points are the game''s (Dead Reign printed 149); the package''s S.D.C. dice are a pool bonus. Survivor occupational skills starting at level 1D4 (Dead Reign printed 86) is not stored. BREWING AND MILITARY VEHICLES: the book has Brewing under Domestic and Brewing: Medicinal under Medical, and its jet fighters, combat helicopters and APCs & Tanks under Military (Dead Reign printed 192-193); the catalog files the first two under Medical and the last three under Pilot, so each list names them."
 ---
 
 ## Lore
