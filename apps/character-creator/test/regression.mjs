@@ -3278,9 +3278,10 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 
 // ── A spell burns P.P.E. out of the caster's base (BOOK-INGEST-AUDIT F101, 3 of 3) ──
 //
-// Six catalog spells carry `ppe_permanent` (migration 067), filled by a data
+// Seven catalog spells carry `ppe_permanent` (migration 067): one inserted with
+// it (Castle of Oblivion, `~819`) and six filled by a data
 // script that must sort AFTER the scripts inserting those spells - so the first
-// question is whether a database built from nothing has all six. Then the real
+// question is whether a database built from nothing has all seven. Then the real
 // burn route, on a fixture class that grants three spells outright: two that
 // burn and one that does not. Removed again at the end.
 {
@@ -3294,10 +3295,11 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     return [];
   };
   const burners = q("SELECT name, ppe_permanent FROM spells WHERE ppe_permanent IS NOT NULL ORDER BY name");
-  check('a database built from nothing carries all six permanent burns',
+  check('a database built from nothing carries all seven permanent burns',
     JSON.stringify(burners.map((r) => [r.name, r.ppe_permanent])) === JSON.stringify([
       ['Bone: Return from the Grave', '3'], ['Close Rift', '2'], ['Enchant Weapon (Minor)', '2D4'],
-      ['Ley Line Restoration', '6D6'], ['Ley Line Resurrection', '2D6'], ['Nature: Sacred Oath', '2D6']]),
+      ['Ley Line Restoration', '6D6'], ['Ley Line Resurrection', '2D6'],
+      ['Mirror: Castle of Oblivion', '15'], ['Nature: Sacred Oath', '2D6']]),
     JSON.stringify(burners));
 
   const fixture = join(state, 'f101-burner.sql');
@@ -7819,6 +7821,13 @@ const POOL_TWINS_READ = {
     'dead-reign-engineer', 'dead-reign-entertainer', 'dead-reign-factory-worker',
     'dead-reign-farmer', 'dead-reign-firefighter', 'dead-reign-housekeeper',
     'dead-reign-journalist', 'dead-reign-groundskeeper',
+    'dead-reign-medical-doctor', 'dead-reign-paramedic', 'dead-reign-psychiatrist',
+    'dead-reign-veterinarian', 'dead-reign-police-officer', 'dead-reign-police-detective',
+    'dead-reign-police-undercover', 'dead-reign-police-swat', 'dead-reign-private-detective',
+    'dead-reign-professional-driver', 'dead-reign-professional-driver-big-rigs',
+    'dead-reign-professional-driver-specialized', 'dead-reign-scholar', 'dead-reign-store-clerk',
+    'dead-reign-store-retailer', 'dead-reign-college-student', 'dead-reign-survivalist-militia',
+    'dead-reign-wait-staff',
     // Nightbane Survival Guide printed 60-65: the education packages a
     // Nightbane may take in place of nb-package-basic, each paired only with
     // nb-nightbane as the core packages above are.

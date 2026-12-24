@@ -1,6 +1,6 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); the reprinted forms' notes, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to the first eight of the 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); the other seven forms' notes, powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
 **Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14
 
@@ -180,19 +180,19 @@ revisions.** "Catalog" is production on 2026-12-20.
 | An Yin Kung Fu (Meditative/Mudra) | 171 | 2 | new | in, 2026-12-23 |
 | Ba Gua Kung Fu (Eight Trigrams) | 172 | 2 | new | in, 2026-12-23 |
 | Bak Mei Kung Fu (White Eyebrow) | 173-174 | 1 | new | in, 2026-12-23 |
-| Bok Pai Kung Fu (Crane Style) | 174-175 | 2 | N&S, revised: +4 Spd and +10 S.D.C. added, Chi Katas allowed | missing |
+| Bok Pai Kung Fu (Crane Style) | 174-175 | 2 | N&S, revised: Chi Katas at the picks, no Atemi at 4 and 9, lower bonuses at 10 and 14 | N&S row `Bok Pai`, noted 2026-12-24 |
 | Chao Ta Kung Fu (Performance) | 175-177 | 2 | new | in, 2026-12-23 |
-| Chi Hsuan Men (White Jade Fan), exclusive | 177-178 | 2 | N&S, light: Advanced Atemi and Demon Hunter options at level picks | China 2 `Hand to Hand: Jade Fan (Chi Hsuan Men)` |
-| Ch'in-Na (Seizing) | 178-179 | 2 | N&S, light | missing |
-| Choy-Li-Fut Kung Fu (Boxing) | 179-180 | 2 | N&S, light | missing |
-| Drunken Style (Pu Kung Fu) | 180-181 | 2 | N&S, light | China 2 `Hand to Hand: Drunken Style Kung Fu` |
-| Fu-Chiao Pai Kung Fu (Tiger Claw) | 181-182 | 2 | N&S, revised: Demon Hunter option | missing |
+| Chi Hsuan Men (White Jade Fan), exclusive | 177-178 | 2 | N&S, light: Advanced Atemi and Demon Hunter options at level picks | N&S row `Chi Hsuan Men`, noted 2026-12-24; beside China 2 `Hand to Hand: Jade Fan (Chi Hsuan Men)` |
+| Ch'in-Na (Seizing) | 178-179 | 2 | N&S, light | N&S row `Ch'in-Na`, noted 2026-12-24 |
+| Choy-Li-Fut Kung Fu (Boxing) | 179-180 | 2 | N&S, light | N&S row `Choy-Li-Fut`, noted 2026-12-24 |
+| Drunken Style (Pu Kung Fu) | 180-181 | 2 | N&S, light | N&S row `Drunken Style Kung Fu`, noted 2026-12-24; beside China 2 `Hand to Hand: Drunken Style Kung Fu` |
+| Fu-Chiao Pai Kung Fu (Tiger Claw) | 181-182 | 2 | N&S, revised: Demon Hunter option | N&S row `Fu-Chiao Pai`, noted 2026-12-24 |
 | Gui Long Kung Fu (Dragon Spirit) | 182-183 | 3 | new | in, 2026-12-23 |
 | Han Yu Kung Fu (Chi Katas) | 183-184 | 2 | new | in, 2026-12-23 |
 | Hsien Hsia Kung Fu (Immortality) | 184-185 | 1 | new | in, 2026-12-23 |
 | Hsing-I Kung Fu (Mind Shaping) | 185-186 | 2 | new | in, 2026-12-23 |
-| Kuo-Ch'uan Kung Fu (Dog Boxing) | 186-187 | 2 | N&S, light: Demon Hunter at level picks | China 2 `Hand to Hand: Dog Boxing Kung Fu (Kuo-Ch'uan)` |
-| Lee Kwan Choo (Non-Violent) | 187-188 | 1 | N&S, light | missing |
+| Kuo-Ch'uan Kung Fu (Dog Boxing) | 186-187 | 2 | N&S, light: Demon Hunter at level picks | N&S row `Kuo-Ch'uan`, noted 2026-12-24; beside China 2 `Hand to Hand: Dog Boxing Kung Fu (Kuo-Ch'uan)` |
+| Lee Kwan Choo (Non-Violent) | 187-188 | 1 | N&S, light | N&S row `Lee Kwan Choo`, noted 2026-12-24 |
 | Liang Hsiung Kung Fu (Demon Combat) | 188-190 | 3 | new | in, 2026-12-23; **not** Lemuria's `Hand to Hand: Demon Combat`, a different form sharing the subtitle |
 | Mien-Ch'uan Kung Fu (Cotton Fist) | 190-191 | 1 | N&S, light | missing |
 | Monkey Style Kung Fu (Monkey Katas) | 191-192 | 2 | N&S, light | China 2 `Hand to Hand: Monkey Style Kung Fu (Tai Sing Pek Kwar)` |
@@ -252,6 +252,26 @@ the level table 1D6 at first; pistol whip falls from +2 to strike at level 3 to
 +1 at 4; at level 5 the single bursts rise and the simultaneous ones do not;
 level 12 mentions no simultaneous burst; and the short burst is 3D6+3x2 at
 level 13 and 3D6x2 at 12, 14 and 15.
+
+**What the first eight reprints change (2026-12-24, off renders, against Revised
+N&S 85-96).** Each held row keeps its N&S figures and its N&S citation, and its
+`variant_note` lists what this book prints differently (Q4). This survey first
+said that this book added Bok Pai's +4 Spd and +10 S.D.C.; it did not, because
+Revised N&S p.85 prints both. The figures that differ, for a later ruling:
+
+| form | printed | Mystic China | Revised N&S (the row) |
+|---|---|---|---|
+| Bok Pai | 175 | level 10: +1 parry and dodge; level 14: +1 Crane Fist damage | +2; +2 |
+| Ch'in-Na | 178-179 | 2D4 printed as going to P.P., no S.D.C. bonus; probably a misprint | 2D4 S.D.C. |
+| Choy-Li-Fut | 179-180 | fore-knuckle fist and roundhouse strike: 1D10 or 2D4+2 damage | 1D10 |
+| Drunken Style | 180-181 | knockout/stun on a natural 19 or 20 at level 1 and again at 3; level 15: +2 to somersault, stagger, roll and back flip | at level 3 only; +1 |
+| Kuo-Ch'uan | 186-187 | level 13: no knockout/stun | knockout/stun on a natural 18, 19 or 20 |
+| Lee Kwan Choo | 187-188 | level 11: one more Martial Art Skill beside the +1 to leap | +1 to leap only |
+
+The other differences are which power categories a pick offers (Chi Hsuan Men,
+Fu-Chiao Pai and most of the above), weapon kata names, and a skill or a
+language; they are in the notes only. No reprint gives the years of study, the
+trade of a power for a skill program, or the forms it shortens.
 
 ## Martial art powers by category — master list printed 149
 
@@ -585,6 +605,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/mystic-china-forms-an-yin-to-hsien-hsia` | `~773`: 7 `martial_art_forms` rows, the first of any book: An Yin, Ba Gua, Bak Mei, Chao Ta, Gui Long, Han Yu and Hsien Hsia (171-177, 182-185); applied `--remote` before the merge; findings F194, F195 filed |
 | 2026-12-23 | `pal/data/mystic-china-forms-hsing-i-to-shan-tung` | `~802`: 4 `martial_art_forms` rows: Hsing-I, Liang Hsiung, Pao Chih and Shan Tung (185-186, 188-190, 192-194), 11 of this book's 14; applied `--remote` before the merge; F194 and F195 extended |
 | 2026-12-23 | `pal/data/mystic-china-forms-shih-ba-ban-to-triad` | `~808`: 3 `martial_art_forms` rows: Shih Ba Ban Wu Yi, Tong Lun and Triad Assassin (194-196, 200-203), the last of this book's 14 new forms; applied `--remote` before the merge; finding F207 filed |
+| 2026-12-24 | `pal/data/mystic-china-form-reprints-a` | `~812`: a `variant_note` on 8 Ninjas & Superspies `martial_art_forms` rows, Bok Pai to Lee Kwan Choo (174-175, 177-182, 186-188), 8 of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 
 ### What remains
 
