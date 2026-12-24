@@ -7818,7 +7818,12 @@ const POOL_TWINS_READ = {
     'dead-reign-hit-man', 'dead-reign-professional-thief', 'dead-reign-thug',
     'dead-reign-engineer', 'dead-reign-entertainer', 'dead-reign-factory-worker',
     'dead-reign-farmer', 'dead-reign-firefighter', 'dead-reign-housekeeper',
-    'dead-reign-journalist', 'dead-reign-groundskeeper'];
+    'dead-reign-journalist', 'dead-reign-groundskeeper',
+    // Nightbane Survival Guide printed 60-63: the education packages a
+    // Nightbane may take in place of nb-package-basic, each paired only with
+    // nb-nightbane as the core packages above are.
+    'nb-package-street-schooled', 'nb-package-street-thug', 'nb-package-high-school',
+    'nb-package-associates', 'nb-package-bachelors', 'nb-package-first-responder'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
