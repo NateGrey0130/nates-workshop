@@ -9014,6 +9014,15 @@ rest are not, and each row offers every pick across all three categories. Tae
 Kwon Do and Thai Kick Boxing bar Weapon Katas from their level 1 pick, which is
 a note.
 
+**Three of Mystic China's next four forms meet it, 2026-12-23**
+(`apps/character-creator/db/~802-mystic-china-forms-b.sql`, printed 185-194).
+Liang Hsiung opens Martial Art Techniques at levels 12 and 15 only. Hsing-I
+narrows after level 1 to Chi Mastery or a Chi Kata, so its row, which still
+offers the other Special Katas, is open too wide; it adds a Zenjoriki Power at
+15 and is granted Hua Chin by name. Shan Tung's two level 1 picks are one Chi
+Mastery and one Technique, and the row offers two across both. Pao Chih does not
+meet it.
+
 ### F195 - low - Chi doubled at a later level has no shape, so six Mystic China forms leave it as a note and chi_max does not move
 
 Six of the seven forms in
@@ -9056,6 +9065,13 @@ Monkey Style at level 12, and Snake Style at 4, 9 and 14 on top of the
 Three more (printed 103-106), in
 `apps/character-creator/db/~799-ninjas-and-superspies-forms-sumo.sql`: Sumo at
 level 10, Tai-Chi Ch'uan at 3, 7, 11 and 15, and Taido at 3, 8 and 13.
+Two more from Mystic China (printed 185-193), in
+`apps/character-creator/db/~802-mystic-china-forms-b.sql`: Hsing-I at level 10
+and Pao Chih at 11.
+
+**A flat pool gain at a later level is lost the same way.** That file also holds
+Hsing-I's +5 S.D.C. at level 6 and Shan Tung's +10 Chi at 8 as notes, because
+a level entry's pools are not read.
 
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
@@ -9245,3 +9261,86 @@ China found the bar on no other form; a search by wording can miss one.
 **Confidence:** high on the mechanism; low on whether one form is worth it.
 **Ongoing cost:** while declined, a Taido fighter with a high P.S. or P.P. shows
 bonuses the player has to take off by hand, as the description tells him.
+
+### F202 - low - a skill pick group drops a skill already held, so a pick that would raise it cannot be taken, and Dead Reign's Soldier needs two variants for one choice
+
+Dead Reign's Soldier (printed 82-84) holds Automobile as a Common skill at
+its base. Two of its picks then offer Automobile again at a higher figure:
+the O.C.C. skill *Automobile or Truck (+10%)*, and the Transportation
+Specialist's *Automobile or Motorcycle (+5%)*.
+
+The wizard's choice group (`apps/character-creator/app.js`, the
+`alreadyHeld` filter) leaves out every option the character already holds, and
+`functions/api/character-creator/_lib/validate-character.js` refuses a skill
+listed twice (`duplicate_skill`). That is right for a pick that adds nothing;
+here the pick is worth 10% or 5% on the held skill. So
+`apps/character-creator/db/add-dead-reign-soldier-class.sql` (branch
+`pal/data/dead-reign-mos`) stores the first as two variants, where the higher
+base wins, and the second can only be taken as the motorcycle.
+
+**Proposal:** none to build now. If wanted, a `raises_held: true` on a pick
+group that keeps a held skill on offer when the group's figure is higher, and
+replaces the held entry instead of adding a second. **Posture:** documentation
+only; no schema, no code, no new gate. **Evidence:** the filter, the
+validator and the script, read 2026-12-23; the wizard was not opened. How many
+other classes print such a pick was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, such a class needs a variant
+per option, or the player raises the skill by hand.
+
+### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
+
+Beyond the Supernatural (1st edition), printed 77, describes Induce Pain at 2
+I.S.P. per minute, the price and name of a row already held.
+`psionic_powers.system` holds one game or none, and that row says `nightbane`.
+The wizard's `inSystem` (`apps/character-creator/app.js`) and the `keep` filter
+in `loadPowerCatalog`
+(`functions/api/character-creator/_lib/power-picks.js`) both drop a row whose
+game is neither the character's nor empty. `ALSO_SEES` in
+`apps/character-creator/js/class-keys.js` lets this game see Nightbane's gear
+and creatures, and its comment says powers are not included.
+
+`loadPowerCatalog`, run 2026-12-23 with that row stubbed in: 1 power for
+`nightbane`, 0 for `beyond-the-supernatural`. The name is UNIQUE, so a second
+row under the same name is not possible, and a `psionic_system_costs` row
+changes a price, not who is offered the power.
+
+**Proposal:** none chosen. Either (a) `psionic_powers.system` becomes a list, as
+`skills.systems` is; (b) powers read `ALSO_SEES`, which would also offer every
+Heroes Unlimited and Nightbane power to three games; or (c) the tag is cleared,
+which offers the power to every game, Rifts included. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the two filters and
+the run above; the wizard was not opened. The survey counts 3 Nightbane rows
+among this book's powers; the other two were **not checked** here.
+
+**Confidence:** high on the mechanism; low on which option is right.
+**Ongoing cost:** while open, a Beyond the Supernatural character cannot pick a
+power the book prints.
+
+### F204 - low - a psychic power priced by the list it is taken from has one price, so Beyond the Supernatural's Suggestion (Hypnosis) costs a Healer 2 where the book says 4
+
+Beyond the Supernatural (1st edition) prints Suggestion (Hypnosis) twice: 2
+I.S.P. per idea on the Sensitive list (printed 90) and 4 on the Healer list
+(printed 78). `psionic_powers.name` is UNIQUE and holds one `category` and one
+`isp`, and `psionic_system_costs` is keyed on power and game. So
+`apps/character-creator/db/~805-beyond-the-supernatural-suggestion.sql` (branch
+`pal/data/beyond-the-supernatural-psionics-76-83`) files it as Sensitive at 2,
+with the other price in `isp_note`. A class offered the Healer list by category
+is not offered it at all, and one that names it pays 2.
+
+Nightbane prints the same split, held as a note on its Hypnotic Suggestion
+price (`apps/character-creator/db/zzzzzzzzzzzzzzzz-f102-per-system-wp-isp.sql`).
+`F184` is the same shape for a skill. Death Trance may be a third case: it is 1
+as a Physical power (printed 78), and the survey reads 2 elsewhere in the book,
+which was **not re-read** for this finding.
+
+**Proposal:** none to build now. If wanted, a `category` in the key of
+`psionic_system_costs`, empty for every row held today, read where a pick knows
+which list it came from. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the schema and the script, read 2026-12-23;
+reasoned from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Healer's player reads the note and spends the
+extra 2 by hand.
