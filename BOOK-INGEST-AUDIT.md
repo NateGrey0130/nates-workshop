@@ -8587,6 +8587,13 @@ are held the same way. A step built for this finding has to offer a substitute
 for a pending table as well as an extra one, and F217 has to be taken with it
 or before it.
 
+**Extended again 2026-12-24:** the same book's Biomechanical: Aquatic and
+Biomechanical III tables (printed 82-85) are the player's or G.M.'s choice in
+place of the core Biomechanical table (printed 69). Their 22 rows, in
+`apps/character-creator/db/~832-nightbane-survival-guide-morphus-artificial.sql`,
+are held the same way: a core result that calls for Biomechanical offers only
+the core table.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -9771,3 +9778,79 @@ run.
 **Confidence:** high on the mechanism; low on whether it is worth a column.
 **Ongoing cost:** while declined, the player adds the species' own figures by
 hand.
+
+### F219 - low - a Hand to Hand style is paid for in related skills only, so Dead Reign's Half-Living cannot buy the Martial Arts its book sells for one O.C.C. skill
+
+Dead Reign's Half-Living (printed 71) has Hand to Hand: Expert, which "can be
+changed to Martial Arts at the cost of one O.C.C. skill", and it has no Elective
+skills at all. `skills.hand_to_hand.costs` is a price in related-skill picks
+(`apps/character-creator/js/hand-to-hand.js`), and this class has none to spend.
+With `costs: { martial_arts: 1 }`, as
+`apps/character-creator/db/add-dead-reign-half-living-class.sql` (branch
+`pal/data/dead-reign-classes-a`) stores it, `handToHandBlock` refuses the style
+as `too_dear` on the related list and as `wrong_list` on the secondary list. The
+player is told to settle the swap with the G.M. in a restriction line.
+
+**Proposal:** none to build now. If wanted, a `pay_with: occ_skill` beside
+`costs`, which lets the player name the granted O.C.C. skill to give up, drops it
+from the character and grants the style; the server would have to accept the
+missing grant. A variant per skill given up is the other way, and is about
+twenty variants. **Posture:** documentation only; no schema, no code, no new
+gate. **Evidence:** `handToHandBlock` run on this class, 2026-12-24, with the
+answers above; the wizard was not opened. How many other classes print such a
+price was **not checked**.
+
+**Confidence:** high on the mechanism; low on whether one class is worth it.
+**Ongoing cost:** while declined, the player and the G.M. make the swap by hand.
+
+### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
+
+Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
+take one psychic power in place of one Secondary Skill at creation, up to all
+six. `apps/character-creator/db/add-nb-acolyte-class.sql` stores the trade as a
+pick-one group whose options carry the powers. An option can carry
+`related_skills_count` (`F24`), which `apps/character-creator/js/abilities.js`
+folds into the composed class. `grep secondary_skills_count` over
+`apps/character-creator/js/`, 2026-12-24, finds that key only in `parser.js`, on
+a class variant and never on an ability. So a character with six powers is still offered six Secondary Skills, and
+each option's text tells the player how many to take. The same page lets a new
+power replace a new related skill at levels 3, 6, 9 and 12; that is prose too.
+
+**Proposal:** none to build now. If wanted, a `secondary_skills_count` on an
+ability, folded beside `related_skills_count` in the same function, validated in
+`apps/character-creator/js/parser.js`, and one `fix-` script that sets it on the
+seven options. **Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the page and the code above, read 2026-12-24; the wizard was not
+opened. How many other classes print such a trade was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it. **Ongoing cost:** while declined, the player leaves the traded
+picks empty by hand.
+
+### F221 - low - a Morphus route is all or nothing, so the Stuffed Animal's animal, taken at half its S.D.C., Spd and bonuses, is rolled by hand
+
+Nightbane Survival Guide (printed 81-82) has a Stuffed Animal entry on its
+Artificial Appearance table. The player rolls on any Animal Form table for the
+kind of animal and keeps its abilities at half the S.D.C., Spd and bonuses, or
+takes a classic Teddy Bear with no roll.
+`apps/character-creator/db/~832-nightbane-survival-guide-morphus-artificial.sql`
+stores no `routes` on the row and puts the rule in `route_rule`, which the
+generator does not read.
+
+`MORPHUS_RULES` in `apps/character-creator/js/morphus.js` can make a route
+depend on a sub-choice (`routesOnlyWith`), so the Teddy Bear half has a shape.
+Nothing there halves what a routed result gives: `animalBonuses` only chooses
+which animal's bonuses apply. A plain route would add the animal's bonuses in
+full. Nothing is wrong for a character today: no row routes to the table yet.
+
+**Proposal:** none to build now. If wanted, two sub-choices on the row, a
+`routes` to Animal Form, and a map entry with `routesOnlyWith` and a new
+`halveChildren`, applied where `morphusResults` builds the stored results.
+The book does not say how a half is rounded, so that needs a ruling.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the row and the module, read 2026-12-24; reasoned from the code,
+not run.
+
+**Confidence:** high on the mechanism; low on whether one entry is worth it.
+**Ongoing cost:** while declined, the player rolls the animal by hand and adds
+half of it.
