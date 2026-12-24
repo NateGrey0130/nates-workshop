@@ -1,8 +1,8 @@
 # Dead Reign Sourcebook 3: Endless Dead — survey
 
-**Status:** `importing` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), and 12 vehicles (printed 31-33, 60), and 25 gear rows of vehicle armor, extras and vehicle weapons (printed 34-37), imported; the military gear (printed 59-62) still to come. (2026-12-23)
+**Status:** `imported` — whole book inventoried and diffed against production; its 8 zombies (printed 7-19) and 6 animals (printed 93-96), and the Wheelman and Zombie Researcher with their 8 jobs and 9 professions (printed 24-26, 28-30), the Sentinel and Survivalist (printed 20-24), and the Zombie Hunter (printed 26-28), and 12 vehicles (printed 31-33, 60), and 25 gear rows of vehicle armor, extras and vehicle weapons (printed 34-37), and 24 gear rows of abandoned-base and military-zombie equipment (printed 59-62), imported; what was left out on purpose is under *What remains*. (2026-12-24)
 
-**Rows citing this book:** classes 22, creatures 14, gear 25, vehicles 12
+**Rows citing this book:** classes 22, creatures 14, gear 49, vehicles 12
 
 **MOS:** dead-reign-researcher-chemist 3 choose 1
 
@@ -224,6 +224,10 @@ Flak Jacket (A.R. 10 / S.D.C. 50), Ordnance Disposal Suit, Mk 19 Automatic
 Grenade Launcher and Squad Automatic Weapon (59-60; the SAW defers to the
 core's stats). Gear here has no price; a NULL cost is the finished state.
 
+**At import (2026-12-24)** two verdicts above moved. The Flak Jacket is not a
+gap: the held Armor Vest has the same A.R. 10 and S.D.C. 50. The C4 is its own
+row, one fused charge, because the held explosives are priced by weight.
+
 ### vehicles: 5 matched, 21 missing; 7 false gaps, 12 true gaps
 
 **matched 5, missing 21** of 1,080 rows. Matched: Full-Size Sedan, Luxury
@@ -332,6 +336,7 @@ Not filed here: `BOOK-INGEST-AUDIT.md` is untouched by this survey.
    Reign rows are written. This book also disagrees with itself on the knife:
    2D4 in the O.C.C. equipment (printed 21, 24, 26, 30), 1D6+1 on the military
    zombie table (printed 61). The four classes state 2D4.
+   **Recorded 2026-12-24:** neither got a row; see *Figures that differ*.
 9. The Walking Grave (printed 19) prints +2 on initiative among its bonuses and
    -2 to initiative among its penalties. Neither is in its `combat` figures;
    `bonuses_note` gives both. A ruling on which is meant (or a net of 0) would
@@ -363,6 +368,14 @@ character does not see, so each animal has its own `dead-reign` row.
 The boar's tail is printed as 8 inches (0.18 m), which do not agree; the row
 keeps both.
 
+Gear, read off production (`--remote`) on 2026-12-23. The held rows stand and
+neither item got a row of its own.
+
+| item | this book prints | the held row has |
+|---|---|---|
+| Rifle Launched Grenade (61) | 15 foot blast radius | Rifle Launcher Grenades (HU / Nightbane): 20 foot |
+| Survival Knife (61) | 1D6+1 | Knife: Survival (HU): no damage; Survival Knife (`rifts`): 1D6 |
+
 ## Ledger
 
 | date | branch | what went in |
@@ -377,13 +390,18 @@ keeps both.
 | 2026-12-23 | `pal/data/dead-reign-endless-dead-classes-b` | the Zombie Hunter as 1 O.C.C. (printed 26-28; `add-dead-reign-zombie-hunter-class.sql`); classes citing this book 21 to 22; applied `--remote` before the merge. XP ladder by the ruling above: the core's Reaper. Its +1 to strike with long-range weapons is a special ability, not in the totals. The lures, traps and ammunition have no gear row and are named in the class text. No new finding: nothing in this batch needs the app to change |
 | 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicles` | `~784-dead-reign-endless-dead-vehicles.sql`: 12 `vehicles` rows with 2 `vehicle_locations` and 1 `vehicle_weapons`, system `dead-reign`, all S.D.C., each citing its printed page: the ATV (31), semi-truck with trailer (32), school bus (32-33), coach, farm tractor, bobcat, bulldozer, backhoe, industrial dump truck and armored car (33), and the military Humvee and EOD robot (60). None was held (`catalog-diff --remote`, 2026-12-23: matched 0, missing 12), so no figure differs from a held row; the ATVs and bulldozer held under `rifts` are different M.D.C. machines. The 13 reprints of core vehicles are skipped. An open "+" cost stores the low end; the semi's main body is its cab; the Humvee and the robot print no price. Vehicles citing this book 0 to 12; the script goes to production before the merge. No new finding: the printed travel range is kept in the description, which is BOOK-INGEST-AUDIT.md F191 |
 | 2026-12-23 | `pal/data/dead-reign-endless-dead-vehicle-gear` | `~804-dead-reign-endless-dead-vehicle-gear.sql`: 25 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page: 6 improvised vehicle armor grades (34-35), 10 extras and modifications (35-36) and 9 vehicle weapons (36-37). None was held (`catalog-diff --remote` and reads by name, 2026-12-23), so no figure differs from a held row. No price is printed, so `cost` is NULL. The armor is category `gear`, not `armor`, because nobody wears it: its `ar` and `sdc` are the printed A.R. and the S.D.C. added per side covered, and the chain link fencing prints no A.R. The Mounted Machine-Gun prints no damage and is the mounting, not the gun. Fuel tanks, the preservation table and alternative fuels (34) are GM rules, left out. Gear citing this book 0 to 25; applied `--remote` before the merge. New finding: a vehicle cannot carry a modification, BOOK-INGEST-AUDIT.md F206 |
+| 2026-12-24 | `pal/data/dead-reign-endless-dead-military-gear` | `~812-dead-reign-endless-dead-military-gear.sql`: 24 `gear` rows, system `dead-reign`, all S.D.C., each citing its printed page (59-62): explosives, the SAW, Mk 19, Javelin and 60 mm mortar, the disposal suit, and field and medical kit. No price is printed, so `cost` is NULL; the SAW, the mortar and the riot baton print no damage and store none. Items held for the same thing are skipped, two with differing figures (*Figures that differ*); the script header lists them all. Gear citing this book 25 to 49; applied `--remote` before the merge. No new finding: nothing in this batch needs the app to change |
 
 ### What remains
 
-The extraction plan, less step 5 (the eight zombies and six animals, 2026-12-21
-and 2026-12-22), the five O.C.C.s of step 1 (the last on 2026-12-23) and the 12
-vehicles of step 3 (2026-12-23), and the vehicle half of step 4 (printed 34-37,
-2026-12-23): the gear of printed 59-62.
+Nothing from the extraction plan; the last of it, the gear of printed 59-62,
+went in on 2026-12-24. Left out on purpose: the vehicle, military and encounter
+rules and tables (34-92), and five items of printed 61-62 that are a bare name
+(wristwatch, tarp and foam mat, whistle, metal detecting wand, map). The
+questions still open for a ruling are under *Gaps to file* and *Figures that
+differ*. The Sentinel's class text names a laser pointer and 12 hour
+lightsticks, which now have gear rows it does not cite.
+
 The figures below were measured before those imports. `node scripts/source-coverage.mjs --remote`
 (2026-12-20) lists no line for `dead-reign-endless-dead` in its **BY BOOK
 list** because no row cites it (matches *Rows citing this book: none*); the
