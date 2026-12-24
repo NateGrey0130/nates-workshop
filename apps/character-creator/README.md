@@ -140,7 +140,8 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 ├── js/derive.js              Attribute tables → combat bonuses, saves, percentages
 │                             (classic script; both the wizard and the sheet use it)
 ├── js/rules.js               Closed lists the book fixes — the seven alignments,
-│                             the currency names, the nine background tables
+│                             the currency names, the nine background tables,
+│                             the rolled Educational Levels
 │                             (classic script, same reason as derive.js)
 ├── js/psionics.js            Step 3: the Random Psionics Table, the tier rules,
 │                             and folding a rolled tier into a class (ES module —
