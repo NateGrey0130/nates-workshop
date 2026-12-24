@@ -9288,3 +9288,59 @@ other classes print such a pick was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, such a class needs a variant
 per option, or the player raises the skill by hand.
+
+### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
+
+Beyond the Supernatural (1st edition), printed 77, describes Induce Pain at 2
+I.S.P. per minute, the price and name of a row already held.
+`psionic_powers.system` holds one game or none, and that row says `nightbane`.
+The wizard's `inSystem` (`apps/character-creator/app.js`) and the `keep` filter
+in `loadPowerCatalog`
+(`functions/api/character-creator/_lib/power-picks.js`) both drop a row whose
+game is neither the character's nor empty. `ALSO_SEES` in
+`apps/character-creator/js/class-keys.js` lets this game see Nightbane's gear
+and creatures, and its comment says powers are not included.
+
+`loadPowerCatalog`, run 2026-12-23 with that row stubbed in: 1 power for
+`nightbane`, 0 for `beyond-the-supernatural`. The name is UNIQUE, so a second
+row under the same name is not possible, and a `psionic_system_costs` row
+changes a price, not who is offered the power.
+
+**Proposal:** none chosen. Either (a) `psionic_powers.system` becomes a list, as
+`skills.systems` is; (b) powers read `ALSO_SEES`, which would also offer every
+Heroes Unlimited and Nightbane power to three games; or (c) the tag is cleared,
+which offers the power to every game, Rifts included. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the two filters and
+the run above; the wizard was not opened. The survey counts 3 Nightbane rows
+among this book's powers; the other two were **not checked** here.
+
+**Confidence:** high on the mechanism; low on which option is right.
+**Ongoing cost:** while open, a Beyond the Supernatural character cannot pick a
+power the book prints.
+
+### F204 - low - a psychic power priced by the list it is taken from has one price, so Beyond the Supernatural's Suggestion (Hypnosis) costs a Healer 2 where the book says 4
+
+Beyond the Supernatural (1st edition) prints Suggestion (Hypnosis) twice: 2
+I.S.P. per idea on the Sensitive list (printed 90) and 4 on the Healer list
+(printed 78). `psionic_powers.name` is UNIQUE and holds one `category` and one
+`isp`, and `psionic_system_costs` is keyed on power and game. So
+`apps/character-creator/db/~805-beyond-the-supernatural-suggestion.sql` (branch
+`pal/data/beyond-the-supernatural-psionics-76-83`) files it as Sensitive at 2,
+with the other price in `isp_note`. A class offered the Healer list by category
+is not offered it at all, and one that names it pays 2.
+
+Nightbane prints the same split, held as a note on its Hypnotic Suggestion
+price (`apps/character-creator/db/zzzzzzzzzzzzzzzz-f102-per-system-wp-isp.sql`).
+`F184` is the same shape for a skill. Death Trance may be a third case: it is 1
+as a Physical power (printed 78), and the survey reads 2 elsewhere in the book,
+which was **not re-read** for this finding.
+
+**Proposal:** none to build now. If wanted, a `category` in the key of
+`psionic_system_costs`, empty for every row held today, read where a pick knows
+which list it came from. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the schema and the script, read 2026-12-23;
+reasoned from the code, not driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a Healer's player reads the note and spends the
+extra 2 by hand.
