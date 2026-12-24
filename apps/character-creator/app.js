@@ -17,7 +17,7 @@ import { S, freshBuild, DRAFT_KEYS, pruneStartingPicks } from './js/wizard-state
 import { poolsPayload, powersPayload, psiClass, martialPowersPayload, bioEPayload } from './js/wizard-payload.js';
 import { skillBase, applySystemBases, systemBaseMap } from './js/skill-base.js';
 import { programPickSlots, slotOffer, slotIsAutomatic, slotLabel, heldPrograms, decodeProgram,
-         programGrants, programFindings, partsFor } from './js/named-programs.js';
+         programGrants, programFindings, programSkillBonus, partsFor } from './js/named-programs.js';
 import { cyberAccountState, cyberAccountFindings, cyberPickRefusal, cyberCountLine,
          isCybernetic } from './js/cyber-account.js';
 import { applyPsionicCosts, psionicCostMap } from './js/psionic-costs.js';
@@ -4052,9 +4052,16 @@ function skillsNamedProgramsHtml(cls) {
   const slots = programPickSlots(cls);
   if (!slots.length) return '';
   const held = heldPrograms(cls, S.programPicks, S.programCatalog, S.system);
-  const grantsOf = (row) => decodeProgram(row).skills.filter((sk) => sk.choose_group == null)
-    .map((sk) => `${sk.name}${sk.bonus ? ` +${sk.bonus}%` : ''}`).join(', ');
-  const partsHtml = (row) => {
+  // The total a skill gets here, the slot's bonus included. A skill with no
+  // percentage (a W.P., a Hand to Hand style) takes no bonus - skillsAtLevelOne
+  // leaves it at 0 - so none is printed.
+  const bonusText = (sk, slot) => {
+    const bonus = programSkillBonus(sk, slot);
+    return bonus && resolveSkill(sk.name, {}).base ? `+${bonus}%` : '';
+  };
+  const grantsOf = (row, slot) => decodeProgram(row).skills.filter((sk) => sk.choose_group == null)
+    .map((sk) => `${sk.name} ${bonusText(sk, slot)}`.trim()).join(', ');
+  const partsHtml = (row, slot) => {
     const prog = decodeProgram(row);
     const chosen = partsFor(S.programParts, prog.name);
     return prog.choose.map((part) => {
@@ -4067,7 +4074,7 @@ function skillsNamedProgramsHtml(cls) {
           <input type="checkbox" ${on ? 'checked' : ''} ${full && !on ? 'disabled' : ''}
             onchange="toggleProgramPart('${escJs(prog.name)}', '${escJs(group)}', '${escJs(sk.name)}')">
           <span>${esc(sk.name)}</span>
-          <span class="pct">${sk.bonus ? `+${esc(String(sk.bonus))}%` : ''}</span></label>`;
+          <span class="pct">${bonusText(sk, slot)}</span></label>`;
       }).join('');
       return `<div class="chkrow" style="margin-left:36px"><span class="muted small">Choose ${esc(String(part.count))}</span>
           <span class="pct">${names.length}/${esc(String(part.count))}</span></div>${opts}`;
@@ -4079,7 +4086,7 @@ function skillsNamedProgramsHtml(cls) {
       return `<div class="chkrow"><b>${esc(slotLabel(slot))}</b>
           <span class="pct muted small">granted</span></div>`
         + mine.map((h) => `<div style="margin-left:18px">${h.row
-          ? `<p class="muted small" style="margin:2px 0">${esc(h.name)}: ${esc(grantsOf(h.row))}</p>${partsHtml(h.row)}`
+          ? `<p class="muted small" style="margin:2px 0">${esc(h.name)}: ${esc(grantsOf(h.row, slot))}</p>${partsHtml(h.row, slot)}`
           : `<p class="attr-note">↳ ${esc(h.name)} is not in the catalog for this game.</p>`}</div>`).join('');
     }
     const offer = slotOffer(slot, S.programCatalog, S.system);
@@ -4098,7 +4105,7 @@ function skillsNamedProgramsHtml(cls) {
           <span>${esc(row.name)}${row.kind ? ` <span class="muted small">${esc(row.kind)}</span>` : ''}${
             elsewhere ? ' <span class="muted small">(taken in another slot)</span>' : ''}</span>
           <span class="pct">${n} skill${n === 1 ? '' : 's'}</span></label>${
-          on ? `<p class="muted small" style="margin:2px 0 2px 36px">${esc(grantsOf(row))}</p>${partsHtml(row)}` : ''}`;
+          on ? `<p class="muted small" style="margin:2px 0 2px 36px">${esc(grantsOf(row, slot))}</p>${partsHtml(row, slot)}` : ''}`;
     }).join('');
     return `<div class="chkrow"><b>${esc(slotLabel(slot))}</b>
         <span class="pct">${mine.length}/${esc(String(slot.count))}</span></div>

@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { programPickSlots, programPickErrors, slotOffer, slotIsAutomatic, heldPrograms,
          programGrants, programFindings, slotLabel } from '../../js/named-programs.js';
+import * as namedProgramsLib from '../../js/named-programs.js';
 import { parseClassMarkdown, combineClasses } from '../../js/parser.js';
 import { SKILLS_KEYS } from '../../js/class-keys.js';
 import { skillsAtLevelOne } from '../../js/wizard-rules.js';
@@ -92,6 +93,10 @@ section('Named skill programs by kind (N&S p26, p47-55)');
     ['an empty kinds list', '[{ kinds: [], count: 1 }]', 'kinds must be'],
     ['a count of zero', '[{ kinds: any, count: 0 }]', 'count must be'],
     ['more picks than named programs', '[{ kinds: any, count: 2, named: [A] }]', 'only 1 programs are named'],
+    ['a slot bonus of zero', '[{ kinds: any, count: 1, bonus: 0 }]', 'bonus must be'],
+    ['a negative slot bonus', '[{ kinds: any, count: 1, bonus: -5 }]', 'bonus must be'],
+    ['a slot bonus that is not whole', '[{ kinds: any, count: 1, bonus: 2.5 }]', 'bonus must be'],
+    ['a slot bonus in words', '[{ kinds: any, count: 1, bonus: ten }]', 'bonus must be'],
     ['a misspelt slot key', '[{ kind: any, count: 1 }]', 'is not a slot key'],
     ['a block that is not a list', '{ kinds: any, count: 1 }', 'must be a list of slots'],
   ]) {
@@ -102,6 +107,10 @@ section('Named skill programs by kind (N&S p26, p47-55)');
     SKILLS_KEYS.includes('program_picks'));
   check('programPickErrors is the parser\'s rule (one reader)',
     programPickErrors([{ kinds: 'any', count: 1 }]).length === 0 && programPickErrors([]).length === 1);
+
+  const withBonus = parseClassMarkdown(md('[{ kinds: any, count: 2, bonus: 10 }]'));
+  check('a slot carrying a whole-number bonus parses, the bonus a number',
+    withBonus.errors.length === 0 && withBonus.data?.skills?.program_picks?.[0]?.bonus === 10, json(withBonus.errors));
 
   // ── a pairing ──
   const race = { id: 'r', name: 'R', category: 'rcc', system: NS, skills: { occ_skills: [] } };
@@ -133,6 +142,29 @@ section('Named skill programs by kind (N&S p26, p47-55)');
   check('a part\'s skills are granted only when chosen',
     by['T Lang A'] && by['T Lang B'] && !by['T Lang C'], json(Object.keys(by)));
   check('a skill with no bonus is granted at +0', by['T Pick Locks']?.bonus === 0, json(by['T Pick Locks']));
+
+  // A slot's own bonus (BTS printed 27: the Educational Level gives +5% to
+  // +30% to the skills of the programs taken). It ADDS to the program's.
+  const CLS_BONUS = { ...CLS, skills: { occ_skills: [], program_picks: [
+    { kinds: ['espionage'], count: 2, bonus: 10 }, { kinds: 'any', count: 1 }] } };
+  const total = (cls, p, q = {}) => Object.fromEntries(
+    programGrants(heldPrograms(cls, p, CATALOG, NS), q).map((g) => [g.name, g]));
+  const up = total(CLS_BONUS, [{ slot: 0, name: 'T Thief' }, { slot: 0, name: 'T Hacker' }, { slot: 1, name: 'T Medic' }], parts);
+  check('a slot bonus of 10 gives 10 to a skill whose program states none', up['T Pick Locks']?.bonus === 10,
+    json(up['T Pick Locks']));
+  check('and 15 to a chosen part whose program states 5', up['T Lang A']?.bonus === 15 && !up['T Lang C'],
+    json(up['T Lang A']));
+  check('and nothing to a program held in a slot without one', up['T First Aid']?.bonus === 10, json(up['T First Aid']));
+  check('a skill in two programs of a bonus slot keeps the better total (25), never the sum',
+    up['T Computer']?.bonus === 25 && up['T Computer']?.program === 'T Thief', json(up['T Computer']));
+  // T Hacker prints 10 and T Thief 15, so the slot's 10 is what makes it win.
+  const across = total(CLS_BONUS, [{ slot: 0, name: 'T Hacker' }, { slot: 1, name: 'T Thief' }], parts);
+  check('across two slots the TOTAL decides, not the program\'s own bonus',
+    across['T Computer']?.bonus === 20 && across['T Computer']?.program === 'T Hacker', json(across['T Computer']));
+  const autoUp = total({ ...CLS_AUTO, skills: { program_picks: [
+    { kinds: 'any', count: 1, named: ['T Spy'], bonus: 10 }] } }, []);
+  check('a slot granted outright carries its bonus too',
+    autoUp['T Computer']?.bonus === 15 && autoUp['T Disguise']?.bonus === 20, json(autoUp));
 
   // The wizard's level-one rows (js/wizard-rules.js).
   const st = { cls: CLS, groupPicks: {}, related: [], secondary: [], attrs: {} };
@@ -212,6 +244,28 @@ section('Named skill programs by kind (N&S p26, p47-55)');
       && SESSION_KEYS.includes('programCatalog') && json(fresh.programPicks) === '[]'
       && json(fresh.programParts) === '{}' && Array.isArray(S.programCatalog));
   const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+  // The Skills step's own function, lifted out of app.js and run: what it
+  // PRINTS is the claim, and a program skill's number is printed in two places.
+  const src = app.match(/function skillsNamedProgramsHtml\(cls\) \{[\s\S]*?\r?\n\}/)?.[0] || '';
+  const draw = (cls, programPicks) => new Function('S', 'lib', 'resolveSkill', 'esc', 'escJs',
+    `const { programPickSlots, slotOffer, slotIsAutomatic, slotLabel, heldPrograms, decodeProgram, partsFor,
+       programSkillBonus } = lib;
+     ${src}
+     return skillsNamedProgramsHtml;`)(
+    { programPicks, programParts: parts, programCatalog: CATALOG, system: NS, attrs: {} }, namedProgramsLib,
+    (n) => ({ base: SKILLS.get(n)?.base || 0 }), String, String)(cls);
+  const shown = (html) => json(html.match(/T Computer[^<]*|\+\d+%/g));
+  const drawn = draw(CLS_BONUS, [{ slot: 0, name: 'T Thief' }, { slot: 0, name: 'T Hacker' }]);
+  check('the wizard prints the total beside a granted skill',
+    drawn.includes('T Computer +25%, T Pick Locks +10%') && drawn.includes('T Computer +20%'), shown(drawn));
+  check('and beside each choice of a program\'s part',
+    /<span>T Lang A<\/span>\s*<span class="pct">\+15%<\/span>/.test(drawn), shown(drawn));
+  const plain = draw(CLS, [{ slot: 0, name: 'T Thief' }, { slot: 0, name: 'T Hacker' }]);
+  check('a slot without a bonus prints the program\'s own numbers',
+    plain.includes('T Computer +15%, T Pick Locks<') && /<span>T Lang A<\/span>\s*<span class="pct">\+5%<\/span>/.test(plain), shown(plain));
+  const wp = draw({ ...CLS, skills: { program_picks: [{ kinds: 'any', count: 1, named: ['T Basic Military'], bonus: 10 }] } }, []);
+  check('a W.P., which has no percentage, is printed with none',
+    wp.includes('T Basic Military: W.P. T Rifle<'), shown(wp));
   check('the wizard boots the catalog from /catalogs',
     app.includes('S.programCatalog = catalogsRes.namedSkillPrograms || [];'));
   check('the Skills step draws the slots and is held until every one is filled',

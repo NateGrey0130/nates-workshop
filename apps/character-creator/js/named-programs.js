@@ -16,6 +16,9 @@
 //   named  optional: the programs the slot is limited to. A slot naming
 //          exactly `count` programs is granted outright, with nothing to choose
 //          ("Basic Military" above).
+//   bonus  optional: what the class adds to every skill of the programs taken
+//          into the slot, on top of the program's own bonus. Beyond the
+//          Supernatural's Educational Level gives +5% to +30% (printed 27).
 //
 // Ruling of 2026-12-20, taken on the recommendation: a slot list on the class
 // over the catalog. Not taken: one program choose per class.
@@ -54,15 +57,18 @@ export function programPickErrors(slots) {
       return;
     }
     for (const k of Object.keys(slot)) {
-      if (!['kinds', 'count', 'named'].includes(k)) errors.push(`${here}.${k} is not a slot key (kinds, count, named)`);
+      if (!['kinds', 'count', 'named', 'bonus'].includes(k)) errors.push(`${here}.${k} is not a slot key (kinds, count, named, bonus)`);
     }
-    const { kinds, count, named } = slot;
+    const { kinds, count, named, bonus } = slot;
     if (kinds !== 'any' && !(Array.isArray(kinds) && kinds.length
         && kinds.every((k) => typeof k === 'string' && k.trim()))) {
       errors.push(`${here}.kinds must be "any" or a list of program kinds`);
     }
     if (!Number.isInteger(count) || count < 1) {
       errors.push(`${here}.count must be a whole number above zero`);
+    }
+    if (bonus !== undefined && (!Number.isInteger(bonus) || bonus < 1)) {
+      errors.push(`${here}.bonus must be a whole number above zero`);
     }
     if (named !== undefined) {
       if (!Array.isArray(named) || !named.length
@@ -117,24 +123,33 @@ export function slotOffer(slot, catalog, system) {
   return (catalog || []).filter((r) => (system == null || r.system === system) && slotAccepts(slot, r));
 }
 
-// Every program the character holds: [{ slot, name, row, automatic }]. An
-// automatic slot's programs come from the class, and a pick sent for one is
-// not read; every other slot holds the picks made into it. `row` is null for
-// a name the catalog does not have in this game.
+// What one skill of a program is worth in a slot: the program's own bonus plus
+// the slot's. THEY ADD (ruling of 2026-12-24, taken on the recommendation; not
+// taken: the slot's replaces the program's). The wizard prints this number and
+// programGrants() grants it.
+export function programSkillBonus(sk, slot) {
+  return (Number(sk?.bonus) || 0) + (Number(slot?.bonus) || 0);
+}
+
+// Every program the character holds: [{ slot, name, row, automatic, bonus }],
+// `bonus` the slot's own. An automatic slot's programs come from the class, and
+// a pick sent for one is not read; every other slot holds the picks made into
+// it. `row` is null for a name the catalog does not have in this game.
 export function heldPrograms(cls, picks, catalog, system) {
   const out = [];
   programPickSlots(cls).forEach((slot, i) => {
+    const bonus = Number(slot?.bonus) || 0;
     if (slotIsAutomatic(slot)) {
       for (const n of slot.named) {
         const row = findProgram(catalog, n, system);
-        out.push({ slot: i, name: row?.name ?? n, row, automatic: true });
+        out.push({ slot: i, name: row?.name ?? n, row, automatic: true, bonus });
       }
       return;
     }
     for (const p of Array.isArray(picks) ? picks : []) {
       if (!p || p.slot !== i) continue;
       const row = findProgram(catalog, p.name, system);
-      out.push({ slot: i, name: row?.name ?? String(p.name ?? ''), row, automatic: false });
+      out.push({ slot: i, name: row?.name ?? String(p.name ?? ''), row, automatic: false, bonus });
     }
   });
   return out;
@@ -151,9 +166,10 @@ export function partsFor(parts, name) {
 
 // The skills the held programs grant: [{ name, bonus, program }].
 //
-// A SKILL IN TWO PROGRAMS KEEPS THE BEST BONUS, NEVER THE SUM (N&S p26). The
-// row names the program whose bonus won, first held on a tie. A part's skill
-// is granted only when it was chosen.
+// A SKILL IN TWO PROGRAMS KEEPS THE BEST BONUS, NEVER THE SUM (N&S p26). What
+// is compared is the total, the slot's bonus included. The row names the
+// program whose total won, first held on a tie. A part's skill is granted only
+// when it was chosen.
 export function programGrants(held, parts) {
   const best = new Map();
   for (const h of held || []) {
@@ -165,7 +181,7 @@ export function programGrants(held, parts) {
       if (!name) continue;
       if (sk.choose_group != null
           && !(chosen[String(sk.choose_group)] || []).some((n) => norm(n) === norm(name))) continue;
-      const bonus = Number.isFinite(Number(sk.bonus)) && sk.bonus !== null ? Number(sk.bonus) : 0;
+      const bonus = programSkillBonus(sk, h);
       const k = norm(name);
       const cur = best.get(k);
       if (!cur || bonus > cur.bonus) best.set(k, { name, bonus, program: prog.name });
