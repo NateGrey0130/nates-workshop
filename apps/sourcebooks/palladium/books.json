@@ -2742,6 +2742,36 @@
    "short": "Dark Places"
   },
   {
+   "slug": "dead-reign-endless-dead",
+   "title": "Dead Reign Sourcebook 3: Endless Dead",
+   "code": "dead-reign-endless-dead",
+   "status": "imported",
+   "date": "2026-12-24",
+   "added": [
+    [
+     "Classes",
+     22
+    ],
+    [
+     "Creatures",
+     14
+    ],
+    [
+     "Gear",
+     49
+    ],
+    [
+     "Vehicles",
+     12
+    ]
+   ],
+   "total": 97,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 3,
+   "short": "Endless Dead"
+  },
+  {
    "slug": "dead-reign-graveyard-earth",
    "title": "Dead Reign Sourcebook 5: Graveyard Earth",
    "code": "dead-reign-graveyard-earth",
