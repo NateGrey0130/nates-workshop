@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in; creatures and NPCs remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 4 NPCs (King Moloch and three avatars); 41 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 4
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -146,6 +146,20 @@ Neither is an app gap, so neither is a finding (2026-12-24):
   which would hold for every occupation and not only this one. Until then both
   ladders are in the Hell Rider's `extraction_notes`.
 
+Three facts from the first Nightlord batch (printed 21-30), none an app gap
+(2026-12-24):
+
+- **Two avatars have no row.** An Kai Shung and Jules Bonavide (printed 30) get a
+  description and "same basic stats as Manfred Lehrne", with no block of their
+  own. They are not among the 45 blocks counted above. Storing them would mean
+  copying Lehrne's figures (level 8, 83 hit points, 400 S.D.C., 400 P.P.E.) onto
+  two rows.
+- **Marshall Roosevelt's save vs magic is +1** as printed, where the Nameless
+  Vagabond and Lehrne print +14. It may be a misprint; +1 is stored, and his
+  `bonuses_note` says so.
+- **Lehrne's age is printed as "late forties or early sixties"**, stored as
+  printed.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -239,6 +253,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/nightbane-nightlands-gear` | 19 `nightbane` gear rows (`~780-`): 8 Darkblades and the Horn of Destiny (printed 78, which this survey had as 77), the Mu-Talan sword, spear, cloth armor and shield (100), 3 Lesser and 3 Greater artifact armors (18); gear citing this book 0 to 19; applied `--remote` before the merge. The core's Darkblade Scimitar (`Nightbane RPG p.164-165`) is a different weapon and is untouched. Filed BOOK-INGEST-AUDIT.md F196 |
 | 2026-12-23 | `pal/data/nightbane-nightlands-classes-a` | 3 `nightbane` classes: `nb-sword-bearer` (printed 19-20), `nb-flint-people` (100-101, which this survey had as 99-100) and `nb-shadow-warlock` (113-114); classes citing this book 0 to 3; applied `--remote` before the merge. The Sword Bearer takes the Nightbane & Guardian ladder by the ruling above. Flint warriors have no O.C.C.: the book edits the core Resistance/Spook Squad package (101), which the app holds for the Nightbane only. A Flint mage keeps the race's 5D6 P.P.E., as no exception is printed. Filed BOOK-INGEST-AUDIT.md F205 |
 | 2026-12-24 | `pal/data/nightbane-nightlands-classes-b` | 2 `nightbane` classes, `nb-hell-rider` (printed 122-123) and `nb-geo-immortal` (125-127), and the Doppleganger Warlord (106-107) as a variant of the held `nb-doppleganger`, beside a standard variant that changes nothing (`~815-`); classes citing this book 3 to 5, gear 19 to 21 (two stubs, `saddle-nb` and `map-making-utensils-nb`, which need stats); applied `--remote` before the merge. The ladders are the ones ruled 2026-12-20. Two misprints were read as the figure they can only be: the Geo-Immortal's "44" near a ley line is +4, and "10 miles (1.6 km)" keeps the miles. The Warlord's bonuses are read as added to the standard Doppleganger's, so its S.D.C. is 140 and its save vs horror factor +6. No app gap was found |
+| 2026-12-24 | `pal/data/nightbane-nightlands-lords-a` | 4 `nightbane` notable NPCs with 14 attacks (`~816-`): King Moloch, Marshall Roosevelt, the Nameless Vagabond and Manfred Lehrne (printed 21-30); notable NPCs citing this book 0 to 4; applied `--remote` before the merge. Production held none of them. An Kai Shung and Jules Bonavide are left out, see *Left for a later ruling*. No app gap was found |
 
 ### What remains
 
