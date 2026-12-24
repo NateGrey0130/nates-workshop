@@ -4,6 +4,8 @@
 
 **Rows citing this book:** classes 9, gear 7, creatures 3
 
+**MOS:** dead-reign-sgp-ex-factory-worker 2 choose 1
+
 Slug `dead-reign-civilization-gone`. Cached from `Dead Reign - Civilization
 Gone.pdf` (the manifest names it `DeadReign-CivilizationGone.pdf`), 66 PDF
 pages, **text layer**. Copyright 2009; the copyright page (printed 2, cache
