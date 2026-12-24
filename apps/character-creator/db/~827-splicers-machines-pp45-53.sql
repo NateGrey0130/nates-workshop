@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~818-splicers-machines-pp45-53.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~827-splicers-machines-pp45-53.sql
 --
 -- Written by scripts/vessel-sql.mjs from 1 worker file(s). Every value
 -- is printable ASCII, every row cites its book, and a Main Body location
@@ -108,4 +108,4 @@ SELECT 'each main body location equals mdc_main_body' AS assertion, count(*) AS 
   WHERE v.slug IN ('hunter-searcher-probe', 'land-dominator', 'popper-mine', 'repair-wagon', 'sentry-tower') AND l.mdc IS NOT NULL AND v.mdc_main_body IS NOT NULL AND l.mdc <> v.mdc_main_body;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~818-splicers-machines-pp45-53.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~827-splicers-machines-pp45-53.sql');
