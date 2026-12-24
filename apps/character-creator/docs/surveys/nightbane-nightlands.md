@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 11 NPCs (the three Nightlords and eight of their avatars); 34 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 17 NPCs (the three Nightlords, eight of their avatars and the six characters of Doom's Harbor); 28 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 11
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 17
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -172,6 +172,16 @@ Two facts from the second Nightlord batch (printed 31-45), neither an app gap
   45 blocks. Lady Niara, a further avatar, has her block in the Devil's City
   section and goes in with that batch.
 
+Two facts from the Doom's Harbor batch (printed 50-59), neither an app gap
+(2026-12-24):
+
+- **Other Reshapers have no row.** The Unknown's block (printed 57) also prints
+  attribute, hit point and P.P.E. dice for the race at large, but no S.D.C.
+  formula. A creature row would need a figure the book does not give, so the
+  dice are kept in his `bonuses_note`.
+- **The Unknown's Horror Factor is printed as a range**, 10 to 14 by shape. The
+  row stores 14, and his `bonuses_note` gives the range.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -267,6 +277,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-nightlands-classes-b` | 2 `nightbane` classes, `nb-hell-rider` (printed 122-123) and `nb-geo-immortal` (125-127), and the Doppleganger Warlord (106-107) as a variant of the held `nb-doppleganger`, beside a standard variant that changes nothing (`~815-`); classes citing this book 3 to 5, gear 19 to 21 (two stubs, `saddle-nb` and `map-making-utensils-nb`, which need stats); applied `--remote` before the merge. The ladders are the ones ruled 2026-12-20. Two misprints were read as the figure they can only be: the Geo-Immortal's "44" near a ley line is +4, and "10 miles (1.6 km)" keeps the miles. The Warlord's bonuses are read as added to the standard Doppleganger's, so its S.D.C. is 140 and its save vs horror factor +6. No app gap was found |
 | 2026-12-24 | `pal/data/nightbane-nightlands-lords-a` | 4 `nightbane` notable NPCs with 14 attacks (`~824-`): King Moloch, Marshall Roosevelt, the Nameless Vagabond and Manfred Lehrne (printed 21-30); notable NPCs citing this book 0 to 4; applied `--remote` before the merge. Production held none of them. An Kai Shung and Jules Bonavide are left out, see *Left for a later ruling*. No app gap was found |
 | 2026-12-24 | `pal/data/nightbane-nightlands-lords-b` | 7 `nightbane` notable NPCs with 21 attacks (`~825-`): Lady Lilith, Janice Hotchkiss, the Ghost Queen, Lord Magog, Martin Horton, Razor Jackson and Kilroy Dietz (printed 31-45); notable NPCs citing this book 4 to 11; applied `--remote` before the merge. Production held none of them: its `lilith` is the *Pantheons of the Megaverse* goddess, a different figure. Dietz's block ends at the top of printed 45, above City-States. No app gap was found |
+| 2026-12-24 | `pal/data/nightbane-nightlands-cities-a` | 6 `nightbane` notable NPCs with 21 attacks (`~841-`): Lord Ashtart, Prince Janus, William Parkus, Countess Velara, The Unknown and Ungash the Wise, all of Doom's Harbor (printed 50-59; Ungash's block ends at the top of 59); notable NPCs citing this book 11 to 17; applied `--remote` before the merge. Production held none of them. No app gap was found |
 
 ### What remains
 
