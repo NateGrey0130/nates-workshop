@@ -9330,7 +9330,9 @@ Heroes Unlimited and Nightbane power to three games; or (c) the tag is cleared,
 which offers the power to every game, Rifts included. **Posture:** documentation
 only; no schema, no data, no code, no new gate. **Evidence:** the two filters and
 the run above; the wizard was not opened. The survey counts 3 Nightbane rows
-among this book's powers; the other two were **not checked** here.
+among this book's powers. The other two are Divination (printed 86, 3 I.S.P.) and
+Mediumship/Clairsentience (printed 87, 4 I.S.P.), both tagged `nightbane` at the
+same prices in production, read 2026-12-23.
 
 **Confidence:** high on the mechanism; low on which option is right.
 **Ongoing cost:** while open, a Beyond the Supernatural character cannot pick a
@@ -9349,9 +9351,10 @@ is not offered it at all, and one that names it pays 2.
 
 Nightbane prints the same split, held as a note on its Hypnotic Suggestion
 price (`apps/character-creator/db/zzzzzzzzzzzzzzzz-f102-per-system-wp-isp.sql`).
-`F184` is the same shape for a skill. Death Trance may be a third case: it is 1
-as a Physical power (printed 78), and the survey reads 2 elsewhere in the book,
-which was **not re-read** for this finding.
+`F184` is the same shape for a skill. Death Trance is a third case: 1 as a
+Physical power (printed 78) and 2 as a Sensitive one (printed 85), stored as 1
+with both prices in `isp_note` by
+`apps/character-creator/db/~807-beyond-the-supernatural-psionic-costs-84-91.sql`.
 
 **Proposal:** none to build now. If wanted, a `category` in the key of
 `psionic_system_costs`, empty for every row held today, read where a pick knows
