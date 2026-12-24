@@ -9394,3 +9394,34 @@ above, read and not driven in a browser.
 **Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
 one more key to carry through a pairing; while declined, the player subtracts
 the figure by hand, as the class tells him.
+
+### F206 - low - a modification fitted to an owned vehicle has no shape, so Endless Dead's vehicle armor, extras and mounted weapons are plain gear that changes nothing on the vehicle
+
+Dead Reign Sourcebook 3: Endless Dead (printed 34-37) prints 25 things to fit to
+a vehicle. Six armor grades add S.D.C. to each side covered, and all but the
+lightest also set an A.R. and cut the top speed by 10% to 35%. Ten extras change range,
+fuel, seating or a piloting penalty. Nine weapons mostly add to a ram.
+`character_vehicles` (`db/schema.sql`, read 2026-12-23) holds an owned
+vehicle's slug, names, current damage by location and notes, and nothing for a
+fitted part. So
+`apps/character-creator/db/~804-dead-reign-endless-dead-vehicle-gear.sql`
+(branch `pal/data/dead-reign-endless-dead-vehicle-gear`) stores them as `gear`
+rows. A character can carry one, and his vehicle's own figures stay as printed
+in its catalog row.
+
+`F176` is the same gap for a carried weapon and `F160` for a suit of armor.
+`F170` is the neighbouring one, a catalog vehicle that is a modified unit of
+another. How many other held books print parts to fit to a vehicle is **not
+measured**.
+
+**Proposal:** none to build now. If wanted, the shape that matches the
+`enchantments` precedent is a JSON list of gear slugs on the
+`character_vehicles` row, shown on the vehicle's card with each part's own
+text. Adding up the A.R., S.D.C. and speed is larger, because the armor is
+fitted per side and no vehicle row or location stands for a side. **Posture:** documentation only;
+no schema, no code, no new gate. **Evidence:** the schema and the data script
+named above, read 2026-12-23; no character was driven in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player writes the fitted parts in the
+vehicle's notes and works out the changed figures by hand.
