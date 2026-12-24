@@ -9633,3 +9633,31 @@ other held creatures print either figure as dice was **not checked**.
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building. **Ongoing cost:** while declined, a G.M. rolls the two figures
 by hand from the notes.
+
+### F214 - low - a spell priced by who casts it has one price, so Through the Glass Darkly's Mirror spells cost any caster but a Mirrormage half what the book says
+
+Through the Glass Darkly (Nightbane World Book Three, printed 71) prints its 19
+Mirror spells at the Mirrormage's price and charges any other caster double. The
+book lets a Mystic learn them from 4th level (printed 12). `spells.ppe` holds one
+number and no key of a class scales it. So
+`apps/character-creator/db/~819-nightbane-through-the-glass-darkly-spells-d.sql`
+stores the Mirrormage's price and puts the double in `ppe_note` (Nate,
+2026-12-20).
+
+A picked spell is saved with `cost` from `spells.ppe` and `cost_note` from
+`ppe_note` (`apps/character-creator/js/wizard-payload.js` and
+`functions/api/character-creator/_lib/power-picks.js`). The sheet's use button
+takes `cost` off the pool, so a Mystic's Man in the Mirror spends 120 and not 240,
+with the note beside it. No class can pick a Mirror spell from a level-gated list
+until one names `mirror` in `magic.spell_traditions_allowed` (`F57`), and none
+does yet. `F204` is the same shape for a psychic power priced by its list.
+
+**Proposal:** none to build now. If wanted, a class key that multiplies the cost
+of one tradition's spells, applied where the two files above write `cost`, and
+set on `nb-mystic` when it is given the `mirror` tradition. **Posture:**
+documentation only; no schema, no data, no code, no new gate. **Evidence:** the
+page, the script and the code above, read 2026-12-24 and not driven in a browser.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building. **Ongoing cost:** while declined, a player who is not a
+Mirrormage reads the note and spends the other half by hand.
