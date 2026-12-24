@@ -9465,3 +9465,31 @@ and the route named above, and the run; not driven in a browser.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while declined, a player
 reads a form's level notes off the catalog row or the book, not off the sheet.
+
+### F208 - low - a class cannot cap its related skills across categories, so the Factory Worker's limit of two Rogue or Physical Electives is only a note
+
+Dead Reign's Factory Worker (printed 91) picks six Electives, and one who grew
+up in a tough city may take up to two of them from Rogue or Physical.
+`skills.occ_related_skills` holds a count, a category list and `minimums`, a
+floor over one category or a union of several. It has no matching ceiling:
+`validateRelatedMinimums` and `relatedFloorStatus` in
+`apps/character-creator/js/categories.js` read floors only, and
+`functions/api/character-creator/_lib/validate-character.js` checks each related
+skill against its category alone (`categoryAllows`), then the floors.
+
+So `apps/character-creator/db/add-dead-reign-factory-worker-class.sql` (branch
+`pal/data/dead-reign-occupations-b`) opens Rogue with the limit in its note, and
+the picker lets all six Electives be Rogue skills.
+
+**Proposal:** `maximums` beside `minimums`, the same `{ count, category }` or
+`{ count, categories }` shape, refused by the server when passed and shown as a
+running total by the picker; then one data script sets it on this class.
+**Posture:** a new key and its readers; no schema. It would refuse a save, so
+characters already built past a cap need a decision. **Evidence:** the functions
+and the script named above, read 2026-12-24; the wizard was not opened. How many
+other classes print such a cap was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it, since this cap also depends on a background the app does not
+record. **Ongoing cost:** while declined, the player and the G.M. keep the limit
+by hand from the note.
