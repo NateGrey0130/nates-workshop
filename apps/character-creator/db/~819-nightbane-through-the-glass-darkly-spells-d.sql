@@ -13,7 +13,8 @@
 -- index (p.71), then two spells printed outside the spell chapter: The Masters' Syrem
 -- (p.93) and The Puppet-Slaves Ritual (p.144, its last lines on p.146; p.145 is art).
 -- Every level and cost in the index agrees with its stat block. Every figure was read
--- off the text layer and checked against 115 dpi renders, folios confirmed on them.
+-- off the text layer and checked against 115 dpi renders of p.71-75, 93 and 144, folios
+-- confirmed on them; p.146 against a 130 dpi crop of the top of its first column.
 -- Mirror spells are named Mirror: <name>, in the tradition mirror, at the Mirrormage's
 -- price; the double cost for every other caster (p.71) is in ppe_note (Nate,
 -- 2026-12-20). The two others keep bare names, tradition NULL, as the Sorcery spells do.
