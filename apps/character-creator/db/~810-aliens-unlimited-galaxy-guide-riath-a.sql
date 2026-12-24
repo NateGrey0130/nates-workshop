@@ -16,7 +16,8 @@
 -- stays as it is. Dagotte and Kilm'aktro are a later batch. Everything is S.D.C.
 -- Hit points and A.R. grow by level and are stored at first level, with the rule in pools_note. No base P.P.E. is printed, so ppe is NULL.
 -- Blade weapons add to punch damage: the damage column holds the printed addition. Both types carry the full list of weapons they
--- may choose from, because the Heretshi block (119-120) takes the Warrior's lists and adds its own.
+-- may choose from, because the Heretshi block (119-120) takes the Warrior's lists and adds its own. Its energy weapons grow from the
+-- front shoulders, occasionally the haunches or head (120), never the Warrior's forearm mounts (117).
 -- The Heretshi block prints no alignment line; the one stored is the Riathenor line on 111. Its Detect Concealment is printed
 -- (10%) without the plus sign and is stored as +10%.
 
@@ -62,10 +63,10 @@ INSERT INTO stat_attacks (owner_kind, owner_slug, name, damage, is_mega_damage, 
 ('creature', 'heretshi', 'Triple Blades (large)', '1D4x10+6', 0, NULL, 'Optional blade pick from level eight; replaces the single or double sword. Added to punch damage; +2 to strike, +1 to parry and disarm. Retractable.', 16),
 ('creature', 'heretshi', 'Plasma Launcher', '5D6', 0, '3000 ft (914 m)', 'Shoulder. +1000 ft (305 m) range at level six. Payload 24 per barrel, regenerates every 12 hours. Double barrel upgrade: 5D6 per single blast or 1D6x10 for both at once, one melee attack. Weapon of choice: it starts with one single barrel weapon on each front shoulder; others may grow on the haunches or head.', 17),
 ('creature', 'heretshi', 'Lightning Thrower', '6D6', 0, '2000 ft (610 m)', 'Shoulder. +600 ft (183 m) range at level six. Payload 20 per barrel, regenerates every 12 hours. Double barrel upgrade: 6D6 per single blast or 2D4x10 for both at once, one melee attack. Weapon of choice.', 18),
-('creature', 'heretshi', 'Heat Blaster', '4D6', 0, '2000 ft (610 m) on the shoulder, 1200 ft (366 m) on the forearm', 'Shoulder or forearm. Unlimited payload. Weapon of choice.', 19),
-('creature', 'heretshi', 'Particle Beam Gun', '6D6', 0, '500 ft (152 m)', 'Forearm. Unlimited payload; each blast is one melee attack. Weapon of choice.', 20),
-('creature', 'heretshi', 'Plasma Ejector', '1D4x10', 0, '1200 ft (366 m)', 'Forearm. Effectively unlimited, but at most three blasts per melee round, each one attack. Weapon of choice.', 21),
-('creature', 'heretshi', 'Laser Gun', '3D6', 0, '2000 ft (610 m)', 'Forearm. Unlimited payload; each blast is one melee attack. Weapon of choice.', 22);
+('creature', 'heretshi', 'Heat Blaster', '4D6', 0, '2000 ft (610 m)', 'Front shoulder, occasionally haunch or head. The range is the shoulder unit''s; none is printed for the haunch or head. Unlimited payload. Weapon of choice.', 19),
+('creature', 'heretshi', 'Particle Beam Gun', '6D6', 0, '500 ft (152 m)', 'Front shoulder, occasionally haunch or head. Unlimited payload; each blast is one melee attack. Weapon of choice.', 20),
+('creature', 'heretshi', 'Plasma Ejector', '1D4x10', 0, '1200 ft (366 m)', 'Front shoulder, occasionally haunch or head. Effectively unlimited, but at most three blasts per melee round, each one attack. Weapon of choice.', 21),
+('creature', 'heretshi', 'Laser Gun', '3D6', 0, '2000 ft (610 m)', 'Front shoulder, occasionally haunch or head. Unlimited payload; each blast is one melee attack. Weapon of choice.', 22);
 
 -- Read the result back. This script asserts its OWN rows and nothing else.
 SELECT 'all 2 creatures are in' AS assertion, count(*) AS got, 2 AS want
