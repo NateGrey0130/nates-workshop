@@ -7814,7 +7814,11 @@ const POOL_TWINS_READ = {
     'dead-reign-extreme-sports', 'dead-reign-fighting-competitor', 'dead-reign-sportsman',
     'dead-reign-automotive-mechanic', 'dead-reign-builder', 'dead-reign-communications-engineer',
     'dead-reign-computer-programmer', 'dead-reign-computer-technician',
-    'dead-reign-construction-worker', 'dead-reign-con-artist'];
+    'dead-reign-construction-worker', 'dead-reign-con-artist',
+    'dead-reign-hit-man', 'dead-reign-professional-thief', 'dead-reign-thug',
+    'dead-reign-engineer', 'dead-reign-entertainer', 'dead-reign-factory-worker',
+    'dead-reign-farmer', 'dead-reign-firefighter', 'dead-reign-housekeeper',
+    'dead-reign-journalist', 'dead-reign-groundskeeper'];
   const barsHumans = restricted.filter((c) => !RACE_OWN_TRAINING.includes(c.id));
   check(`and every restricted O.C.C. keeps the reserved "${RACE_NONE}" for the human case`,
     humanOnly.length === barsHumans.length && humanOnly.every((c) => barsHumans.includes(c)),
