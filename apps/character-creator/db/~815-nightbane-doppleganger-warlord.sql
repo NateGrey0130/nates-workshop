@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- a row, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~810-nightbane-doppleganger-warlord.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~815-nightbane-doppleganger-warlord.sql
 --
 -- A variant and not a second class by Nate's ruling of 2026-12-20. Two variants
 -- are stored, because the wizard asks for a pick: the standard Doppleganger,
@@ -71,4 +71,4 @@ SELECT 'no CR in the stored markdown' AS assertion, count(*) AS got, 0 AS want
   FROM imported_classes WHERE class_id = 'nb-doppleganger' AND instr(markdown, char(13)) > 0;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~810-nightbane-doppleganger-warlord.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~815-nightbane-doppleganger-warlord.sql');
