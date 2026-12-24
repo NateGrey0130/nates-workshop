@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10) and every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144) are in production; the classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-24)
+**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144) and three classes (Acolyte, Channeller, Cybermage) are in production; the Fleshsculptor and Mirrormage, the creatures, the gear and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-24)
 
-**Rows citing this book:** skills 3, spells 80
+**Rows citing this book:** classes 3, gear 6, skills 3, spells 80
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -114,9 +114,9 @@ Spirits 118), 4 skills, 23 creatures, 14 named NPC entries, 22 gear items.
 |---|---|---|---|
 | Sorcerer O.C.C. | 10-11 | reprint of core; held as `nb-sorcerer` | own Sorcerer table |
 | Mystic O.C.C. | 12-13 | reprint with the 4th-level rule change; held as `nb-mystic` | own Mystic table |
-| Acolyte O.C.C. | 13-14 | new, playable | yes |
-| Channeller O.C.C. | 14-16 | new, playable | yes |
-| Cybermage O.C.C. | 17-18 | new; playable with a balance warning | yes |
+| Acolyte O.C.C. | 13-14 | held as `nb-acolyte` | yes |
+| Channeller O.C.C. | 14-16 | held as `nb-channeller` | yes |
+| Cybermage O.C.C. | 17-18 | held as `nb-cybermage`; the book prints a balance warning | yes |
 | Fleshsculptor O.C.C. | 20-21 | new, playable; must be at least a minor psionic | yes |
 | Mirrormage O.C.C. | 21-23 | new, playable | yes |
 | Nemesis R.C.C. | 23-24 | new template; offered for players and NPCs (9) | yes |
@@ -215,6 +215,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-b` | `~803`: 19 of the 37 Fleshsculptor spells, levels 1-5 in index order (64-67), as `Fleshsculptor: <name>` in a new tradition, `fleshsculptor`; spells 22 to 41. Applied `--remote` before the merge. Left for the next batch: levels 6-15 (67-71). Every level and cost in the index (64) agrees with its stat block |
 | 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-sp-c` | `~818`: the last 18 Fleshsculptor spells, levels 6-15 in index order (67-71), as `Fleshsculptor: <name>`; spells 41 to 59. Applied `--remote` before the merge. The tradition is complete at 37. Every level and cost in the index (64) agrees with its stat block |
 | 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-sp-d` | `~819`: the 19 Mirror spells (71-75) as `Mirror: <name>` in a new tradition, `mirror`, at the Mirrormage's price with the double in `ppe_note`; The Masters' Syrem (93) and The Puppet-Slaves Ritual (144) under bare names; spells 59 to 80. Applied `--remote` before the merge. Every level and cost in the index (71) agrees with its stat block. Filed `F214` |
+| 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-cls-a` | `add-nb-acolyte-class`, `add-nb-channeller-class` and `add-nb-cybermage-class`: three O.C.C.s with the 152 ladders, and six gear stubs (television, stereo/CD player, pocket calculator, wristwatch, workshop tools, electrical and mechanical components). Applied `--remote` before the merge. Filed `F220` |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -299,6 +300,27 @@ Nate, 2026-12-20, each taken as this survey recommended:
   Mirror Wall; the heading's spelling is kept.
 - **Rituals**: Amend Reflection, Man in the Mirror and Castle of Oblivion print
   no casting time and hold the chapter's typical 1D4+4 minutes (56).
+
+### Figures the first class batch recorded, for a later ruling
+
+- **Channeller saves** (16): one line gives +1 initiative, +2 vs magic, +6 vs
+  possession, +2 vs horror factor and +1 vs mind control at levels 1, 3, 6, 9, 12
+  and 15. The levels are read as mind control's alone; across the whole line
+  possession would reach +36.
+- **Channeller spells** (15): read as one discovered spell at each level from
+  the second, not one ever. The optional Source table (14-15) is in the class's
+  GM Notes.
+- **Acolyte** (14): the trade of Secondary Skills for psychic powers is a
+  pick-one group, and the matching cut in Secondary Skills is stated, not
+  enforced (`BOOK-INGEST-AUDIT` `F220`).
+- **Cybermage tier** (17): the page names no psychic tier; stored as minor.
+- **Cybermage Principles of Magic**: 70% +2%, "same as the Sorcerer" (11), not
+  the 60% that the skill description (10) gives practitioners of magic.
+- **Cybermage and Fleshsculptor spells** (17): double cost is printed for the
+  three automatic spells and not said of those learned later. The spell rows
+  hold the Fleshsculptor's price, the shape of `F214`.
+- **The Masters' Syrem** (93) and **The Puppet-Slaves Ritual** (144) are on
+  neither class's spell lists, being restricted to their owners.
 
 ### What remains
 

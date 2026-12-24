@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 4 NPCs (King Moloch and three avatars); 41 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 11 NPCs (the three Nightlords and eight of their avatars); 34 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 4
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 11
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -160,6 +160,18 @@ Three facts from the first Nightlord batch (printed 21-30), none an app gap
 - **Lehrne's age is printed as "late forties or early sixties"**, stored as
   printed.
 
+Two facts from the second Nightlord batch (printed 31-45), neither an app gap
+(2026-12-24):
+
+- **Kilroy Dietz's initiative with his ring is printed as "44"** and read as +4:
+  his own is +3, and the ring's Speed Doubler power gives +1 (printed 19). The
+  row stores +3, and his `bonuses_note` carries the ring's figure and the
+  misprint.
+- **Three avatars of Lilith have no row.** Dr. Heidi Zeiss, Luisa Vargas and
+  Susan Weng (printed 37) are described without stats, so they are not among the
+  45 blocks. Lady Niara, a further avatar, has her block in the Devil's City
+  section and goes in with that batch.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -254,6 +266,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/nightbane-nightlands-classes-a` | 3 `nightbane` classes: `nb-sword-bearer` (printed 19-20), `nb-flint-people` (100-101, which this survey had as 99-100) and `nb-shadow-warlock` (113-114); classes citing this book 0 to 3; applied `--remote` before the merge. The Sword Bearer takes the Nightbane & Guardian ladder by the ruling above. Flint warriors have no O.C.C.: the book edits the core Resistance/Spook Squad package (101), which the app holds for the Nightbane only. A Flint mage keeps the race's 5D6 P.P.E., as no exception is printed. Filed BOOK-INGEST-AUDIT.md F205 |
 | 2026-12-24 | `pal/data/nightbane-nightlands-classes-b` | 2 `nightbane` classes, `nb-hell-rider` (printed 122-123) and `nb-geo-immortal` (125-127), and the Doppleganger Warlord (106-107) as a variant of the held `nb-doppleganger`, beside a standard variant that changes nothing (`~815-`); classes citing this book 3 to 5, gear 19 to 21 (two stubs, `saddle-nb` and `map-making-utensils-nb`, which need stats); applied `--remote` before the merge. The ladders are the ones ruled 2026-12-20. Two misprints were read as the figure they can only be: the Geo-Immortal's "44" near a ley line is +4, and "10 miles (1.6 km)" keeps the miles. The Warlord's bonuses are read as added to the standard Doppleganger's, so its S.D.C. is 140 and its save vs horror factor +6. No app gap was found |
 | 2026-12-24 | `pal/data/nightbane-nightlands-lords-a` | 4 `nightbane` notable NPCs with 14 attacks (`~824-`): King Moloch, Marshall Roosevelt, the Nameless Vagabond and Manfred Lehrne (printed 21-30); notable NPCs citing this book 0 to 4; applied `--remote` before the merge. Production held none of them. An Kai Shung and Jules Bonavide are left out, see *Left for a later ruling*. No app gap was found |
+| 2026-12-24 | `pal/data/nightbane-nightlands-lords-b` | 7 `nightbane` notable NPCs with 21 attacks (`~825-`): Lady Lilith, Janice Hotchkiss, the Ghost Queen, Lord Magog, Martin Horton, Razor Jackson and Kilroy Dietz (printed 31-45); notable NPCs citing this book 4 to 11; applied `--remote` before the merge. Production held none of them: its `lilith` is the *Pantheons of the Megaverse* goddess, a different figure. Dietz's block ends at the top of printed 45, above City-States. No app gap was found |
 
 ### What remains
 
