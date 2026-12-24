@@ -9795,3 +9795,27 @@ price was **not checked**.
 
 **Confidence:** high on the mechanism; low on whether one class is worth it.
 **Ongoing cost:** while declined, the player and the G.M. make the swap by hand.
+
+### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
+
+Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
+take one psychic power in place of one Secondary Skill at creation, up to all
+six. `apps/character-creator/db/add-nb-acolyte-class.sql` stores the trade as a
+pick-one group whose options carry the powers. An option can carry
+`related_skills_count` (`F24`), which `apps/character-creator/js/abilities.js`
+folds into the composed class. `grep secondary_skills_count` over
+`apps/character-creator/js/`, 2026-12-24, finds that key only in `parser.js`, on
+a class variant and never on an ability. So a character with six powers is still offered six Secondary Skills, and
+each option's text tells the player how many to take. The same page lets a new
+power replace a new related skill at levels 3, 6, 9 and 12; that is prose too.
+
+**Proposal:** none to build now. If wanted, a `secondary_skills_count` on an
+ability, folded beside `related_skills_count` in the same function, validated in
+`apps/character-creator/js/parser.js`, and one `fix-` script that sets it on the
+seven options. **Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the page and the code above, read 2026-12-24; the wizard was not
+opened. How many other classes print such a trade was **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether one
+class is worth it. **Ongoing cost:** while declined, the player leaves the traded
+picks empty by hand.
