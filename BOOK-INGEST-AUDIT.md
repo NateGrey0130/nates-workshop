@@ -9376,3 +9376,34 @@ above, read and not driven in a browser.
 **Confidence:** high on the mechanism; the count is a floor. **Ongoing cost:**
 one more key to carry through a pairing; while declined, the player subtracts
 the figure by hand, as the class tells him.
+
+### F206 - low - a race variant's skill counts do not reach the paired occupation, so Dead Reign's Human Predators are still offered the Electives and Secondary skills their book takes away
+
+In the Face of Death (printed 148-151) gives seven villain archetypes of the
+Survivor a fixed skill list in place of the occupation's Elective and Secondary
+skills. The Survivor is a race here and its occupation a separate class, so
+`apps/character-creator/db/fix-dead-reign-survivor-human-predators.sql`
+(branch `pal/data/dead-reign-in-the-face-of-death-villains`) stores the seven as
+variants that add the list and set `related_skills_count: 0` and
+`secondary_skills_count: 0`.
+
+The added skills arrive and the two counts do nothing. `applyVariant`
+(`apps/character-creator/js/parser.js`) moves a count only on a block the class
+itself has, and the Survivor has neither; `combineClasses`
+(`apps/character-creator/js/combine.js`) then takes both blocks from the
+occupation. Run through `composeClass` on 2026-12-23 with the Con Artist, all
+seven came out with 7 related and 5 secondary picks, the same as the plain
+Survivor. `pairing_counts` does trim a pairing, but it is a class key and not in
+`VARIANT_OVERRIDES`, so it would cut the plain Survivor too. A restriction on
+the class tells the player to take none of those picks.
+
+**Proposal:** add `pairing_counts` to `VARIANT_OVERRIDES`, with its validation
+run on a variant's copy, then one data script giving the seven variants
+`{ related: { cap: 0 }, secondary: { cap: 0 } }`. It trims creation counts only,
+so an occupation's later `schedule` picks would still arrive. **Posture:** one
+key on an existing list; no schema, no new gate. **Evidence:** the `composeClass`
+run above; the wizard was not opened. How many other race variants want this was
+**not checked**.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while declined, the
+player leaves the picks empty by hand, as the class tells him.
