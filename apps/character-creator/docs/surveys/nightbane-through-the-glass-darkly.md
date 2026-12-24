@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10) the 22 Sorcery spells (56-63) and all 37 Fleshsculptor spells (64-71) are in production; the Mirror spells, classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-24)
+**Status:** `importing` — the skills batch (printed 9-10) and every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144) are in production; the classes, creatures, gear and NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-24)
 
-**Rows citing this book:** skills 3, spells 59
+**Rows citing this book:** skills 3, spells 80
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -181,7 +181,7 @@ rituals with no mechanics; organisations and sites (lore).
 ## Gaps to file
 
 - Mirror magic's price depends on the caster's class (double for non-Mirrormages):
-  `spells.ppe` holds one number.
+  `spells.ppe` holds one number. Filed 2026-12-24 as `BOOK-INGEST-AUDIT` `F214`.
 - A tradition restricted to one class (Fleshsculptor magic): **no gap**, read
   2026-12-23. A level-gated pick reaches a tradition's spells only where the class
   names it in `magic.spell_traditions_allowed` (`BOOK-INGEST-AUDIT` `F57`), so
@@ -214,6 +214,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-a` | `~781`: the 22 Sorcery spells (56-63), levels 1-15. 21 bare names, `tradition` empty as on the core book's own spells; Create Zombie is `Nightbane: Create Zombie`. Every level and cost in the index (56) agrees with its stat block |
 | 2026-12-23 | `pal/data/nightbane-through-the-glass-darkly-sp-b` | `~803`: 19 of the 37 Fleshsculptor spells, levels 1-5 in index order (64-67), as `Fleshsculptor: <name>` in a new tradition, `fleshsculptor`; spells 22 to 41. Applied `--remote` before the merge. Left for the next batch: levels 6-15 (67-71). Every level and cost in the index (64) agrees with its stat block |
 | 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-sp-c` | `~818`: the last 18 Fleshsculptor spells, levels 6-15 in index order (67-71), as `Fleshsculptor: <name>`; spells 41 to 59. Applied `--remote` before the merge. The tradition is complete at 37. Every level and cost in the index (64) agrees with its stat block |
+| 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-sp-d` | `~819`: the 19 Mirror spells (71-75) as `Mirror: <name>` in a new tradition, `mirror`, at the Mirrormage's price with the double in `ppe_note`; The Masters' Syrem (93) and The Puppet-Slaves Ritual (144) under bare names; spells 59 to 80. Applied `--remote` before the merge. Every level and cost in the index (71) agrees with its stat block. Filed `F214` |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -278,6 +279,26 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **Rituals**: 5 of the 6 print no casting time of their own; they hold the
   chapter's typical 1D4+4 minutes (56). Reconstructive Restoration prints twelve
   hours.
+
+### Figures the Mirror spells batch recorded, for a later ruling
+
+- **Making Clear the Unseen Spirits** (118) is not a row. It is a sample ritual
+  with no level, range, duration, saving throw or P.P.E. line, so the book's 81
+  spells of the inventory are 80 rows.
+- **The Puppet-Slaves Ritual** (144, ending on 146) is called a 7th or 8th level
+  spell. The row holds 7, `variant_note` says so, and the saving throw is empty
+  because none is printed.
+- **Hidden Reflection** (74) prints the second band of its aftereffects table as
+  76-30; the row reads 16-30, the only band that fits, and `variant_note` says
+  so.
+- **Castle of Oblivion** (75) loses 15 of its 300 P.P.E. for good
+  (`ppe_permanent`). The book does not say whether the 15 doubles for another
+  caster.
+- **Draw Upon the Mirrorwall** (73) costs 10, plus 1D6 for each later use within
+  12 hours: `ppe` holds 10 and `ppe_note` the schedule. The index (71) spells it
+  Mirror Wall; the heading's spelling is kept.
+- **Rituals**: Amend Reflection, Man in the Mirror and Castle of Oblivion print
+  no casting time and hold the chapter's typical 1D4+4 minutes (56).
 
 ### What remains
 
