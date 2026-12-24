@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24); the rest of the extraction plan follows. (surveyed 2026-12-20)
+**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks; the rest of the extraction plan follows. (surveyed 2026-12-20)
 
-**Rows citing this book:** creatures 15
+**Rows citing this book:** creatures 19
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -325,6 +325,20 @@ Facts for a later ruling; what was stored is named for each.
 - **Bontu A.R. and Horror Factor** (125-126): dice, 2D4+7 and 1D6+6. The low
   ends, 9 and 7, are stored with the dice in `pools_note`
   (`BOOK-INGEST-AUDIT` F213).
+- **Gari-Goma electric shock** (127): the Weapons line prints 1D4 or 1D6
+  without saying when each applies. 1D4 is stored with the 1D6 in the note.
+- **Gorgons** (129-130): each pint lost is 10% or 12% of the victim's hit
+  points; the range is stored. The four typical alignments add up to 95%.
+- **Gorgons** against the held Palladium Fantasy and Dyval rows of that name:
+  different creatures, so this one's slug is `gorgons-galaxy-guide` and the
+  held rows are untouched.
+- **Void Whales length** (131-132): the text puts a typical adult at 400 to
+  500 feet, the block at 1D4x100 feet. The block is stored.
+- **Void Whales ages** (131-132): the attributes and size are printed for
+  Juvenile, Mature Adult and Elder, the S.D.C. for Young, Young Adult and
+  Elder. The Young Adult figure is stored as the mature adult's.
+- **Void Whales attacks** (132-133): the damages are a juvenile's, doubled for
+  an adult and tripled for an elder. The doubled figures are stored.
 
 ## Not verified
 
@@ -344,3 +358,4 @@ Facts for a later ruling; what was stored is named for each.
 | 2026-12-23 | `pal/data/aliens-unlimited-galaxy-guide-races-b` | `~809-aliens-unlimited-galaxy-guide-races-b.sql`: 3 `creatures` rows, `heroes-unlimited`, S.D.C., `playable` 1, `category` `alien`, no `stat_attacks`: Perola, Toke Tuul and Mull Tiaii Fassinae, stat blocks read off renders of printed 71, 72, 85, 86, 108 and 109, which takes the book to 9 rows. Pools that grow by level are stored at first level with the rule in `pools_note`; race gear is prose in `description`, and the kisentite knife and the Tully Guard robot (86-87) wait for the gear batches. No new gap: `BOOK-INGEST-AUDIT` F175 and F169 cover them. Applied `--remote` before the merge. |
 | 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-riath-a` | `~810-aliens-unlimited-galaxy-guide-riath-a.sql`: 2 `creatures` rows and 41 `stat_attacks`, `heroes-unlimited`, S.D.C., `playable` 0, `category` `alien`: Riathenor Warrior (18 attacks) and Heretshi (23), stat blocks, weapons and spells read off renders of printed 111, 112 and 115-120, which takes the book to 11 rows. The held Riathenors row is unchanged. Hit points and A.R. are stored at first level with the rule in `pools_note`. A second reader's one correction, the Heretshi weapon mounts, is in. No new gap: `BOOK-INGEST-AUDIT` F169 covers the pools that grow. Applied `--remote` before the merge. |
 | 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-riath-b` | `~816-aliens-unlimited-galaxy-guide-riath-b.sql`: 4 `creatures` rows and 42 `stat_attacks`, `heroes-unlimited`, S.D.C., `playable` 0: Dagotte (20 attacks) and Kilm'aktro (18), `category` `alien`; Asteropids (4), `monster`; Bontu (none printed), `animal`. Read off renders of printed 120 and 122-126 (121 is art), which takes the book to 15 rows and completes the four Riathenor types; the held Riathenors row is unchanged. Hit points and A.R. that grow by level are stored at first level with the rule in `pools_note` (`BOOK-INGEST-AUDIT` F169). New gap: F213, a rolled A.R. or Horror Factor. Applied `--remote` before the merge. |
+| 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-monsters` | `~827-aliens-unlimited-galaxy-guide-monsters.sql`: 4 `creatures` rows and 12 `stat_attacks`, `heroes-unlimited`, S.D.C., `playable` 0: Gari-Goma (2 attacks, `entity`), Gammorites (none printed, `alien`), Gorgons (4, `alien`) and Void Whales (6, `monster`). Read off renders of printed 126-133, which takes the book to 19 rows and completes its race and creature stat blocks. The Void Whales are one row, the mature adult, with the juvenile and elder figures in `pools_note`. Hit points that grow by level are stored at first level with the rule in `pools_note`. No new gap: `BOOK-INGEST-AUDIT` F169 covers the pools that grow. Applied `--remote` before the merge. |
