@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 17 NPCs (the three Nightlords, eight of their avatars and the six characters of Doom's Harbor); 28 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-24)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 24 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor and the seven of Devil's City); 21 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 17
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 24
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -182,6 +182,20 @@ Two facts from the Doom's Harbor batch (printed 50-59), neither an app gap
 - **The Unknown's Horror Factor is printed as a range**, 10 to 14 by shape. The
   row stores 14, and his `bonuses_note` gives the range.
 
+Four facts from the Devil's City batch (printed 63-73), none an app gap
+(2026-12-25):
+
+- **Lady Niara's armor is printed twice** (64): A.R. 16 and 300 S.D.C. in her
+  description, A.R. 19 and 600 S.D.C. on the body armor line. Neither is stored
+  as a figure; her `weapons_and_equipment` gives both.
+- **Lady Niara's roll and pull punch is printed as "44"** (64) and read as +4,
+  as with Kilroy Dietz. Her `bonuses_note` says so.
+- **Helldancer's dimensional teleport is printed as 90%** beside a formula, 40%
+  +5% per level, that gives 80% at 8th level (68). The printed total is kept,
+  and the row states both.
+- **Angel Sun and Wong Chi print no attacks per melee, damage or combat
+  bonuses** (70-73). Their `combat` is empty and they have no attack rows.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -278,6 +292,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-nightlands-lords-a` | 4 `nightbane` notable NPCs with 14 attacks (`~824-`): King Moloch, Marshall Roosevelt, the Nameless Vagabond and Manfred Lehrne (printed 21-30); notable NPCs citing this book 0 to 4; applied `--remote` before the merge. Production held none of them. An Kai Shung and Jules Bonavide are left out, see *Left for a later ruling*. No app gap was found |
 | 2026-12-24 | `pal/data/nightbane-nightlands-lords-b` | 7 `nightbane` notable NPCs with 21 attacks (`~825-`): Lady Lilith, Janice Hotchkiss, the Ghost Queen, Lord Magog, Martin Horton, Razor Jackson and Kilroy Dietz (printed 31-45); notable NPCs citing this book 4 to 11; applied `--remote` before the merge. Production held none of them: its `lilith` is the *Pantheons of the Megaverse* goddess, a different figure. Dietz's block ends at the top of printed 45, above City-States. No app gap was found |
 | 2026-12-24 | `pal/data/nightbane-nightlands-cities-a` | 6 `nightbane` notable NPCs with 21 attacks (`~847-`): Lord Ashtart, Prince Janus, William Parkus, Countess Velara, The Unknown and Ungash the Wise, all of Doom's Harbor (printed 50-59; Ungash's block ends at the top of 59); notable NPCs citing this book 11 to 17; applied `--remote` before the merge. Production held none of them. No app gap was found |
+| 2026-12-25 | `pal/data/nightbane-nightlands-cities-b` | 7 `nightbane` notable NPCs with 17 attacks (`~850-`): Lady Niara, Delilah Blanchard, Lord Foulseed, Helldancer, Linda West, Angel Sun and Wong Chi, all of Devil's City (printed 63-73); notable NPCs citing this book 17 to 24; applied `--remote` before the merge. Production held none of them. No app gap was found |
 
 ### What remains
 
