@@ -3963,7 +3963,7 @@ function insanityHtml(system, canWrite) {
     ${canWrite ? `<div class="rowline">
       <select id="insanity-table" aria-label="Insanity table">${Object.entries(set.tables).filter(([, t]) => !t.part)
         .map(([k, t]) => `<option value="${escHtml(k)}">${escHtml(t.label)}</option>`).join('')}</select>
-      <button class="btn" onclick="rollInsanityToNotes()">Roll insanity</button>
+      <button class="btn btn-sm" onclick="rollInsanityToNotes()">Roll insanity</button>
     </div>
     <p class="small" id="insanity-out" role="status"></p>` : ''}
     <details class="play-sec"><summary>Insanity: triggers, cures and addiction</summary>
