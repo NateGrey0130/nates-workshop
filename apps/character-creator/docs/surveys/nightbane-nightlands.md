@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 34 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, and the Warcamp's three leaders); 11 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 39 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, the Warcamp's three leaders, the two of Mu-Talan and the three of the Atlantis Foundation) and the first 3 creatures; 6 NPC blocks and 16 creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 34
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 39, creatures 3
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -222,6 +222,20 @@ gap (2026-12-25):
 - **Ursus's power punch is printed as counting as two melees** (97), where the
   other Nightbane blocks say two attacks. The attack's note keeps the wording.
 
+Four facts from the Mu-Talan, Atlantis Foundation and minions batch (printed
+101-111), none an app gap (2026-12-25):
+
+- **The Great Hound's S.D.C. is damaged in the ink** (109): it is read as
+  4D6x10+340, the one expression it can be.
+- **The Living Chariot's shape change is printed two ways** (110): 1D4 melee
+  rounds, glossed as 15 to 60 minutes. Four melee rounds are 60 seconds, so the
+  rounds are stored and the row says so.
+- **The Great Hound's giant Darkblade sword does 6D6** (109). It is not one of
+  the eight weapons on the list (78), so the attack stores the printed figure.
+- **Four of the five NPCs print no combat bonuses** (101-105): Xateca, Henessy,
+  O'Riley and McDougall. Xateca prints no attacks per melee either, so his
+  `combat` is empty. Only Albert Vraj prints hand to hand damage.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -321,6 +335,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-nightlands-cities-b` | 7 `nightbane` notable NPCs with 17 attacks (`~850-`): Lady Niara, Delilah Blanchard, Lord Foulseed, Helldancer, Linda West, Angel Sun and Wong Chi, all of Devil's City (printed 63-73); notable NPCs citing this book 17 to 24; applied `--remote` before the merge. Production held none of them. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-cities-c` | 6 `nightbane` notable NPCs with 23 attacks (`~871-`): Burger-Face, Falcon Red, Colonel Hugh Forrest, The Eliminator and Xavier Flint of Typhoon, and Robert the Norman of Jagged Tooth (printed 79-88); notable NPCs citing this book 24 to 30; applied `--remote` before the merge. Production held none of them. Walker Dark is introduced on 88 but his block is on 89, so he goes in with the next batch. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-towns-a` | 4 `nightbane` notable NPCs with 24 attacks (`~883-`): Walker Dark of Jagged Tooth, and Harry Wolfe, White Eagle and Ursus the Titan of the Warcamp (printed 88-97; 98 is the history of Mu-Talan, with no block); notable NPCs citing this book 30 to 34; applied `--remote` before the merge. Production held none of them. No app gap was found |
+| 2026-12-25 | `pal/data/nightbane-nightlands-towns-b` | 5 `nightbane` notable NPCs with 3 attacks (`~889-`): Xateca and Albert Vraj of Mu-Talan, and Richard Henessy, Dr. Daniel O'Riley and Capt. Angus McDougall of the Atlantis Foundation (printed 101-105); and 3 `nightbane` creatures with 7 attacks: Flesh Lamprey, Great Hound and Living Chariot (107-111); notable NPCs citing this book 34 to 39, creatures 0 to 3; applied `--remote` before the merge. Production held none of the five people. It held the three creatures only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. No app gap was found |
 
 ### What remains
 
