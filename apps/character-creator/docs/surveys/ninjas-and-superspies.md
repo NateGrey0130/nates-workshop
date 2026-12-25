@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the 38 skill programs and the first 3 of the 16 O.C.C.s, the Dedicated and Worldly Martial Artists and the Cyber Agent, are in (2026-12-25); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 132, vehicles 1, skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
+**Rows citing this book:** classes 3, gear 132, vehicles 1, skills 40, skill_system_bases 88, martial_art_powers 49, martial_art_forms 37, named_skill_programs 38
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -493,7 +493,7 @@ unverified). **None** of Chi Mastery, Techniques or Special Katas. None of the
 
 The mechanism exists (`skills.mos`, `validateMos`, `characters.mos`, migration
 031; HU's education levels are `hu-edu-*` class rows using it). No row carries
-any N&S program.
+any N&S program. Closed 2026-12-25 by `~882`, as `named_skill_programs` rows.
 
 ### gear: 356 entries — reuse 311, missing 45
 
@@ -575,9 +575,9 @@ Base Hand's two optional digits.
    form rows, and own rows for the ten Rifts-held forms (Q2). Each with its
    15-level table, bonuses, years and power categories.
 4. **Martial Art Powers**: 49 rows, once G5 gives them a home.
-5. **Skill programs**: 38, once G3 settles where they live.
+5. **Skill programs**: done 2026-12-25, 38 rows (`~882`).
 6. **Classes**: the 16 stat blocks, after 2-5, since each class names programs
-   by kind and forms by list.
+   by kind and forms by list. 3 of 16 in, 2026-12-25 (`add-ns-*-class.sql`).
 7. **Gear**: done 2026-12-24, 35 rows (`~830`); still open, tag the 318 reused rows'
    systems if the picker filters by system.
 8. **Cybernetics**: done 2026-12-25, 97 rows (`~848`, `~857`, `~866`).
@@ -618,7 +618,8 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
 3. **G3 — skill programs inside the O.C.C.** Programs counted by kind (p47-55),
    named skills across categories with per-program bonuses, best bonus wins on
    duplicates (p26). `skills.mos` is the nearest mechanism; the HU survey's
-   G2-G4 apply again. 38 programs.
+   G2-G4 apply again. 38 programs. Closed 2026-12-25: the programs are in
+   (`~882`), and a class counts them by kind in `skills.program_picks`.
 4. **G4 — Chi.** A pool from adjusted P.E. + form bonus x at most one
    multiplier, sleep and meditation recovery, positive/negative polarity and
    Chi combat (p16, p118). No field holds it.
@@ -701,8 +702,29 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/ninjas-and-superspies-cyber-a` | `~848-ninjas-and-superspies-cyber-a.sql`: 23 `gear` rows, category `cybernetics` (p.65-68): 6 basic eye replacements, 10 eye augmentation options and 7 basic hand replacements, this book's first cybernetics, `gear` 35 to 58 for this book; no held bionic row touched; applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/ninjas-and-superspies-cyber-b` | `~857-ninjas-and-superspies-cyber-b.sql`: 33 `gear` rows, category `cybernetics` (p.68-69): basic hands 8 and 9 with the Base Hand's 2 optional digits, 17 hand augmentation options, 3 basic arms, 5 arm augmentation options and 4 basic feet and legs, `gear` 58 to 91 for this book; no held bionic row touched; F227 filed; applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/ninjas-and-superspies-cyber-c` | `~866-ninjas-and-superspies-cyber-c.sql`: 41 `gear` rows, category `cybernetics` (p.70-73): 7 leg and foot augmentation options, 7 disguises, 18 implants, 5 On-Body Computer options and 4 implant augmentation options, the last of the cybernetics, `gear` 91 to 132 for this book; no held bionic row touched; F227 widened; applied `--remote` before the merge |
+| 2026-12-25 | `pal/data/ninjas-and-superspies-classes-a` | `~882-ninjas-and-superspies-skill-programs.sql`: 38 `named_skill_programs` rows (p.26-35), gizmoteer 10, medical 2, espionage 7, military 8, basic 11, with 7 new `skills` languages and 8 `skill_system_bases` rows for held ones (p.45); `add-ns-dedicated-martial-artist-class.sql`, `add-ns-worldly-martial-artist-class.sql` and `add-ns-cyber-agent-class.sql`: this book's first 3 classes (p.47-49), 0 to 3 of 16; F235 and F236 filed; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the skill programs of `~882` and the three classes of
+`pal/data/ninjas-and-superspies-classes-a` disagree with the book or stay
+unclear**, stored as printed unless a line says otherwise, for a later ruling:
+
+- The Language program gives five languages (p.35); the skill's own entry says
+  three to a program (p.45). The row holds five.
+- The program list on p.26 leaves out the medical Cybernetic program that p.32
+  describes. It is in, so there are 38 programs and not 37.
+- Oriental Studies gives three "Oriental cultural skills" (p.35) and the book
+  lists none as such. The six offered were chosen from the descriptions on
+  p.38-39.
+- The Dedicated Martial Artist's experience table ends level 4 at 16,800 and
+  starts level 5 at 16,001 (p.21-22). The class starts level 5 at 16,001.
+- The Cyber Agent's starting age is 20+2D4 with a printed range of 22 to 28
+  (p.49); the text keeps the dice.
+- No percentage is printed for speaking or reading the native language. The
+  three classes hold 98%, as the Beyond the Supernatural educations do.
+- What a program gives besides skills is in its row's note:
+  `BOOK-INGEST-AUDIT.md` `F235` and `F236`.
 
 **Where the 41 cybernetics of `~866` disagree with the book or stay
 unclear**, stored as printed unless a line says otherwise, for a later ruling:
