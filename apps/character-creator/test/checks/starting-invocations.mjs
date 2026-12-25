@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { SPELL_FORMS, FORM_LABELS, startingDiceErrors, rollStartingDice, startingRollsProblem, settleStartingRolls,
          withStartingRolls, startingForms } from '../../js/starting-invocations.js';
 import { parseClassMarkdown, combineClasses } from '../../js/parser.js';
-import { startingGroups } from '../../js/leveling.js';
+import { startingGroups, startingPicksFor } from '../../js/leveling.js';
 import { generateNpc, NpcGap } from '../../js/npc-generate.js';
 import { powersPayload } from '../../js/wizard-payload.js';
 import { S as wizardS, freshState } from '../../js/wizard-state.js';
@@ -158,6 +158,75 @@ section('Starting invocations rolled per spell level (BTS pp.99-100)');
   let gap = null;
   try { generateNpc({ cls }); } catch (e) { gap = e; }
   check('the NPC generator refuses the class by name', gap instanceof NpcGap && gap.code === 'spells_starting_dice', String(gap));
+
+  // ── the picker's markup ──
+  // The Powers step's own functions, cut out of app.js and run on the wizard's
+  // state, because app.js itself needs a page.
+  const app = readFileSync(appPath('app.js'), 'utf8').replace(/\r\n/g, '\n');
+  const cut = (head) => { const from = app.indexOf(`\n${head}`);
+    return from < 0 ? null : app.slice(from + 1, app.indexOf('\n}', from) + 2); };
+  const cuts = ['function spellGroupRows(', 'function powerRows(', 'function spellLevelRows(', 'function spellFormPick(',
+    'function tieredStartHtml(', 'function startingSpellHtml(', 'function powerList(', 'function togglePower(',
+    "$('app').addEventListener('change', "].map(cut);
+  check('the picker can be cut out of app.js', cuts.every(Boolean), json(cuts.map((c) => !!c)));
+  const drawnBy = (state, use) => {
+    const did = [];
+    let onChange = null;
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const outside = { S: wizardS, esc, escHtml: esc, escJs: esc, startingGroups, startingPicksFor,
+      SpellTraditions: { partition: (rows) => ({ general: rows, traditions: [] }), slugOf: () => '', listTitle: () => 'Spells', noun: () => 'spells' },
+      Picker: { filter: (rows) => rows, match: () => true, inputHtml: () => '' },
+      inSystem: () => true, spellTraditionAllowed: () => true, grantedSpellHtml: () => '', misfiledSpellNote: () => '',
+      render: () => did.push('render'), queueDraftSave: () => did.push('draft'),
+      $: () => ({ addEventListener: (type, fn) => { onChange = fn; } }) };
+    try {
+      Object.assign(wizardS, freshState(), { spellCatalog: catalog }, state);
+      const made = new Function(...Object.keys(outside), `${cuts.map((c) => (c.startsWith('function') ? c : `${c});`)).join('\n')}
+        return { html: startingSpellHtml };`)(...Object.values(outside));
+      return use({ html: made.html, did, change: (dataset, value) => onChange({ target: { dataset, value } }) });
+    } finally { Object.assign(wizardS, freshState()); }
+  };
+  // [the group a row is in, its name, the form chosen under it], for every row
+  // that has a select.
+  const formsAsked = (html) => [...html.matchAll(/data-kind="[^"]*" data-name="([^"]*)"(?: data-gi="(\d+)")?>(?:(?!<label)[\s\S])*?<\/label><div class="form-pick">([\s\S]*?)<\/div>/g)]
+    .map((m) => [m[2] ?? null, m[1], /data-act="spell-form" data-name="([^"]*)"/.exec(m[3])?.[1] === m[1]
+      ? /<option value="(\w+)" selected>/.exec(m[3])?.[1] : 'not its own']);
+  const selects = (html) => (html.match(/<select /g) || []).length;
+  const build = { cls: rolled, spellGroups: { 0: ['A1', 'B1'], 1: [], 2: ['D1'] }, spellForms: { B1: 'ritual', D1: 'ritual' } };
+  const page = drawnBy(build, (p) => p.html());
+  check('spell or ritual is asked under each chosen row, with the form it holds, and never of one known as both',
+    selects(page) === 2 && json(formsAsked(page)) === '[["0","A1","spell"],["0","B1","ritual"]]', json([selects(page), formsAsked(page)]));
+  check('and each select says which invocation it is for',
+    json([...page.matchAll(/<select [^>]*aria-label="([^"]*)"/g)].map((m) => m[1])) === '["Known as a (A1)","Known as a (B1)"]',
+    json(page.match(/<select [^>]*>/g)));
+  const offered = [...page.matchAll(/data-act="power"[^>]*data-name="([^"]*)" data-gi="(\d+)"/g)].map((m) => m[2] + m[1]).sort().join();
+  check('a name chosen in one group is not offered in another, so no pick is spent twice',
+    offered === '0A1,0B1,0C1,0E1,1A2,1B2,2A2,2B2,2C1,2D1,2E1', offered);
+  const words = page.replace(/<[^>]+>/g, ' ').replace(/&mdash;/g, '—').replace(/\s+/g, ' ');
+  check('the captions give each count as rolled, its die, and what is known both ways',
+    ['Spells — 3/6 (arcane magic · rolled for each spell level)', '3 spells from level 1, rolled on 1D6 — 2/3',
+     '1 spell from level 2, rolled on 1D4 — 0/1', '2 spells from levels 1, 2, each known as spell and ritual, rolled on 2D4 — 1/2']
+      .every((t) => words.includes(t)), words.slice(0, 700));
+  const lone = drawnBy({ cls: withStartingRolls({ magic: { type: 'arcane', spells_starting_dice: { levels: { 1: '1d6' } }, spells_per_level: 0 } },
+    { levels: { 1: 2 } }), spells: ['A1'] }, (p) => p.html());
+  check('a class that rolls one group is asked the same from its flat list', json(formsAsked(lone)) === '[[null,"A1","spell"]]'
+    && selects(lone) === 1, json(formsAsked(lone)));
+  const ordinary = drawnBy({ cls: { magic: { ...plain.magic, type: 'spell' } }, spells: ['A1'] }, (p) => p.html());
+  check('a class whose picks are counted has no select and no word of a roll', ordinary.includes('checked')
+    && !ordinary.includes('form-pick') && selects(ordinary) === 0 && !/rolled/i.test(ordinary), ordinary.slice(0, 400));
+  const changed = drawnBy(build, (p) => { p.change({ act: 'spell-form', name: 'A1' }, 'ritual'); return json([wizardS.spellForms, p.did]); });
+  check('a change is held and the draft saved, with no redraw to take the focus',
+    changed === '[{"B1":"ritual","D1":"ritual","A1":"ritual"},["draft"]]', changed);
+  const again = drawnBy(build, (p) => { const at = { act: 'power', kind: 'spell-start', name: 'B1', gi: '0' };
+    p.change(at); p.change(at); return json(formsAsked(p.html())); });
+  check('an invocation taken off and chosen again is a spell again', again === '[["0","A1","spell"],["0","B1","spell"]]', again);
+
+  // The label sits under the name: a row's checkbox and its gap, and no more.
+  const css = readFileSync(appPath('styles.css'), 'utf8');
+  const pad = /\.form-pick \{ padding: (\d+)px 0 \d+px (\d+)px;/.exec(css);
+  const rowGap = /\.chkrow, \.mc-item \{[^}]*gap: (\d+)px/.exec(css);
+  check('the choice lines up with the name above it, clear of it by the focus ring',
+    !!pad && !!rowGap && +pad[2] === 13 + +rowGap[1] && +pad[1] >= 3, json([pad?.[0], rowGap?.[1]]));
 
   // ── the sheet ──
   const sheet = readFileSync(appPath('sheet.js'), 'utf8');

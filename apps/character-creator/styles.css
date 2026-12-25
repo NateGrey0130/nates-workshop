@@ -730,8 +730,9 @@ button.chkrow, button.mc-item {
   background: transparent; border: 0; color: inherit;
   font-family: inherit;
 }
-/* The spell-or-ritual choice under a chosen invocation, lined up with its name. */
-.form-pick { padding: 0 0 6px 24px; font-size: 12px; color: var(--text-muted); }
+/* The spell-or-ritual choice under a chosen invocation, lined up with its name:
+   a row's 13px checkbox and 7px gap. The top keeps the focus ring off the row. */
+.form-pick { padding: 4px 0 6px 20px; font-size: 12px; color: var(--text-muted); }
 .form-pick select { width: auto; margin-left: 4px; }
 .attr-note { font-size: 11px; color: var(--text-muted); }
 /* Two classes, so this beats `.attr-note` above rather than tying with it.
