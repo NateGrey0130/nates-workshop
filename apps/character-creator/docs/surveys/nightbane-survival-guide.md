@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; 20 of the 28 Morphus tables, the aquatic to Stigmata III ones (printed 75-96), are in; the other Morphus tables, the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-25; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; 24 of the 28 Morphus tables, the aquatic to Victim ones (printed 75-101), are in; the other Morphus tables, the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-25; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 180
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 219
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -251,6 +251,27 @@ later** (2026-12-25; each is also in the row's `note` or the script's header):
 
 Nine of the 30 entries print no Horror Factor, and none is stored for them.
 
+**Undead, Unnatural Appendages & Limbs, Unusual Facial Features II and Victim
+Morphus tables, readings to rule on later** (2026-12-25; each is also in the
+row's `note` or the script's header):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Walking Mummy | 96 | 50% more damage from fire, where the table says immune to extreme heat | both, described |
+| Snake Body | 98 | initiative, strike and automatic dodge bonuses while risen up on the tail | described, not in `bonuses` |
+| Additional Arms in Unusual Places | 98 | +2 Horror Factor (the text layer reads -2) | `horror_factor` 2 |
+| Multiple Faces | 98 | 1D4 additional faces, +1 on Perception Rolls for each | `perception` 1d4; that roll is also the number of faces |
+| Snake, Worm, or Millipede for a Tongue | 99 | +2 Horror Factor while the mouth is open or the tongue is out | described, not in `horror_factor` |
+| Metal Head | 99 | S.D.C. for the face and head | described; not added to the body's S.D.C. |
+| Beaten | 100 | +2 P.E. among the bonuses, -1 P.E. among the penalties | the net +1 |
+| Child | 100 | both +4 Spd and a 10% cut to Spd | +4 in `bonuses`, the 10% described (F234) |
+| Child | 100 | +3D6 P.P.E. | described: a Morphus result has no P.P.E. pool (F226) |
+| Frail, Faceless Victim | 100 | S.D.C. (and, for the second, I.Q.) cut by a percentage | described (F234) |
+| Faceless Victim | 100 | +1 attack, or +2 against Nightlords and Night Princes | +1 in `bonuses`, the +2 described |
+
+Twelve of the 35 entries store no Horror Factor: eleven print none, and the
+Tongue's is conditional.
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
@@ -280,6 +301,12 @@ The survey itself extracted nothing; the ledger says what is in. In order:
    them; the New Appearance table (71), still to come, sends rolls to
    Infernal. Mineral II and Stigmata III are a choice in place of the held
    Mineral and Stigmata tables (69, F183).
+   **Also done 2026-12-25:** Undead, Unnatural Appendages & Limbs, Unusual
+   Facial Features II and Victim, printed 96-101: 35 entries and four intro
+   rows, 39 rows. No stored row routes to them; the New Appearance and New
+   Characteristics tables (70-71), still to come, send rolls to Undead and
+   Victim. The other two are a choice in place of the core Unnatural Limbs and
+   Unusual Facial Features tables (69, F183).
 3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
    the `nightbane` tag on the 39 held reprints.
 4. **Done 2026-12-24:** the 12 education packages, printed 60-65. The first six
@@ -337,6 +364,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-survival-guide-mor-artificial` | 3 Morphus tables, printed 80-85, 33 rows (`~832`): Artificial Appearance, Biomechanical: Aquatic, Biomechanical III. Morphus rows from this book 42 to 75. Applied `--remote` before the merge. F221 filed, F183 extended. |
 | 2026-12-24 | `pal/data/nightbane-survival-guide-mor-dinosaur` | 8 Morphus tables, printed 85-91, 72 rows (`~841`): Dinosaur Form, Disproportion, Disproportionate Head, Arms & Hands, Legs & Feet and Torso, Extraterrestrial, Fantasy. Morphus rows from this book 75 to 147. Applied `--remote` before the merge. F225 and F226 filed. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-infernal` | 3 Morphus tables, printed 91-96, 33 rows (`~863`): Infernal, Mineral II, Stigmata III. Morphus rows from this book 147 to 180. Applied `--remote` before the merge. F183 and F226 extended. |
+| 2026-12-25 | `pal/data/nightbane-survival-guide-mor-undead` | 4 Morphus tables, printed 96-101, 39 rows (`~881`): Undead, Unnatural Appendages & Limbs, Unusual Facial Features II, Victim. Morphus rows from this book 180 to 219. Applied `--remote` before the merge. F234 filed, F183 and F226 extended. |
 
 ### What remains
 
