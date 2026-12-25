@@ -8,6 +8,7 @@
 - Grouping and levelling — two keys the parser never asks for
 - Skills
 - Equipment
+- What P.P.E. buys at creation — `ppe_purchases`
 - Powers
 - Bonuses — the numbers the sheet adds up
 - Abilities
@@ -489,6 +490,40 @@ cybernetics: { account: 1000000, max_items: 4, kinds: { attachment: 1, disguise:
 - `js/cyber-account.js` is the one reader: a malformed block is a parse ERROR,
   the Equipment step shows the remainder and refuses a pick by it, and the
   create endpoint refuses by it. A pairing takes the occupation's, else the race's.
+
+## What P.P.E. buys at creation — `ppe_purchases`
+
+Most Beyond the Supernatural P.C.C.s roll a P.P.E. total, keep a fixed base and
+spend the rest, once, on the list their own page prints (printed 50-74). A
+top-level key, beside the `ppe_base` it is paid from:
+
+```yaml
+ppe_purchases:
+  keep: 8                         # what must stay: a whole number, or half
+  options:
+    - { kind: psionic, name: "Mind Block", ppe: 2 }
+    - { kind: ability, name: "Computer Hacker", ppe: 15 }
+    - { kind: isp, name: "I.S.P.", ppe: 1, isp: 4 }
+    - { kind: skill_pct, name: "Skill training", ppe: 1, pct: 5 }
+    - { kind: save_bonus, name: "Save vs magic", ppe: 2, saves: { spell_magic: 1 }, max: 3 }
+```
+
+- `keep` — **required**. `half` is half the total rolled, the kept part
+  rounded up.
+- `options` — **required**, the price list. `ppe` is the price of ONE purchase,
+  a whole number above zero. The five kinds above are all there are, and each
+  takes only the keys shown for it.
+- **A psionic power and an ability are bought once.** The other three repeat, up
+  to `max` purchases of that option; `null` or absent, no limit.
+- `psionic` names a power in the catalog, and not one `psionics.powers` grants.
+  `ability` may name a `special_abilities` definition, which folds when
+  bought. `skill_pct` adds `pct` to one held skill the player names, up to 98%.
+  `saves` takes the keys `bonuses.saves` does.
+- A purchase is paid out of the permanent base: `ppe_max` stays what was rolled
+  and `ppe_base_spent` records the cost.
+- `js/ppe-purchases.js` is the one reader: a malformed block is a parse ERROR,
+  and the create endpoint prices the list, refuses an over-spend and applies the
+  rest. A pairing takes the race's, else the occupation's, as `ppe_base` does.
 
 ## Powers
 

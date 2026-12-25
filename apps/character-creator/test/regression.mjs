@@ -2941,6 +2941,81 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     cleanErr(cyCleaned.stderr || ''));
 }
 
+// ── P.P.E. purchases priced per class (plan sys-17 row 9; BTS pp.50-74) ──
+//
+// A class's `ppe_purchases` key prices what P.P.E. buys (js/ppe-purchases.js).
+// The request names purchases and no prices, and sends every other number as it
+// stood before them; the endpoint adds what they give. Two fixture classes, the
+// same but for the list, unpublished again below.
+{
+  const BTS = 'beyond-the-supernatural';
+  const ppMd = (id, list) => ['---', `id: ${id}`, `name: ${id}`, `system: ${BTS}`, 'source_book: fixture',
+    'category: occ', 'tags: []', 'ppe_base: "2d6+20"', 'skills:', '  occ_skills:', '    - { name: "Computer Operation", bonus: 0 }',
+    'psionics:', '  type: major', '  isp_base: "2d6+10"', '  powers: ["Sixth Sense"]', ...list,
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const ppList = ['ppe_purchases:', '  keep: 8', '  options:',
+    '    - { kind: psionic, name: "Mind Block", ppe: 2 }',
+    '    - { kind: ability, name: "PP Hacker", ppe: 10 }',
+    '    - { kind: isp, name: "I.S.P.", ppe: 1, isp: 4 }',
+    '    - { kind: skill_pct, name: "Skill training", ppe: 1, pct: 5 }',
+    '    - { kind: save_bonus, name: "Save vs magic", ppe: 2, saves: { spell_magic: 1 }, max: 3 }'];
+  const ppFixture = join(state, 'ppe-purchases-fixture.sql');
+  writeFileSync(ppFixture, [['pp-probe', ppList], ['pp-plain', []]].map(([id, list]) =>
+    'INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) '
+    + `VALUES ('${id}', '${id}', '${BTS}', 'published', '${ppMd(id, list).replace(/'/g, "''")}', 'regression', datetime('now'));\n`).join(''), 'utf8');
+  const ppSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', ppFixture]);
+  check('the two P.P.E. purchase fixture classes are seeded', ppSeeded.status === 0,
+    cleanErr(ppSeeded.stderr || ppSeeded.stdout || ''));
+  const ppCamp = await api('POST', '/campaigns', { name: 'Regression P.P.E. Purchases', system: BTS });
+  const ppCampId = ppCamp.body?.id ?? ppCamp.body?.campaign?.id;
+  const ppMade = (classId, more = {}) => api('POST', '/characters', { campaign_id: ppCampId, name: 'Buyer', class_id: classId,
+    attributes: attrs, skills: [{ name: 'Computer Operation', type: 'occ', pct: 40, per_level: 5 }], abilities: [],
+    powers: [{ type: 'psionic', name: 'Sixth Sense', category: 'Sensitive', cost: 2 }],
+    rolled_bonuses: { saves: { spell_magic: 1 } }, pools: { hp: 20, sdc: 20, ppe: 30, isp: 15 }, ...more });
+  const ppRead = async (r) => (await api('GET', `/characters/${r.body?.id}`)).body?.character || {};
+
+  const ppAll = await ppMade('pp-probe', { ppe_purchases: [{ kind: 'psionic', name: 'Mind Block' }, { kind: 'ability', name: 'PP Hacker' },
+    { kind: 'isp', name: 'I.S.P.', count: 3 }, { kind: 'skill_pct', name: 'Skill training', skill: 'Computer Operation', count: 2 },
+    { kind: 'save_bonus', name: 'Save vs magic', count: 2 }] });
+  check('a character buying one of each kind with P.P.E. is created', ppAll.status === 201, JSON.stringify(ppAll.body).slice(0, 400));
+  const pp = await ppRead(ppAll);
+  const ppPower = (pp.powers || []).find((w) => w.name === 'Mind Block');
+  check('the bought power is stored at its catalog cost, marked and priced', pp.powers?.length === 2
+    && ppPower?.type === 'psionic' && ppPower?.cost === 4 && ppPower?.purchased === true && ppPower?.ppe_paid === 2, JSON.stringify(pp.powers));
+  check('and the bought ability', JSON.stringify(pp.abilities) === '[{"name":"PP Hacker","purchased":true,"ppe_paid":10}]',
+    JSON.stringify(pp.abilities));
+  check('and the I.S.P., full', pp.isp_max === 27 && pp.isp_current === 27, JSON.stringify([pp.isp_max, pp.isp_current]));
+  check('and the skill steps', pp.skills?.[0]?.pct === 50 && pp.skills?.[0]?.ppe_bonus === 10, JSON.stringify(pp.skills));
+  check('and the save, on top of what was rolled', pp.rolled_bonuses?.saves?.spell_magic === 3, JSON.stringify(pp.rolled_bonuses));
+  check('21 P.P.E. is spent out of the base and the maximum stays what was rolled',
+    pp.ppe_max === 30 && pp.ppe_base_spent === 21 && pp.ppe_current === 9, JSON.stringify([pp.ppe_max, pp.ppe_base_spent, pp.ppe_current]));
+
+  for (const [why, rule, more] of [
+    ['an over-spend', 'ppe_purchase_overspent', { ppe_purchases: [{ kind: 'isp', name: 'I.S.P.', count: 23 }] }],
+    ['a power marked as bought and not paid for', 'ppe_purchase_unpaid',
+      { powers: [{ type: 'psionic', name: 'Mind Block', purchased: true }] }],
+  ]) {
+    const r = await ppMade('pp-probe', more);
+    check(`the create endpoint refuses ${why} (${rule})`,
+      r.status === 422 && (r.body?.violations || []).some((v) => v.rule === rule), JSON.stringify(r.body).slice(0, 400));
+  }
+  const ppNone = await ppMade('pp-plain');
+  const plain = await ppRead(ppNone);
+  check('a class with no price list stores what it was sent', ppNone.status === 201
+    && plain.ppe_max === 30 && plain.ppe_current === 30 && !plain.ppe_base_spent && plain.isp_max === 15 && plain.isp_current === 15
+    && plain.powers?.length === 1 && JSON.stringify(plain.abilities) === '[]' && plain.skills?.[0]?.pct === 40
+    && !('ppe_bonus' in plain.skills[0]) && JSON.stringify(plain.rolled_bonuses) === '{"saves":{"spell_magic":1}}',
+    JSON.stringify([ppNone.body, plain]).slice(0, 600));
+  const ppSold = await ppMade('pp-plain', { ppe_purchases: [{ kind: 'isp', name: 'I.S.P.' }] });
+  check('and sells nothing', ppSold.status === 422
+    && (ppSold.body?.violations || []).some((v) => v.rule === 'ppe_purchase_unknown'), JSON.stringify(ppSold.body).slice(0, 300));
+
+  const ppClean = join(state, 'ppe-purchases-clean.sql');
+  writeFileSync(ppClean, "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('pp-probe', 'pp-plain');\n", 'utf8');
+  const ppCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', ppClean]);
+  check('and the P.P.E. purchase fixtures are unpublished again', ppCleaned.status === 0, cleanErr(ppCleaned.stderr || ''));
+}
+
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
 //
 // Nightbane survey D5. A fixture class states a `second_form`; a character is

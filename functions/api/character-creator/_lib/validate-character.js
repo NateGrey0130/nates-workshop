@@ -300,7 +300,7 @@ function bioERecordViolation(e, pool, rows, level) {
 // G.M.'s and the table's. Its own function and not a rule in validateCharacter,
 // which checks nothing at all for a character whose class was retired.
 // Absent and null pass: a Weapon Proficiency has no percentage.
-const SKILL_NUMBERS = ['pct', 'per_level', 'iq_bonus'];
+const SKILL_NUMBERS = ['pct', 'per_level', 'iq_bonus', 'ppe_bonus'];
 const isNumberOrAbsent = (v) => v == null || (typeof v === 'number' && Number.isFinite(v));
 export function storedNumberProblems({ skills, attributes }) {
   const problems = [];

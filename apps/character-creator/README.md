@@ -247,7 +247,9 @@ combine rules and the related-skill category rules),
 construct's new Bio-E by its rules), `js/named-programs.js` (the named skill
 programs a class picks by kind: the wizard offers by it and the create endpoint
 refuses by it), `js/cyber-account.js` (the cybernetics expense account, shared
-the same way), `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
+the same way), `js/ppe-purchases.js` (what a class sells for P.P.E. at creation:
+the parser validates by it and the create endpoint prices and applies by it),
+`js/second-form.js`, `js/derive.js`, `js/book-title.js` and
 `js/book-registry.js` (the Codex route resolves each row's `source_book` to a
 book with them; the second is generated from `scripts/books.json` by
 `scripts/book-registry-module.mjs`, because Pages bundles nothing from
