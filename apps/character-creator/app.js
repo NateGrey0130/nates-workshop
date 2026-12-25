@@ -5562,7 +5562,8 @@ function spellLevelRows(sorted, count, kind, gi) {
 // pp.99-100). A spell until the player says otherwise.
 function spellFormPick(sp) {
   const held = S.spellForms?.[sp.name] === 'ritual' ? 'ritual' : 'spell';
-  return `<div class="form-pick"><label>Known as a <select data-act="spell-form" data-name="${esc(sp.name)}">${
+  return `<div class="form-pick"><label>Known as a <select data-act="spell-form" data-name="${esc(sp.name)}"
+    aria-label="Known as a (${esc(sp.name)})">${
     ['spell', 'ritual'].map((f) => `<option value="${f}"${f === held ? ' selected' : ''}>${f}</option>`).join('')
   }</select></label></div>`;
 }
@@ -6238,6 +6239,10 @@ function togglePower(kind, name, at = null) {
   const list = powerList(kind, at);
   const i = list.indexOf(name);
   if (i >= 0) list.splice(i, 1); else list.push(name);
+  // A new pick is a spell until it is switched, whatever it was when last held.
+  if (i < 0 && (kind === 'spell' || kind === 'spell-start')) {
+    S.spellForms = Object.fromEntries(Object.entries(S.spellForms || {}).filter(([n]) => n !== name));
+  }
   render();
 }
 
