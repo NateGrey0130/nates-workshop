@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) and the first ten gear rows (the five Cybermagic samples of 19-20 and five of the artifacts of 109-113) are in production; the 4 adventure creatures, the rest of the gear (113-120) and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
+**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) and all 22 gear rows (the five Cybermagic samples of 19-20 and the 17 artifacts, charms, rings and talismans of 109-120) are in production; the 4 adventure creatures and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
 
-**Rows citing this book:** classes 5, creatures 19, gear 19, skills 3, spells 80
+**Rows citing this book:** classes 5, gear 31, skills 3, spells 80, creatures 19
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -222,6 +222,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-a` | `~861`: the 14 Earth-animal familiars (46-49) as `nightbane` creatures of category `animal`, with 23 attacks; creatures 0 to 14. Applied `--remote` before the merge. Left for the next batch: the 5 Nightlands familiars (49-53) |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-b` | `~865`: the 5 Nightlands familiars (50-53): Scuttlers, Nightlands Scorpions Diabolic, The Beautiful People, Night-Gnomes and Vfrawk, as `nightbane` creatures with 4 attacks; creatures 14 to 19. Applied `--remote` before the merge. The familiars are complete |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-a` | `~887`: ten `nightbane` gear rows. The four sample Cybermage devices (19), the Bionic-Grotesque camera eye (20) and five artifacts (109-113): the Grey Tarot, the Dull Jar of Al'Adin, Mad Michele's Sculpting Hammers, the Haussman Memorial Slaughterhouse and the Hand of Simon de Barre; gear 9 to 19. Applied `--remote` before the merge. Left for the next batch: the artifacts from The Perfect Heart (113) on, the charms, rings and talismans |
+| 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-b` | `~892`: the last twelve `nightbane` gear rows (113-120): the Perfect Heart, the four voodoo talismans, the Salus Ring, the Talismans of Teta, three treasures of the Shahs (the Merzoum, the Amber Talisman and the Enchanted Scimitar), the Lee Amulet and the Babylonian Devil-Trap; gear 19 to 31. Applied `--remote` before the merge. The gear is complete |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -397,6 +398,17 @@ Nate, 2026-12-20, each taken as this survey recommended:
   because the book lists it among its artifacts. The description says it is a
   site.
 - **An artifact's P.P.E., alignment and I.Q.** are in its description.
+
+### Figures the second gear batch recorded, for a later ruling
+
+- **No price is printed** for any of the twelve, so `cost` is empty.
+- **The Talismans of Teta** (119-120), **the Curse/Warning of Doom** (114) and
+  **the Enchanted Scimitar** (120) print no game figure. The rows say so and
+  carry none.
+- **The Magic Attack Bag** (114) prints no saving throw; its 5D6 goes direct to
+  hit points.
+- **The Perfect Heart** (113-114) and **the Lee Amulet** (120) keep their P.P.E.,
+  alignment and I.Q. in the description, as the first batch does.
 
 ### What remains
 
