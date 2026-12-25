@@ -10063,3 +10063,33 @@ attachments, and an arm with one option was refused as two.
 **Confidence:** high on the mechanism; low on how the book means the cap.
 **Ongoing cost:** while declined, a Wired Agent's options are agreed at the
 table.
+
+### F228 - low - a skill taken once per type can be held once, so an Aliens Unlimited Galaxy Guide character cannot take Xeno-Biology for a second kind of alien
+
+Five of the 25 skills in
+`apps/character-creator/db/~855-aliens-unlimited-galaxy-guide-skills.sql` are
+printed as one selection per type (printed 201-204): Alien Technology
+Mechanics (a technology), Pilot Robot (a model), Robot Combat (a class of
+robot, up to three), Anthropology: Alien and Xeno-Biology (a type of race; four
+selections cover most). Ninjas & Superspies' Oriental Philosophies and Sports
+carry the same rule in their notes (`--remote`, 2026-12-25).
+
+A character holds a skill name once. The wizard's `toggleSkill` in
+`apps/character-creator/app.js` un-picks a name clicked again, and
+`resolvePicks` in `functions/api/character-creator/_lib/skill-picks.js`
+refuses one picked twice or already known. The one exception is
+`isRepeatableRow` in `apps/character-creator/js/language-skills.js`, whose
+`FAMILIES` are Language and Literacy only: their Other row asks for a name
+and stores a separate skill. So the type chosen is not recorded, and a second
+type is refused.
+
+**Proposal:** none to build now. If wanted, let a catalog row say that it is
+taken once per type, and give it the same prompt and stored name as
+Language: Other. **Posture:** documentation only; no schema, no code, no new
+gate. **Evidence:** the three functions, read 2026-12-25, and `resolvePicks`
+run with Xeno-Biology twice in one request and again when held: both refused.
+How many other catalog rows are printed this way is **not measured**.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** while declined, the type is agreed at the table and a second
+one is written in by hand.
