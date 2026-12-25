@@ -278,7 +278,8 @@ dropped, so opening such a character cannot erase what it had.
 earns **one** more, and the chain stops there however the second lands. A 2d6
 attribute earns its extra die on a 12. Nothing else does — 4d6, 5d6 and 6d6 are
 excluded by name however high they roll, and pools the book does not mention get
-nothing rather than an invented threshold.
+nothing rather than an invented threshold. Beyond the Supernatural (printed 9)
+adds one die and never a second, so a character in that game stops there.
 
 The threshold reads the **dice**, not the total: a race written `3d6+6` is
 exceptional when its dice show 16, not when the total reaches it — otherwise a
@@ -296,7 +297,8 @@ Chart on p.16, transcribed row by row — see
 [`test/smoke.mjs`](../test/smoke.mjs) `Attribute bonus chart`, which asserts the printed values.
 That chart is the default. A game whose book prints its own has an entry in
 `CHARTS` beside it, and the sheet, the wizard and the NPC generator pass the
-character's game in: Ninjas & Superspies (printed 17) has one, pinned in
+character's game in: Ninjas & Superspies (printed 17) has one, and so does Beyond
+the Supernatural (printed 9), whose chart has no 16 column. Both are pinned in
 [`test/checks/attribute-bonus-charts.mjs`](../test/checks/attribute-bonus-charts.mjs).
 
 The rows deliberately disagree with one another, and that is the point:

@@ -58,12 +58,10 @@
   // entry lists only the rows its book prints differently; every other row is
   // CHART's, because the book agrees with it.
   //
-  // P.S. damage and P.P. combat are deliberately never overridden: combat is
-  // derived without a system (the sheet, the wizard and The Table's server all
-  // call derive.combat(attrs, overrides, bonuses), and workers/table-room's
-  // suite holds those calls to one shape). The `attribute-bonus-charts` check
-  // fails an entry that overrides either, so a game whose P.S. or P.P. row
-  // differs has to thread the system through combat first.
+  // Combat reads its P.S. and P.P. rows the same way, so the sheet and the
+  // wizard hand derive.combat the system too. The Table's server
+  // (combat-numbers.js) does not: it reads only initiative and attacks, which
+  // no attribute row feeds.
   const CHARTS = {
     // Ninjas & Superspies, printed 17 (read off a render; the text layer of
     // this book substitutes digits). It starts at 16 like CHART. P.S., P.P.
@@ -83,6 +81,11 @@
       ma_trust:    row([45, 50, 50, 60, 65, 70, 75, 80, 84, 88, 90, 92, 94, 96, 98], 1, 1, 98),
       pb_charm:    row([40, 45, 50, 55, 60, 65, 70, 74, 78, 82, 86, 90, 92, 94, 96], 1, 2, 98),
     },
+    // Beyond the Supernatural (1st edition), printed 9 (read off a render): the
+    // chart's columns run 17 to 30 with CHART's values, and there is no 16
+    // column, so a 16 grants nothing on any row.
+    'beyond-the-supernatural': Object.fromEntries(Object.entries(CHART)
+      .map(([name, r]) => [name, { ...r, values: [0, ...r.values.slice(1)] }])),
   };
 
   // The row a system reads: its own if its book prints one, CHART's otherwise.
@@ -177,8 +180,8 @@
   }
 
   // P.P. drives strike, parry, and dodge. P.S. drives damage.
-  function deriveCombat(attrs = {}) {
-    const pp = chart('pp_combat', attrs.PP);
+  function deriveCombat(attrs = {}, system = null) {
+    const pp = chart('pp_combat', attrs.PP, system);
     return {
       attacks: 2,                    // base; Hand to Hand adds more per level
       initiative: 0,
@@ -196,7 +199,7 @@
       // score — so this is 0 until a class says otherwise, and it exists here
       // so that a class bonus has a base to be added to.
       perception: 0,
-      damage_bonus: chart('ps_damage', attrs.PS),
+      damage_bonus: chart('ps_damage', attrs.PS, system),
       // Spd × 5 yards per melee round is the standard movement rule.
       run_yards_per_melee: n(attrs.Spd) * 5,
     };
@@ -540,12 +543,12 @@
     const both = sumBonuses(firstBonuses, formBonuses);
     const read = (b) => (kind === 'saves' ? global.derive.saves(attrs, null, psychicTier, b, system)
       : kind === 'bio' ? global.derive.bio(attrs, null, b, system)
-      : global.derive.combat(attrs, null, b));
+      : global.derive.combat(attrs, null, b, system));
     const first = read(firstBonuses);
     const second = read(both);
     const shown = kind === 'saves' ? global.derive.saves(attrs, stored, psychicTier, firstBonuses, system)
       : kind === 'bio' ? global.derive.bio(attrs, stored, firstBonuses, system)
-      : global.derive.combat(attrs, stored, firstBonuses);
+      : global.derive.combat(attrs, stored, firstBonuses, system);
     const out = { ...shown };
     for (const [k, v] of Object.entries(second)) {
       const delta = (typeof v === 'number' ? v : 0) - (typeof first[k] === 'number' ? first[k] : 0);
@@ -581,8 +584,8 @@
   global.derive = {
     // `bonuses` is optional throughout — a call that omits it behaves exactly
     // as it did before class bonuses existed.
-    combat: (attrs, stored, bonuses) => {
-      const base = deriveCombat(effective(attrs, bonuses));
+    combat: (attrs, stored, bonuses, system) => {
+      const base = deriveCombat(effective(attrs, bonuses), system);
       // A Hand to Hand skill STATES how many attacks the character starts with
       // (p.347) rather than adding to the base, so `attacks_base` replaces the
       // number and is kept out of the summing path - added instead, a first
@@ -593,8 +596,8 @@
       return merge(addBonus(base, adds), stored);
     },
     // psychicTier is optional — callers that do not know it get the 15+ target,
-    // which is correct for a non-psychic. `system` (here, in bio, parts and
-    // inForm) picks that game's own attribute bonus chart (CHARTS); omitted,
+    // which is correct for a non-psychic. `system` (here, in combat, bio, parts
+    // and inForm) picks that game's own attribute bonus chart (CHARTS); omitted,
     // or a game with none, reads the default chart exactly as before.
     saves: (attrs, stored, psychicTier, bonuses, system) =>
       merge(addBonus(deriveSaves(effective(attrs, bonuses), psychicTier, system), bonuses?.saves), stored),
@@ -623,13 +626,13 @@
       const eff = effective(attrs, bonuses);
       const table = kind === 'saves' ? deriveSaves(eff, psychicTier, system)
         : kind === 'bio' ? deriveBio(eff, system)
-        : deriveCombat(eff);
+        : deriveCombat(eff, system);
       // The attribute half of a class bonus shows up inside `table`, because the
       // table was read against the boosted attribute — so compare against the
       // same table read against the raw one to separate them.
       const raw = kind === 'saves' ? deriveSaves(attrs, psychicTier, system)
         : kind === 'bio' ? deriveBio(attrs, system)
-        : deriveCombat(attrs);
+        : deriveCombat(attrs, system);
       const pick = (b) => (kind === 'combat' ? b?.combat : kind === 'saves' ? b?.saves : null) || {};
       const direct = pick(bonuses);
       // The class half read against the class-only block, by exactly the same
@@ -638,7 +641,7 @@
       const classTable = classOnly
         ? (kind === 'saves' ? deriveSaves(effective(attrs, classOnly), psychicTier, system)
           : kind === 'bio' ? deriveBio(effective(attrs, classOnly), system)
-          : deriveCombat(effective(attrs, classOnly)))
+          : deriveCombat(effective(attrs, classOnly), system))
         : null;
       const classDirect = classOnly ? pick(classOnly) : null;
 
@@ -657,9 +660,6 @@
       }
       return out;
     },
-    // Which rows each system's own chart replaces (CHARTS), for the check that
-    // keeps P.S. damage and P.P. combat out of them.
-    chartOverrides: Object.fromEntries(Object.entries(CHARTS).map(([s, rows]) => [s, Object.keys(rows)])),
     // A class's Robot or Supernatural P.S. read off its table (see
     // STRENGTH_CATEGORIES); null for a class that states none.
     strengthCategory,

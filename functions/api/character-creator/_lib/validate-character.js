@@ -1124,7 +1124,7 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       const v = Number(raw);
       if (!Number.isFinite(v)) continue;
       const dice = typeof cls.attribute_dice?.[attr] === 'string' ? cls.attribute_dice[attr] : '3d6';
-      const ceiling = attributeCeiling(dice);
+      const ceiling = attributeCeiling(dice, system ?? cls.system);
       if (ceiling != null && v > ceiling) {
         warnings.push({ rule: 'attribute_above_ceiling', attribute: attr, value: v, ceiling, dice,
           message: `${attr} is ${v}, above the highest ${dice} can roll `

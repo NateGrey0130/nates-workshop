@@ -67,7 +67,7 @@ attribute tables", which is why it went unexamined for so long.
 - 3D6 per attribute for a typical human; a race may state different dice.
 - **Exceptional roll:** on 3D6, a total of 16, 17 or 18 earns one extra 1D6.
   If *that* die is a 6, roll 1D6 once more and add it too — but never a third
-  time.
+  time. (Beyond the Supernatural, printed 9, adds the one die only.)
 - A **2D6** attribute gets its extra 1D6 on a roll of 12.
 - A **4D6, 5D6 or 6D6** attribute never gets an exceptional die, however high it
   rolls.

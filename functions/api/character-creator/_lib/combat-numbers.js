@@ -11,7 +11,9 @@
 //   bonus rows loadSkillBonuses reads, the totem), then
 //   derive.classBonuses(cls, level, derive.characterBonuses(c)) and
 //   derive.combat(attributes, the typed overrides, those bonuses)
-// - sheet.js builds `combat` with those two calls on those arguments, and
+// - sheet.js builds `combat` with those two calls on those arguments, plus the
+// game system, which picks the attribute bonus chart. That chart feeds strike,
+// parry, dodge and damage and neither number read here, so it is left out.
 // workers/table-room/test/room.mjs holds the sheet to them. A number a human
 // typed over the derived one on the sheet is in `characters.combat` and wins
 // here as it wins there.

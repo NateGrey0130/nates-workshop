@@ -1191,7 +1191,9 @@ section('initiative: the server derives combat numbers the way the sheet does');
   const bonusCall = /derive\.classBonuses\(cls(?: \|\| \{\})?, c\.level, derive\.characterBonuses\(c\)\)/;
   check('the sheet builds its bonuses with classBonuses on those arguments', bonusCall.test(sheet));
   check('and so does the server', bonusCall.test(lib));
-  check('the sheet\'s first-form combat block is derive.combat(attrs, c.combat, bonuses)', /: derive\.combat\(attrs, c\.combat, bonuses\);/.test(sheet));
+  // The sheet adds the game system, which picks an attribute bonus chart. No
+  // chart row feeds initiative or attacks, so the server leaves it out.
+  check('the sheet\'s first-form combat block is derive.combat(attrs, c.combat, bonuses, system)', /: derive\.combat\(attrs, c\.combat, bonuses, system\);/.test(sheet));
   check('and the server\'s', /derive\.combat\(c\.attributes \|\| \{\}, c\.combat, bonuses\)/.test(lib));
 }
 

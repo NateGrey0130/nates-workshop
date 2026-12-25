@@ -111,7 +111,7 @@ const esc = escHtml; // from /shared/js/ui.js
 // The roll is kept whole, not flattened to a number, so the step can show how
 // an exceptional total was reached.
 function rollAttr(attr) {
-  return rollAttribute(S.cls?.attribute_dice?.[attr] || '3d6');
+  return rollAttribute(S.cls?.attribute_dice?.[attr] || '3d6', S.system);
 }
 // An attribute the class states as N/A is one this creature does not have
 // (BOOK-INGEST-AUDIT.md F5) — a machine person has no constitution, a pleasurer
@@ -4887,7 +4887,7 @@ function heldFormCombat() {
   const rows = (S.skillCatalog || []).filter((sk) => held.has(String(sk.name).toLowerCase()));
   return combatPerForm(rows, S.level, S.cls, martialArtsPayload(), S.martialFormCatalog).map((f) => {
     const cls = f.bonuses ? { ...S.cls, bonuses: sumBonusGroups(S.cls.bonuses, f.bonuses) } : S.cls;
-    return { ...f, combat: derive.combat(S.attrs, {}, derive.classBonuses(cls, S.level, rolledAll())) };
+    return { ...f, combat: derive.combat(S.attrs, {}, derive.classBonuses(cls, S.level, rolledAll()), S.system) };
   });
 }
 
@@ -6347,8 +6347,8 @@ function renderReview() {
           // schedule of its own (Dead Reign p.176, js/hand-to-hand.js) says so
           // here, because one attack is news to a player expecting two. Every
           // other character prints nothing new.
-          const combat = derive.combat(S.attrs,
-            {}, derive.classBonuses(skillBonusClass(), S.level, rolledAll()));
+          const granted = derive.classBonuses(skillBonusClass(), S.level, rolledAll());
+          const combat = derive.combat(S.attrs, {}, granted, S.system);
           return combat.non_combat_actions == null ? ''
             : `<div class="stat-row"><span>Melee (no Hand to Hand)</span><b>${esc(String(combat.attacks))} attack${
               combat.attacks === 1 ? '' : 's'}, ${esc(String(combat.non_combat_actions))} non-combat melee actions</b></div>`;
