@@ -3,7 +3,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration. Needs migration 068.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~890-nightbane-survival-guide-morphus-alien.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~894-nightbane-survival-guide-morphus-alien.sql
 --
 -- A --remote read on 2026-12-25 found neither table name among the 45 production holds,
 -- and none of the 23 entry names in any table, so every row is new. The nearest held
@@ -78,4 +78,4 @@ SELECT '17 entries carry a Horror Factor' AS assertion, count(*) AS got, 17 AS w
   FROM morphus_characteristics WHERE horror_factor IS NOT NULL AND source_book LIKE 'Nightbane Survival Guide p.%' AND table_name IN ('Alien Shape II', 'Angelic');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~890-nightbane-survival-guide-morphus-alien.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~894-nightbane-survival-guide-morphus-alien.sql');
