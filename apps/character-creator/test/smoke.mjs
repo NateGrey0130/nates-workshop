@@ -608,6 +608,7 @@ import { run as startingInvocationChecks } from './checks/starting-invocations.m
 import { run as spellRetellingChecks } from './checks/spell-retellings.mjs';
 import { run as psionicReachChecks } from './checks/psionic-reach.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
+import { run as btsTableChecks } from './checks/bts-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
 import { run as baseAttacksChecks } from './checks/base-attacks.mjs';
@@ -8097,6 +8098,9 @@ section('Background tables');
 
 // Dead Reign's own tables (p.159-163), pinned in checks/dead-reign-tables.mjs.
 deadReignTableChecks();
+
+// Beyond the Supernatural's money (p.15-16) and background (p.24-26) tables.
+btsTableChecks();
 
 // Beyond the Supernatural's rolled Educational Level (p.27).
 occupationRollChecks();

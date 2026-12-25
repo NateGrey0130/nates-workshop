@@ -47,7 +47,7 @@ import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCa
          startingPicksFor, relatedAllowance, spellTraditionsAllowed,
          spellTraditionAllowed, retoldSpells, secondFormHitPointDice, ispFormulaText } from './js/leveling.js';
 import { rollAttrBonuses as rollAttrBonusesFor, computePools as computePoolsFor,
-         skillsAtLevelOne as skillsAtLevelOneFor, settleBioE as settleBioEFor } from './js/wizard-rules.js';
+         skillsAtLevelOne as skillsAtLevelOneFor, settleBioE as settleBioEFor, settleTableMoney } from './js/wizard-rules.js';
 import { rollSecondForm, secondFormView } from './js/second-form.js';
 import { morphusTables, replayMorphus, entriesFor, rollNext, pickNext, skipNext, undoLast,
          rollUntilBlocked, chooseSub, morphusResults, animalCombinations, effectParts,
@@ -300,7 +300,42 @@ function startingXp() {
 // js/wizard-rules.js's.
 function computePools(force = false) {
   computePoolsFor(S, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs: chiAttrs,
-    heldForms: heldFormRows });
+    heldForms: heldFormRows, tableMoney });
+}
+
+// Starting money off the game's own tables, for a class that states none
+// (Beyond the Supernatural, printed 15-16). null everywhere else.
+const tableMoney = (reroll) => settleTableMoney(S, reroll, { rules, rollDice: evalDice });
+
+// Rolled on the way into Equipment, where they are shown. A sum the player
+// typed is kept until a table that pays cash is rolled again.
+function settleStartingMoney(reroll = false) {
+  const cash = tableMoney(reroll);
+  if (cash == null) return;
+  if (reroll && rules.startingMoneyTablesFor(S.system)[reroll]?.rows.some((r) => r[2] != null)) S.moneyTyped = false;
+  if (!S.moneyTyped) S.bio.money = cash;
+}
+
+function rerollMoneyTable(key) {
+  settleStartingMoney(key);
+  render();
+}
+
+function moneyTablesHtml() {
+  const tables = rules.startingMoneyTablesFor(S.system);
+  if (!tables || S.cls?.starting_money != null) return '';
+  const rows = Object.entries(tables).map(([key, t]) => {
+    const r = S.moneyRolls?.[key];
+    if (!r) return '';
+    return `<tr><td>${esc(t.label)}</td><td class="muted small">${r.roll}</td>
+      <td>${esc((t.bio && S.bio[t.bio]) || r.text)}</td>
+      <td><button type="button" class="btn btn-sm btn-ghost" aria-label="Roll ${esc(t.label)} again"
+        title="Roll ${esc(t.label)} again" onclick="rerollMoneyTable('${key}')">🎲</button></td></tr>`;
+  }).join('');
+  return `<h3>Starting money</h3>
+    <table id="money-tables">${rows}</table>
+    <p class="small">${esc(rules.currencyLabel(S.system))} in hand: <b>${esc(S.bio.money ?? '0')}</b>
+      <span class="muted">— cash only; property counts once it is sold. You can change it on Details.</span></p>`;
 }
 
 // The attributes Chi is rolled from: P.E. AFTER its bonuses (N&S p16), the
@@ -1083,7 +1118,7 @@ function rollForStep(step) {
   // settles them too.
   if (step === ST.BIO_E) settleBioESpending();
   // Fixed gear lands, dice quantities are rolled, the choices are re-derived.
-  if (step === ST.EQUIPMENT) initEquipment();
+  if (step === ST.EQUIPMENT) { initEquipment(); settleStartingMoney(); }
   if (step === ST.ADVANCEMENT) {
     rollAdvancement();
     if (stepApplies(ST.BIO_E)) settleBioESpending();
@@ -5282,6 +5317,7 @@ function renderEquipment() {
       <button type="button" class="btn btn-sm btn-ghost" onclick="undoRmEquip()">Undo</button></p>` : ''}
     ${choiceBlocks ? `<h3>Choose your starting gear</h3>
       <p class="muted small">Your class leaves these open.</p>${choiceBlocks}` : ''}
+    ${moneyTablesHtml()}
     ${account}
     <h3>Add from item catalog</h3>
     ${offered.length ? `
@@ -6097,6 +6133,7 @@ function renderDetails() {
       <div>${BIO_FIELDS.slice(BIO_HALF).map(bioInput).join('')}</div>
     </div>
     ${systemTablesHtml()}
+    ${moneyFieldsHtml()}
     <h3>Derived from attributes</h3>
     <p class="small">Invoke Trust/Intimidate <b>${d.invoke_trust_pct}%</b> (M.A. ${S.attrs.MA ?? '—'})
       &nbsp;·&nbsp; Charm/Impress <b>${d.charm_impress_pct}%</b> (P.B. ${S.attrs.PB ?? '—'})</p>
@@ -6151,6 +6188,13 @@ function systemTablesHtml() {
     <p class="muted small">Optional, like the rest. A result that grants a bonus is counted on the
       sheet the way a class bonus is; one that grants skills is text for you to apply.</p>
     <div>${rows}</div>`;
+}
+
+// What the money tables on the Equipment step gave besides cash, editable here.
+function moneyFieldsHtml() {
+  if (S.cls?.starting_money != null) return '';
+  const fields = rules.startingMoneyFields(S.system);
+  return fields.length ? `<h3>Property</h3><div>${fields.map(bioInput).join('')}</div>` : '';
 }
 
 // The book's tables are optional, so a roll just fills the field — no
@@ -6918,7 +6962,7 @@ Object.assign(window, {
   // The Purchases step's skill select and its Buy / Give back buttons.
   setPpeSkill, buyPurchase, dropPurchase,
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
-  rollBio, rollBioAll, setLongLived,
+  rollBio, rollBioAll, setLongLived, rerollMoneyTable,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,
   resumeDraft, dismissDraft, pickVariant, pickOccVariant, pickOcc, rollOcc, pickSdcBackground, takeAbility, dropAbility, rollAbilityGroup,
   // The codex's ?class= link, when a draft was waiting.

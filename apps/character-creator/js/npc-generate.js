@@ -317,7 +317,8 @@ export function generateNpc({ cls, level = 1, catalog, derive, system = null, ra
     pools: { hp: pools1.hp_max, sdc: pools1.sdc_max, mdc: pools1.mdc_max, ppe: pools1.ppe_max, isp: pools1.isp_max },
     picks_spent: picksSpent,
     // No alignment: the book gives a class a range, not one, and choosing is
-    // the G.M.'s. Money is rolled from the class's own formula, as the wizard does.
+    // the G.M.'s. Money is rolled from the class's own formula, as the wizard does. A
+    // game's own money tables (js/rules.js) are the wizard's only.
     bio: { money: rollStartingMoney(cls, attributes) ?? undefined },
   };
 

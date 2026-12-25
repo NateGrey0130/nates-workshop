@@ -76,6 +76,13 @@ nothing is deducted from the other — the gear step is unchanged and the purse 
 simply recorded. Only coin goes in `starting_money`; saleable goods and
 artifacts belong in `equipment_starting`.
 
+**Beyond the Supernatural rolls its starting money** (its p.15–16) on three
+percentile tables: life savings, an inheritance and an automobile. They are
+`STARTING_MONEY_TABLES` in `js/rules.js`, used only where the class states no
+`starting_money`, and rolled on the way into the Equipment step, where each can
+be rolled again. Only cash goes into the sum. Property, stocks, a trust fund,
+bonds and the car are text in the `bio`, with their dice rolled.
+
 **A choice group may carry a bonus rather than a base.** `base` states the
 percentage outright; `bonus` adds to whatever each pick's own base is. A group
 spanning a category needs the second — "three languages of choice at +30%"
@@ -215,6 +222,10 @@ something detected from the race field, which is free text.
 
 Four of the nine had no bio field and now do; all nine store in the same `bio`
 blob, so there is no migration.
+
+A game whose book prints its own tables is offered them beside the nine, tagged
+`systems` in `BACKGROUND_TABLES`: Dead Reign's, and Beyond the Supernatural's
+ten (its p.24–26).
 
 **A variant may restate a skill's percentage.** `skill_overrides` names skills
 the class already grants and changes only their `base` and `per_level` — a
