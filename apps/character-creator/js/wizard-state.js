@@ -75,6 +75,9 @@ export function freshState() {
     // The starting sum in `bio.money` was typed by the player, so re-rolling
     // the pools must not replace it.
     moneyTyped: false,
+    // Starting money rolled on a game's own tables, by table key, each
+    // { roll, text, cash } (js/rules.js STARTING_MONEY_TABLES).
+    moneyRolls: {},
     // Super abilities chosen at level 1. `supers` is the flat list and
     // `superGroups` the per-group one, exactly as spells and psionics have both -
     // except that no Power Category uses the flat form, since every one that
@@ -205,7 +208,7 @@ export const S = freshState();
 // learns to hold belongs here unless there is a reason it does not.
 export const BUILD_KEYS = [
   'variant', 'occ', 'occVariant', 'attrMethods', 'attrs', 'attrRolls', 'related', 'secondary',
-  'groupPicks', 'gearPicks', 'mos', 'totem', 'programs', 'programPicks', 'programParts', 'equipment', 'equipInit', 'moneyTyped', 'spells',
+  'groupPicks', 'gearPicks', 'mos', 'totem', 'programs', 'programPicks', 'programParts', 'equipment', 'equipInit', 'moneyTyped', 'moneyRolls', 'spells',
   'psi', 'bio', 'pools', 'longLived', 'bioRolls', 'bgBonuses', 'psiRoll', 'psiShape', 'psiCategory',
   'attrBonuses', 'rolledBonuses', 'abilities', 'occAttrBonuses', 'occRolledBonuses',
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',

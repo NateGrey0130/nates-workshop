@@ -451,7 +451,166 @@
              [90, 'Me and my best friend: both lost their families and have only each other'],
              [100, 'Completely alone: lost everyone; fiercely loyal to new friends, untrusting of strangers']],
     },
+
+    // ─── Beyond the Supernatural (printed p.24-26) ───
+    //
+    // Optional Ways to Round Out Your Character, in the book's order. Keyed
+    // `bts_*` for the reason Dead Reign's are `dr_*`. The book's Age entry is
+    // advice, not a table. Long results are condensed. No row grants an
+    // attribute, combat or save number, so none carries a bonuses block: the
+    // Magician's skill bonus and the languages stay text (ruling of 2026-12-20).
+    bts_birth_order: {
+      label: 'Birth Order',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.24',
+      rows: [[30, 'First Born'], [44, 'Second Born'], [55, 'Third Born'], [65, 'Fourth Born'],
+             [80, 'Last Born'], [90, 'First Born of Twins'], [100, 'Illegitimate']],
+    },
+    bts_weight: {
+      label: 'Weight',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.24',
+      // Average: 150-180 lbs male, 110-140 lbs female.
+      rows: [[10, 'Skinny'], [30, 'Thin'], [55, 'Average'], [74, 'Husky'], [89, 'Potbelly'], [100, 'Obese']],
+    },
+    bts_height: {
+      label: 'Height',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.24',
+      // Average: 6 ft male, 5 ft 6 in female.
+      rows: [[30, 'Short'], [70, 'Average'], [100, 'Tall']],
+    },
+    bts_disposition: {
+      label: 'Disposition',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.24',
+      rows: [[10, 'Mean, suspicious, vengeful'],
+             [15, 'Shy, timid, tends to be a loner'],
+             [20, 'Gung-ho, guts and glory type who sees himself as a hero; likes combat'],
+             [25, 'Worry wart, nervous and cautious'],
+             [37, 'Hot-head, quick-tempered, emotional, but basically nice'],
+             [45, 'Schemer; gambler who likes to take chances'],
+             [50, 'Blabber-mouth, nice guy, but too talkative'],
+             [56, 'Wild man, cocky, overconfident, takes unnecessary risks'],
+             [66, 'Nice guy, friendly, courteous and hospitable'],
+             [76, 'Snob, arrogant, feels superior to others'],
+             [84, 'Tough guy, self-reliant, cocky, a lone wolf'],
+             [89, 'Paternal, overbearing, overprotective of others, especially the young'],
+             [94, 'Complainer, constantly aggravated about something'],
+             [100, 'Paranoid, trusts no one']],
+    },
+    bts_background: {
+      label: 'Character Background',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.25',
+      rows: [[25, 'Just Curious: a lifelong student of the supernatural, more intrigued than frightened by it'],
+             [35, 'Witness to the Supernatural: saw a major supernatural event as a teenager and wants to know more'],
+             [40, 'Traumatic Change: a recent traumatic exposure turned disbelief or ignorance into obsession'],
+             [50, 'Haunted: ghosts have turned up around the character since childhood, curious but harmless'],
+             [55, 'Formerly Insane: once institutionalized over an encounter he cannot remember; roll on the Insanity Tables; may revert under severe stress'],
+             [60, 'Former Drug Addict/Alcoholic: reformed, but may slip under severe pressure'],
+             [65, 'Befriended by Mystic: a Psychic Sensitive, since vanished, identified the character\'s powers early in life'],
+             [70, 'Befriended by Ghost: an astral Spirit Guide has followed the character since childhood; it has no real power and needs telepathy, empathy or Astral Projection to communicate'],
+             [75, 'Fraud Artist: once earned money as a fake psychic, then found the supernatural is real; despises charlatans'],
+             [80, 'Shaman: learned the occult and trained as a shaman in another culture; fluent in its language as well as English'],
+             [85, 'Magician: a former student of stage magic; +10% on related skills chosen (Sleight of Hand, Escape Artist, Palming and the like)'],
+             [90, 'Driven: a fanatic, always trying to convince others that the supernatural exists'],
+             [95, 'Psychic Relative: a living relative 1D6x10 years older has the same P.C.C. and can occasionally offer a hint'],
+             [100, 'Psychic Family: everyone in the family is the equivalent of a P.C.C.; about 70% have one or more insanities']],
+    },
+    bts_family_psychic: {
+      label: 'Family History of Psychic Phenomena',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.26',
+      rows: [[16, 'Grandmother sensed disasters and had prophetic dreams, but nobody else'],
+             [34, 'None: nobody remembers any psychic abilities in the family'],
+             [50, 'Some, but nothing special: little flashes of hunches, luck and intuition'],
+             [65, 'A long history going back 2D4 known generations: total recall, speed reading, see the invisible, divination, bio-manipulation and clairvoyant flashes'],
+             [82, 'None, but a relative of one grandparent was said to have dabbled in magic'],
+             [100, 'None in the last two or three generations, but one or more distant relatives were known for unusual powers (shaman, healer, seer, witch or the like)']],
+    },
+    bts_environment: {
+      label: 'Type of Environment',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.26',
+      rows: [[20, 'Agricultural/Farm Community'], [40, 'Countryside, small town or village'],
+             [60, 'Suburb, small city or large town'],
+             [85, 'Large City (New York, Los Angeles, Detroit, Toronto, London)'], [100, 'City, Medium Size']],
+    },
+    bts_social: {
+      label: 'Social/Economic Background',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.26',
+      rows: [[9, 'Military/Middle Class'], [19, 'Laborer/Poor'], [29, 'Laborer/Lower Class'],
+             [59, 'Laborer/Middle Class'], [74, 'Skilled/Middle Class'],
+             [84, 'Highly Skilled/Upper Middle to Upper Class'], [89, 'Political/Upper Middle Class'],
+             [100, 'Wealthy']],
+    },
+    bts_land_of_origin: {
+      label: 'Land of Origin (Earth)',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.26',
+      // A non-English background speaks that language at 75% and cannot read it.
+      rows: [[10, 'Australia'], [20, 'Europe; Great Britain'], [51, 'United States'], [68, 'Canada'],
+             [80, 'Europe; Non-English speaking'], [90, 'South America'], [100, 'Asia/Middle East']],
+    },
+    bts_manifested: {
+      label: 'When Special Ability First Manifested',
+      systems: ['beyond-the-supernatural'], source: 'Beyond the Supernatural p.26',
+      rows: [[11, 'Child'], [29, 'Preteen'], [50, 'Early Teens'], [74, 'Late Teens'], [100, 'Recently']],
+    },
   };
+
+  // ─── Starting money rolled on tables ───
+  //
+  // A game whose book rolls starting money on percentile tables instead of
+  // printing a sum with each class. Used only where the class states no
+  // `starting_money` of its own (js/wizard-rules.js settleTableMoney).
+  //
+  // Rows are [maxRoll, text, cash]. `cash`, where a row has it, is what counts
+  // as money in hand: a number or dice. Dice in square brackets are rolled into
+  // the text. Property, stocks, a trust fund and bonds are text only, because
+  // none of them is money until it is sold or paid out. `bio` is the field the
+  // text is kept in; Life Savings is all cash and needs none.
+  const STARTING_MONEY_TABLES = {
+    'beyond-the-supernatural': {
+      savings: {
+        label: 'Life Savings', source: 'Beyond the Supernatural p.15',
+        rows: [[12, '$1,000', 1000], [26, '$2,000', 2000], [38, '$3,000', 3000], [50, '$4,000', 4000],
+               [63, '$6,000', 6000], [76, '$8,000', 8000], [88, '$10,000', 10000], [100, '$12,000', 12000]],
+      },
+      inheritance: {
+        label: 'Inheritance', source: 'Beyond the Supernatural p.15-16', bio: 'inheritance',
+        rows: [[10, 'Cash', '2D6x1000'],
+               [20, 'Comic book collection: list value $[4D6x1000], [3D4] months to liquidate; a quick sale to a dealer gets 30%'],
+               [30, 'Cash', '4D6x100'],
+               [40, 'Blue chip stocks: [2D4x100] shares at about $100 each, less a 2% broker\'s fee on each sale; the price of what is kept moves 1D20 dollars a month (1D20: 1-10 down, 11-20 up)'],
+               [50, 'House: value $[2D6x10000], [4D4] months to sell at full value; a quick sale takes 30% off'],
+               [60, 'Trust fund: $[3D4x10000]; only 10% of the total may be drawn per year, and the last $10,000 is paid as a lump sum'],
+               [70, 'Coin collection: value $[2D4x10000], [3D4] months to get full value; a quick sale gets 60%'],
+               [80, 'Cash', '6D6x1000'],
+               [90, 'Antiques: value $[2D4x10000], [4D4] months to get full value; a quick sale gets 50%'],
+               [100, 'Bonds: $[1D6x10000], maturing in [1D4] years; any cashed early pay half value']],
+      },
+      automobile: {
+        label: 'Automobile', source: 'Beyond the Supernatural p.16', bio: 'automobile',
+        rows: [[33, 'Brand new, player\'s choice; cost $18,000, on payments'],
+               [70, 'Bought new, [1D6] years old; almost all paid for'],
+               [100, 'Clunker, bought used; [2D6] years old']],
+      },
+    },
+  };
+
+  const startingMoneyTablesFor = (system) =>
+    (Object.hasOwn(STARTING_MONEY_TABLES, system) ? STARTING_MONEY_TABLES[system] : null);
+
+  // The bio fields those tables fill, as [key, label], for the pages that must
+  // give each one an input. Empty for a game with no such tables.
+  const startingMoneyFields = (system) =>
+    Object.values(startingMoneyTablesFor(system) || {}).filter((t) => t.bio).map((t) => [t.bio, t.label]);
+
+  // One table rolled: { roll, text, cash }. `rollDice` is dice.js's evalDice,
+  // passed in as it is to rollBonusBlock. `roll` may be given instead of rolled.
+  function rollMoneyTable(system, key, rollDice, roll = 1 + Math.floor(Math.random() * 100)) {
+    const row = startingMoneyTablesFor(system)?.[key]?.rows.find(([max]) => roll <= max);
+    if (!row || !(roll >= 1)) return null;
+    const [, said, sum] = row;
+    const cash = sum == null ? 0 : typeof sum === 'number' ? sum : Number(rollDice(sum));
+    let text = said.replace(/\[([^\]]+)\]/g, (_, dice) => Number(rollDice(dice)).toLocaleString('en-US'));
+    if (typeof sum === 'string') text += `: $${cash.toLocaleString('en-US')}`;
+    return { roll, text, cash };
+  }
 
   // The entry a given percentile lands on. Out of range returns null rather
   // than clamping, so a bad roll is visible instead of silently becoming "01".
@@ -585,6 +744,7 @@
     currencyLabel,
     BACKGROUND_TABLES, backgroundResult, backgroundRow, backgroundTablesFor, rollBackground,
     rollBonusBlock, sumBackgroundBonuses, describeBonuses,
+    STARTING_MONEY_TABLES, startingMoneyTablesFor, startingMoneyFields, rollMoneyTable,
     OCCUPATION_ROLLS, occupationRollTable, occupationRollResult,
   };
 })(globalThis);

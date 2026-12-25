@@ -43,8 +43,10 @@ export function rollAttrBonuses(s, force, { rollDiceBonusesOf, rollOccBonuses, r
 //
 // deps: psiClass() - the composed class; rollAttrBonuses(force);
 //       rollAdvancement(force); adjustedAttrs() - the attributes after their
-//       bonuses; heldForms() - the martial art form rows the character holds.
-export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs, heldForms }) {
+//       bonuses; heldForms() - the martial art form rows the character holds;
+//       tableMoney(reroll) - optional, settleTableMoney below.
+export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancement, adjustedAttrs, heldForms,
+                                         tableMoney }) {
   const c = s.cls;
   // I.S.P. may come from a tier the character rolled rather than from the
   // class, so the pool is read off the composed object.
@@ -80,10 +82,39 @@ export function computePools(s, force, { psiClass, rollAttrBonuses, rollAdvancem
   // to replace a hand-entered figure every time, which is the opposite of the
   // paragraph above. Review's Reroll (`force`) is the player asking for dice.
   if (force) s.moneyTyped = false;
+  // A class with no sum of its own may be in a game that rolls money on
+  // tables. Those keep what they rolled unless forced: the Equipment step has
+  // already shown it, and nothing in them reads an attribute.
+  const fromTables = tableMoney ? tableMoney(force) : null;
   if (!s.moneyTyped) {
-    const money = rollStartingMoney(c, s.attrs);
+    const money = rollStartingMoney(c, s.attrs) ?? fromTables;
     if (money == null) delete s.bio.money; else s.bio.money = money;
   }
+}
+
+// Starting money off the game's own tables (js/rules.js STARTING_MONEY_TABLES),
+// for a class that states none. Rolls each table not yet rolled, or all of them
+// (`reroll` true), or the one named; puts each result's text in its bio field;
+// and returns the cash as the string bio.money holds. null, with any earlier
+// rolls and their text dropped, when the tables do not apply.
+//
+// deps: rules - js/rules.js; rollDice - dice.js evalDice.
+export function settleTableMoney(s, reroll, { rules, rollDice }) {
+  const tables = s.cls?.starting_money == null ? rules.startingMoneyTablesFor(s.system) : null;
+  s.moneyRolls ||= {};
+  if (!tables) {
+    if (Object.keys(s.moneyRolls).length) {
+      for (const [field] of rules.startingMoneyFields(s.system)) delete s.bio[field];
+      s.moneyRolls = {};
+    }
+    return null;
+  }
+  for (const [key, table] of Object.entries(tables)) {
+    if (s.moneyRolls[key] && reroll !== true && reroll !== key) continue;
+    s.moneyRolls[key] = rules.rollMoneyTable(s.system, key, rollDice);
+    if (table.bio) s.bio[table.bio] = s.moneyRolls[key].text;
+  }
+  return String(Object.keys(tables).reduce((sum, key) => sum + s.moneyRolls[key].cash, 0));
 }
 
 // The constructs brought to the starting level just before the save. The

@@ -3038,6 +3038,8 @@ function render() {
   for (const k of window.rules.backgroundTablesFor(c.campaign_system)) {
     if (!BIO_FIELDS.some(([f]) => f === k)) BIO_FIELDS.push([k, window.rules.BACKGROUND_TABLES[k].label]);
   }
+  // What a game's starting-money tables gave besides cash, for the same reason.
+  BIO_FIELDS.push(...window.rules.startingMoneyFields(c.campaign_system));
   const sdcBackgrounds = globalThis.skillCats.sdcBackgroundsFor(cls.system ?? c.campaign_system);
   if (sdcBackgrounds) BIO_FIELDS.push(['sdc_background', 'S.D.C. Background']);
   // What those tables granted, rolled at creation and already inside every
