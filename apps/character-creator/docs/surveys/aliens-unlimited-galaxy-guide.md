@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases), and the FAR, Krakyt, Mogomian and TGE gear (43-45, 50-52, 58-59, 78-81, 2026-12-25: 23 rows); the rest of the extraction plan follows. (surveyed 2026-12-20)
+**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases), and the FAR, Krakyt, Mogomian and TGE gear (43-45, 50-52, 58-59, 78-81, 2026-12-25: 23 rows), and the TGE taser, Toke Tuul and TMC gear (83, 87, 95-100, 2026-12-25: 35 rows); the rest of the extraction plan follows. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 23, skills 25, skill_system_bases 3, spells 8, creatures 19
+**Rows citing this book:** gear 58, skills 25, skill_system_bases 3, spells 8, creatures 19
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -345,6 +345,13 @@ Facts for a later ruling; what was stored is named for each.
 - **Targesspa XS-4 main body** (80): the S.D.C. by location prints 275, the
   M.D.C. note says to turn S.D.C. into M.D.C. point for point and gives the
   main body as 250. 275 is stored, on the XS-4 and on the XS-6 that shares it.
+- **TMC Signal Locator range** (98): 2 miles, glossed as 3.2 m. Read as a
+  misprint for km; 3.2 km is stored.
+- **TMC Precision (Sniper) Laser Rifle** (96): the payload counts double shots,
+  the rate of fire allows single shots only. Both are stored as printed.
+- **TMC electronic locking handcuffs** (96-97): one price for the light (60
+  S.D.C.) and heavy or giant (200) models. `sdc` is NULL and the description
+  has both.
 
 ## Held skills this book reprints
 
@@ -388,3 +395,4 @@ and already tagged `heroes-unlimited`.
 | 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-spells` | `~842-aliens-unlimited-galaxy-guide-spells.sql`: 8 `spells` rows, `heroes-unlimited`: Machine Empathy and Metamorphosis: Energy (printed 209), Area Gravity Field, Atmosphere Bubble, Personal Gravity Field, Protection from Radiation, Protection from Space and Sticky Feet (printed 224), read off renders. `same_spell_as` and `tradition` are NULL on all eight. Completes the book's spells. Sticky Feet is whole on the page, so it carries no cut-off note. No new gap. Applied `--remote` before the merge. |
 | 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-skills` | `~855-aliens-unlimited-galaxy-guide-skills.sql`: 25 `skills` rows, `heroes-unlimited` (printed 201-204), and `~856-aliens-unlimited-galaxy-guide-skill-bases.sql`: 3 `skill_system_bases` rows and the `heroes-unlimited` tag on Cyberjacking, M.D. in Cybernetics and Lore: Galactic/Alien. Figures read off renders. 25 new rows, not the 33 planned: eight are held (*Held skills this book reprints*). Bonuses that hold only in one situation are `level_bonuses` entries with `applies_when`; the +10 S.D.C. and the weightless Spd are in `note`. New gap: `BOOK-INGEST-AUDIT` F228, a skill taken once per type. Completes the book's skills. Applied `--remote` before the merge. |
 | 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-org-gear-a` | `~868-aliens-unlimited-galaxy-guide-org-gear-a.sql`: 23 `gear` rows, `heroes-unlimited`, S.D.C., read off renders: 7 FAR (printed 43-45), 5 Krakyt (50-52), 2 Mogomian (58-59: Florasteel, and the Robian elixir under its printed name, Mogane Healer) and 9 TGE (78-81), which are four armors, the two Targesspa suits and their three built-in weapons. Two are beyond the inventory above: the Krakyt wing pack and environmental battle armor. Where the book prints a range the low end is stored and the range is in `cost_note` or `description`. The TGE Class One robot and its taser (82-83) wait for the later batches. No new gap: `BOOK-INGEST-AUDIT` F160 (priced options), F161 (mobility penalties), F168 (bonuses a worn suit gives) and F171 (S.D.C. by location) cover the prose. Applied `--remote` before the merge. |
+| 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-org-gear-b` | `~888-aliens-unlimited-galaxy-guide-org-gear-b.sql`: 35 `gear` rows, `heroes-unlimited`, S.D.C., read off renders of printed 83, 87 and 95-100, which takes the book to 58: the TGE Class One robot's taser, 4 built-in weapons of the Toke Tuul robot (Tully Guard) and 30 TMC rows (11 hand weapons, 5 handcuffs, 6 devices, the helmet, 5 suits and the power armor's 2 built-in weapons). `cost` is the TMC officer price with the open market multiple in `cost_note`; the Particle Beam Rifle, which is not for purchase, has its black market price, and the Heavy Assault Armor and power armor their full price. The kisentite knife (86) is not added: production holds it as Kisentite Knives (Aliens Unlimited p.175), same 2D6. The three robots, the Robot Assault Trooper's weapons and the two vehicles (82-106) wait for the later batches. No new gap: `BOOK-INGEST-AUDIT` F160, F161, F168 and F171 cover the prose. Applied `--remote` before the merge. |
