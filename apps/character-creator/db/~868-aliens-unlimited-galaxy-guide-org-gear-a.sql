@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~882-aliens-unlimited-galaxy-guide-org-gear-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~868-aliens-unlimited-galaxy-guide-org-gear-a.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -50,4 +50,4 @@ SELECT 'all 23 gear rows are in' AS assertion, count(*) AS got, 23 AS want
   FROM gear WHERE slug IN ('far-laser-rifle', 'far-laser-pistol', 'far-half-suit-light-armor', 'far-light-eba-armor', 'far-standard-battle-armor', 'far-heavy-battle-armor', 'far-production-line-power-armor', 'kiktikti', 'kiktikti-energy', 'krakyt-wing-pack', 'krakyt-environmental-battle-armor', 'krakyt-light-body-armor', 'florasteel', 'mogane-healer', 'tge-light-security-armor', 'tge-standard-security-armor', 'tge-heavy-battle-armor', 'tge-augmented-battle-armor-exoskeleton', 'targesspa-xs-4-security-power-armor', 'targesspa-xs-6-security-power-armor', 'targesspa-electrical-discharge', 'targesspa-chemical-spray', 'targesspa-tearing-claws') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~882-aliens-unlimited-galaxy-guide-org-gear-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~868-aliens-unlimited-galaxy-guide-org-gear-a.sql');
