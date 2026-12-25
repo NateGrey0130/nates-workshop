@@ -142,6 +142,10 @@ export function freshState() {
     // purpose: a class with one starting group keeps writing into those, so no
     // draft saved before this existed changes shape.
     spellGroups: {}, psiGroups: {}, superGroups: {}, talentGroups: {},
+    // A class that ROLLS its starting invocations (js/starting-invocations.js):
+    // what the dice came up, { levels: { 1: 4 }, both: 13 }, rolled once and null
+    // for every other class; and the picks switched from spell to ritual, by name.
+    spellRolls: null, spellForms: {},
     // What the class offered at level 1 when those picks were made, per kind.
     // See pruneStartingPicks.
     startShape: {},
@@ -207,7 +211,7 @@ export const BUILD_KEYS = [
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',
   'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt', 'martialArts',
-  'martialPowers', 'bioE', 'ppePurchases',
+  'martialPowers', 'bioE', 'ppePurchases', 'spellRolls', 'spellForms',
 ];
 
 // Saved in a draft and KEPT across a class change: where the player is and

@@ -2853,6 +2853,7 @@ function render() {
               ? `bought for ${p.acquire_cost} permanent P.P.E.`
               : `free (${p.acquire_cost} P.P.E. if bought)`}</span>` : ''}
         ${p.cost_note ? `<span class="muted small">— ${escHtml(p.cost_note)}</span>` : ''}
+        ${kind === 'spell' && SPELL_FORM_TEXT[p.form] ? `<span class="muted small">— ${SPELL_FORM_TEXT[p.form]}</span>` : ''}
         ${kind === 'martial_art' && p.granted ? '<span class="muted small">— granted with the category</span>' : ''}
         ${burnDice ? `<span class="muted small">— burns ${escHtml(burnDice)} P.P.E. from the base, when the spell says so</span>` : ''}</span>
       <span class="cost">${cost != null ? cost + (p.cost_note && cost > 0 ? '+' : '') + (kind === 'martial_art' ? ' Chi' : pool === 'ppe' ? ' P.P.E.' : ' I.S.P.') : '—'}${short ? ` <span class="short-by">short ${cost - left}</span>` : ''}</span>
@@ -4562,6 +4563,10 @@ function enchantHtml(it) {
 // A custom item has no catalog row and gets nothing, so no link lands on
 // "no entry by that name". noprint: a link is useless on paper.
 const POWER_SECTION = { spell: 'spells', psionic: 'psionics', super: 'super-abilities', talent: 'talents' };
+// How a held invocation is known, for a class that asks (BTS pp.99-100): stored
+// as `form` on the spell by apps/character-creator/js/starting-invocations.js.
+const SPELL_FORM_TEXT = { spell: 'known as a spell', ritual: 'known as a ritual',
+  both: 'known as spell and ritual' };
 
 function codexLink(section, key, label) {
   if (!section || key == null || String(key).trim() === '') return '';

@@ -29,6 +29,7 @@ import { validateTags } from './class-tags.js';
 import { programPickErrors } from './named-programs.js';
 import { cyberAccountErrors } from './cyber-account.js';
 import { ppePurchaseErrors, ppePurchaseNames } from './ppe-purchases.js';
+import { startingDiceErrors } from './starting-invocations.js';
 import { ispFromPpeErrors } from './leveling.js';
 // The combine rules are js/combine.js, re-exported here the same way.
 export {
@@ -2221,6 +2222,10 @@ export function parseClassMarkdown(text) {
   // WHAT P.P.E. BUYS at creation (BTS pp.50-74): js/ppe-purchases.js. An error,
   // because a price read wrong charges the permanent base the wrong amount.
   if (data.ppe_purchases !== undefined) errors.push(...ppePurchaseErrors(data.ppe_purchases));
+  // STARTING INVOCATIONS ROLLED per spell level (BTS p.99):
+  // js/starting-invocations.js. An error, because dice nothing can read would
+  // leave the caster with no picks and no word of why.
+  if (data.magic?.spells_starting_dice !== undefined) errors.push(...startingDiceErrors(data.magic));
   // A SPLICER'S CONSTRUCTS and their Bio-E (Splicers pp.143-164). See
   // validateBioEPools.
   if (data.bio_e_pools !== undefined) validateBioEPools(data.bio_e_pools, errors);

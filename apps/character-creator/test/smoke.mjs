@@ -604,6 +604,7 @@ import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
 import { run as ppePurchaseChecks } from './checks/ppe-purchases.mjs';
 import { run as ppeStepChecks } from './checks/ppe-step.mjs';
 import { run as psionicSaveChecks } from './checks/psionic-save-target.mjs';
+import { run as startingInvocationChecks } from './checks/starting-invocations.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
@@ -5532,6 +5533,10 @@ await ppePurchaseChecks();
 
 // A class's own save vs psionics, BTS p.45: checks/psionic-save-target.mjs.
 await psionicSaveChecks();
+
+// Starting invocations rolled per spell level, each known as spell or ritual,
+// BTS pp.99-100: checks/starting-invocations.mjs.
+startingInvocationChecks();
 
 // The wizard's Purchases step and the sheet's list of them: checks/ppe-step.mjs.
 ppeStepChecks();

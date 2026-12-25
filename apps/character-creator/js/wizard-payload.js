@@ -8,7 +8,8 @@
 // app.js (skills, equipment, the second form, the save body) stayed there.
 import { S } from './wizard-state.js';
 import { withRolledPsionics } from './psionics.js';
-import { bioEStored } from './leveling.js';
+import { bioEStored, startingGroups } from './leveling.js';
+import { startingForms } from './starting-invocations.js';
 import { classForms, grantedMartialPowers, martialPowerBuckets, powersOfSystem, listedUnder } from './martial-forms.js';
 
 // The class as this character actually plays it, once a rolled tier is folded
@@ -86,11 +87,16 @@ export function powersPayload() {
   const psiNames = held(held(autoPsi, startPsi), flat(S.levelPsi));
   const superNames = held(held(autoSuper, startSuper), flat(S.levelSupers));
   const talentNames = held(held(autoTalents, startTalents), flat(S.levelTalents));
+  // Spell, ritual or both, on the picks of a class that asks (BTS pp.99-100);
+  // empty, and no key, for every other.
+  const spellGroups = startingGroups(cls, 'spell');
+  const forms = startingForms(spellGroups, (i) => (spellGroups.length > 1 ? S.spellGroups[i] : S.spells), S.spellForms);
   return [
     ...spellNames.map((n) => {
       const sp = S.spellCatalog.find((x) => x.name === n);
       return { type: 'spell', name: n, level: sp?.level, cost: sp?.ppe,
-               ...(sp?.ppe_note ? { cost_note: sp.ppe_note } : {}) };
+               ...(sp?.ppe_note ? { cost_note: sp.ppe_note } : {}),
+               ...(forms.has(n) ? { form: forms.get(n) } : {}) };
     }),
     ...psiNames.map((n) => {
       const p = S.psiCatalog.find((x) => x.name === n);

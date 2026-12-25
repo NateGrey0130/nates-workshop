@@ -20,6 +20,7 @@ import { skillBase } from './skill-base.js';
 import { categoryBonus, secondaryCategoriesFor } from './parser.js';
 import { systemAllows, metabolismBioE } from './class-keys.js';
 import { bank as bankLedger } from './bio-e.js';
+import { startingDice, startingDiceGroups } from './starting-invocations.js';
 
 const DEFAULT_XP_TABLE = [
   0, 2000, 4000, 8000, 16000, 25000, 35000, 50000,
@@ -739,6 +740,15 @@ export function startingGroups(cls, kind) {
   const spec = STARTING_SPEC[kind];
   const block = spec && powerBlock(cls, spec.block);
   if (!block) return [];
+
+  // A class that ROLLS its starting invocations (BTS p.99): one group per spell
+  // level plus the ones known as both, which replace every counted form of the
+  // pick, a race's included (js/starting-invocations.js).
+  if (kind === 'spell' && startingDice(cls)) {
+    return startingDiceGroups(block).map(({ count, spell_levels, form, dice }) => ({
+      count, spell_levels, categories: null, tiers: null, traditions: spellTraditionsAllowed(cls),
+      from: null, form, dice }));
+  }
 
   const blockFrom = nonEmpty(block[spec.from])?.map(String) ?? null;
   const blockGate = blockFrom ? null : nonEmpty(block[spec.gate]);

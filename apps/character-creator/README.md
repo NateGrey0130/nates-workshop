@@ -249,6 +249,8 @@ programs a class picks by kind: the wizard offers by it and the create endpoint
 refuses by it), `js/cyber-account.js` (the cybernetics expense account, shared
 the same way), `js/ppe-purchases.js` (what a class sells for P.P.E. at creation:
 the parser validates by it and the create endpoint prices and applies by it),
+`js/starting-invocations.js` (starting invocations a class rolls per spell level:
+the wizard rolls and the create endpoint judges by it),
 `js/second-form.js`, `js/derive.js`, `js/book-title.js` and
 `js/book-registry.js` (the Codex route resolves each row's `source_book` to a
 book with them; the second is generated from `scripts/books.json` by

@@ -60,6 +60,7 @@ import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, 
          primaryIsExclusive, martialPowerBuckets, powersOfSystem, powerRefusal, isAutomaticPower,
          grantedMartialPowers, martialPowerFindings, powerCategoryLabel } from './js/martial-forms.js';
 import { ppePurchaseOptions } from './js/ppe-purchases.js';
+import { settleStartingRolls, withStartingRolls, FORM_LABELS } from './js/starting-invocations.js';
 import { ppeState, ppeProblems, ppeOffer, ppeGives, ppeLine, buyPpe, dropPpe } from './js/ppe-builder.js';
 
 const ATTRS = ATTRIBUTES;   // js/dice.js
@@ -2463,6 +2464,10 @@ function recompose() {
     // folds it in from there while a build is in progress.
     character,
   });
+  // The starting invocations a class rolls (BTS p.99): rolled here once, and
+  // kept for as long as the class asks for the same dice.
+  S.spellRolls = settleStartingRolls(S.cls, S.spellRolls);
+  S.cls = withStartingRolls(S.cls, S.spellRolls);
   // The grant list is rebuilt above; anything pointing past its end is now an
   // orphan. F72.
   pruneOrphanLevelPicks();
@@ -5514,7 +5519,8 @@ function spellGroupRows(list, count, kind = 'spell', gi = null, query = '') {
 //   text(item)      the row's own markup, already escaped
 //   right(item)     the right-hand column, already escaped
 //   barred(item)    a reason beyond the allowance to refuse the row
-function powerRows(sorted, { count, kind, gi = null, groupOf, label = (g) => g, text, right, barred = null }) {
+//   after(item)     markup under a CHOSEN row, for a pick that asks something more
+function powerRows(sorted, { count, kind, gi = null, groupOf, label = (g) => g, text, right, barred = null, after = null }) {
   const sizes = sorted.reduce((m, x) => { const g = groupOf(x);
     return m.set(g, (m.get(g) || 0) + 1); }, new Map());
   let last = null;
@@ -5532,7 +5538,7 @@ function powerRows(sorted, { count, kind, gi = null, groupOf, label = (g) => g, 
         data-act="power" data-kind="${kind}" data-name="${esc(it.name)}"${
         gi == null ? '' : ` data-gi="${gi}"`}>
       <span>${text(it)}</span>
-      <span class="pct">${right(it)}</span></label>`;
+      <span class="pct">${right(it)}</span></label>${on && after ? after(it) : ''}`;
   }).join('');
 }
 
@@ -5542,12 +5548,23 @@ const byKeyThenName = (key) => (a, b) =>
 
 // Spells arrive sorted by their caller, which also splits them by tradition.
 function spellLevelRows(sorted, count, kind, gi) {
+  const asks = (kind === 'spell' || kind === 'spell-start')
+    && startingGroups(S.cls, 'spell')[gi ?? 0]?.form === 'choose';
   return powerRows(sorted, {
-    count, kind, gi,
+    count, kind, gi, after: asks ? spellFormPick : null,
     groupOf: (sp) => (sp.level != null ? `Level ${sp.level}` : 'Unleveled'),
     text: (sp) => `${esc(sp.name)}${sp.ppe_note ? ` <span class="muted small">&mdash; ${esc(sp.ppe_note)}</span>` : ''}`,
     right: (sp) => `${sp.ppe}${sp.ppe_note && sp.ppe > 0 ? '+' : ''} P.P.E.`,
   });
+}
+
+// Spell or ritual, under a chosen invocation of a class that asks (BTS
+// pp.99-100). A spell until the player says otherwise.
+function spellFormPick(sp) {
+  const held = S.spellForms?.[sp.name] === 'ritual' ? 'ritual' : 'spell';
+  return `<div class="form-pick"><label>Known as a <select data-act="spell-form" data-name="${esc(sp.name)}">${
+    ['spell', 'ritual'].map((f) => `<option value="${f}"${f === held ? ' selected' : ''}>${f}</option>`).join('')
+  }</select></label></div>`;
 }
 
 function psiGroupRows(list, count, kind = 'psi', gi = null) {
@@ -5816,7 +5833,9 @@ function startingSpellHtml() {
   const many = groups.length > 1;
   const kind = many ? 'spell-start' : 'spell';
   const one = groups[0];
-  const caption = many ? 'in groups the book keeps apart'
+  const rolled = !!one.form;
+  const caption = rolled ? 'rolled for each spell level'
+    : many ? 'in groups the book keeps apart'
     : one.from ? `from the class list of ${one.from.length}`
     : one.spell_levels ? `levels ${one.spell_levels.join(', ')}` : null;
 
@@ -5831,7 +5850,9 @@ function startingSpellHtml() {
     one: 'spell', many: 'spells', placeholder: 'Filter spells…',
     admits: (g, sp) => (!g.spell_levels || g.spell_levels.includes(sp.level))
       && spellTraditionAllowed(sp, g.traditions),
-    gate: (g) => (g.spell_levels ? `levels ${g.spell_levels.join(', ')}` : 'any spell level'),
+    gate: (g) => (g.form ? `level${g.spell_levels.length === 1 ? '' : 's'} ${g.spell_levels.join(', ')}, ${
+      g.form === 'both' ? 'each known as spell and ritual, ' : ''}rolled on ${String(g.dice).toUpperCase()}`
+      : g.spell_levels ? `levels ${g.spell_levels.join(', ')}` : 'any spell level'),
     noteTail: ', so it is yours to honour',
     rows: (list, count, gi) => spellGroupRows(list, count, kind, many ? gi : null, S.spellFilter),
     // Granted spells first: they are what the character already has, and the
@@ -5839,7 +5860,9 @@ function startingSpellHtml() {
     head: (taken) => (start.granted.length ? `<h3>${grantedTitle} &mdash; ${start.granted.length} granted by the class
       <span class="muted small">(already on the character)</span></h3>` + granted : '')
     + `<h3>Spells — ${taken}/${start.total}
-    <span class="muted small">(${esc(magic.type)} magic${caption ? ' · ' + esc(caption) : ''})</span></h3>`,
+    <span class="muted small">(${esc(magic.type)} magic${caption ? ' · ' + esc(caption) : ''})</span></h3>${rolled
+      ? `<p class="muted small">Each count below is what the dice came up, rolled once for this
+      character. A chosen invocation is known as a spell or as a ritual: say which under it.</p>` : ''}`,
   }) + misfiled;
 }
 
@@ -6346,7 +6369,8 @@ function reviewSpellSections(spells) {
   return [...by.keys()].sort(SpellTraditions.heldOrder).map((t) => listSection(
     t ? SpellTraditions.label(t) : 'Spells',
     by.get(t).map((x) => esc(x.name)
-      + ` <span class="muted">${flat.has(t) ? '' : `L${x.level} · `}${x.cost} P.P.E.</span>`),
+      + ` <span class="muted">${flat.has(t) ? '' : `L${x.level} · `}${x.cost} P.P.E.${
+        FORM_LABELS[x.form] ? ` · ${FORM_LABELS[x.form]}` : ''}</span>`),
   )).join('');
 }
 
@@ -6636,6 +6660,9 @@ async function save() {
       // What the P.P.E. buys: names and counts, no prices. Every number above is as
       // it stood before them; the server adds what they give.
       ...(stepApplies(ST.PURCHASES) && S.ppePurchases.length ? { ppe_purchases: S.ppePurchases } : {}),
+      // What the starting-invocation dice came up, which the server counts the
+      // spells against (js/starting-invocations.js).
+      ...(S.spellRolls ? { spell_rolls: S.spellRolls } : {}),
       bio: bioPayload(),
       items: equipmentPayload().map((e) => ({ item_id: e.item_id, custom_name: e.custom_name, qty: e.qty, notes: e.notes })),
     };
@@ -6828,6 +6855,9 @@ $('app').addEventListener('change', (ev) => {
     case 'skill': return toggleSkill(el.dataset.kind, el.dataset.name);
     case 'group': return toggleGroupPick(+el.dataset.group, el.dataset.name, +el.dataset.limit);
     case 'gear': return toggleGearPick(+el.dataset.group, el.dataset.slug, +el.dataset.limit);
+    // No render: nothing else on the step reads it, and the select keeps focus.
+    case 'spell-form': S.spellForms = { ...S.spellForms, [el.dataset.name]: el.value };
+      return queueDraftSave();
     // A -start group is still an INDEX into startingGroups; a -adv pick is a
     // grant key (F72). Coerce only what is actually a number.
     case 'power': return togglePower(el.dataset.kind, el.dataset.name,
