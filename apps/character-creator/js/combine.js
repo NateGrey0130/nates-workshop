@@ -146,8 +146,17 @@ export function mergePsionics(born, trained) {
   // silently wrong is worse than choosing on a rule that is written down.
   const stronger = tierRank(trained.type) >= tierRank(born.type) ? trained : born;
   out.type = stronger.type;
-  const isp = stronger.isp_base ?? born.isp_base ?? trained.isp_base;
-  if (isp !== undefined) out.isp_base = isp;
+  //
+  // `isp_from_ppe` (BTS) is the other way to state that one pool, so it travels
+  // the same way and the two never land in one block together.
+  const from = [stronger, born, trained].find((b) => b.isp_base != null || b.isp_from_ppe != null);
+  if (from?.isp_from_ppe != null) {
+    out.isp_from_ppe = from.isp_from_ppe;
+    delete out.isp_base;
+  } else if (from) {
+    out.isp_base = from.isp_base;
+    delete out.isp_from_ppe;
+  }
 
   // A LIST is additive, and these two are the whole point of the finding.
   // Deduplicated by name because 66 of the pairs grant a power both sides also

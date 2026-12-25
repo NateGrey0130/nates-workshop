@@ -29,6 +29,7 @@ import { validateTags } from './class-tags.js';
 import { programPickErrors } from './named-programs.js';
 import { cyberAccountErrors } from './cyber-account.js';
 import { ppePurchaseErrors, ppePurchaseNames } from './ppe-purchases.js';
+import { ispFromPpeErrors } from './leveling.js';
 // The combine rules are js/combine.js, re-exported here the same way.
 export {
   sumBonusGroups, levelGrants, skillLevelNotes, skillConditionalBonuses,
@@ -2244,6 +2245,18 @@ export function parseClassMarkdown(text) {
   // the whole thing.
   for (const [where, block] of psionicBlocks(data)) {
     validateCategories(`${where}.categories_allowed`, block.categories_allowed, errors);
+    // I.S.P. MADE FROM THE P.P.E. TOTAL (BTS pp.53, 66-72): js/leveling.js. An
+    // error, because a multiplier read wrong is a wrong pool nobody would see.
+    if (block.isp_from_ppe !== undefined) {
+      errors.push(...ispFromPpeErrors(block.isp_from_ppe).map((e) => `${where}.${e}`));
+      if (block.isp_base != null) {
+        errors.push(`${where} states both isp_base and isp_from_ppe; they are two ways to state one pool`);
+      }
+      if (data.ppe_base == null) {
+        warnings.push(`${where}.isp_from_ppe multiplies the P.P.E. rolled, and this class states no ppe_base; `
+          + 'without one from a pairing the character has no I.S.P.');
+      }
+    }
     // AND THE TWO KEYS THAT WIN OVER IT. BOOK-INGEST-AUDIT.md F91, the same
     // hole F88 closed one key over. `categories_allowed` is the FALLBACK:
     // `psionicCategoriesForGrant` (js/leveling.js:617-627) returns a schedule

@@ -57,7 +57,7 @@ import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupa
          applyAbilities, mosList, mosHeading, skillOptionName,
          occSkillPenalty, occPenaltyExemptWanted, secondaryCategoriesFor } from '../../../../apps/character-creator/js/parser.js';
 
-import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds,
+import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds, ispFromPpeBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
          convertsToMdc, convertedMdcBounds, chiBaseFor, bioESlots } from './leveling.js';
 import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasRecord as bioEHasRecord,
@@ -1089,6 +1089,21 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       ppe_max: ['ppe', cls.ppe_base],
       isp_max: ['isp', cls.psionics?.isp_base],
     };
+    // I.S.P. made from the P.P.E. total (BTS) is judged against the P.P.E.
+    // beside it, growth and all, so it leaves this loop's formulas.
+    const derived = cls.psionics?.isp_from_ppe && Number.isFinite(Number(pools.isp_max))
+      ? ispFromPpeBounds(cls, attributes || {}, level, pools.ppe_max) : null;
+    if (cls.psionics?.isp_from_ppe) delete formulas.isp_max;
+    if (derived) {
+      const v = Number(pools.isp_max);
+      const max = derived.max + ppeIspCeiling(cls, character?.ppe_base_spent);
+      if (v < derived.min || v > max) {
+        const finding = { rule: 'pool_out_of_range', field: 'isp_max', value: v, min: derived.min, max,
+          message: `isp_max is ${v}; made from ${pools.ppe_max ?? 'the class\'s'} P.P.E. it is ${derived.min}-${max} at level ${level}`
+            + (enforcePools ? ' - reroll it on the Review step' : '') };
+        (enforcePools ? violations : warnings).push(finding);
+      }
+    }
     for (const [field, [key, formula]] of Object.entries(formulas)) {
       const v = Number(pools[field]);
       if (!Number.isFinite(v) || formula == null) continue;

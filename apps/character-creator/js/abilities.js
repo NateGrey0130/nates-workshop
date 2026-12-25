@@ -408,7 +408,8 @@ export function psionicsTableLeftRolling(cls) {
 // Three shapes reach a pool: a `bonuses.pools` entry, F62/F64's
 // `mdc_from_hp_sdc` (hit points and S.D.C. become one M.D.C. maximum), and a
 // `psionics.isp_base`, which applyAbilities merges in and computePools rolls off
-// the composed block - the Gypsy Gifted's four Gifts each state a different one.
+// the composed block - the Gypsy Gifted's four Gifts each state a different one
+// (`psionics.isp_from_ppe`, the other way to state that pool, reaches it too).
 // F67 named the first two; the third is the same defect, found by its premise
 // audit, and leaving it out would have fixed six classes of the ten that have
 // an ability of this kind.
@@ -417,7 +418,7 @@ export function abilityTouchesPool(def) {
   const pools = def.bonuses?.pools;
   return (!!pools && typeof pools === 'object' && Object.keys(pools).length > 0)
     || def.mdc_from_hp_sdc === true
-    || def.psionics?.isp_base != null
+    || def.psionics?.isp_base != null || def.psionics?.isp_from_ppe != null
     // A fourth shape since F128: the option states the pool's base itself.
     || ABILITY_POOL_BASES.some((k) => def[k] != null);
 }

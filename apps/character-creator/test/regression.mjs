@@ -2949,9 +2949,9 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 // same but for the list, unpublished again below.
 {
   const BTS = 'beyond-the-supernatural';
-  const ppMd = (id, list) => ['---', `id: ${id}`, `name: ${id}`, `system: ${BTS}`, 'source_book: fixture',
+  const ppMd = (id, list, isp = '  isp_base: "2d6+10"') => ['---', `id: ${id}`, `name: ${id}`, `system: ${BTS}`, 'source_book: fixture',
     'category: occ', 'tags: []', 'ppe_base: "2d6+20"', 'skills:', '  occ_skills:', '    - { name: "Computer Operation", bonus: 0 }',
-    'psionics:', '  type: major', '  isp_base: "2d6+10"', '  powers: ["Sixth Sense"]', ...list,
+    'psionics:', '  type: major', isp, '  powers: ["Sixth Sense"]', ...list,
     '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
   const ppList = ['ppe_purchases:', '  keep: 8', '  options:',
     '    - { kind: psionic, name: "Mind Block", ppe: 2 }',
@@ -2960,11 +2960,12 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
     '    - { kind: skill_pct, name: "Skill training", ppe: 1, pct: 5 }',
     '    - { kind: save_bonus, name: "Save vs magic", ppe: 2, saves: { spell_magic: 1 }, max: 3 }'];
   const ppFixture = join(state, 'ppe-purchases-fixture.sql');
-  writeFileSync(ppFixture, [['pp-probe', ppList], ['pp-plain', []]].map(([id, list]) =>
+  writeFileSync(ppFixture, [['pp-probe', ppList], ['pp-plain', []],
+    ['pp-derived', ppList, '  isp_from_ppe: { multiplier: 2, per_level: 10 }']].map(([id, list, isp]) =>
     'INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) '
-    + `VALUES ('${id}', '${id}', '${BTS}', 'published', '${ppMd(id, list).replace(/'/g, "''")}', 'regression', datetime('now'));\n`).join(''), 'utf8');
+    + `VALUES ('${id}', '${id}', '${BTS}', 'published', '${ppMd(id, list, isp).replace(/'/g, "''")}', 'regression', datetime('now'));\n`).join(''), 'utf8');
   const ppSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', ppFixture]);
-  check('the two P.P.E. purchase fixture classes are seeded', ppSeeded.status === 0,
+  check('the three P.P.E. purchase fixture classes are seeded', ppSeeded.status === 0,
     cleanErr(ppSeeded.stderr || ppSeeded.stdout || ''));
   const ppCamp = await api('POST', '/campaigns', { name: 'Regression P.P.E. Purchases', system: BTS });
   const ppCampId = ppCamp.body?.id ?? ppCamp.body?.campaign?.id;
@@ -3010,8 +3011,26 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('and sells nothing', ppSold.status === 422
     && (ppSold.body?.violations || []).some((v) => v.rule === 'ppe_purchase_unknown'), JSON.stringify(ppSold.body).slice(0, 300));
 
+  // I.S.P. made from the P.P.E. total (plan sys-17 row 11; BTS pp.66-72): 2 x 30
+  // rolled, 12 bought on top, and the level adds 10 to both numbers.
+  const ppMade2 = await ppMade('pp-derived', { pools: { hp: 20, sdc: 20, ppe: 30, isp: 60 },
+    ppe_purchases: [{ kind: 'isp', name: 'I.S.P.', count: 3 }] });
+  const derived = await ppRead(ppMade2);
+  check('I.S.P. made from the P.P.E. total is stored with what was bought on top', ppMade2.status === 201
+    && derived.isp_max === 72 && derived.ppe_max === 30 && derived.ppe_base_spent === 3, JSON.stringify(ppMade2.body).slice(0, 300));
+  const ppXp = await api('POST', `/characters/${derived.id}/xp`, { total: 2500 });
+  const ppProp = ppXp.body?.proposal;
+  check('its level-up proposes per_level', ppProp?.pools?.isp_max?.to - 72 === 10 * (ppProp?.to_level - 1),
+    JSON.stringify(ppXp.body).slice(0, 300));
+  const ppLvl = await api('POST', `/characters/${derived.id}/level-confirm`, { to_level: ppProp?.to_level, picks: [],
+    pools: { isp_max: ppProp?.pools?.isp_max?.to } });
+  const ppAfter = await ppRead(ppMade2);
+  check('and confirming it raises both I.S.P. numbers', ppLvl.status === 200 && ppAfter.isp_max > 72
+    && ppAfter.isp_max === ppProp.pools.isp_max.to && ppAfter.isp_current === ppAfter.isp_max,
+    JSON.stringify([ppLvl.body, ppAfter.isp_max, ppAfter.isp_current]).slice(0, 300));
+
   const ppClean = join(state, 'ppe-purchases-clean.sql');
-  writeFileSync(ppClean, "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('pp-probe', 'pp-plain');\n", 'utf8');
+  writeFileSync(ppClean, "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('pp-probe', 'pp-plain', 'pp-derived');\n", 'utf8');
   const ppCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', ppClean]);
   check('and the P.P.E. purchase fixtures are unpublished again', ppCleaned.status === 0, cleanErr(ppCleaned.stderr || ''));
 }

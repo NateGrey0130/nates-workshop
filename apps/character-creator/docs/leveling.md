@@ -623,7 +623,7 @@ Four things follow from pools being rolled once rather than derived per render:
 sets `S.pools` to null and the next step rolls again; since
 `BOOK-INGEST-AUDIT.md` F67, `takeAbility` and `dropAbility` do the same when the
 ability taken or dropped touches a pool - a `bonuses.pools` entry,
-`mdc_from_hp_sdc`, or a `psionics.isp_base`. `abilityTouchesPool` in
+`mdc_from_hp_sdc`, or a `psionics.isp_base` or `isp_from_ppe`. `abilityTouchesPool` in
 `js/parser.js` is the single definition of "touches a pool", so the wizard and
 the tests cannot disagree about it. A cleared pool is re-rolled, which also
 re-rolls starting money, exactly as a totem change already did.
