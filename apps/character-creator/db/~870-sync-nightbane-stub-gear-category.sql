@@ -3,8 +3,8 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local  apps/character-creator/db/~862-sync-nightbane-stub-gear-category.sql
---   node scripts/d1-apply.mjs --remote apps/character-creator/db/~862-sync-nightbane-stub-gear-category.sql
+--   node scripts/d1-apply.mjs --local  apps/character-creator/db/~870-sync-nightbane-stub-gear-category.sql
+--   node scripts/d1-apply.mjs --remote apps/character-creator/db/~870-sync-nightbane-stub-gear-category.sql
 --
 -- THE POLICY is BOOK-INGEST-AUDIT F105 (Nate, 2026-09-27): where a rebuild and
 -- production disagree on a value, PRODUCTION WINS and the repo is repaired.
@@ -48,4 +48,4 @@ SELECT 'the 11 Nightbane stubs hold no category, as in production' AS assertion,
                 'collection-of-mirrors-lenses-and-crystals-nb');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~862-sync-nightbane-stub-gear-category.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~870-sync-nightbane-stub-gear-category.sql');
