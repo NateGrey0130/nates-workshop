@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { composeClass } from '../../js/compose.js';
 import { GAME_SYSTEMS, SDC_BACKGROUNDS, SDC_BACKGROUND_KEY, sdcBackgroundsFor,
          sdcForBackground } from '../../js/class-keys.js';
+import { validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
 import { appDir, appPath, check, repoRoot, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['S.D.C. by background'];
@@ -88,6 +89,16 @@ section('S.D.C. by background');
   const create = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'characters.js'), 'utf8');
   check('the create endpoint composes with the bio it was sent',
     /const cls = await loadCharacterClass\(env, request\.url, \{[^}]*\bbio: b\.bio/.test(create));
+  // The audit composes from the columns its SELECT names, so a missing `bio`
+  // judges a rolled 17 against 2D6 and reports a correct character.
+  const audited = (row) => validateCharacter({ character: { level: 1 }, skills: [], attributes: {},
+    cls: composeClass({ rcc: cls('rcc', BTS, { sdc_base: '2D6' }), character: row }),
+    pools: { sdc_max: 17 } }).warnings.filter((x) => x.rule === 'pool_out_of_range').length;
+  check('17 S.D.C. is in range of a policeman and out of it for a row read without its bio',
+    audited(bio('police')) === 0 && audited({}) === 1);
+  const audit = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', 'admin', 'audit.js'), 'utf8');
+  check('the admin audit reads the bio it composes with',
+    /\bcharacters\.bio\b/.test(audit.match(/`SELECT characters\.id,[^`]*`/)?.[0] ?? ''));
   const sheet = readFileSync(appPath('sheet.js'), 'utf8');
   check('the sheet has a field for it, or its save would drop the answer',
     /BIO_FIELDS\.push\(\['sdc_background'/.test(sheet) && /<select[^>]*data-sec="bio" data-key="sdc_background"/.test(sheet));

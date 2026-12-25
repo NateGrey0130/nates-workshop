@@ -36,7 +36,7 @@ export async function onRequestGet({ request, env }) {
             characters.occ_class_id, characters.occ_class_variant, characters.psychic_tier,
             characters.psychic_shape, characters.mos, characters.totem,
             characters.level, characters.xp, characters.attributes, characters.skills,
-            characters.abilities, characters.powers,
+            characters.abilities, characters.powers, characters.bio,
             characters.hp_max, characters.sdc_max, characters.mdc_max,
             characters.ppe_max, characters.isp_max,
             characters.player_email, characters.campaign_id,
