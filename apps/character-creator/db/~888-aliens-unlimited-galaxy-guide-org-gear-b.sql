@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~885-aliens-unlimited-galaxy-guide-org-gear-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~888-aliens-unlimited-galaxy-guide-org-gear-b.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -66,4 +66,4 @@ SELECT 'all 35 gear rows are in' AS assertion, count(*) AS got, 35 AS want
   FROM gear WHERE slug IN ('tge-class-one-robot-taser', 'tully-guard-taser', 'tully-guard-forearm-laser', 'tully-guard-forearm-ion-blaster', 'tully-guard-retractable-kisentite-blade', 'tmc-laser-pistol', 'tmc-ion-pistol', 'tmc-particle-beam-pistol', 'tmc-automatic-pistol', 'tmc-sonic-stunner-pistol', 'tmc-stun-club', 'tmc-strap-gun', 'tmc-precision-sniper-laser-rifle', 'tmc-pulse-laser-rifle', 'tmc-heavy-ion-rifle', 'tmc-particle-beam-rifle', 'tmc-handcuffs-light-key-locking-human-sized', 'tmc-handcuffs-light-key-locking-giant-sized', 'tmc-handcuffs-heavy', 'tmc-handcuffs-electronic-locking', 'tmc-automatic-re-sizing-handcuffs', 'tmc-compact-long-range-bio-sig-detector', 'tmc-compact-aberrant-bio-energy-dampers', 'tmc-compact-radio', 'tmc-field-communicator', 'tmc-signal-locator', 'tmc-signal-transmitter', 'tmc-armored-helmet', 'tmc-light-combat-armor', 'tmc-standard-combat-armor', 'tmc-heavy-battle-armor', 'tmc-heavy-assault-armor', 'tmc-combat-support-power-armor', 'tmc-forearm-heavy-stunner', 'tmc-shoulder-mounted-strap-gun') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~885-aliens-unlimited-galaxy-guide-org-gear-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~888-aliens-unlimited-galaxy-guide-org-gear-b.sql');
