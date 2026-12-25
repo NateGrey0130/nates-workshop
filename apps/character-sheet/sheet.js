@@ -3023,6 +3023,7 @@ function render() {
     ['body_flip', 'Body Flip/Throw'], ['automatic_dodge', 'Auto Dodge'],
     ['run_yards_per_melee', 'Run (yds/melee)'],
   ];
+  const attacksNote = globalThis.handToHand.baseAttacksNote(cls.system, c.kind);
   // A class whose P.S. is Robot or Supernatural (Splicers printed 171-172):
   // the book's punch, kick and carry for the character's P.S., as a second
   // line under the combat numbers, headed by the class's `while` ("In Host
@@ -3201,6 +3202,9 @@ function render() {
         // and a die on them would be an invitation to roll nothing.
         roll: ROLLABLE_COMBAT.has(k)
           ? { kind: 'combat', name: l, bonus: combat[k], target: null } : null })).join('')
+      // Why a Beyond the Supernatural style does not add to the base attacks
+      // (js/hand-to-hand.js). '' for every other game, and then nothing here.
+      + (attacksNote ? `<p class="muted small" style="margin:6px 0 0">${escHtml(attacksNote)}</p>` : '')
       + strengthLine(derive.strengthCategory(cls.strength, effAttrs.PS))
       // What the character's training grants that is not a number. Read-only:
       // these are capabilities the book confers at a level, not values anyone

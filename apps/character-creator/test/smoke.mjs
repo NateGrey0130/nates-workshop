@@ -604,6 +604,7 @@ import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
+import { run as baseAttacksChecks } from './checks/base-attacks.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
 // occ_related_skills.schedule recorded these for a long time and nothing read
@@ -8059,6 +8060,7 @@ deadReignTableChecks();
 // Beyond the Supernatural's rolled Educational Level (p.27).
 occupationRollChecks();
 sdcBackgroundChecks();
+await baseAttacksChecks();
 
 // ---------- 1c29. One place composes a class ----------
 // Three steps in a fixed order: variant, then race+occupation, then any rolled

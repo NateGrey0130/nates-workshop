@@ -552,7 +552,10 @@ export function skillConditionalBonuses(rows, level) {
 // rolled once at creation (js/leveling.js) and are not a combat number.
 // ONE form per call: a Primary and a Secondary never combine (N&S p81-83), so
 // combatPerForm() below calls this once for each.
-export function bonusesFromSkills(rows, level = null, cls = null, form = null) {
+//
+// `kind` is the characters row's 'pc' or 'npc', for a book that starts a
+// non-player character with no style at another number (js/hand-to-hand.js).
+export function bonusesFromSkills(rows, level = null, cls = null, form = null, kind = null) {
   let out;
   // `attacks_base` STATES a starting number rather than adding to one, so it
   // cannot go through the summing path - two fighting styles would give eight
@@ -582,7 +585,7 @@ export function bonusesFromSkills(rows, level = null, cls = null, form = null) {
   // beside a style, which replaces it whole.
   const formRow = form?.row && typeof form.row === 'object' ? form.row : null;
   if (!formRow && !(rows || []).some((r) => isHandToHand(r?.name))) {
-    take(noStyleBonuses(cls?.system, level));
+    take(noStyleBonuses(cls?.system, level, kind));
   }
 
   if (formRow) {
