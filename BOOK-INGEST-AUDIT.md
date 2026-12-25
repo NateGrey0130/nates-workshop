@@ -8600,6 +8600,13 @@ the core Stigmata tables (printed 69). Their 22 rows, in
 `apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
 are held the same way.
 
+**Extended again 2026-12-25:** the same book's Unnatural Appendages & Limbs and
+Unusual Facial Features II tables (printed 97-99) are the same choice in place
+of the core Unnatural Limbs and Unusual Facial Features tables (printed 69).
+Their 21 rows, in
+`apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`,
+are held the same way.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -10045,6 +10052,11 @@ where Aura of Magical Power adds a flat 3. It is described the same way in
 `apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
 and no stored row routes to that table yet.
 
+**Extended again 2026-12-25:** Child, on the same book's Victim table (printed
+100), gives +3D6 P.P.E., described the same way in
+`apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`.
+No stored row routes to that table yet either.
+
 **Proposal:** none to build now. If wanted, a result's `ppe` added to the
 character's one P.P.E. maximum rather than to a pool of the Morphus's own, with
 a per-level part. Whether the bonus is there while the character wears the
@@ -10280,3 +10292,28 @@ the eight Splicers classes still to come print the same shape is **not checked**
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building.
 **Ongoing cost:** while declined, the note is the only thing that says so.
+
+### F234 - low - a Morphus result cannot cut a number by a percentage, so a Frail or Faceless Victim Nightbane keeps S.D.C. the book takes away
+
+Nightbane Survival Guide's Victim table (printed 100) cuts numbers by a
+percentage: Frail loses 20% of his S.D.C., Faceless Victim 10% of his I.Q. and
+S.D.C., Child 10% of his Spd, P.S. and P.P., and Broken Body 30% of his Spd. A
+result's `bonuses` in `apps/character-creator/js/second-form.js` counts a plain
+number or a dice value and nothing else (`bonusPaths` and `diceIn`), so
+`apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`
+puts each cut in the description.
+
+Percentage cuts to Spd are described the same way in the core Morphus script and
+this book's earlier ones. What is new here is a cut to S.D.C., I.Q., P.S. and
+P.P., which the sheet totals and rolls against. Nothing is wrong for a character
+today: no stored row routes to the Victim table yet.
+
+**Proposal:** none to build now. If wanted, a `percent` group beside
+`attributes` and `pools`, applied after the sums. Whether the cut is taken
+before or after the other results' bonuses is a ruling the book does not give
+in the entries themselves. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the module, read 2026-12-25; not run with a
+fixture.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, the player takes the cut off by hand.
