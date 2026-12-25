@@ -145,6 +145,13 @@ export function rollQuantity(qty) {
 // rather than an invented threshold.
 const EXCEPTIONAL_AT = { 2: 12, 3: 16 };
 
+// How many extra dice the chain can reach. Beyond the Supernatural (1st
+// edition, printed 9) adds ONE die to a 16, 17 or 18 and prints no second on a
+// six; every other game, and a call that names none, follows the rule above.
+const EXCEPTIONAL_DICE = { 'beyond-the-supernatural': 1 };
+const exceptionalDice = (system) =>
+  (system && Object.hasOwn(EXCEPTIONAL_DICE, system) ? EXCEPTIONAL_DICE[system] : 2);
+
 // The threshold is read on the DICE, before any flat racial bonus. A race
 // written as 3D6+6 is exceptional when its dice show 16, not when the total
 // reaches 16 — otherwise a below-average roll of 10 would earn the reward the
@@ -153,7 +160,9 @@ const EXCEPTIONAL_AT = { 2: 12, 3: 16 };
 // Returns the parts rather than a bare number so the wizard can show its work:
 // an unexplained 24 from a 3d6 looks like a bug, and the chained second die
 // looks like one even when it is right.
-export function rollAttribute(expr) {
+//
+// `system` is the game being played, for the length of the chain only.
+export function rollAttribute(expr, system = null) {
   const s = String(expr ?? '').trim() || '3d6';
   // An attribute the creature does not have is NULL, and this is the one input
   // for which falling back to 3d6 is wrong rather than merely unhelpful (F5).
@@ -171,7 +180,7 @@ export function rollAttribute(expr) {
   const m = s.match(DICE_EXPR);
   // An unparseable expression is not a reason to leave the attribute empty;
   // fall back to the human default rather than returning null.
-  if (!m) return rollAttribute('3d6');
+  if (!m) return rollAttribute('3d6', system);
 
   const count = +m[1], sides = +m[2];
   const multiplier = m[3] ? +m[3] : 1;
@@ -187,7 +196,7 @@ export function rollAttribute(expr) {
   const exceptional = [];
   if (threshold !== undefined && base >= threshold) {
     exceptional.push(d(6));
-    if (exceptional[0] === 6) exceptional.push(d(6));
+    if (exceptional[0] === 6 && exceptionalDice(system) > 1) exceptional.push(d(6));
   }
 
   return {
@@ -423,8 +432,9 @@ function poolBaseWith(expr, attrs, die) {
 // would flag numbers a table approved.
 //
 // Mirrors rollAttribute's own rules: only a plain 2d6 or 3d6 earns the
-// exceptional chain, and the chain is at most two extra six-sided dice.
-export function attributeCeiling(expr) {
+// exceptional chain, and the chain is at most two extra six-sided dice - one
+// in a game whose book stops there (EXCEPTIONAL_DICE).
+export function attributeCeiling(expr, system = null) {
   const s = String(expr ?? '').trim() || '3d6';
   // An attribute that does not exist has no ceiling to exceed. Null here means
   // "no opinion", which is what the caller already does nothing with.
@@ -440,7 +450,8 @@ export function attributeCeiling(expr) {
   const count = +m[1], sides = +m[2];
   const multiplier = m[3] ? +m[3] : 1;
   const modifier = m[4] ? (m[4] === '-' ? -1 : 1) * +m[5] : 0;
-  const exceptional = sides === 6 && multiplier === 1 && EXCEPTIONAL_AT[count] !== undefined ? 12 : 0;
+  const exceptional = sides === 6 && multiplier === 1 && EXCEPTIONAL_AT[count] !== undefined
+    ? 6 * exceptionalDice(system) : 0;
   return count * sides * multiplier + modifier + exceptional;
 }
 

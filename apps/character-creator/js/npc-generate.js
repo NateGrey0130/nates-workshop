@@ -393,7 +393,7 @@ export function generateNpc({ cls, level = 1, catalog, derive, system = null, ra
     for (let attempt = 0; attempt < ATTRIBUTE_ATTEMPTS; attempt++) {
       const out = {};
       for (const a of ATTRS) {
-        const r = rollAttribute(c.attribute_dice?.[a] || '3d6');
+        const r = rollAttribute(c.attribute_dice?.[a] || '3d6', system);
         out[a] = r ? r.total : null;
       }
       const short = Object.entries(mins).find(([a, v]) => (out[a] ?? -1) < v);
