@@ -9,6 +9,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 import { bestMatchingPages, detectPageOffset, extractClassMarkdown, fieldSourceSpans,
   fieldTokens, freeTextFields, parseSourcePages, resolveBookSlug, unclosedFlowLines,
@@ -17,6 +18,7 @@ import { bestMatchingPages, detectPageOffset, extractClassMarkdown, fieldSourceS
 import { SYSTEM_PROMPT_CACHE, buildUserPrompt } from '../../../../scripts/extraction-prompt.mjs';
 import { money } from '../../../../scripts/ocr-fields-lib.mjs';
 import { parseClassMarkdown, locateMessage } from '../../js/parser.js';
+import { buildStubStatements } from '../../../../functions/api/character-creator/_lib/catalog.js';
 import { CLASS_KEYS, PRODUCED_KEYS, SKILLS_KEYS } from '../../js/class-keys.js';
 
 // Declared so a --section run can skip the module without reading it.
@@ -61,6 +63,27 @@ export function run() {
 
   check('gear stubs alone are not mistaken for a class',
     extractClassMarkdown("INSERT OR IGNORE INTO gear (slug) VALUES ('x');") === null);
+
+  // The stub SQL is run and the row read back, not matched as text, so a column
+  // and its value cannot drift apart. The app's Confirm and --emit-script both
+  // take their stubs from this function. The table has no DEFAULT, as in
+  // db/schema.sql, so a category the INSERT leaves out reads back NULL.
+  check('a gear stub is filed under a category', (() => {
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec('CREATE TABLE gear (slug TEXT UNIQUE, name TEXT, system TEXT, category TEXT, '
+        + 'description TEXT, source_book TEXT)');
+      const env = { DB: { prepare: (sql) => ({ bind: (...args) => ({ sql, args }) }) } };
+      const { statements } = buildStubStatements(env,
+        { items: ['rope-x', 'lamp-x'], skills: [], spells: [], psionics: [] },
+        { system: 'rifts', sourceBook: 'B p.1' });
+      for (const s of statements) db.prepare(s.sql).run(...s.args);
+      const rows = db.prepare('SELECT * FROM gear').all();
+      return rows.length === 2 && rows.every((r) => r.category === 'gear'
+        && r.system === 'rifts' && r.source_book === 'B p.1'
+        && r.description === 'STUB \u2014 created by class import, needs stats');
+    } finally { db.close(); }
+  })(), 'buildStubStatements writes a gear row whose category is not \'gear\'');
 
   check('a malformed markdown expression throws rather than returning junk', (() => {
     try {

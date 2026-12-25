@@ -341,12 +341,17 @@ export function buildStubStatements(env, missing, { system, sourceBook }) {
   // reasoning, four catalogs.
   const book = sourceBook ?? null;
 
+  // A gear stub is filed under 'gear', the category every plain item holds.
+  // Left out, the row stays NULL in production while a rebuild sweeps it to
+  // 'gear' (zzz-gear-tidy-3-categories.sql sorts after every add- script), so
+  // the two databases drift apart. Whoever fills the stub in corrects it if the
+  // item is really a weapon or armor.
   for (const slug of missing.items) {
     created.items.push({ slug, name: titleize(slug) });
     statements.push(env.DB.prepare(
-      `INSERT OR IGNORE INTO gear (slug, name, system, description, source_book)
-       VALUES (?, ?, ?, ?, ?)`
-    ).bind(slug, titleize(slug), system, 'STUB — created by class import, needs stats', book));
+      `INSERT OR IGNORE INTO gear (slug, name, system, category, description, source_book)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(slug, titleize(slug), system, 'gear', 'STUB — created by class import, needs stats', book));
   }
   // A stub skill is tagged with the importing class's game. The class naming it
   // is the evidence zzzzzzzzzzzzzzzz-tag-skill-systems.sql tagged every other
