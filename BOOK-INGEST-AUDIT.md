@@ -8594,6 +8594,12 @@ place of the core Biomechanical table (printed 69). Their 22 rows, in
 are held the same way: a core result that calls for Biomechanical offers only
 the core table.
 
+**Extended again 2026-12-25:** the same book's Mineral II and Stigmata III
+tables (printed 93-96) are the same choice in place of Nightlands' Mineral and
+the core Stigmata tables (printed 69). Their 22 rows, in
+`apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
+are held the same way.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -9323,6 +9329,16 @@ other classes print such a pick was **not checked**.
 worth building. **Ongoing cost:** while declined, such a class needs a variant
 per option, or the player raises the skill by hand.
 
+**A second case, 2026-12-25** (branch
+`pal/data/dead-reign-fear-the-reaper-packages`; still open). Fear the Reaper
+(printed 26) says a Road Reaper Specialization adds its bonus to a skill the
+Reaper already has. Two specializations have two either/or lines each that offer
+a held skill: Scout (Prowl or Wilderness Survival; Radio: Basic or Roadwise) and
+Road Captain (Land Navigation or Wilderness Survival; Roadwise or Tailing).
+`apps/character-creator/db/fix-dead-reign-reaper-specializations.sql` stores each
+as four variants, so eight specializations are fourteen variants. A
+`raises_held` pick would make them eight.
+
 ### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
 
 **Taken, 2026-12-25 (branch `pal/feat/bts-psionic-reach`), by none of the three
@@ -10023,6 +10039,12 @@ forms share one P.P.E. pool, and it leaves nowhere to put these. Torpedo Tubes
 described. Nothing is wrong for a character today: no stored row routes to the
 Fantasy table yet.
 
+**Extended 2026-12-25:** The Mask of Darkness, on the same book's Infernal table
+(printed 92-93), gives +2D6 P.P.E. per level of experience: dice per level,
+where Aura of Magical Power adds a flat 3. It is described the same way in
+`apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
+and no stored row routes to that table yet.
+
 **Proposal:** none to build now. If wanted, a result's `ppe` added to the
 character's one P.P.E. maximum rather than to a pool of the Morphus's own, with
 a per-level part. Whether the bonus is there while the character wears the
@@ -10064,6 +10086,15 @@ attachments, and an arm with one option was refused as two.
 **Ongoing cost:** while declined, a Wired Agent's options are agreed at the
 table.
 
+**Widened 2026-12-25 to implants.** The same book (printed 72-73) sells five
+options for the On-Body Computer and four for any implant.
+`apps/character-creator/db/~866-ninjas-and-superspies-cyber-c.sql` stores each
+as an `(Implant)`, so a class capped on implants cannot buy one beside the
+implant it improves. The Gadgeteer (1 implant or 1 disguise, $150,000) is the
+sharpest case. `cyberAccountState` run with a fixture of that account, one
+item: an On-Body Computer alone passed, and with its Speech Synthesizer
+($86,000 in all) was refused as 2 implants. The proposal is unchanged.
+
 ### F228 - low - a skill taken once per type can be held once, so an Aliens Unlimited Galaxy Guide character cannot take Xeno-Biology for a second kind of alien
 
 Five of the 25 skills in
@@ -10093,3 +10124,151 @@ How many other catalog rows are printed this way is **not measured**.
 **Confidence:** high on the mechanism.
 **Ongoing cost:** while declined, the type is agreed at the table and a second
 one is written in by hand.
+
+### F229 - low - Fear the Reaper's Road Reaper Personality table has real bonuses and is not on the Reaper, though a roll group could hold it today
+
+Fear the Reaper (printed 23-24) has a percentile table of ten personalities for
+a Road Reaper. Eight give bonuses that always apply, to attributes, Hit Points,
+combat or the save vs Horror Factor. The Avenger's strike and parry, and all
+that the Untrusting and the Psycho-Biker give, hold only in a stated situation. The Reaper class (`dead-reign-reaper`) does not offer it, so a player
+who rolls on it adds the result by hand.
+
+The book's survey called this a need for code. It is not: a `choose: 1` ability
+group whose options carry their band in the name already gets a roll button
+(`abilityRollBands` in `apps/character-creator/js/abilities.js`), and an option
+with no band is one a roll never lands on, which is how a table stays optional.
+
+**Proposal:** none to build now. If wanted, one data script adds the ten rows and
+a "No personality rolled" option to the Reaper, the conditional bonuses as text.
+The table is for Road Reapers, and the class also covers Reapers outside the
+club, so the group's label has to say so. The core book's Special Aptitude
+Bonuses (Dead Reign printed 159-163) are the same kind of table for every class,
+and were **not checked** here. **Posture:** documentation only; no schema, no
+code, no new gate. **Evidence:** a scratch copy of the class with the eleven
+options, run 2026-12-25: `class-check` read it as ready with no warning,
+`abilityRollBands` found ten bands, the Natural Leader's bonuses reached the
+class totals and the unbanded option added nothing. The wizard was not opened.
+
+**Confidence:** high on the mechanism; low on whether an optional table should be
+a pick every Reaper has to answer.
+**Ongoing cost:** while declined, the personality is rolled at the table and its
+bonuses are written in by hand.
+
+### F230 - low - a spell that spends Chi as well as P.P.E. has one cost, so Mystic China's Chi Magic takes only its P.P.E. off the sheet
+
+Mystic China (printed 71-79) prices its Chi spells in P.P.E., and some of them
+spend the caster's Chi too. Of the 24 at levels 1-3, Convert Chi to P.P.E. may be
+cast for 1 P.P.E. or 6 Chi, Fill Object with Chi takes 1 to 3 Chi or more by the
+size of the item, Exhale Obscuring Smoke and Exhale Burning Cloud invest as much
+Chi as the caster wants in the cloud, and the light, spark and heat spells burn
+Chi for as long as they last. The two conversions also move points from one pool
+to the other.
+
+`spells` has `ppe` and `ppe_note` and no Chi cost, so
+`apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
+the description (Nate, 2026-12-20). A character can hold a Chi pool
+(`chi_current`), but the sheet's use button takes one cost from one pool:
+`usePower` in `apps/character-sheet/sheet.js` writes only the pool that
+`powerPool` names. So a cast spends the P.P.E. and leaves the Chi where it was.
+No published class can learn these spells yet; the Fang Shih, Tao Shih and Wu Shih
+of this book are still to come.
+
+**Proposal:** none to build now. If wanted, a `chi_cost` and `chi_note` column on
+`spells`, carried onto the saved power like `cost_note`, and a use button that
+spends both pools. Decide it when the mudra are in, because their cost is Chi
+alone. **Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the pages, the script and `usePower`, read 2026-12-25 and not
+driven in a browser.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building.
+**Ongoing cost:** while declined, a player reads the description and takes the Chi
+off by hand.
+
+### F231 - low - a pool that is an attribute with no dice of its own rolls its per-level die at level one, so a new Biotic has 1 to 8 M.D.C. too many
+
+Splicers' Biotic (printed 147) has P.E. x10 M.D.C. at level one and gains 1D8
+from level two. `apps/character-creator/db/add-splicers-biotic-class.sql` stores
+"P.E. x 10, +1d8 per additional level". `rollPoolFormula` in
+`apps/character-creator/js/dice.js` adds an attribute to the first dice it
+finds, and the only dice here are the per-level ones. So P.E. 12 rolls 121 to
+128 where the book gives 120. For "P.E. + 1D6 per level" that reading is right,
+because hit points do take the die at level one; the word "additional" is what
+says otherwise, and only the level-up reads it (`F133`).
+
+Six published classes have the same shape, found by running every
+`_base` string that says "additional level" through `poolFormulaBounds` with
+and without its per-level part (`--remote`, 2026-12-25; 128 strings, all
+attributes at 12): `african-priest` (P.P.E.), and `mind-bleeder`,
+`medicine-man`, `ursa-warrior`, `battle-cat` and `kill-cat` (I.S.P.). The same
+run shows `mind-bleeder`'s flat 10 and `medicine-man`'s flat 12 missing from the
+pool: M.E. 12 and no more, before the die. That is the flat-term rule
+`apps/character-creator/docs/known-limitations.md` describes (read 2026-12-25),
+and those two strings predate it or missed it.
+
+**Proposal:** drop the dice that stand before "per additional level" or "for
+each additional level" from the level-one reading, in the one function the roll
+and its bounds share. Then a data script moves the two flat terms to
+`bonuses.pools`. **Posture:** a fix to what a NEW character rolls; nothing
+back-filled. It lowers the server's maximum as well, so check that no saved
+character then draws `pool_out_of_range`. **Evidence:** the run above; the
+wizard was not opened, and variants and abilities that state a base were
+**not checked** apart from the strings the run found.
+
+**Confidence:** high on the mechanism and the seven strings.
+**Ongoing cost:** none once fixed; while declined, the level-one die is taken
+off by hand.
+
+### F232 - medium - two chosen skill packages that share a skill are refused at create, so a Biotic with Field Medic and Medical Coroner cannot be saved
+
+A class with `skills.mos.choose` over 1 adds the skills of each chosen package
+to the class list. `applyMos` in `apps/character-creator/js/compose.js` joins
+them without looking for a name both hold, `skillsAtLevelOne` in
+`apps/character-creator/js/wizard-rules.js` makes one row for each, and
+`functions/api/character-creator/_lib/validate-character.js` refuses a skill
+listed twice (`duplicate_skill`). Named skill programs already fold a repeat
+into one row at the better figure, in that same `skillsAtLevelOne`; the
+packages do not.
+
+Run 2026-12-25 through those three functions: Biotic with Field Medic and
+Medical Coroner is refused for Mathematics: Advanced, Biology and Chemistry;
+Espionage with Cowboy is not. Of the Biotic's 561 pairs of programs 52 share a
+fixed skill. For the Archangel, one of whose two is fixed by the book, it is
+Support Man with Weapons Training, and War Mount Rider with Cowboy. Ten of the
+eleven published classes that choose two or three packages have such pairs
+(`--remote`, the same day): `ogeeyin` 12 of 45, `hu-edu-military` 6 of 105,
+`hu-edu-trade-school` 6 of 120, six other Heroes Unlimited educations 3 of 78
+each, and `fwc-technical-specialist` 1 of 36. The eight Splicers classes still to
+come choose from the same programs.
+
+**Proposal:** in `applyMos`, keep one entry per named skill, at the higher
+`base`, when a package repeats a skill the class or another package already
+grants. A repeat inside a choice group is a different case and is `F202`.
+**Posture:** a fix; it accepts characters that are refused today and refuses
+none. **Evidence:** the run above on the two class scripts; not driven in a
+browser.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** none once fixed; while declined, a player picks a different
+pair.
+
+### F233 - low - a choice of two packages cannot say that one must come from a shorter list, so an Archangel can skip both programs the book makes him choose between
+
+Splicers prints an Archangel's Skill Programs (printed 145) as two fixed ones,
+"Support Man or War Mount Rider", and one of choice.
+`apps/character-creator/db/add-splicers-archangel-class.sql` stores the last two
+as one `skills.mos` with `choose: 2`, and says in its `note` that one of them
+must be Support Man or War Mount Rider. `skills.mos` has one count and one list,
+so nothing holds the player to it: `validateCharacter` in
+`functions/api/character-creator/_lib/validate-character.js` counts how many are
+chosen and not which (read 2026-12-25).
+
+**Proposal:** none to build now. If wanted, a `must_include: { count: 1, from:
+[...] }` on the block, a warning like the short count's when it is not met.
+**Posture:** documentation only; no schema, no code, no new gate. **Evidence:**
+the function and the script, read 2026-12-25; the wizard was not opened. Whether
+the eight Splicers classes still to come print the same shape is **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building.
+**Ongoing cost:** while declined, the note is the only thing that says so.

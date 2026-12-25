@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 91, vehicles 1, skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
+**Rows citing this book:** gear 132, vehicles 1, skills 33, skill_system_bases 80, martial_art_powers 49, martial_art_forms 37
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -48,7 +48,8 @@ The weapons chapter carries both faults, so its prices and damage were read off
 text layer also drops the digit 1 in four forms' attacks per melee (Lee Kwan
 Choo, Mien-Ch'uan, Snake Style, Tien-Hsueh) and in Basic (Agent)'s years; those
 were read off renders. Cybernetics (p65-72) were parsed from the column reader
-and **not** checked against renders.
+and **not** checked against renders for this survey; the imported rows were read
+off renders of p65-73 (2026-12-24 and 2026-12-25).
 
 ## The book's authority tables
 
@@ -551,8 +552,16 @@ are Rifts bionics.
 **Hand-checked 2026-12-25 for the attachments that start on p.68-69**: all 33
 are gaps, and `~857` adds them. The held Heat Sensor and Radiation Detector are
 hand-held gear with other prices and ranges, and the held finger, nail and claw
-bionics are Rifts'. The rest of the 86, from the leg and foot augmentation
-options (p.70), are still to check.
+bionics are Rifts'.
+
+**Hand-checked 2026-12-25 for p.70-73, which finishes the 86**: the last 32
+numbered items (7 leg and foot options, 7 disguises, 18 implants) are gaps, and
+`~866` adds them. It also adds nine the 86 leaves out: the five lettered
+On-Body Computer options (p.72) and the four implant augmentation options
+(p.73). Rifts holds a Clock Calendar, a Gyro-Compass, an Oxygen Storage Cell
+and a Toxic Filter, each an implant; those are Rifts rows, and this system has
+its own by ruling. In all the chapter is 97 rows: the 86, these nine and the
+Base Hand's two optional digits.
 
 ## Extraction plan
 
@@ -571,8 +580,7 @@ options (p.70), are still to check.
    by kind and forms by list.
 7. **Gear**: done 2026-12-24, 35 rows (`~830`); still open, tag the 318 reused rows'
    systems if the picker filters by system.
-8. **Cybernetics**: hand-check the 81, then import with costs, once G7 gives
-   the account somewhere to draw from.
+8. **Cybernetics**: done 2026-12-25, 97 rows (`~848`, `~857`, `~866`).
 9. **Vehicles**: the one missing airplane. Done 2026-12-24 (`~831`).
 
 Deliberately left, with the reason:
@@ -644,7 +652,8 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     override stands; this system's row holds 46/4.
 14. **G14 — gear.** 35 missing items (p145-157) and one airplane (p160).
     Closed 2026-12-24 by `~830` and `~831`.
-15. **G15 — cybernetics diff partly checked (56 rows done, `~848` and `~857`).** As surveyed: 5 of 86 matched; 81 raw misses
+15. **G15 — cybernetics diff.** Closed 2026-12-25: all 86 checked and 97 rows in
+    (`~848`, `~857` and `~866`). As surveyed: 5 of 86 matched; 81 raw misses
     against a category of 467 mostly-Rifts rows, pending a hand-check before
     it means anything. Check the near-misses first (Micro-Manipulator Hand,
     Nightsight, Razor Sharp Nails, Retractable Claws, Mini-Laser).
@@ -691,8 +700,28 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/ninjas-and-superspies-gear` | `~830-ninjas-and-superspies-gear.sql`: 35 `gear` rows (p.145-147, 155-157), this book's first, eight of them names Rifts Japan also holds; `~831-ninjas-and-superspies-airplane.sql`: 1 `vehicles` row, Twin Engine (large) (p.160); no reused row touched; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-cyber-a` | `~848-ninjas-and-superspies-cyber-a.sql`: 23 `gear` rows, category `cybernetics` (p.65-68): 6 basic eye replacements, 10 eye augmentation options and 7 basic hand replacements, this book's first cybernetics, `gear` 35 to 58 for this book; no held bionic row touched; applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/ninjas-and-superspies-cyber-b` | `~857-ninjas-and-superspies-cyber-b.sql`: 33 `gear` rows, category `cybernetics` (p.68-69): basic hands 8 and 9 with the Base Hand's 2 optional digits, 17 hand augmentation options, 3 basic arms, 5 arm augmentation options and 4 basic feet and legs, `gear` 58 to 91 for this book; no held bionic row touched; F227 filed; applied `--remote` before the merge |
+| 2026-12-25 | `pal/data/ninjas-and-superspies-cyber-c` | `~866-ninjas-and-superspies-cyber-c.sql`: 41 `gear` rows, category `cybernetics` (p.70-73): 7 leg and foot augmentation options, 7 disguises, 18 implants, 5 On-Body Computer options and 4 implant augmentation options, the last of the cybernetics, `gear` 91 to 132 for this book; no held bionic row touched; F227 widened; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the 41 cybernetics of `~866` disagree with the book or stay
+unclear**, stored as printed unless a line says otherwise, for a later ruling:
+
+- The On-Body Computer's price is printed "$80.000" (p.72). The row holds
+  80,000 dollars.
+- Extra Strength, Extra Speed, Extra Armor and Extra S.D.C., for legs and feet,
+  are priced by the point. Each row holds the price of one point.
+- The implant options say each implant is paid for separately; Electronic
+  Shielding, one of them, says its price covers every implant in the body
+  (p.73). The row follows the entry.
+- The implant options are for any implant, "including" jawbone, body and
+  extremity (p.73). Lung implants are not named, and the rows do not bar them.
+- The On-Body Computer options and the implant options are named `(Implant)`,
+  so each counts as one against a class's implant cap. The book does not say how
+  they count: `BOOK-INGEST-AUDIT.md` `F227`.
+- Names the book prints under more than one heading carry Leg or Foot, or
+  Implant, in front (Extra Strength, Extra Armor, Extra S.D.C., Plastic
+  Replacement Parts).
 
 **Where the 33 attachments of `~857` disagree with the book or stay
 unclear**, stored as printed, for a later ruling:
