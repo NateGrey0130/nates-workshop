@@ -602,6 +602,7 @@ import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as namedProgramChecks } from './checks/named-programs.mjs';
 import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
 import { run as ppePurchaseChecks } from './checks/ppe-purchases.mjs';
+import { run as ppeStepChecks } from './checks/ppe-step.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
@@ -1782,7 +1783,7 @@ section('Wizard steps');
     ?.match(/'([^']+)'/g)?.map((x) => x.slice(1, -1)) || [];
 
   check('STEPS is found in app.js', steps.length > 0);
-  check('thirteen steps', steps.length === 13, String(steps.length));
+  check('fourteen steps', steps.length === 14, String(steps.length));
   // The whole point of PR 13: the race is chosen, then the dice are rolled,
   // then the occupation is chosen against a stat block that already exists.
   check('Race comes before Attributes',
@@ -1812,7 +1813,7 @@ section('Wizard steps');
     !/goStep\(\s*\d+\s*\)/.test(src.replace(/^\s*\/\/.*$/gm, '')));
 
   const version = Number(src.match(/const STEPS_VERSION = (\d+);/)?.[1]);
-  check('the step list carries a version', version === 6, String(version));
+  check('the step list carries a version', version === 7, String(version));
 
   // Martial Arts (plan sys-04 row 10) reads the skills held, for a Hand to Hand
   // row a form replaces, and comes before Equipment.
@@ -1872,6 +1873,18 @@ section('Wizard steps');
   check('a v5 Martial Arts step does not move', migrate(6, 5) === steps.indexOf('Martial Arts'));
   check('a v5 Equipment step shifts by one', migrate(7, 5) === steps.indexOf('Equipment'));
   check('a v5 Review step lands on Review', migrate(11, 5) === steps.indexOf('Review'));
+
+  // From version 6 - the thirteen-step list, before Purchases existed: as v5
+  // with Bio-E after Martial Arts. It reads the whole P.P.E. roll and the skills
+  // held, so it comes after Advancement.
+  check('Purchases comes right after Advancement, and right before Details',
+    steps.indexOf('Purchases') === steps.indexOf('Advancement') + 1
+      && steps.indexOf('Details') === steps.indexOf('Purchases') + 1);
+  check('a v6 Advancement step does not move', migrate(10, 6) === steps.indexOf('Advancement'));
+  check('a v6 Details step shifts by one', migrate(11, 6) === steps.indexOf('Details'));
+  check('a v6 Review step lands on Review', migrate(12, 6) === steps.indexOf('Review'));
+  check('no index of any older version lands on Purchases',
+    [8, 9, 10, 11, 12, 13].every((n, v) => ![...Array(n).keys()].some((i) => migrate(i, v + 1) === steps.indexOf('Purchases'))));
 
   // A migrated draft must not land on a step that did not exist when it was
   // saved: there is nothing on it the draft could have filled in, and
@@ -5515,6 +5528,9 @@ await cyberAccountChecks();
 
 // P.P.E. purchases priced per class, BTS pp.50-74: checks/ppe-purchases.mjs.
 await ppePurchaseChecks();
+
+// The wizard's Purchases step and the sheet's list of them: checks/ppe-step.mjs.
+ppeStepChecks();
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
 // a percentile table, and an entry's name repeats across tables - so the three

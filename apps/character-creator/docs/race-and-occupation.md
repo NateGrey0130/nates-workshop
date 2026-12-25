@@ -14,12 +14,14 @@ you roll to find out what kind of dragon, and then you decide what the dragon
 studied.
 
 ```
-System → Race → Attributes → Occupation → (Morphus) → Skills → Equipment → Powers → (Advancement) → Details → Review
+System → Race → Attributes → Occupation → (Morphus) → Skills → (Martial Arts) → (Bio-E) → Equipment → Powers → (Advancement) → (Purchases) → Details → Review
 ```
 
 Advancement appears only when the starting level is above 1 — see
 [Starting above level 1](starting-above-level-1.md#starting-above-level-1); at level 1 the stepper
-walks past it. Morphus appears only for a class whose `second_form` draws its
+walks past it. Purchases appears only for a class that sells for P.P.E.
+(`ppe_purchases`): what is bought is sent as names and counts, and what is not spent stays
+in the permanent base. Morphus appears only for a class whose `second_form` draws its
 traits from the Morphus tables — see [A second body](#a-second-body).
 
 The **Race** step is a briefing rather than a row in a list. Before committing,
@@ -115,11 +117,11 @@ Changing occupation re-rolls its half and leaves the race's alone.
 Which means changing `STEPS` silently re-points every draft in flight. Drafts
 carry `steps_version`; version 1 is the eight-step list with one combined Class
 step, version 2 split Class into Race and Occupation (nine steps), version 3
-inserted Advancement after Powers, and version 4 — the list above — inserted
-Morphus after Occupation.
+inserted Advancement after Powers, version 4 inserted Morphus after Occupation,
+and versions 5, 6 and 7 inserted Martial Arts, Bio-E and Purchases.
 
 `migrateDraft()` maps an old index forward, one insertion per version, so the
-migrations **chain**: a version-1 draft runs through all three. Only the steps
+migrations **chain**: a version-1 draft runs through all six. Only the steps
 **after** an inserted step move — for 1→2, System (0), Class→Race (1) and
 Attributes (2) keep their index and Skills onward shift by one; for 2→3,
 everything up to Powers keeps its index and Details and Review shift by one;

@@ -59,10 +59,12 @@ import { METABOLISMS, takesMetabolism, constructLabel, poolOf, withSpending, cre
 import { classForms, formsOfSystem, formRow, formYears, heldYears, formRefusal, requirementsText,
          primaryIsExclusive, martialPowerBuckets, powersOfSystem, powerRefusal, isAutomaticPower,
          grantedMartialPowers, martialPowerFindings, powerCategoryLabel } from './js/martial-forms.js';
+import { ppePurchaseOptions } from './js/ppe-purchases.js';
+import { ppeState, ppeProblems, ppeOffer, ppeGives, ppeLine, buyPpe, dropPpe } from './js/ppe-builder.js';
 
 const ATTRS = ATTRIBUTES;   // js/dice.js
 const STEPS = ['System', 'Race', 'Attributes', 'Occupation', 'Morphus', 'Skills', 'Martial Arts', 'Bio-E',
-               'Equipment', 'Powers', 'Advancement', 'Details', 'Review'];
+               'Equipment', 'Powers', 'Advancement', 'Purchases', 'Details', 'Review'];
 // Steps by name. Every transition used to be a bare index — goStep(3) — and
 // splitting Class into two meant finding all fourteen of them by eye. Named
 // once, so the next step inserted anywhere costs nothing but this list. A
@@ -341,7 +343,7 @@ function validQuiz(answers) {
 }
 
 // ---------- draft persistence ----------
-// Thirteen steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
+// Fourteen steps, and the Attributes step ROLLS. A refresh or a closed tab used to lose all of
 // it, and a roll is the one thing you cannot honestly redo — you either accept
 // different numbers or re-roll until you like them.
 //
@@ -359,7 +361,8 @@ function validQuiz(answers) {
 //   4  Morphus inserted after Occupation, for a class with a second body
 //   5  Martial Arts inserted after Skills, for a class that studies a form
 //   6  Bio-E inserted after Martial Arts, for a Splicer that grows a construct
-const STEPS_VERSION = 6;
+//   7  Purchases inserted after Advancement, for a class that sells for P.P.E.
+const STEPS_VERSION = 7;
 
 // An old draft's step index, mapped onto the current list. A draft stopped on
 // the old Class step resumes on Race, which is right: it had not committed to
@@ -378,6 +381,8 @@ const STEPS_VERSION = 6;
 //        and Equipment onward shift by one.
 //   5→6  Bio-E inserted at 7; everything up to Martial Arts keeps its index
 //        and Equipment onward shift by one.
+//   6→7  Purchases inserted at 11; everything up to Advancement keeps its index
+//        and Details and Review shift by one.
 //
 // Drafts are unfinished builds a player expects to come back to, so this is a
 // mapping rather than a discard — and the resume OFFER reads the migrated index
@@ -388,6 +393,7 @@ const STEP_MIGRATIONS = [
   (i) => (i <= 3 ? i : i + 1),   // from version 3
   (i) => (i <= 5 ? i : i + 1),   // from version 4
   (i) => (i <= 6 ? i : i + 1),   // from version 5
+  (i) => (i <= 10 ? i : i + 1),  // from version 6
 ];
 
 function migrateDraft(d) {
@@ -933,8 +939,8 @@ function render() {
   renderStepper();
   rollForStep(S.step);
   [renderSystem, renderRace, renderAttributes, renderOccupation, renderMorphus, renderSkills,
-   renderMartialArts, renderBioE, renderEquipment, renderPowers, renderAdvancement, renderDetails,
-   renderReview][S.step]();
+   renderMartialArts, renderBioE, renderEquipment, renderPowers, renderAdvancement, renderPurchases,
+   renderDetails, renderReview][S.step]();
   wirePickers();
   stepHistory();
   queueDraftSave();
@@ -1083,7 +1089,8 @@ function rollForStep(step) {
   }
   // Money is rolled with the pools, and Details is the first place it shows.
   if (step === ST.DETAILS && !S.pools) computePools();
-  if (step === ST.REVIEW) {
+  // Purchases too: what a class sells for is the whole P.P.E. roll, levels included.
+  if (step === ST.REVIEW || step === ST.PURCHASES) {
     if (!S.pools) computePools();
     if (S.level > 1) rollAdvancement();
   }
@@ -1196,6 +1203,7 @@ function stepBlocker(i) {
   if (i === ST.SKILLS) return penaltyBlocker() || namedProgramBlocker();
   if (i === ST.MARTIAL_ARTS) return martialBlocker();
   if (i === ST.BIO_E) return bioEBlocker();
+  if (i === ST.PURCHASES) return purchasesBlocker();
   return '';
 }
 
@@ -1239,6 +1247,9 @@ function stepApplies(i) {
   // A Splicer that grows a construct (Splicers pp.143-164): the composed
   // class's `bio_e_pools`, so a construct an occupation brings counts too.
   if (i === ST.BIO_E) return !!S.cls && bioESlots(S.cls, S.level || 1).length > 0;
+  // A class that sells for P.P.E. (`ppe_purchases`, BTS pp.50-74): the composed
+  // class again, so a price list an occupation brings counts too.
+  if (i === ST.PURCHASES) return ppePurchaseOptions(S.cls).length > 0;
   if (i !== ST.OCCUPATION) return true;
   if (!S.rcc) return true;
   // An ability that names practitioners claims the step whatever the category.
@@ -2874,7 +2885,8 @@ function renderAdvancement() {
     ${advPowerBlock('psi', psionics)}
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="goStep(ST.POWERS)">&larr; Back</button>
-  <button class="btn btn-primary" onclick="goStep(ST.DETAILS)">Details &rarr;</button></div>`;
+  <button class="btn btn-primary" onclick="nextStep()">${
+    stepApplies(ST.PURCHASES) ? 'Purchases' : 'Details'} &rarr;</button></div>`;
 }
 
 // The skill picks the levels granted, one row of slots per grant.
@@ -5943,7 +5955,93 @@ function renderPowers() {
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="goStep(ST.EQUIPMENT)">&larr; Back</button>
   <button class="btn btn-primary" onclick="nextStep()">${
-    stepApplies(ST.ADVANCEMENT) ? 'Advancement' : 'Details'} &rarr;</button></div>`;
+    stepApplies(ST.ADVANCEMENT) ? 'Advancement' : stepApplies(ST.PURCHASES) ? 'Purchases' : 'Details'} &rarr;</button></div>`;
+}
+
+// ── the Purchases step (BTS pp.50-74) ──
+// What a class sells for P.P.E., once, at creation: psionic powers, abilities,
+// I.S.P., skill steps, saves. After every other choice, because a step raises a
+// skill already held and the total is the whole roll, levels included. Prices
+// and rules are js/ppe-purchases.js's through js/ppe-builder.js; the save sends
+// the list, and the server adds what was bought. What is not spent stays in the
+// permanent base (ruling of 2026-12-20).
+
+// The skill chosen for each skill step on offer, by option index. View state,
+// not the build: what was bought names its own skill.
+let ppeSkill = {};
+// One this build no longer holds is no choice.
+const ppeSkillFor = (ctx) => (i) => (ctx.skills.some((s) => s.name === ppeSkill[i]) ? ppeSkill[i] : null);
+
+function ppeCtx() {
+  return { cls: psiClass(), purchases: S.ppePurchases || [], total: poolsPayload().ppe, skills: skillsPayload(),
+    powers: powersPayload().filter((p) => p.type === 'psionic').map((p) => p.name), abilities: S.abilities };
+}
+
+// Why the Purchases step cannot be left, or ''. Nothing to judge before the
+// P.P.E. is rolled; the save asks again.
+function purchasesBlocker() {
+  if (!stepApplies(ST.PURCHASES) || !S.pools) return '';
+  return ppeProblems(ppeCtx())[0] || '';
+}
+
+function setPpeSkill(i, name) { ppeSkill[i] = name || null; render(); }
+
+// `i` is the option's index in the class's list, so no name travels through
+// markup. ppeOffer() is asked again here: a disabled button is a hint.
+function buyPurchase(i) {
+  const ctx = ppeCtx();
+  const offer = ppeOffer(ctx, ppeSkillFor(ctx))[i];
+  if (!offer || offer.why) return;
+  S.ppePurchases = buyPpe(S.ppePurchases, offer.option, ppeSkill[i]);
+  render();
+}
+function dropPurchase(i) { S.ppePurchases = dropPpe(S.ppePurchases, i); render(); }
+
+const PPE_GROUPS = [['psionic', 'Psionic powers'], ['ability', 'Abilities'], ['isp', 'I.S.P.'],
+  ['skill_pct', 'Skills'], ['save_bonus', 'Saving throws']];
+
+function renderPurchases() {
+  const why = purchasesBlocker();
+  const ctx = ppeCtx();
+  const state = ppeState(ctx);
+  const offer = ppeOffer(ctx, ppeSkillFor(ctx)).map((o, i) => ({ ...o, i }));
+  const row = ({ option, bought, why: no, i }) => {
+    const psi = option.kind === 'psionic' ? S.psiCatalog.find((p) => p.name.toLowerCase() === option.name.toLowerCase()) : null;
+    const gives = psi ? `${psi.category}, ${psi.isp ?? '—'} I.S.P. to use` : ppeGives(option);
+    const pick = option.kind !== 'skill_pct' ? '' : `<br><select aria-label="Skill to raise with ${esc(option.name)}"
+        onchange="setPpeSkill(${i}, this.value)"><option value="">— choose a skill —</option>${
+        ctx.skills.filter((s) => s.pct > 0).map((s) => `<option value="${esc(s.name)}" ${
+          ppeSkill[i] === s.name ? 'selected' : ''}>${esc(s.name)} ${s.pct}%</option>`).join('')}</select>`;
+    return `<tr><td>${esc(option.name)}${gives ? ` <span class="muted small">(${esc(gives)})</span>` : ''}${
+        option.max ? ` <span class="muted small">at most ${option.max}</span>` : ''}${
+        bought > 1 ? ` <span class="muted small">bought ${bought}</span>` : ''}${pick}${
+        no && no !== 'Bought.' ? `<br><span class="small muted">${esc(no)}</span>` : ''}</td>
+      <td class="pct">${option.ppe}</td>
+      <td>${no === 'Bought.' ? '<span class="small muted">Bought</span>'
+        : `<button type="button" class="btn btn-sm" aria-label="Buy ${esc(option.name)} for ${option.ppe} P.P.E."
+          ${no ? 'disabled' : ''} onclick="buyPurchase(${i})">Buy</button>`}</td></tr>`;
+  };
+  $('app').innerHTML = `
+  <div class="panel">
+    <h2>Purchases <span class="muted small">— ${esc(S.cls.name)}</span></h2>
+    <p class="muted">This class may spend part of its permanent P.P.E. now, once. What is not spent
+      stays in the base.</p>
+    <p id="ppe-totals" role="status">P.P.E. rolled <b>${state.total}</b>, must stay <b>${state.keep}</b>,
+      spent <b>${state.spent}</b>, left to spend <b>${Math.max(0, state.left)}</b>.
+      Permanent base: <b>${state.total - state.spent}</b>.</p>
+    ${S.ppePurchases.length ? `<h3>Bought</h3><table class="ppe-items">${S.ppePurchases.map((p, i) => `<tr>
+      <td>${esc(ppeLine(ctx.cls, p))}</td><td></td>
+      <td><button type="button" class="btn btn-sm btn-ghost" aria-label="Give back ${
+        esc(p.name + (p.skill ? ` for ${p.skill}` : ''))}" onclick="dropPurchase(${i})">Give back</button></td></tr>`).join('')}</table>` : ''}
+    ${PPE_GROUPS.map(([kind, label]) => {
+      const rows = offer.filter((o) => o.option.kind === kind);
+      return rows.length ? `<h3>${label} <span class="muted small">— price in P.P.E.</span></h3>
+        <table class="ppe-items">${rows.map(row).join('')}</table>` : '';
+    }).join('')}
+  </div>
+  <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
+  ${why ? `<span class="nav-why">${esc(why)}</span>` : ''}
+  <button class="btn btn-primary" ${why ? 'disabled' : ''} onclick="nextStep()">Details &rarr;</button></div>`;
 }
 
 // The Details step — bio details. Optional; the derived percentages come straight from
@@ -6277,6 +6375,7 @@ function shortGroups() {
 
 function renderReview() {
   const p = poolsPayload();
+  const buying = stepApplies(ST.PURCHASES);
   const campaigns = S.campaigns.filter((c) => c.system === S.system);
   const stat = (label, v) => v != null ? `<span class="statline">${label}: <b>${v}</b></span>` : '';
   // The 🎲 name panel (Phase 4c): the same panel as the campaign page's Name
@@ -6379,7 +6478,9 @@ function renderReview() {
       <div class="stat-col">
         <h4>Pools <button class="btn btn-sm btn-ghost" onclick="computePools(true); render()">↻ reroll</button></h4>
         ${poolRow('H.P.', p.hp)}${poolRow('S.D.C.', p.sdc)}${poolRow('M.D.C.', p.mdc)}
-        ${poolRow('P.P.E.', p.ppe)}${poolRow('I.S.P.', p.isp)}${poolRow('Chi', p.chi)}
+        ${poolRow('P.P.E.', p.ppe)}${buying && S.ppePurchases.length
+          ? poolRow('P.P.E. after purchases', ppeState(ppeCtx()).total - ppeState(ppeCtx()).spent) : ''
+        }${poolRow('I.S.P.', p.isp)}${poolRow('Chi', p.chi)}
         ${S.bio.money ? poolRow(rules.currencyLabel(S.system), S.bio.money) : ''}
         ${(() => {
           // A game whose book gives a character with no Hand to Hand style a
@@ -6398,6 +6499,8 @@ function renderReview() {
     </div>
 
     ${reviewMartialArts()}
+    ${buying ? listSection('Bought with P.P.E.', S.ppePurchases.map((x) => esc(ppeLine(psiClass(), x)))) : ''}
+    ${buying && S.ppePurchases.length ? '<p class="muted small">What was bought is added to the numbers here when the character is saved.</p>' : ''}
     ${listSection('Skills', skillsPayload().map((s) => esc(s.name)
       + (s.pct ? ` <span class="muted">${s.pct}%</span>` : '')
       + (s.iq_bonus ? ` <span class="muted small">+${s.iq_bonus} I.Q.</span>` : '')))}
@@ -6458,6 +6561,11 @@ async function save() {
   if (stepApplies(ST.BIO_E)) {
     settleBioESpending();
     for (const f of bioEFindings(S.bioE || [], S.cls, S.bioECatalog)) problems.push(`${f} Go back to the Bio-E step.`);
+  }
+  // What the P.P.E. buys: a lower re-roll, or a power or skill changed since,
+  // can leave a list the save refuses.
+  if (stepApplies(ST.PURCHASES)) {
+    for (const f of ppeProblems(ppeCtx())) problems.push(`${f} Go back to the Purchases step.`);
   }
   // The cybernetics account, over-spent only by a draft older than its prices.
   for (const f of cyberAccountFindings(cyberState())) problems.push(`${f.message} Go back to the Equipment step.`);
@@ -6525,6 +6633,9 @@ async function save() {
       // against the class's slots. The skills they grant are in `skills`.
       ...(programPickSlots(psiClass()).length
         ? { program_picks: S.programPicks || [], program_parts: S.programParts || {} } : {}),
+      // What the P.P.E. buys: names and counts, no prices. Every number above is as
+      // it stood before them; the server adds what they give.
+      ...(stepApplies(ST.PURCHASES) && S.ppePurchases.length ? { ppe_purchases: S.ppePurchases } : {}),
       bio: bioPayload(),
       items: equipmentPayload().map((e) => ({ item_id: e.item_id, custom_name: e.custom_name, qty: e.qty, notes: e.notes })),
     };
@@ -6761,6 +6872,8 @@ Object.assign(window, {
   pickForm, pickMartialPower,
   // The Bio-E step's metabolism select and its Buy / Give back buttons (row 13).
   setBioEMetabolism, buyBioEItem, dropBioEItem,
+  // The Purchases step's skill select and its Buy / Give back buttons.
+  setPpeSkill, buyPurchase, dropPurchase,
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
   rollBio, rollBioAll, setLongLived,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,
