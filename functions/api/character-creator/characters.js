@@ -512,6 +512,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     // Creation is where the kept skills are chosen, so a wrong number refuses.
     enforcePenaltyExempt: true,
     ppePurchases: priced,
+    // What the starting-invocation dice came up, for a class that rolls them
+    // (js/starting-invocations.js). Judged, never stored.
+    spellRolls: b.spell_rolls ?? null,
     abilities: got.abilities,
     attributes: b.attributes || {},
     catalog: cls ? await once(loads, 'skill-categories', () => loadSkillCategories(env)) : null,

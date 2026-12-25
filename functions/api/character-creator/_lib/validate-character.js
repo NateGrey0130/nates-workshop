@@ -65,6 +65,8 @@ import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasReco
 import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
 import { programPickSlots, programFindings } from '../../../../apps/character-creator/js/named-programs.js';
 import { ppePurchaseNames, ppeIspCeiling } from '../../../../apps/character-creator/js/ppe-purchases.js';
+import { startingDice, startingRollsProblem, startingFormFindings, withStartingRolls }
+  from '../../../../apps/character-creator/js/starting-invocations.js';
 import { cyberAccount, cyberAccountState, cyberAccountFindings } from '../../../../apps/character-creator/js/cyber-account.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
@@ -326,7 +328,7 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
                                     items = null, gearRows = null, gearRedirects = null,
                                     bioE = null, bioERows = null,
                                     programRows = null, programPicks = null, programParts = null,
-                                    ppePurchases = null,
+                                    ppePurchases = null, spellRolls,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -815,6 +817,12 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
   // allowance, and a pick passes the cap checks if ANY applicable pool admits
   // it. That under-enforces at the seams and can never refuse a legal build.
   if (Array.isArray(powers)) {
+    // A class that ROLLS its starting invocations is counted against the roll the
+    // create endpoint was sent. The audit passes none, nothing having kept it,
+    // and judges against the most the dice allow.
+    const rolledStart = spellRolls !== undefined && !!startingDice(cls);
+    const rollProblem = rolledStart ? startingRollsProblem(cls, spellRolls) : null;
+    if (rolledStart) cls = withStartingRolls(cls, spellRolls);
     const LABELS = { spell: 'spell', psionic: 'psionic power', super: 'super ability',
                      talent: 'talent', talent_purchase: 'bought talent',
                      psionic_purchase: 'bought psionic power' };
@@ -849,7 +857,7 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
     const entries = powers
       .filter((p) => p && TYPES.includes(p.type) && norm(p.name))
       .map((p) => ({ kind: p.purchased && ['talent', 'psionic'].includes(p.type) ? `${p.type}_purchase` : p.type,
-                     type: p.type, name: String(p.name).trim() }));
+                     type: p.type, name: String(p.name).trim(), form: p.form }));
 
     const seenPowers = new Set();
     for (const e of entries) {
@@ -899,6 +907,10 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       psionic_purchase: ppePurchaseNames(cls, 'psionic').map((n) => ({ count: 1, from: [n] })),
     };
 
+    // No roll and no spells is an unfinished build, not an illegal one.
+    if (rollProblem && (spellRolls || chosen.spell.length)) {
+      violations.push({ rule: 'spell_rolls', message: `Starting invocations: ${rollProblem}` });
+    }
     for (const kind of KINDS) {
       const allowance = pool[kind].reduce((n, g) => n + g.count, 0);
       if (chosen[kind].length > allowance) {
@@ -914,6 +926,11 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
     if (powerCatalog) {
       // NULL and 'both' are unrestricted, the same reading every picker applies.
       const inSystem = (row) => !system || !row.system || row.system === system || row.system === 'both';
+      if (rolledStart && !rollProblem) {
+        violations.push(...startingFormFindings(cls, chosen.spell.map((e) => ({ name: e.name, form: e.form,
+          level: powerCatalog.spell?.get(norm(e.name))?.level })),
+        grants.filter((g) => g.kind === 'spell').reduce((n, g) => n + g.count, 0)));
+      }
       // One set per KIND, derived rather than listed. It was a literal of three
       // when F76 added 'talent' to KINDS, so the loop below read
       // `listNames.talent.has` off undefined and THREW for any character created

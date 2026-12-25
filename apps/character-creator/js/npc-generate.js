@@ -536,6 +536,11 @@ function refuseWhatWeCannotChoose(cls, chosen) {
   if (cls.skills?.program_picks) {
     throw new NpcGap('program_picks', `${who} takes named skill programs, which the NPC generator does not pick yet`);
   }
+  // Rolled invocations (js/starting-invocations.js): a banked pick has no spell
+  // or ritual form, so the ones the generator banks could never carry theirs.
+  if (cls.magic?.spells_starting_dice) {
+    throw new NpcGap('spells_starting_dice', `${who} rolls its starting invocations, which the NPC generator does not pick yet`);
+  }
   // Super abilities cannot be banked - pending_power_picks has no 'super' kind,
   // and a CHECK is a table rebuild to widen - so a class that PICKS them is
   // refused rather than built without its powers. Granted ones are fine.

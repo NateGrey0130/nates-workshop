@@ -730,6 +730,9 @@ button.chkrow, button.mc-item {
   background: transparent; border: 0; color: inherit;
   font-family: inherit;
 }
+/* The spell-or-ritual choice under a chosen invocation, lined up with its name. */
+.form-pick { padding: 0 0 6px 24px; font-size: 12px; color: var(--text-muted); }
+.form-pick select { width: auto; margin-left: 4px; }
 .attr-note { font-size: 11px; color: var(--text-muted); }
 /* Two classes, so this beats `.attr-note` above rather than tying with it.
    A single `.caution` further up the file loses on source order and renders
