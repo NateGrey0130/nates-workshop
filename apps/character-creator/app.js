@@ -45,7 +45,7 @@ import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCa
          skillGrantsFor, newPickPercent, classSkillNumbers, advancedPercent,
          spellGrantsFor, psionicGrantsFor, grantKey, startingGroups,
          startingPicksFor, relatedAllowance, spellTraditionsAllowed,
-         spellTraditionAllowed, secondFormHitPointDice, ispFormulaText } from './js/leveling.js';
+         spellTraditionAllowed, retoldSpells, secondFormHitPointDice, ispFormulaText } from './js/leveling.js';
 import { rollAttrBonuses as rollAttrBonusesFor, computePools as computePoolsFor,
          skillsAtLevelOne as skillsAtLevelOneFor, settleBioE as settleBioEFor } from './js/wizard-rules.js';
 import { rollSecondForm, secondFormView } from './js/second-form.js';
@@ -3027,9 +3027,12 @@ function spellGrantBlock(grant) {
     // A level-gated grant reaches a tradition's spells only where the class
     // allows it (BOOK-INGEST-AUDIT F57); a named list is untouched.
     const traditions = spellTraditionsAllowed(S.cls);
+    // A spell this system retells is offered as the retelling only.
+    const retold = retoldSpells(S.spellCatalog, S.system, traditions);
     const pool = S.spellCatalog.filter((sp) => inSystem(sp)
       && (named ? (named.has(String(sp.name).toLowerCase()) && (!levels || levels.includes(sp.level)))
-                : ((!levels || levels.includes(sp.level)) && spellTraditionAllowed(sp, traditions)))
+                : ((!levels || levels.includes(sp.level)) && spellTraditionAllowed(sp, traditions)
+                   && !retold.has(String(sp.name).toLowerCase())))
       && !heldElsewhere.has(String(sp.name).toLowerCase()));
     // A name the catalog does not carry would silently shrink the list, so say
     // so — the same reasoning the psionic named list already uses.
@@ -5840,6 +5843,9 @@ function startingSpellHtml() {
     : one.from ? `from the class list of ${one.from.length}`
     : one.spell_levels ? `levels ${one.spell_levels.join(', ')}` : null;
 
+  // A spell this system retells is offered as the retelling only.
+  const retold = new Map(groups.map((g) => [g, retoldSpells(S.spellCatalog, S.system, g.traditions)]));
+
   // The loop is tieredStartHtml's. What a spell does differently: a lone group
   // prints no count line of its own, since the heading already carries it, and
   // keeps the bare `spell-filter` id; a note is the player's to honour; and
@@ -5850,7 +5856,7 @@ function startingSpellHtml() {
     flat: !many, inputId: many ? null : 'spell-filter', groupHead: many,
     one: 'spell', many: 'spells', placeholder: 'Filter spells…',
     admits: (g, sp) => (!g.spell_levels || g.spell_levels.includes(sp.level))
-      && spellTraditionAllowed(sp, g.traditions),
+      && spellTraditionAllowed(sp, g.traditions) && !retold.get(g).has(String(sp.name).toLowerCase()),
     gate: (g) => (g.form ? `level${g.spell_levels.length === 1 ? '' : 's'} ${g.spell_levels.join(', ')}, ${
       g.form === 'both' ? 'each known as spell and ritual, ' : ''}rolled on ${String(g.dice).toUpperCase()}`
       : g.spell_levels ? `levels ${g.spell_levels.join(', ')}` : 'any spell level'),

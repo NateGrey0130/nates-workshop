@@ -631,6 +631,39 @@ export function spellTraditionAllowed(spell, traditions) {
   return traditions.some((x) => String(x).trim().toLowerCase() === t);
 }
 
+// THE SPELLS A SYSTEM RETELLS, which its own pools offer as the retelling only.
+//
+// Beyond the Supernatural prints See Aura at 2 P.P.E. where the held row says
+// 6. The catalog keeps both: `Beyond the Supernatural: See Aura` names the held
+// row in `same_spell_as`, and the held row, shared by every game, passes the
+// system test too. So a class of that system was offered one spell at two
+// prices.
+//
+// Returns the lower-cased names a level-gated pick leaves out. `rows` is any
+// list of spell rows carrying name, system, tradition and `same_spell_as`. Two
+// limits keep a spell from vanishing:
+//
+//   - the retelling is the SYSTEM'S OWN, filed under a tradition named for the
+//     system. `Living Fire: Fuel Flame` retells a general invocation inside
+//     Rifts, for one kind of mage; every other Rifts mage keeps the general row;
+//   - the pick REACHES the retelling. A class that does not allow the tradition
+//     is never offered it, so it keeps the held row.
+//
+// NULL traditions, a level-up banked before migration 055, leaves nothing out:
+// that grant keeps the reach it was made with. A named list is untouched, as it
+// is by the tradition test above, and the same pool builders ask this one.
+export function retoldSpells(rows, system, traditions) {
+  const out = new Set();
+  const sys = system ? String(system).trim().toLowerCase() : '';
+  if (!sys || traditions == null) return out;
+  for (const r of rows || []) {
+    if (!r?.same_spell_as || String(r.system ?? '').trim().toLowerCase() !== sys) continue;
+    if (String(r.tradition ?? '').trim().toLowerCase() !== sys || !spellTraditionAllowed(r, traditions)) continue;
+    out.add(String(r.same_spell_as).trim().toLowerCase());
+  }
+  return out;
+}
+
 // A restriction the CATALOG CANNOT ENFORCE, shown to the player instead.
 //
 // Spells carry no category — only a name, a level, a cost and, since F57, the

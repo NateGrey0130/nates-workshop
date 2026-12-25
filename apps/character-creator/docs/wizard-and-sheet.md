@@ -653,6 +653,12 @@ grants are; only the two builders had to move.
   had: a named list bounds the starting spell pick and replaces the spell-level
   cap outright. A LEVEL-UP schedule entry may keep its cap beside its list by
   stating `spell_levels` (`BOOK-INGEST-AUDIT.md` F61); a starting group may not.
+- A spell the class's own game RETELLS is offered as the retelling only, in every
+  level-gated spell pick. The retelling is a row filed under a tradition named for
+  the game (`beyond-the-supernatural`) whose `same_spell_as` names the held row.
+  `retoldSpells` in `js/leveling.js` is the rule; the server asks it too
+  (`power_retold`), and the sheet inlines it. A class that does not allow the
+  tradition keeps the held row, and a named list is untouched.
 - `magic.spells_starting_dice` is a starting pick that is ROLLED (Beyond the
   Supernatural pp.99-100): one group per spell level it names, then one for the
   invocations known as both spell and ritual. `js/starting-invocations.js` owns

@@ -3050,10 +3050,11 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   writeFileSync(siFixture, [
     ['si-rolled', ['  spells_starting_dice: { levels: { 1: "1d4", 2: "1d4" }, both: "1d4" }']],
     ['si-counted', ['  spells_starting: 2', '  spell_levels_allowed: [1, 2]']],
+    ['si-retold', ['  spells_starting: 2', '  spell_levels_allowed: [1, 2]', `  spell_traditions_allowed: ["${BTS}"]`]],
   ].map(([id, magic]) => 'INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) '
     + `VALUES ('${id}', '${id}', '${BTS}', 'published', '${siMd(id, magic).replace(/'/g, "''")}', 'regression', datetime('now'));\n`).join(''), 'utf8');
   const siSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', siFixture]);
-  check('the two starting-invocation fixture classes are seeded', siSeeded.status === 0,
+  check('the three starting-invocation fixture classes are seeded', siSeeded.status === 0,
     cleanErr(siSeeded.stderr || siSeeded.stdout || ''));
   const siCamp = await api('POST', '/campaigns', { name: 'Regression Starting Invocations', system: BTS });
   const siSpell = (name, level, form) => ({ type: 'spell', name, level, cost: 1, ...(form ? { form } : {}) });
@@ -3089,8 +3090,25 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('a caster whose picks are counted stores no form', siCounted.status === 201
     && siPlain === '[["Blinding Flash",null],["Climb",null]]' , JSON.stringify([siCounted.body, siPlain]).slice(0, 400));
 
+  // A spell this game retells is picked as the retelling only (retoldSpells in
+  // js/leveling.js; the pickers are run by checks/spell-retellings.mjs). The pair
+  // is the book's own, read off /catalogs, which must carry the link.
+  const siRetelling = catalogs.body.spells.find((s) => s.system === BTS && s.same_spell_as && s.level <= 2
+    && catalogs.body.spells.some((h) => h.name === s.same_spell_as && !h.system && h.level <= 2));
+  check('/catalogs carries a retelling and the row it retells', !!siRetelling);
+  if (siRetelling) {
+    const siHeld = await siMake('si-retold', [siSpell(siRetelling.same_spell_as, siRetelling.level)]);
+    check('the create endpoint refuses the held row of a spell its game retells', siHeld.status === 422
+      && siHeld.body?.violations?.some((v) => v.rule === 'power_retold'), JSON.stringify(siHeld.body).slice(0, 400));
+    const siOwn = await siMake('si-retold', [siSpell(siRetelling.name, siRetelling.level)]);
+    check('and accepts the retelling', siOwn.status === 201, JSON.stringify(siOwn.body).slice(0, 400));
+    const siGeneral = await siMake('si-counted', [siSpell(siRetelling.same_spell_as, siRetelling.level)]);
+    check('and a class that cannot reach the retelling keeps the held row', siGeneral.status === 201,
+      JSON.stringify(siGeneral.body).slice(0, 400));
+  }
+
   const siClean = join(state, 'starting-invocations-clean.sql');
-  writeFileSync(siClean, "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('si-rolled', 'si-counted');\n", 'utf8');
+  writeFileSync(siClean, "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('si-rolled', 'si-counted', 'si-retold');\n", 'utf8');
   const siCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', siClean]);
   check('and the starting-invocation fixtures are unpublished again', siCleaned.status === 0, cleanErr(siCleaned.stderr || ''));
 }

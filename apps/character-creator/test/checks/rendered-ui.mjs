@@ -3040,11 +3040,11 @@ export async function run() {
     let start = null;
     const wizard = bodies.every(Boolean) ? new Function('S', 'esc', 'REVIEW_COLUMN', 'SpellTraditions',
       'startingPicksFor', 'misfiledSpellNote', 'tieredStartHtml', 'spellGroupRows', 'spellTraditionAllowed',
-      'FORM_LABELS',
+      'retoldSpells', 'FORM_LABELS',
       bodies.map((b) => b + '\n}').join('\n')
         + '\nreturn { reviewSpellSections, startingSpellHtml };')(
       S, (x) => String(x ?? ''), 20, T, () => start, () => '',
-      (groups, o) => o.head(0), () => '', () => true, FORM_LABELS) : null;
+      (groups, o) => o.head(0), () => '', () => true, () => new Set(), FORM_LABELS) : null;
     const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&mdash;/g, '—').replace(/&middot;/g, '·')
       .replace(/\s+/g, ' ').trim();
     const heads = (html) => [...html.matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => text(m[1]));

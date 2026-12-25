@@ -59,7 +59,7 @@ import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupa
 
 import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds, ispFromPpeBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
-         convertsToMdc, convertedMdcBounds, chiBaseFor, bioESlots } from './leveling.js';
+         convertsToMdc, convertedMdcBounds, chiBaseFor, bioESlots, retoldSpells } from './leveling.js';
 import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasRecord as bioEHasRecord,
          replay as bioEReplay } from '../../../../apps/character-creator/js/bio-e.js';
 import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
@@ -950,6 +950,9 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       // is a pre-055 banked grant and stays unrestricted.
       const traditionsOpen = capPools.some((g) => g.traditions == null);
       const allowedTraditions = new Set(capPools.flatMap((g) => (g.traditions || []).map(norm)));
+      // A spell the campaign's system retells is picked as the retelling only,
+      // where every pool that could have paid for it says so.
+      const retoldIn = capPools.map((g) => retoldSpells(powerCatalog.retellings, system, g.traditions));
       const catPools = pool.psionic.filter((g) => !(g.from && g.from.length));
       const categoriesOpen = catPools.some((g) => !g.categories);
       // categoryAllows per POOL rather than over a flattened list: it takes the
@@ -1013,6 +1016,9 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
               violations.push({ rule: 'power_tradition', kind, name: e.name, tradition: row.tradition,
                 message: `${e.name} is ${row.tradition} magic, and this class's spell picks do not draw `
                   + 'from that tradition' });
+            } else if (retoldIn.every((names) => names.has(norm(e.name)))) {
+              violations.push({ rule: 'power_retold', kind, name: e.name,
+                message: `${e.name}: this game has its own version of that spell; pick that one` });
             }
           } else if (kind === 'super') {
             if (!tierPools.length) {

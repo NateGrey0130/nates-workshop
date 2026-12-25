@@ -3604,6 +3604,17 @@ const spellTraditionOk = (spell, traditions) => {
   if (!t || traditions == null) return true;
   return traditions.some((x) => String(x).trim().toLowerCase() === t);
 };
+// The spells this character's system retells under a tradition of its own, which
+// a level-gated pick is offered as the retelling only: retoldSpells in
+// js/leveling.js, inlined for the same reason and asked by both pickers.
+const spellsRetold = (traditions) => {
+  const low = (v) => String(v ?? '').trim().toLowerCase();
+  const sys = low(C.data.campaign_system);
+  return new Set(!sys || traditions == null ? [] : (C.spellCatalog || [])
+    .filter((r) => r.same_spell_as && low(r.system) === sys && low(r.tradition) === sys
+      && spellTraditionOk(r, traditions))
+    .map((r) => low(r.same_spell_as)));
+};
 // What the class allows today, which is what the server freezes onto a grant
 // at the moment it is earned. A class naming none reaches general spells only.
 const classTraditions = () => {
@@ -3670,6 +3681,7 @@ function powerKindBlock(grant, kind) {
   const rows = grant.grants.map((g) => {
     const slot = g.slot ?? 0;
     const talent = isTalent ? talentPoolFor(g, g.level, held) : null;
+    const retold = isSpell ? spellsRetold(classTraditions()) : null;
     const levels = isSpell ? spellLevelCap(g.level, slot) : null;
     const cats = isSpell || isTalent ? null : psiCategoryCap(g.level, slot);
     // A named list is the tightest restriction; its cap applies beside it only
@@ -3685,7 +3697,8 @@ function powerKindBlock(grant, kind) {
       // A named list replaces the tradition gate as it replaces the level gate.
       .filter((x) => !isSpell || (named ? (named.has(String(x.name).toLowerCase()) && (!levels || levels.includes(x.level)))
                                         : ((!levels || levels.includes(x.level))
-                                           && spellTraditionOk(x, classTraditions()))))
+                                           && spellTraditionOk(x, classTraditions())
+                                           && !retold.has(String(x.name).toLowerCase()))))
       .filter((x) => isSpell || (named ? named.has(String(x.name).toLowerCase())
                                         : psiAdmits(cats, x)));
     const cap = talent ? talent.cap : named ? `a list of ${g.from.length}${levels ? `, spell levels ${levels.join(', ')}` : ''}`
@@ -3816,6 +3829,7 @@ function pendingPowersPanel() {
     const isPurchase = g.kind === 'talent_purchase';
     // A banked Talent row offered PSIONIC powers before #1094, being two-way.
     const talent = g.kind === 'talent' || isPurchase ? talentPoolFor(g, g.granted_at_level, held) : null;
+    const retold = isSpell ? spellsRetold(Array.isArray(g.traditions) ? g.traditions : null) : null;
     // A banked psionic grant keeps its list too (BOOK-INGEST-AUDIT F65), and it
     // replaces the grant's categories, which powerGrantsFor banked as null.
     const named = Array.isArray(g.from) && g.from.length
@@ -3831,7 +3845,8 @@ function pendingPowersPanel() {
       .filter((x) => !isSpell || (named ? (named.has(String(x.name).toLowerCase())
                                            && (!g.spell_levels || g.spell_levels.includes(x.level)))
                                         : ((!g.spell_levels || g.spell_levels.includes(x.level))
-                                           && spellTraditionOk(x, Array.isArray(g.traditions) ? g.traditions : null))))
+                                           && spellTraditionOk(x, Array.isArray(g.traditions) ? g.traditions : null)
+                                           && !retold.has(String(x.name).toLowerCase()))))
       .filter((x) => isSpell || (named ? named.has(String(x.name).toLowerCase())
                                         : psiAdmits(g.categories, x)));
     // The banked row's own restriction, not the class's as it stands today.

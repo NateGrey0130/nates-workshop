@@ -20,7 +20,7 @@ import { loadPsionicCosts, applyPsionicCosts } from './system-bases.js';
 import { categoryAllows, categoryLabel, abilityLevelGrants } from '../../../../apps/character-creator/js/parser.js';
 import { spellLevelsForGrant, psionicCategoriesForGrant, spellNamesForGrant, grantNote,
          spellGrantsFor, psionicGrantsFor, talentGrantsFor, talentPurchaseGrantsFor, spellTraditionsAllowed,
-         spellTraditionAllowed } from './leveling.js';
+         spellTraditionAllowed, retoldSpells } from './leveling.js';
 import { martialPowerGrantsFor, bucketOfGrant, powerRefusal, listedUnder, classForms }
   from '../../../../apps/character-creator/js/martial-forms.js';
 
@@ -341,6 +341,12 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
         errors.push(`${name} is ${row.tradition} magic; the level ${level} grant does not draw from that tradition`);
         continue;
       }
+      // The held row of a spell this system retells: the picker offers the
+      // retelling, so the held one is refused by the same rule.
+      if (!list && retoldSpells(catalog.retellings, system, tradFor.get(k)).has(name.toLowerCase())) {
+        errors.push(`${name}: this game has its own version of that spell; pick that one`);
+        continue;
+      }
     } else if (isTalent) {
       // THE ONLY MECHANICAL GATE ON A TALENT, and it lives on the ROW rather
       // than on the grant: the book's free Talents arrive ungated and it is the
@@ -453,7 +459,10 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
 // filters per character instead — the audit validates characters from several
 // campaigns against one load. Rows keep their `system` column either way.
 export async function loadPowerCatalog(env, names, system) {
-  const empty = { spell: new Map(), psionic: new Map(), super: new Map(), talent: new Map(), martial: new Map() };
+  const empty = { spell: new Map(), psionic: new Map(), super: new Map(), talent: new Map(), martial: new Map(),
+    // The rows that RETELL a named spell, whatever their own system: what
+    // retoldSpells reads to say which named rows a pick may not have.
+    retellings: [] };
   if (!names.length) return empty;
   // Chunked: D1 binds at most 100 parameters per statement, and a high-level
   // caster holds more than a hundred spells - which is exactly the character
@@ -468,7 +477,7 @@ export async function loadPowerCatalog(env, names, system) {
     // NO `description` on the super-ability row, for the reason the block
     // comment above gives about the other two: the descriptions are 994KB
     // across 364 rows and the validator needs a name and a tier.
-    const [s, p, a, t, m] = await env.DB.batch([
+    const [s, p, a, t, m, r] = await env.DB.batch([
       env.DB.prepare(
         `SELECT name, level, ppe, ppe_note, system, tradition FROM spells WHERE name COLLATE NOCASE IN (${placeholders})`
       ).bind(...batch),
@@ -493,12 +502,16 @@ export async function loadPowerCatalog(env, names, system) {
         `SELECT name, category, polarity, chi_cost, chi_note, form, alignment, min_level, system
            FROM martial_art_powers WHERE name COLLATE NOCASE IN (${placeholders})`
       ).bind(...batch),
+      env.DB.prepare(
+        `SELECT name, system, tradition, same_spell_as FROM spells WHERE same_spell_as COLLATE NOCASE IN (${placeholders})`
+      ).bind(...batch),
     ]);
     if (s.results?.length) spells.push(...s.results);
     if (p.results?.length) psionics.push(...p.results);
     if (a.results?.length) supers.push(...a.results);
     if (t.results?.length) talents.push(...t.results);
     if (m?.results?.length) martial.push(...m.results);
+    if (r?.results?.length) empty.retellings.push(...r.results);
   }
   // A NULL system is unrestricted, which is how every picker already reads it.
   const keep = (r) => !system || !r.system || r.system === system;
