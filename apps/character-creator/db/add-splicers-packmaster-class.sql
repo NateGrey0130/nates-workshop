@@ -11,10 +11,11 @@
 -- fires against the real artifact.
 
 
--- Stub rows for anything the class references that the catalog lacks.
--- The "STUB" marker is load-bearing: it is how the gear importer later
--- recognises a row as still needing stats.
-INSERT OR IGNORE INTO gear (slug, name, system, category, description, source_book) VALUES ('packmaster-sword', 'Packmaster Sword', 'splicers', 'gear', 'STUB ' || char(8212) || ' created by class import, needs stats', 'Splicers p.153-155');
+-- The one item the class issues that the catalog lacks. The book prints its
+-- damage (printed 155, Standard Equipment) and its look (printed 154) and no
+-- other figure, so every other stat is NULL.
+INSERT OR IGNORE INTO gear (slug, name, system, category, weight_lbs, cost, cost_note, damage, is_mega_damage, range, payload, rate_of_fire, ar, sdc, mdc, metal, description, source_book, vehicle_slug) VALUES
+  ('packmaster-sword', 'Packmaster Sword', 'splicers', 'weapon', NULL, NULL, NULL, '2D8 M.D.', 1, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'Long blade with an edge on both sides, one of the matched pair a Packmaster fights with. It cuts, slashes and stabs. Each is worn in a holster or kept in a housing on the forearm that it slides out of.', 'Splicers p.154-155', NULL);
 
 
 -- The class itself. INSERT ... WHERE NOT EXISTS rather than INSERT OR IGNORE,
@@ -421,7 +422,7 @@ WHERE NOT EXISTS (SELECT 1 FROM imported_classes WHERE class_id = 'splicers-pack
 -- these, and a CR in the stored markdown means the checkout mangled the file.
 SELECT class_id, name, status, length(markdown) AS bytes, instr(markdown, char(13)) > 0 AS has_cr
   FROM imported_classes WHERE class_id = 'splicers-packmaster';
-SELECT count(*) AS stub_gear FROM gear WHERE slug IN ('packmaster-sword');
+SELECT slug, category, damage, is_mega_damage FROM gear WHERE slug = 'packmaster-sword';
 
 -- Records this run. REQUIRED: the smoke test fails a data script that has no
 -- footer, or whose footer names a different file.
