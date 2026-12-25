@@ -3,8 +3,8 @@
 -- One-off data script, run once per environment. NOT a migration - it changes
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local  apps/character-creator/db/~871-nightbane-stub-gear-category.sql
---   node scripts/d1-apply.mjs --remote apps/character-creator/db/~871-nightbane-stub-gear-category.sql
+--   node scripts/d1-apply.mjs --local  apps/character-creator/db/~880-nightbane-stub-gear-category.sql
+--   node scripts/d1-apply.mjs --remote apps/character-creator/db/~880-nightbane-stub-gear-category.sql
 --
 -- THE CAUSE. The stub INSERT in functions/api/character-creator/_lib/catalog.js
 -- named no category, so seven class scripts created these rows with NULL. That
@@ -45,4 +45,4 @@ SELECT 'no gear row is left without a category' AS assertion,
   FROM gear WHERE category IS NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~871-nightbane-stub-gear-category.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~880-nightbane-stub-gear-category.sql');
