@@ -542,6 +542,26 @@ magic:
   spells: ["Globe of Daylight"]   # granted by name
 ```
 
+**I.S.P. made from the P.P.E. total.** Where the book prints I.S.P. as so many
+times the total P.P.E. (Beyond the Supernatural pp.53, 66-72), `isp_from_ppe`
+replaces `isp_base`, which cannot name another pool:
+
+```yaml
+ppe_base: "2d6+20"
+psionics:
+  type: "major"
+  isp_from_ppe: { multiplier: 2, per_level: 10 }   # per_level: a number or dice, "2d6"
+```
+
+- `multiplier` - **required**, a whole number above zero; 1 where the two are equal.
+  `per_level` is optional.
+- Level-one I.S.P. is `multiplier` times the P.P.E. rolled, `bonuses.pools.ppe`
+  included, BEFORE any `ppe_purchases`. I.S.P. bought there and
+  `bonuses.pools.isp` add on top. P.P.E. gained at a later level multiplies nothing.
+- Stating both keys in one block, a bad number or another key is a parse ERROR;
+  no `ppe_base` on the class is a warning. In a pairing it travels with the tier,
+  as `isp_base` does.
+
 ### The two blocks are symmetric, and the ladder keys are not above
 
 The nine keys above are the ones a simple class needs. **A class that gains
@@ -956,7 +976,7 @@ button. A pick-one group needs the bands to cover 01-00.
 - A later pick's dice and pool bonuses are rolled and stored when it is spent.
   NOT handled for a later pick: `mdc_from_hp_sdc`, `attribute_dice`, a pool
   base (`mdc_base`, `sdc_base`, `hit_points_base`), and the
-  I.S.P. base of a `psionics` block. `apps/character-creator/docs/leveling.md` has the whole account.
+  I.S.P. base of a `psionics` block (`isp_base` or `isp_from_ppe`). `apps/character-creator/docs/leveling.md` has the whole account.
 
 **An ability whose text changes by level carries `progression`** (F117),
 display only:

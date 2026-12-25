@@ -45,7 +45,7 @@ import { buildProposal, xpTableFor, thresholdFor, spellLevelsForGrant, psionicCa
          skillGrantsFor, newPickPercent, classSkillNumbers, advancedPercent,
          spellGrantsFor, psionicGrantsFor, grantKey, startingGroups,
          startingPicksFor, relatedAllowance, spellTraditionsAllowed,
-         spellTraditionAllowed, secondFormHitPointDice } from './js/leveling.js';
+         spellTraditionAllowed, secondFormHitPointDice, ispFormulaText } from './js/leveling.js';
 import { rollAttrBonuses as rollAttrBonusesFor, computePools as computePoolsFor,
          skillsAtLevelOne as skillsAtLevelOneFor, settleBioE as settleBioEFor } from './js/wizard-rules.js';
 import { rollSecondForm, secondFormView } from './js/second-form.js';
@@ -1440,7 +1440,7 @@ function raceBriefing() {
 
   const dice = ATTRS.filter((a) => c.attribute_dice?.[a]).map((a) => tag(a, c.attribute_dice[a])).join(' ');
   const pools = [['H.P.', c.hit_points_base], ['S.D.C.', c.sdc_base], ['M.D.C.', c.mdc_base],
-                 ['P.P.E.', c.ppe_base], ['I.S.P.', c.psionics?.isp_base]]
+                 ['P.P.E.', c.ppe_base], ['I.S.P.', ispFormulaText(c.psionics)]]
     .filter(([, v]) => v != null).map(([k, v]) => tag(k, v)).join(' ');
 
   const b = c.bonuses || {};

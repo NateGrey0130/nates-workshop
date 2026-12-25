@@ -13,9 +13,11 @@ import { ppePurchaseErrors, ppePurchaseOptions, ppePurchaseNames, ppeKept, ppeIs
 import { parseClassMarkdown, combineClasses } from '../../js/parser.js';
 import { CLASS_KEYS, CLASS_MERGE } from '../../js/class-keys.js';
 import { validateCharacter, storedNumberProblems } from '../../../../functions/api/character-creator/_lib/validate-character.js';
+import { rollStartingPools, buildProposal, ispFromPpeBounds, ispFormulaText } from '../../js/leveling.js';
+import { abilityTouchesPool } from '../../js/abilities.js';
 import { check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['P.P.E. purchases priced per class (BTS pp.50-74)'];
+const SECTIONS = ['P.P.E. purchases priced per class (BTS pp.50-74)', 'I.S.P. made from the P.P.E. total (BTS pp.53, 66-72)'];
 
 const BTS = 'beyond-the-supernatural';
 const json = (v) => JSON.stringify(v);
@@ -146,5 +148,80 @@ section('P.P.E. purchases priced per class (BTS pp.50-74)');
   check('ppe_bonus on a skill row must be a number',
     storedNumberProblems({ skills: [{ name: 'X', ppe_bonus: '<b>' }] }).join() === 'skill ppe_bonus must be a number'
       && storedNumberProblems({ skills: got.skills }).length === 0);
+}
+
+section('I.S.P. made from the P.P.E. total (BTS pp.53, 66-72)');
+{
+  const psi = (...lines) => md(8, OPTIONS, ['psionics:', '  type: major', ...lines.map((l) => `  ${l}`)]);
+  const parsed = psi('isp_from_ppe: { multiplier: 2, per_level: 10 }');
+  const cls = parsed.data;
+  const latent = psi('isp_from_ppe: { multiplier: 1, per_level: "2d6" }').data;
+  const spec = json(cls.psionics?.isp_from_ppe);
+  check('the key parses', parsed.errors.length === 0 && !parsed.warnings.some((w) => w.includes('isp_from_ppe'))
+    && spec === '{"multiplier":2,"per_level":10}', json([parsed.errors, parsed.warnings, spec]));
+  for (const [why, lines, want] of [
+    ['no multiplier', ['isp_from_ppe: { per_level: 10 }'], 'isp_from_ppe.multiplier must be'],
+    ['a multiplier of nothing', ['isp_from_ppe: { multiplier: 0 }'], 'isp_from_ppe.multiplier must be'],
+    ['a per_level that is no dice', ['isp_from_ppe: { multiplier: 2, per_level: "ten" }'], 'isp_from_ppe.per_level must be'],
+    ['a key nothing reads', ['isp_from_ppe: { multiplier: 2, plus: 3 }'], 'isp_from_ppe.plus is not a key'],
+    ['a bare number', ['isp_from_ppe: 2'], 'isp_from_ppe must be a block'],
+    ['isp_base beside it', ['isp_base: "2d6"', 'isp_from_ppe: { multiplier: 2 }'], 'states both isp_base and isp_from_ppe'],
+  ]) {
+    const e = psi(...lines).errors;
+    check(`the parser refuses ${why}`, e.length === 1 && e[0].includes(want), json(e));
+  }
+  const dry = parseClassMarkdown(['---', 'id: t', 'name: T', `system: ${BTS}`, 'source_book: B', 'category: occ', 'psionics:',
+    '  type: major', '  isp_from_ppe: { multiplier: 2 }', '---', '', '## Lore', '', 'x', ''].join('\n'));
+  check('and warns of a class with no P.P.E. to multiply', dry.errors.length === 0
+    && dry.warnings.some((w) => w.includes('states no ppe_base')) && rollStartingPools(dry.data, {}).isp === null, json(dry.warnings));
+
+  // ── level one ──
+  const rolls = Array.from({ length: 200 }, () => rollStartingPools(cls, {}));
+  check('level-one I.S.P. is the multiplier times the P.P.E. rolled beside it',
+    rolls.every((p) => p.ppe >= 22 && p.isp === 2 * p.ppe) && new Set(rolls.map((p) => p.ppe)).size > 1, json(rolls[0]));
+  const plus = { ...cls, bonuses: { pools: { ppe: 5, isp: 3 } } };
+  check('a P.P.E. bonus is in the total, and an I.S.P. bonus is added once', Array.from({ length: 50 }, () => rollStartingPools(plus, {}))
+    .every((p) => p.ppe >= 27 && p.isp === 2 * p.ppe + 3));
+  const row = buy('isp', 'I.S.P.', { count: 3 });
+  const bought = applyPpePurchases(ppePurchaseState({ cls, purchases: [row], total: 30 }), { isp: 60 });
+  check('bought I.S.P. goes on top, and the P.P.E. spent takes none away', bought.isp === 72 && bought.spent === 3, json(bought));
+
+  // ── the level-up ──
+  const grow = (c, to) => buildProposal({ level: 1, ppe_max: 30, isp_max: 72, skills: [] }, c, to).pools;
+  check('a level adds per_level to what is stored', json(grow(cls, 2)) === '{"isp_max":{"from":72,"to":82}}'
+    && grow(cls, 4).isp_max.to === 102, json(grow(cls, 2)));
+  const latentGains = Array.from({ length: 200 }, () => grow(latent, 2).isp_max.to - 72);
+  check('and dice are rolled', latentGains.every((n) => n >= 2 && n <= 12) && new Set(latentGains).size > 1);
+  check('no per_level, no gain', grow({ ...cls, psionics: { type: 'major', isp_from_ppe: { multiplier: 2 } } }, 3).isp_max === undefined);
+
+  // ── the validator ──
+  const judge = (c, level, pools, more = {}) => {
+    const r = validateCharacter({ character: { level, ...more }, cls: c, skills: [], attributes: {}, abilities: [], catalog: null,
+      powers: [], pools, system: c.system, enforcePools: !more.ppe_base_spent });
+    return [...r.violations, ...r.warnings].filter((v) => v.field === 'isp_max').map((v) => v.rule).join();
+  };
+  const at = (c, level, ppe, isp, more) => judge(c, level, { ppe_max: ppe, isp_max: isp }, more);
+  check('the validator holds I.S.P. to the P.P.E. beside it', at(cls, 1, 30, 60) === ''
+    && at(cls, 1, 30, 61) === 'pool_out_of_range' && at(cls, 1, 30, 59) === 'pool_out_of_range');
+  check('and to per_level for each level after', at(cls, 3, 30, 80) === '' && at(cls, 3, 30, 60) === 'pool_out_of_range'
+    && at(latent, 3, 30, 34) === '' && at(latent, 3, 30, 54) === '' && at(latent, 3, 30, 55) === 'pool_out_of_range');
+  check('I.S.P. bought with P.P.E. widens the audit\'s range', at(cls, 1, 30, 72, { ppe_base_spent: 3 }) === ''
+    && at(cls, 1, 30, 73, { ppe_base_spent: 3 }) === 'pool_out_of_range');
+  check('a request with no P.P.E. maximum is held to what ppe_base rolls', judge(cls, 1, { isp_max: 64 }) === ''
+    && judge(cls, 1, { isp_max: 65 }) === 'pool_out_of_range' && judge(cls, 1, { isp_max: 43 }) === 'pool_out_of_range');
+  const growing = { ...cls, ppe_base: '2d6+20, +1d6 per level' };
+  check('P.P.E. gained at a later level multiplies nothing',
+    json(ispFromPpeBounds(growing, {}, 2, 36)) === '{"min":70,"max":80}', json(ispFromPpeBounds(growing, {}, 2, 36)));
+
+  // ── a pairing, an option, a card ──
+  const race = (type, more) => ({ id: 'r', name: 'R', system: BTS, category: 'rcc', psionics: { type, ...more } });
+  const pair = (r, o) => { const p = combineClasses(r, o).psionics; return [p.isp_base ?? null, p.isp_from_ppe?.multiplier ?? null].join(); };
+  check('a pairing carries one of the two, the stronger tier\'s', pair(race('minor', { isp_base: '2d6' }), cls) === ',2'
+    && pair(race('master', { isp_base: '2d6' }), cls) === '2d6,' && pair(race('master', {}), cls) === ',2'
+    && pair(race('master', { isp_from_ppe: { multiplier: 3 } }), { ...cls, psionics: { type: 'minor', isp_base: '1d6' } }) === ',3');
+  check('an ability carrying it re-rolls the pools', abilityTouchesPool({ name: 'X', psionics: cls.psionics }) === true);
+  check('and a card can print it', ispFormulaText(cls.psionics) === '2 x total P.P.E., +10 per level'
+    && ispFormulaText(latent.psionics) === 'total P.P.E., +2d6 per level'
+    && ispFormulaText({ isp_base: '2d6' }) === '2d6' && ispFormulaText(undefined) === undefined);
 }
 }

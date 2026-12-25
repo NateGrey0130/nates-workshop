@@ -205,6 +205,62 @@ export function perLevelBounds(formula) {
   return { min: min ? min.min : 0, max: max.max };
 }
 
+// I.S.P. DERIVED FROM THE P.P.E. TOTAL (plan sys-17 row 11; BTS pp.53, 66-72).
+// A Beyond the Supernatural psychic's I.S.P. is no roll of its own: it is the
+// P.P.E. total times a number, plus so much a level. A psionics block says so
+// INSTEAD of `isp_base`, which has no way to name another pool:
+//
+//   isp_from_ppe: { multiplier: 2, per_level: 10 }        # or per_level: "2d6"
+//
+// Ruling of 2026-12-20, taken on the recommendation: from the TOTAL rolled,
+// before any purchase. Not taken: from the permanent base kept.
+
+// What is wrong with the block; [] when it is sound. The parser's.
+export function ispFromPpeErrors(spec) {
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
+    return ['isp_from_ppe must be a block: { multiplier: 2, per_level: 10 }'];
+  }
+  const errors = Object.keys(spec).filter((k) => !['multiplier', 'per_level'].includes(k))
+    .map((k) => `isp_from_ppe.${k} is not a key anything reads (multiplier, per_level)`);
+  if (!Number.isInteger(spec.multiplier) || spec.multiplier < 1) {
+    errors.push(`isp_from_ppe.multiplier must be a whole number above zero; got ${JSON.stringify(spec.multiplier)}`);
+  }
+  if (spec.per_level != null && !(diceBounds(spec.per_level)?.min >= 1)) {
+    errors.push(`isp_from_ppe.per_level must be a whole number above zero or dice, e.g. 10 or "2d6"; got ${JSON.stringify(spec.per_level)}`);
+  }
+  return errors;
+}
+
+// The I.S.P. a psionics block states, as a card prints it; undefined for none.
+export function ispFormulaText(psionics) {
+  const spec = psionics?.isp_from_ppe;
+  if (!spec) return psionics?.isp_base;
+  return `${spec.multiplier === 1 ? '' : `${spec.multiplier} x `}total P.P.E.`
+    + (spec.per_level == null ? '' : `, +${spec.per_level} per level`);
+}
+
+// The range a stored I.S.P. maximum can hold at `level`, beside the stored
+// `ppeMax` it was made from; null when the class derives none or the P.P.E.
+// cannot be read. `ppeMax` carries its own per-level growth, which came after
+// the multiplying, so that is taken off first. No maximum stored falls back to
+// what `ppe_base` can roll.
+export function ispFromPpeBounds(cls, attrs = {}, level = 1, ppeMax = null) {
+  const spec = cls?.psionics?.isp_from_ppe;
+  if (!spec) return null;
+  let ppe = null;
+  if (ppeMax != null && Number.isFinite(Number(ppeMax))) {
+    const grown = perLevelBounds(cls.ppe_base) || { min: 0, max: 0 };
+    ppe = { min: Number(ppeMax) - grown.max * (level - 1), max: Number(ppeMax) - grown.min * (level - 1) };
+  } else {
+    ppe = poolFormulaBounds(cls.ppe_base, attrs, cls.bonuses?.pools?.ppe ?? null);
+  }
+  if (!ppe) return null;
+  const bonus = poolFormulaBounds(0, attrs, cls.bonuses?.pools?.isp ?? null);
+  const per = (spec.per_level == null ? null : diceBounds(spec.per_level)) || { min: 0, max: 0 };
+  return { min: ppe.min * spec.multiplier + bonus.min + per.min * (level - 1),
+    max: ppe.max * spec.multiplier + bonus.max + per.max * (level - 1) };
+}
+
 // THE DICE A SECOND FORM'S HIT POINTS ARE ROLLED ON, level by level
 // (BOOK-INGEST-AUDIT F74, survey D5). `characters.second_form.hp_rolls` holds
 // one number per roll: index 0 is the formula's first dice expression, rolled
@@ -960,13 +1016,18 @@ export function rollStartingPools(cls, attrs = {}, psionics = cls?.psionics, for
     const all = [pb[key], ...formPools.map((p) => p[key])].filter((v) => v != null);
     return all.length ? (all.length === 1 ? all[0] : all) : undefined;
   };
-  return convertedPools(cls, {
+  const rolled = {
     hp: rollPoolFormula(cls.hit_points_base, attrs, with_('hp')),
     sdc: rollPoolFormula(cls.sdc_base, attrs, with_('sdc')),
     mdc: rollPoolFormula(cls.mdc_base, attrs, with_('mdc')),
     ppe: rollPoolFormula(cls.ppe_base, attrs, with_('ppe')),
-    isp: psionics ? rollPoolFormula(psionics.isp_base, attrs, with_('isp')) : null,
-  }, attrs);
+  };
+  // I.S.P. last, because a class may make it from the P.P.E. just rolled. A
+  // class with no P.P.E. to multiply has none.
+  const from = psionics?.isp_from_ppe;
+  const base = from ? (rolled.ppe == null ? null : rolled.ppe * from.multiplier) : psionics?.isp_base;
+  rolled.isp = psionics ? rollPoolFormula(base, attrs, with_('isp')) : null;
+  return convertedPools(cls, rolled, attrs);
 }
 
 // CHI - Ninjas & Superspies' third pool beside P.P.E. and I.S.P., and never
@@ -1252,8 +1313,11 @@ export function buildProposal(character, cls, toLevel, { forms = [] } = {}) {
     ppe_max: cls.ppe_base,
     isp_max: cls.psionics?.isp_base,
   };
+  // I.S.P. made from P.P.E. states its gain apart, and gains nothing from what
+  // the level adds to P.P.E.: the multiplying is done once, at level one.
+  const derived = cls.psionics?.isp_from_ppe;
   for (const [field, formula] of Object.entries(poolFormulas)) {
-    const dice = perLevelDiceOf(formula);
+    const dice = derived && field === 'isp_max' ? derived.per_level : perLevelDiceOf(formula);
     if (!dice || character[field] == null) continue;
     let add = 0;
     for (let i = 0; i < gained; i++) add += evalDice(dice);
