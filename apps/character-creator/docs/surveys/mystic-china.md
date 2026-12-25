@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); 49 of its 86 Chi spells, levels 1-7, are in (2026-12-25); the five katas printed inside its forms, classes, the 37 Chi spells of levels 8-15, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); 70 of its 86 Chi spells, levels 1-11, are in (2026-12-25); the five katas printed inside its forms, classes, the 16 Chi spells of levels 12-15, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 49
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 70
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -515,6 +515,28 @@ ruling; each row says so in its `variant_note`:
 - **Mind Walk (84)** is Mind Walk Spell in the list (72). The row takes the
   heading's name.
 
+**In since 2026-12-25 (`~893`):** the 21 Chi spells of levels 8-11, five, six,
+five and five (printed 86-93): 13 general, 4 geomantic and 4 Living Chi. Each
+P.P.E. cost agrees between the list by level (72) and the spell's own block.
+That leaves 16 of the 86 spells, levels 12-15.
+
+Five places in that batch the book is at odds with itself or unclear, recorded
+for a later ruling. The first three are in the row's `variant_note`; the last
+two are recorded only here:
+
+- **Create Vajra (91)** has 6 hours and 50 P.P.E. per pair of points in its
+  block, but a week and 280 P.P.E. per pair in its description. The row takes
+  the block.
+- **Evoke Animus of Elemental Fire (89)** is worded differently in the list
+  (72). The row takes the heading's name.
+- **Sense Yuan Chi (91)** is headed Sense Yuan Chi (Sense Age). The row takes
+  the list's name (72).
+- **Exorcism (87)** has a range of self or one other, but the description
+  speaks only of the caster's body. The row gives the range line.
+- **Evoke Animus of Elemental Metal (90)** has a garbled example of how the
+  Animus loses Chi with its S.D.C. The row says only that the loss is in
+  proportion.
+
 ### Gear, vehicles, creatures
 
 China 2's 97 gear rows are all M.D. magic, Geofront or Green Scarf gear; none
@@ -685,6 +707,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-powers-demon-kata-tech-zen` | `~852`: 22 `martial_art_powers` rows, the last of this book's 39: Demon Hunter Body Hardening 7 (156-157), Chi Katas 6 (157-159), Techniques 6 (159-161) and Zenjoriki 3 (161-163); `~853`: a `variant_note` on the Ninjas & Superspies Mind Walk row, no figure changed; both applied `--remote` before the merge; no finding filed, F212 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-1-3` | `~867`: 24 `spells` rows, the first Chi Magic: levels 1-3, eight at each (72-79), 24 of this book's 86; catalog `spells` citing this book 0 to 24; applied `--remote` before the merge; finding F230 filed |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-4-7` | `~886`: 25 `spells` rows, levels 4-7 (79-86), 49 of this book's 86; catalog `spells` citing this book 24 to 49; applied `--remote` before the merge; no finding filed, F230 extended |
+| 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~893`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
 
 ### What remains
 
