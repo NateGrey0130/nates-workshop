@@ -20,6 +20,9 @@ import { loadTraitRows, traitKeysOf } from './_lib/second-form.js';
 import { decodeCharacter } from './_lib/character-json.js';
 import { selectInChunks } from './_lib/sql-chunk.js';
 import { once } from './_lib/once.js';
+import { loadPsionicCosts, applyPsionicCosts } from './_lib/system-bases.js';
+import { ppePurchaseState, unpaidPurchaseFindings, applyPpePurchases }
+  from '../../../apps/character-creator/js/ppe-purchases.js';
 
 // GET /api/character-creator/characters — list for linking to sheets.
 // ?campaign_id= filters; ?mine=1 keeps only the caller's own characters;
@@ -153,7 +156,7 @@ function createTooLarge(b) {
     // endpoints), so a section's size is the one bound on create too. The NPC
     // generator is not held to it: it calls createCharacter, not this, and
     // builds all five from the class and the skill/power catalogs.
-    ...['skills', 'powers', 'abilities', 'attributes', 'second_form', 'martial_arts', 'bio_e'].map((s) => [`The ${s} list`, b[s], TEXT_MAX.section]),
+    ...['skills', 'powers', 'abilities', 'attributes', 'second_form', 'martial_arts', 'bio_e', 'ppe_purchases'].map((s) => [`The ${s} list`, b[s], TEXT_MAX.section]),
     ['The item list', b.items, TEXT_MAX.section]]);
 }
 
@@ -370,6 +373,14 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   const psychicShape = rolledTier && typeof b.psychic_shape === 'string' && b.psychic_shape.trim()
     ? b.psychic_shape.trim() : null;
 
+  // What the P.P.E. buys (js/ppe-purchases.js), a list of { kind, name, count,
+  // skill } and no prices: the class holds those. Absent on every class that
+  // sells nothing, which then stores exactly what it did before.
+  const buying = Array.isArray(b.ppe_purchases) && !b.ppe_purchases.length ? null : b.ppe_purchases ?? null;
+  const boughtAbilities = (Array.isArray(buying) ? buying : [])
+    .filter((e) => e?.kind === 'ability' && typeof e.name === 'string' && e.name.trim())
+    .map((e) => ({ name: e.name.trim(), purchased: true }));
+
   // The wizard enforces these too; this is the boundary. A class that cannot be
   // resolved skips the check rather than blocking the save.
   const cls = await loadCharacterClass(env, request.url, {
@@ -380,7 +391,8 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     // a magic or psionics block and pool bonuses, and without them here the
     // powers a chosen ability legitimately grants would read as over-allowance
     // and a Super-Tough M.D.C. roll as out of range.
-    abilities: b.abilities || [], mos, totem,
+    // An ability bought with P.P.E. folds the same way.
+    abilities: [...(b.abilities || []), ...boughtAbilities], mos, totem,
     // And the background that picks the S.D.C. roll in a game that asks one,
     // or a 3D6 roll would be judged against 2D6 and refused.
     bio: b.bio && typeof b.bio === 'object' ? b.bio : {},
@@ -448,8 +460,29 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
   // the cut is changed by it. The count of kept rows is the validator's, below.
   const skills = applyOccSkillPenalty(b.skills || [], occSkillPenalty(cls));
 
-  const powerNames = [...new Set((b.powers || [])
+  // The purchases, priced against the P.P.E. rolled. The request carries every
+  // number as it stood BEFORE them; what they give is added here, on the server.
+  if (buying && !cls) {
+    return out({ error: 'This class could not be loaded, so its P.P.E. purchases cannot be priced' }, 422);
+  }
+  const priced = ppePurchaseState({ cls, purchases: buying, total: p.ppe, skills });
+  priced.findings.push(...unpaidPurchaseFindings({ powers: b.powers, abilities: b.abilities }));
+
+  const powerNames = [...new Set([...(b.powers || []),
+    ...priced.lines.filter((l) => l.option.kind === 'psionic').map((l) => l.option)]
     .map((pw) => String(pw?.name || '').trim()).filter(Boolean))];
+  // Loaded without a system filter; the validator applies the campaign's
+  // system itself so a wrong-system pick is named as such rather than
+  // reported as missing.
+  const powerCatalog = cls && powerNames.length ? await loadPowerCatalog(env, powerNames, null) : null;
+  // This game's own I.S.P. price for a bought power, as a pick's is.
+  const psionicCosts = priced.lines.some((l) => l.option.kind === 'psionic')
+    ? await loadPsionicCosts(env, campaign.system ?? null) : null;
+  const got = applyPpePurchases(priced, {
+    powers: b.powers || [], abilities: b.abilities || [], skills,
+    rolledBonuses: b.rolled_bonuses || {}, isp: p.isp ?? null,
+    rowOf: (name) => applyPsionicCosts([powerCatalog?.psionic.get(name.toLowerCase())].filter(Boolean), psionicCosts)[0],
+  });
   // The gear picked, for a Splicers class (CLOSED_GEAR_SYSTEMS): another game's
   // gear, or metal on a class the Nanobot Plague attacks, refuses. And for a
   // class with a cybernetics account (js/cyber-account.js): an over-spend does.
@@ -478,10 +511,11 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     skills,
     // Creation is where the kept skills are chosen, so a wrong number refuses.
     enforcePenaltyExempt: true,
-    abilities: b.abilities || [],
+    ppePurchases: priced,
+    abilities: got.abilities,
     attributes: b.attributes || {},
     catalog: cls ? await once(loads, 'skill-categories', () => loadSkillCategories(env)) : null,
-    powers: b.powers || [],
+    powers: got.powers,
     pools: { hp_max: p.hp, sdc_max: p.sdc, mdc_max: p.mdc, ppe_max: p.ppe, isp_max: p.isp, chi_max: p.chi },
     // The F2 hard cap, with the proposal's own tolerance: a pool maximum
     // outside what the class formulas can roll REFUSES the create — unless
@@ -491,10 +525,7 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     // out-of-range value; only a crafted request can.
     enforcePools: email !== campaign.gm_email,
     system: campaign.system ?? null,
-    // Loaded without a system filter; the validator applies the campaign's
-    // system itself so a wrong-system pick is named as such rather than
-    // reported as missing.
-    powerCatalog: cls && powerNames.length ? await loadPowerCatalog(env, powerNames, null) : null,
+    powerCatalog,
   });
   if (violations.length) {
     return out({ error: 'This character breaks its class rules', violations }, 422);
@@ -505,20 +536,21 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
        mos, totem, psychic_tier, psychic_shape, level, xp,
        attributes, attribute_bonuses, rolled_bonuses, skills, powers, abilities,
        hp_max, hp_current, sdc_max, sdc_current, mdc_max, mdc_current,
-       ppe_max, ppe_current, isp_max, isp_current,
+       ppe_max, ppe_current, ppe_base_spent, isp_max, isp_current,
        chi_max, chi_current, chi_polarity, martial_arts, bio_e,
        bio, combat, saves, armor, notes, second_form, kind
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id`
   ).bind(
     b.campaign_id, email, b.name, b.class_id, variant, occId, occVariant, mos, totemKept, tier, tier ? psychicShape : null,
     level, xp,
     JSON.stringify(b.attributes || {}), JSON.stringify(b.attribute_bonuses || {}),
-    JSON.stringify(b.rolled_bonuses || {}),
-    JSON.stringify(skills), JSON.stringify(b.powers || []),
-    JSON.stringify(b.abilities || []),
+    JSON.stringify(got.rolledBonuses),
+    JSON.stringify(got.skills), JSON.stringify(got.powers),
+    JSON.stringify(got.abilities),
     p.hp ?? null, p.hp ?? null, p.sdc ?? null, p.sdc ?? null, p.mdc ?? null, p.mdc ?? null,
-    p.ppe ?? null, p.ppe ?? null, p.isp ?? null, p.isp ?? null,
+    // `ppe_max` stays what was rolled; a purchase is recorded beside it.
+    p.ppe ?? null, got.spent ? priced.total - got.spent : p.ppe ?? null, got.spent, got.isp, got.isp,
     p.chi ?? null, p.chi ?? null, chiPolarity, JSON.stringify(martial.list), JSON.stringify(bioE.list),
     JSON.stringify(b.bio || {}), JSON.stringify(b.combat || {}),
     JSON.stringify(b.saves || {}), JSON.stringify(b.armor || []), b.notes ?? null,

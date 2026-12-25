@@ -354,6 +354,11 @@ export const CLASS_KEYS = [
   // shown and refused by js/cyber-account.js (parser.js, the wizard's
   // Equipment step, the create validator); carried by combineClasses.
   'cybernetics',
+  // What a character's P.P.E. buys at creation, and how much of it must stay
+  // (BTS pp.50-74): `ppe_purchases: { keep: 8|half, options: [{ kind, name,
+  // ppe, ... }] }`. Validated, priced, refused and applied by
+  // js/ppe-purchases.js, for the parser and the create endpoint.
+  'ppe_purchases',
 ];
 
 // The constructs a Splicer grows: the `bio_e_items.constructs` values
@@ -442,6 +447,8 @@ export const CLASS_MERGE = {
   // A P.S. category is the body's, like the Horror Factor: a Splicers pilot
   // states it in the occupation, which a race stating none lets through.
   strength: 'race-first',
+  // The price list belongs with the `ppe_base` it is paid from.
+  ppe_purchases: 'race-first',
   // The stricter of the two, key by key.
   attribute_requirements: 'custom', attribute_maximums: 'custom',
   // Read by compose.js off the occupation, then the race, before they combine.

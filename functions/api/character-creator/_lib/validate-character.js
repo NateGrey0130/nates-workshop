@@ -64,6 +64,7 @@ import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasReco
          replay as bioEReplay } from '../../../../apps/character-creator/js/bio-e.js';
 import { takesMetabolism, constructLabel } from '../../../../apps/character-creator/js/bio-e-builder.js';
 import { programPickSlots, programFindings } from '../../../../apps/character-creator/js/named-programs.js';
+import { ppePurchaseNames, ppeIspCeiling } from '../../../../apps/character-creator/js/ppe-purchases.js';
 import { cyberAccount, cyberAccountState, cyberAccountFindings } from '../../../../apps/character-creator/js/cyber-account.js';
 
 // RE-EXPORTED, NOT DEFINED HERE, since RETRO-AUDIT R18. Both allowances moved to
@@ -299,7 +300,7 @@ function bioERecordViolation(e, pool, rows, level) {
 // G.M.'s and the table's. Its own function and not a rule in validateCharacter,
 // which checks nothing at all for a character whose class was retired.
 // Absent and null pass: a Weapon Proficiency has no percentage.
-const SKILL_NUMBERS = ['pct', 'per_level', 'iq_bonus'];
+const SKILL_NUMBERS = ['pct', 'per_level', 'iq_bonus', 'ppe_bonus'];
 const isNumberOrAbsent = (v) => v == null || (typeof v === 'number' && Number.isFinite(v));
 export function storedNumberProblems({ skills, attributes }) {
   const problems = [];
@@ -325,6 +326,7 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
                                     items = null, gearRows = null, gearRedirects = null,
                                     bioE = null, bioERows = null,
                                     programRows = null, programPicks = null, programParts = null,
+                                    ppePurchases = null,
                                     enforcePools = false, enforcePenaltyExempt = false }) {
   // No class definition means no rules to check against. A character whose
   // class was retired must still be saveable — PR 2 made that survivable on
@@ -724,6 +726,11 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
     }
   }
 
+  // ── what P.P.E. bought (js/ppe-purchases.js) ──
+  // Priced by the create endpoint, which alone sends it: a list the class does
+  // not sell, or one that eats into the P.P.E. that must stay, refuses.
+  if (ppePurchases) violations.push(...ppePurchases.findings);
+
   // ── chosen abilities ──────────────────────────────────────────────────────
   // The wizard enforces the count, the offered list and repeatability at pick
   // time; until now nothing re-checked them, so a direct API call could save a
@@ -746,7 +753,9 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       .filter(isAbilityDefinition).map((d) => [norm(d.name), d]));
     const picks = normalizeAbilities(abilities);
 
-    const player = picks.filter((p) => !p.gm);
+    // One BOUGHT with P.P.E. is no free pick, while the class still sells it.
+    const sold = new Set(ppePurchaseNames(cls, 'ability').map(norm));
+    const player = picks.filter((p) => !p.gm && !(p.purchased && sold.has(norm(p.name))));
     if (player.length > allowed) {
       violations.push({ rule: 'ability_count', have: player.length, allowed,
         message: `${player.length} chosen power${player.length === 1 ? '' : 's'}, `
@@ -807,21 +816,24 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
   // it. That under-enforces at the seams and can never refuse a legal build.
   if (Array.isArray(powers)) {
     const LABELS = { spell: 'spell', psionic: 'psionic power', super: 'super ability',
-                     talent: 'talent', talent_purchase: 'bought talent' };
+                     talent: 'talent', talent_purchase: 'bought talent',
+                     psionic_purchase: 'bought psionic power' };
     // "super abilitys" is what appending an s produces, so the plural is stated
     // rather than derived - the third kind is the first whose name does not
     // pluralise by suffix.
     const PLURALS = { spell: 'spells', psionic: 'psionic powers', super: 'super abilities',
-                      talent: 'talents', talent_purchase: 'bought talents' };
+                      talent: 'talents', talent_purchase: 'bought talents',
+                      psionic_purchase: 'bought psionic powers' };
     const label = (kind) => LABELS[kind] || kind;
     const plural = (kind, n) => (n === 1 ? label(kind) : (PLURALS[kind] || `${label(kind)}s`));
     // A BOUGHT Talent is counted apart from the free ones (BOOK-INGEST-AUDIT
     // F101): it is still `type: 'talent'` on the character, marked `purchased`,
     // and it draws on the purchase allowance rather than on the free picks. So
     // the TYPES a stored power may have are four, and the KINDS it is counted
-    // under are five.
+    // under are six: a psionic power bought with P.P.E. (js/ppe-purchases.js)
+    // is counted apart from the free picks the same way.
     const TYPES = ['spell', 'psionic', 'super', 'talent'];
-    const KINDS = [...TYPES, 'talent_purchase'];
+    const KINDS = [...TYPES, 'talent_purchase', 'psionic_purchase'];
     const auto = {
       spell: new Set((cls.magic?.spells || []).map(norm).filter(Boolean)),
       psionic: new Set((cls.psionics?.powers || []).map(norm).filter(Boolean)),
@@ -829,12 +841,14 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       talent: new Set((cls.talents?.talents || []).map(norm).filter(Boolean)),
       // Nothing is granted outright as a purchase.
       talent_purchase: new Set(),
+      psionic_purchase: new Set(),
     };
     // The catalog a kind is looked up in.
-    const catalogOf = (kind) => (kind === 'talent_purchase' ? 'talent' : kind);
+    const catalogOf = (kind) => (kind === 'talent_purchase' ? 'talent'
+      : kind === 'psionic_purchase' ? 'psionic' : kind);
     const entries = powers
       .filter((p) => p && TYPES.includes(p.type) && norm(p.name))
-      .map((p) => ({ kind: p.type === 'talent' && p.purchased ? 'talent_purchase' : p.type,
+      .map((p) => ({ kind: p.purchased && ['talent', 'psionic'].includes(p.type) ? `${p.type}_purchase` : p.type,
                      type: p.type, name: String(p.name).trim() }));
 
     const seenPowers = new Set();
@@ -881,6 +895,8 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       // The purchases start AT level one (printed 106), which `grants` - asked
       // from level 1, exclusive - does not include, so they are asked for from 0.
       talent_purchase: powerGrantsFor(cls, 0, level).filter((g) => g.kind === 'talent_purchase'),
+      // One of each power the class sells.
+      psionic_purchase: ppePurchaseNames(cls, 'psionic').map((n) => ({ count: 1, from: [n] })),
     };
 
     for (const kind of KINDS) {
@@ -1009,7 +1025,7 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
             // resolvePowerPicks gives: one is free text naming either another
             // Talent or a Morphus characteristic, and nothing matches one against
             // a stored Morphus's results yet (migration 069 stores them).
-          } else if (!catPools.length) {
+          } else if (kind === 'psionic_purchase' || !catPools.length) {
             violations.push({ rule: 'power_not_on_list', kind, name: e.name,
               message: `${e.name} is not on the list this class's psionic picks draw from` });
           } else if (!categoriesOpen && row.category && !catAdmits(row)) {
@@ -1084,7 +1100,10 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
       // draws no warning.
       const perB = perLevelBounds(formula);
       const min = bounds.min + (perB ? perB.min * (level - 1) : 0);
-      const max = bounds.max + (perB ? perB.max * (level - 1) : 0);
+      // I.S.P. bought with P.P.E. is in a stored maximum and in no roll. The
+      // create endpoint judges the rolled figure and sends no spend.
+      const max = bounds.max + (perB ? perB.max * (level - 1) : 0)
+        + (key === 'isp' ? ppeIspCeiling(cls, character?.ppe_base_spent) : 0);
       if (v < min || v > max) {
         const finding = { rule: 'pool_out_of_range', field, value: v, min, max,
           message: `${field} is ${v}; the class formulas allow ${min}-${max} at level ${level}`

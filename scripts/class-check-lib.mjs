@@ -762,7 +762,7 @@ export function sheetDrawableKeys(sheetSrc) {
  * was imported and is in fact lost.
  *
  * Walks every place a class can state a bonus block: its own, each
- * `at_level` step, each variant's, and a second form's.
+ * `at_level` step, each variant's, a second form's, and a P.P.E. purchase's.
  */
 export function undrawnBonusKeys(data, drawable) {
   const blocks = [
@@ -771,6 +771,9 @@ export function undrawnBonusKeys(data, drawable) {
     ...(Array.isArray(data?.variants) ? data.variants : [])
       .map((v) => [`variants.${v?.id ?? '?'}.bonuses`, v?.bonuses]),
     ['second_form.bonuses', data?.second_form?.bonuses],
+    // A save bonus P.P.E. buys lands in the same save rows.
+    ...(Array.isArray(data?.ppe_purchases?.options) ? data.ppe_purchases.options : [])
+      .map((o, i) => [`ppe_purchases.options[${i}]`, o?.kind === 'save_bonus' ? { saves: o.saves } : null]),
   ];
   const out = [];
   for (const [where, block] of blocks) {

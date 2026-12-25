@@ -95,13 +95,14 @@ export function abilityOptions(cls) {
 // entry says most have ONE extra, "similar to that of the godly father or
 // mother", and that grant is a ruling rather than a pick). One normalizer,
 // shared by the composer and the validator, so the two cannot disagree about
-// what counts as whose.
+// what counts as whose. An ability bought with P.P.E. (js/ppe-purchases.js) is
+// `{ name, purchased: true }` and folds like a pick; the validator reads the mark.
 export function normalizeAbilities(list) {
   const out = [];
   for (const e of list || []) {
     if (typeof e === 'string' && e.trim()) out.push({ name: e.trim(), gm: false });
     else if (e && typeof e === 'object' && typeof e.name === 'string' && e.name.trim()) {
-      out.push({ name: e.name.trim(), gm: e.gm === true });
+      out.push({ name: e.name.trim(), gm: e.gm === true, ...(e.purchased === true ? { purchased: true } : {}) });
     }
   }
   return out;

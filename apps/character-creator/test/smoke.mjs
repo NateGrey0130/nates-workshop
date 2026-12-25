@@ -601,6 +601,7 @@ import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as namedProgramChecks } from './checks/named-programs.mjs';
 import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
+import { run as ppePurchaseChecks } from './checks/ppe-purchases.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
@@ -2538,7 +2539,8 @@ check('a class with no variants is unaffected',
   check('the create endpoint re-applies the penalty, validates and stores the re-applied rows',
     /const skills = applyOccSkillPenalty\(b\.skills \|\| \[\], occSkillPenalty\(cls\)\)/.test(createSrc)
       && /\r?\n    skills,\r?\n[\s\S]{0,120}enforcePenaltyExempt: true/.test(createSrc)
-      && /JSON\.stringify\(skills\), JSON\.stringify\(b\.powers/.test(createSrc)
+      && /applyPpePurchases\(priced, \{\r?\n[^\n]*\bskills,\r?\n/.test(createSrc)
+      && /JSON\.stringify\(got\.skills\), JSON\.stringify\(got\.powers/.test(createSrc)
       && !/JSON\.stringify\(b\.skills/.test(createSrc));
   const wizSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
   check('the Skills step blocks until the kept skills are chosen, on its button and on the rail',
@@ -5226,9 +5228,11 @@ section('An O.C.C. is warned about what a race will discard (BOOK-INGEST-AUDIT F
   // a P.S. category is the body's, so an O.C.C. stating one beside a race that
   // states another is warned, as for the Horror Factor.
   // `chi_base` joined them the same day (N&S p16): the race's where it states one.
-  check('and the parser still hands exactly those ten to the race',
+  // `ppe_purchases` on 2026-12-24 (BTS pp.50-74): the price list goes with the
+  // `ppe_base` it is paid from.
+  check('and the parser still hands exactly those eleven to the race',
     /for \(const key of keysMergedBy\('race-first'\)\) \{/.test(parser)
-    && mergedBy('race-first').join() === 'attribute_dice,hit_points_base,sdc_base,mdc_base,ppe_base,chi_base,starting_money,horror_factor,second_form,strength',
+    && mergedBy('race-first').join() === 'attribute_dice,hit_points_base,sdc_base,mdc_base,ppe_base,chi_base,starting_money,horror_factor,second_form,strength,ppe_purchases',
     mergedBy('race-first').join());
   // `xp_table` rode that loop - and this list - until 2026-09-17, when an
   // occupation's ladder started winning a pairing (Nate's decision in
@@ -5508,6 +5512,9 @@ namedProgramChecks();
 
 // The cybernetics expense account, N&S p17, p49-55: checks/cybernetics-account.mjs.
 await cyberAccountChecks();
+
+// P.P.E. purchases priced per class, BTS pp.50-74: checks/ppe-purchases.mjs.
+await ppePurchaseChecks();
 
 // The Morphus tables (migration 068, Nightbane survey D5). One row per ENTRY of
 // a percentile table, and an entry's name repeats across tables - so the three
