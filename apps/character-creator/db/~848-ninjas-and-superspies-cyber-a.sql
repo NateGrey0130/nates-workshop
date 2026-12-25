@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~841-ninjas-and-superspies-cyber-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~848-ninjas-and-superspies-cyber-a.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -62,4 +62,4 @@ SELECT 'all 23 gear rows are in' AS assertion, count(*) AS got, 23 AS want
   FROM gear WHERE slug IN ('realistic-eyeball-attachment', 'video-nerve-interface-eyeball-attachment', 'camera-eyeball-attachment', 'retinal-image-eyeball-attachment', 'container-system-eyeball-attachment', 'glass-eye-attachment', 'needle-projector-attachment', 'spike-thrower-attachment', 'mini-laser-attachment', 'eye-grenade-attachment', 'telescopic-sight-attachment', 'nightsight-attachment', 'infra-red-heat-sensor-attachment', 'video-monitor-attachment', 'video-recorder-attachment', 'video-receiver-attachment', 'realistic-hand-attachment', 'combat-hand-attachment', 'micro-manipulator-hand-attachment', 'power-grip-hand-attachment', 'neural-interface-hand-attachment', 'external-attachment-hand-attachment', 'claw-hand-attachment') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~841-ninjas-and-superspies-cyber-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~848-ninjas-and-superspies-cyber-a.sql');

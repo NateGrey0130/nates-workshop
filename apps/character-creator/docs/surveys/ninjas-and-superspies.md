@@ -543,7 +543,7 @@ Micro-Manipulator Hand, Nightsight, Razor Sharp Nails, Retractable Claws and
 Mini-Laser. Do not count the 81 as gaps until that hand-check is done.
 
 **Hand-checked 2026-12-24 for the attachments that start on p.65-67**: all 23
-(6 eyes, 10 eye options, 7 hands) are gaps, and `~841` adds them. Three of the
+(6 eyes, 10 eye options, 7 hands) are gaps, and `~848` adds them. Three of the
 near-misses above are among them and are other things: the held Mini-Laser is a
 $300,000 hand tool, the held Night Sight (Passive) a sight, and the held hands
 are Rifts bionics. The rest of the 86, from basic hand 8, Container Hand
@@ -639,7 +639,7 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     override stands; this system's row holds 46/4.
 14. **G14 — gear.** 35 missing items (p145-157) and one airplane (p160).
     Closed 2026-12-24 by `~830` and `~831`.
-15. **G15 — cybernetics diff partly checked (23 done, `~841`).** As surveyed: 5 of 86 matched; 81 raw misses
+15. **G15 — cybernetics diff partly checked (23 done, `~848`).** As surveyed: 5 of 86 matched; 81 raw misses
     against a category of 467 mostly-Rifts rows, pending a hand-check before
     it means anything. Check the near-misses first (Micro-Manipulator Hand,
     Nightsight, Razor Sharp Nails, Retractable Claws, Mini-Laser).
@@ -684,11 +684,11 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-a` | `~813-ninjas-and-superspies-powers-a.sql`: 21 `martial_art_powers` rows, the seven Arts of Invisibility, seven Atemi Abilities and seven Body Hardening Exercises (p.114-117, 162), this book's powers 1 to 21 of 49 and the table's first rows; the Rifts Japan wordings in class `special_abilities` not touched; F210 to F212 filed; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-powers-b` | `~820-ninjas-and-superspies-powers-b.sql`: 28 `martial_art_powers` rows, Chi Mastery 12, Martial Art Techniques 6, Special Katas 6 and Zenjoriki 4 (p.114, 118-124), this book's powers 22 to 49, the last; F215 and F216 filed; applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/ninjas-and-superspies-gear` | `~830-ninjas-and-superspies-gear.sql`: 35 `gear` rows (p.145-147, 155-157), this book's first, eight of them names Rifts Japan also holds; `~831-ninjas-and-superspies-airplane.sql`: 1 `vehicles` row, Twin Engine (large) (p.160); no reused row touched; applied `--remote` before the merge |
-| 2026-12-24 | `pal/data/ninjas-and-superspies-cyber-a` | `~841-ninjas-and-superspies-cyber-a.sql`: 23 `gear` rows, category `cybernetics` (p.65-68): 6 basic eye replacements, 10 eye augmentation options and 7 basic hand replacements, this book's first cybernetics, `gear` 35 to 58 for this book; no held bionic row touched; applied `--remote` before the merge |
+| 2026-12-24 | `pal/data/ninjas-and-superspies-cyber-a` | `~848-ninjas-and-superspies-cyber-a.sql`: 23 `gear` rows, category `cybernetics` (p.65-68): 6 basic eye replacements, 10 eye augmentation options and 7 basic hand replacements, this book's first cybernetics, `gear` 35 to 58 for this book; no held bionic row touched; applied `--remote` before the merge |
 
 ### What remains
 
-**Where the 23 attachments of `~841` disagree with the book or stay
+**Where the 23 attachments of `~848` disagree with the book or stay
 unclear**, stored as printed, for a later ruling:
 
 - The Spike Thrower's damage is printed "1D8" with a damaged glyph after it, a
