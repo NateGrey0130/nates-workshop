@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~890-nightbane-glass-darkly-gear-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~892-nightbane-glass-darkly-gear-b.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -29,4 +29,4 @@ SELECT 'all 12 gear rows are in' AS assertion, count(*) AS got, 12 AS want
   FROM gear WHERE slug IN ('perfect-heart-nb', 'voodoo-charm-of-protection-nb', 'voodoo-good-luck-charm-nb', 'voodoo-warning-of-doom-nb', 'voodoo-magic-attack-bag-nb', 'salus-ring-nb', 'talismans-of-teta-nb', 'merzoum-shahs-talisman-nb', 'amber-talisman-of-the-shahs-nb', 'enchanted-scimitar-of-the-shahs-nb', 'lee-amulet-nb', 'babylonian-devil-trap-nb') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~890-nightbane-glass-darkly-gear-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~892-nightbane-glass-darkly-gear-b.sql');
