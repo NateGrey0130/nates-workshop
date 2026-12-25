@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~862-ninjas-and-superspies-cyber-c.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~866-ninjas-and-superspies-cyber-c.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -80,4 +80,4 @@ SELECT 'gear rows, part 2: 1 are in' AS assertion, count(*) AS got, 1 AS want
   FROM gear WHERE slug IN ('electronic-shielding-implant') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~862-ninjas-and-superspies-cyber-c.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~866-ninjas-and-superspies-cyber-c.sql');
