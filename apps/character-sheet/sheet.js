@@ -3693,7 +3693,8 @@ function powerKindBlock(grant, kind) {
       ? new Set(g.from.map((n) => String(n).toLowerCase())) : null;
     const pool = talent ? talent.pool : (isSpell ? C.spellCatalog : C.psiCatalog)
       .filter((x) => !held.has(String(x.name).toLowerCase()))
-      .filter((x) => !x.system || x.system === C.data.campaign_system)
+      .filter((x) => !x.system || x.system === C.data.campaign_system
+        || x.priced_in?.includes(C.data.campaign_system))
       // A named list replaces the tradition gate as it replaces the level gate.
       .filter((x) => !isSpell || (named ? (named.has(String(x.name).toLowerCase()) && (!levels || levels.includes(x.level)))
                                         : ((!levels || levels.includes(x.level))
@@ -3836,7 +3837,8 @@ function pendingPowersPanel() {
       ? new Set(g.from.map((n) => String(n).toLowerCase())) : null;
     const pool = talent ? talent.pool : (isSpell ? C.spellCatalog : C.psiCatalog)
       .filter((x) => !held.has(String(x.name).toLowerCase()))
-      .filter((x) => !x.system || x.system === C.data.campaign_system)
+      .filter((x) => !x.system || x.system === C.data.campaign_system
+        || x.priced_in?.includes(C.data.campaign_system))
       // The banked row's tradition allowance too (BOOK-INGEST-AUDIT F57): the
       // one it was granted with. A row banked before migration 055 carries
       // none and stays unrestricted.

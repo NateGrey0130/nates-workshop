@@ -14,6 +14,14 @@
 // turns a catalog row into a character's `cost` - the wizard, the level-up
 // picker, the NPC generator - reads `row.isp` and `row.isp_note` and nothing
 // else.
+//
+// A ROW HERE ALSO SAYS WHO MAY HAVE THE POWER. `psionic_powers.system` holds one
+// game, so a power held under Nightbane's name was refused to a Beyond the
+// Supernatural character whose own book prints it (F203). A game that prices a
+// power prints it, so the substituted row carries `priced_in`, the games known
+// to price it, and every picker and server gate admits a row whose `priced_in`
+// names the build's system beside one whose `system` does. A price equal to the
+// held one is still worth a row when the power is tagged for another game.
 
 /**
  * The per-system costs as a lookup, from the `psionic_system_costs` rows for
@@ -52,6 +60,7 @@ export function applyPsionicCosts(rows, overrides) {
     // What a picker needs to explain a price that disagrees with the one a
     // player may have seen in another game's book.
     out.system_cost_source = o.source_book ?? null;
+    if (o.system && !row.priced_in?.includes(o.system)) out.priced_in = [...(row.priced_in || []), o.system];
     return out;
   });
 }

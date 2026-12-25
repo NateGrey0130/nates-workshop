@@ -477,7 +477,7 @@ export async function loadPowerCatalog(env, names, system) {
     // NO `description` on the super-ability row, for the reason the block
     // comment above gives about the other two: the descriptions are 994KB
     // across 364 rows and the validator needs a name and a tier.
-    const [s, p, a, t, m, r] = await env.DB.batch([
+    const [s, p, a, t, m, r, c] = await env.DB.batch([
       env.DB.prepare(
         `SELECT name, level, ppe, ppe_note, system, tradition FROM spells WHERE name COLLATE NOCASE IN (${placeholders})`
       ).bind(...batch),
@@ -505,16 +505,25 @@ export async function loadPowerCatalog(env, names, system) {
       env.DB.prepare(
         `SELECT name, system, tradition, same_spell_as FROM spells WHERE same_spell_as COLLATE NOCASE IN (${placeholders})`
       ).bind(...batch),
+      // Which games price each power, whatever system was asked for: the create
+      // and audit paths load with none and judge each character by its own.
+      env.DB.prepare(
+        `SELECT power_name, system FROM psionic_system_costs WHERE power_name COLLATE NOCASE IN (${placeholders})`
+      ).bind(...batch),
     ]);
     if (s.results?.length) spells.push(...s.results);
-    if (p.results?.length) psionics.push(...p.results);
+    for (const row of p.results || []) {
+      const pricedIn = (c?.results || []).filter((x) => x.power_name.toLowerCase() === row.name.toLowerCase());
+      psionics.push(pricedIn.length ? { ...row, priced_in: pricedIn.map((x) => x.system) } : row);
+    }
     if (a.results?.length) supers.push(...a.results);
     if (t.results?.length) talents.push(...t.results);
     if (m?.results?.length) martial.push(...m.results);
     if (r?.results?.length) empty.retellings.push(...r.results);
   }
-  // A NULL system is unrestricted, which is how every picker already reads it.
-  const keep = (r) => !system || !r.system || r.system === system;
+  // A NULL system is unrestricted, which is how every picker already reads it,
+  // and a psionic power this system prices is offered under any tag.
+  const keep = (r) => !system || !r.system || r.system === system || !!r.priced_in?.includes(system);
   // This game's own price for a power another game also prints
   // (BOOK-INGEST-AUDIT.md F102). Applied to the row, so the `cost` a pick
   // stores below is the one this character's book charges. No system, no

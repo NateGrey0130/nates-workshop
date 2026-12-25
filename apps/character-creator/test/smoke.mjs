@@ -606,6 +606,7 @@ import { run as ppeStepChecks } from './checks/ppe-step.mjs';
 import { run as psionicSaveChecks } from './checks/psionic-save-target.mjs';
 import { run as startingInvocationChecks } from './checks/starting-invocations.mjs';
 import { run as spellRetellingChecks } from './checks/spell-retellings.mjs';
+import { run as psionicReachChecks } from './checks/psionic-reach.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
@@ -5541,6 +5542,10 @@ startingInvocationChecks();
 
 // A spell a game retells is offered as the retelling only: checks/spell-retellings.mjs.
 await spellRetellingChecks();
+
+// A psionic power held under another game reaches one that prices it:
+// checks/psionic-reach.mjs.
+await psionicReachChecks();
 
 // The wizard's Purchases step and the sheet's list of them: checks/ppe-step.mjs.
 ppeStepChecks();

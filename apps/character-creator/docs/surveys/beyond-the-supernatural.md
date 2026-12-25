@@ -2,7 +2,7 @@
 
 **Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 and the psychic powers described on printed 76-91 (2026-12-23), and the invocations described on printed 103-127 (2026-12-24), and the eleven Educational Levels of printed 27 as classes (2026-12-24); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 11, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 7, named_skill_programs 17
+**Rows citing this book:** classes 11, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17
 
 Slug `beyond-the-supernatural`. Cached 2026-12-20 from
 `771633282-Palladium-Beyond-the-Supernatural.pdf`, 129 PDF pages, a **scan**
@@ -511,8 +511,9 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     in each row's note.
 22. **A psychic power another game holds.** Induce Pain, Divination and
     Mediumship/Clairsentience are tagged `nightbane`, so a character of this
-    game is never offered them. Filed as
-    `BOOK-INGEST-AUDIT.md` `F203`.
+    game was never offered them. Filed as `BOOK-INGEST-AUDIT.md` `F203`, and
+    closed 2026-12-25: a `psionic_system_costs` row for this game now offers
+    the power as well as pricing it, and `~849-` adds the three rows.
 23. **A psychic power priced by the list it is taken from.** Suggestion
     (Hypnosis) costs 2 as a Sensitive power and 4 as a Healer one; Death
     Trance costs 1 as a Physical power and 2 as a Sensitive one. Filed as
@@ -570,6 +571,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/beyond-the-supernatural-spells-111-119` | printed 111-119, 42 invocations. `~840-`: 11 `spells` rows. Enhanced Memory (p.111) is held by no book and keeps its plain name. Ten are named `Beyond the Supernatural: <name>`: six cost less here at the same level (Impervious to Energy, Time Slip, Luck Curse, Metamorphosis: Human, Minor Curse, Sickness), and Paralysis: Superior, Negation, Bonding and Temporary Insanity are held only as Nightbane rows. Nine link to the held spell by `same_spell_as`; Temporary Insanity (60) does not, being a different spell from the Nightbane one (45). The other 31 are held at this book's level and cost for every game and get no row, Compulsion among them (20, list 15). Spells citing this book go from 24 to 35. Applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/beyond-the-supernatural-education-levels` | printed 27-31, the Educational Level table. Eleven `add-bts-edu-*-class.sql` scripts, one `occ` class for each band, every one `occ_group: optional`: the one-time scholastic bonus, the skill programs with the level's limits (`program_picks`), and the 8 or 10 secondary skills with two more at levels 3, 6, 9, 12 and 15. `sdc_base` is 3D6 on the two military levels and 2D6 on the rest (p.10). Kept as prose: the d100 roll itself, the secondary skill list (p.29-30), the skills that cost two picks (G4) and the Medical Doctor condition. The book lets the Language program be taken again (p.27, 40) and the picker refuses a program taken twice. Applied `--remote` before the merge |
 | 2026-12-24 | `pal/data/beyond-the-supernatural-spells-120-127` | printed 120-127, 29 invocations, the last of the chapter. `~845-`: 11 `spells` rows. Immure Entity (p.122) and Summon Greater Being (p.126) are held by no book and keep their plain names. Nine are named `Beyond the Supernatural: <name>` and link to the held spell by `same_spell_as`: four cost less here at the same level (Metamorphosis: Mist, Create Golem, Protection Circle: Superior, Transformation), and Curse: Paranoia, Curse: Neurosis, Wards, Summon and Control Rain and Summon Lesser Being are held at this cost only for another game. Protection Circle: Superior stores its heading's 250 (its text says 300). The other 18 are held at this book's level and cost for every game and get no row. Spells citing this book go from 35 to 46. Applied `--remote` before the merge |
+| 2026-12-25 | `pal/feat/bts-psionic-reach` | Induce Pain (p.77), Divination (p.86) and Mediumship/Clairsentience (p.87), held as Nightbane rows, now reach this game. `~849-`: 3 `psionic_system_costs` rows at the held prices, which a pool now reads as an offer too (F203). `psionic_system_costs` for this book goes from 7 to 10. |
 
 ### What remains
 

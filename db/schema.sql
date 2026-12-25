@@ -1147,7 +1147,9 @@ CREATE TABLE IF NOT EXISTS psionic_powers (
 -- split the one name every game prints, so the price belongs to (power, system).
 -- `isp` and `isp_note` mean what they mean on psionic_powers - the minimum, and
 -- the variable schedule in a few words - and NULL in either is "the catalog's
--- own". Keyed on the name, ON UPDATE CASCADE, as skill_system_bases is.
+-- own". Keyed on the name, ON UPDATE CASCADE, as skill_system_bases is. A row
+-- also offers the power to its game, whatever game the power is tagged for
+-- (BOOK-INGEST-AUDIT.md F203), so one at the held price can still be needed.
 CREATE TABLE IF NOT EXISTS psionic_system_costs (
   power_name TEXT NOT NULL
     REFERENCES psionic_powers(name) ON DELETE CASCADE ON UPDATE CASCADE,
