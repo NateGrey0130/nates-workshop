@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24); the rest of the extraction plan follows. (surveyed 2026-12-20)
+**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases); the rest of the extraction plan follows. (surveyed 2026-12-20)
 
-**Rows citing this book:** creatures 19, spells 8
+**Rows citing this book:** skills 25, skill_system_bases 3, spells 8, creatures 19
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -343,11 +343,32 @@ Facts for a later ruling; what was stored is named for each.
 - **Area Gravity Field** (224): the Range line prints a 30 foot radius, the text
   a 30 foot diameter. Both are kept in the row.
 
+## Held skills this book reprints
+
+The book lists 33 different skills (201-204; 205-208 are Cyberjacking rules
+and Computer Hacking). 25 were gaps. The other eight are held (`--remote`,
+2026-12-25); this book's figures were read off renders.
+
+| this book | printed | held row | held figure | what was done |
+|---|---|---|---|---|
+| Cyberjacking | 25% + 5% | Cyberjacking | 50% + 3% (Rifts) | `heroes-unlimited` tag and base |
+| Cybernetics M.D. | 60/50% + 5% | M.D. in Cybernetics | 40% + 5% (Rifts) | `heroes-unlimited` tag and base, 60 |
+| Lore: Alien | 30% + 5% | Lore: Galactic/Alien | 25% + 5% (Rifts) | `heroes-unlimited` tag and base |
+| Languages | not compared | Language: Other | 55% + 5% (Heroes Unlimited base) | untouched |
+| Navigation: Space | 40% + 5% | Navigation: Stellar | 60% + 5% (Heroes Unlimited base) | untouched |
+| Spacecraft Mechanics | 30% + 5% | Space: Spacecraft Mechanics | 35% + 5% | untouched |
+| Military Spacecraft: Medium | 50% + 4% | Medium Class Military Vessels | 35% + 5% | untouched |
+| Military Spacecraft: Large | 40% + 4% | Large Military Vessels | 25% + 5% | untouched |
+
+The four untouched rows whose figures differ are facts for a later ruling;
+production wins until then. Computer Hacking (205-208) is held at 15% + 5%
+and already tagged `heroes-unlimited`.
+
 ## Not verified
 
 - The Mull race's spelling (the row uses its heading's, printed 108); the
   skill counts of two programs.
-- No figure of a held row was compared; names only.
+- No figure of a held row was compared, the skills above excepted; names only.
 - Equipment names come from the cache text, not renders.
 - `source-coverage.mjs --remote` was not run: no row cites the book.
 
@@ -362,3 +383,4 @@ Facts for a later ruling; what was stored is named for each.
 | 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-riath-b` | `~816-aliens-unlimited-galaxy-guide-riath-b.sql`: 4 `creatures` rows and 42 `stat_attacks`, `heroes-unlimited`, S.D.C., `playable` 0: Dagotte (20 attacks) and Kilm'aktro (18), `category` `alien`; Asteropids (4), `monster`; Bontu (none printed), `animal`. Read off renders of printed 120 and 122-126 (121 is art), which takes the book to 15 rows and completes the four Riathenor types; the held Riathenors row is unchanged. Hit points and A.R. that grow by level are stored at first level with the rule in `pools_note` (`BOOK-INGEST-AUDIT` F169). New gap: F213, a rolled A.R. or Horror Factor. Applied `--remote` before the merge. |
 | 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-monsters` | `~827-aliens-unlimited-galaxy-guide-monsters.sql`: 4 `creatures` rows and 12 `stat_attacks`, `heroes-unlimited`, S.D.C., `playable` 0: Gari-Goma (2 attacks, `entity`), Gammorites (none printed, `alien`), Gorgons (4, `alien`) and Void Whales (6, `monster`). Read off renders of printed 126-133, which takes the book to 19 rows and completes its race and creature stat blocks. The Void Whales are one row, the mature adult, with the juvenile and elder figures in `pools_note`. Hit points that grow by level are stored at first level with the rule in `pools_note`. No new gap: `BOOK-INGEST-AUDIT` F169 covers the pools that grow. Applied `--remote` before the merge. |
 | 2026-12-24 | `pal/data/aliens-unlimited-galaxy-guide-spells` | `~842-aliens-unlimited-galaxy-guide-spells.sql`: 8 `spells` rows, `heroes-unlimited`: Machine Empathy and Metamorphosis: Energy (printed 209), Area Gravity Field, Atmosphere Bubble, Personal Gravity Field, Protection from Radiation, Protection from Space and Sticky Feet (printed 224), read off renders. `same_spell_as` and `tradition` are NULL on all eight. Completes the book's spells. Sticky Feet is whole on the page, so it carries no cut-off note. No new gap. Applied `--remote` before the merge. |
+| 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-skills` | `~855-aliens-unlimited-galaxy-guide-skills.sql`: 25 `skills` rows, `heroes-unlimited` (printed 201-204), and `~856-aliens-unlimited-galaxy-guide-skill-bases.sql`: 3 `skill_system_bases` rows and the `heroes-unlimited` tag on Cyberjacking, M.D. in Cybernetics and Lore: Galactic/Alien. Figures read off renders. 25 new rows, not the 33 planned: eight are held (*Held skills this book reprints*). Bonuses that hold only in one situation are `level_bonuses` entries with `applies_when`; the +10 S.D.C. and the weightless Spd are in `note`. New gap: `BOOK-INGEST-AUDIT` F228, a skill taken once per type. Completes the book's skills. Applied `--remote` before the merge. |
