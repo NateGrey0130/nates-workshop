@@ -9641,6 +9641,15 @@ bonuses was **not checked**.
 **Confidence:** high on the mechanism, read from the code. **Ongoing cost:**
 while declined, a player adds each exercise's bonuses to the sheet by hand.
 
+**Extended 2026-12-25:** Mystic China's powers print them too. Six of its seven
+Demon Hunter exercises (printed 156-157) do, among them Ao Dah Jong's +2 P.E.
+and +15 S.D.C. and Demon Wrestling's +3 P.S., +1 P.E. and +6D6 S.D.C.; the
+seventh, Resist Chi Influence, is a percentage save. The Sung Chi technique
+(160) gives +5 to save vs horror factor while the character holds positive Chi.
+All are in the descriptions of
+`apps/character-creator/db/~852-mystic-china-powers-demon-kata-tech-zen.sql`,
+so the one data script proposed above would fill those seven rows as well.
+
 ### F213 - low - a creature whose A.R. or Horror Factor is printed as dice has no column for them, so every Bontu copied into a campaign has the lowest of both
 
 Aliens Unlimited Galaxy Guide (printed 125-126) rolls the Bontu's natural A.R.
@@ -9905,6 +9914,9 @@ powers have the same shape was **not checked**.
 **Confidence:** high on the mechanism; low on whether one power is worth a
 column. **Ongoing cost:** while declined, only the row's description warns the
 player off a wasted pick.
+
+**Checked 2026-12-25:** none of the other 22 has the shape. Each is an entry of
+its own on printed 156-163, so this stays one power.
 
 ### F223 - low - a creature whose Main Body is dice is rolled twice, so a Gorehound copied into a campaign has one M.D.C. pool and another in its notes
 
