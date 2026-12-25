@@ -2839,6 +2839,32 @@
    "short": "Endless Dead"
   },
   {
+   "slug": "dead-reign-fear-the-reaper",
+   "title": "Dead Reign Sourcebook 4: Fear the Reaper",
+   "code": "dead-reign-fear-the-reaper",
+   "status": "imported",
+   "date": "2026-12-25",
+   "added": [
+    [
+     "Creatures",
+     1
+    ],
+    [
+     "Gear",
+     1
+    ],
+    [
+     "Vehicles",
+     11
+    ]
+   ],
+   "total": 13,
+   "system": "Dead Reign",
+   "series": "Sourcebooks",
+   "number": 4,
+   "short": "Fear the Reaper"
+  },
+  {
    "slug": "dead-reign-graveyard-earth",
    "title": "Dead Reign Sourcebook 5: Graveyard Earth",
    "code": "dead-reign-graveyard-earth",
