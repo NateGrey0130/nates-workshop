@@ -10169,7 +10169,7 @@ Invoke Chi Zoshiki takes 1 Chi per minute, Transmute Object into Chi at least 5
 per object, and Exhale Electrostatic Fog, Exhale Poison Cloud, Exhale Cloud of
 Acid and Evoke Animus of Pure Chi invest as much as the caster wants. Detach
 Living Gas Cloud only controls a cloud already paid for.
-`apps/character-creator/db/~881-mystic-china-chi-spells-4-7.sql` writes them the
+`apps/character-creator/db/~886-mystic-china-chi-spells-4-7.sql` writes them the
 same way.
 
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
