@@ -3205,10 +3205,11 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const traits = await api('GET', '/catalogs/traits?catalog=morphus');
   check('catalogs/traits serves every Morphus row, JSON decoded',
     // 173 core rows (zzzzzzzzzzzzz-nb-morphus-characteristics.sql), 18 from
-    // Nightlands (~710-nightbane-nightlands-morphus.sql) and 75 from the Survival
+    // Nightlands (~710-nightbane-nightlands-morphus.sql) and 147 from the Survival
     // Guide (42 in ~821-nightbane-survival-guide-morphus-aquatic.sql, 33 in
-    // ~832-nightbane-survival-guide-morphus-artificial.sql).
-    traits.status === 200 && traits.body.rows?.length === 266
+    // ~832-nightbane-survival-guide-morphus-artificial.sql, 72 in
+    // ~841-nightbane-survival-guide-morphus-dinosaur.sql).
+    traits.status === 200 && traits.body.rows?.length === 338
     && Array.isArray(traits.body.rows.find((r) => r.key === 'Appearance: Bizarre')?.routes),
     JSON.stringify(traits.body).slice(0, 200));
   const traitsRes = await fetch(BASE + '/catalogs/traits?catalog=morphus');
