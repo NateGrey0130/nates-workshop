@@ -10164,6 +10164,14 @@ Chi as the caster wants in the cloud, and the light, spark and heat spells burn
 Chi for as long as they last. The two conversions also move points from one pool
 to the other.
 
+Of the 25 at levels 4-7 (printed 79-86), six more spend the caster's Chi:
+Invoke Chi Zoshiki takes 1 Chi per minute, Transmute Object into Chi at least 5
+per object, and Exhale Electrostatic Fog, Exhale Poison Cloud, Exhale Cloud of
+Acid and Evoke Animus of Pure Chi invest as much as the caster wants. Detach
+Living Gas Cloud only controls a cloud already paid for.
+`apps/character-creator/db/~886-mystic-china-chi-spells-4-7.sql` writes them the
+same way.
+
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
 the description (Nate, 2026-12-20). A character can hold a Chi pool
