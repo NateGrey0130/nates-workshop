@@ -16,7 +16,7 @@
 -- take the -nb suffix (ruled 2026-12-20). S.D.C. by location for the Slitherers and the
 -- Emperor Crab is in the locations script that follows this one.
 -- Every figure was read off the text layer and again off a 130 dpi render. Two readings to
--- know: the Shadow Scorpion's stinger is printed 3D6 (112) and 4D6 (113), and the Slitherers'
+-- know (the Darkblade pole arm takes the list's 6D6, by the ruling of 2026-12-20): the Shadow Scorpion's stinger is printed 3D6 (112) and 4D6 (113), and the Slitherers'
 -- bonus vs magic and psionics is "44" in the ink, read as +4.
 
 INSERT INTO creatures (slug, name, category, system, playable, alignment, attributes, hp, sdc, mdc, ppe, isp, pools_note, ar, horror_factor, combat, bonuses_note, skills_note, natural_abilities, magic, psionics, size, weight, life_span, habitat, allies, enemies, occ_note, description, source_book) VALUES
@@ -31,7 +31,7 @@ INSERT INTO creatures (slug, name, category, system, playable, alignment, attrib
 INSERT INTO stat_attacks (owner_kind, owner_slug, name, damage, is_mega_damage, range, note, sort) VALUES
 ('creature', 'shadow-scorpion-nb', 'Humanoid arms', NULL, 0, 'melee', 'Punch damage by its supernatural P.S.', 0),
 ('creature', 'shadow-scorpion-nb', 'Darkblade spear', '3D6', 0, 'melee', 'A common weapon of its humanoid arms', 1),
-('creature', 'shadow-scorpion-nb', 'Darkblade pole arm', '5D6', 0, 'melee', 'A common weapon of its humanoid arms', 2),
+('creature', 'shadow-scorpion-nb', 'Darkblade pole arm', '6D6', 0, 'melee', 'A common weapon of its humanoid arms. Damage from the Darkblade list (p.78); its own block prints 5D6 (113)', 2),
 ('creature', 'shadow-scorpion-nb', 'Pincer arms', '3D6', 0, 'melee', 'Plus supernatural P.S. damage', 3),
 ('creature', 'shadow-scorpion-nb', 'Stinger', '4D6', 0, 'melee', 'Plus P.S. bonus and venom. The Damage line prints 4D6 (113); the stinger paragraph prints 3D6 (112)', 4),
 ('creature', 'skinners-nb', 'Corpse, unarmed', NULL, 0, 'melee', 'By the strength of the body it animates; none as a blob', 0),
