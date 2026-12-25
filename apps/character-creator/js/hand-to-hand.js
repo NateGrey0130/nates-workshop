@@ -258,13 +258,25 @@ const NO_STYLE_SCHEDULE = {
   ],
 };
 
+// A game whose book starts a NON-PLAYER character at another number than a
+// player's: `kind` 'npc' (migration 070) reads this table. Beyond the
+// Supernatural p.46 gives every player character two attacks, which is
+// derive.js's own base and needs no entry, and a non-player character one.
+const NPC_NO_STYLE_SCHEDULE = {
+  'beyond-the-supernatural': [
+    { level: 1, combat: { attacks_base: 1 } },
+  ],
+};
+
 /**
  * The combat block a character of `system` with no style has at `level`, or
  * null for a system that prints no schedule. `attacks_base` is the running
  * total, so it states the number as a style's does. A missing level reads as 1.
+ * `kind` is the characters row's; only 'npc' changes anything.
  */
-export function noStyleBonuses(system, level) {
-  const schedule = Object.hasOwn(NO_STYLE_SCHEDULE, system ?? '') ? NO_STYLE_SCHEDULE[system] : null;
+export function noStyleBonuses(system, level, kind = null) {
+  const own = (table) => (Object.hasOwn(table, system ?? '') ? table[system] : null);
+  const schedule = (kind === 'npc' && own(NPC_NO_STYLE_SCHEDULE)) || own(NO_STYLE_SCHEDULE);
   if (!schedule) return null;
   const lvl = Number.isFinite(Number(level)) && Number(level) >= 1 ? Number(level) : 1;
   const combat = {};
@@ -275,6 +287,19 @@ export function noStyleBonuses(system, level) {
   return { combat };
 }
 
+/**
+ * The line the sheet prints under the combat numbers for a game whose book
+ * gives a base number of attacks AND prints two attacks at level 1 of its Hand
+ * to Hand tables; '' for every other game. The table restates the base (Nate,
+ * 2026-12-20; not taken: stacking them, four attacks at level 1).
+ */
+export function baseAttacksNote(system, kind = null) {
+  if (system !== 'beyond-the-supernatural') return '';
+  return kind === 'npc'
+    ? 'A non-player character\'s one base attack does not stack with the Hand to Hand table (BTS p.46)'
+    : 'Two base attacks do not stack with the Hand to Hand table (BTS p.46)';
+}
+
 globalThis.handToHand = { isHandToHand, oneHandToHand, holdsForm, replacePrompt, styleKey,
   handToHandCost, handToHandCondition, handToHandSurcharge, costLabel, handToHandBlock,
-  noStyleBonuses };
+  noStyleBonuses, baseAttacksNote };

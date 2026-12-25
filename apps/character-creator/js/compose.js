@@ -279,8 +279,9 @@ export function composeClass({ rcc, occ = null, character = {}, skillRows = null
   if (!skillRows) return withPsionics;
   // Level matters now: a Hand to Hand skill grants a different set at each
   // level, and everything up to the character's is summed (p.347). The class
-  // goes with it for `ignores_style_attacks`.
-  const fromSkills = bonusesFromSkills(skillRows, character.level ?? null, withPsionics);
+  // goes with it for `ignores_style_attacks`, and the character's `kind` for a
+  // book that starts an NPC at another number of attacks.
+  const fromSkills = bonusesFromSkills(skillRows, character.level ?? null, withPsionics, null, character.kind ?? null);
   if (!fromSkills) return withPsionics;
   return { ...withPsionics, bonuses: sumBonusGroups(withPsionics.bonuses, fromSkills) };
 }

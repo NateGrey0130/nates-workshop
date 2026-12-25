@@ -43,6 +43,9 @@ everything at or below the character's level is summed.
   and one whose book says the style adds no attacks at all carries
   `ignores_style_attacks: true`: the style's `attacks_base` and per-level
   `attacks` are dropped and the rest of its schedule still applies.
+  A character with **no** style fights at the base of 2, unless its game's book
+  says otherwise: `js/hand-to-hand.js` holds those schedules, one of which
+  (Beyond the Supernatural p.46, one attack) is for non-player characters only.
 - **What is not a number goes in `note`.** "Karate Kick (2D6 damage)", "Death
   blow on a Natural 20", and the Assassin's bonuses that apply only to guns or
   thrown weapons. A conditional bonus written into `combat` would apply
