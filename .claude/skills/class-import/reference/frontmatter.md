@@ -562,6 +562,21 @@ psionics:
   no `ppe_base` on the class is a warning. In a pairing it travels with the tier,
   as `isp_base` does.
 
+**The class's own save vs psionics.** The target comes from `type` (minor and major
+12, master 10, no psionics 15). Where the book prints the class its own number
+(Beyond the Supernatural p.45), `save_target` outranks the tier:
+
+```yaml
+psionics:
+  save_target: 13                          # a whole number, 1-20
+  # save_target: { closed: 10, open: 15 }  # both required
+```
+
+- Two states show both numbers on the sheet, and a roll is not judged pass or
+  fail. A bonus to the roll is still `bonuses.saves.psionics`.
+- Anything else is a parse ERROR. In a pairing it comes from the block that
+  sets the tier.
+
 ### The two blocks are symmetric, and the ladder keys are not above
 
 The nine keys above are the ones a simple class needs. **A class that gains

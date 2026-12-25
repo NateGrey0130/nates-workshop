@@ -506,6 +506,7 @@ so the two blocks fold together (BOOK-INGEST-AUDIT.md F10):
 |---|---|
 | `type` | the stronger of the two |
 | `isp_base`, `isp_from_ppe` | one pool, so one of the two: it travels with the tier; a TIE goes to the occupation |
+| `save_target` | from the block that sets the tier, or none; on a TIE the occupation's, falling back to the race's |
 | `powers`, `categories_allowed` | **unioned**, deduplicated by name |
 | `powers_starting`, `powers_per_level` | the **higher** of the two |
 | `powers_schedule`, `powers_starting_groups` | the occupation's, falling back to the race's |

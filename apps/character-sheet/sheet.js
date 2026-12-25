@@ -394,6 +394,22 @@ function abilitiesTaken(cls) {
   return `${totemBlockHtml(cls)}<div id="powers-block">${powersHtml(cls)}</div>${ppePurchasesHtml(C.data, cls)}`;
 }
 
+// The psionic save's row. `target` is what a roll is judged against. A class
+// whose number depends on whether the psychic is open or closed (BTS p.45,
+// `psionics.save_target`) derives as text, "10 closed / 15 open": the sheet does
+// not know which state holds, so both numbers go in the row's label and the
+// roll's name and the roll is not judged. A typed override is one number again.
+// The tier is named only when the number came from it.
+function psionicSaveRow(target, stored, cls) {
+  const p = cls.psionics;
+  if (typeof target === 'string' && !stored?.psionics_target) {
+    return { label: `vs Psionics (${target})`, shown: `${p.save_target.closed}/${p.save_target.open}`,
+      target: null, rollName: `vs Psionics (${target})` };
+  }
+  const tier = p?.type && p.save_target == null ? ` (${p.type})` : '';
+  return { label: `vs Psionics — roll${tier}`, shown: target, target: target || null, rollName: 'vs Psionics' };
+}
+
 // What the character bought with P.P.E. at creation (BTS pp.50-74, the class's
 // `ppe_purchases`). A power and an ability carry the price paid (`ppe_paid`) and
 // a skill the percentage bought (`ppe_bonus`). I.S.P. and saves were added to
@@ -2893,7 +2909,7 @@ function render() {
   // CHARTS).
   const system = c.campaign_system || null;
   const combatParts = derive.parts('combat', attrs, bonuses, undefined, classOnly, system);
-  const savesParts = derive.parts('saves', attrs, bonuses, cls.psionics?.type, classOnly, system);
+  const savesParts = derive.parts('saves', attrs, bonuses, cls.psionics, classOnly, system);
 
   // In the second form each number is the first form's as shown - typed
   // overrides included - plus the difference the form makes (derive.inForm).
@@ -2901,11 +2917,12 @@ function render() {
     : derive.bio(attrs, c.bio, bonuses, system);
   const combat = formB ? derive.inForm('combat', attrs, c.combat, bonuses, formB, undefined, system)
     : derive.combat(attrs, c.combat, bonuses, system);
-  // The class supplies the psychic tier, which only affects the psionic save
-  // TARGET. A character with no psionics block is not psychic and gets 15+,
+  // The class supplies the psychic tier, or its own `save_target`, which only
+  // affects the psionic save TARGET. A character with no psionics block is not psychic and gets 15+,
   // which is the right number for them anyway.
-  const saves = formB ? derive.inForm('saves', attrs, c.saves, bonuses, formB, cls.psionics?.type, system)
-    : derive.saves(attrs, c.saves, cls.psionics?.type, bonuses, system);
+  const saves = formB ? derive.inForm('saves', attrs, c.saves, bonuses, formB, cls.psionics, system)
+    : derive.saves(attrs, c.saves, cls.psionics, bonuses, system);
+  const psi = psionicSaveRow(saves.psionics_target, c.saves, cls);
   const armorList = Array.isArray(c.armor) ? c.armor : [];
 
   // An editable field: an input for owner/GM, plain text otherwise. Values that
@@ -3196,15 +3213,14 @@ function render() {
       // clips. The tier that produced the number goes in the label instead.
       editField('saves',
         'psionics_target',
-        `vs Psionics — roll${cls.psionics?.type ? ` (${escHtml(cls.psionics.type)})` : ''}`,
-        saves.psionics_target, c.saves, { suffix: '+' }) +
+        escHtml(psi.label), psi.shown, c.saves, { suffix: '+' }) +
       SAVE_FIELDS.map(([k, l]) =>
       editField('saves', k, l, saves[k], c.saves, { suffix: k === 'coma_death_pct' ? '%' : '', parts: savesParts,
         // The percentage saves roll under on d100; the rest are d20 + bonus.
         roll: k.endsWith('_pct')
           ? { name: l, pct: saves[k] }
-          : { kind: 'save', name: l, bonus: saves[k],
-              target: k === 'psionics' ? (saves.psionics_target || null) : null } })).join('')
+          : { kind: 'save', name: k === 'psionics' ? psi.rollName : l, bonus: saves[k],
+              target: k === 'psionics' ? psi.target : null } })).join('')
       // Book-stated saves the sixteen do not name (F7), after them and READ
       // ONLY. Not editField: an editable row needs a storage key to write to,
       // and these are identified by a free-text label rather than a key. There
