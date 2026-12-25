@@ -6029,8 +6029,8 @@ function renderPurchases() {
     <p id="ppe-totals" role="status">P.P.E. rolled <b>${state.total}</b>, must stay <b>${state.keep}</b>,
       spent <b>${state.spent}</b>, left to spend <b>${Math.max(0, state.left)}</b>.
       Permanent base: <b>${state.total - state.spent}</b>.</p>
-    ${S.ppePurchases.length ? `<h3>Bought</h3><table class="ppe-items">${S.ppePurchases.map((p, i) => `<tr>
-      <td>${esc(ppeLine(ctx.cls, p))}</td><td></td>
+    ${S.ppePurchases.length ? `<h3>Bought</h3><table class="ppe-items ppe-bought">${S.ppePurchases.map((p, i) => `<tr>
+      <td>${esc(ppeLine(ctx.cls, p))}</td>
       <td><button type="button" class="btn btn-sm btn-ghost" aria-label="Give back ${
         esc(p.name + (p.skill ? ` for ${p.skill}` : ''))}" onclick="dropPurchase(${i})">Give back</button></td></tr>`).join('')}</table>` : ''}
     ${PPE_GROUPS.map(([kind, label]) => {
