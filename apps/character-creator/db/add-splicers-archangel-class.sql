@@ -330,10 +330,11 @@ skills:
       - { name: "Espionage", only: ["Detect Ambush", "Detect Concealment", "Intelligence", "Sniper", "Wilderness Survival"] }
       - { name: "Medical", only: ["First Aid"], bonus: 5 }
       - { name: "Domestic", only: ["Brewing"] }
-      - { name: "Military", bonus: 10 }
+      - { name: "Military", except: ["Find Contraband"], bonus: 10 }
+      - { name: "Military", only: ["Find Contraband"] }
       - { name: "Military", only: ["Surveillance"], bonus: 10 }
       - { name: "Physical", except: ["Boxing", "Kick Boxing", "Wrestling"] }
-      - { name: "Rogue", only: ["Cardsharp", "Find Contraband", "Seduction", "Streetwise"] }
+      - { name: "Rogue", only: ["Cardsharp", "Seduction", "Streetwise"] }
       - { name: "Science", only: ["Mathematics: Basic", "Mathematics: Advanced"], bonus: 4 }
       - { name: "Technical", except: ["Ventriloquism"], bonus: 5 }
       - { name: "Pilot", except: ["Host Armor Combat"] }
@@ -379,7 +380,7 @@ special_abilities:
   - name: "Trade Goods"
     description: "Besides the cash, starts with a trade item, salvaged artifacts or precious metals worth 2D6x100 credits."
 restrictions: ["No multi-class or dual-class", "No Host Armor"]
-extraction_notes: "Transcribed from Splicers printed 143-146, skill programs from 184-185, experience ladder from 183. The Wing Pack''s two opening rolls (2D10+20 sensory, 3D10+35 ranged) are one bio_e_pools entry, 2D10+3D10+55, because the pack is one construct and its 12 Bio-E per level may go to either; the split is in Personal Wing Pack. Light cells are printed among the ranged Bio-Weapons (pp.104-105), so that group is open wherever ranged is. Extra M.D.C. is not one of the Bio-E groups, and the defense group is not on this armor''s list, so it stays prose. The living armor group and the non-organic armor group list what printed 138-139 describe. Common Skills use the catalog''s figures plus the printed +5%; the book''s own figures are in each note. Hand to Hand prices are printed 195''s. Not itemized: personal items."
+extraction_notes: "Transcribed from Splicers printed 143-146, skill programs from 184-185, experience ladder from 183. The Wing Pack''s two opening rolls (2D10+20 sensory, 3D10+35 ranged) are one bio_e_pools entry, 2D10+3D10+55, because the pack is one construct and its 12 Bio-E per level may go to either; the split is in Personal Wing Pack. Light cells are printed among the ranged Bio-Weapons (pp.104-105), so that group is open wherever ranged is. Extra M.D.C. is not one of the Bio-E groups, and the defense group is not on this armor''s list, so it stays prose. The living armor group and the non-organic armor group list what printed 138-139 describe. Common Skills use the catalog''s figures plus the printed +5%; the book''s own figures are in each note. Hand to Hand prices are printed 195''s. Find Contraband is printed under Rogue with no bonus and the catalog files it under Military, so it has a Military line of its own without the +10%. Not itemized: personal items."
 ---
 
 # Archangel

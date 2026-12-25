@@ -10184,3 +10184,91 @@ driven in a browser.
 worth building.
 **Ongoing cost:** while declined, a player reads the description and takes the Chi
 off by hand.
+
+### F231 - low - a pool that is an attribute with no dice of its own rolls its per-level die at level one, so a new Biotic has 1 to 8 M.D.C. too many
+
+Splicers' Biotic (printed 147) has P.E. x10 M.D.C. at level one and gains 1D8
+from level two. `apps/character-creator/db/add-splicers-biotic-class.sql` stores
+"P.E. x 10, +1d8 per additional level". `rollPoolFormula` in
+`apps/character-creator/js/dice.js` adds an attribute to the first dice it
+finds, and the only dice here are the per-level ones. So P.E. 12 rolls 121 to
+128 where the book gives 120. For "P.E. + 1D6 per level" that reading is right,
+because hit points do take the die at level one; the word "additional" is what
+says otherwise, and only the level-up reads it (`F133`).
+
+Six published classes have the same shape, found by running every
+`_base` string that says "additional level" through `poolFormulaBounds` with
+and without its per-level part (`--remote`, 2026-12-25; 128 strings, all
+attributes at 12): `african-priest` (P.P.E.), and `mind-bleeder`,
+`medicine-man`, `ursa-warrior`, `battle-cat` and `kill-cat` (I.S.P.). The same
+run shows `mind-bleeder`'s flat 10 and `medicine-man`'s flat 12 missing from the
+pool: M.E. 12 and no more, before the die. That is the flat-term rule
+`apps/character-creator/docs/known-limitations.md` describes (read 2026-12-25),
+and those two strings predate it or missed it.
+
+**Proposal:** drop the dice that stand before "per additional level" or "for
+each additional level" from the level-one reading, in the one function the roll
+and its bounds share. Then a data script moves the two flat terms to
+`bonuses.pools`. **Posture:** a fix to what a NEW character rolls; nothing
+back-filled. It lowers the server's maximum as well, so check that no saved
+character then draws `pool_out_of_range`. **Evidence:** the run above; the
+wizard was not opened, and variants and abilities that state a base were
+**not checked** apart from the strings the run found.
+
+**Confidence:** high on the mechanism and the seven strings.
+**Ongoing cost:** none once fixed; while declined, the level-one die is taken
+off by hand.
+
+### F232 - medium - two chosen skill packages that share a skill are refused at create, so a Biotic with Field Medic and Medical Coroner cannot be saved
+
+A class with `skills.mos.choose` over 1 adds the skills of each chosen package
+to the class list. `applyMos` in `apps/character-creator/js/compose.js` joins
+them without looking for a name both hold, `skillsAtLevelOne` in
+`apps/character-creator/js/wizard-rules.js` makes one row for each, and
+`functions/api/character-creator/_lib/validate-character.js` refuses a skill
+listed twice (`duplicate_skill`). Named skill programs already fold a repeat
+into one row at the better figure, in that same `skillsAtLevelOne`; the
+packages do not.
+
+Run 2026-12-25 through those three functions: Biotic with Field Medic and
+Medical Coroner is refused for Mathematics: Advanced, Biology and Chemistry;
+Espionage with Cowboy is not. Of the Biotic's 561 pairs of programs 52 share a
+fixed skill. For the Archangel, one of whose two is fixed by the book, it is
+Support Man with Weapons Training, and War Mount Rider with Cowboy. Ten of the
+eleven published classes that choose two or three packages have such pairs
+(`--remote`, the same day): `ogeeyin` 12 of 45, `hu-edu-military` 6 of 105,
+`hu-edu-trade-school` 6 of 120, six other Heroes Unlimited educations 3 of 78
+each, and `fwc-technical-specialist` 1 of 36. The eight Splicers classes still to
+come choose from the same programs.
+
+**Proposal:** in `applyMos`, keep one entry per named skill, at the higher
+`base`, when a package repeats a skill the class or another package already
+grants. A repeat inside a choice group is a different case and is `F202`.
+**Posture:** a fix; it accepts characters that are refused today and refuses
+none. **Evidence:** the run above on the two class scripts; not driven in a
+browser.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** none once fixed; while declined, a player picks a different
+pair.
+
+### F233 - low - a choice of two packages cannot say that one must come from a shorter list, so an Archangel can skip both programs the book makes him choose between
+
+Splicers prints an Archangel's Skill Programs (printed 145) as two fixed ones,
+"Support Man or War Mount Rider", and one of choice.
+`apps/character-creator/db/add-splicers-archangel-class.sql` stores the last two
+as one `skills.mos` with `choose: 2`, and says in its `note` that one of them
+must be Support Man or War Mount Rider. `skills.mos` has one count and one list,
+so nothing holds the player to it: `validateCharacter` in
+`functions/api/character-creator/_lib/validate-character.js` counts how many are
+chosen and not which (read 2026-12-25).
+
+**Proposal:** none to build now. If wanted, a `must_include: { count: 1, from:
+[...] }` on the block, a warning like the short count's when it is not met.
+**Posture:** documentation only; no schema, no code, no new gate. **Evidence:**
+the function and the script, read 2026-12-25; the wizard was not opened. Whether
+the eight Splicers classes still to come print the same shape is **not checked**.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building.
+**Ongoing cost:** while declined, the note is the only thing that says so.

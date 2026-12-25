@@ -312,7 +312,8 @@ skills:
       - { name: "Domestic", only: ["Brewing"] }
       - { name: "Espionage", only: ["Intelligence", "Interrogation", "Tracking (people)", "Wilderness Survival"] }
       - { name: "Medical", only: ["First Aid"], bonus: 5 }
-      - { name: "Military", bonus: 10 }
+      - { name: "Military", except: ["Find Contraband"], bonus: 10 }
+      - { name: "Military", only: ["Find Contraband"] }
       - { name: "Military", only: ["Surveillance"], bonus: 10 }
       - "Physical"
       - { name: "Technical", except: ["Ventriloquism"], bonus: 5 }
@@ -393,7 +394,7 @@ special_abilities:
   - name: "Insanity (98-00): Psychosis: Violent Rage"
     description: "Flies into a rage when provoked. A sudden shock, or being about to act against his alignment, snaps him out of it; otherwise it ends when the provocation is gone."
 restrictions: ["No multi-class or dual-class"]
-extraction_notes: "Transcribed from Splicers printed 146-149, skill programs from 184-185, experience ladder from 183 (shared with the Packmaster). The 1D8 per level starts at level two (printed 147); at import the pool roll added one 1D8 at level one as well, so a new Biotic could read 1 to 8 M.D.C. high. No attribute minimums are printed; a high P.S. and P.E. help. Splicer P.S. is Robot P.S. (printed 73). Warlord grants of Bio-E are the G.M.''s and stay prose. Light cells are printed among the ranged Bio-Weapons (pp.104-105), so that group is open wherever ranged is. Extra M.D.C. is not one of the Bio-E groups and stays prose. The backup armor of 80 M.D.C. is Ceramic Armor''s printed figure. Science electives are None. Common Skills use the catalog''s figures less the printed 10%; the book''s own figures are in each note. Hand to Hand prices are printed 195''s. Not itemized: aspirin, a comb and personal items."
+extraction_notes: "Transcribed from Splicers printed 146-149, skill programs from 184-185, experience ladder from 183 (shared with the Packmaster). The 1D8 per level starts at level two (printed 147); at import the pool roll added one 1D8 at level one as well, so a new Biotic could read 1 to 8 M.D.C. high. No attribute minimums are printed; a high P.S. and P.E. help. Splicer P.S. is Robot P.S. (printed 73). Warlord grants of Bio-E are the G.M.''s and stay prose. Light cells are printed among the ranged Bio-Weapons (pp.104-105), so that group is open wherever ranged is. Extra M.D.C. is not one of the Bio-E groups and stays prose. The backup armor of 80 M.D.C. is Ceramic Armor''s printed figure. Science electives are None. Common Skills use the catalog''s figures less the printed 10%; the book''s own figures are in each note. Hand to Hand prices are printed 195''s. Find Contraband is the one Rogue skill printed, with no bonus, and the catalog files it under Military, so it has a Military line of its own without the +10%. Not itemized: aspirin, a comb and personal items."
 ---
 
 # Biotic
