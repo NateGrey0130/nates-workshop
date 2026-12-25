@@ -13,7 +13,8 @@
 -- and Ursus the Titan of the Warcamp. Printed 98 is the history of Mu-Talan.
 -- All four store their Morphus figures; the Facade figures are in bonuses_note.
 -- Harry Wolfe's Darkblade battle axe takes 4D6 from the list on 78, where his block on
--- 94 prints 5D6; the attack note says so.
+-- 94 prints 5D6, and Ursus's long sword takes the list's 4D6 where his block on 97
+-- prints 5D6; each attack note says so.
 -- Every figure was read off the text layer and again off a 130 dpi render.
 
 INSERT INTO notable_npcs (slug, name, real_name, title, system, race, occ, level, alignment, age, height, weight, attributes, hp, sdc, mdc, ppe, isp, ar, horror_factor, combat, bonuses_note, skills, skills_note, natural_abilities, magic, psionics, super_powers, cybernetics, weapons_and_equipment, money, disposition, allies, enemies, description, source_book) VALUES
@@ -46,7 +47,7 @@ INSERT INTO stat_attacks (owner_kind, owner_slug, name, damage, is_mega_damage, 
 ('notable_npc', 'ursus-the-titan', 'Restrained punch (Morphus)', '2D6 S.D.C.', 0, 'melee', NULL, 2),
 ('notable_npc', 'ursus-the-titan', 'Full strength punch (Morphus)', '1D6x10 S.D.C.', 0, 'melee', NULL, 3),
 ('notable_npc', 'ursus-the-titan', 'Power punch (Morphus)', '2D6x10 S.D.C.', 0, 'melee', 'Printed as counting as two melees, where the other Nightbane blocks say two attacks', 4),
-('notable_npc', 'ursus-the-titan', 'Darkblade long sword', '5D6 S.D.C.', 0, 'melee', NULL, 5);
+('notable_npc', 'ursus-the-titan', 'Darkblade long sword', '4D6 S.D.C.', 0, 'melee', 'Damage from the Darkblade list (p.78); his own block (p.97) prints 5D6', 5);
 
 -- Read the result back. This script asserts its OWN rows and nothing else.
 SELECT 'all 4 notable NPCs are in' AS assertion, count(*) AS got, 4 AS want

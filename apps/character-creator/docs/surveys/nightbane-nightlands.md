@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 30 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon and Robert the Norman of Jagged Tooth); 15 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 34 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, and the Warcamp's three leaders); 11 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 30
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 34
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -91,15 +91,16 @@ Paraphrased, with the printed page:
   permanent P.P.E.; Mirror Walk costs them 6 P.P.E. This is the first non-Nightbane
   class granted Talents.
 - **Darkblades** (78): ignore A.R. except magic armor and a Nightlord's armor;
-  damage by weapon size. The list on 78 disagrees with later entries on three
+  damage by weapon size. The list on 78 disagrees with later entries on four
   weapons, and the list is what is stored (ruled 2026-12-20 for the pole arm;
-  the same reading was applied to the other two at import):
+  the same reading was applied to the other three at import):
 
   | weapon | list (78), stored | elsewhere |
   |---|---|---|
   | pole arm | 6D6 | 5D6 (113, 125) |
   | short sword | 2D6 | 3D6 (80, 81) |
   | battle axe | 4D6 | 5D6 (94) |
+  | bastard or long sword | 4D6 | 5D6 (97) |
 - **Artifact armor** (18): the A.R. is printed, the S.D.C. only as an extra
   (+50 Lesser, +100 Greater) over an ordinary suit. No total is stored; see
   BOOK-INGEST-AUDIT.md F196.
@@ -210,6 +211,17 @@ gap (2026-12-25):
 - **Falcon Red's Lore: Geomancy percentage has a broken first digit** (81). It is
   read as 80% by its shape, and his `skills_note` says so.
 
+Three facts from the Jagged Tooth and Warcamp batch (printed 88-97), none an app
+gap (2026-12-25):
+
+- **Harry Wolfe's battle axe and Ursus's long sword print 5D6** (94, 97). Their
+  attacks store the list's 4D6 (78), as the table under *Rules it adds or
+  changes* rules, and each attack's note gives the printed figure.
+- **Ursus's block gives him two attacks by magic and no magic** (97). His
+  `bonuses_note` says so. He also prints no Talents and no saving throw bonuses.
+- **Ursus's power punch is printed as counting as two melees** (97), where the
+  other Nightbane blocks say two attacks. The attack's note keeps the wording.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -308,6 +320,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-nightlands-cities-a` | 6 `nightbane` notable NPCs with 21 attacks (`~847-`): Lord Ashtart, Prince Janus, William Parkus, Countess Velara, The Unknown and Ungash the Wise, all of Doom's Harbor (printed 50-59; Ungash's block ends at the top of 59); notable NPCs citing this book 11 to 17; applied `--remote` before the merge. Production held none of them. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-cities-b` | 7 `nightbane` notable NPCs with 17 attacks (`~850-`): Lady Niara, Delilah Blanchard, Lord Foulseed, Helldancer, Linda West, Angel Sun and Wong Chi, all of Devil's City (printed 63-73); notable NPCs citing this book 17 to 24; applied `--remote` before the merge. Production held none of them. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-cities-c` | 6 `nightbane` notable NPCs with 23 attacks (`~871-`): Burger-Face, Falcon Red, Colonel Hugh Forrest, The Eliminator and Xavier Flint of Typhoon, and Robert the Norman of Jagged Tooth (printed 79-88); notable NPCs citing this book 24 to 30; applied `--remote` before the merge. Production held none of them. Walker Dark is introduced on 88 but his block is on 89, so he goes in with the next batch. No app gap was found |
+| 2026-12-25 | `pal/data/nightbane-nightlands-towns-a` | 4 `nightbane` notable NPCs with 24 attacks (`~881-`): Walker Dark of Jagged Tooth, and Harry Wolfe, White Eagle and Ursus the Titan of the Warcamp (printed 88-97; 98 is the history of Mu-Talan, with no block); notable NPCs citing this book 30 to 34; applied `--remote` before the merge. Production held none of them. No app gap was found |
 
 ### What remains
 
