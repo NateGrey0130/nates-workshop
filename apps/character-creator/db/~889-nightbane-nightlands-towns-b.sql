@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~885-nightbane-nightlands-towns-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~889-nightbane-nightlands-towns-b.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -55,4 +55,4 @@ SELECT 'and the notables 3' AS assertion, count(*) AS got, 3 AS want
   FROM stat_attacks WHERE owner_kind = 'notable_npc' AND owner_slug IN ('xateca', 'albert-vraj', 'richard-henessy', 'daniel-oriley', 'angus-mcdougall');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~885-nightbane-nightlands-towns-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~889-nightbane-nightlands-towns-b.sql');
