@@ -10317,3 +10317,56 @@ fixture.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, the player takes the cut off by hand.
+
+### F235 - low - a named skill program cannot trade one of its skills for another, so Ninjas & Superspies' Advanced Pilot and Medical Doctor cannot take the exchange their pages offer
+
+Two of the 38 Ninjas & Superspies skill programs let the player swap skills
+inside the program: Advanced Pilot gives up any one for a mechanics skill or
+Aircraft Armor & Weaponry (printed 35), and Medical Doctor gives up any two but
+Medical Doctor for Plastic Surgery at +5% (printed 32). A
+`named_skill_programs` row holds fixed skills and pick-N groups.
+`programGrants` in `apps/character-creator/js/named-programs.js` grants every
+fixed skill, and `programFindings` there refuses a part that names a skill the
+program does not offer. So the swap cannot be stored, and
+`apps/character-creator/db/~882-ninjas-and-superspies-skill-programs.sql` states
+it in each row's `note`. The wizard does not print that note (`F236`).
+
+**Proposal:** none to build now. If wanted, an `exchange: { give, take: [...] }`
+on the row, read by those two functions and the wizard. **Posture:**
+documentation only; no schema, no data, no code, no new gate. **Evidence:** the
+module and the script, read 2026-12-25; not driven in the wizard.
+
+**Confidence:** high on the mechanism; low on whether two programs are worth it.
+**Ongoing cost:** while declined, the G.M. makes the swap by hand.
+
+### F236 - low - a named skill program grants skills and nothing else, and the wizard does not show its note, so a Ninjas & Superspies character never sees the gizmo roll, the cover identity or the strike bonus his programs give
+
+The rows of
+`apps/character-creator/db/~882-ninjas-and-superspies-skill-programs.sql` keep in
+`note` what their pages give besides a skill row the catalog holds:
+
+- the Basic Gizmoteer Construction Skill, 50% +2% per level (printed 26), which
+  is no `skills` row, and the bonuses and penalties four gizmoteer programs put
+  on it (printed 26-28, 30);
+- Morse Code, with Electronic Communication, at most 10 words a melee (printed
+  26-27), also no `skills` row;
+- detecting forged documents at 15% +2% per level, with Security Specialist
+  (printed 33);
+- +1 to strike with Sniper and with three chosen W.P.s, with Bodyguard/Assassin
+  (printed 33);
+- a cover identity from a printed list, with seven programs (printed 32-34).
+
+`skillsNamedProgramsHtml` in `apps/character-creator/app.js` prints a program's
+name, kind and skills. It prints a race's `programs` note and never the `note`
+of a `named_skill_programs` row. So the text is reachable in the catalog alone.
+
+**Proposal:** print the row's `note` under a held program, which covers every
+bullet for the player. Separately, and only if wanted, `skills` rows for the
+construction roll, Morse Code and the forged-document roll, which the programs
+would then name. **Posture:** one display line; no schema, no new gate.
+**Evidence:** the function and the script, read 2026-12-25; a search of
+production's `skills` names for a gizmo, construction or Morse row the same day
+found none for this. The wizard was not opened.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** while declined, a player must read the book to learn these.
