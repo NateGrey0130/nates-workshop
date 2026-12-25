@@ -40,6 +40,7 @@
   {
    "system": "Dead Reign",
    "series": [
+    "Core rules",
     "Sourcebooks"
    ]
   }
@@ -2724,6 +2725,46 @@
    "series": "Core rules"
   },
   {
+   "slug": "dead-reign",
+   "title": "Dead Reign",
+   "code": "dead-reign",
+   "status": "imported",
+   "date": "2026-12-25",
+   "added": [
+    [
+     "Classes",
+     49
+    ],
+    [
+     "Creatures",
+     8
+    ],
+    [
+     "Gear",
+     47
+    ],
+    [
+     "Notable NPCs",
+     2
+    ],
+    [
+     "Skill system bases",
+     50
+    ],
+    [
+     "Skills",
+     11
+    ],
+    [
+     "Vehicles",
+     23
+    ]
+   ],
+   "total": 190,
+   "system": "Dead Reign",
+   "series": "Core rules"
+  },
+  {
    "slug": "dead-reign-civilization-gone",
    "title": "Dead Reign Sourcebook 1: Civilization Gone",
    "code": "dead-reign-civilization-gone",
@@ -3113,11 +3154,6 @@
   {
    "slug": "splicers",
    "title": "Splicers",
-   "line": "Other Palladium games"
-  },
-  {
-   "slug": "dead-reign",
-   "title": "Dead Reign",
    "line": "Other Palladium games"
   }
  ]
