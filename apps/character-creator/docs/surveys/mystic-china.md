@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); 17 of its 39 new martial art powers are in, Advanced Atemi and Advanced Chi Mastery (2026-12-24); the other 22 powers, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); the five katas printed inside its forms, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 17
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -52,7 +52,7 @@ the mudra Chi costs, 12 and 16, were recovered only from a render of printed
 | **6** | *Quick Find* | a second index, clean enough to use. It lists 11 geomantic spells by page where the spell chapter holds 13 (two are not in the Quick Find) |
 | **71-72** | *alphabetical list of Chi spells by level* | **the 86 Chi spells**, levels 1-15. 86 description blocks follow in the same order; positions agree. A spell-learning and conversion table for Western mages is on 71 |
 | **103-104** | *List of all Mudra by Type* | **the 35 mudra** in four types (10/10/10/5), with the Chi cost of each. The description headings agree with the list |
-| **149** | *master list of martial art powers* | **13 power categories**: 7 from N&S named but not reprinted, 6 marked NEW by the book (39 powers). Activate Negative Chi (155) is described but not on the list |
+| **149** | *master list of martial art powers* | **13 power categories**: 7 from N&S named but not reprinted, 6 marked NEW by the book (38 names, Mind Walk among them). Activate Negative Chi (155) and Two Minds (163) are described but not on the list |
 | **165** | *listing of the 29 forms* | **the 29 martial art forms** described 171-203 |
 | **207** | *Experience Tables* | **8 ladders for all 13 classes**; the Reformed Demon's stops at 10th level, then Special |
 
@@ -91,7 +91,7 @@ Counted by structure over all 210 cached pages.
 | Mudra | 103-112 | **35 mudra** in 4 types |
 | Immortals | 113-133 | 10 immortality templates (the Enlightened has 9 refinement stages). NPC-only by the book's own rule (114). No stat blocks |
 | Infernals | 134-148 | 3 wandering and 6 servitor stat blocks; 3 typical demon blocks (Infernal, Horned Usher, Demon Overlord); a rank list of 10; strengths and weaknesses tables. 3 Yama Kings named without stats; all ten are deferred to a later book (147) |
-| Martial art powers | 149-164 | the master list (149) and **39 new powers** in 6 categories, plus Activate Negative Chi |
+| Martial art powers | 149-164 | the master list (149) and **39 new powers** in 6 categories, Activate Negative Chi and Two Minds among them, plus an expanded Mind Walk |
 | Compendium of martial arts | 165-203 | the listing (165), a format note and refresher of N&S-only moves (166-167), a damage table (170), **29 form descriptions** (171-203) |
 | Introductory scenario | 204-207 | 3 stat blocks (Ko, Bo Nan Mihn, Jiang the laboratory cat in 3 forms) and 4 NPCs without stats |
 | Experience tables | 207 | 8 ladders |
@@ -218,7 +218,7 @@ a `Hand to Hand:` skill as the extraction plan below has it. The book spells
 one category both Zenjorike and Zenjoriki; the rows say Zenjoriki.
 
 **Five katas are printed inside their forms and are not on the master list**, so
-the 40 new powers counted below do not include them: Ba Gua Circle Kata and Pun
+the 39 new powers counted below do not include them: Ba Gua Circle Kata and Pun
 Gung Bi Weapon Kata (Ba Gua, 172), Greased Lightning, Kung Sao and Ni Huei
 (Chao Ta, 175-177). Their rules are in the form descriptions. Each still needs
 a `martial_art_powers` row, category `special_kata`, with `form` set to the
@@ -301,6 +301,16 @@ Activate Negative Chi has a row of its own for its cost and damage, though 155
 prints it as one use of Control Negative Chi (F222). Long-Distance Dim Mak is
 barred to good alignments (152), which the picker does not enforce (F211).
 
+**In since 2026-12-25 (`~852`):** Demon Hunter Body Hardening 7, Chi Katas 6,
+Techniques 6 and Zenjoriki 3, every figure read off renders of 156-163. No name
+was held before, so no figure differs from production, and none has a Chi cost.
+Two Minds is number 4 of the Zenjoriki on 163, though the list omits it; Hsien
+Hsia grants it at level 4. Mind Walk, number 2, is a note on the Ninjas &
+Superspies row (`~853`), whose figures the two books print alike. Permanent
+bonuses are in the descriptions only (F212). Two readings: the Chi Ball example
+halves 25 to 13 and 13 to 6, rounding up once and down once (158), and is stored
+as printed; Yin-Yang Kata is spelled Ying-Yang on the list.
+
 | category | printed | new? | powers |
 |---|---|---|---|
 | Arts of Invisibility | — | N&S, not reprinted | 6: Stealth, Hiding, Vanishing, Disguise, Escape, Mystic Invisibility (N&S's Evasion is not listed) |
@@ -309,20 +319,23 @@ barred to good alignments (152), which the picker does not enforce (F211).
 | Chi Mastery | — | N&S, not reprinted | 12 |
 | Advanced Chi Mastery | 153-156 | **NEW, 9 + 1** | Radiate Positive Chi, Heal the Mind, Chi Weight Control, Chi Overcharge, Fill Object with Chi, Divert Incoming Chi, Control Negative Chi, Negative Chi Polarity, Inflict Negative Chi Illness (several named illnesses, 156); and Activate Negative Chi (155), off the master list |
 | Body Hardening | — | N&S, not reprinted | 7 |
-| Demon Hunter Body Hardening Exercises | 156-157 | **NEW, 8** | Ao, Control Revulsion, Demon Wrestling, Eternal Clarity (Yung Chin), Feign Death/Coma/Unconscious, Laugh at Pain, Resist Chi Influence, Dab Jong |
+| Demon Hunter Body Hardening Exercises | 156-157 | **NEW, 7** | Ao Dah Jong, Control Revulsion, Demon Wrestling, Feign Death/Coma/Unconscious, Eternal Clarity (Yung Chin), Laugh at Pain, Resist Chi Influence |
 | Special Katas | — | N&S, not reprinted | 6 |
 | Chi Katas | 157-159 | **NEW, 6** | Blind Man's Kata, Chi Ball Kata, Chi Defense Kata, Dragon Line Kata, Mending Chi Kata, Yin-Yang Kata |
 | Martial Art Techniques | — | N&S, not reprinted | 6 |
 | Additional Martial Art Techniques | 159-161 | **NEW, 6** | Eight Horse Stomp, Light Body Climbing, Sword Chi Technique, Sung Chi, Shift Internal Organs, Vital Harmony |
 | Zenjoriki | — | N&S, not reprinted | 4 |
-| Additional Zenjoriki (Xian Chi) | 161-163 | **NEW, 3** | Discorporate, Mind Walk (expanded), Spirit Burst |
+| Additional Zenjoriki (Xian Chi) | 161-163 | **NEW, 3 + Mind Walk** | Discorporate, Spirit Burst and, off the master list, Two Minds (163); Mind Walk (expanded) is a held N&S power |
 
 **Corrected 2026-12-24:** the Demon Hunter exercises are 7, not 8. The text
 layer breaks "Ao Dah Jong" in two on the list (149); 156 prints it as number 1
-of 7. So the list has 38 new powers and the book 39 with Activate Negative Chi,
-wherever this survey says 39 and 40.
+of 7.
 
-39 on the list plus Activate Negative Chi: **40 new**. The 48 N&S powers the
+**Corrected 2026-12-25:** Two Minds is a power the list and this survey had
+missed, and Mind Walk is not a new one. The list names 38: 37 new and Mind Walk.
+With Activate Negative Chi and Two Minds the book has **39 new** powers, 17 in
+`~846` and 22 in `~852`. The 40 in the catalog diff below is the 2026-12-20
+count. The 48 N&S powers the
 list names belong to the N&S survey; they are N&S's 49 less Evasion. Cache
 p150 is welded (both columns in one block), so the N&S category counts above
 were read by name against the N&S survey, not by position. Hsing-I also grants Hua Chin, a Chi
@@ -533,7 +546,7 @@ survey and its system rows first). Nothing below runs before that.
    tables; the 15 N&S reprints belong to the N&S import, with this book's
    revisions recorded against them (Bok Pai, Tai-Chi, the Demon Hunter and
    Chi Kata options).
-3. **Martial art powers**: the 40 new powers, costs read off the page (G2),
+3. **Martial art powers**: the 39 new powers, costs read off the page (G2),
    wherever the N&S import puts power definitions.
 4. **Classes**: all 13, with ids distinct from the China 2 rows (Q3).
 5. **Chi spells and mudra**: 86 spells and 35 mudra, once the tradition and
@@ -569,8 +582,8 @@ What is deliberately left, with the reason for each:
 2. **G2. Chi spell and power costs.** Convert Chi to P.P.E. costs 1 P.P.E. or 6
    Chi, and Living Chi spells spend the caster's Chi on top of P.P.E.; the
    spells table carries P.P.E. only. The 35 mudra cost Chi alone (0-20,
-   103-104). The 40 new powers' costs were not extracted by the survey; the
-   first 17 were on 2026-12-24.
+   103-104). The 39 new powers' costs were not extracted by the survey;
+   the first 17 were on 2026-12-24, and the other 22 have none (2026-12-25).
 3. **G3. A frozen martial-art level.** The Antiquarian rolls a fixed form level
    once (49-52) and the Wu Shih's form stays at 3rd (67-68); neither
    advances. The creator advances a form with the class.
@@ -637,6 +650,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-a` | `~812`: a `variant_note` on 8 Ninjas & Superspies `martial_art_forms` rows, Bok Pai to Lee Kwan Choo (174-175, 177-182, 186-188), 8 of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-b` | `~823`: a `variant_note` on 7 Ninjas & Superspies `martial_art_forms` rows, Mien-Ch'uan to Tien-Hsueh (190-192, 196-200), the last of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 | 2026-12-24 | `pal/data/mystic-china-powers-adv-atemi-chi` | `~846`: 17 `martial_art_powers` rows, the first of this book: Advanced Atemi 7 (150-152) and Advanced Chi Mastery 10 (153-156), 17 of its 39; applied `--remote` before the merge; finding F222 filed, F211 extended |
+| 2026-12-25 | `pal/data/mystic-china-powers-demon-kata-tech-zen` | `~852`: 22 `martial_art_powers` rows, the last of this book's 39: Demon Hunter Body Hardening 7 (156-157), Chi Katas 6 (157-159), Techniques 6 (159-161) and Zenjoriki 3 (161-163); `~853`: a `variant_note` on the Ninjas & Superspies Mind Walk row, no figure changed; both applied `--remote` before the merge; no finding filed, F212 extended |
 
 ### What remains
 
