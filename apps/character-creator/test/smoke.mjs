@@ -609,6 +609,7 @@ import { run as spellRetellingChecks } from './checks/spell-retellings.mjs';
 import { run as psionicReachChecks } from './checks/psionic-reach.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as btsTableChecks } from './checks/bts-tables.mjs';
+import { run as insanityTableChecks } from './checks/insanity-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
 import { run as baseAttacksChecks } from './checks/base-attacks.mjs';
@@ -8101,6 +8102,9 @@ deadReignTableChecks();
 
 // Beyond the Supernatural's money (p.15-16) and background (p.24-26) tables.
 btsTableChecks();
+
+// Its insanity and addiction tables (p.21-24), rolled on the sheet.
+insanityTableChecks();
 
 // Beyond the Supernatural's rolled Educational Level (p.27).
 occupationRollChecks();

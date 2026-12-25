@@ -279,7 +279,8 @@ system; one arm makes it Dollars.
 - **G14 — spell save scaled by caster level** (12-15); sheet and play only.
 - **G15 — starting money from three tables** (savings, inheritance with
   non-cash assets, car); `starting_money` is per class today.
-- **G16 — insanity tables** as an optional sheet roller.
+- **G16 — insanity tables** as an optional sheet roller. **Built:** the sheet's
+  Notes tab rolls them (`INSANITY_TABLES` in `rules.js`).
 - **G17 — background tables** as a per-system set (`rules.js` holds Palladium
   Fantasy's).
 - **G18 — places of power boosts and the Victim O.C.C.**: play-time and G.M.
@@ -460,7 +461,6 @@ Deliberately left:
 - The 18 generic animals (p.75) — a P.P.E. note, not catalog creatures.
 - Random generators (pp.189-191) and the energy-eruption tables (p.136) — G.M.
   tables.
-- Insanity and background tables until G16/G17 exist.
 
 ## Gaps to file
 
@@ -488,7 +488,7 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 13. **Per-P.C.C. psionic save target** (G13).
 14. **Spell save scaled by caster level** (G14).
 15. **Starting money from three tables** (G15).
-16. **Insanity tables** as an optional roller (G16).
+16. **Insanity tables** as an optional roller (G16). Built.
 17. **Background tables per system** (G17).
 18. **Places of power and the Victim O.C.C.** — recorded as out of scope
     (G18).

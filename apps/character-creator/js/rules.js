@@ -739,6 +739,184 @@
     return occupationRollTable(system)?.rows.find(([max]) => roll <= max)?.[1] ?? null;
   }
 
+  // ─── Insanity tables, rolled in play ───
+  //
+  // Offered on the sheet's Notes tab, never in the wizard: the book has a
+  // character start sound and roll after a trauma. Keyed by system; a game
+  // missing here shows no control, and another game's tables are one more key.
+  //
+  //   tables     each { label, source, rows }, rows as [maxRoll, text]. A third
+  //              member names the table the result sends you on to.
+  //     then     a table rolled after ANY result of this one.
+  //     part     true for a table only ever reached from another, so not listed.
+  //   reference  [title, text] pairs shown beside the roller and never rolled:
+  //              what calls for a roll, and what cures the result.
+  //
+  // Results are condensed, with every number kept. Nothing here is applied to
+  // the character: a penalty is text for the player, in the notes.
+  const INSANITY_TABLES = {
+    'beyond-the-supernatural': {
+      tables: {
+        random: {
+          label: 'Random Insanity (from trauma)', source: 'Beyond the Supernatural p.21',
+          rows: [[10, 'Reborn: alignment reversal; good becomes evil, evil becomes good, selfish becomes principled or scrupulous'],
+                 [20, 'Neurosis', 'neurosis'],
+                 [25, 'Compulsive liar, even if of a good alignment'],
+                 [30, 'Kleptomaniac: a compulsion to steal, even if of a good alignment'],
+                 [40, 'Obsession', 'obsession'],
+                 [50, 'Phobia', 'phobia'],
+                 [60, 'Psychosis', 'psychosis'],
+                 [70, 'Fear of animals: runs away when confronted by small, furry things'],
+                 [80, 'Recluse: prefers to be alone, quiet, unobtrusive'],
+                 [90, 'Affective disorder', 'affective'],
+                 [100, 'Fear of the dark: gibbers and collapses completely while in the dark']],
+        },
+        random_optional: {
+          label: 'Random Insanity (optional table)', source: 'Beyond the Supernatural p.21',
+          rows: [[19, 'Affective disorder', 'affective'], [45, 'Neurosis', 'neurosis'], [65, 'Phobia', 'phobia'],
+                 [85, 'Obsession', 'obsession'], [100, 'Psychosis', 'psychosis']],
+        },
+        affective: {
+          label: 'Affective Disorder', source: 'Beyond the Supernatural p.21',
+          rows: [[19, 'Frightened by loud noises, to the point of cowering and wetting self'],
+                 [35, 'Disgusted by anything sticky; goes to any length to avoid touching it'],
+                 [54, 'Obsessed with cleanliness; must clean any area he is in for more than a few minutes'],
+                 [75, 'Outraged by acts of violence and turns violent himself: 72% chance of going berserk and attacking whoever did it, without regard for self; +1 to strike, +2 to damage'],
+                 [88, 'Hates music and musicians; tries to destroy or stop the source of the noise'],
+                 [100, 'Intimidated by spoken language: cannot speak meaningful sentences and must sign or write']],
+        },
+        neurosis: {
+          label: 'Neurosis', source: 'Beyond the Supernatural p.21',
+          rows: [[18, 'Fear of the dark: gibbers and collapses completely while in the dark'],
+                 [34, 'Fear of animals: runs away when confronted by small, furry things'],
+                 [49, 'Cannot tell the truth: compulsive liar, even if of a good alignment'],
+                 [64, 'Invasion of the Body Snatchers: acute paranoia toward supernatural entities, anyone of alien heritage and even humans born off the Earth'],
+                 [85, 'Fear of heights: frozen above the second story, but fine as long as the ground is not visible'],
+                 [100, 'Fear of success: sabotages self at critical or high pressure moments; -15% to all skills, -3 to hit, dodge, parry and damage while they last']],
+        },
+        phobia: {
+          label: 'Phobia', source: 'Beyond the Supernatural p.22',
+          rows: [[3, 'Undead'], [6, 'Reptiles'], [9, 'Scientists'], [12, 'Mutants'], [15, 'Snakes'], [19, 'Ghosts'],
+                 [22, 'Confining enclosures'], [26, 'Skeletons'], [29, 'Darkness'], [32, 'Graveyards and burial mounds'],
+                 [35, 'Abandoned old houses and buildings'], [39, 'Giant creatures and monsters'], [44, 'Basements and cellars'],
+                 [48, 'Corpses'], [51, 'Users of magic'], [54, 'Spiders'], [57, 'Tombs'], [61, 'Cats'], [64, 'Heights'],
+                 [67, 'Dogs'], [70, 'Contamination'], [73, 'Psychic strangers'], [77, 'Insects'], [80, 'Flying'],
+                 [84, 'Bats and bat-like things'], [87, 'Water'], [90, 'Computers'], [93, 'Psychic healing'],
+                 [96, 'Open spaces'], [100, 'Supernatural entities']],
+        },
+        obsession: {
+          label: 'Obsession', source: 'Beyond the Supernatural p.23', then: 'obsession_focus',
+          rows: [[5, 'Timeliness: a fanatic about being punctual, or always late'],
+                 [12, 'High technology: loves to acquire and use it, or loathes it'],
+                 [20, 'Women (or men, for a woman character)'],
+                 [27, 'Wealth'],
+                 [35, 'Secrecy: prizes it above all else, or abhors the thought of keeping secrets'],
+                 [43, 'A specific individual'],
+                 [50, 'A specific object, item or animal'],
+                 [55, 'Appearance: fashion plate or slob'],
+                 [63, 'Danger: loves the thrill, the deadlier the better, or despises it and is overly cautious and jumpy'],
+                 [70, 'Food: covets only the finest, or as readily eats worms and stale food'],
+                 [78, 'Alcohol: a heavy drinker with a taste for the finest, or a fanatical anti-alcohol prude'],
+                 [86, 'Gambling: will bet it all, or an anti-gambling fanatic'],
+                 [92, 'Solitude: loves being alone and grows irrationally angry if interrupted, or cannot stand being alone even briefly'],
+                 [100, 'Crime-busting: a hero is obsessed with stamping out crime and evil; a villain loves being a criminal mastermind']],
+        },
+        obsession_focus: {
+          label: 'Focus of the Obsession', source: 'Beyond the Supernatural p.22', part: true,
+          rows: [[50, 'Love/desire'], [100, 'Hate/destroy']],
+        },
+        psychosis: {
+          label: 'Psychosis', source: 'Beyond the Supernatural p.21-22',
+          rows: [[15, 'Hysterical blindness when under pressure: 1-89% likelihood, rolled for each situation'],
+                 [28, 'Paranoid type: everyone is out to get you; trusts no one'],
+                 [49, 'Manic depressive: a week of severe depression (-5% on all skills), then a manic week (+5% on all skills); 30% chance of alcoholism'],
+                 [73, 'Schizophrenia: passive, jumpy and easily frightened; hears voices saying all the angels are dead; 50% chance of alcoholism or drug addiction'],
+                 [85, 'Mindless aggression', 'mindless_aggression'],
+                 [100, 'Becomes a psychiatrist and tries to cure everyone around, for stiff fees']],
+        },
+        mindless_aggression: {
+          label: 'Mindless Aggression', source: 'Beyond the Supernatural p.22', part: true,
+          rows: [[94, 'Semi-functional: when frustrated, angry or upset, 72% likelihood of going berserk and lashing out at anyone around until killed or confined; 3-18 minutes of confinement to regain composure'],
+                 [100, 'Non-functional/homicidal: continually berserk until confined or killed; one lucid day a week, spent trying to talk your way out']],
+        },
+        alcoholism: {
+          label: 'Alcoholism: effects while intoxicated', source: 'Beyond the Supernatural p.23',
+          rows: [[10, 'Mean, hostile, strong; +2 to damage'],
+                 [20, 'Quick temper, argumentative; +1 on initiative, -1 to parry or dodge'],
+                 [30, 'Impulsive, takes risks; +2 on initiative'],
+                 [40, 'Quiet, withdrawn; -2% on all skills'],
+                 [50, 'Paranoid, trusts no one, agitated; +1 on initiative'],
+                 [60, 'Moody, sad; -5% on all skills'],
+                 [70, 'Secure and self-assured only while intoxicated; -2% on all skills when sober'],
+                 [80, 'Depressed, pessimistic; -5% on all skills'],
+                 [90, 'Hyper, agitated, always moving, distracted; -2 on initiative'],
+                 [100, 'Super syndrome: believes he is best when intoxicated; +5% on all skills when intoxicated, -10% when sober']],
+        },
+        drug_addiction: {
+          label: 'Drug addiction: effects while intoxicated', source: 'Beyond the Supernatural p.24',
+          rows: [[10, 'Quick temper, argumentative; +1 on initiative'],
+                 [20, 'Totally passive, confused, will not attack, wants to be left alone; -5 to parry, dodge and roll with punch or fall'],
+                 [30, 'Extremely paranoid, trusts not even friends; +1 on initiative'],
+                 [40, 'Disoriented, has difficulty following movement; -4 to parry and dodge, -2 to strike'],
+                 [50, 'Hallucinations, oblivious to reality; -4 to parry and dodge, 50% chance of not recognizing friend, foe or danger, attacking a friend, or cringing from phantoms'],
+                 [60, 'Withdrawn, quiet; -6% on all skills'],
+                 [70, 'Secure and self-assured only while high; -4% on all skills when not on drugs'],
+                 [80, 'Depressed, pessimistic; -8% on all skills'],
+                 [85, 'Reoccurring hallucinations under severe pressure or in combat: 43% chance of a flashback, -4 to parry and dodge, 50% chance of not recognizing friend, foe or danger'],
+                 [91, 'Hyper, agitated, always moving, distracted; -2 on initiative, -2% on all skills'],
+                 [100, 'Super syndrome: believes drugs heighten his abilities; +1 to strike, parry and dodge and +6% on all skills when high; -1 to strike, parry and dodge and -12% on all skills when straight']],
+        },
+      },
+      reference: [
+        ['What calls for a roll (p.21)', 'Torture, two to eight weeks: Random Insanity once; nine weeks or more: Random Insanity and Neurosis, once each. '
+          + 'Terrifying drug-induced hallucinations: Phobia, or Random Insanity if extreme, lengthy or reoccurring; meeting the subject in real life has a 70% chance of another Random Insanity. '
+          + 'A shockingly grotesque atrocity: Phobia. A terrible brush with death: Random Insanity. '
+          + 'Seeing the terrible death of a deeply loved one: Psychosis. Severe physical disability: 60% chance of alcoholism or drug addiction. '
+          + 'Accidentally causing several innocent deaths, for a good alignment: Random Insanity.'],
+        ['Repeats (p.21-22)', 'More than one phobia, obsession, psychosis or affective disorder is possible. If the same one comes up, ignore it and roll again. The player and G.M. may choose a phobia that fits the trauma instead of rolling.'],
+        ['Phobic panic (p.22)', 'Among friends who can soothe him, a 40% chance to hold out long enough to avoid the object of the fear. Otherwise roll: '
+          + '01-25 passes out for 2D4 minutes; 26-80 flees at top speed and fights only if there is no other escape; '
+          + '81-00 paralyzed, with no attacks, skills or movement until the object is gone or he is dragged away.'],
+        ['Cures (p.23)', 'Affective disorder or neurosis, at least three months of therapy: 01-29 no effect, three more months; 30-69 half cured, returns under stress 48% of the time; 70-00 total cure. '
+          + 'Psychosis, at least six months: 01-33 no effect, six more months; 34-68 replaced by a phobia; 69-00 total cure. '
+          + 'Phobia, at least three months; it can only be lessened: 01-39 no effect; 40-88 functions normally but still dislikes it; 89-00 intensified, 50% likelihood of complete paralysis until it or he is removed. '
+          + 'Similar therapy can help obsessions. Sessions are about $75 each, two a week.'],
+        ['Alcoholism (p.23)', 'Intoxicated 80% of the time and totally drunk 25%; 50% in a crisis. Totally drunk: -4 on initiative, -2 to strike, parry and dodge, half speed, -12% on all skills. '
+          + 'Withdrawal, first week: -5% on all skills, -2 on initiative, strike, parry and dodge, 40% chance of going back to drinking. Second week: -2% on all skills, -2 on initiative, -1 to strike, parry and dodge, 20%. '
+          + 'Third to sixth week: -2 on initiative, 13% each week. Next six months: 15% in each pressure situation. After that: 5% in a crisis, and 43% likelihood of addiction again for each drink taken. It may be fought repeatedly.'],
+        ['Drug addiction (p.24)', 'A dose takes 15 to 20 minutes to work, lasts 45 minutes to two hours and stays in the system 48 hours; an addict needs one at least once or twice a day. '
+          + 'Cold turkey, first week: -35% on all skills, -8 on all combat skills, violently ill, 75% likelihood of taking the drug if available. Second week: -20%, -4, 50%. '
+          + 'Third week: -10% on all skills, -2 to strike, parry and dodge, 28%. Fourth week: detoxified, 14%. Next six months: 10% under extreme pressure. After that: 3%. It may be fought repeatedly.'],
+      ],
+    },
+  };
+
+  const insanityTablesFor = (system) =>
+    (Object.hasOwn(INSANITY_TABLES, system) ? INSANITY_TABLES[system] : null);
+
+  // One table rolled and everything it leads to, in order: [{ label, roll,
+  // text }]. `d100` is a parameter so a check can say what the dice show. Null
+  // for a table this system does not have.
+  function rollInsanity(system, key, d100 = () => 1 + Math.floor(Math.random() * 100)) {
+    const tables = insanityTablesFor(system)?.tables;
+    if (!tables || !Object.hasOwn(tables, key)) return null;
+    const out = [];
+    for (const queue = [key]; queue.length;) {
+      const table = tables[queue.shift()];
+      const roll = d100();
+      const row = table.rows.find(([max]) => roll <= max);
+      if (!row || !(roll >= 1)) return null;
+      out.push({ label: table.label, roll, text: row[1] });
+      if (row[2]) queue.push(row[2]);
+      if (table.then) queue.push(table.then);
+    }
+    return out;
+  }
+
+  // "Insanity - Obsession (22): Wealth; Focus of the Obsession (70): Hate/destroy"
+  const insanityNote = (rolls) =>
+    'Insanity - ' + rolls.map((r) => `${r.label} (${String(r.roll % 100).padStart(2, '0')}): ${r.text}`).join('; ');
+
   global.rules = {
     ALIGNMENT_GROUPS, ALIGNMENTS, alignmentGroup, isAlignment, alignmentOptions,
     currencyLabel,
@@ -746,5 +924,6 @@
     rollBonusBlock, sumBackgroundBonuses, describeBonuses,
     STARTING_MONEY_TABLES, startingMoneyTablesFor, startingMoneyFields, rollMoneyTable,
     OCCUPATION_ROLLS, occupationRollTable, occupationRollResult,
+    INSANITY_TABLES, insanityTablesFor, rollInsanity, insanityNote,
   };
 })(globalThis);
