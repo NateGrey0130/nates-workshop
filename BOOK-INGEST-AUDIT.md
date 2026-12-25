@@ -9953,3 +9953,63 @@ code, no new gate. **Evidence:** printed 110, the schema and the sheet, read
 **Confidence:** high on the mechanism; low on whether it is worth building
 before the Outrider is imported. **Ongoing cost:** while declined, the player
 keeps the mount as a campaign NPC and does the sum himself.
+
+### F225 - low - a Morphus result cannot lower the Horror Factor, so four Disproportionate Head entries store a reduction the sheet ignores, and a fifth is described only
+
+Nightbane Survival Guide (printed 87) gives Large Head -2 to the Horror Factor
+and No Chin, Tiny Teeth and Pencil Neck -1 each. Wee Folk (printed 91) lowers it
+by 1D4.
+`apps/character-creator/db/~841-nightbane-survival-guide-morphus-dinosaur.sql`
+stores the four whole numbers in `horror_factor` as printed. The column's field
+type refuses negative dice, so Wee Folk's is in its description and `note`.
+
+`horrorAdded` in `apps/character-creator/js/second-form.js` reads an unsigned
+whole number or dice and returns 0 for anything else, so the sheet shows the
+Horror Factor without the reduction and says nothing. `horrorPart` in
+`apps/character-creator/js/morphus.js` puts a plus sign before whatever it
+finds, so the generator would label No Chin "Horror Factor +-1". Nothing is
+wrong for a character today: no stored row routes to the Disproportion or
+Fantasy table yet. The New Appearance and New Characteristics tables (printed
+70-71), still to be imported, do.
+
+**Proposal:** let `horrorAdded` take a signed whole number and signed dice, as
+`isSignedDiceBonus` already does for the `bonuses` block; let `horrorPart`
+print the sign it is given; let the column's field accept signed dice, and then
+move Wee Folk's -1D4 into it. The book gives no floor for a total driven below
+zero, so that needs a ruling. **Posture:** two functions and a field type, one
+data correction; no schema, no new gate. **Evidence:** both functions were run
+on 2026-12-24 with a fixture row: a form of Horror Factor 8 with a -1 result
+came out 8, with a 1 result 9, and `horrorPart` returned "Horror Factor +-1".
+No page was opened in a browser.
+
+**Confidence:** high; small. Best taken before or with the New Appearance table.
+**Ongoing cost:** while open, a player with one of these heads takes the points
+off by hand.
+
+### F226 - low - a Morphus result cannot give P.P.E., so three Fantasy entries describe a pool bonus the sheet never adds
+
+Nightbane Survival Guide (printed 90-91) gives +3D6 P.P.E. with Wizard Robes,
++4D6 with Wee Folk, and +1D6x10 and a further 3 per level of experience with
+Aura of Magical Power.
+`apps/character-creator/db/~841-nightbane-survival-guide-morphus-dinosaur.sql`
+puts all three in the description, with the reason in each `note`.
+
+A second form's pools are S.D.C. and hit points only: `SECOND_FORM_POOLS` in
+`apps/character-creator/js/parser.js`, which `foldBlock` and the dice list in
+`apps/character-creator/js/second-form.js` both walk. A `ppe` key in a result's
+`bonuses.pools` is skipped. That was right for the core tables, where the two
+forms share one P.P.E. pool, and it leaves nowhere to put these. Torpedo Tubes
+(printed 83) is the same want in reverse, 6 P.P.E. spent for good per tube, also
+described. Nothing is wrong for a character today: no stored row routes to the
+Fantasy table yet.
+
+**Proposal:** none to build now. If wanted, a result's `ppe` added to the
+character's one P.P.E. maximum rather than to a pool of the Morphus's own, with
+a per-level part. Whether the bonus is there while the character wears the
+Facade is a ruling the book does not give outright. **Posture:** documentation
+only; no schema, no data, no code, no new gate. **Evidence:** the parser and the
+module, read 2026-12-24, and `secondFormView` run with a fixture result
+carrying `ppe` and `sdc`: the S.D.C. came through and the P.P.E. did not.
+
+**Confidence:** high on the mechanism; low on whether three entries are worth
+it. **Ongoing cost:** while declined, the player adds the P.P.E. by hand.
