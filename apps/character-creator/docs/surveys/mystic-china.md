@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); the five katas printed inside its forms, classes, Chi spells, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); 24 of its 86 Chi spells, levels 1-3, are in (2026-12-25); the five katas printed inside its forms, classes, the 62 Chi spells of levels 4-15, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 24
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -484,6 +484,21 @@ China 1 and 2 stored no Chi Magic and no mudra; the only spells citing them
 are China 1's 24 demonic curses. `markdown LIKE '%Mudra%'` over live classes
 returns nothing. Mudra were run both bare and as `Mudra: <name>`: 0 matches.
 
+**In since 2026-12-25 (`~867`):** the 24 Chi spells of levels 1-3, eight at
+each level (printed 72-79): 19 general (`chi-magic`), 3 geomantic
+(`chi-geomantic`) and 2 Living Chi (`chi-living`). Each P.P.E. cost agrees
+between the list by level (71) and the spell's own block. The gaps above are
+the 2026-12-20 count, and 62 of the 86 spells are left.
+
+Two places in that batch the book is at odds with itself or unclear, recorded
+for a later ruling:
+
+- **Exhale Obscuring Smoke (75)** limits sight to "three feet (0.3 m)"; the two
+  units disagree. The row says 3 feet and gives no metric figure.
+- **Inscribe Celestial Calligraphy (77)** prints its save vs magic as "12 or
+  less on a 20 sided die", against the usual roll-high save. The row gives the
+  printed figure and says it is as printed.
+
 ### Gear, vehicles, creatures
 
 China 2's 97 gear rows are all M.D. magic, Geofront or Green Scarf gear; none
@@ -584,6 +599,7 @@ What is deliberately left, with the reason for each:
    spells table carries P.P.E. only. The 35 mudra cost Chi alone (0-20,
    103-104). The 39 new powers' costs were not extracted by the survey;
    the first 17 were on 2026-12-24, and the other 22 have none (2026-12-25).
+   Filed for the spells on 2026-12-25 as `BOOK-INGEST-AUDIT.md` F230.
 3. **G3. A frozen martial-art level.** The Antiquarian rolls a fixed form level
    once (49-52) and the Wu Shih's form stays at 3rd (67-68); neither
    advances. The creator advances a form with the class.
@@ -651,6 +667,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-b` | `~823`: a `variant_note` on 7 Ninjas & Superspies `martial_art_forms` rows, Mien-Ch'uan to Tien-Hsueh (190-192, 196-200), the last of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 | 2026-12-24 | `pal/data/mystic-china-powers-adv-atemi-chi` | `~846`: 17 `martial_art_powers` rows, the first of this book: Advanced Atemi 7 (150-152) and Advanced Chi Mastery 10 (153-156), 17 of its 39; applied `--remote` before the merge; finding F222 filed, F211 extended |
 | 2026-12-25 | `pal/data/mystic-china-powers-demon-kata-tech-zen` | `~852`: 22 `martial_art_powers` rows, the last of this book's 39: Demon Hunter Body Hardening 7 (156-157), Chi Katas 6 (157-159), Techniques 6 (159-161) and Zenjoriki 3 (161-163); `~853`: a `variant_note` on the Ninjas & Superspies Mind Walk row, no figure changed; both applied `--remote` before the merge; no finding filed, F212 extended |
+| 2026-12-25 | `pal/data/mystic-china-chi-spells-1-3` | `~867`: 24 `spells` rows, the first Chi Magic: levels 1-3, eight at each (72-79), 24 of this book's 86; catalog `spells` citing this book 0 to 24; applied `--remote` before the merge; finding F230 filed |
 
 ### What remains
 

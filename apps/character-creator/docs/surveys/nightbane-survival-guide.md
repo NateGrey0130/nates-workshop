@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; 17 of the 28 Morphus tables, the aquatic to Fantasy ones (printed 75-91), are in; the other Morphus tables, the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-24; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; 20 of the 28 Morphus tables, the aquatic to Stigmata III ones (printed 75-96), are in; the other Morphus tables, the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-25; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 147
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 180
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -233,6 +233,24 @@ header or a finding):
 | B-Movie Alien | 89 | I.Q. and M.E. down 1D4 for a savage monster, up 1D4 for a mastermind | described; the shared bonuses in `bonuses` (F218) |
 | Wizard Robes, Aura of Magical Power, Wee Folk | 90-91 | bonus P.P.E. | described: a Morphus result has no P.P.E. pool (F226) |
 
+**Infernal, Mineral II and Stigmata III Morphus tables, readings to rule on
+later** (2026-12-25; each is also in the row's `note` or the script's header):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Demon Claw | 92 | +2 Horror Factor, only when speaking | described, not in `horror_factor` |
+| Fire & Brimstone | 92 | impervious to airborne toxins and poisons, and +4 to save | both: the +4 in `bonuses`, for the poisons it is not impervious to |
+| Mark of the Profane | 92 | +1 to save vs magic, +3 against three kinds; double damage from Holy Weapons where the table says 50% more | +1 in `bonuses`, the +3 described; this entry's own double damage |
+| The Mask of Darkness | 92-93 | +1 to all saving throws | +1 on each of the 15 saves that take a plain number; not on coma/death, a percentage |
+| The Mask of Darkness | 92-93 | +2D6 P.P.E. per level | described: a Morphus result has no P.P.E. pool (F226) |
+| Arsenic | 93 | both impervious to poison and +3 to save vs toxins and drugs | the save in `bonuses`, the immunity described |
+| Gold, Hematite, Magnetite, Silver, Uraninite | 94-95 | +3 to +6 damage with punches and kicks | described, not in `bonuses` |
+| Clear Crystal/Quartz | 94-95 | +2 Horror Factor for crystal rods, +1 for cut crystal | `horror_factor` 1, two sub-choices; the other +1 is added by hand |
+| Nightmare Pet | 95 | a roll on Animal Form for the kind of animal, and the entry's own bonuses | no route; the roll in `route_rule`. The animal's own +3s described |
+| Crushed | 95-96 | penalties that depend on the part crushed | described, not in `bonuses` |
+
+Nine of the 30 entries print no Horror Factor, and none is stored for them.
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
@@ -256,6 +274,12 @@ The survey itself extracted nothing; the ledger says what is in. In order:
    Fantasy table ends on printed 91. No stored row routes to Dinosaur Form,
    Disproportion, Extraterrestrial or Fantasy; the New Appearance and New
    Characteristics tables (70-71), still to come, do.
+   **Also done 2026-12-25:** Infernal, Mineral II and Stigmata III, printed
+   91-96: 30 entries and three intro rows, 33 rows. Stigmata III runs over to
+   the top of printed 96, where the Undead table begins. No stored row routes to
+   them; the New Appearance table (71), still to come, sends rolls to
+   Infernal. Mineral II and Stigmata III are a choice in place of the held
+   Mineral and Stigmata tables (69, F183).
 3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
    the `nightbane` tag on the 39 held reprints.
 4. **Done 2026-12-24:** the 12 education packages, printed 60-65. The first six
@@ -312,6 +336,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-survival-guide-mor-aquatic` | 6 aquatic Morphus tables, printed 75-80, 42 rows (`~821`). Morphus rows from this book 0 to 42. Applied `--remote` before the merge. F217 and F218 filed, F183 extended. |
 | 2026-12-24 | `pal/data/nightbane-survival-guide-mor-artificial` | 3 Morphus tables, printed 80-85, 33 rows (`~832`): Artificial Appearance, Biomechanical: Aquatic, Biomechanical III. Morphus rows from this book 42 to 75. Applied `--remote` before the merge. F221 filed, F183 extended. |
 | 2026-12-24 | `pal/data/nightbane-survival-guide-mor-dinosaur` | 8 Morphus tables, printed 85-91, 72 rows (`~841`): Dinosaur Form, Disproportion, Disproportionate Head, Arms & Hands, Legs & Feet and Torso, Extraterrestrial, Fantasy. Morphus rows from this book 75 to 147. Applied `--remote` before the merge. F225 and F226 filed. |
+| 2026-12-25 | `pal/data/nightbane-survival-guide-mor-infernal` | 3 Morphus tables, printed 91-96, 33 rows (`~863`): Infernal, Mineral II, Stigmata III. Morphus rows from this book 147 to 180. Applied `--remote` before the merge. F183 and F226 extended. |
 
 ### What remains
 
