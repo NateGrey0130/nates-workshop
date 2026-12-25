@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) are in production; the 4 adventure creatures, the gear and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
+**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) and the first ten gear rows (the five Cybermagic samples of 19-20 and five of the artifacts of 109-113) are in production; the 4 adventure creatures, the rest of the gear (113-120) and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
 
-**Rows citing this book:** classes 5, creatures 19, gear 9, skills 3, spells 80
+**Rows citing this book:** classes 5, creatures 19, gear 19, skills 3, spells 80
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -221,6 +221,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-cls-b` | `add-nb-fleshsculptor-class` and `add-nb-mirrormage-class`: two O.C.C.s with the 152 ladders, and three gear stubs (sculpting tools, books, collection of mirrors, lenses and crystals); classes 3 to 5, gear 6 to 9. `fix-nb-mystic-sorcerer-glass-darkly`: the Mystic's picks from 4th level reach this book's 78 chapter spells, and `nb-mystic` and `nb-sorcerer` record the 152 ladders. Applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-a` | `~861`: the 14 Earth-animal familiars (46-49) as `nightbane` creatures of category `animal`, with 23 attacks; creatures 0 to 14. Applied `--remote` before the merge. Left for the next batch: the 5 Nightlands familiars (49-53) |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-b` | `~865`: the 5 Nightlands familiars (50-53): Scuttlers, Nightlands Scorpions Diabolic, The Beautiful People, Night-Gnomes and Vfrawk, as `nightbane` creatures with 4 attacks; creatures 14 to 19. Applied `--remote` before the merge. The familiars are complete |
+| 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-a` | `~881`: ten `nightbane` gear rows. The four sample Cybermage devices (19), the Bionic-Grotesque camera eye (20) and five artifacts (109-113): the Grey Tarot, the Dull Jar of Al'Adin, Mad Michele's Sculpting Hammers, the Haussman Memorial Slaughterhouse and the Hand of Simon de Barre; gear 9 to 19. Applied `--remote` before the merge. Left for the next batch: the artifacts from The Perfect Heart (113) on, the charms, rings and talismans |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -375,6 +376,27 @@ Nate, 2026-12-20, each taken as this survey recommended:
   Beautiful People, is read as the core book's Namtar.
 - **The Beautiful People and Night-Gnomes** (51, 52) print a Hand to Hand skill
   and no number of attacks, so none is stored.
+
+### Figures the first gear batch recorded, for a later ruling
+
+- **No price is printed** for any of the ten. The Cybermagic rule (19) gives a
+  minimum build cost by spell level, which is not a price, so `cost` is empty.
+- **Level twelve weight** (19): the text gives 1,000,000,000,000 lbs, where a
+  factor of ten per level from one pound at level one gives 100,000,000,000.
+  No row uses it.
+- **Bionic-Grotesque costs** (20): "costive times more money" is read as "cost
+  five times"; the two worked costs ($5 at level one, $500 at level three) agree.
+  The build times do not: the text says three times as long, the examples give
+  two hours and 200 hours, which is twice.
+- **Hunter's Wings** (19) has A.R. 13 against magic weapons and none against
+  normal ones. One `ar` cannot say that, so it is empty and the description
+  states it.
+- **The Dull Jar** (110) has 240 hit points as well as 400 S.D.C. and A.R. 17.
+  Gear has no hit point column, so the 240 is in the description.
+- **The Haussman Memorial Slaughterhouse** (111) is a building, held as gear
+  because the book lists it among its artifacts. The description says it is a
+  site.
+- **An artifact's P.P.E., alignment and I.Q.** are in its description.
 
 ### What remains
 
