@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 24 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor and the seven of Devil's City); 21 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 30 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon and Robert the Norman of Jagged Tooth); 15 NPC blocks and all the creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 24
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 30
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -196,6 +196,20 @@ Four facts from the Devil's City batch (printed 63-73), none an app gap
 - **Angel Sun and Wong Chi print no attacks per melee, damage or combat
   bonuses** (70-73). Their `combat` is empty and they have no attack rows.
 
+Four facts from the Typhoon and Jagged Tooth batch (printed 79-88), none an app
+gap (2026-12-25):
+
+- **Burger-Face's and Falcon Red's Darkblade short swords print 3D6** (80, 81).
+  Their attacks store the list's 2D6 (78), as the table under *Rules it adds or
+  changes* already rules, and each attack's note gives the printed figure.
+- **Colonel Forrest prints no attacks per melee, damage or combat bonuses**
+  (82-83). His `combat` is empty and he has no attack rows.
+- **The Eliminator's Talents are not settled by the page** (83-84): the block
+  lists all fifteen open to Reshapers, then says one is chosen per level, which
+  is six at 6th level. The row gives the list and says so.
+- **Falcon Red's Lore: Geomancy percentage has a broken first digit** (81). It is
+  read as 80% by its shape, and his `skills_note` says so.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -293,6 +307,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-nightlands-lords-b` | 7 `nightbane` notable NPCs with 21 attacks (`~825-`): Lady Lilith, Janice Hotchkiss, the Ghost Queen, Lord Magog, Martin Horton, Razor Jackson and Kilroy Dietz (printed 31-45); notable NPCs citing this book 4 to 11; applied `--remote` before the merge. Production held none of them: its `lilith` is the *Pantheons of the Megaverse* goddess, a different figure. Dietz's block ends at the top of printed 45, above City-States. No app gap was found |
 | 2026-12-24 | `pal/data/nightbane-nightlands-cities-a` | 6 `nightbane` notable NPCs with 21 attacks (`~847-`): Lord Ashtart, Prince Janus, William Parkus, Countess Velara, The Unknown and Ungash the Wise, all of Doom's Harbor (printed 50-59; Ungash's block ends at the top of 59); notable NPCs citing this book 11 to 17; applied `--remote` before the merge. Production held none of them. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-cities-b` | 7 `nightbane` notable NPCs with 17 attacks (`~850-`): Lady Niara, Delilah Blanchard, Lord Foulseed, Helldancer, Linda West, Angel Sun and Wong Chi, all of Devil's City (printed 63-73); notable NPCs citing this book 17 to 24; applied `--remote` before the merge. Production held none of them. No app gap was found |
+| 2026-12-25 | `pal/data/nightbane-nightlands-cities-c` | 6 `nightbane` notable NPCs with 23 attacks (`~862-`): Burger-Face, Falcon Red, Colonel Hugh Forrest, The Eliminator and Xavier Flint of Typhoon, and Robert the Norman of Jagged Tooth (printed 79-88); notable NPCs citing this book 24 to 30; applied `--remote` before the merge. Production held none of them. Walker Dark is introduced on 88 but his block is on 89, so he goes in with the next batch. No app gap was found |
 
 ### What remains
 
