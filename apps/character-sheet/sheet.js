@@ -2940,6 +2940,26 @@ function render() {
   // somebody guessed what it used to be. The sheet says it is missing and
   // otherwise stays out of the way.
   const bioField = (key, label, bio, stored) => {
+    // The background that picked the S.D.C. roll (Beyond the Supernatural
+    // p.10). A closed set too, and a field here because the save rebuilds the
+    // bio from its inputs. Changing it re-rolls nothing already on the sheet.
+    if (key === 'sdc_background') {
+      const now = stored?.[key] ?? '';
+      const rows = [...sdcBackgrounds.options, sdcBackgrounds.none];
+      const text = rows.find(([id]) => id === now)?.[1] ?? '—';
+      if (!w) {
+        return `<div class="field"><span class="lbl">${label}</span><span class="dots"></span>
+          <span class="val${now ? '' : ' dim'}">${escHtml(text)}</span></div>`;
+      }
+      return `<div class="field"><span class="lbl">${label}</span><span class="dots"></span>
+        <span class="val">
+          <select class="mini-in${now ? '' : ' derived'}" data-sec="bio" data-key="sdc_background" aria-label="${label}"
+            title="Decides the S.D.C. roll at creation. Changing it here does not re-roll S.D.C."
+            ><option value="">—</option>${rows.map(([id, l]) =>
+              `<option value="${escHtml(id)}"${id === now ? ' selected' : ''}>${escHtml(l)}</option>`).join('')}</select>
+          <b class="print-only">${escHtml(text)}</b>
+        </span></div>`;
+    }
     if (key !== 'alignment') return editField('bio', key, label, bio[key], stored);
     const current = stored?.alignment ?? bio.alignment ?? '';
     const group = window.rules?.alignmentGroup(current);
@@ -2975,6 +2995,8 @@ function render() {
   for (const k of window.rules.backgroundTablesFor(c.campaign_system)) {
     if (!BIO_FIELDS.some(([f]) => f === k)) BIO_FIELDS.push([k, window.rules.BACKGROUND_TABLES[k].label]);
   }
+  const sdcBackgrounds = globalThis.skillCats.sdcBackgroundsFor(cls.system ?? c.campaign_system);
+  if (sdcBackgrounds) BIO_FIELDS.push(['sdc_background', 'S.D.C. Background']);
   // What those tables granted, rolled at creation and already inside every
   // number below. Said once here, since the hover on a raised number names
   // only the attributes, the class and the skills.

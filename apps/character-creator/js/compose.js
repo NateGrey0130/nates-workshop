@@ -24,6 +24,7 @@
 import { applyVariant, combineClasses, applyAbilities, applyAbilityPoolBases,
          bonusesFromSkills, sumBonusGroups, mosList } from './parser.js';
 import { withRolledPsionics } from './psionics.js';
+import { SDC_BACKGROUND_KEY, sdcBackgroundsFor, sdcForBackground } from './class-keys.js';
 
 // Hit points and S.D.C. are CORE rules (p.18), stated once for every
 // character rather than per class, so most O.C.C. pages print neither. A class
@@ -66,15 +67,21 @@ const CORE_SDC_BY_SYSTEM = { 'dead-reign': '1D10+12' };
 // `occ` is the occupation when there is one: what makes a character a man of
 // arms is the job, not the race, so a dragon that took a Merc Soldier rolls the
 // soldier's 3D6.
-function withCorePools(cls, occ, race) {
+//
+// `background` is the character's own answer, for a game that asks one
+// (SDC_BACKGROUNDS in js/class-keys.js). There no `men_of_arms` line is read.
+function withCorePools(cls, occ, race, background) {
   if (!cls || cls.mdc_base != null) return cls;
   const out = { ...cls };
   if (out.hit_points_base == null) out.hit_points_base = CORE_HIT_POINTS;
-  if (out.sdc_base == null) {
-    // The occupation decides, and the race answers when there is none, so an
-    // R.C.C. played without an occupation is still classified. The game is read
-    // the same way: the occupation's system, then the race's.
-    const system = (occ ?? race ?? cls).system;
+  // The occupation decides, and the race answers when there is none, so an
+  // R.C.C. played without an occupation is still classified. The game is read
+  // the same way: the occupation's system, then the race's.
+  const system = (occ ?? race ?? cls).system;
+  const byBackground = sdcBackgroundsFor(system);
+  if (byBackground) {
+    out.sdc_base = sdcForBackground(byBackground, background, out.sdc_base);
+  } else if (out.sdc_base == null) {
     const sdc = Object.hasOwn(CORE_SDC_BY_SYSTEM, system ?? '')
       ? CORE_SDC_BY_SYSTEM[system]
       : CORE_SDC[occ?.men_of_arms ?? race?.men_of_arms];
@@ -211,8 +218,8 @@ function withOccPenalty(cls, job) {
 }
 
 // `rcc` and `occ` are raw parsed classes, before any variant is applied.
-// `character` supplies class_variant, occ_class_variant, and the rolled psychic
-// tier; a plain object works, which is what the wizard passes mid-build.
+// `character` supplies class_variant, occ_class_variant, the rolled psychic
+// tier and the `bio` that holds an S.D.C. background; a plain object works, which is what the wizard passes mid-build.
 // `totem` is the character's `totems` row, resolved by the caller. Omitted, the
 // totem simply does not apply - the same contract `skillRows` has.
 //
@@ -246,8 +253,8 @@ export function composeClass({ rcc, occ = null, character = {}, skillRows = null
   const raceBased = applyAbilityPoolBases(race, character.abilities);
   const jobBased = job ? applyAbilityPoolBases(job, character.abilities) : null;
   const composed = applyTotem(applyMos(
-    withOccPenalty(withCorePools(jobBased ? combineClasses(raceBased, jobBased) : raceBased, jobBased, raceBased),
-      jobBased),
+    withOccPenalty(withCorePools(jobBased ? combineClasses(raceBased, jobBased) : raceBased, jobBased, raceBased,
+      character.bio?.[SDC_BACKGROUND_KEY]), jobBased),
     character.mos), totemRow);
 
   // Abilities are chosen FOR the character rather than contributed by either

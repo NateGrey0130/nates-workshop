@@ -153,6 +153,39 @@ export function classSlotNote(system, category) {
   return Object.hasOwn(DEFAULT_SLOT_LABELS, category || '') ? DEFAULT_SLOT_LABELS[category][1] : 'other classes';
 }
 
+// The games whose core S.D.C. roll is asked of the CHARACTER and not read off a
+// class. Beyond the Supernatural p.10: a military, police, detective or
+// athletic occupation or background rolls 3D6, everyone else 2D6. The player
+// answers on the wizard, and the answer is stored in the character's
+// `bio.sdc_background` (ruling of 2026-12-20, taken on the recommendation; not
+// taken: reading it out of the free-text occupation). `base` is the roll of
+// every answer that is not one of `options`, no answer included. Read by
+// js/compose.js, the wizard (app.js) and the sheet.
+export const SDC_BACKGROUND_KEY = 'sdc_background';
+export const SDC_BACKGROUNDS = {
+  'beyond-the-supernatural': {
+    base: '2D6', raised: '3D6',
+    options: [['military', 'Military'], ['police', 'Police'], ['detective', 'Detective'],
+      ['athletic', 'Athletic']],
+    none: ['other', 'None of these'],
+  },
+};
+
+export function sdcBackgroundsFor(system) {
+  return Object.hasOwn(SDC_BACKGROUNDS, system || '') ? SDC_BACKGROUNDS[system] : null;
+}
+
+// The core S.D.C. formula of a character in such a game. `stated` is what the
+// composed class carries. A raised background lifts a missing formula and the
+// game's own `base`, which is what an Educational Level that is no military
+// one states; the two military levels state 3D6 and keep it whatever is
+// answered, because the schooling is itself a military background. Any other
+// stated formula is the class's own and is left alone.
+export function sdcForBackground(rule, answer, stated = null) {
+  if (stated != null && stated !== rule.base) return stated;
+  return rule.options.some(([id]) => id === answer) ? rule.raised : rule.base;
+}
+
 export const CLASS_KEYS = [
   'id', 'name', 'system', 'source_book', 'category',
   'attribute_requirements', 'attribute_maximums', 'attribute_dice',

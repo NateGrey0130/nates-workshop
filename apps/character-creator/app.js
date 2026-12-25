@@ -27,7 +27,8 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
-import { systemAllows, gearOffered, classSlotLabel, classSlotNote } from './js/class-keys.js';
+import { systemAllows, gearOffered, classSlotLabel, classSlotNote, SDC_BACKGROUND_KEY,
+         sdcBackgroundsFor, sdcForBackground } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
          abilityOccOptions, abilityGroupCounts, abilityGroupIndexFor,
@@ -1405,6 +1406,7 @@ function renderRace() {
     ${variantPicker()}
     ${raceBriefing()}
     ${abilityPicker()}
+    ${S.rcc && !stepApplies(ST.OCCUPATION) ? sdcBackgroundPicker() : ''}
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="goStep(ST.SYSTEM)">&larr; Back</button>
   ${S.rcc && blocker ? `<span class="nav-why">${esc(blocker)}</span>` : ''}
@@ -1980,6 +1982,42 @@ function occPicker() {
   </div>`;
 }
 
+// The background that decides the S.D.C. roll, in a game that asks it
+// (SDC_BACKGROUNDS in js/class-keys.js: Beyond the Supernatural p.10). On the
+// Occupation step, or on the Race step for a class that never reaches it.
+// Never required: unanswered is the ordinary roll, and the line says which.
+function sdcBackgroundPicker() {
+  const rule = sdcBackgroundsFor(S.system);
+  if (!rule || S.cls?.mdc_base != null) return '';
+  const held = S.bio?.[SDC_BACKGROUND_KEY] || '';
+  // The class already says more than the ordinary roll, so no answer moves it.
+  const fixed = sdcForBackground(rule, null, S.cls?.sdc_base) !== rule.base
+    && !rule.options.some(([id]) => id === held);
+  return `<div class="panel-inset" id="sdc-background">
+    <h3><label for="sdc-background-pick">Occupation or background</label></h3>
+    <p class="muted small">A ${esc(rule.options.map(([, l]) => l.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1'))}
+      occupation or background rolls ${esc(rule.raised)} for S.D.C.; any other rolls ${esc(rule.base)}.</p>
+    <div class="rowline">
+      <select id="sdc-background-pick" onchange="pickSdcBackground(this.value)">
+        <option value="">&mdash; choose &mdash;</option>
+        ${[...rule.options, rule.none].map(([id, label]) =>
+          `<option value="${esc(id)}"${held === id ? ' selected' : ''}>${esc(label)}</option>`).join('')}
+      </select>
+    </div>
+    <p class="small">This character rolls <b>${esc(S.cls?.sdc_base ?? rule.base)}</b> for S.D.C.${
+      fixed ? ` <span class="muted">Its class already gives that roll.</span>` : ''}</p>
+  </div>`;
+}
+
+// The answer changes a pool formula, so it recomposes and clears the rolled
+// pools, as pickVariant does for a variant.
+function pickSdcBackground(id) {
+  if (id) S.bio[SDC_BACKGROUND_KEY] = id; else delete S.bio[SDC_BACKGROUND_KEY];
+  recompose();
+  clearRolledPools();
+  render();
+}
+
 // The last roll on the game's own table for this slot (js/rules.js
 // OCCUPATION_ROLLS), for display only and not part of the draft: what the
 // character holds is `S.occ`. It names its race, so a changed race drops it.
@@ -2400,7 +2438,7 @@ function pruneOrphanLevelPicks() {
 
 function recompose() {
   const character = { class_variant: S.variant, occ_class_variant: S.occVariant,
-    abilities: S.abilities, mos: S.mos, totem: S.totem };
+    abilities: S.abilities, mos: S.mos, totem: S.totem, bio: S.bio };
   // The race half alone, kept because its dice bonuses were rolled off it and
   // must not be re-rolled when an occupation arrives.
   S.raceCls = composeClass({ rcc: S.rcc, occ: null, character });
@@ -3168,6 +3206,7 @@ function renderOccupation() {
     <h2>${esc(classSlotLabel(S.system, 'occ', 'Occupation'))} <span class="muted small">— what ${esc(S.rcc?.name || 'this character')} trained as</span></h2>
     ${occPicker()}
     ${S.occ ? abilityPicker('occ') : ''}
+    ${sdcBackgroundPicker()}
     ${shortfallPanel(short)}
     ${rerollLog()}
   </div>
@@ -6725,7 +6764,7 @@ Object.assign(window, {
   doPsiRoll, skipPsiRoll, setPsiShape, setPsiCategory,
   rollBio, rollBioAll, setLongLived,
   rmEquip, addCatalog, addCustom, setBio, setDetail, save, startOver,
-  resumeDraft, dismissDraft, pickVariant, pickOccVariant, pickOcc, rollOcc, takeAbility, dropAbility, rollAbilityGroup,
+  resumeDraft, dismissDraft, pickVariant, pickOccVariant, pickOcc, rollOcc, pickSdcBackground, takeAbility, dropAbility, rollAbilityGroup,
   // The codex's ?class= link, when a draft was waiting.
   startOfferedClass, keepDraftOverClass,
   // The skill-program checkboxes are inline onchange handlers, so this is what

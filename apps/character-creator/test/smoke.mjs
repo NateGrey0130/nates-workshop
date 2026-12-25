@@ -124,7 +124,7 @@ const PARSER_EXPORTS = ['ABILITY_GRANTS','CLASS_TAGS','MAX_AUTHORED_TAGS','OCC_G
   'namedByOnly','needsOccupation','normName','normalizeAbilities','occAllowedForRace',
   'occPenaltyEligible','occPenaltyExemptWanted','occSkillPenalty','pairedSkillCounts',
   'parseClassMarkdown','parseYaml','psionicsTableLeftRolling','raceAllowedForOcc','relatedFloorStatus',
-  'relatedMinimums','rollAbilityTable','secondaryCategoriesFor','skillConditionalBonuses','skillGroupForPick','skillLevelNotes',
+  'relatedMinimums','rollAbilityTable','sdcBackgroundsFor','secondaryCategoriesFor','skillConditionalBonuses','skillGroupForPick','skillLevelNotes',
   'skillOptionName','suggestClassTags','sumBonusGroups','validateBonuses','validateMos','validateSkillEntries',
   'validateTotem'];
 {
@@ -603,6 +603,7 @@ import { run as namedProgramChecks } from './checks/named-programs.mjs';
 import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
+import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
 import { run as attributeChartChecks } from './checks/attribute-bonus-charts.mjs';
 // ---------- 1c2. Level-up skill grants ----------
 // occ_related_skills.schedule recorded these for a long time and nothing read
@@ -8055,6 +8056,7 @@ deadReignTableChecks();
 
 // Beyond the Supernatural's rolled Educational Level (p.27).
 occupationRollChecks();
+sdcBackgroundChecks();
 
 // ---------- 1c29. One place composes a class ----------
 // Three steps in a fixed order: variant, then race+occupation, then any rolled
