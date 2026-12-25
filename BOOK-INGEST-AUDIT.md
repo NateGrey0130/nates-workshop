@@ -10086,6 +10086,15 @@ attachments, and an arm with one option was refused as two.
 **Ongoing cost:** while declined, a Wired Agent's options are agreed at the
 table.
 
+**Widened 2026-12-25 to implants.** The same book (printed 72-73) sells five
+options for the On-Body Computer and four for any implant.
+`apps/character-creator/db/~866-ninjas-and-superspies-cyber-c.sql` stores each
+as an `(Implant)`, so a class capped on implants cannot buy one beside the
+implant it improves. The Gadgeteer (1 implant or 1 disguise, $150,000) is the
+sharpest case. `cyberAccountState` run with a fixture of that account, one
+item: an On-Body Computer alone passed, and with its Speech Synthesizer
+($86,000 in all) was refused as 2 implants. The proposal is unchanged.
+
 ### F228 - low - a skill taken once per type can be held once, so an Aliens Unlimited Galaxy Guide character cannot take Xeno-Biology for a second kind of alien
 
 Five of the 25 skills in
