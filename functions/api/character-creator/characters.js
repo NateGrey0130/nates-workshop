@@ -381,6 +381,9 @@ export async function createCharacter(env, request, email, b, { kind = 'pc', ban
     // powers a chosen ability legitimately grants would read as over-allowance
     // and a Super-Tough M.D.C. roll as out of range.
     abilities: b.abilities || [], mos, totem,
+    // And the background that picks the S.D.C. roll in a game that asks one,
+    // or a 3D6 roll would be judged against 2D6 and refused.
+    bio: b.bio && typeof b.bio === 'object' ? b.bio : {},
   }, { loads });
   // A race may bar an occupation outright: a dwarf takes no magic O.C.C., a
   // kobold no knight or palladin. The wizard disables those options, and a

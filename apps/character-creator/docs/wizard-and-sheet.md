@@ -346,6 +346,17 @@ it lands on, and the list still picks any level by hand. The bands are
 shows no button. Heroes Unlimited has none on purpose. A result the character's
 class may not take is shown with its reason and not taken.
 
+## S.D.C. can be asked of the character
+
+Beyond the Supernatural rolls S.D.C. by background, not class (printed 10), so
+its Occupation step asks *"Occupation or background"*. A class that skips that
+step is asked on the Race step. The answer is `bio.sdc_background`; changing it
+in the wizard clears the rolled pools. Leaving it unanswered does not block, and
+rolls the ordinary 2D6. The sheet carries the answer as a picker in the Bio
+block, where changing it re-rolls nothing. The table is `SDC_BACKGROUNDS` in
+`js/class-keys.js`; a game with no entry is not asked. An NPC the G.M. generates
+is not asked either: it rolls its education's formula, or 2D6.
+
 ## A held spell is headed by its tradition
 
 The sheet's power list heads general invocations *"Spells - Level N"*, as it

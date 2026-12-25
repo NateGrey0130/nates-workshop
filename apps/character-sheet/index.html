@@ -71,8 +71,8 @@
      for its Roll d100 (BOOK-INGEST-AUDIT F145). -->
 <script>
   globalThis.skillCatsReady = import('/apps/character-creator/js/parser.js')
-    .then(({ categoryAllows, categoryLabel, classSlotLabel, abilityRollBands, abilityRollMatches }) => {
-      globalThis.skillCats = { categoryAllows, categoryLabel, classSlotLabel };
+    .then(({ categoryAllows, categoryLabel, classSlotLabel, sdcBackgroundsFor, abilityRollBands, abilityRollMatches }) => {
+      globalThis.skillCats = { categoryAllows, categoryLabel, classSlotLabel, sdcBackgroundsFor };
       globalThis.abilityRoll = { abilityRollBands, abilityRollMatches };
     });
 </script>

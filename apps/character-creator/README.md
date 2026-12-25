@@ -866,6 +866,14 @@ arms. Smoke and regression both fail on such a class, so adding one forces the
 decision instead of hiding it. A class that prints its own formula needs no
 line.
 
+**Two games do not read that line.** Dead Reign rolls one flat formula for every
+O.C.C. (`CORE_SDC_BY_SYSTEM` in `js/compose.js`). Beyond the Supernatural asks
+the character: a military, police, detective or athletic background rolls 3D6 and
+any other 2D6 (p.10). The wizard asks it on the Occupation step, or on the Race
+step for a class that takes no education, and stores the answer in
+`bio.sdc_background`. A military Educational Level states 3D6 and keeps it
+whatever is answered. The rule is `SDC_BACKGROUNDS` in `js/class-keys.js`.
+
 Characters already saved without pools were repaired by
 [`db/backfill-core-pools.sql`](db/backfill-core-pools.sql), which rolls them
 the way the wizard would have at creation. It skips M.D.C. beings, anyone
