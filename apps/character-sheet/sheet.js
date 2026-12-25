@@ -391,7 +391,29 @@ function fieldErr(fieldId, text) {
 // offers. A repeated pick shows what the second one bought — the books give a
 // second take a different meaning rather than a doubled one.
 function abilitiesTaken(cls) {
-  return `${totemBlockHtml(cls)}<div id="powers-block">${powersHtml(cls)}</div>`;
+  return `${totemBlockHtml(cls)}<div id="powers-block">${powersHtml(cls)}</div>${ppePurchasesHtml(C.data, cls)}`;
+}
+
+// What the character bought with P.P.E. at creation (BTS pp.50-74, the class's
+// `ppe_purchases`). A power and an ability carry the price paid (`ppe_paid`) and
+// a skill the percentage bought (`ppe_bonus`). I.S.P. and saves were added to
+// their own numbers and are stored nowhere else, so they are covered by the
+// total rather than listed. '' for every character that bought nothing.
+function ppePurchasesHtml(c, cls) {
+  const paid = [...(Array.isArray(c?.powers) ? c.powers : []), ...(Array.isArray(c?.abilities) ? c.abilities : [])]
+    .filter((p) => p && Number.isFinite(p.ppe_paid));
+  const steps = (Array.isArray(c?.skills) ? c.skills : []).filter((s) => s && Number.isFinite(s.ppe_bonus) && s.ppe_bonus);
+  const spent = Number(c?.ppe_base_spent) || 0;
+  if (!paid.length && !steps.length && !(cls?.ppe_purchases && spent)) return '';
+  const rest = spent - paid.reduce((n, p) => n + p.ppe_paid, 0);
+  return `<h2 class="sub-h">Bought with P.P.E.</h2>
+    <p class="small"><b>${spent}</b> P.P.E. spent from the permanent base.</p>
+    <ul style="margin-left:18px">
+      ${paid.map((p) => `<li>${escHtml(p.name)} <span class="muted small">— ${escHtml(p.ppe_paid)} P.P.E.</span></li>`).join('')}
+      ${steps.map((s) => `<li>${escHtml(s.name)} <span class="muted small">— +${escHtml(s.ppe_bonus)}%</span></li>`).join('')}
+      ${rest > 0 ? `<li class="muted small">${rest} P.P.E. went on skill percentages, I.S.P. or saving throws, or was burned since;
+        those numbers already include it.</li>` : ''}
+    </ul>`;
 }
 
 // The chosen totem animal (BOOK-INGEST-AUDIT.md F56): what its bonuses could not
@@ -475,12 +497,15 @@ function powersHtml(cls) {
   const w = C.canWrite;
   if (!taken.length && !w) return '';
   // Collapsed by name, so a power taken twice is one line saying so.
+  // One bought with P.P.E. may be a name on the class's price list and nothing
+  // more, so a missing definition is not an error there.
+  const bought = new Set((C.data?.abilities || []).filter((a) => a?.purchased).map((a) => a.name));
   const seen = new Map();
   for (const a of taken) if (!seen.has(a.name) || a.times > seen.get(a.name).times) seen.set(a.name, a);
   const rows = [...seen.values()].map((a) => `<li>
     <b>${escHtml(a.name)}</b>${a.times > 1 ? ` <span class="tag">taken ${a.times}&times;</span>` : ''}
     ${a.gm ? ' <span class="tag gm">G.M.</span>' : ''}
-    ${a.granted === false ? ' <span class="err small">no definition found</span>' : ''}
+    ${a.granted === false && !bought.has(a.name) ? ' <span class="err small">no definition found</span>' : ''}
     ${w && a.gm ? `<button class="btn btn-sm btn-ghost noprint" onclick="removeGmPower('${escJs(a.name)}')">Remove</button>` : ''}
     ${a.description ? `<div class="muted small">${escHtml(a.description)}</div>` : ''}
     ${a.on_repeat ? `<div class="small"><b>Twice:</b> ${escHtml(a.on_repeat)}</div>` : ''}
@@ -2615,7 +2640,7 @@ function render() {
         <th>Skill</th><th class="num">+%/Lvl</th><th class="num">%</th>
       </tr></thead>
       <tbody>${list.map((s) => `<tr class="skill-row">
-        <td>${escHtml(s.name)}${codexLink('skills', s.name, s.name)}${s.iq_bonus ? ` <span class="note-inline" title="Includes a one-time +${escHtml(s.iq_bonus)}% from I.Q.">+${escHtml(s.iq_bonus)} I.Q.</span>` : ''}</td>
+        <td>${escHtml(s.name)}${codexLink('skills', s.name, s.name)}${s.iq_bonus ? ` <span class="note-inline" title="Includes a one-time +${escHtml(s.iq_bonus)}% from I.Q.">+${escHtml(s.iq_bonus)} I.Q.</span>` : ''}${s.ppe_bonus ? ` <span class="note-inline" title="Includes +${escHtml(s.ppe_bonus)}% bought with P.P.E. at creation">+${escHtml(s.ppe_bonus)} P.P.E.</span>` : ''}</td>
         <td class="num">${s.per_level ? '+' + escHtml(s.per_level) : '—'}</td>
         <td class="num pct">${s.pct ? escHtml(s.pct) + '%' : '—'}${s.pct ? rollBtn({ name: s.name, pct: s.pct }) : ''}</td>
       </tr>${s.note ? `<tr class="skill-note"><td colspan="3">

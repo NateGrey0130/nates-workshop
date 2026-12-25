@@ -118,6 +118,9 @@ export function freshState() {
     // entry's `pool` and `copy`. null until rolled; [] for a class that grows
     // none. Saved in a draft, so a resumed build sends the roll it held.
     bioE: null,
+    // What the P.P.E. buys on the Purchases step, as the create request sends it:
+    // [{ kind, name, count, skill? }], no prices (js/ppe-purchases.js).
+    ppePurchases: [],
     // A character may start above level 1. Everything the levels earn is resolved
     // on the Advancement step, which exists only while this is above 1.
     level: 1,
@@ -204,7 +207,7 @@ export const BUILD_KEYS = [
   'totemAttrBonuses', 'totemRolledBonuses', 'minRerolls', 'level', 'levelPools', 'levelSpells',
   'levelPsi', 'levelPicks', 'spellGroups', 'psiGroups', 'supers', 'superGroups', 'levelSupers',
   'talents', 'talentGroups', 'levelTalents', 'morphus', 'startShape', 'penaltyExempt', 'martialArts',
-  'martialPowers', 'bioE',
+  'martialPowers', 'bioE', 'ppePurchases',
 ];
 
 // Saved in a draft and KEPT across a class change: where the player is and
