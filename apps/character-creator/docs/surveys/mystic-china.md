@@ -484,7 +484,7 @@ China 1 and 2 stored no Chi Magic and no mudra; the only spells citing them
 are China 1's 24 demonic curses. `markdown LIKE '%Mudra%'` over live classes
 returns nothing. Mudra were run both bare and as `Mudra: <name>`: 0 matches.
 
-**In since 2026-12-25 (`~862`):** the 24 Chi spells of levels 1-3, eight at
+**In since 2026-12-25 (`~867`):** the 24 Chi spells of levels 1-3, eight at
 each level (printed 72-79): 19 general (`chi-magic`), 3 geomantic
 (`chi-geomantic`) and 2 Living Chi (`chi-living`). Each P.P.E. cost agrees
 between the list by level (71) and the spell's own block. The gaps above are
@@ -667,7 +667,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/mystic-china-form-reprints-b` | `~823`: a `variant_note` on 7 Ninjas & Superspies `martial_art_forms` rows, Mien-Ch'uan to Tien-Hsueh (190-192, 196-200), the last of the 15 reprints; no row added and no figure changed; applied `--remote` before the merge; no finding filed |
 | 2026-12-24 | `pal/data/mystic-china-powers-adv-atemi-chi` | `~846`: 17 `martial_art_powers` rows, the first of this book: Advanced Atemi 7 (150-152) and Advanced Chi Mastery 10 (153-156), 17 of its 39; applied `--remote` before the merge; finding F222 filed, F211 extended |
 | 2026-12-25 | `pal/data/mystic-china-powers-demon-kata-tech-zen` | `~852`: 22 `martial_art_powers` rows, the last of this book's 39: Demon Hunter Body Hardening 7 (156-157), Chi Katas 6 (157-159), Techniques 6 (159-161) and Zenjoriki 3 (161-163); `~853`: a `variant_note` on the Ninjas & Superspies Mind Walk row, no figure changed; both applied `--remote` before the merge; no finding filed, F212 extended |
-| 2026-12-25 | `pal/data/mystic-china-chi-spells-1-3` | `~862`: 24 `spells` rows, the first Chi Magic: levels 1-3, eight at each (72-79), 24 of this book's 86; catalog `spells` citing this book 0 to 24; applied `--remote` before the merge; finding F230 filed |
+| 2026-12-25 | `pal/data/mystic-china-chi-spells-1-3` | `~867`: 24 `spells` rows, the first Chi Magic: levels 1-3, eight at each (72-79), 24 of this book's 86; catalog `spells` citing this book 0 to 24; applied `--remote` before the merge; finding F230 filed |
 
 ### What remains
 

@@ -10165,7 +10165,7 @@ Chi for as long as they last. The two conversions also move points from one pool
 to the other.
 
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
-`apps/character-creator/db/~862-mystic-china-chi-spells-1-3.sql` writes the Chi in
+`apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
 the description (Nate, 2026-12-20). A character can hold a Chi pool
 (`chi_current`), but the sheet's use button takes one cost from one pool:
 `usePower` in `apps/character-sheet/sheet.js` writes only the pool that
