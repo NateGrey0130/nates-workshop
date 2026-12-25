@@ -653,6 +653,14 @@ grants are; only the two builders had to move.
   had: a named list bounds the starting spell pick and replaces the spell-level
   cap outright. A LEVEL-UP schedule entry may keep its cap beside its list by
   stating `spell_levels` (`BOOK-INGEST-AUDIT.md` F61); a starting group may not.
+- `magic.spells_starting_dice` is a starting pick that is ROLLED (Beyond the
+  Supernatural pp.99-100): one group per spell level it names, then one for the
+  invocations known as both spell and ritual. `js/starting-invocations.js` owns
+  it. The wizard rolls once and keeps the roll in the draft; the create request
+  sends it as `spell_rolls`, and the server refuses a number the dice cannot make
+  and counts the picks against the rest. The roll is not stored, so the character
+  audit judges against the most the dice allow. What is stored is `form` on each
+  spell (`spell`, `ritual` or `both`), which the review step and the sheet print.
 - The wizard keeps writing a single group into the flat `S.spells` / `S.psi` it
   always used, so no saved draft changes shape; only a class that splits its
   pick writes into the per-group `S.spellGroups` / `S.psiGroups`, keyed by group

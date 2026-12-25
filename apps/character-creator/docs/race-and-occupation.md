@@ -540,6 +540,7 @@ character casts.
 | `spells` | **unioned**, deduplicated by name |
 | `spell_levels_allowed` | **unioned** and sorted |
 | `spells_starting`, `spells_per_level` | the **higher** of the two |
+| `spells_starting_dice` | the occupation's where it states it, the race's otherwise; the dice **replace** a counted start from either side, never add to it |
 | anything else | the occupation's where it states it, the race's otherwise |
 
 Before the merge the occupation won all 234 pairs **outright, with no comparison

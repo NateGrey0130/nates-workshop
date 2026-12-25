@@ -600,6 +600,26 @@ the cap on which spell levels a per-level grant may pick from —
 above your own level"*. **`spells_per_level_from`** is the single list form of
 `spell_lists`.
 
+**`spells_starting_dice`** is a starting pick the book ROLLS per spell level,
+each invocation known as a spell or as a ritual, with some known as both
+(Beyond the Supernatural pp.99-100):
+
+```yaml
+magic:
+  type: "arcane"
+  spells_starting_dice:
+    levels: { 1: "1d6", 2: "1d6", 4: "1d4" }  # picks of each spell level
+    both: "4d6"                               # optional: more, known as both
+    both_levels: [1, 2, 4]                    # optional: where those come from; omitted, the levels above
+  spells_per_level: 0
+```
+
+- It needs `spells_per_level: 0` and refuses `spells_schedule`,
+  `spells_starting`, `spells_starting_groups` and `spells_from` beside it. Each,
+  like dice nothing can read, is a parse ERROR.
+- In a pairing the dice replace a race's counted start.
+- The NPC generator refuses the class.
+
 **`spell_traditions_allowed`** (since `BOOK-INGEST-AUDIT` F57, migration 055)
 names the spell traditions a LEVEL-GATED pick may reach - `["ocean"]`,
 `["cloud"]`. Every spell carries `spells.tradition` - `warlock`, `ocean`,

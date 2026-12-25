@@ -20,6 +20,7 @@ import { appDir, repoRoot, check, section, wantSection, appPath } from '../harne
 import { fixedFormulaValue } from '../../js/dice.js';
 import { parseClassMarkdown, needsOccupation, occAllowedForRace } from '../../js/parser.js';
 import { GAME_SYSTEMS, classSlotLabel, classSlotNote } from '../../js/class-keys.js';
+import { FORM_LABELS } from '../../js/starting-invocations.js';
 import { buildProposal, spellTraditionAllowed, spellTraditionsAllowed } from '../../js/leveling.js';
 
 // Every @media print block's body, brace-matched and concatenated.
@@ -3039,10 +3040,11 @@ export async function run() {
     let start = null;
     const wizard = bodies.every(Boolean) ? new Function('S', 'esc', 'REVIEW_COLUMN', 'SpellTraditions',
       'startingPicksFor', 'misfiledSpellNote', 'tieredStartHtml', 'spellGroupRows', 'spellTraditionAllowed',
+      'FORM_LABELS',
       bodies.map((b) => b + '\n}').join('\n')
         + '\nreturn { reviewSpellSections, startingSpellHtml };')(
       S, (x) => String(x ?? ''), 20, T, () => start, () => '',
-      (groups, o) => o.head(0), () => '', () => true) : null;
+      (groups, o) => o.head(0), () => '', () => true, FORM_LABELS) : null;
     const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&mdash;/g, '—').replace(/&middot;/g, '·')
       .replace(/\s+/g, ' ').trim();
     const heads = (html) => [...html.matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => text(m[1]));
@@ -3093,6 +3095,14 @@ export async function run() {
         && /Ritual: Old Rite <span class="muted">L0 · 5 P.P.E.<\/span>/.test(mixed)
         && /Air: Cloud of Steam <span class="muted">L1 · 4 P.P.E.<\/span>/.test(mixed)
         && /Circle of Power <span class="muted">10 P.P.E.<\/span>/.test(mixed), text(mixed));
+
+    // BTS p.99: a rolled invocation says how it is known (checks/starting-invocations.mjs).
+    const formed = wizard ? wizard.reviewSpellSections(['ritual', 'both', undefined].map((form, i) => (
+      { type: 'spell', name: `T ${i}`, level: 1, cost: 2, form }))) : '';
+    check('and a spell known in a form says which, beside its cost',
+      /T 0 <span class="muted">L1 · 2 P.P.E. · ritual<\/span>/.test(formed)
+        && /T 1 <span class="muted">L1 · 2 P.P.E. · spell and ritual<\/span>/.test(formed)
+        && /T 2 <span class="muted">L1 · 2 P.P.E.<\/span>/.test(formed), text(formed));
 
     // The codex. Every fold is opened so the families inside the ward fold
     // are drawn too: they count by the same noun as their tradition.

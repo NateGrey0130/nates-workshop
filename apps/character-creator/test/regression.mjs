@@ -3035,6 +3035,66 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('and the P.P.E. purchase fixtures are unpublished again', ppCleaned.status === 0, cleanErr(ppCleaned.stderr || ''));
 }
 
+// ── Starting invocations that are rolled (plan sys-17 row 13; BTS pp.99-100) ──
+//
+// A class's `magic.spells_starting_dice` rolls the picks per spell level
+// (js/starting-invocations.js). The request sends what came up in `spell_rolls`
+// and a `form` on each spell. The endpoint judges both and stores the form only.
+{
+  const BTS = 'beyond-the-supernatural';
+  const siMd = (id, magic) => ['---', `id: ${id}`, `name: ${id}`, `system: ${BTS}`, 'source_book: fixture',
+    'category: occ', 'tags: []', 'ppe_base: "2d6+20"', 'skills:', '  occ_skills:', '    - { name: "Computer Operation", bonus: 0 }',
+    'magic:', '  type: "arcane"', ...magic, '  spells_per_level: 0',
+    '---', '', '## Lore', '', 'A regression fixture.', ''].join('\n');
+  const siFixture = join(state, 'starting-invocations-fixture.sql');
+  writeFileSync(siFixture, [
+    ['si-rolled', ['  spells_starting_dice: { levels: { 1: "1d4", 2: "1d4" }, both: "1d4" }']],
+    ['si-counted', ['  spells_starting: 2', '  spell_levels_allowed: [1, 2]']],
+  ].map(([id, magic]) => 'INSERT INTO imported_classes (class_id, name, system, status, markdown, created_by, created_at) '
+    + `VALUES ('${id}', '${id}', '${BTS}', 'published', '${siMd(id, magic).replace(/'/g, "''")}', 'regression', datetime('now'));\n`).join(''), 'utf8');
+  const siSeeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', siFixture]);
+  check('the two starting-invocation fixture classes are seeded', siSeeded.status === 0,
+    cleanErr(siSeeded.stderr || siSeeded.stdout || ''));
+  const siCamp = await api('POST', '/campaigns', { name: 'Regression Starting Invocations', system: BTS });
+  const siSpell = (name, level, form) => ({ type: 'spell', name, level, cost: 1, ...(form ? { form } : {}) });
+  const siPicks = [siSpell('Blinding Flash', 1, 'spell'), siSpell('Globe of Daylight', 1, 'ritual'),
+    siSpell('Climb', 2, 'spell'), siSpell('Sense Magic', 1, 'both')];
+  const siRoll = { levels: { 1: 2, 2: 1 }, both: 1 };
+  const siMake = (classId, powers, more = {}) => api('POST', '/characters', {
+    campaign_id: siCamp.body?.id ?? siCamp.body?.campaign?.id, name: 'Caster', class_id: classId,
+    attributes: attrs, skills: [{ name: 'Computer Operation', type: 'occ', pct: 40, per_level: 5 }], abilities: [],
+    powers, pools: { hp: 20, sdc: 20, ppe: 30 }, ...more });
+  const siForms = async (r) => JSON.stringify(((await api('GET', `/characters/${r.body?.id}`)).body?.character?.powers || [])
+    .map((p) => [p.name, p.form]));
+
+  const siGood = await siMake('si-rolled', siPicks, { spell_rolls: siRoll });
+  check('a character who rolled its starting invocations is created', siGood.status === 201, JSON.stringify(siGood.body).slice(0, 400));
+  const siStored = await siForms(siGood);
+  check('and each is stored in the form it is known in',
+    siStored === JSON.stringify(siPicks.map((p) => [p.name, p.form])), siStored);
+
+  for (const [why, rule, powers, spellRolls] of [
+    ['a roll the dice cannot make', 'spell_rolls', siPicks, { ...siRoll, both: 5 }],
+    ['no roll at all', 'spell_rolls', siPicks, undefined],
+    ['more of a spell level than was rolled', 'spell_level_count', siPicks, { ...siRoll, levels: { 1: 1, 2: 2 } }],
+    ['an invocation with no form', 'spell_form', [siSpell('Blinding Flash', 1), ...siPicks.slice(1)], siRoll],
+  ]) {
+    const r = await siMake('si-rolled', powers, spellRolls ? { spell_rolls: spellRolls } : {});
+    check(`the create endpoint refuses ${why} (${rule})`,
+      r.status === 422 && (r.body?.violations || []).some((v) => v.rule === rule), JSON.stringify(r.body).slice(0, 400));
+  }
+
+  const siCounted = await siMake('si-counted', [siSpell('Blinding Flash', 1), siSpell('Climb', 2)]);
+  const siPlain = await siForms(siCounted);
+  check('a caster whose picks are counted stores no form', siCounted.status === 201
+    && siPlain === '[["Blinding Flash",null],["Climb",null]]' , JSON.stringify([siCounted.body, siPlain]).slice(0, 400));
+
+  const siClean = join(state, 'starting-invocations-clean.sql');
+  writeFileSync(siClean, "UPDATE imported_classes SET status = 'draft' WHERE class_id IN ('si-rolled', 'si-counted');\n", 'utf8');
+  const siCleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', siClean]);
+  check('and the starting-invocation fixtures are unpublished again', siCleaned.status === 0, cleanErr(siCleaned.stderr || ''));
+}
+
 // ── A second body: the Facade and the Morphus (BOOK-INGEST-AUDIT F74) ──
 //
 // Nightbane survey D5. A fixture class states a `second_form`; a character is
