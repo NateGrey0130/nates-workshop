@@ -8607,6 +8607,12 @@ Their 21 rows, in
 `apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`,
 are held the same way.
 
+**Extended again 2026-12-25:** the same book's Alien Shape Table II (printed
+72-73) is the same choice in place of the core Alien Shape table (printed 69).
+Its 13 rows, in
+`apps/character-creator/db/~894-nightbane-survival-guide-morphus-alien.sql`,
+are held the same way.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -10015,6 +10021,13 @@ wrong for a character today: no stored row routes to the Disproportion or
 Fantasy table yet. The New Appearance and New Characteristics tables (printed
 70-71), still to be imported, do.
 
+**Extended 2026-12-25:** Heroic Proportions, on the same book's Angelic table
+(printed 74), lowers the Horror Factor by 1D4. It is described the same way as
+Wee Folk in
+`apps/character-creator/db/~894-nightbane-survival-guide-morphus-alien.sql`,
+and its -1D4 moves into the column with Wee Folk's if this is taken. No stored
+row routes to that table yet; the New Appearance table does.
+
 **Proposal:** let `horrorAdded` take a signed whole number and signed dice, as
 `isSignedDiceBonus` already does for the `bonuses` block; let `horrorPart`
 print the sign it is given; let the column's field accept signed dice, and then
@@ -10184,6 +10197,11 @@ Living Gas Cloud only controls a cloud already paid for.
 `apps/character-creator/db/~886-mystic-china-chi-spells-4-7.sql` writes them the
 same way.
 
+Of the 21 at levels 8-11 (printed 86-93), four more do: Evoke Animus of
+Elemental Wood, Fire, Metal and Earth each invest as much Chi as the caster
+wants. `apps/character-creator/db/~893-mystic-china-chi-spells-8-11.sql` writes
+them the same way.
+
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
 the description (Nate, 2026-12-20). A character can hold a Chi pool
@@ -10307,6 +10325,13 @@ Percentage cuts to Spd are described the same way in the core Morphus script and
 this book's earlier ones. What is new here is a cut to S.D.C., I.Q., P.S. and
 P.P., which the sheet totals and rolls against. Nothing is wrong for a character
 today: no stored row routes to the Victim table yet.
+
+**Extended 2026-12-25:** three entries on the same book's Alien Shape II and
+Angelic tables (printed 72-74) do the same: No Bones loses 20% of his P.S. and
+Spd, Baggy Flaps of Skin 30% of his P.B. and 10% of his Spd, and Noble Bearing
+10% of his Spd. Each cut is in the description in
+`apps/character-creator/db/~894-nightbane-survival-guide-morphus-alien.sql`.
+No stored row routes to either table yet.
 
 **Proposal:** none to build now. If wanted, a `percent` group beside
 `attributes` and `pools`, applied after the sums. Whether the cut is taken

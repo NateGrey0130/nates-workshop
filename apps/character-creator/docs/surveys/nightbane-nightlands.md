@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 39 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, the Warcamp's three leaders, the two of Mu-Talan and the three of the Atlantis Foundation) and the first 3 creatures; 6 NPC blocks and 16 creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 39 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, the Warcamp's three leaders, the two of Mu-Talan and the three of the Atlantis Foundation) and the first 10 creatures; 6 NPC blocks and 9 creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 39, creatures 3
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 39, creatures 10
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -236,6 +236,21 @@ Four facts from the Mu-Talan, Atlantis Foundation and minions batch (printed
   O'Riley and McDougall. Xateca prints no attacks per melee either, so his
   `combat` is empty. Only Albert Vraj prints hand to hand damage.
 
+Four facts from the denizens batch (printed 112-120), none an app gap
+(2026-12-25):
+
+- **The Shadow Scorpion's stinger is printed twice**: 3D6 in its own paragraph
+  (112) and 4D6 on the Damage line (113). The attack stores 4D6, and its note
+  gives both.
+- **The Shadow Scorpion's Darkblade pole arm prints 5D6** (113). The attack
+  stores the list's 6D6 (78), as the table under *Rules it adds or changes*
+  rules, and its note gives the printed figure.
+- **The Slitherers' save vs magic and psionics is printed as "44"** (117) and
+  read as +4, as with Kilroy Dietz and Lady Niara. The `bonuses_note` says so.
+- **The Giant Scorpion's enemies include "King Crabs"** (116), a creature the
+  book does not otherwise name; most likely the Emperor Crab. The row keeps the
+  printed name and says so.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -336,6 +351,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-nightlands-cities-c` | 6 `nightbane` notable NPCs with 23 attacks (`~871-`): Burger-Face, Falcon Red, Colonel Hugh Forrest, The Eliminator and Xavier Flint of Typhoon, and Robert the Norman of Jagged Tooth (printed 79-88); notable NPCs citing this book 24 to 30; applied `--remote` before the merge. Production held none of them. Walker Dark is introduced on 88 but his block is on 89, so he goes in with the next batch. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-towns-a` | 4 `nightbane` notable NPCs with 24 attacks (`~883-`): Walker Dark of Jagged Tooth, and Harry Wolfe, White Eagle and Ursus the Titan of the Warcamp (printed 88-97; 98 is the history of Mu-Talan, with no block); notable NPCs citing this book 30 to 34; applied `--remote` before the merge. Production held none of them. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-towns-b` | 5 `nightbane` notable NPCs with 3 attacks (`~889-`): Xateca and Albert Vraj of Mu-Talan, and Richard Henessy, Dr. Daniel O'Riley and Capt. Angus McDougall of the Atlantis Foundation (printed 101-105); and 3 `nightbane` creatures with 7 attacks: Flesh Lamprey, Great Hound and Living Chariot (107-111); notable NPCs citing this book 34 to 39, creatures 0 to 3; applied `--remote` before the merge. Production held none of the five people. It held the three creatures only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. No app gap was found |
+| 2026-12-25 | `pal/data/nightbane-nightlands-denizens` | 7 `nightbane` creatures with 20 attacks (`~890-`): Shadow Scorpion, Skinners, Giant Scorpion, Gauntsteed, Slitherers, Trappers and Emperor Crab (printed 112-120), and 6 `creature_locations` rows for the Slitherers and the Emperor Crab (`~891-`, which must sort after `~890-`); creatures citing this book 3 to 10; applied `--remote` before the merge. Production held all seven only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. The Shadow Warlock (113-114) went in as a class, and the Hell Riders (120-121) print no creature block. No app gap was found |
 
 ### What remains
 
