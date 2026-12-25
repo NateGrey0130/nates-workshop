@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and the 14 Earth-animal familiars (46-49) are in production; the other creatures, the gear and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
+**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) are in production; the 4 adventure creatures, the gear and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
 
-**Rows citing this book:** classes 5, creatures 14, gear 9, skills 3, spells 80
+**Rows citing this book:** classes 5, creatures 19, gear 9, skills 3, spells 80
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -220,6 +220,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-cls-a` | `add-nb-acolyte-class`, `add-nb-channeller-class` and `add-nb-cybermage-class`: three O.C.C.s with the 152 ladders, and six gear stubs (television, stereo/CD player, pocket calculator, wristwatch, workshop tools, electrical and mechanical components). Applied `--remote` before the merge. Filed `F220` |
 | 2026-12-24 | `pal/data/nightbane-through-the-glass-darkly-cls-b` | `add-nb-fleshsculptor-class` and `add-nb-mirrormage-class`: two O.C.C.s with the 152 ladders, and three gear stubs (sculpting tools, books, collection of mirrors, lenses and crystals); classes 3 to 5, gear 6 to 9. `fix-nb-mystic-sorcerer-glass-darkly`: the Mystic's picks from 4th level reach this book's 78 chapter spells, and `nb-mystic` and `nb-sorcerer` record the 152 ladders. Applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-a` | `~861`: the 14 Earth-animal familiars (46-49) as `nightbane` creatures of category `animal`, with 23 attacks; creatures 0 to 14. Applied `--remote` before the merge. Left for the next batch: the 5 Nightlands familiars (49-53) |
+| 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-b` | `~865`: the 5 Nightlands familiars (50-53): Scuttlers, Nightlands Scorpions Diabolic, The Beautiful People, Night-Gnomes and Vfrawk, as `nightbane` creatures with 4 attacks; creatures 14 to 19. Applied `--remote` before the merge. The familiars are complete |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -362,6 +363,18 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **Wolf, leopard and mountain lion** keep their rows for other systems
   untouched. The Dog (dead-reign) is one figure for every breed, so it is
   neither the Guard Dog nor the Terrier of this book.
+
+### Figures the Nightlands-familiar batch recorded, for a later ruling
+
+- **Night-Gnomes** (52) print "44 to save vs possession"; it is read as +4, the
+  same misprint as the Eagle's and the Gray Wolf's.
+- **Vfrawk** (53) hit points are P.E. plus 1D4 per level at the fixed 12th
+  level, which averages 33 or 34; the page calls 42 typical. The row holds the
+  dice and its pools note names the 42.
+- **"Nemtar"** (50, 51), the experience table named for the Scuttlers and the
+  Beautiful People, is read as the core book's Namtar.
+- **The Beautiful People and Night-Gnomes** (51, 52) print a Hand to Hand skill
+  and no number of attacks, so none is stored.
 
 ### What remains
 
