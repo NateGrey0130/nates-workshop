@@ -1,6 +1,6 @@
 # Dead Reign Sourcebook 4: Fear the Reaper — survey
 
-**Status:** `importing` — the eleven civilian boats and vehicles and the motorcycle helmet (2026-12-21) and the Terror Zombie (2026-12-22) are in; the eight specializations follow, and four of the five p.44 swim speeds wait for the core book's zombies. System `dead-reign`. (surveyed 2026-12-20)
+**Status:** `imported` — 11 vehicles, 1 gear row (the motorcycle helmet), 1 creature (the Terror Zombie) and the eight specializations, as variants of the core Reaper. What was left out is under *What was not imported*; four swim speeds are still owed. System `dead-reign`. (2026-12-25)
 
 **Rows citing this book:** creatures 1, gear 1, vehicles 11
 
@@ -272,12 +272,17 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
 1. A class option that **replaces** a skill block: the Road Reaper
    Specializations (p.26-27) swap out the Reaper's Elective Skills for a
    five-line package with either/or picks; the M.O.S./occupation mechanism the
-   core survey names adds rather than replaces.
+   core survey names adds rather than replaces. **Not filed (2026-12-25):** a
+   variant with `related_skills_count: 0` and `skills_additional` does it.
 2. A duplicate skill granted by a package takes its bonus again rather than
-   being lost (p.26); the skill merge has no such rule.
+   being lost (p.26); the skill merge has no such rule. **2026-12-25:** a named
+   grant is stored at the sum of both bonuses. An either/or line that offers a
+   held skill cannot be a pick group: the existing `BOOK-INGEST-AUDIT.md` F202,
+   which now names this class as its second case.
 3. The Personality table (p.23-24) grants attribute and combat bonuses from a
    roll: an optional creation table with real bonuses, beside the core book's
-   Special Aptitude Bonuses.
+   Special Aptitude Bonuses. **Filed 2026-12-25:** `BOOK-INGEST-AUDIT.md` F229.
+   It needs data, not the code the *Rules* table above says.
 4. Creatures with a variable number of heads and limbs and S.D.C. by location
    (Terror Zombie, p.47-48): the `creatures` table has one `sdc` column.
    **Not filed (2026-12-22):** `creature_locations` (migration 095) holds the
@@ -293,7 +298,8 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
    `mdc_note` when `mdc` is NULL, so the rows lose nothing a reader needs (the
    same ruling as the CAI-V50 claws in `BOOK-INGEST-AUDIT.md`).
 6. Munitions Expert, a core Dead Reign skill this book names (p.27), is not in
-   the catalog; it belongs to the core book's skill import.
+   the catalog; it belongs to the core book's skill import. **In the catalog by
+   2026-12-25:** the Gun Hobbyist offers it.
 
 ## Ledger
 
@@ -302,13 +308,15 @@ For `BOOK-INGEST-AUDIT.md` (not edited by this survey):
 | 2026-12-20 | `pal/docs/dead-reign-survey` | survey written; nothing imported |
 | 2026-12-21 | `pal/data/dead-reign-fear-the-reaper-vehicles` | 11 vehicles (Scooter/Moped and Snowmobile p.40; nine boats p.43-44) with 3 `vehicle_locations` rows carrying the rolled S.D.C. of the Cabin Cruiser, Small Sailboat and Large Sailboat/Yacht (`~699-`), and 1 gear row, the Motorcycle Helmet p.41 (`~700-`); vehicles +11, gear +1. The Life Raft/Lifeboat stores the raft's A.R. 7 and S.D.C. 20, the lifeboat's A.R. 8 and S.D.C. 30 are in its description. Not written: the six motorcycle types (no stats), the plates, sidecar and bike accessories (no numbers a row can use), and the p.26 Walkie-Talkie Set, Tool Box and Medical Supplies (production holds the same items). No new finding (gap 5 above). Applied `--remote` before the merge |
 | 2026-12-22 | `pal/data/dead-reign-fear-the-reaper-terror-zombie` | 1 creature, the Terror Zombie p.47-48 (`~749-`), with 5 attacks and 8 `creature_locations` rows (`~750-`), and the Impersonator Zombie's p.44 swim speed as a sentence on its `skills_note` (`~751-`); creatures +1. The four behavioural types and the insanity table are in the description. No new finding (gap 4 above). Applied `--remote` before the merge |
+| 2026-12-25 | `pal/data/dead-reign-fear-the-reaper-packages` | the eight specializations p.26-27 as variants of `dead-reign-reaper` (`fix-dead-reign-reaper-specializations.sql`): 15 variants, the unchanged Reaper first, then six specializations at one each and Scout and Road Captain at four each. No catalog total moved: the class cites the core book, and this one in its extraction notes. New finding F229 (gap 3), and a second case on F202 (gap 2). Applied `--remote` before the merge |
 
 ### Swim speeds still owed (p.44)
 
 Printed 44 gives five types a swim speed. Only the Impersonator Zombie was a
-production row on 2026-12-22. The other four are core-book zombies not yet
-imported; each needs a note on its row, from a script that sorts after the one
-that inserts it:
+production row on 2026-12-22. The other four have since come in with the core
+book, and on 2026-12-25 none of their four rows in production mentions this
+figure in its `skills_note`. Each still needs a note on its row, from a script
+that sorts after the one that inserts it:
 
 | zombie | swim Spd | condition |
 |---|---|---|
@@ -316,6 +324,38 @@ that inserts it:
 | Mock | 1D4+2 | only if it could swim in life |
 | Thinker | 1D4+2 | only if it could swim in life |
 | Pattern | 1D4+1 | only if it swam often in life and still follows that pattern |
+
+### Choices taken
+
+Nate ruled "yes to all recommendations" on 2026-12-20. For the
+specializations that meant an optional package on the core Reaper; the option
+not taken was a class per specialization. How each was stored (2026-12-25):
+
+- **Variants, not a second occupation.** Each sets the Electives to 0 and adds
+  its five lines. The percentile range is in the variant's name, and the first
+  variant is the Reaper with his six Electives.
+- **Scout and Road Captain are four variants each**, because two of their
+  either/or lines offer a skill every Reaper holds (Wilderness Survival,
+  Radio: Basic, Tailing).
+- **Scout, Surveillance (+5%; includes Tailing)** is read as +5% on Tailing too.
+- **Gun Hobbyist, W.P. Handguns or Rifles** grants Rifles: Handguns is already
+  held and has no bonus to raise.
+- **W.P. Hunting** (printed 27) is the Hunting skill.
+
+### What was not imported
+
+- The Road Reaper history, lore, the Code, recruits, chapters, missions and
+  strategies (6-19, 27-36): setting.
+- The unit size, pack type, rank, background, bike type, favorite weapon and
+  special item tables (20-26).
+- The Personality table (23-24): F229.
+- The six motorcycle types (39-40), knee and shoulder plates, bike armor and
+  accessories, the sidecar (41-42) and the random-table supplies (26): no
+  stats a row can use.
+- Aircraft (44-45): prose.
+- Vehicle combat, terrain, engine noise and weapon notes (28-43): play rules.
+- Floaters and submerged zombies (44): rules on the core zombies.
+- Brad Ashley, Big Gus and Brulyx: named, no stats.
 
 ### Figures that differ, for a later ruling
 
@@ -334,7 +374,8 @@ line for `dead-reign-fear-the-reaper`: the book is registered and cached, but
 no row cites it, so it is `0 / 0`. On 2026-12-21 extraction plan items 1 (the
 vehicles) and 2 (the helmet, the only gear row, as ruled 2026-12-20) went in,
 and on 2026-12-22 item 3 (the Terror Zombie) and one of item 5's five swim
-speeds. Item 4 and the other four swim speeds remain.
+speeds. Item 4 (the specializations) went in on 2026-12-25. Only the other four
+swim speeds remain.
 
 That run's BACKLOG block, none of it this book's:
 

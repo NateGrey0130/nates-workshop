@@ -9329,6 +9329,16 @@ other classes print such a pick was **not checked**.
 worth building. **Ongoing cost:** while declined, such a class needs a variant
 per option, or the player raises the skill by hand.
 
+**A second case, 2026-12-25** (branch
+`pal/data/dead-reign-fear-the-reaper-packages`; still open). Fear the Reaper
+(printed 26) says a Road Reaper Specialization adds its bonus to a skill the
+Reaper already has. Two specializations have two either/or lines each that offer
+a held skill: Scout (Prowl or Wilderness Survival; Radio: Basic or Roadwise) and
+Road Captain (Land Navigation or Wilderness Survival; Roadwise or Tailing).
+`apps/character-creator/db/fix-dead-reign-reaper-specializations.sql` stores each
+as four variants, so eight specializations are fourteen variants. A
+`raises_held` pick would make them eight.
+
 ### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
 
 **Taken, 2026-12-25 (branch `pal/feat/bts-psionic-reach`), by none of the three
@@ -10105,3 +10115,32 @@ How many other catalog rows are printed this way is **not measured**.
 **Confidence:** high on the mechanism.
 **Ongoing cost:** while declined, the type is agreed at the table and a second
 one is written in by hand.
+
+### F229 - low - Fear the Reaper's Road Reaper Personality table has real bonuses and is not on the Reaper, though a roll group could hold it today
+
+Fear the Reaper (printed 23-24) has a percentile table of ten personalities for
+a Road Reaper. Eight give bonuses that always apply, to attributes, Hit Points,
+combat or the save vs Horror Factor. The Avenger's strike and parry, and all
+that the Untrusting and the Psycho-Biker give, hold only in a stated situation. The Reaper class (`dead-reign-reaper`) does not offer it, so a player
+who rolls on it adds the result by hand.
+
+The book's survey called this a need for code. It is not: a `choose: 1` ability
+group whose options carry their band in the name already gets a roll button
+(`abilityRollBands` in `apps/character-creator/js/abilities.js`), and an option
+with no band is one a roll never lands on, which is how a table stays optional.
+
+**Proposal:** none to build now. If wanted, one data script adds the ten rows and
+a "No personality rolled" option to the Reaper, the conditional bonuses as text.
+The table is for Road Reapers, and the class also covers Reapers outside the
+club, so the group's label has to say so. The core book's Special Aptitude
+Bonuses (Dead Reign printed 159-163) are the same kind of table for every class,
+and were **not checked** here. **Posture:** documentation only; no schema, no
+code, no new gate. **Evidence:** a scratch copy of the class with the eleven
+options, run 2026-12-25: `class-check` read it as ready with no warning,
+`abilityRollBands` found ten bands, the Natural Leader's bonuses reached the
+class totals and the unbanded option added nothing. The wizard was not opened.
+
+**Confidence:** high on the mechanism; low on whether an optional table should be
+a pick every Reaper has to answer.
+**Ongoing cost:** while declined, the personality is rolled at the table and its
+bonuses are written in by hand.
