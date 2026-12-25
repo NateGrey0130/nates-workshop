@@ -8594,6 +8594,12 @@ place of the core Biomechanical table (printed 69). Their 22 rows, in
 are held the same way: a core result that calls for Biomechanical offers only
 the core table.
 
+**Extended again 2026-12-25:** the same book's Mineral II and Stigmata III
+tables (printed 93-96) are the same choice in place of Nightlands' Mineral and
+the core Stigmata tables (printed 69). Their 22 rows, in
+`apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
+are held the same way.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -10022,6 +10028,12 @@ forms share one P.P.E. pool, and it leaves nowhere to put these. Torpedo Tubes
 (printed 83) is the same want in reverse, 6 P.P.E. spent for good per tube, also
 described. Nothing is wrong for a character today: no stored row routes to the
 Fantasy table yet.
+
+**Extended 2026-12-25:** The Mask of Darkness, on the same book's Infernal table
+(printed 92-93), gives +2D6 P.P.E. per level of experience: dice per level,
+where Aura of Magical Power adds a flat 3. It is described the same way in
+`apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
+and no stored row routes to that table yet.
 
 **Proposal:** none to build now. If wanted, a result's `ppe` added to the
 character's one P.P.E. maximum rather than to a pool of the Morphus's own, with
