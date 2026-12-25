@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~850-beyond-the-supernatural-parapsych-gear.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~854-beyond-the-supernatural-parapsych-gear.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -49,4 +49,4 @@ SELECT 'all 15 gear rows are in' AS assertion, count(*) AS got, 15 AS want
   FROM gear WHERE slug IN ('kirlian-still-camera', 'kirlian-video-camera-with-monitor', 'portable-magnitometer', 'temperature-humidity-recorder-24-hour', 'temperature-humidity-recorder-seven-day', 'temperature-humidity-recorder-chart', 'temperature-humidity-recorder-pen', 'digital-pocket-thermometer', 'pocket-ionization-sensor', 'dust-off-regular', 'dust-off-pocket', 'pocket-microscope', 'electronic-stopwatch', 'self-igniting-micro-torch', 'optical-tape-measure') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~850-beyond-the-supernatural-parapsych-gear.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~854-beyond-the-supernatural-parapsych-gear.sql');
