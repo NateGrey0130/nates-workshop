@@ -427,6 +427,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-24 | `pal/data/dead-reign-classes-a` | `add-dead-reign-half-living-class.sql` (p.70-72, its ladder p.159) and `add-dead-reign-hound-master-class.sql` (p.72-75, its ladder p.158), one O.C.C. each, open to any character. Neither was held, and every skill and item they grant was, so there is no new catalog row and no figure that differs from a held one. The Half-Living has its own attribute dice, read as already holding the changes to P.S., Spd and P.B. that a converted character applies; the Natural A.R. 7 is an ability. The Hound Master's Electives are two variants: eight of choice, or the whole Veterinarian package (p.93), where a skill both lists give keeps the higher figure. The book grants a light suit of body armor but calls none light (p.117), so the two full suits with the smallest movement penalties are offered. The crowbar "and/or" staff is granted as both. The dog gear has no fitting row and is listed in the restrictions; the dog itself is the creature of `~769`. Both classes pick a Transportation skill, and Automobile, already held, cannot be raised by it (`BOOK-INGEST-AUDIT.md` `F202`). App gap filed: `BOOK-INGEST-AUDIT.md` `F219` (a Hand to Hand change paid with an O.C.C. skill). Classes citing this book 44 -> 46; the scripts go to production before the merge. |
 | 2026-12-24 | `pal/data/dead-reign-classes-b` | `add-dead-reign-reaper-class.sql` (p.75-78, its ladder p.159) and `add-dead-reign-scrounger-class.sql` (p.78-80, its ladder p.158), one O.C.C. each, open to any character, and `add-dead-reign-armor-plated-jacket.sql`: one `gear` row, the Scrounger's leather jacket with armor plates (p.80, A.R. 11, 40 S.D.C.; no price printed). None of the three was held, and no figure differs from a held row. The Reaper's bonuses against zombies are conditional, so they are an ability and not totals. The Reaper's "modern combat armor of choice" is read as the Modern Body Armor list of p.117. The Scrounger's five first-level Electives are two pick groups, three Rogue or Wilderness and two Technical or Transportation, because the page fixes the split; Rogue is read as an available category for the later picks too. The Scrounger's Common skills all take the printed +10%, where the general rule of p.190 gives a highly skilled occupation +4% on language and literacy. Transportation is stored as Pilot without the vehicles this book files under Military (p.193), and Motorcycle Combat, a Reaper skill (p.76), is closed to the Scrounger. Automobile, a Common skill, cannot be raised by the Reaper's Transportation pick (`BOOK-INGEST-AUDIT.md` `F202`). Classes citing this book 46 -> 48, gear 46 -> 47; the scripts go to production before the merge. No new app gap. |
 | 2026-12-25 | `pal/data/dead-reign-classes-c` | `add-dead-reign-shepherd-of-the-damned-class.sql` (p.80-82, its ladder p.159), one O.C.C., open to any character. It was not held; every skill and item it grants was, so there is no new catalog row and no figure that differs from a held one. The I.Q. and M.A. of 12 are printed as suggested, so no requirement is stored. "Cook (10%)" is read as +10%. The light full suit of armor is offered as the two full suits with the smallest movement penalties, because the book calls none light (p.117), as for the Half-Living. The crowbar "and/or" staff is granted as both. The skill pick of Horsemanship: General or one Transportation skill cannot raise Automobile, already held (`BOOK-INGEST-AUDIT.md` `F202`). The Soldier and the Survivor of the same pages were already in: the Soldier's bonuses (p.82) and ladder (p.159) were read against the held row and match; the rest of the two was not compared again. Classes citing this book 48 -> 49; the script goes to production before the merge. No new app gap. This is the last import batch of the book. |
+| 2026-12-25 | `pal/data/dead-reign-held-vehicle-notes` | `~860-dead-reign-held-vehicle-notes.sql`: one sentence of Dead Reign's figures on the description of each of the 16 vehicles held under Heroes Unlimited (p.125-126), by the ruling under *Vehicle figures that differ from the held rows*. No figure, citation or row count changed; the Nightbane copies of 15 of them are untouched. The script goes to production before the merge. No new app gap. |
 
 ### Skill bases that differ from the catalog
 
@@ -494,8 +495,10 @@ as production holds them.
 ### Vehicle figures that differ from the held rows
 
 The 16 machines of printed 125-126 the catalog already holds, all from
-*Revised Heroes Unlimited* (p.221-223), read `--remote` 2026-12-22. Nothing
-was written to them; the list is here for a later ruling. A dash means the
+*Revised Heroes Unlimited* (p.221-223), read `--remote` 2026-12-22. **Ruled
+2026-12-25 (Nate): keep the held rows and add Dead Reign's figures as notes.**
+Each row's description now ends with the figures that differ
+(`~860-dead-reign-held-vehicle-notes.sql`); no stored figure changed. A dash means the
 S.D.C. or speed is the same. Where both books print only a different rounding
 of the same mph in km, that is not listed. Costs are Dead Reign's low end.
 
@@ -518,8 +521,11 @@ of the same mph in km, that is not listed. Costs are Dead Reign's low end.
 | Small Jet | 5 / 9 | - | - | none held / $450,000 | 126 |
 | M-48A3 Patton II | 18 / 16 | - | - | $500,000 / "Millions" | 126 |
 
-Only A.R., main body S.D.C., speed and cost were compared, not range, crew,
-weight or armament.
+The list compared only A.R., main body S.D.C., speed and cost. Range and the
+tank's locations were compared for the notes on 2026-12-25 and differ twice: the
+semi's range (150 miles held, 400 printed) and the tank's treads (75 S.D.C. held,
+200 each printed). Both are in the notes. Crew, weight and armament were not
+compared.
 
 ### What remains
 
@@ -543,5 +549,6 @@ Follow-ups when the import closed (2026-12-25):
 
 - The occupations of the `occupations-a` and `occupations-b` batches need the
   skill-filing correction the `occupations-c` ledger row names.
-- The two lists of differing figures above wait on a ruling.
+- The list of skill bases that differ, above, waits on a ruling. The vehicle
+  list was ruled on 2026-12-25.
 - `BOOK-INGEST-AUDIT.md` holds the app gaps the ledger rows cite.
