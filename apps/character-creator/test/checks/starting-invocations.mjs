@@ -176,7 +176,7 @@ section('Starting invocations rolled per spell level (BTS pp.99-100)');
     const outside = { S: wizardS, esc, escHtml: esc, escJs: esc, startingGroups, startingPicksFor,
       SpellTraditions: { partition: (rows) => ({ general: rows, traditions: [] }), slugOf: () => '', listTitle: () => 'Spells', noun: () => 'spells' },
       Picker: { filter: (rows) => rows, match: () => true, inputHtml: () => '' },
-      inSystem: () => true, spellTraditionAllowed: () => true, grantedSpellHtml: () => '', misfiledSpellNote: () => '',
+      inSystem: () => true, spellTraditionAllowed: () => true, retoldSpells: () => new Set(), grantedSpellHtml: () => '', misfiledSpellNote: () => '',
       render: () => did.push('render'), queueDraftSave: () => did.push('draft'),
       $: () => ({ addEventListener: (type, fn) => { onChange = fn; } }) };
     try {

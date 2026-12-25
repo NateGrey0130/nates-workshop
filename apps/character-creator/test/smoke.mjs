@@ -605,6 +605,7 @@ import { run as ppePurchaseChecks } from './checks/ppe-purchases.mjs';
 import { run as ppeStepChecks } from './checks/ppe-step.mjs';
 import { run as psionicSaveChecks } from './checks/psionic-save-target.mjs';
 import { run as startingInvocationChecks } from './checks/starting-invocations.mjs';
+import { run as spellRetellingChecks } from './checks/spell-retellings.mjs';
 import { run as deadReignTableChecks } from './checks/dead-reign-tables.mjs';
 import { run as occupationRollChecks } from './checks/occupation-roll.mjs';
 import { run as sdcBackgroundChecks } from './checks/sdc-background.mjs';
@@ -5537,6 +5538,9 @@ await psionicSaveChecks();
 // Starting invocations rolled per spell level, each known as spell or ritual,
 // BTS pp.99-100: checks/starting-invocations.mjs.
 startingInvocationChecks();
+
+// A spell a game retells is offered as the retelling only: checks/spell-retellings.mjs.
+await spellRetellingChecks();
 
 // The wizard's Purchases step and the sheet's list of them: checks/ppe-step.mjs.
 ppeStepChecks();
