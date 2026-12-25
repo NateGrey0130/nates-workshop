@@ -924,8 +924,10 @@ export function validateCharacter({ character, cls, skills, attributes, abilitie
     }
 
     if (powerCatalog) {
-      // NULL and 'both' are unrestricted, the same reading every picker applies.
-      const inSystem = (row) => !system || !row.system || row.system === system || row.system === 'both';
+      // NULL and 'both' are unrestricted, the same reading every picker applies,
+      // and a psionic power this system prices is this system's too.
+      const inSystem = (row) => !system || !row.system || row.system === system || row.system === 'both'
+        || !!row.priced_in?.includes(system);
       if (rolledStart && !rollProblem) {
         violations.push(...startingFormFindings(cls, chosen.spell.map((e) => ({ name: e.name, form: e.form,
           level: powerCatalog.spell?.get(norm(e.name))?.level })),

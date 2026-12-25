@@ -62,7 +62,7 @@ export async function loadSystemBases(env, system) {
 export async function loadPsionicCosts(env, system) {
   if (!system) return new Map();
   const { results } = await env.DB.prepare(
-    'SELECT power_name, isp, isp_note, source_book FROM psionic_system_costs WHERE system = ?'
+    'SELECT power_name, system, isp, isp_note, source_book FROM psionic_system_costs WHERE system = ?'
   ).bind(system).all();
   return psionicCostMap(results);
 }

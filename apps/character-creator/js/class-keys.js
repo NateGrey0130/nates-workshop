@@ -37,7 +37,8 @@ export const GAME_SYSTEMS = [
 // how a Dead Reign, Beyond the Supernatural or Ninjas & Superspies character
 // reaches them (Nate, 2026-12-20). Read by the gear list
 // (functions/api/character-creator/items.js) and the G.M.'s creature picker
-// (js/npc-sheets.js). Not by notable NPCs, powers or skills.
+// (js/npc-sheets.js). Not by notable NPCs, powers or skills; a
+// psionic power reaches a second game by its price row (js/psionic-costs.js).
 // Not taken: `rifts` (M.D.C. scale; a handful of matches against thousands of
 // rows) and `palladium-fantasy` (its prices are in gold). Splicers sees
 // nothing extra. A game not named here sees only its own rows.

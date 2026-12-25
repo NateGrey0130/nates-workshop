@@ -3484,10 +3484,12 @@ function pbAdj(a, delta) {
 // A catalog row belongs to this build's system, or to no system at all.
 // NULL/blank means unrestricted, which is how skills.systems has always read and
 // is now how spells, psionics and gear read too. A Palladium Fantasy spell
-// chapter must not offer its spells to a Rifts mage.
+// chapter must not offer its spells to a Rifts mage. A psionic power held under
+// another game also belongs here once this one prices it: `priced_in`, from
+// js/psionic-costs.js.
 function inSystem(row) {
   const sys = row?.system;
-  return !sys || sys === 'both' || sys === S.system;
+  return !sys || sys === 'both' || sys === S.system || !!row.priced_in?.includes(S.system);
 }
 
 // A forbidden skill is never offered rather than offered and rejected: the

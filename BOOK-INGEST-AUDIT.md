@@ -9325,6 +9325,14 @@ per option, or the player raises the skill by hand.
 
 ### F203 - low - a psychic power tagged for one game cannot be offered to a second, so Beyond the Supernatural's Induce Pain is refused to its own characters
 
+**Taken, 2026-12-25 (branch `pal/feat/bts-psionic-reach`), by none of the three
+options below.** A `psionic_system_costs` row for a game now offers it the power
+as well as pricing it (`priced_in`, `apps/character-creator/js/psionic-costs.js`),
+and `~849-beyond-the-supernatural-nightbane-psionics.sql` adds this game's three
+rows at the held prices. The held rows keep their `nightbane` tag, so Rifts is
+still not offered them. Checked by
+`apps/character-creator/test/checks/psionic-reach.mjs`.
+
 Beyond the Supernatural (1st edition), printed 77, describes Induce Pain at 2
 I.S.P. per minute, the price and name of a row already held.
 `psionic_powers.system` holds one game or none, and that row says `nightbane`.
