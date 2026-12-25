@@ -5094,8 +5094,10 @@ section('The level pools are cleared with the pools they sit on (BOOK-INGEST-AUD
   // The tenth is occAbilitiesChanged (F125): a pick from an occupation's group.
   // Nine since 2026-10-10: resetBuild was one of the ten, and it now clears the
   // whole build from js/wizard-state.js's list, which holds both halves.
-  check('every clear site calls it - nine of them',
-    (appSrc.match(/clearRolledPools\(\);/g) || []).length === 9,
+  // Ten again since the S.D.C. background answer (pickSdcBackground): it moves
+  // the S.D.C. formula, so a pool rolled before it is not its roll.
+  check('every clear site calls it - ten of them',
+    (appSrc.match(/clearRolledPools\(\);/g) || []).length === 10,
     'calls: ' + (appSrc.match(/clearRolledPools\(\);/g) || []).length);
   check('and a class change clears both halves with the rest of the build',
     freshBuild().pools === null && JSON.stringify(freshBuild().levelPools) === '{}');
