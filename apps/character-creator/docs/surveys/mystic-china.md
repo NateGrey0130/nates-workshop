@@ -515,7 +515,7 @@ ruling; each row says so in its `variant_note`:
 - **Mind Walk (84)** is Mind Walk Spell in the list (72). The row takes the
   heading's name.
 
-**In since 2026-12-25 (`~890`):** the 21 Chi spells of levels 8-11, five, six,
+**In since 2026-12-25 (`~893`):** the 21 Chi spells of levels 8-11, five, six,
 five and five (printed 86-93): 13 general, 4 geomantic and 4 Living Chi. Each
 P.P.E. cost agrees between the list by level (72) and the spell's own block.
 That leaves 16 of the 86 spells, levels 12-15.
@@ -707,7 +707,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-powers-demon-kata-tech-zen` | `~852`: 22 `martial_art_powers` rows, the last of this book's 39: Demon Hunter Body Hardening 7 (156-157), Chi Katas 6 (157-159), Techniques 6 (159-161) and Zenjoriki 3 (161-163); `~853`: a `variant_note` on the Ninjas & Superspies Mind Walk row, no figure changed; both applied `--remote` before the merge; no finding filed, F212 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-1-3` | `~867`: 24 `spells` rows, the first Chi Magic: levels 1-3, eight at each (72-79), 24 of this book's 86; catalog `spells` citing this book 0 to 24; applied `--remote` before the merge; finding F230 filed |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-4-7` | `~886`: 25 `spells` rows, levels 4-7 (79-86), 49 of this book's 86; catalog `spells` citing this book 24 to 49; applied `--remote` before the merge; no finding filed, F230 extended |
-| 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~890`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
+| 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~893`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
 
 ### What remains
 

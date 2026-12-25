@@ -10186,7 +10186,7 @@ same way.
 
 Of the 21 at levels 8-11 (printed 86-93), four more do: Evoke Animus of
 Elemental Wood, Fire, Metal and Earth each invest as much Chi as the caster
-wants. `apps/character-creator/db/~890-mystic-china-chi-spells-8-11.sql` writes
+wants. `apps/character-creator/db/~893-mystic-china-chi-spells-8-11.sql` writes
 them the same way.
 
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
