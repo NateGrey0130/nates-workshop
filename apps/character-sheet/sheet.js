@@ -3405,6 +3405,7 @@ function render() {
       ${w ? `<textarea id="stat-notes" class="noprint">${escHtml(c.notes || '')}</textarea>
              <p class="print-only small" style="white-space:pre-wrap">${escHtml(c.notes || '—')}</p>`
           : `<p class="small" style="white-space:pre-wrap">${escHtml(c.notes || '—')}</p>`}
+      ${insanityHtml(c.campaign_system, w)}
       ${naturalAbilities(cls)}${fixedAbilitiesHtml(cls)}
       ${abilitiesTaken(cls)}
       ${advisory('Side effects', cls.side_effects)}
@@ -3950,6 +3951,40 @@ function abilityPickRows(g) {
 function bankedAbilityBands(g) {
   const from = Array.isArray(g?.from) ? g.from.map(String) : [];
   return globalThis.abilityRoll?.abilityRollBands({ choose: 1, from }) || null;
+}
+
+// The insanity roller under the notes, for a game with tables in js/rules.js
+// (INSANITY_TABLES) and nothing at all for any other. A reader who cannot write
+// gets the reference text without the control.
+function insanityHtml(system, canWrite) {
+  const set = window.rules.insanityTablesFor(system);
+  if (!set) return '';
+  return `<div class="noprint" style="margin-top:10px">
+    ${canWrite ? `<div class="rowline">
+      <select id="insanity-table" aria-label="Insanity table">${Object.entries(set.tables).filter(([, t]) => !t.part)
+        .map(([k, t]) => `<option value="${escHtml(k)}">${escHtml(t.label)}</option>`).join('')}</select>
+      <button class="btn" onclick="rollInsanityToNotes()">Roll insanity</button>
+    </div>
+    <p class="small" id="insanity-out" role="status"></p>` : ''}
+    <details class="play-sec"><summary>Insanity: triggers, cures and addiction</summary>
+      ${set.reference.map(([t, x]) => `<p class="small"><b>${escHtml(t)}.</b> ${escHtml(x)}</p>`).join('')}
+    </details>
+  </div>`;
+}
+
+// Roll the chosen table and add the result as the last line of the notes. The
+// box is written and handed to autosave, exactly as if it had been typed, so
+// text typed and not yet saved is kept and the version guard still applies.
+function rollInsanityToNotes() {
+  const sel = $('insanity-table');
+  const notes = $('stat-notes');
+  if (!sel || !notes) return;
+  const rolls = window.rules.rollInsanity(C.data.campaign_system, sel.value);
+  if (!rolls) return;
+  const line = window.rules.insanityNote(rolls);
+  notes.value = (notes.value.trim() ? notes.value.trimEnd() + '\n' : '') + line;
+  markDirty('notes', 0);
+  $('insanity-out').textContent = `Added to the notes: ${line}`;
 }
 
 // Roll d100 for one owed row and set its select to what the dice land on. Saves

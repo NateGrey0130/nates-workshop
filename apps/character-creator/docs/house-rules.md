@@ -227,6 +227,13 @@ A game whose book prints its own tables is offered them beside the nine, tagged
 `systems` in `BACKGROUND_TABLES`: Dead Reign's, and Beyond the Supernatural's
 ten (its p.24–26).
 
+**Insanity is rolled on the sheet, not in the wizard.** Beyond the Supernatural
+starts every character sound and rolls after a trauma, so its tables
+(p.21–24, `INSANITY_TABLES` in `js/rules.js`) sit under the notes with a
+**Roll insanity** button. The result is one line added to the notes, sub-tables
+included; no penalty in it is applied to the character. A system with no entry
+in `INSANITY_TABLES` shows no button.
+
 **A variant may restate a skill's percentage.** `skill_overrides` names skills
 the class already grants and changes only their `base` and `per_level` — a
 Chiang-Ku hatchling starts its advanced math and domestic skills at first-level
