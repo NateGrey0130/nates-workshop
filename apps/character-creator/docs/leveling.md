@@ -786,7 +786,9 @@ the first target it grew read `meetsTier(tier, 'major') ? 12 : 15` — one of th
 three right, a minor psychic handed the non-psychic's number and a master handed
 the major's. `PSIONIC_SAVE_BY_TIER` is keyed by tier rather than compared through
 a threshold, because minor and major share a number and master breaks away from
-both, which no single threshold expresses. It is overridable like every other
+both, which no single threshold expresses. A class whose book prints its own
+number states it as `psionics.save_target`, one number or `{ closed, open }`, and
+that outranks the tier (Beyond the Supernatural p.45). It is overridable like every other
 derived value.
 
 ---

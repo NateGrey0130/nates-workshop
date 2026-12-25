@@ -2245,6 +2245,16 @@ export function parseClassMarkdown(text) {
   // the whole thing.
   for (const [where, block] of psionicBlocks(data)) {
     validateCategories(`${where}.categories_allowed`, block.categories_allowed, errors);
+    // THE CLASS'S OWN SAVE VS PSIONICS (BTS p.45): js/derive.js. An error,
+    // because a target it cannot read is a wrong number on every sheet.
+    if (block.save_target !== undefined) {
+      const t = block.save_target;
+      const d20 = (v) => Number.isInteger(v) && v >= 1 && v <= 20;
+      const states = t && typeof t === 'object' && !Array.isArray(t);
+      if (!(d20(t) || (states && Object.keys(t).sort().join() === 'closed,open' && d20(t.closed) && d20(t.open)))) {
+        errors.push(`${where}.save_target must be a whole number 1-20, or { closed: 10, open: 15 }; got ${JSON.stringify(t)}`);
+      }
+    }
     // I.S.P. MADE FROM THE P.P.E. TOTAL (BTS pp.53, 66-72): js/leveling.js. An
     // error, because a multiplier read wrong is a wrong pool nobody would see.
     if (block.isp_from_ppe !== undefined) {

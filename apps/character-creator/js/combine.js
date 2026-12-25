@@ -158,6 +158,15 @@ export function mergePsionics(born, trained) {
     delete out.isp_from_ppe;
   }
 
+  // The class's own psionic save (`save_target`, BTS p.45) is the tier's rule
+  // stated otherwise, so it comes from the block that set the tier, and a weaker
+  // block's never outranks a stronger tier. On a tie either block's will do, the
+  // occupation's first.
+  const tied = tierRank(trained.type) === tierRank(born.type);
+  const target = stronger.save_target ?? (tied ? born.save_target : undefined);
+  if (target === undefined) delete out.save_target;
+  else out.save_target = target;
+
   // A LIST is additive, and these two are the whole point of the finding.
   // Deduplicated by name because 66 of the pairs grant a power both sides also
   // grant - the entrancer and the noro psychic share three - and a character

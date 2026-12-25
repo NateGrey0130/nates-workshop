@@ -243,7 +243,18 @@
   // tier still falls to 15, exactly as the threshold version did.
   const PSIONIC_SAVE_BY_TIER = { minor: 12, major: 12, master: 10 };
   const PSIONIC_SAVE_BASE = 15;
-  function psionicSaveTarget(tier) {
+  // A class may state its own instead (Beyond the Supernatural p.45: 10, 13 or
+  // 15 by class, not by tier): `psionics.save_target`, a number or
+  // `{ closed, open }`, which outranks the tier. Two states come back as TEXT,
+  // "10 closed / 15 open": there is no one number to roll against.
+  //
+  // `psychic` is the class's whole psionics block, or a bare tier.
+  function psionicSaveTarget(psychic) {
+    const block = psychic && typeof psychic === 'object' ? psychic : null;
+    const own = block?.save_target;
+    if (typeof own === 'number') return own;
+    if (own && typeof own === 'object') return `${own.closed} closed / ${own.open} open`;
+    const tier = block ? block.type : psychic;
     return PSIONIC_SAVE_BY_TIER[String(tier ?? '').toLowerCase()] ?? PSIONIC_SAVE_BASE;
   }
 
@@ -276,16 +287,16 @@
   // fatigue and disease"), and borrows the same P.E. row — the p.17 line
   // above names fatigue outright.
   //
-  // `psychicTier` is the character's own tier, used only for the psionic save
-  // TARGET — the bonus stays purely M.E.
-  function deriveSaves(attrs = {}, psychicTier = null, system = null) {
+  // `psychic` is the character's psionics block (or a bare tier), used only for
+  // the psionic save TARGET — the bonus stays purely M.E.
+  function deriveSaves(attrs = {}, psychic = null, system = null) {
     const peMagic = chart('pe_magic', attrs.PE, system);
     const mePsionic = chart('me_psionic', attrs.ME, system);
     return {
       spell_magic: peMagic,
       ritual_magic: peMagic,
       psionics: mePsionic,
-      psionics_target: psionicSaveTarget(psychicTier),
+      psionics_target: psionicSaveTarget(psychic),
       toxins_poisons: peMagic,
       harmful_drugs: peMagic,
       insanity: chart('me_insanity', attrs.ME, system),
@@ -539,14 +550,14 @@
   // read against the second form's attributes and bonuses, less the same table
   // read against the first form's. An override that is not a number (a punch
   // typed as "1D4") is shown as typed.
-  function inForm(kind, attrs, stored, firstBonuses, formBonuses, psychicTier, system = null) {
+  function inForm(kind, attrs, stored, firstBonuses, formBonuses, psychic, system = null) {
     const both = sumBonuses(firstBonuses, formBonuses);
-    const read = (b) => (kind === 'saves' ? global.derive.saves(attrs, null, psychicTier, b, system)
+    const read = (b) => (kind === 'saves' ? global.derive.saves(attrs, null, psychic, b, system)
       : kind === 'bio' ? global.derive.bio(attrs, null, b, system)
       : global.derive.combat(attrs, null, b, system));
     const first = read(firstBonuses);
     const second = read(both);
-    const shown = kind === 'saves' ? global.derive.saves(attrs, stored, psychicTier, firstBonuses, system)
+    const shown = kind === 'saves' ? global.derive.saves(attrs, stored, psychic, firstBonuses, system)
       : kind === 'bio' ? global.derive.bio(attrs, stored, firstBonuses, system)
       : global.derive.combat(attrs, stored, firstBonuses, system);
     const out = { ...shown };
@@ -566,6 +577,8 @@
     const out = { ...derived };
     for (const [k, v] of Object.entries(block)) {
       if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+      // Text is a two-state psionic target: no one number to add to.
+      if (typeof out[k] === 'string') continue;
       out[k] = (typeof out[k] === 'number' ? out[k] : 0) + v;
     }
     return out;
@@ -595,12 +608,12 @@
       if (typeof attacksBase === 'number') base.attacks = attacksBase;
       return merge(addBonus(base, adds), stored);
     },
-    // psychicTier is optional — callers that do not know it get the 15+ target,
+    // `psychic` (a psionics block or a bare tier) is optional — callers that do not know it get the 15+ target,
     // which is correct for a non-psychic. `system` (here, in combat, bio, parts
     // and inForm) picks that game's own attribute bonus chart (CHARTS); omitted,
     // or a game with none, reads the default chart exactly as before.
-    saves: (attrs, stored, psychicTier, bonuses, system) =>
-      merge(addBonus(deriveSaves(effective(attrs, bonuses), psychicTier, system), bonuses?.saves), stored),
+    saves: (attrs, stored, psychic, bonuses, system) =>
+      merge(addBonus(deriveSaves(effective(attrs, bonuses), psychic, system), bonuses?.saves), stored),
     bio: (attrs, stored, bonuses, system) => merge(deriveBio(effective(attrs, bonuses), system), stored),
 
     classBonuses,
@@ -622,15 +635,15 @@
     // skills could grant anything. Splitting matters because Boxing is +1
     // attack per melee: attributing that to the class is simply wrong, and a
     // number the player cannot trace is the thing these tooltips exist against.
-    parts(kind, attrs, bonuses, psychicTier, classOnly, system = null) {
+    parts(kind, attrs, bonuses, psychic, classOnly, system = null) {
       const eff = effective(attrs, bonuses);
-      const table = kind === 'saves' ? deriveSaves(eff, psychicTier, system)
+      const table = kind === 'saves' ? deriveSaves(eff, psychic, system)
         : kind === 'bio' ? deriveBio(eff, system)
         : deriveCombat(eff, system);
       // The attribute half of a class bonus shows up inside `table`, because the
       // table was read against the boosted attribute — so compare against the
       // same table read against the raw one to separate them.
-      const raw = kind === 'saves' ? deriveSaves(attrs, psychicTier, system)
+      const raw = kind === 'saves' ? deriveSaves(attrs, psychic, system)
         : kind === 'bio' ? deriveBio(attrs, system)
         : deriveCombat(attrs, system);
       const pick = (b) => (kind === 'combat' ? b?.combat : kind === 'saves' ? b?.saves : null) || {};
@@ -639,7 +652,7 @@
       // route as the total — so the two are comparable and the remainder is
       // what the skills added, with no second implementation to drift.
       const classTable = classOnly
-        ? (kind === 'saves' ? deriveSaves(effective(attrs, classOnly), psychicTier, system)
+        ? (kind === 'saves' ? deriveSaves(effective(attrs, classOnly), psychic, system)
           : kind === 'bio' ? deriveBio(effective(attrs, classOnly), system)
           : deriveCombat(effective(attrs, classOnly), system))
         : null;
