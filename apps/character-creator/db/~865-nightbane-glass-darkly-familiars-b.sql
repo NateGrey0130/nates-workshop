@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~862-nightbane-glass-darkly-familiars-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~865-nightbane-glass-darkly-familiars-b.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -41,4 +41,4 @@ SELECT 'the creatures carry 4 attacks' AS assertion, count(*) AS got, 4 AS want
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('scuttlers', 'nightlands-scorpions-diabolic', 'beautiful-people', 'night-gnomes', 'vfrawk');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~862-nightbane-glass-darkly-familiars-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~865-nightbane-glass-darkly-familiars-b.sql');
