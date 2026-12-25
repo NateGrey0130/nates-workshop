@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~855-splicers-war-mounts-pp118-128.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~858-splicers-war-mounts-pp118-128.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -103,4 +103,4 @@ SELECT 'the creatures carry 65 attacks' AS assertion, count(*) AS got, 65 AS wan
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('splicers-grendel', 'splicers-horse', 'splicers-mega-horse', 'splicers-leviathan', 'splicers-strider', 'splicers-zephyr');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~855-splicers-war-mounts-pp118-128.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~858-splicers-war-mounts-pp118-128.sql');

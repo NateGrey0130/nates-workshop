@@ -6,7 +6,7 @@
 -- after the bestiary script that writes the creatures, because each row
 -- references creatures(slug).
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~856-splicers-war-mounts-pp118-128-locations.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~859-splicers-war-mounts-pp118-128-locations.sql
 --
 -- Every part the book prints with a figure, in printed order (ordinal), Main
 -- Body included; the creature row's own mdc is the same Main Body figure. A
@@ -65,4 +65,4 @@ SELECT 'the Main Body matches the creature mdc' AS assertion, count(*) AS got, 5
  WHERE l.location = 'Main Body' AND l.mdc = c.mdc AND l.creature_slug IN ('splicers-grendel', 'splicers-mega-horse', 'splicers-leviathan', 'splicers-strider', 'splicers-zephyr');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~856-splicers-war-mounts-pp118-128-locations.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~859-splicers-war-mounts-pp118-128-locations.sql');
