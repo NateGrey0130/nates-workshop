@@ -10,6 +10,7 @@
 import { isChoiceGroup, isGearChoice } from '../../../../apps/character-creator/js/parser.js';
 import { resolveKeys } from './catalog-redirects.js';
 import { GAME_SYSTEMS } from '../../../../apps/character-creator/js/class-keys.js';
+import { ppePurchaseNames } from '../../../../apps/character-creator/js/ppe-purchases.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -207,6 +208,9 @@ function referencedPowers(data, key) {
     granted.push(...nameList(b[key === 'magic' ? 'spells' : 'powers']));
     listed.push(...namedPowerLists(b));
   }
+  // A power the class sells for P.P.E. is a list too: a name the catalog lacks
+  // is one the create endpoint refuses.
+  if (key === 'psionics') listed.push(...ppePurchaseNames(data, 'psionic'));
   // A name that is BOTH granted and listed is a grant; it is stubbable and
   // reporting it twice would read as two problems.
   const g = new Set(granted.map(norm));

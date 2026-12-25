@@ -38,7 +38,7 @@ export async function onRequestGet({ request, env }) {
             characters.level, characters.xp, characters.attributes, characters.skills,
             characters.abilities, characters.powers, characters.bio,
             characters.hp_max, characters.sdc_max, characters.mdc_max,
-            characters.ppe_max, characters.isp_max,
+            characters.ppe_max, characters.isp_max, characters.ppe_base_spent,
             characters.player_email, characters.campaign_id,
             campaigns.system AS campaign_system
      FROM characters JOIN campaigns ON campaigns.id = characters.campaign_id
@@ -78,7 +78,8 @@ export async function onRequestGet({ request, env }) {
       // xp as well as level: a character whose XP is behind its level warns,
       // and a validator that is never handed the number can never say so.
       character: { level: row.level, xp: row.xp, psychic_shape: row.psychic_shape,
-                   mos: row.mos, totem: row.totem, occ_class_id: row.occ_class_id },
+                   mos: row.mos, totem: row.totem, occ_class_id: row.occ_class_id,
+                   ppe_base_spent: row.ppe_base_spent },
       cls, skills: row.skills, attributes: row.attributes,
       abilities: row.abilities, catalog,
       // The F2 additions: creation-time powers, pool maxima against the class

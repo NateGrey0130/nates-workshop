@@ -28,6 +28,7 @@ import { isAbilityChoice, ABILITY_GRANTS, isAbilityDefinition, abilityOptions,
 import { validateTags } from './class-tags.js';
 import { programPickErrors } from './named-programs.js';
 import { cyberAccountErrors } from './cyber-account.js';
+import { ppePurchaseErrors, ppePurchaseNames } from './ppe-purchases.js';
 // The combine rules are js/combine.js, re-exported here the same way.
 export {
   sumBonusGroups, levelGrants, skillLevelNotes, skillConditionalBonuses,
@@ -2216,6 +2217,9 @@ export function parseClassMarkdown(text) {
   // AN IMPLANT/CYBER EXPENSE ACCOUNT (N&S p17, p49-55): js/cyber-account.js.
   // An error, because an account read wrong buys the wrong amount in silence.
   if (data.cybernetics !== undefined) errors.push(...cyberAccountErrors(data.cybernetics));
+  // WHAT P.P.E. BUYS at creation (BTS pp.50-74): js/ppe-purchases.js. An error,
+  // because a price read wrong charges the permanent base the wrong amount.
+  if (data.ppe_purchases !== undefined) errors.push(...ppePurchaseErrors(data.ppe_purchases));
   // A SPLICER'S CONSTRUCTS and their Bio-E (Splicers pp.143-164). See
   // validateBioEPools.
   if (data.bio_e_pools !== undefined) validateBioEPools(data.bio_e_pools, errors);
@@ -2710,7 +2714,9 @@ export function parseClassMarkdown(text) {
   // path a class's own bonuses take, so an ability cannot express a bonus a
   // class could not — and a key derive.js does not read is caught here rather
   // than stored and silently ignored.
-  const optionNames = new Set(abilityOptions(data).map((n) => n.trim().toLowerCase()));
+  // An ability the class sells for P.P.E. is offered too, and folds when bought.
+  const optionNames = new Set([...abilityOptions(data), ...ppePurchaseNames(data, 'ability')]
+    .map((n) => n.trim().toLowerCase()));
   const defined = new Set();
   for (const e of data.special_abilities || []) {
     if (!isAbilityDefinition(e)) continue;
