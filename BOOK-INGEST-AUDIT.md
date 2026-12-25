@@ -10153,3 +10153,34 @@ class totals and the unbanded option added nothing. The wizard was not opened.
 a pick every Reaper has to answer.
 **Ongoing cost:** while declined, the personality is rolled at the table and its
 bonuses are written in by hand.
+
+### F230 - low - a spell that spends Chi as well as P.P.E. has one cost, so Mystic China's Chi Magic takes only its P.P.E. off the sheet
+
+Mystic China (printed 71-79) prices its Chi spells in P.P.E., and some of them
+spend the caster's Chi too. Of the 24 at levels 1-3, Convert Chi to P.P.E. may be
+cast for 1 P.P.E. or 6 Chi, Fill Object with Chi takes 1 to 3 Chi or more by the
+size of the item, Exhale Obscuring Smoke and Exhale Burning Cloud invest as much
+Chi as the caster wants in the cloud, and the light, spark and heat spells burn
+Chi for as long as they last. The two conversions also move points from one pool
+to the other.
+
+`spells` has `ppe` and `ppe_note` and no Chi cost, so
+`apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
+the description (Nate, 2026-12-20). A character can hold a Chi pool
+(`chi_current`), but the sheet's use button takes one cost from one pool:
+`usePower` in `apps/character-sheet/sheet.js` writes only the pool that
+`powerPool` names. So a cast spends the P.P.E. and leaves the Chi where it was.
+No published class can learn these spells yet; the Fang Shih, Tao Shih and Wu Shih
+of this book are still to come.
+
+**Proposal:** none to build now. If wanted, a `chi_cost` and `chi_note` column on
+`spells`, carried onto the saved power like `cost_note`, and a use button that
+spends both pools. Decide it when the mudra are in, because their cost is Chi
+alone. **Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the pages, the script and `usePower`, read 2026-12-25 and not
+driven in a browser.
+
+**Confidence:** high on the mechanism, read from the code; low on whether it is
+worth building.
+**Ongoing cost:** while declined, a player reads the description and takes the Chi
+off by hand.
