@@ -8600,6 +8600,13 @@ the core Stigmata tables (printed 69). Their 22 rows, in
 `apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
 are held the same way.
 
+**Extended again 2026-12-25:** the same book's Unnatural Appendages & Limbs and
+Unusual Facial Features II tables (printed 97-99) are the same choice in place
+of the core Unnatural Limbs and Unusual Facial Features tables (printed 69).
+Their 21 rows, in
+`apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`,
+are held the same way.
+
 **Proposal:** none chosen. Two shapes: (a) an optional step after the queue
 empties, offering any table whose intro row says G.M. choice, flagged in the
 row (a column, `schema-change`) rather than parsed from `route_rule`; (b) a
@@ -10045,6 +10052,11 @@ where Aura of Magical Power adds a flat 3. It is described the same way in
 `apps/character-creator/db/~863-nightbane-survival-guide-morphus-infernal.sql`,
 and no stored row routes to that table yet.
 
+**Extended again 2026-12-25:** Child, on the same book's Victim table (printed
+100), gives +3D6 P.P.E., described the same way in
+`apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`.
+No stored row routes to that table yet either.
+
 **Proposal:** none to build now. If wanted, a result's `ppe` added to the
 character's one P.P.E. maximum rather than to a pool of the Morphus's own, with
 a per-level part. Whether the bonus is there while the character wears the
@@ -10164,6 +10176,14 @@ Chi as the caster wants in the cloud, and the light, spark and heat spells burn
 Chi for as long as they last. The two conversions also move points from one pool
 to the other.
 
+Of the 25 at levels 4-7 (printed 79-86), six more spend the caster's Chi:
+Invoke Chi Zoshiki takes 1 Chi per minute, Transmute Object into Chi at least 5
+per object, and Exhale Electrostatic Fog, Exhale Poison Cloud, Exhale Cloud of
+Acid and Evoke Animus of Pure Chi invest as much as the caster wants. Detach
+Living Gas Cloud only controls a cloud already paid for.
+`apps/character-creator/db/~886-mystic-china-chi-spells-4-7.sql` writes them the
+same way.
+
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
 the description (Nate, 2026-12-20). A character can hold a Chi pool
@@ -10272,3 +10292,81 @@ the eight Splicers classes still to come print the same shape is **not checked**
 **Confidence:** high on the mechanism, read from the code; low on whether it is
 worth building.
 **Ongoing cost:** while declined, the note is the only thing that says so.
+
+### F234 - low - a Morphus result cannot cut a number by a percentage, so a Frail or Faceless Victim Nightbane keeps S.D.C. the book takes away
+
+Nightbane Survival Guide's Victim table (printed 100) cuts numbers by a
+percentage: Frail loses 20% of his S.D.C., Faceless Victim 10% of his I.Q. and
+S.D.C., Child 10% of his Spd, P.S. and P.P., and Broken Body 30% of his Spd. A
+result's `bonuses` in `apps/character-creator/js/second-form.js` counts a plain
+number or a dice value and nothing else (`bonusPaths` and `diceIn`), so
+`apps/character-creator/db/~881-nightbane-survival-guide-morphus-undead.sql`
+puts each cut in the description.
+
+Percentage cuts to Spd are described the same way in the core Morphus script and
+this book's earlier ones. What is new here is a cut to S.D.C., I.Q., P.S. and
+P.P., which the sheet totals and rolls against. Nothing is wrong for a character
+today: no stored row routes to the Victim table yet.
+
+**Proposal:** none to build now. If wanted, a `percent` group beside
+`attributes` and `pools`, applied after the sums. Whether the cut is taken
+before or after the other results' bonuses is a ruling the book does not give
+in the entries themselves. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the module, read 2026-12-25; not run with a
+fixture.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, the player takes the cut off by hand.
+
+### F235 - low - a named skill program cannot trade one of its skills for another, so Ninjas & Superspies' Advanced Pilot and Medical Doctor cannot take the exchange their pages offer
+
+Two of the 38 Ninjas & Superspies skill programs let the player swap skills
+inside the program: Advanced Pilot gives up any one for a mechanics skill or
+Aircraft Armor & Weaponry (printed 35), and Medical Doctor gives up any two but
+Medical Doctor for Plastic Surgery at +5% (printed 32). A
+`named_skill_programs` row holds fixed skills and pick-N groups.
+`programGrants` in `apps/character-creator/js/named-programs.js` grants every
+fixed skill, and `programFindings` there refuses a part that names a skill the
+program does not offer. So the swap cannot be stored, and
+`apps/character-creator/db/~882-ninjas-and-superspies-skill-programs.sql` states
+it in each row's `note`. The wizard does not print that note (`F236`).
+
+**Proposal:** none to build now. If wanted, an `exchange: { give, take: [...] }`
+on the row, read by those two functions and the wizard. **Posture:**
+documentation only; no schema, no data, no code, no new gate. **Evidence:** the
+module and the script, read 2026-12-25; not driven in the wizard.
+
+**Confidence:** high on the mechanism; low on whether two programs are worth it.
+**Ongoing cost:** while declined, the G.M. makes the swap by hand.
+
+### F236 - low - a named skill program grants skills and nothing else, and the wizard does not show its note, so a Ninjas & Superspies character never sees the gizmo roll, the cover identity or the strike bonus his programs give
+
+The rows of
+`apps/character-creator/db/~882-ninjas-and-superspies-skill-programs.sql` keep in
+`note` what their pages give besides a skill row the catalog holds:
+
+- the Basic Gizmoteer Construction Skill, 50% +2% per level (printed 26), which
+  is no `skills` row, and the bonuses and penalties four gizmoteer programs put
+  on it (printed 26-28, 30);
+- Morse Code, with Electronic Communication, at most 10 words a melee (printed
+  26-27), also no `skills` row;
+- detecting forged documents at 15% +2% per level, with Security Specialist
+  (printed 33);
+- +1 to strike with Sniper and with three chosen W.P.s, with Bodyguard/Assassin
+  (printed 33);
+- a cover identity from a printed list, with seven programs (printed 32-34).
+
+`skillsNamedProgramsHtml` in `apps/character-creator/app.js` prints a program's
+name, kind and skills. It prints a race's `programs` note and never the `note`
+of a `named_skill_programs` row. So the text is reachable in the catalog alone.
+
+**Proposal:** print the row's `note` under a held program, which covers every
+bullet for the player. Separately, and only if wanted, `skills` rows for the
+construction roll, Morse Code and the forged-document roll, which the programs
+would then name. **Posture:** one display line; no schema, no new gate.
+**Evidence:** the function and the script, read 2026-12-25; a search of
+production's `skills` names for a gizmo, construction or Morse row the same day
+found none for this. The wizard was not opened.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** while declined, a player must read the book to learn these.
