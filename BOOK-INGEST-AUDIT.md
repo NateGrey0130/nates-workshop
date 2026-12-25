@@ -10033,3 +10033,33 @@ carrying `ppe` and `sdc`: the S.D.C. came through and the P.P.E. did not.
 
 **Confidence:** high on the mechanism; low on whether three entries are worth
 it. **Ongoing cost:** while declined, the player adds the P.P.E. by hand.
+
+### F227 - low - a cybernetic sold by the point counts once per point against a class's attachment cap, so a Wired Agent cannot buy extra S.D.C. for his one arm
+
+Revised Ninjas & Superspies (printed 68-69) sells Extra Strength, Extra Armor
+and Extra S.D.C. for an artificial hand or arm by the point.
+`apps/character-creator/db/~857-ninjas-and-superspies-cyber-b.sql` stores each
+at the price of one point, so the quantity is the number of points and the
+account is charged correctly. `cyberAccountState` in
+`apps/character-creator/js/cyber-account.js` also adds that quantity to the
+item count and to the count of its kind. Every augmentation option, bought once
+or by the point, is an `(Attachment)` as well, so it counts beside the limb it
+is built into.
+
+The Wired Agent is the one class in the book with a cap on attachments (four
+modifications, at most one an attachment). For him, 50 points of Extra S.D.C.
+is 50 attachments, and an arm with any one option is two. The other classes
+that may buy attachments have no such cap. Nothing is wrong for a character
+today: no class carries the account yet.
+
+**Proposal:** none to build now. If wanted, a mark on an option that keeps it
+out of the count while its price is still charged. Whether an option is a
+modification of its own is a ruling the book does not give. **Posture:**
+documentation only; no schema, no code, no new gate. **Evidence:** the module,
+read 2026-12-25, and `cyberAccountState` run with a fixture class (four items,
+one attachment): 50 points of arm S.D.C. spent $5,000 and was refused as 50
+attachments, and an arm with one option was refused as two.
+
+**Confidence:** high on the mechanism; low on how the book means the cap.
+**Ongoing cost:** while declined, a Wired Agent's options are agreed at the
+table.
