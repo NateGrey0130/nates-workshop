@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~862-beyond-the-supernatural-cartridges.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~864-beyond-the-supernatural-cartridges.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -61,4 +61,4 @@ SELECT 'all 29 gear rows are in' AS assertion, count(*) AS got, 29 AS want
   FROM gear WHERE slug IN ('bts-cartridge-22-short', 'bts-cartridge-22-long', 'bts-cartridge-25-acp', 'bts-cartridge-32-acp', 'bts-cartridge-32-long', 'bts-cartridge-38-special', 'bts-cartridge-38-plus-power', 'bts-cartridge-357-magnum', 'bts-cartridge-45-acp', 'bts-cartridge-45-long', 'bts-cartridge-41-magnum', 'bts-cartridge-44-magnum', 'bts-cartridge-5-45mm', 'bts-cartridge-7-62mm-nagant', 'bts-cartridge-7-63mm-mauser', 'bts-cartridge-7-62mm-parabellum', 'bts-cartridge-7-65mm-long', 'bts-cartridge-9mm-short', 'bts-cartridge-9mm-police', 'bts-cartridge-9mm-makarov', 'bts-cartridge-7-62mm-soviet-model-1943', 'bts-cartridge-5-56mm', 'bts-cartridge-303-british', 'bts-cartridge-7-92-mauser', 'bts-cartridge-5-45mm-soviet', 'bts-cartridge-7-62mm-nato', 'bts-cartridge-12-gauge', 'bts-cartridge-hollow-point', 'bts-cartridge-exploding-shells') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~862-beyond-the-supernatural-cartridges.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~864-beyond-the-supernatural-cartridges.sql');
