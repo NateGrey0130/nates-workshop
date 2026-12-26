@@ -7591,8 +7591,13 @@ const POOL_TWINS_READ = {
 
       // An I.S.P. formula is always one of the two, never invented and never
       // blanked - the Godling lost its formula this way to an ability grant.
-      if ((R.isp_base || O.isp_base) && !c.isp_base) noIsp.push(`${r.id}+${o.id}: blanked`);
-      if (c.isp_base && c.isp_base !== R.isp_base && c.isp_base !== O.isp_base) noIsp.push(`${r.id}+${o.id}: invented`);
+      // A block states it as `isp_base` or as `isp_from_ppe` (the Latent Psychic
+      // is the first class to use the second), so the two are read as one value:
+      // a pair holding one from each side is neither side's, and reads invented.
+      const isp = (b) => (b.isp_base || b.isp_from_ppe
+        ? JSON.stringify([b.isp_base ?? null, b.isp_from_ppe ?? null]) : null);
+      if ((isp(R) || isp(O)) && !isp(c)) noIsp.push(`${r.id}+${o.id}: blanked`);
+      if (isp(c) && isp(c) !== isp(R) && isp(c) !== isp(O)) noIsp.push(`${r.id}+${o.id}: invented`);
     }
   }
   check('every psychic race composes with every psychic occupation',
