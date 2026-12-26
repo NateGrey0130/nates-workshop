@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) and all 22 gear rows (the five Cybermagic samples of 19-20 and the 17 artifacts, charms, rings and talismans of 109-120) are in production; the 4 adventure creatures and the NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
+**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) and all 22 gear rows (the five Cybermagic samples of 19-20 and the 17 artifacts, charms, rings and talismans of 109-120) and the first six named NPCs (84, 102-104, 129-131) are in production; the 4 adventure creatures and the remaining NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 31, skills 3, spells 80, creatures 19
+**Rows citing this book:** classes 5, gear 31, skills 3, spells 80, notable_npcs 6, creatures 19
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -223,6 +223,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-fam-b` | `~865`: the 5 Nightlands familiars (50-53): Scuttlers, Nightlands Scorpions Diabolic, The Beautiful People, Night-Gnomes and Vfrawk, as `nightbane` creatures with 4 attacks; creatures 14 to 19. Applied `--remote` before the merge. The familiars are complete |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-a` | `~887`: ten `nightbane` gear rows. The four sample Cybermage devices (19), the Bionic-Grotesque camera eye (20) and five artifacts (109-113): the Grey Tarot, the Dull Jar of Al'Adin, Mad Michele's Sculpting Hammers, the Haussman Memorial Slaughterhouse and the Hand of Simon de Barre; gear 9 to 19. Applied `--remote` before the merge. Left for the next batch: the artifacts from The Perfect Heart (113) on, the charms, rings and talismans |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-b` | `~892`: the last twelve `nightbane` gear rows (113-120): the Perfect Heart, the four voodoo talismans, the Salus Ring, the Talismans of Teta, three treasures of the Shahs (the Merzoum, the Amber Talisman and the Enchanted Scimitar), the Lee Amulet and the Babylonian Devil-Trap; gear 19 to 31. Applied `--remote` before the merge. The gear is complete |
+| 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-npc-a` | `~897`: six named NPCs as `nightbane` notable NPCs: Angelica Lawrence and John Blake (84), Countess Erzebet Bathory (102-104), Elisa's Revenant (129), Mike Brown (129-130) and Gregg Brown (130-131); notable NPCs 0 to 6, no attacks. Applied `--remote` before the merge. Left for the next batch: the remaining NPCs and the 4 adventure creatures |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -409,6 +410,20 @@ Nate, 2026-12-20, each taken as this survey recommended:
   hit points.
 - **The Perfect Heart** (113-114) and **the Lee Amulet** (120) keep their P.P.E.,
   alignment and I.Q. in the description, as the first batch does.
+
+### Figures the first NPC batch recorded, for a later ruling
+
+- **Countess Bathory** (103-104) prints P.B. 18/3. The row holds 18, how she
+  appears; 3 is read as the crone seen in the mirror, and `bonuses_note` says so.
+  Her languages print no percentage.
+- **Mike and Gregg Brown** (129-131) are 23 and 22 in their stat blocks, 27 and 24
+  in the timeline (127). The rows hold the blocks and name the timeline's figures.
+- **Mike Brown's Spd** (8) is missing from the text layer; it was read off a render.
+- **Elisa's Revenant** (129) prints its height as 5 ft 6 in and 1.56 m, which do not
+  agree (5 ft 6 in is 1.68 m). The row holds the feet and inches.
+- **None of the six** prints a number of attacks, so none is stored.
+- **Judas Bleak** (84), **Dorko** (103) and **Father O'Malley** (129) have no stat
+  block and no row.
 
 ### What remains
 
