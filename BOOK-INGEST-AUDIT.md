@@ -10766,3 +10766,31 @@ was made in a browser.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. rolls and tracks these beings' Chi by
 hand.
+
+### F249 - low - a Beyond the Supernatural class with no psychic powers is offered the Rifts random psionics roll, so an Arcanist or a Genius can come out a minor or major psychic
+
+`rollsForPsionics` in `apps/character-creator/js/psionics.js` is true for any
+class with no `psionics` block that does not state `psionics_allowed: false`,
+unless its whole game has no psionics. Beyond the Supernatural (1st edition) has
+psionics, but only as its own P.C.C.s, bought with P.P.E.; the Arcanist (printed
+50-52) and the Natural / Genius (printed 55-59) are given none. Neither
+`apps/character-creator/db/add-bts-arcanist-class.sql` nor
+`apps/character-creator/db/add-bts-natural-genius-class.sql` states the key, so
+both roll. A rolled minor tier gives them two powers and the Rifts I.S.P.
+formula, M.E. + 2D6 and 1D6 a level. The Genius still rolls with an Educational
+Level under it, and an Educational Level by itself rolls too. The Latent and the
+Nega-Psychic have a `psionics` block and the Parapsychologist states the key, so
+those three do not.
+
+**Proposal:** a `fix-` script that adds `psionics_allowed: false` to the two
+P.C.C.s. The Educational Levels need a separate look first: `combineClasses`
+carries an occupation's key onto the pair, and that must not switch off a psychic
+P.C.C. The alternative is one per-game rule beside `SYSTEMS_WITHOUT`, for a game
+that has psionics and no random roll; adding this game to `SYSTEMS_WITHOUT`
+itself is wrong, because that also takes the picks from its psychic classes.
+**Posture:** one data script, or a small code change; no schema, no new gate.
+**Evidence:** `rollsForPsionics`, `withRolledPsionics` and `combineClasses` run on
+the classes' own markdown, 2026-12-26; the wizard was not opened.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a player of
+either class must skip the roll by hand.
