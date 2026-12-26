@@ -10735,6 +10735,15 @@ level, and one hand of five takes five levels. The wings' and thrusters' speed i
 amount, as printed 86's is. The rows are in
 `apps/character-creator/db/~926-splicers-bio-e-limbs-legs-flight-tail.sql`.
 
+**Extended 2026-12-26 by the first weapon batch (printed 95-101).** All 18 rows have a
+`step_cost`: a further gun, whip, vent or nodule, a larger size of claw, horn or fang,
+or a further 2D6 M.D. of blade. The book's own worked example breaks the rule: Rush
+(printed 108) is created with two Forearm Blades of 4D6 M.D. for 40 Bio-E, which is
+four purchases, and `replay` refuses them ("has already grown a step at level 1").
+A pair of clawed hands, or one hand of medium claws, is refused the same way. The
+rows are in
+`apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
 
@@ -11010,5 +11019,108 @@ purchases the book bars.
 **Evidence:** `replay` run on the rows with a `host-armor` pool, 2026-12-26; the
 wizard was not opened.
 
+**Extended 2026-12-26 by the first weapon batch (printed 96).** Two more maximums are not
+a count of steps. A head holds three large pairs of horns, four medium or five small, or
+a mix, and a large pair is three purchases, a medium one two. A Forearm Blade stops at
+50 Bio-E per weapon, and one row holds every blade the armor has. Neither row has a
+`cap`: `replay` accepted 12 purchases of horns, a head's worth being nine at most, and
+six of blade. The proposal's shared pool holds neither, the blades because the row does
+not know which weapon a purchase went to (`F246`). The rows are in
+`apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
-**Ongoing cost:** while open, a player keeps to both limits by hand.
+**Ongoing cost:** while open, a player keeps to these limits by hand.
+
+### F255 - low - a Bio-E chain step uses up one purchase of what it grows out of, so a Tendril Injector leaves most of its blade behind
+
+A Tendril Injector (Splicers, printed 97-98) grows out of a Forearm Blade or large Bone
+Weapon and replaces it. The blade is sold by the 2D6 M.D., 10 Bio-E a time up to 50 for
+one weapon, so a weapon can be five purchases of one row. `applyReplaces` in
+`apps/character-creator/js/bio-e.js` takes one purchase off the item named in
+`replaces`, which is right where one purchase is one gun and wrong here. Run: five
+purchases of blade and then an injector leaves four held, a 40 Bio-E blade the book says
+is gone. The row is in
+`apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`, and its description
+states the prerequisite and the replacement. The other five chain steps of that batch
+grow from an item sold whole, and are right.
+
+**Proposal:** none until `F246` is decided. Once a row can say that a step makes one
+item larger and another purchase starts a new one, `applyReplaces` can use up the whole
+weapon. Not proposed: using up every purchase held, which would take both blades of a
+pair.
+**Posture:** a code change that follows `F246`; no schema of its own, no data, no new
+gate.
+**Evidence:** `replay` run on the row with a `host-armor` pool, 2026-12-26; the wizard
+was not opened.
+
+**Confidence:** high.
+**Ongoing cost:** while open, a player whose blade was more than 10 Bio-E keeps the
+difference on the sheet, and has to ignore it.
+
+### F256 - low - Heroes Unlimited 2nd Edition's skill programs have no class to pick them, and a program that counts as two cannot say so, so the Galaxy Guide's sixteen are not rows
+
+Aliens Unlimited Galaxy Guide (printed 190-200) prints 16 skill programs for
+spacefaring characters. Each is a list of named skills, most with a bonus and
+some offered as one skill or another. `named_skill_programs` holds that shape,
+and on 2026-12-26 production had 38 rows for Ninjas & Superspies, 17 for Beyond
+the Supernatural and none for Heroes Unlimited. Three things are missing:
+
+- **A class that picks from the table.** Only a class with
+  `skills.program_picks` does. No `hu-` class has it: the eleven
+  `hu-edu-` classes write the first edition's programs out as `skills.mos`
+  options, and the five `hu-alien-edu-` ones are choices by category. The
+  book is written for HU2, whose education step the catalog does not hold.
+- **A program's size.** Printed 190 says these typically count as two programs
+  of the kind available on Earth. `programFindings` in
+  `apps/character-creator/js/named-programs.js` counts every held program as one.
+- **The occupation.** A program taken as a profession also gives further
+  skills by category at their own bonuses, and secondary skills. A row grants its
+  own named skills and no more, which is `F236`'s gap in another form.
+
+Nate's ruling of 2026-12-20 left the programs out until HU2 education is
+modelled.
+
+**Proposal:** none until the catalog holds an HU2 core book. Then: 16 rows, an
+optional whole-number size on a program that `programFindings` adds up in place
+of a count, and `program_picks` on the HU2 education classes. The occupation
+follows whatever `F236` decides.
+**Posture:** documentation only now; no schema, no data, no code, no new gate.
+**Evidence:** a grep of `apps/character-creator/db/` for `program_picks`, the
+module, and `q.mjs --remote` for the row counts, 2026-12-26. The programs were read
+off the cache text of printed 190-200, not renders, and not all of them in full.
+
+**Confidence:** high on the mechanism; medium on every one of the 16 fitting a row.
+**Ongoing cost:** while open, a player of a galactic character reads the programs
+off the book and adds the skills by hand.
+
+### F257 - low - a spacecraft designed from priced parts has no shape, so the Galaxy Guide's construction rules are not in the app and only its twenty standard designs are
+
+Aliens Unlimited Galaxy Guide (printed 167-182) lets a Hardware or Robotics
+character build a spacecraft on a rolled budget (2 to 50 million credits). The
+player buys a hull, drives, armor, weapons and systems, and most parts cost
+credits and take up some of the hull's modules. The survey counted 96 priced
+options. A `vehicles` row is one finished machine, and a
+`character_vehicles` row (`db/schema.sql`) is an owned copy of one, or a
+name and notes with no figures. Neither has a budget, a module allowance or a
+parts list, so nothing adds up a designed ship's cost, S.D.C. or modules.
+
+The 20 standard designs (printed 183-190) are rows, in
+`apps/character-creator/db/~927-aliens-unlimited-galaxy-guide-ships-a.sql`,
+`~929-aliens-unlimited-galaxy-guide-ships-b.sql` and
+`~931-aliens-unlimited-galaxy-guide-ships-c.sql`. `F206` is the neighbouring
+gap, a part fitted to a vehicle already owned.
+
+**Proposal:** none to build now. If wanted, a parts catalog (name, kind, price,
+modules, what it adds) and a design step that spends a budget and a module
+allowance, writing an owned vehicle with its own figures. It needs `F206`'s
+parts list first. By Nate's ruling of 2026-12-20 HU2's construction rules are not
+imported. How many other held books print a vehicle built from priced parts is
+**not measured**.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the schema and the three scripts, 2026-12-26; the option count is
+reported by `apps/character-creator/docs/surveys/aliens-unlimited-galaxy-guide.md`,
+and the pages were read in part, off the cache text.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player who designs a ship keeps it on paper, or
+buys a standard design from the Codex.
