@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; 26 of the 28 Morphus tables, all but New Appearance and New Nightbane Characteristics (printed 70-71), are in; those two, the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-25; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; all 28 Morphus tables (printed 70-101) are in, though the generator cannot start on New Appearance yet (F237); the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-25; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 244
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 280
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -290,6 +290,20 @@ Tongue's is conditional.
 Six of the 23 entries store no Horror Factor: five print none, and Heroic
 Proportions' is the reduction above.
 
+**New Appearance and New Nightbane Characteristics Morphus tables, readings to
+rule on later** (2026-12-25; each is also in the row's `note` or `route_rule`):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Almost Human, Lycanthrope, Anthromorph, Inorganic, Bizarre, Condemned, Victim, Living Myth | 70-71 | a choice between two tables, or two sets of tables | one complete way through in `routes`, the first printed; the whole choice in `route_rule` (F238) |
+| Geo-Creature, Divine, Depraved, Alien Creature, Unnatural, Botanical, Underwater | 71 | a choice between tables | the same (F238) |
+| Dimensional Traveler | 70 | 1D4 rolls on one of two tables, or one roll on each of three | the second way in `routes`, because a route's count is a fixed number (F238) |
+| Condemned | 71 | two lists of tables joined by one "or" | read as dividing two whole sets, four tables or three |
+| Inhuman Shape | 71 | "Nightbane Characteristics Table", without "New" | routes to the new table |
+| Bizarre | 71 | "Unusual Limbs Table II" | read as Unnatural Appendages & Limbs, named in `route_rule` |
+| Dinosaur Freak | 71 | "Animal: Reptilian" | routes to the core Reptilian table |
+| Biomechanical | 71 | any Biomechanical table, Table II among them | routes to the core table; Table II is in no book held here |
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
@@ -303,33 +317,38 @@ The survey itself extracted nothing; the ledger says what is in. In order:
    Aquatic Animal Form in place of Animal Form by choice (69, F183).
    **Also done 2026-12-24:** Artificial Appearance, Biomechanical: Aquatic and
    Biomechanical III, printed 80-85: 30 entries and three intro rows, 33 rows.
-   Table III ends on printed 85. No stored row routes to them; the New
-   Appearance table (71), still to come, sends rolls to Artificial Appearance
+   Table III ends on printed 85. No core row routes to them; the New
+   Appearance table (71) and New Characteristics table send rolls to Artificial Appearance
    and to Biomechanical: Aquatic. The two Biomechanical tables are otherwise a
    choice in place of the core one (69, F183).
    **Also done 2026-12-24:** Dinosaur Form, Disproportion and its four part
    tables (Head, Arms & Hands, Legs & Feet, Torso), Extraterrestrial and
    Fantasy, printed 85-91: 64 rolled entries and eight intro rows, 72 rows. The
-   Fantasy table ends on printed 91. No stored row routes to Dinosaur Form,
+   Fantasy table ends on printed 91. No core row routes to Dinosaur Form,
    Disproportion, Extraterrestrial or Fantasy; the New Appearance and New
-   Characteristics tables (70-71), still to come, do.
+   Characteristics tables (70-71) now do.
    **Also done 2026-12-25:** Infernal, Mineral II and Stigmata III, printed
    91-96: 30 entries and three intro rows, 33 rows. Stigmata III runs over to
-   the top of printed 96, where the Undead table begins. No stored row routes to
-   them; the New Appearance table (71), still to come, sends rolls to
+   the top of printed 96, where the Undead table begins. No core row routes to
+   them; the New Appearance and New Characteristics tables (70-71) send rolls to
    Infernal. Mineral II and Stigmata III are a choice in place of the held
    Mineral and Stigmata tables (69, F183).
    **Also done 2026-12-25:** Undead, Unnatural Appendages & Limbs, Unusual
    Facial Features II and Victim, printed 96-101: 35 entries and four intro
-   rows, 39 rows. No stored row routes to them; the New Appearance and New
-   Characteristics tables (70-71), still to come, send rolls to Undead and
+   rows, 39 rows. No core row routes to them; the New Appearance and New
+   Characteristics tables (70-71) send rolls to Undead and
    Victim. The other two are a choice in place of the core Unnatural Limbs and
    Unusual Facial Features tables (69, F183).
    **Also done 2026-12-25:** Alien Shape II and Angelic, printed 72-75: 23
    entries and two intro rows, 25 rows. Angelic runs over to the top of printed
-   75. No stored row routes to them; the New Appearance table (71), still to
-   come, sends rolls to Angelic and to an Alien Shape table. Alien Shape II is
+   75. The New Appearance and New Characteristics tables (70-71)
+   send rolls to Angelic, and the second of them to an Alien Shape table. Alien Shape II is
    a choice in place of the core Alien Shape table (69, F183).
+   **Also done 2026-12-25, the last two:** New Appearance and New Nightbane
+   Characteristics, printed 70-71: 34 entries and two intro rows, 36 rows. They
+   are held beside the core pair and no core row routes to them; the generator
+   starts at the core Appearance table, so neither is offered until F237 is
+   taken.
 3. **Done 2026-12-23:** 3 new skills (Netwise, Construction, Lore: Factions) and
    the `nightbane` tag on the 39 held reprints.
 4. **Done 2026-12-24:** the 12 education packages, printed 60-65. The first six
@@ -350,10 +369,11 @@ Arbiter levels, insanity and character-detail tables (G.M. systems), lore.
 Not filed in `BOOK-INGEST-AUDIT.md` by this session (parallel surveys would
 collide on numbers); for the importing session:
 
-- `morphus_characteristics` has no way to say a table **replaces** another
+- **Filed as F237 (the start) and F183 (the sequels).** `morphus_characteristics`
+  has no way to say a table **replaces** another
   (New Appearance and New Characteristics over the core printed 92 tables), or
   that a numbered sequel is an alternative to its Table I.
-- No carrier for the Morphus bonus caps (69-70): the generator would need to
+- **Filed as F239.** No carrier for the Morphus bonus caps (69-70): the generator would need to
   halve stacked bonuses above a threshold.
 - A Talent's Morphus-trait prerequisite (most Elite Talents) has no column.
 - Biomechanical II and Stigmata II, which Tables III presuppose, are in no
@@ -389,6 +409,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-infernal` | 3 Morphus tables, printed 91-96, 33 rows (`~863`): Infernal, Mineral II, Stigmata III. Morphus rows from this book 147 to 180. Applied `--remote` before the merge. F183 and F226 extended. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-undead` | 4 Morphus tables, printed 96-101, 39 rows (`~881`): Undead, Unnatural Appendages & Limbs, Unusual Facial Features II, Victim. Morphus rows from this book 180 to 219. Applied `--remote` before the merge. F234 filed, F183 and F226 extended. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-alien` | 2 Morphus tables, printed 72-75, 25 rows (`~894`): Alien Shape II, Angelic. Morphus rows from this book 219 to 244. Applied `--remote` before the merge. F183, F225 and F234 extended. |
+| 2026-12-25 | `pal/data/nightbane-survival-guide-mor-new-pair` | the last 2 Morphus tables, printed 70-71, 36 rows (`~897`): New Appearance, New Nightbane Characteristics. Morphus rows from this book 244 to 280. Applied `--remote` before the merge. F237, F238 and F239 filed. |
 
 ### What remains
 
