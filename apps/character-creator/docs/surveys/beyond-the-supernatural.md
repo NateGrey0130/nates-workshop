@@ -536,9 +536,11 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 29. **P.P.E. gained after creation.** The Psi-Mechanic (p.69) builds devices
     with P.P.E. from each new level, and the Latent (p.53-54) buys from level 3;
     `ppe_purchases` spends at creation only. Filed as `BOOK-INGEST-AUDIT.md`
-    `F251`.
-30. **Six free powers offered to the Latent Psychic.** The shipped class does not
-    state `powers_starting`. Filed as `BOOK-INGEST-AUDIT.md` `F252`.
+    `F251`, still open: since 2026-12-26 the Latent picks one power a level from
+    3, but the pick is not charged its P.P.E. price.
+30. **Six free powers offered to the Latent Psychic.** The class did not state
+    `powers_starting`. Filed as `BOOK-INGEST-AUDIT.md` `F252` and closed
+    2026-12-26: it now states 0.
 31. **A power on a price list that needs another.** The Healer's Psychic Surgery
     needs Psychic Diagnosis (p.71), and `ppe_purchases` sells it alone. Filed as
     `BOOK-INGEST-AUDIT.md` `F253`.
@@ -608,6 +610,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-59-64` | printed 59-64, the fourth and fifth of the nine P.C.C.s. `add-bts-nega-psychic-class.sql` (p.59-60) and `add-bts-parapsychologist-class.sql` (p.61-64), both `category: rcc`; the Parapsychologist has `takes_occ: false` because its own skill list replaces the Educational Level, and `psionics_allowed: false`. The Nega-Psychic's save bonuses are `ppe_purchases` options, each stored to +6 (a reading: p.60 can also mean +6 in all), and its `psionics` block carries only the save of 10. The Parapsychologist starts with the 15 rows of `~854-` and the two held Optic Systems. Kept as prose: the Disruptive Force, the Parapsychology skill, which has a bonus and no base (p.62), the five class skills, and the two sponsor tables (p.64). Two shipped P.C.C.s with no psychic powers are still offered the Rifts psionics roll (`F249`). Classes citing this book go from 14 to 16. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-65-69` | printed 65-69, the sixth and seventh of the nine P.C.C.s. `add-bts-physical-psychic-class.sql` (p.65-66, 20 powers on its price list) and `add-bts-psi-mechanic-class.sql` (p.67-69, 16), both `category: rcc`. Several prices differ between the two lists and each is stored as its own page has it. Kept as prose: that a Psi-Mechanic's power works only through its device, who else can use one, the building P.P.E. from level 2 (`F251`), and the +10% on physical skills (p.66) and on mechanical and electrical ones (p.69). The page prints no number of tries for a child using a device, and the row says so. Reading them showed that the shipped Latent Psychic is offered six free powers (`F252`). Classes citing this book go from 16 to 18. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-69-73` | printed 69-73, the last two of the nine P.C.C.s. `add-bts-psychic-healer-class.sql` (p.69-71, 13 powers on its price list) and `add-bts-psychic-sensitive-class.sql` (p.72-73, 21), both `category: rcc`. Kept as prose: the Healer's bio-regeneration, which prints no I.S.P. cost and so is not the catalog power; that Psychic Surgery needs Psychic Diagnosis (`F253`); that Suggestion costs a Healer 4 I.S.P. where the row holds 2 (`F204`); and the Sensitive's percentages to recognize possession and enchantment. The Sensitive's psychic save is stored as 10 closed and 15 open. Classes citing this book go from 18 to 20. Applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-purchases-a` | printed 53-54, the Latent Psychic again, after the P.P.E. purchase code. `fix-bts-latent-psychic-purchases.sql` replaces the class's text: half the P.P.E. is kept, a point of the rest buys 4 I.S.P., one power a level from 3 comes off the lists of p.66 and p.73, and `powers_starting: 0` ends the six free picks (`F252`). Not held: the P.P.E. price of a power picked at a level (`F251`). No rows added. Applied `--remote` before the merge |
 
 ### What remains
 
