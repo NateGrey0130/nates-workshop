@@ -11056,3 +11056,71 @@ was not opened.
 **Confidence:** high.
 **Ongoing cost:** while open, a player whose blade was more than 10 Bio-E keeps the
 difference on the sheet, and has to ignore it.
+
+### F256 - low - Heroes Unlimited 2nd Edition's skill programs have no class to pick them, and a program that counts as two cannot say so, so the Galaxy Guide's sixteen are not rows
+
+Aliens Unlimited Galaxy Guide (printed 190-200) prints 16 skill programs for
+spacefaring characters. Each is a list of named skills, most with a bonus and
+some offered as one skill or another. `named_skill_programs` holds that shape,
+and on 2026-12-26 production had 38 rows for Ninjas & Superspies, 17 for Beyond
+the Supernatural and none for Heroes Unlimited. Three things are missing:
+
+- **A class that picks from the table.** Only a class with
+  `skills.program_picks` does. No `hu-` class has it: the eleven
+  `hu-edu-` classes write the first edition's programs out as `skills.mos`
+  options, and the five `hu-alien-edu-` ones are choices by category. The
+  book is written for HU2, whose education step the catalog does not hold.
+- **A program's size.** Printed 190 says these typically count as two programs
+  of the kind available on Earth. `programFindings` in
+  `apps/character-creator/js/named-programs.js` counts every held program as one.
+- **The occupation.** A program taken as a profession also gives further
+  skills by category at their own bonuses, and secondary skills. A row grants its
+  own named skills and no more, which is `F236`'s gap in another form.
+
+Nate's ruling of 2026-12-20 left the programs out until HU2 education is
+modelled.
+
+**Proposal:** none until the catalog holds an HU2 core book. Then: 16 rows, an
+optional whole-number size on a program that `programFindings` adds up in place
+of a count, and `program_picks` on the HU2 education classes. The occupation
+follows whatever `F236` decides.
+**Posture:** documentation only now; no schema, no data, no code, no new gate.
+**Evidence:** a grep of `apps/character-creator/db/` for `program_picks`, the
+module, and `q.mjs --remote` for the row counts, 2026-12-26. The programs were read
+off the cache text of printed 190-200, not renders, and not all of them in full.
+
+**Confidence:** high on the mechanism; medium on every one of the 16 fitting a row.
+**Ongoing cost:** while open, a player of a galactic character reads the programs
+off the book and adds the skills by hand.
+
+### F257 - low - a spacecraft designed from priced parts has no shape, so the Galaxy Guide's construction rules are not in the app and only its twenty standard designs are
+
+Aliens Unlimited Galaxy Guide (printed 167-182) lets a Hardware or Robotics
+character build a spacecraft on a rolled budget (2 to 50 million credits). The
+player buys a hull, drives, armor, weapons and systems, and most parts cost
+credits and take up some of the hull's modules. The survey counted 96 priced
+options. A `vehicles` row is one finished machine, and a
+`character_vehicles` row (`db/schema.sql`) is an owned copy of one, or a
+name and notes with no figures. Neither has a budget, a module allowance or a
+parts list, so nothing adds up a designed ship's cost, S.D.C. or modules.
+
+The 20 standard designs (printed 183-190) are rows, in
+`apps/character-creator/db/~927-aliens-unlimited-galaxy-guide-ships-a.sql`,
+`~929-aliens-unlimited-galaxy-guide-ships-b.sql` and
+`~931-aliens-unlimited-galaxy-guide-ships-c.sql`. `F206` is the neighbouring
+gap, a part fitted to a vehicle already owned.
+
+**Proposal:** none to build now. If wanted, a parts catalog (name, kind, price,
+modules, what it adds) and a design step that spends a budget and a module
+allowance, writing an owned vehicle with its own figures. It needs `F206`'s
+parts list first. By Nate's ruling of 2026-12-20 HU2's construction rules are not
+imported. How many other held books print a vehicle built from priced parts is
+**not measured**.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the schema and the three scripts, 2026-12-26; the option count is
+reported by `apps/character-creator/docs/surveys/aliens-unlimited-galaxy-guide.md`,
+and the pages were read in part, off the cache text.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player who designs a ship keeps it on paper, or
+buys a standard design from the Codex.
