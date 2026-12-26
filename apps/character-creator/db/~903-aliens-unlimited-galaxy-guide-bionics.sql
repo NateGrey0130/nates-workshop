@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~900-aliens-unlimited-galaxy-guide-bionics.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~903-aliens-unlimited-galaxy-guide-bionics.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -56,4 +56,4 @@ SELECT 'all 27 gear rows are in' AS assertion, count(*) AS got, 27 AS want
   FROM gear WHERE slug IN ('bionic-wings-gliding', 'bionic-wings-full-flight', 'galactic-bionic-jet-pack', 'bionic-hover-jet-system', 'bionic-zero-gravity-maneuvering-system', 'data-plug-headjack', 'vehicle-linking-headjack-hardware', 'headjack-filter-light', 'headjack-filter-medium', 'headjack-filter-heavy', 'headjack-filter-military-grade', 'built-in-hacking-computer', 'robotic-wings-gliding', 'robotic-wings-full-flight', 'robot-increased-pp', 'robot-increased-ps', 'frame-reconfiguration-system-full', 'frame-reconfiguration-system-single', 'direct-feed-weapon-power', 'self-repair-micro-robots', 'robot-zero-gravity-maneuvering-system', 'emergency-reinforced-transfer-case', 'portable-robotics-tool-kit', 'medium-robotics-kit', 'robotics-shop-kit', 'robotics-laboratory-kit', 'discus-robotics-computer') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~900-aliens-unlimited-galaxy-guide-bionics.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~903-aliens-unlimited-galaxy-guide-bionics.sql');
