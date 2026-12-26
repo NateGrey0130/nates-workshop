@@ -10654,3 +10654,256 @@ with such a bonus were not counted.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, the player adds 5% to ten skills by hand.
+
+### F245 - medium - the Bio-E step does not know what a construct is grown with, so Host Armor and War Mounts are refused enhancements the book lets them buy
+
+Splicers grows every Host Armor and War Mount with Advanced Eyes and Advanced
+Senses at no Bio-E cost (printed 78, 79 and 81), and says that this meets the
+prerequisite of the items built on them. `allowed` in
+`apps/character-creator/js/bio-e.js` looks for a prerequisite only among the
+items a construct has bought. Two results, both run:
+
+- Enhanced Hearing and Enhanced Senses are refused outright. They need Advanced
+  Senses, and the book sells that only to Biotics, Gorehounds and Wing Packs, so
+  a Host Armor can never hold it.
+- Electromagnetic Vision, Enhanced Sight and Macro-Vision need Advanced Eyes, so
+  the player must first pay 5 Bio-E for what the armor already has.
+
+The rows are in `apps/character-creator/db/~920-splicers-bio-e-sensory.sql`, and
+each of the five says in its description that the construct meets the
+prerequisite free. The create validator judges with the same function, so the
+refusal is the server's too.
+
+**Proposal:** a list of standard-issue slugs per construct beside
+`CONSTRUCT_BASE` in the same module, which `allowed` counts as held for a
+`requires` and which cost nothing. Not proposed: dropping `requires` from the
+rows, which would let a Biotic skip Advanced Senses.
+**Posture:** a code change; no schema, no data, no new gate.
+**Evidence:** `replay` run on the five items' costs and prerequisites with a
+`host-armor` and a `war-mount` pool, 2026-12-26; the wizard was not opened.
+
+**Extended 2026-12-26 by the defense batch (printed 84).** Basic Regeneration is
+standard issue on every Host Armor and War Mount too, and sold only to Biotics,
+Gorehounds and Wing Packs. So `regeneration-enhanced` is refused to both
+("needs regeneration-basic first"), and `regeneration-super`, which needs
+Enhanced, with it. `regeneration-basic` belongs in the proposed list. The rows are
+in `apps/character-creator/db/~922-splicers-bio-e-defense.sql`; `replay` was run on
+both pools.
+
+**Confidence:** high. **Ongoing cost:** while open, a Host Armor cannot have two
+of the 23 sensory enhancements, and pays 5 Bio-E too much for three more.
+
+### F246 - low - a second pair of eyes counts as an upgrade, so a construct cannot be created with two
+
+Splicers prices Extra Eyes and the other eye items per pair (printed 78-79), and
+a player may buy several pairs. A `bio_e_items` row can say that only with
+`step_cost`, and `js/bio-e.js` treats every further step as growth:
+`isUpgrade` is true for any item already held, `spend` refuses an upgrade at
+the construct's creation, and `stepAllowed` refuses a second step at one level.
+Those limits are the book's for growing an item, not for buying another copy of
+it. So two pairs of Extra Eyes are refused at creation, and later pairs come one
+a level.
+
+**Proposal:** a way for a row to say that `step_cost` buys another instance and
+not a step, which `isUpgrade` and `stepAllowed` read. `unit` is prose and should
+not be parsed for it. Survey the later Bio-E batches first: limbs, hands and
+blades are priced per instance as well.
+**Posture:** a schema column or a key in an existing JSON column, and a code
+change; no new gate.
+**Evidence:** `replay` run with two Extra Eyes at level 1, refused with
+"has already grown a step at level 1", 2026-12-26; the wizard was not opened.
+
+**Extended 2026-12-26 by the defense batch (printed 83).** Increased M.D.C. is
+sold per reinforcement, up to 11, and meets the same two refusals: `replay` turns
+down two at creation, and two at one later level.
+
+**Extended 2026-12-26 by the anatomical batch (printed 85-88).** This batch meets
+it most: 11 of its 19 rows have a `step_cost`, and `replay` turns down two of any
+of them at creation, and two at one later level. Six are not a second copy but an
+amount the book prices by the point: P.S., a mental attribute, a speed rating,
+leaping distance, life span and the 6000 foot air bladder. Printed 86 prices a
+Biotic's rise from P.S. 22 to 34 and a Host Armor's 90 mph more speed as single
+purchases; the step sells one point of P.S., or 5 mph, a level. So the key this
+finding proposes has to cover an amount as well as another copy. The rows are in
+`apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`.
+
+**Confidence:** high on the mechanism; the shape needs a choice.
+**Ongoing cost:** while open, a player waits a level for each further pair.
+
+### F247 - medium - a class variant cannot name the P.P.E. purchase that pays for it, so a Beyond the Supernatural Genius can have a special ability free, or pay for one and not get its skills
+
+Beyond the Supernatural (1st edition), printed 55-59, sells the Natural / Genius
+one of seven special abilities for 15 to 18 P.P.E. Four of them grant skills,
+which an ability option cannot do (`F131`, declined). So
+`apps/character-creator/db/add-bts-natural-genius-class.sql` holds each one
+twice: as a variant, which gives the skills and bonuses, and as a
+`ppe_purchases` option, which takes the price. `ppePurchaseState` in
+`apps/character-creator/js/ppe-purchases.js` prices the list and never looks at
+the variant. Run on the class with a total of 20 P.P.E., each of these is
+accepted with no finding:
+
+- the Computer Hacker variant with nothing bought: the skills for free;
+- the Computer Hacker variant with Bio-Feedback bought;
+- no special ability as the variant, with Computer Hacker bought: 15 P.P.E. gone
+  and no skills.
+
+The first also passes on a total of 14, where only 12 may be spent. The class
+tells the player to pick both, in the special ability *Taking a Special Ability*.
+
+**Proposal:** an optional `variant: <id>` on a `ppe_purchases` option of kind
+`ability`. `ppePurchaseState` would refuse that option without its variant, and
+that variant without its option; the wizard would buy the option when the variant
+is picked; then a `fix-` script adds the key to the seven options. It leaves
+`F131` as it stands, because the skills still arrive by the variant.
+**Posture:** an opt-in class key, a code change and one data script; no schema.
+It adds a refusal at create, for a class that states the key.
+**Evidence:** `applyVariant` and `ppePurchaseState` run on the class's own
+markdown, 2026-12-26; the wizard and the create endpoint were not run.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, the G.M.
+checks by eye that a Genius paid for the ability on the sheet.
+
+### F248 - low - a creature has no Chi pool, so a Mystic China being copied into a campaign has no Chi to spend or lose
+
+Mystic China gives every being in its bestiary a Chi or Negative Chi pool, and
+for some it is the only pool they have: the Angry Po Spirit and the Bodiless
+Ghost have no hit points or S.D.C., and usually no P.P.E. `creatures` holds
+`hp`, `sdc`, `mdc`, `ppe` and `isp`, and no Chi. A character has had
+`chi_max` and `chi_current` since migration 099, but `rollCreature` in
+`apps/character-creator/js/creature-roll.js` never rolls one, and the insert in
+`from-creature.js` under
+`functions/api/character-creator/campaigns/[id]/npcs/` names neither column. So
+`apps/character-creator/db/~923-mystic-china-creatures-a.sql` puts the Chi in
+`pools_note`, as dice where the book prints dice. The copy carries that into its
+notes as printed: the G.M. rolls it and keeps count by hand.
+`apps/character-creator/db/~925-mystic-china-creatures-b.sql` does the same for
+five more. Three of them, the Typical Infernal, Horned Usher and Demon Overlord,
+are made of Negative Chi and buy S.D.C. or hit points with it.
+
+**Proposal:** none to build now. If wanted, a `chi` formula column on
+`creatures`, rolled with the other pools and written to `chi_max` and
+`chi_current`, with a word for whether it is Positive or Negative. Decide it when
+the rest of this book's infernals are in, because they will carry it too.
+**Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the schema, the two modules and the script, read 2026-12-26; no copy
+was made in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. rolls and tracks these beings' Chi by
+hand.
+
+### F249 - low - a Beyond the Supernatural class with no psychic powers is offered the Rifts random psionics roll, so an Arcanist or a Genius can come out a minor or major psychic
+
+`rollsForPsionics` in `apps/character-creator/js/psionics.js` is true for any
+class with no `psionics` block that does not state `psionics_allowed: false`,
+unless its whole game has no psionics. Beyond the Supernatural (1st edition) has
+psionics, but only as its own P.C.C.s, bought with P.P.E.; the Arcanist (printed
+50-52) and the Natural / Genius (printed 55-59) are given none. Neither
+`apps/character-creator/db/add-bts-arcanist-class.sql` nor
+`apps/character-creator/db/add-bts-natural-genius-class.sql` states the key, so
+both roll. A rolled minor tier gives them two powers and the Rifts I.S.P.
+formula, M.E. + 2D6 and 1D6 a level. The Genius still rolls with an Educational
+Level under it, and an Educational Level by itself rolls too. The Latent and the
+Nega-Psychic have a `psionics` block and the Parapsychologist states the key, so
+those three do not.
+
+**Proposal:** a `fix-` script that adds `psionics_allowed: false` to the two
+P.C.C.s. The Educational Levels need a separate look first: `combineClasses`
+carries an occupation's key onto the pair, and that must not switch off a psychic
+P.C.C. The alternative is one per-game rule beside `SYSTEMS_WITHOUT`, for a game
+that has psionics and no random roll; adding this game to `SYSTEMS_WITHOUT`
+itself is wrong, because that also takes the picks from its psychic classes.
+**Posture:** one data script, or a small code change; no schema, no new gate.
+**Evidence:** `rollsForPsionics`, `withRolledPsionics` and `combineClasses` run on
+the classes' own markdown, 2026-12-26; the wizard was not opened.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a player of
+either class must skip the roll by hand.
+
+### F250 - low - a Bio-E item's effects count the same for every step, so a Bio-Force Field's M.D.C. is not on the sheet
+
+Splicers sells the Bio-Force Field (printed 83) for 35 Bio-E, which gives 3D6x10
+M.D.C., and then 20 M.D.C. more for every 5 Bio-E, to a total of 300.
+`deriveConstruct` in `apps/character-creator/js/bio-e.js` adds an item's
+`effects` once per step held, so a row cannot say that its first purchase gives
+one thing and each later one another. With the dice stored, one step more showed
+3D6x10 twice. `cap` counts steps, so it cannot hold a limit on a rolled total
+either. The row in `apps/character-creator/db/~922-splicers-bio-e-defense.sql`
+therefore has no `effects` and no `cap`, and its description carries the figures:
+the construct's statistics do not show the field, and the builder never stops
+selling steps.
+
+**Proposal:** a `step_effects` key inside `effects`, which `deriveConstruct`
+counts for every step after the first while the rest counts once. The 300 stays
+prose, because the app does not store what the dice came up. Survey the later
+Bio-E batches first: this is the only such item in the 42 rows held.
+**Posture:** a code change and one data script; no schema, no new gate.
+**Evidence:** `replay` and `deriveConstruct` run on the row as shipped and on a
+copy with the dice stored, 2026-12-26; the wizard was not opened.
+
+**Extended 2026-12-26 by the anatomical batch (printed 86-88).** One more item has
+this shape, and two others are near it:
+
+- Ambidextrous gives +1 attack and +1 to entangle once, and each further pair of
+  limbs only +1 to parry. It has no `effects` either, and `step_effects` would hold
+  it exactly.
+- Resin Ducts and Spinnerets each have two prices after the first, one for a
+  further duct or spinneret (25 and 20) and one for more payload (5). A row holds
+  one `step_cost`; the other price is prose.
+- Leaping, P.S. and speed stop at a total (200 feet, P.S. 60 or 40, 300 mph) that
+  depends on the starting figure, so like the force field's 300 they are no `cap`.
+
+The rows are in `apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`,
+read against `price` and `deriveConstruct`.
+
+**Confidence:** high on the mechanism; low on whether two items are worth it.
+**Ongoing cost:** while open, a player reads the field's M.D.C. off its
+description and stops at 300 by hand.
+
+### F251 - low - P.P.E. gained after creation has nowhere to be spent, so a Psi-Mechanic's later devices are not on the sheet
+
+Beyond the Supernatural (1st edition), printed 69, gives the Psi-Mechanic 10 more
+P.P.E. for building at level 2 and 2D4 more at each level after that. It is kept
+apart from the permanent base, may be saved, and buys devices from the class's own
+price list; a duplicate costs half. `ppe_purchases` is spent once, at creation:
+`ppePurchaseState` in `apps/character-creator/js/ppe-purchases.js` prices a list
+for the create endpoint, `functions/api/character-creator/characters.js`, and
+`level-confirm.js` beside it never calls it. So
+`apps/character-creator/db/add-bts-psi-mechanic-class.sql` keeps the gain, the
+saving and the half price as prose. The Latent Psychic (printed 53-54) meets the
+same limit from the other side: its powers are bought from level 3 and none may
+be bought before, so `apps/character-creator/db/add-bts-latent-psychic-class.sql`
+states no price list at all.
+
+**Proposal:** an optional per-level gain on `ppe_purchases`, a stored balance of
+P.P.E. to spend, and the price list offered at level-up as well as at creation,
+with a first level for the Latent. Survey the last P.C.C. batch first (printed
+70-73), so that one shape serves all nine.
+**Posture:** a class key, a column or a key in an existing JSON column, and a code
+change; no new gate.
+**Evidence:** the module and its importers read 2026-12-26; no level-up was run.
+
+**Confidence:** high on the mechanism; the shape needs a choice. **Ongoing cost:**
+while open, a player keeps the building P.P.E. and the later devices in notes.
+
+### F252 - medium - the Latent Psychic's page offers six free psychic powers that the server then refuses, because the class does not say it has none
+
+`psiConfig` in `apps/character-creator/app.js` gives a class whose `psionics` block
+states no `powers_starting` a default by type, six for a major psychic.
+`apps/character-creator/db/add-bts-latent-psychic-class.sql` has type `major` and
+no `powers_starting`; its three powers come from the tables of printed 53. So the
+wizard's count is 6, on top of those three, while the validator reads the same
+block as granting none: one free power, or six, draws "this class grants none to
+choose". The other psychic P.C.C.s in state `powers_starting: 0`, and for them
+both sides say zero.
+
+**Proposal:** a `fix-` script that adds `powers_starting: 0` to the Latent. Whether
+the wizard's default and the validator should also be made to agree for every class
+is a separate question: `startingPicksFor` reports the missing key as `unknown`.
+**Posture:** one data script; no schema, no code, no new gate.
+**Evidence:** `psiConfig` cut out of `app.js`, `startingPicksFor` and
+`validateCharacter` run on the class's own markdown, 2026-12-26; the wizard was not
+opened.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a player who
+fills the six picks cannot save until they are cleared.

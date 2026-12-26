@@ -1,8 +1,8 @@
 # Splicers Role-Playing Game (core book) — survey
 
-**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; the three Wilderness skills they left on printed 203 are tagged too, with one more base, 2026-12-25) (2026-12-22), and the gear on printed 129-142 (the 52 rows of the equipment chapter) and 62-64 (the 7 robot weapons) (2026-12-23), and the android and four drones on printed 29-36 (5 of the 21 machines) (2026-12-23), and the four robots starting on printed 36-44 (9 of the 21) (2026-12-24), and the five robots starting on printed 45-53 (14 of the 21) (2026-12-24), and the last six robots, starting on printed 54-62, which close the machines (20 rows for the 21 counted) (2026-12-24), and the first three war mounts, on printed 110-118 (3 of the 9) (2026-12-24), and the last six, on printed 118-129, which close the war mounts (9 of the 9) (2026-12-25), and the first two O.C.C.s, Archangel and Biotic, on printed 143-149 (2 of the 10) (2026-12-25), and the Dreadguard and Outrider, on printed 149-153 (4 of the 10) (2026-12-25), and the Packmaster and Roughneck, on printed 153-156 (6 of the 10) (2026-12-25), and the Saint and Scarecrow, on printed 156-162 (8 of the 10) (2026-12-26), and the Skinjob and Technojacker, on printed 162-167, which close the O.C.C.s (10 of the 10) (2026-12-26), and the five Resistance NPCs on printed 67-70 (2026-12-26); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; the three Wilderness skills they left on printed 203 are tagged too, with one more base, 2026-12-25) (2026-12-22), and the gear on printed 129-142 (the 52 rows of the equipment chapter) and 62-64 (the 7 robot weapons) (2026-12-23), and the android and four drones on printed 29-36 (5 of the 21 machines) (2026-12-23), and the four robots starting on printed 36-44 (9 of the 21) (2026-12-24), and the five robots starting on printed 45-53 (14 of the 21) (2026-12-24), and the last six robots, starting on printed 54-62, which close the machines (20 rows for the 21 counted) (2026-12-24), and the first three war mounts, on printed 110-118 (3 of the 9) (2026-12-24), and the last six, on printed 118-129, which close the war mounts (9 of the 9) (2026-12-25), and the first two O.C.C.s, Archangel and Biotic, on printed 143-149 (2 of the 10) (2026-12-25), and the Dreadguard and Outrider, on printed 149-153 (4 of the 10) (2026-12-25), and the Packmaster and Roughneck, on printed 153-156 (6 of the 10) (2026-12-25), and the Saint and Scarecrow, on printed 156-162 (8 of the 10) (2026-12-26), and the Skinjob and Technojacker, on printed 162-167, which close the O.C.C.s (10 of the 10) (2026-12-26), and the five Resistance NPCs on printed 67-70 (2026-12-26), and the 23 sensory Bio-E enhancements on printed 78-82 (23 of the 135) (2026-12-26), and the 19 defensive ones on printed 82-85 (42 of the 135) (2026-12-26), and the 19 anatomical ones on printed 85-89 (61 of the 135) (2026-12-26); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 10, gear 60, vehicles 20, skills 20, skill_system_bases 25, notable_npcs 5, creatures 9
+**Rows citing this book:** classes 10, gear 60, vehicles 20, skills 20, skill_system_bases 25, bio_e_items 61, notable_npcs 5, creatures 9
 
 **MOS:** splicers-archangel 37 choose 2, splicers-biotic 34 choose 2, splicers-dreadguard 36 choose 1, splicers-outrider 37 choose 2, splicers-packmaster 36 choose 2, splicers-roughneck 38 choose 4, splicers-saint 28 choose 1, splicers-scarecrow 38 choose 3, splicers-skinjob 2 choose 1, splicers-technojacker 36 choose 1
 
@@ -274,9 +274,9 @@ the Dreadguard, Outrider and Roughneck. Four steps:
 
 | group | items | printed pages | with a prerequisite |
 |---|---|---|---|
-| sensory | 23 | 78-82 | 7 |
+| sensory | 23 | 78-82 | 6 |
 | defense | 19 | 82-85 | 6 |
-| anatomical | 19 | 85-88 | 6 |
+| anatomical | 19 | 85-89 | 5 |
 | limb | 13 | 89-94 | 3 |
 | legs | 6 | 91 | 1 |
 | flight | 3 | 93 | 0 |
@@ -285,7 +285,7 @@ the Dreadguard, Outrider and Roughneck. Four steps:
 | ranged bio-weapon | 33 | 98-106 | 21 |
 | light cell | 2 | 104-105 | 2 |
 | ranged weapon upgrade | 4 | 107 | 4 |
-| **total** | **135** | 78-107 | 57 |
+| **total** | **135** | 78-107 | 55 |
 
 **The shape of a catalog row**, which is what any table must hold:
 
@@ -592,6 +592,17 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     one of any).
 14. **A class that halves an attribute** (added 2026-12-26) - filed as
     `BOOK-INGEST-AUDIT` `F241`: the Scarecrow's P.B., and the Skinjob's.
+15. **What the Bio-E step refuses and the book allows** (added 2026-12-26) - filed
+    as `BOOK-INGEST-AUDIT` `F245` (Host Armor and War Mounts are grown with
+    Advanced Eyes and Advanced Senses, and the step does not know it) and `F246`
+    (a second pair of eyes counts as an upgrade, so it cannot be bought at
+    creation). The defense batch adds Regeneration to the first and Increased
+    M.D.C. to the second; the anatomical batch adds 11 rows to the second, P.S.
+    and speed among them.
+16. **A purchase whose first step differs from the later ones** (added
+    2026-12-26) - filed as `BOOK-INGEST-AUDIT` `F250`: the Bio-Force Field, and
+    Ambidextrous. Two rows of the anatomical batch have a second step price, which
+    a row cannot hold either.
 
 ## Open questions for Nate
 
@@ -665,6 +676,9 @@ Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 
 | 2026-12-26 | `pal/data/splicers-occ-saint-scarecrow` | two O.C.C.s, printed 156-162, with their skill programs from 184-185 and the experience table they share from 183: `add-splicers-saint-class.sql` and `add-splicers-scarecrow-class.sql` add 2 `splicers` classes; applied `--remote` before the merge. Both are M.D.C. beings with no Bio-E pool. The Scarecrow's Horror Factor note follows printed 210, as ruled. The Saint's Healing Touch is printed both as once per melee round and as taking 1D4 melee rounds, and the class keeps both. The page bars a Saint from "any military based program" and does not say which those are; the class's notes name the six left out. The long coat, the M.D.C. daggers and the Elixir of Life have no figures or no row, so they are special abilities, as is the Mega-Horse, a `creatures` row. **Left for the next batch:** the last 2 O.C.C.s, Skinjob and Technojacker, from printed 162. New app gap: `BOOK-INGEST-AUDIT` `F241`. The Scarecrow must take Assassination or Guerilla Warfare, which is `F233` again, and two programs that share a skill are `F232` |
 | 2026-12-26 | `pal/data/splicers-occ-skinjob-technojacker` | the last two O.C.C.s, printed 162-167, with their skill programs from 184-185 and experience tables from 183: `add-splicers-skinjob-class.sql` and `add-splicers-technojacker-class.sql` add 2 `splicers` classes; applied `--remote` before the merge. **That closes the O.C.C.s:** 10 classes for the survey's 10. Neither has a Bio-E pool. The Skinjob is an M.D.C. being, and his touch penalty is printed twice: -30% for Escape Artist, Palming, Pick Locks and Pick Pockets (163), and "the -20% skill penalty" for Sleight of Hand (164). Each figure is stored on the skills it names; Sleight of Hand has no percentage of its own, so its figure is a record only. The Technojacker has S.D.C. 40, and his Nanobot Armor, Meld with Machines and Jury-Rigging are special abilities. His own W.P. Modern Weapons schedule is not stored (`F193`). The M.D.C. knives, the satchel and the War Mount have no gear row and are special abilities. The survey counted 41 Skill Programs; printed 184-185 name 42, corrected above. No new app gap: the Skinjob's halved P.B. is `F241`, two programs or picks that share a skill are `F232` |
 | 2026-12-26 | `pal/data/splicers-resistance-npcs` | the stat-blocked Resistance NPCs, printed 67-70: `~917-splicers-resistance-npcs.sql` adds 5 `splicers` rows to `notable_npcs` (Ralph "the Red" Bellamy p.67-68, Brian Paquette and John LaCount p.68, Kevin Solima p.68 and 70, Sean Roddy p.70) with 10 `stat_attacks`, all Ralph's; applied `--remote` before the merge. **Five, not the four the survey counted:** it missed Sean Roddy, whose block heads the right column of printed 70. Only Ralph has a full block. The other four print attributes, alignment and level, so their pools, combat and race are empty and each row names the O.C.C. to take them from; Kevin Solima's 66 M.D.C. is printed. Ralph's Host Armor, Rush (p.107-108), is cited and not transcribed. No new app gap |
+| 2026-12-26 | `pal/data/splicers-bio-e-metabolism-sensory` | the sensory enhancements, printed 78-82: `~920-splicers-bio-e-sensory.sql` adds 23 rows to `bio_e_items`, the first the table holds, their first purchases summing to 435 Bio-E, with 5 `requires` links that all resolve in the batch; applied `--remote` before the merge. **The eight metabolisms of printed 72-76 are not rows:** the table has no group for them, and their Bio-E bonuses are `METABOLISM_BIO_E` in `js/class-keys.js`, which matches the page on all eight; their feeding and sleep rules are in no table. Six sensory items print a prerequisite, not the seven the survey counted, corrected above; the sixth, Forked Tongue's mouth, is no enhancement and is prose. `effects` holds unconditional bonuses only, so a bonus that applies only while a sense is in use is prose, as is every skill percentage. **Left for the next batches:** the 112 other enhancements, from Acid Blood on printed 82. New app gaps: `BOOK-INGEST-AUDIT` `F245` and `F246` |
+| 2026-12-26 | `pal/data/splicers-bio-e-defense` | the biological defenses, printed 82-85: `~922-splicers-bio-e-defense.sql` adds 19 rows to `bio_e_items` (42 of the 135), their first purchases summing to 343 Bio-E; applied `--remote` before the merge. Six print a prerequisite, as the survey counted: five are `requires` links and the Stealth Field's is its `replaces`. **Two links name rows of later batches:** Horned Defense needs `horns` (printed 96, any size) and Slime Coating needs `hands-feet-non-skid-pads` (printed 90), so those batches must use these slugs; until they land the builder refuses both items, and the Armored Head Crest with them. "All other locations" is written out as the five Host Armor ones. The Bio-Force Field has no `effects` and no `cap`, only prose. **Left for the next batches:** the 93 other enhancements, from printed 85. New app gap: `BOOK-INGEST-AUDIT` `F250`; `F245` and `F246` reach further and were extended |
+| 2026-12-26 | `pal/data/splicers-bio-e-anatomical` | the anatomical and physiological features, printed 85-88 with the last one's tail on 89: `~924-splicers-bio-e-anatomical.sql` adds 19 rows to `bio_e_items` (61 of the 135), their first purchases summing to 332 Bio-E; applied `--remote` before the merge. **Five print a prerequisite, not the six the survey counted**, corrected above: three are `requires` links, all inside the batch, and two are metabolism gates (Butcher's Organ, Increased Metabolic Rate). `cap` 18 on Enhanced Mental Attributes is +6 on each of three attributes. Prose, because no column holds it: a second price on Resin Ducts and Spinnerets, the maximum totals for leaping, P.S. and speed, Splicer P.S. for a Biotic or Gorehound (50) and gills (5). Printed 86 gives a Host Armor two maximum running speeds, 300 mph in the rule and 150 in the example; the row keeps both. **Left for the next batches:** the 74 other enhancements, from printed 89. No new finding: `BOOK-INGEST-AUDIT` `F246` and `F250` reach further and were extended |
 
 ### What remains
 
