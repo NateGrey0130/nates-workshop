@@ -10717,6 +10717,16 @@ change; no new gate.
 sold per reinforcement, up to 11, and meets the same two refusals: `replay` turns
 down two at creation, and two at one later level.
 
+**Extended 2026-12-26 by the anatomical batch (printed 85-88).** This batch meets
+it most: 11 of its 19 rows have a `step_cost`, and `replay` turns down two of any
+of them at creation, and two at one later level. Six are not a second copy but an
+amount the book prices by the point: P.S., a mental attribute, a speed rating,
+leaping distance, life span and the 6000 foot air bladder. Printed 86 prices a
+Biotic's rise from P.S. 22 to 34 and a Host Armor's 90 mph more speed as single
+purchases; the step sells one point of P.S., or 5 mph, a level. So the key this
+finding proposes has to cover an amount as well as another copy. The rows are in
+`apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
 
@@ -10831,7 +10841,22 @@ Bio-E batches first: this is the only such item in the 42 rows held.
 **Evidence:** `replay` and `deriveConstruct` run on the row as shipped and on a
 copy with the dice stored, 2026-12-26; the wizard was not opened.
 
-**Confidence:** high on the mechanism; low on whether one item is worth it.
+**Extended 2026-12-26 by the anatomical batch (printed 86-88).** One more item has
+this shape, and two others are near it:
+
+- Ambidextrous gives +1 attack and +1 to entangle once, and each further pair of
+  limbs only +1 to parry. It has no `effects` either, and `step_effects` would hold
+  it exactly.
+- Resin Ducts and Spinnerets each have two prices after the first, one for a
+  further duct or spinneret (25 and 20) and one for more payload (5). A row holds
+  one `step_cost`; the other price is prose.
+- Leaping, P.S. and speed stop at a total (200 feet, P.S. 60 or 40, 300 mph) that
+  depends on the starting figure, so like the force field's 300 they are no `cap`.
+
+The rows are in `apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`,
+read against `price` and `deriveConstruct`.
+
+**Confidence:** high on the mechanism; low on whether two items are worth it.
 **Ongoing cost:** while open, a player reads the field's M.D.C. off its
 description and stops at 300 by hand.
 
