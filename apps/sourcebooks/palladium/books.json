@@ -35,7 +35,8 @@
    "system": "Nightbane",
    "series": [
     "Core rules",
-    "Numbered books"
+    "Numbered books",
+    "Other books"
    ]
   },
   {
@@ -2802,6 +2803,42 @@
    "short": "Through the Glass Darkly"
   },
   {
+   "slug": "nightbane-survival-guide",
+   "title": "Nightbane Survival Guide",
+   "code": "nightbane-survival-guide",
+   "status": "imported",
+   "date": "2026-12-26",
+   "added": [
+    [
+     "Classes",
+     12
+    ],
+    [
+     "Morphus characteristics",
+     280
+    ],
+    [
+     "Notable NPCs",
+     5
+    ],
+    [
+     "Skill system bases",
+     4
+    ],
+    [
+     "Skills",
+     3
+    ],
+    [
+     "Talents",
+     22
+    ]
+   ],
+   "total": 326,
+   "system": "Nightbane",
+   "series": "Other books"
+  },
+  {
    "slug": "dead-reign",
    "title": "Dead Reign",
    "code": "dead-reign",
@@ -3223,11 +3260,6 @@
    "slug": "aliens-unlimited-galaxy-guide",
    "title": "Aliens Unlimited Galaxy Guide",
    "line": "Heroes Unlimited"
-  },
-  {
-   "slug": "nightbane-survival-guide",
-   "title": "Nightbane: Survival Guide",
-   "line": "Nightbane"
   },
   {
    "slug": "ninjas-and-superspies",
