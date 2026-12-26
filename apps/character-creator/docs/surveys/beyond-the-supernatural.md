@@ -1,8 +1,8 @@
 # Beyond the Supernatural RPG (1st edition) — survey
 
-**Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 and the psychic powers described on printed 76-91 (2026-12-23), and the invocations described on printed 103-127 (2026-12-24), and the eleven Educational Levels of printed 27 as classes (2026-12-24), and the Parapsychologist's special equipment of printed 63-64 (2026-12-25), and the cartridge table of printed 231-232 (2026-12-25), and every monster of the Monsters chapter, the 24 rows whose stat blocks start on printed 153-175 (2026-12-25), and the eight greater beings, whose stat blocks start on printed 176-188 (2026-12-26); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 and the psychic powers described on printed 76-91 (2026-12-23), and the invocations described on printed 103-127 (2026-12-24), and the eleven Educational Levels of printed 27 as classes (2026-12-24), and the Parapsychologist's special equipment of printed 63-64 (2026-12-25), and the cartridge table of printed 231-232 (2026-12-25), and every monster of the Monsters chapter, the 24 rows whose stat blocks start on printed 153-175 (2026-12-25), and the eight greater beings, whose stat blocks start on printed 176-188 (2026-12-26), and the Arcanist and Latent Psychic P.C.C.s of printed 50-54 (2026-12-26); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 11, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17, gear 44, creatures 32
+**Rows citing this book:** classes 13, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17, gear 44, creatures 32
 
 Slug `beyond-the-supernatural`. Cached 2026-12-20 from
 `771633282-Palladium-Beyond-the-Supernatural.pdf`, 129 PDF pages, a **scan**
@@ -159,9 +159,10 @@ a fixed permanent base and spends the rest** on its own priced list.
 | Psychic Healer | 69-71 | 2,401 / 337,001 | 4D6+10, 4 kept | 2 x P.P.E., +10 a level | 13 healing powers (71) | 10 |
 | Psychic Sensitive | 72-73 | 2,241 / 335,921 | 4D6+10, 8 kept | 2 x P.P.E., +10 a level | 21 sensitive powers (73) | 10 closed, 15 open |
 
-Ladder slips, unchecked against a render: the Parapsychologist's level 15
-reads 389,961 at its top where every other step ends in 960, and the
-Arcanist's level 15 tops out at 385,000 where its steps end in 700 (p.20).
+Ladder slips: the Arcanist's level 15 tops out at 385,000 where its steps end
+in 700 (p.20, read on a render 2026-12-26). Unchecked against a render: the
+Parapsychologist's level 15 reads 389,961 at its top where every other step
+ends in 960.
 
 **Natural / Genius sub-types (pp.55-59)**, one bought with P.P.E.: Electrical
 Genius 16, Computer Hacker 15, Human Calculator 15, Weapons Expert 16,
@@ -520,6 +521,11 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     `BOOK-INGEST-AUDIT.md` `F204`.
 24. **A creature whose attacks per melee are a roll.** The Alien Intelligence
     (p.187-188) prints 1D6. Filed as `BOOK-INGEST-AUDIT.md` `F242`.
+25. **The invocations known as both spell and ritual.** The 4D6 of p.99 marks
+    invocations already chosen; the app's `both` dice add more of them. Filed
+    as `BOOK-INGEST-AUDIT.md` `F243`.
+26. **A bonus on every secondary skill.** The Arcanist's ten take +5% each
+    (p.51). Filed as `BOOK-INGEST-AUDIT.md` `F244`.
 
 ## Open questions for Nate
 
@@ -581,6 +587,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/beyond-the-supernatural-monsters-169-175` | the monsters whose stat blocks start on printed 169-175, the last six of the chapter. `~896-`: 6 `creatures` rows with 12 `stat_attacks`: Nacarant (p.169-171), Sowki (p.171-172), Spider Demon (p.172), Tokolosh (p.173), UFOnaut (p.174) and Werebeast (p.175-176). Every row is S.D.C. under this game's own `system`. Nacarant, Tokolosh and UFOnaut are held for no other game, which leaves two of the six creature gaps open: Tentacle Creatures and Energy Creatures. The other three are held as Rifts rows, and those are not touched. As printed: the UFOnaut has no S.D.C., so `sdc` is NULL and `pools_note` says why; the Sowki's 2 miles is given as 24 km and the Tokolosh's as 32 km; the Tokolosh is 50-100 ft in its block and up to 80 ft in its text. The Sowki's 2D6 additional spells is read off a last character the scan clips. Creatures citing this book go from 18 to 24. Applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/beyond-the-supernatural-beings-176-182` | the greater beings whose stat blocks start on printed 176-182. `~904-`: 3 `creatures` rows with 7 `stat_attacks`: Elemental (p.176-178), Goqua (p.179-180) and Mindolar (p.180-181). Every row is S.D.C. under this game's own `system`. Goqua and Mindolar are held as Rifts rows and the elementals as split Palladium Fantasy and Rifts rows; those are not touched, and none of the six creature gaps closes here. The book gives the four elementals one stat block with four sets of powers, so they are one row. As printed: the Goqua's eight attributes (22 to 28) and the Mindolar's I.Q., M.E. and M.A. (around 24 to 30) are ranges with no dice, so they are not stored and `pools_note` says so; the Water note mentions Life Drain, which its spell list lacks. Printed 177 and 182 are full-page art. The three vampire blocks (master, secondary, intelligence) all start on printed 183, so they belong to the next batch. Creatures citing this book go from 24 to 27. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-beings-183-188` | the greater beings whose stat blocks start on printed 183-188, the last five. `~910-`: 5 `creatures` rows with 12 `stat_attacks`: Master Vampire and Secondary Vampire (p.181-183), Vampire Intelligence (p.181-185), Demon Familiar and Alien Intelligence (p.185-188). Every row is S.D.C. under this game's own `system`. All five names are held as other games' rows, and those are not touched, so none of the six creature gaps closes here. As printed: the Secondary Vampire has no number of attacks and no damage in human shape; the Alien Intelligence's attacks per melee are a roll, 1D6, which is kept in `bonuses_note` (`F242`); the Demon Familiar and the Alien Intelligence have no alignment. An ink blot covers the middle digit of the Demon Familiar's S.D.C. multiplier (p.187), read as 2D4x100 from its width. Printed 184 and 186 are full-page art. Creatures citing this book go from 27 to 32. Applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-48-54` | printed 48-54, the first two of the nine P.C.C.s. `add-bts-arcanist-class.sql` (p.50-52) and `add-bts-latent-psychic-class.sql` (p.53-54), both `category: rcc`; the Arcanist has `takes_occ: false` because its own skill list replaces the Educational Level. The Latent's three random power tables (p.53) are three choices of one, each option named with its printed band. Kept as prose: the Arcanist's five magic skills, the 4D6 known as both spell and ritual (`F243`) and the +5% on secondary skills (`F244`), and the Latent's powers bought from level 3 (G11), so its sheet shows the whole P.P.E. total and not the half kept (G9). Classes citing this book go from 11 to 13. Applied `--remote` before the merge |
 
 ### What remains
 
