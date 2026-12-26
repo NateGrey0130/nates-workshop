@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; all 28 Morphus tables (printed 70-101) are in, though the generator cannot start on New Appearance yet (F237); the Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-25; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; all 28 Morphus tables (printed 70-101) are in, though the generator cannot start on New Appearance yet (F237); the 7 common Talents (printed 101-103) are in; the 15 Elite Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-26; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, morphus_characteristics 280
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, talents 7, morphus_characteristics 280
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -304,12 +304,23 @@ rule on later** (2026-12-25; each is also in the row's `note` or `route_rule`):
 | Dinosaur Freak | 71 | "Animal: Reptilian" | routes to the core Reptilian table |
 | Biomechanical | 71 | any Biomechanical table, Table II among them | routes to the core table; Table II is in no book held here |
 
+**Common Talents, readings to rule on later** (2026-12-26; the first is also in
+the script's header):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Speed Darkling | 103 | 15 P.P.E. "per melee" to activate "for the first minute" | 15 for the first minute, the reading its 5 per additional minute needs |
+| Shadow Pockets | 102 | up to 5 lb per level in all, and no single object over 15 lb | both, as printed |
+| Air Swim, Severance | 102 | nothing on which form can use it | `form_required` empty |
+| Heal Facade | 102 | no form for the use, only that the healing reaches the Facade alone | `form_required` facade |
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
 
 1. 22 Talents (7 common, 15 Elite), with their Morphus-trait requirements in
-   the description.
+   `talents.prerequisite`. **Done 2026-12-26:** the seven common ones, listed on
+   printed 101 and described on 102-103. None prints a prerequisite.
 2. 28 Morphus tables (252 rows). **Done 2026-12-24:** the six aquatic tables,
    printed 75-80 (Aquatic Animal Form, Crustacean, Dolphin/Whale, Fish,
    Octopus/Squid, Shark): 36 entries and one intro row per table, 42 rows. The
@@ -375,7 +386,8 @@ collide on numbers); for the importing session:
   that a numbered sequel is an alternative to its Table I.
 - **Filed as F239.** No carrier for the Morphus bonus caps (69-70): the generator would need to
   halve stacked bonuses above a threshold.
-- A Talent's Morphus-trait prerequisite (most Elite Talents) has no column.
+- **Not a gap.** A Talent's Morphus-trait prerequisite (most Elite Talents) goes
+  in `talents.prerequisite`; this survey first said no column held it.
 - Biomechanical II and Stigmata II, which Tables III presuppose, are in no
   registered book.
 
@@ -410,6 +422,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-undead` | 4 Morphus tables, printed 96-101, 39 rows (`~881`): Undead, Unnatural Appendages & Limbs, Unusual Facial Features II, Victim. Morphus rows from this book 180 to 219. Applied `--remote` before the merge. F234 filed, F183 and F226 extended. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-alien` | 2 Morphus tables, printed 72-75, 25 rows (`~894`): Alien Shape II, Angelic. Morphus rows from this book 219 to 244. Applied `--remote` before the merge. F183, F225 and F234 extended. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-new-pair` | the last 2 Morphus tables, printed 70-71, 36 rows (`~897`): New Appearance, New Nightbane Characteristics. Morphus rows from this book 244 to 280. Applied `--remote` before the merge. F237, F238 and F239 filed. |
+| 2026-12-26 | `pal/data/nightbane-survival-guide-talents-common` | the 7 common Talents, printed 101-103 (`~900`): Air Swim, Fire Breather, Heal Facade, Severance, Shadow Pockets, Shadow Weapon, Speed Darkling. Catalog Talents 31 to 38. Applied `--remote` before the merge. No app gap found. |
 
 ### What remains
 
