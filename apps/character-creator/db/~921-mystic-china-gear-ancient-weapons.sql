@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~918-mystic-china-gear-ancient-weapons.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~921-mystic-china-gear-ancient-weapons.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -72,4 +72,4 @@ SELECT 'all 38 gear rows are in' AS assertion, count(*) AS got, 38 AS want
   FROM gear WHERE slug IN ('bi-shou-dagger', 'bian-hard-whip', 'biau-dau-throwing-knife', 'chang-bahn-long-staff', 'chang-bahn-jin-metal-long-staff', 'chiang-spear', 'chiang-zhu-bamboo-spear', 'mao-chiang-wavy-blade-spear', 'chiang-chiang-double-headed-spear', 'er-neu-two-trigger-crossbow', 'gan-neu-repeating-crossbow', 'fu-small-axe', 'fu-battle-axe', 'fu-long-handled-battle-axe', 'giau-chiz-staff', 'giau-chiz-jin-metal-staff', 'giau-tzu-jen-snake-headed-sawtooth-sword', 'jiu-long-bar-nine-dragon-trident', 'kun-gen-bow', 'kun-dan-stone-bow', 'lieu-yeh-dau-willow-leaf-saber', 'pok-dau-executioners-blade', 'pao-hsaio-single-dart', 'pao-hsaio-double-dart', 'pao-hsaio-six-dart', 'pi-bian-leather-whip', 'pi-bian-tendon-whip', 'jen-chiang-sword-spear', 'shen-biau-rope-dart', 'shou-gen-sleeve-arrow', 'fa-gen-back-arrow', 'shou-li-jen-sleeve-sword', 'shunn-gou-shih-double-hook-arrow', 'tien-tzu-iron-ruler', 'tien-tzu-iron-ruler-with-handle', 'ton-zen-brass-man', 'wen-jen-scholars-sword', 'wu-grou-jen-hooked-sword') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~918-mystic-china-gear-ancient-weapons.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~921-mystic-china-gear-ancient-weapons.sql');
