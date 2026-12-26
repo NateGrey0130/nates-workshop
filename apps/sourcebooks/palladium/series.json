@@ -42,6 +42,12 @@
     { "name": "Core rules", "match": ["^Dead Reign$"] },
     { "name": "Sourcebooks", "match": ["^Dead Reign Sourcebook (\\d+)"] }
    ]
+  },
+  {
+   "name": "Beyond the Supernatural",
+   "series": [
+    { "name": "Core rules", "match": ["^Beyond the Supernatural RPG"] }
+   ]
   }
  ]
 }

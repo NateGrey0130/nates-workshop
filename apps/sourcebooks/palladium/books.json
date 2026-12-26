@@ -45,6 +45,12 @@
     "Core rules",
     "Sourcebooks"
    ]
+  },
+  {
+   "system": "Beyond the Supernatural",
+   "series": [
+    "Core rules"
+   ]
   }
  ],
  "books": [
@@ -3063,6 +3069,54 @@
    "series": "Sourcebooks",
    "number": 7,
    "short": "In the Face of Death"
+  },
+  {
+   "slug": "beyond-the-supernatural",
+   "title": "Beyond the Supernatural RPG (1st edition)",
+   "code": "beyond-the-supernatural",
+   "status": "imported",
+   "date": "2026-12-26",
+   "added": [
+    [
+     "Classes",
+     20
+    ],
+    [
+     "Creatures",
+     32
+    ],
+    [
+     "Gear",
+     44
+    ],
+    [
+     "Named skill programs",
+     17
+    ],
+    [
+     "Psionic powers",
+     1
+    ],
+    [
+     "Psionic system costs",
+     10
+    ],
+    [
+     "Skill system bases",
+     95
+    ],
+    [
+     "Skills",
+     7
+    ],
+    [
+     "Spells",
+     46
+    ]
+   ],
+   "total": 272,
+   "system": "Beyond the Supernatural",
+   "series": "Core rules"
   }
  ],
  "missing": [
@@ -3269,11 +3323,6 @@
   {
    "slug": "mystic-china",
    "title": "Mystic China (Ninjas & Superspies sourcebook)",
-   "line": "Other Palladium games"
-  },
-  {
-   "slug": "beyond-the-supernatural",
-   "title": "Beyond the Supernatural",
    "line": "Other Palladium games"
   },
   {
