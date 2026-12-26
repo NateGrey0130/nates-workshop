@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the 38 skill programs and the first 3 of the 16 O.C.C.s, the Dedicated and Worldly Martial Artists and the Cyber Agent, are in (2026-12-25); the next 3, the Wired, Gadgeteer and Operative Agents, are in, so 6 of the 16 are (2026-12-25); the next 3, the Private Eye, the Professional Free Agent and the Wandering Free Agent, are in, so 9 of the 16 are (2026-12-25); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the 38 skill programs and the first 3 of the 16 O.C.C.s, the Dedicated and Worldly Martial Artists and the Cyber Agent, are in (2026-12-25); the next 3, the Wired, Gadgeteer and Operative Agents, are in, so 6 of the 16 are (2026-12-25); the next 3, the Private Eye, the Professional Free Agent and the Wandering Free Agent, are in, so 9 of the 16 are (2026-12-25); the next 3, the Thief, the Dreamer Gizmoteer and the Gizoid Gizmoteer, are in, so 12 of the 16 are (2026-12-26); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 9, gear 132, vehicles 1, skills 40, skill_system_bases 88, martial_art_powers 49, martial_art_forms 37, named_skill_programs 38
+**Rows citing this book:** classes 12, gear 132, vehicles 1, skills 40, skill_system_bases 88, martial_art_powers 49, martial_art_forms 37, named_skill_programs 38
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -705,8 +705,31 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/ninjas-and-superspies-classes-a` | `~882-ninjas-and-superspies-skill-programs.sql`: 38 `named_skill_programs` rows (p.26-35), gizmoteer 10, medical 2, espionage 7, military 8, basic 11, with 7 new `skills` languages and 8 `skill_system_bases` rows for held ones (p.45); `add-ns-dedicated-martial-artist-class.sql`, `add-ns-worldly-martial-artist-class.sql` and `add-ns-cyber-agent-class.sql`: this book's first 3 classes (p.47-49), 0 to 3 of 16; F235 and F236 filed; applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/ninjas-and-superspies-classes-b` | `add-ns-wired-agent-class.sql`, `add-ns-gadgeteer-agent-class.sql` and `add-ns-operative-agent-class.sql`: the last three Espionage Agents (p.49-50), classes 3 to 6 of 16 for this book; no new app gap; applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/ninjas-and-superspies-classes-c` | `add-ns-private-eye-class.sql`, `add-ns-professional-free-agent-class.sql` and `add-ns-wandering-free-agent-class.sql`: the first three Free Agents (p.51-52), classes 6 to 9 of 16 for this book; F219 widened; applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/ninjas-and-superspies-classes-d` | `add-ns-thief-class.sql`, `add-ns-dreamer-gizmoteer-class.sql` and `add-ns-gizoid-gizmoteer-class.sql`: the last Free Agent and the first two Gizmoteers (p.52-53), classes 9 to 12 of 16 for this book; F219 widened; applied `--remote` before the merge |
 
 ### What remains
+
+**Where the three classes of `pal/data/ninjas-and-superspies-classes-d`
+disagree with the book or stay unclear**, stored as printed unless a line says
+otherwise, for a later ruling:
+
+- The Gizmoteer experience table's level 7 band is 3,000 points wide, 33,601 to
+  36,600 (p.21), against 10,000 for the level before it. It looks misprinted.
+- The Thief may give four Secondary Skills for Jujutsu, Aikido, Tae Kwon Do
+  Karate or Moo Gi Gong in place of an Agent style (p.52). The swap is text:
+  `BOOK-INGEST-AUDIT.md` `F219`.
+- The Thief and the Gizoid pay for an AGENT style in Secondary Skills. Each
+  style is a variant with that many fewer: `F219`.
+- The Thief's page names Electronic Communications, Locksmith & Security and
+  Helicopter: Aviation (p.52). They are read as the programs Electronic
+  Communication, Locksmith & Security Systems and Helicopter Aviation.
+- The Thief prints General and Special Training and no bonus, so only the Thief
+  program's +12% is stored (p.52).
+- The Gizoid's later cybernetics, one more at levels 3, 6 and 10 and a swap at
+  levels 4, 8 and 12 (p.53), are text: the cybernetics block covers creation.
+- The Gizoid's base S.D.C. is 10 (p.53), where the *Classes* table above has a
+  dash. No new Secondary Skills by level are printed for the class.
+- The two native-language skills hold 98%, as in the nine classes before them.
 
 **Where the three classes of `pal/data/ninjas-and-superspies-classes-c`
 disagree with the book or stay unclear**, stored as printed unless a line says

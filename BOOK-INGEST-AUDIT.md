@@ -9875,6 +9875,20 @@ style as a variant with that many fewer Secondary Skills, so the count is right
 at creation. The style is then chosen with the variant and not in the skills
 step. The proposal is unchanged.
 
+**Widened again 2026-12-25, to a martial art form as the thing bought.** The
+same book's Thief (printed 52) may give four Secondary Skills for one of four
+martial art forms instead of an Agent style. `VARIANT_OVERRIDES`
+(`apps/character-creator/js/parser.js`) does not hold `martial_arts`, so a
+variant cannot carry the form, and a `martial_arts` block on the class would
+offer a free form beside every Agent style.
+`apps/character-creator/db/add-ns-thief-class.sql` stores the Agent styles and
+names the swap in a restriction line, and a Thief who holds a form is refused
+as `martial_arts_not_offered` (`martialArtsFindings`,
+`apps/character-creator/js/martial-forms.js`, run on this class; the create
+endpoint and the wizard were not). If wanted,
+adding `martial_arts` to `VARIANT_OVERRIDES` would let a fourth variant carry
+the forms at four Secondary Skills.
+
 ### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
 
 Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
