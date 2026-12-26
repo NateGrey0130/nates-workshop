@@ -461,7 +461,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **Lore and adventure text**: the organisations, the sites, the story plots and the
   Mirrorwall's cosmology.
 
-This batch found no new app gap.
+The last batch found no new app gap.
 
 ### What remains
 
