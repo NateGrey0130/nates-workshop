@@ -10236,7 +10236,10 @@ writes them the same way.
 The mudra (printed 103-112) go further: they cost Chi and no P.P.E. at all. The
 first 16, in `apps/character-creator/db/~905-mystic-china-mudra-a.sql`, cost 0 to
 20 Chi and are stored at 0 P.P.E. with the Chi first in the description, so using
-one takes nothing from either pool.
+one takes nothing from either pool. The other 19, in
+`apps/character-creator/db/~907-mystic-china-mudra-b.sql`, are stored the same way
+and also cost 0 to 20; two of them, Evocation of Healing Energy and Fulfilling of
+the Vow, take Positive Chi only. That is all 35.
 
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
@@ -10526,8 +10529,8 @@ Production held 58 such rows on 2026-12-25 (`--remote`), before the mudra. 57 ha
 both a description and a `ppe_note`: 24 are `Demonic Curse:` rows, 13 are
 `Circle:` rows, and the rest are others like them. One, Open Rift, has neither
 and is a real stub. The first 16 Mystic China mudra cost Chi alone, so they are
-stored at level 0 and 0 P.P.E. and take the line to 74; this book's other 19 will
-take it further.
+stored at level 0 and 0 P.P.E. and take the line to 74; this book's other 19
+(2026-12-26) take it to 93.
 
 The `skill stubs` line beside it already asks for a missing note and missing
 bonuses, for this reason, and its comment says so.
