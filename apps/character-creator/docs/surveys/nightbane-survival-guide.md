@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; all 28 Morphus tables (printed 70-101) are in, though the generator cannot start on New Appearance yet (F237); all 22 Talents (7 common, 15 Elite, printed 101-107) are in; the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-26; surveyed 2026-12-20)
+**Status:** `imported` — its 42 skills (printed 54-60): 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65); all 28 Morphus tables (printed 70-101), though the generator cannot start on New Appearance yet (F237); all 22 Talents (7 common, 15 Elite, printed 101-107); and the 5 NPC stat blocks (printed 137-140, 145-147, 156-158). What was left out on purpose is under *What was not imported*. A sourcebook for the existing `nightbane` system, surveyed 2026-12-20. (2026-12-26)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, talents 22, morphus_characteristics 280
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, talents 22, morphus_characteristics 280, notable_npcs 5
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -335,6 +335,19 @@ later** (2026-12-26; each is also in the script's header):
 | Voice of the Beast | 107 | no level at which it can be taken | `min_character_level` empty |
 | Zombie Master | 107 | one corpse per level under Limitations; one corpse and one more per level on its Cost line | one per level, the Limitations line; 11 P.P.E. each in both |
 
+**NPC stat blocks, readings to rule on later** (2026-12-26; all but the last two are
+also in the script's header):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Yassur-adu and Nabi-sin | 145-147 | one block for both twins | one row under both names; the figures are for each |
+| Victor DuBois | 139-140 | "Vincent" once, inside Balashi's text; "Victor" in the block and elsewhere | Victor |
+| Doctor Heron | 157-158 | no O.C.C. | Cybermage, read from his Cybermagic creations and his Cybermage allies |
+| Echelon Entity | 156-157 | no fixed I.S.P., and a P.B. that varies | neither is a number; both are in `bonuses_note` |
+| Balashi's armband, Heron's implants | 137-139, 157 | an A.R. and S.D.C. for the item | in the NPC's row with the item; `ar` is empty, because neither is his own |
+| Heron's mastiffs | 153, 158 | four dogs with their own stat block, on 153 | named in his row; no creature row (below) |
+| Heron's enemies | 155 | the Nightlords will pursue him if he escapes | in `enemies` |
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
@@ -390,13 +403,25 @@ The survey itself extracted nothing; the ledger says what is in. In order:
    Heavy Laborer/Construction, Mechanic & Repair, Computer/Electronics,
    Military/Soldier and Driver/Delivery/Trucker. `nb-nightbane` names all
    twelve in its `occ_restrictions`, so a Nightbane can take any of them.
-5. 5 NPC stat blocks to `notable_npcs`, with Balashi's Scarab Armband and
+5. **Done 2026-12-26:** the 5 NPC stat blocks (6 names), printed 137-140,
+   145-147 and 156-158, to `notable_npcs`, with Balashi's Scarab Armband and
    Heron's implants riding with them.
 
-Left: Machinemerge (one sentence, NPC-only), Heron's Attack Mastiffs
-(adventure-only), the three generic shotguns (stats live in the W.P. text), the
-Gimmick Toy Switches pick-list (no dice ranges), faction point-buy, contacts,
-Arbiter levels, insanity and character-detail tables (G.M. systems), lore.
+### What was not imported
+
+- **The Gimmick Toy Switches pick-list** (83-84, in the Artificial tables): 37
+  options with no dice ranges.
+- **New Appearance as a starting table.** The table and its pair are held, but
+  the generator starts only on the core Appearance table: F237.
+- **The 39 held skills.** They were tagged `nightbane`, not imported again; four
+  took a `skill_system_bases` row. The figures that differ are under *Catalog
+  diff*. No Talent was held: all 22 were new.
+- **Machinemerge** (157): one sentence inside Heron's block, no spell entry. Its
+  level, cost and duration are in his row.
+- **Heron's Attack Mastiffs** (153): adventure-only.
+- **The three generic shotguns** (60): their stats live in the W.P. text.
+- **Faction point-buy, contacts, Arbiter levels, insanity and character-detail
+  tables**: G.M. systems. And lore.
 
 ## Gaps to file
 
@@ -448,6 +473,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-common` | the 7 common Talents, printed 101-103 (`~900`): Air Swim, Fire Breather, Heal Facade, Severance, Shadow Pockets, Shadow Weapon, Speed Darkling. Catalog Talents 31 to 38. Applied `--remote` before the merge. No app gap found. |
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-a` | the first 8 Elite Talents, printed 103-105 (`~913`): A Face in the Crowd, Abduction, Commanding Presence, Forbidding Woods, Gorgon's Touch, Guardian Angel, Kill Switch, Lend a Hand. Catalog Talents 38 to 46. Applied `--remote` before the merge. No app gap found. |
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-b` | the last 7 Elite Talents, printed 105-107 (`~916`): Nightshade, Spelljack, The Taint, True Reflection, Vicious Cycle, Voice of the Beast, Zombie Master. Catalog Talents 46 to 53. Applied `--remote` before the merge. No app gap found. |
+| 2026-12-26 | `pal/data/nightbane-survival-guide-npcs` | the 5 NPC stat blocks, printed 137-140, 145-147 and 156-158 (`~918`): Balashi, Victor DuBois, Yassur-adu and Nabi-sin, the Echelon Entity, Doctor Winslow Heron, with 11 attacks. Notable NPCs from this book 0 to 5. Applied `--remote` before the merge. No app gap found. The last batch: the book is `imported`. |
 
 ### What remains
 
