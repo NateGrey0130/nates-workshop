@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, and four of its six servitors are in (2026-12-26); the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 86, vehicles 3
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 86, vehicles 3, creatures 8
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -662,6 +662,23 @@ ruling; each row says so:
 
 Pi Bian of tendons (33) is stored at $235: the printed $60 plus the printed $175.
 
+**In since 2026-12-26 (`~923`):** 8 `creatures` rows with 12 attacks, each
+figure read off renders: the three wandering infernals (134-136), Angry Po
+Spirit, Bodiless Ghost and Possessive Entity; the Fox Spirit (54-56); and four
+of the six servitors (136-141), Brass Snakes, Iron Dogs, Quicksilver Monkeys and
+Copper Pigeons. All are S.D.C. Only `Fox Spirit` is a held name (China 1,
+`rifts`), so only that row takes the suffix, `Fox Spirit (Mystic China)`.
+Production holds no Bodiless Ghost or Possessive Entity (asked `--remote`
+2026-12-26), so the 2026-12-20 table's four Rifts counterparts were too many;
+the nearest names are the Possessing Entity rows of `rifts` and
+`beyond-the-supernatural`, which are other beings. The Fox Spirit creature row
+is not its R.C.C., which is still to come. Chi has no creature column, so it is
+in `pools_note` (`BOOK-INGEST-AUDIT.md` F248).
+
+One place the book is at odds with itself, recorded for a later ruling and said
+in the row: **Quicksilver Monkeys (139-140)** take about three seconds to re-form
+from a pool in the stat block, and an instant in the text.
+
 ### False gaps and false matches
 
 | book prints | catalog holds | action |
@@ -694,7 +711,7 @@ Pi Bian of tendons (33) is stored at $235: the printed $60 plus the printed $175
 | Shan Gieh Kun (2D4+2) | Nunchaku (HU 1D8); Sa Tjat Koen (HU 1D10) | **not** the Nunchaku but a three-section staff, which is Sa Tjat Koen: reuse (corrected 2026-12-26 from a new row) |
 | Jiu Long Bar (3D6+1) | Trident (HU 1D8) | new row |
 | Liang Hsiung Kung Fu (Demon Combat) | `Hand to Hand: Demon Combat` (Lemuria) | **not** the same form; new row |
-| Fox Spirit (R.C.C.) | Fox Spirit creature (China 1, M.D.C.) | Rifts counterpart; new class |
+| Fox Spirit (R.C.C.) | Fox Spirit creature (China 1, M.D.C.) | Rifts counterpart; new creature row (2026-12-26), and a new class |
 | Yen Lo Wang, Tai Shan Chun Wang | Yen Lo, Tai Shan Chun (`notable_npcs`, China 1) | nothing to import: no stats here |
 
 **Conventions this import would establish:** the first `ninjas-and-superspies`
@@ -828,6 +845,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-gear-equipment-vehicles` | `~914`: 29 `gear` rows, the documents, outfits, two clothing gimmicks, electronics and equipment of printed 26-28; `~912`: 3 `vehicles` rows, Mountain Bicycle, Junk or Small Cargo Ship and Cargo Aircraft (28); catalog `gear` citing this book 0 to 29 and `vehicles` 0 to 3; both applied `--remote` before the merge; no finding filed |
 | 2026-12-26 | `pal/data/mystic-china-gear-modern-weapons` | `~915`: 19 `gear` rows, 17 modern guns and 2 ammunition entries of printed 29; catalog `gear` citing this book 29 to 48; applied `--remote` before the merge; no finding filed |
 | 2026-12-26 | `pal/data/mystic-china-gear-ancient-weapons` | `~921`: 38 `gear` rows, 23 of the 31 weapons of ancient China (30-35), the other eight being held; catalog `gear` citing this book 48 to 86; applied `--remote` before the merge; no finding filed |
+| 2026-12-26 | `pal/data/mystic-china-creatures-a` | `~923`: 8 `creatures` rows with 12 `stat_attacks`, the three wandering infernals (134-136), the Fox Spirit (54-56) and four servitors (136-141); catalog `creatures` citing this book 0 to 8; applied `--remote` before the merge; finding F248 filed |
 
 ### What remains
 
