@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); two of its 13 classes, the Chun Tzu and the Demon Hunter, are in (2026-12-26); the other 11 classes and the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 86, vehicles 3, creatures 13
+**Rows citing this book:** classes 2, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -130,7 +130,7 @@ Counted by structure over all 210 cached pages.
 Notes the import needs, by class:
 
 - **Martial art access is a list of forms**, not a skill pick: Chun Tzu one of
-  14, Nei Chia Wu Shih one of 17, Wai Chia Wu Shih a primary of 10 and a
+  13 (this said 14 until 2026-12-26; printed 36 lists 13), Nei Chia Wu Shih one of 17, Wai Chia Wu Shih a primary of 10 and a
   secondary of 10, Jian Shih one of four (Gui Long, Liang Hsiung, Shih Ba Ban
   Wu Yi, Triad Assassin) or optionally Zanji Shinjinken from Revised N&S (44),
   Fang Shih one of four, Tao Shih Hsien Hsia only, Blind Mystic any form
@@ -864,6 +864,14 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-gear-ancient-weapons` | `~921`: 38 `gear` rows, 23 of the 31 weapons of ancient China (30-35), the other eight being held; catalog `gear` citing this book 48 to 86; applied `--remote` before the merge; no finding filed |
 | 2026-12-26 | `pal/data/mystic-china-creatures-a` | `~923`: 8 `creatures` rows with 12 `stat_attacks`, the three wandering infernals (134-136), the Fox Spirit (54-56) and four servitors (136-141); catalog `creatures` citing this book 0 to 8; applied `--remote` before the merge; finding F248 filed |
 | 2026-12-26 | `pal/data/mystic-china-creatures-b` | `~925`: 5 `creatures` rows with 7 `stat_attacks`, the last two servitors (141-143) and the three typical demons (143-146); catalog `creatures` citing this book 8 to 13; applied `--remote` before the merge; no finding filed, F248 extended |
+| 2026-12-26 | `pal/data/mystic-china-classes-chun-tzu-hunter` | `add-ns-chun-tzu-class.sql` and `add-ns-demon-hunter-class.sql`: 2 `imported_classes` rows, `ns-chun-tzu` (36, 38) and `ns-demon-hunter` (38-42), the first 2 of this book's 13; ladders off printed 207; classes citing this book 0 to 2; applied `--remote` before the merge; finding F258 filed, F195 and F244 extended |
+
+### Figures left for a ruling
+
+- **Chinese History.** This book prints a base of 45%; the catalog's
+  `History, Chinese` holds 40%. The Chun Tzu's +5% was added to the catalog's
+  figure, so the class states 45% where the book's own sum is 50%
+  (2026-12-26).
 
 ### What remains
 
