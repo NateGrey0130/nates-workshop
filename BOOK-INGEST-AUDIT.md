@@ -10577,7 +10577,7 @@ pools and locations, and `from-creature.js` in
 `functions/api/character-creator/campaigns/[id]/npcs/` copies `combat` as
 stored. A formula in `combat.attacks` would reach the sheet unrolled, and the
 sheet's melee tracker takes `Number()` of it, which gives 0. So
-`apps/character-creator/db/~907-beyond-the-supernatural-beings-183-188.sql`
+`apps/character-creator/db/~910-beyond-the-supernatural-beings-183-188.sql`
 stores no `attacks` and puts the 1D6 in `bonuses_note`, which the copy carries
 into its notes: the G.M. reads it there and types the number in.
 

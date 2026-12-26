@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~907-beyond-the-supernatural-beings-183-188.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~910-beyond-the-supernatural-beings-183-188.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -51,4 +51,4 @@ SELECT 'the creatures carry 12 attacks' AS assertion, count(*) AS got, 12 AS wan
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('bts-master-vampire', 'bts-secondary-vampire', 'bts-vampire-intelligence', 'bts-demon-familiar', 'bts-alien-intelligence');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~907-beyond-the-supernatural-beings-183-188.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~910-beyond-the-supernatural-beings-183-188.sql');
