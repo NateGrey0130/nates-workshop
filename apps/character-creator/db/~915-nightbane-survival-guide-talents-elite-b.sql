@@ -27,6 +27,8 @@
 -- THE TAINT prints two readings: its text counts only the P.P.E. spent on
 -- damage (8 P.P.E. for 4D6), and its Cost line puts 9 P.P.E. to activate in
 -- front of that. The Cost line is stored.
+-- ZOMBIE MASTER also prints two: one corpse per level (Limitations), and one
+-- corpse plus one more per level (Cost line). The Limitations line is stored.
 -- FORM: True Reflection says nothing on which form can use it, NULL. Vicious
 -- Cycle prints only that it cannot affect the Facade, stored as morphus.
 -- LEVEL: Voice of the Beast states no level gate, NULL.
