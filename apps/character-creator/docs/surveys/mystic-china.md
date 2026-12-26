@@ -552,7 +552,7 @@ ruling; each row says so in its `variant_note`:
   Infernal Entity (94), Draw Helix of Dragon Summoning/Control (95), Draw Yin
   Yang (97) and Enter Divine Realm of Jade Emperor (97).
 
-**In since 2026-12-26 (`~907`):** the last 19 mudra, printed 108-112: four of
+**In since 2026-12-26 (`~908`):** the last 19 mudra, printed 108-112: four of
 Protection, ten of Evocation and five for the Manipulation of Objects. Each Chi
 cost agrees between the list by type (103-104) and the mudra's own entry. All 35
 are in.
@@ -743,7 +743,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~893`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-12-15` | `~899`: 16 `spells` rows, levels 12-15 (93-98), the last of this book's 86; catalog `spells` citing this book 70 to 86; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~905`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
-| 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~907`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
+| 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~908`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
 
 ### What remains
 

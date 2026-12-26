@@ -10237,7 +10237,7 @@ The mudra (printed 103-112) go further: they cost Chi and no P.P.E. at all. The
 first 16, in `apps/character-creator/db/~905-mystic-china-mudra-a.sql`, cost 0 to
 20 Chi and are stored at 0 P.P.E. with the Chi first in the description, so using
 one takes nothing from either pool. The other 19, in
-`apps/character-creator/db/~907-mystic-china-mudra-b.sql`, are stored the same way
+`apps/character-creator/db/~908-mystic-china-mudra-b.sql`, are stored the same way
 and also cost 0 to 20; two of them, Evocation of Healing Energy and Fulfilling of
 the Vow, take Positive Chi only. That is all 35.
 
