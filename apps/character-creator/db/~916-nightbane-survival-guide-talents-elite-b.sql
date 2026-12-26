@@ -2,7 +2,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local "apps/character-creator/db/~915-nightbane-survival-guide-talents-elite-b.sql"
+--   node scripts/d1-apply.mjs --local "apps/character-creator/db/~916-nightbane-survival-guide-talents-elite-b.sql"
 --
 -- The New Elite Talents list on printed 103 names fifteen; these are the last
 -- seven, Nightshade to Zombie Master, after the eight in ~913. Every row is
@@ -81,4 +81,4 @@ SELECT 'six are Morphus only and True Reflection names no form' AS assertion, co
          AND form_required = 'morphus'));
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~915-nightbane-survival-guide-talents-elite-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~916-nightbane-survival-guide-talents-elite-b.sql');
