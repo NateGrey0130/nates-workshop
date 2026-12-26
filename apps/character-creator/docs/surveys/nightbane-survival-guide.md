@@ -473,7 +473,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-common` | the 7 common Talents, printed 101-103 (`~900`): Air Swim, Fire Breather, Heal Facade, Severance, Shadow Pockets, Shadow Weapon, Speed Darkling. Catalog Talents 31 to 38. Applied `--remote` before the merge. No app gap found. |
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-a` | the first 8 Elite Talents, printed 103-105 (`~913`): A Face in the Crowd, Abduction, Commanding Presence, Forbidding Woods, Gorgon's Touch, Guardian Angel, Kill Switch, Lend a Hand. Catalog Talents 38 to 46. Applied `--remote` before the merge. No app gap found. |
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-b` | the last 7 Elite Talents, printed 105-107 (`~916`): Nightshade, Spelljack, The Taint, True Reflection, Vicious Cycle, Voice of the Beast, Zombie Master. Catalog Talents 46 to 53. Applied `--remote` before the merge. No app gap found. |
-| 2026-12-26 | `pal/data/nightbane-survival-guide-npcs` | the 5 NPC stat blocks, printed 137-140, 145-147 and 156-158 (`~918`): Balashi, Victor DuBois, Yassur-adu and Nabi-sin, the Echelon Entity, Doctor Winslow Heron, with 11 attacks. Notable NPCs from this book 0 to 5. Applied `--remote` before the merge. No app gap found. The last batch: the book is `imported`. |
+| 2026-12-26 | `pal/data/nightbane-survival-guide-npcs` | the 5 NPC stat blocks, printed 137-140, 145-147 and 156-158 (`~919`): Balashi, Victor DuBois, Yassur-adu and Nabi-sin, the Echelon Entity, Doctor Winslow Heron, with 11 attacks. Notable NPCs from this book 0 to 5. Applied `--remote` before the merge. No app gap found. The last batch: the book is `imported`. |
 
 ### What remains
 

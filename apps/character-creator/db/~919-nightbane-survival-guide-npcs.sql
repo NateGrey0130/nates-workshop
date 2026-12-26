@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~918-nightbane-survival-guide-npcs.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~919-nightbane-survival-guide-npcs.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -44,4 +44,4 @@ SELECT 'and the notables 11' AS assertion, count(*) AS got, 11 AS want
   FROM stat_attacks WHERE owner_kind = 'notable_npc' AND owner_slug IN ('balashi-night-prince', 'victor-dubois', 'yassur-adu-and-nabi-sin', 'echelon-entity', 'doctor-winslow-heron');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~918-nightbane-survival-guide-npcs.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~919-nightbane-survival-guide-npcs.sql');
