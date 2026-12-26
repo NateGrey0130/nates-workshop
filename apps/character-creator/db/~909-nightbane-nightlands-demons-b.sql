@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~907-nightbane-nightlands-demons-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~909-nightbane-nightlands-demons-b.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -51,4 +51,4 @@ SELECT 'the creatures carry 10 attacks' AS assertion, count(*) AS got, 10 AS wan
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('soul-trackers-nb', 'asurk-demonians-nb', 'demongoyles-nb', 'dakini-demon-women-nb', 'blood-dancers-nb', 'dream-sellers', 'demon-lords');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~907-nightbane-nightlands-demons-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~909-nightbane-nightlands-demons-b.sql');
