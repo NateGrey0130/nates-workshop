@@ -10608,3 +10608,49 @@ counted.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a G.M. who misses the note runs the being with
 no attack count.
+
+### F243 - medium - the dice for invocations known as both spell and ritual add picks, where Beyond the Supernatural marks ones already chosen, so its Arcanist cannot record any
+
+Beyond the Supernatural (1st edition), printed 99, rolls 4D6 for how many of the
+invocations the Arcanist already knows are known both as a spell and as a
+ritual, and says to select no more. `startingDiceGroups` in
+`apps/character-creator/js/starting-invocations.js` turns
+`magic.spells_starting_dice.both` into one more pick group on top of the
+per-level ones, and the file's own header describes it as "more, known as both".
+With `both: "4d6"` an Arcanist would start with 4 to 24 invocations too many.
+
+So `apps/character-creator/db/add-bts-arcanist-class.sql` leaves the key out and
+states the rule in a special ability. The wizard then offers each pick as a spell
+or as a ritual, and nothing sets `form` to `both`.
+
+**Proposal:** make `both` a count of the per-level picks that may be marked
+`both`, not a group of its own, in the wizard, the create validator and the
+character audit; correct the module's header and its line in
+`apps/character-creator/docs/wizard-and-sheet.md`; then add `both: "4d6"` to the
+class with a `fix-` script. **Posture:** a code change and one data script; no
+schema, no new gate. **Evidence:** the page (read twice, 2026-12-26) and the
+module, read 2026-12-26; the wizard was not opened.
+
+**Confidence:** high. **Ongoing cost:** while open, a player notes by hand which
+invocations are known both ways.
+
+### F244 - low - a class cannot give a bonus to its secondary skills, so Beyond the Supernatural's Arcanist is 5% low on all ten
+
+Beyond the Supernatural (1st edition), printed 51, gives the Arcanist ten
+secondary skills with +5% on each. `parseClassMarkdown` in
+`apps/character-creator/js/parser.js` refuses a `bonus` on a
+`skills.secondary_skills` category, on purpose: the books' parenthetical
+percentage belongs to related selections, and an author writing it on the
+secondary list has usually misread the page. Here the page does say it.
+`apps/character-creator/db/add-bts-arcanist-class.sql` keeps it in
+`extraction_notes` only.
+
+**Proposal:** none to build now. If wanted, a flat `secondary_skills.bonus` beside
+`count`, leaving the category refusal as it is. Whether it reaches the two
+secondary skills gained at levels 3, 6, 9, 12 and 15 would need a ruling; the page
+speaks of the ten. **Posture:** documentation only; no schema, no data, no code,
+no new gate. **Evidence:** the page and the parser, read 2026-12-26; other classes
+with such a bonus were not counted.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, the player adds 5% to ten skills by hand.
