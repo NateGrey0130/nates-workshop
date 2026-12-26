@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~897-mystic-china-chi-spells-12-15.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~899-mystic-china-chi-spells-12-15.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -33,4 +33,4 @@ SELECT 'all 16 spells rows are in' AS assertion, count(*) AS got, 16 AS want
   FROM spells WHERE name IN ('Chi Magic: Evoke Animus of Elemental Water', 'Chi Magic: Impose Moving Area of Non-Ignition', 'Chi Magic: Ride the Yin Tiger', 'Chi Magic: Spit Dragon Pearl', 'Chi Magic: Summon and Control Infernal Entity', 'Chi Magic: Control/Enslave Through Negative Chi', 'Chi Magic: Chi Clone', 'Chi Magic: Chi Cache', 'Chi Magic: Detach Animus', 'Chi Magic: Draw Helix of Dragon Summoning/Control', 'Chi Magic: Evoke Immortal Child', 'Chi Magic: Open Hell Gate', 'Chi Magic: Weep Beans of Life', 'Chi Magic: Draw Yin Yang', 'Chi Magic: Enter Divine Realm of Jade Emperor', 'Chi Magic: Remove Heart') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~897-mystic-china-chi-spells-12-15.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~899-mystic-china-chi-spells-12-15.sql');
