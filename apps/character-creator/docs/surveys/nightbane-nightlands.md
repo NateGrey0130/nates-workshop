@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 39 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, the Warcamp's three leaders, the two of Mu-Talan and the three of the Atlantis Foundation) and the first 10 creatures; 6 NPC blocks and 9 creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
+**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 44 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, the Warcamp's three leaders, the two of Mu-Talan, the three of the Atlantis Foundation, Death Harley of the Hell Riders and the four of the Red Flames) and the first 11 creatures; 1 NPC block and 8 creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 39, creatures 10
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 44, creatures 11
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -251,6 +251,19 @@ Four facts from the denizens batch (printed 112-120), none an app gap
   book does not otherwise name; most likely the Emperor Crab. The row keeps the
   printed name and says so.
 
+Three facts from the first demons batch (printed 124-133), none an app gap
+(2026-12-25):
+
+- **Death Harley's Darkblade pole arm prints 5D6** (125). The attack stores the
+  list's 6D6 (78), as the table under *Rules it adds or changes* rules, and its
+  note gives the printed figure. His light machinegun prints no model or damage,
+  so that attack has none.
+- **Jekasta prints four attacks per melee and no combat bonuses** (132). Her
+  `combat` holds the attacks alone, and her `bonuses_note` says so.
+- **Pithell's block ends at the top of printed 133**, in the right column above
+  the Demon Hordes heading. The text layer runs his skills and sword into the
+  Demonlings; they are stored on his row.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -352,6 +365,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-nightlands-towns-a` | 4 `nightbane` notable NPCs with 24 attacks (`~883-`): Walker Dark of Jagged Tooth, and Harry Wolfe, White Eagle and Ursus the Titan of the Warcamp (printed 88-97; 98 is the history of Mu-Talan, with no block); notable NPCs citing this book 30 to 34; applied `--remote` before the merge. Production held none of them. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-towns-b` | 5 `nightbane` notable NPCs with 3 attacks (`~889-`): Xateca and Albert Vraj of Mu-Talan, and Richard Henessy, Dr. Daniel O'Riley and Capt. Angus McDougall of the Atlantis Foundation (printed 101-105); and 3 `nightbane` creatures with 7 attacks: Flesh Lamprey, Great Hound and Living Chariot (107-111); notable NPCs citing this book 34 to 39, creatures 0 to 3; applied `--remote` before the merge. Production held none of the five people. It held the three creatures only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-denizens` | 7 `nightbane` creatures with 20 attacks (`~890-`): Shadow Scorpion, Skinners, Giant Scorpion, Gauntsteed, Slitherers, Trappers and Emperor Crab (printed 112-120), and 6 `creature_locations` rows for the Slitherers and the Emperor Crab (`~891-`, which must sort after `~890-`); creatures citing this book 3 to 10; applied `--remote` before the merge. Production held all seven only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. The Shadow Warlock (113-114) went in as a class, and the Hell Riders (120-121) print no creature block. No app gap was found |
+| 2026-12-25 | `pal/data/nightbane-nightlands-demons-a` | 5 `nightbane` notable NPCs with 21 attacks: Death Harley of the Hell Riders, and Flame Fist, Arrak, Jekasta and Pithell the Betrayer of the Red Flames (printed 124-133); and 1 `nightbane` creature with 3 attacks, the Demonlings (133) (`~900-`); notable NPCs citing this book 39 to 44, creatures 10 to 11; applied `--remote` before the merge. Production held none of the five people. It held the Demonlings only as a `rifts` row from Dark Conversions, which stays untouched; this one takes a `-nb` slug by the ruling of 2026-12-20. The Geo-Immortal (125-127) went in as a class; the Soul Trackers (134) go in with the next batch. No app gap was found |
 
 ### What remains
 
