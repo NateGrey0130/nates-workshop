@@ -72,7 +72,7 @@ skills:
           - { choose: 1, categories: [{ name: "Technical", except: ["Appraise Goods","Begging","Ventriloquism","Creative Writing","Language: Native Tongue","Operate Bio-Equipment","Machine Technology","Machine Lore"] }, { name: "Communications", only: ["Literacy: Other"] }], bonus: 15, note: "The third of the program''s three Technical skills (+15%); Machine Technology and Machine Lore are the other two." }
   occ_related_skills:
     count: 5
-    note: "Elective Skills. Bonuses for Escape Artist, Pick Locks, Pick Pockets and Palming already carry the skin''s -30%."
+    note: "Elective Skills. Bonuses for Escape Artist, Pick Locks, Pick Pockets and Palming already carry the skin''s -30%, and Sleight of Hand the -20% its own line prints."
     categories:
       - { name: "Communications", except: ["Surveillance"], bonus: 10 }
       - { name: "Communications", only: ["Creative Writing", "Language: Other"], bonus: 10 }
@@ -84,8 +84,9 @@ skills:
       - { name: "Military", only: ["Surveillance"], bonus: 15 }
       - { name: "Military", only: ["Find Contraband"], bonus: 5 }
       - "Physical"
-      - { name: "Rogue", except: ["Seduction", "Palming"], bonus: 5 }
+      - { name: "Rogue", except: ["Seduction", "Palming", "Sleight of Hand"], bonus: 5 }
       - { name: "Rogue", only: ["Palming"], bonus: -25 }
+      - { name: "Rogue", only: ["Sleight of Hand"], bonus: -15 }
       - "Science"
       - { name: "Technical", except: ["Appraise Goods", "Begging", "Creative Writing", "Language: Other"], bonus: 5 }
       - { name: "Technical", only: ["Appraise Goods", "Begging"] }
@@ -124,7 +125,7 @@ special_abilities:
   - name: "Feign Death"
     description: "45% +5% per level of experience. Takes three minutes of preparation and lasts up to 30 minutes per level. He is only vaguely aware of what happens around him but fully aware of anything done to his body, and can wake in a heartbeat."
   - name: "Dulled Touch"
-    description: "-30% to Escape Artist, Palming, Pick Locks, Pick Pockets and similar skills that need fine, sensitive hands. The class''s skill bonuses for those four already carry it; take it off by hand for a Secondary Skill or another skill of that kind."
+    description: "-30% to Escape Artist, Palming, Pick Locks, Pick Pockets and similar skills that need fine, sensitive hands. The class''s skill bonuses for those four already carry it, and Sleight of Hand has the -20% printed beside it; take it off by hand for a Secondary Skill or another skill of that kind."
   - name: "Repulsive Appearance"
     description: "Undisguised, the skin is dull grey with small white splotches, hairless, and hangs like a loose suit. P.B. is reduced by half, to a maximum of 9; halve it by hand. The 1D4 off M.A. is already counted."
   - name: "No Living Armor"
@@ -138,7 +139,7 @@ special_abilities:
   - name: "Trade Goods"
     description: "Besides the cash, starts with precious metals, relics or trade goods worth 4D4x100 credits."
 restrictions: ["No multi-class or dual-class", "No M.D.C. living armor", "P.B. halved, maximum 9"]
-extraction_notes: "Transcribed from Splicers printed 162-164, skill programs from 184-185, skill categories from 187-188, experience ladder from 183; the figures on 163, 164 and 183 were read off renders. The page''s halved P.B. is a multiplication, not a bonus, so it is prose. Printed 163 gives -30% to the touch skills, but the Rogue line on 164 calls it the -20% skill penalty; the -30% of the power is used, summed with each printed bonus. The Technical program is printed as including Machine Technology and Machine Lore; read as two of the program''s own three Technical picks, not as extra skills. Machine Technology is in both programs'' lists because the Saboteur program gives it at +10% and Technical at +15%, and one of the two is always chosen. Reconnaissance repeats Detect Ambush, Intelligence and Prowl; the better figure is kept. Two choices that share a skill: see BOOK-INGEST-AUDIT.md F232. Disguise and Impersonation are barred on the elective list only, so the Espionage program still offers them. Hand to Hand: the Espionage program''s Martial Arts; prices are printed 195''s. The save bonuses are for toxins, poison and disease; drugs are not printed. Common Skills use the catalog''s figures plus the printed +2%; the book''s own figures are in each note. The light weapon group lists what printed 132-136 call light, plus the Pod Pistol, which the book prints with no class. Skills follow the book''s own categories where the catalog files them elsewhere: Creative Writing is Communication, Appraise Goods and Begging are Domestic, Brewing is the book''s Domestic Brewing: Basic, Surveillance is Military, Find Contraband is Rogue, Herding is Wilderness. The M.D.C. knives and the satchel have no row and stay prose; the War Mounts are creature rows, so the mount is an ability and not gear. Not itemized: personal items."
+extraction_notes: "Transcribed from Splicers printed 162-164, skill programs from 184-185, skill categories from 187-188, experience ladder from 183; the figures on 163, 164 and 183 were read off renders. The page''s halved P.B. is a multiplication, not a bonus, so it is prose. Printed 163 gives -30% to the touch skills, but the Rogue line on 164 calls it the -20% skill penalty; the -30% of the power is used for the four skills it names, and the -20% for Sleight of Hand, the one skill the Rogue line names, each summed with the printed bonus. Sleight of Hand prints no percentage of its own. The Technical program is printed as including Machine Technology and Machine Lore; read as two of the program''s own three Technical picks, not as extra skills. Machine Technology is in both programs'' lists because the Saboteur program gives it at +10% and Technical at +15%, and one of the two is always chosen. Reconnaissance repeats Detect Ambush, Intelligence and Prowl; the better figure is kept. Two choices that share a skill: see BOOK-INGEST-AUDIT.md F232. Disguise and Impersonation are barred on the elective list only, so the Espionage program still offers them. Hand to Hand: the Espionage program''s Martial Arts; prices are printed 195''s. The save bonuses are for toxins, poison and disease; drugs are not printed. Common Skills use the catalog''s figures plus the printed +2%; the book''s own figures are in each note. The light weapon group lists what printed 132-136 call light, plus the Pod Pistol, which the book prints with no class. Skills follow the book''s own categories where the catalog files them elsewhere: Creative Writing is Communication, Appraise Goods and Begging are Domestic, Brewing is the book''s Domestic Brewing: Basic, Surveillance is Military, Find Contraband is Rogue, Herding is Wilderness. The M.D.C. knives and the satchel have no row and stay prose; the War Mounts are creature rows, so the mount is an ability and not gear. Not itemized: personal items."
 ---
 
 # Skinjob
