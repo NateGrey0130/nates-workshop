@@ -10669,7 +10669,7 @@ items a construct has bought. Two results, both run:
 - Electromagnetic Vision, Enhanced Sight and Macro-Vision need Advanced Eyes, so
   the player must first pay 5 Bio-E for what the armor already has.
 
-The rows are in `apps/character-creator/db/~918-splicers-bio-e-sensory.sql`, and
+The rows are in `apps/character-creator/db/~920-splicers-bio-e-sensory.sql`, and
 each of the five says in its description that the construct meets the
 prerequisite free. The create validator judges with the same function, so the
 refusal is the server's too.

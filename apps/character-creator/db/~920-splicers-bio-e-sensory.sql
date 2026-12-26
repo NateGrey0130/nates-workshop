@@ -3,7 +3,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~918-splicers-bio-e-sensory.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~920-splicers-bio-e-sensory.sql
 --
 -- Every cost, bonus and percentage read off renders of printed 78-82.
 -- Production held no bio_e_items row on 2026-12-26.
@@ -57,4 +57,4 @@ SELECT 'every requires names a row' AS assertion, count(*) AS got, 5 AS want
   WHERE b.slug IN ('advanced-eyes', 'armored-eyes', 'compound-eyes', 'electromagnetic-vision', 'enhanced-sight', 'extra-eyes', 'eye-stalks', 'macro-vision', 'nightvision-eyes', 'underwater-eyes', 'advanced-senses', 'antennae', 'bio-comms', 'echo-location', 'enhanced-hearing', 'enhanced-senses', 'forked-tongue', 'heat-pits', 'motion-detection', 'radar', 'sensitive-whiskers', 'seismic-sense', 'sonar');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~918-splicers-bio-e-sensory.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~920-splicers-bio-e-sensory.sql');
