@@ -31,7 +31,8 @@
   {
    "name": "Nightbane",
    "series": [
-    { "name": "Core rules", "match": ["^Nightbane RPG"] }
+    { "name": "Core rules", "match": ["^Nightbane RPG"] },
+    { "name": "Numbered books", "match": ["^Nightbane World Book (\\w+)"] }
    ]
   },
   {
