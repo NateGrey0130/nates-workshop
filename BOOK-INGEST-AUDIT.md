@@ -10907,3 +10907,25 @@ opened.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while open, a player who
 fills the six picks cannot save until they are cleared.
+
+### F253 - low - a P.P.E. price list cannot say that one power needs another, so a Psychic Healer can buy Psychic Surgery without Psychic Diagnosis
+
+Beyond the Supernatural (1st edition), printed 71, sells the Psychic Healer
+Psychic Surgery for 5 P.P.E. and says the character must also have Psychic
+Diagnosis, bought separately for 3. A psionic option of `ppe_purchases` states a
+kind, a name and a price, and `ppePurchaseErrors` in
+`apps/character-creator/js/ppe-purchases.js` refuses any other key on it, so
+`apps/character-creator/db/add-bts-psychic-healer-class.sql` keeps the rule as
+prose. `F148` is the same want on `psionic_powers` itself; this one is on the
+class's list, because the rule is printed there.
+
+**Proposal:** an optional `needs` on a psionic option, naming another option of the
+same list, which `ppePurchaseState` refuses when it is neither bought nor granted,
+and a `fix-` script that sets it on this class.
+**Posture:** a class key, a code change and one data script; one new refusal, for
+this purchase only.
+**Evidence:** `ppePurchaseState` run on the class's own markdown with 24 P.P.E. and
+Psychic Surgery alone, 2026-12-26: 5 spent, no finding. The wizard was not opened.
+
+**Confidence:** high on the mechanism; low on whether one power is worth a key.
+**Ongoing cost:** while open, a player reads the rule off the class page.
