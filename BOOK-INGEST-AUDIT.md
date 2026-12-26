@@ -10756,6 +10756,14 @@ A pair of clawed hands, or one hand of medium claws, is refused the same way. Th
 rows are in
 `apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`.
 
+**Extended 2026-12-26 by the last weapon batch (printed 101-107).** 19 of its 26
+weapons and light cells have a `step_cost`, nearly all of them for another copy: a
+rocket, a grenade, a mine, a blade, a cannon, a light cell. The worked example breaks
+the rule again (printed 107-108): Rush has four Organic Rockets at creation and gains
+eight more at one later level. `replay` refuses the second rocket of each group, so his
+12 rockets would take 12 levels. The rows are in
+`apps/character-creator/db/~930-splicers-bio-e-weapons-pp101-108.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
 
@@ -11040,6 +11048,14 @@ six of blade. The proposal's shared pool holds neither, the blades because the r
 not know which weapon a purchase went to (`F246`). The rows are in
 `apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`.
 
+**Extended 2026-12-26 by the last weapon batch (printed 104-106).** Five more maximums
+are counted by part of the body: Screamer Grenades (six a side, eight on the lower back
+or stomach), Trench Foot Mines (by foot, ankle and leg), Tangle Foot (one set a foot)
+and the two light cells (six on a forearm, four on the forehead). None has a `cap`, and
+`replay` accepted 30 purchases of each of the first three, one a level. The light cells
+also share those places with each other and with Glow Cells. The rows are in
+`apps/character-creator/db/~930-splicers-bio-e-weapons-pp101-108.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player keeps to these limits by hand.
 
@@ -11055,6 +11071,14 @@ is gone. The row is in
 `apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`, and its description
 states the prerequisite and the replacement. The other five chain steps of that batch
 grow from an item sold whole, and are right.
+
+**Extended 2026-12-26 by the last weapon batch (printed 106).** The Tusk Spears grow out
+of LARGE Fangs, Tusks or Saber Teeth and replace them completely. The bite is one row
+sold by size, so large is three purchases. Run: a construct with small fangs, one
+purchase, may buy the spears, which the book bars; and one with large fangs keeps two
+purchases, a medium bite, that the book says is gone. `replaces` names a slug and no
+count. Here using up every purchase held would be right, since a mouth has one bite. The
+row is in `apps/character-creator/db/~930-splicers-bio-e-weapons-pp101-108.sql`.
 
 **Proposal:** none until `F246` is decided. Once a row can say that a step makes one
 item larger and another purchase starts a new one, `applyReplaces` can use up the whole
@@ -11164,3 +11188,67 @@ other classes print such a pick was **not counted**.
 **Confidence:** high on the mechanism; low on how many classes need it.
 **Ongoing cost:** while declined, the player or G.M. holds the Chun Tzu to its
 W.P. picks from the note.
+
+### F259 - low - four Splicers pools offer light cells but not the Glow Cells they grow out of, so none of them can buy one
+
+Splicers (printed 104-105) sells Simple and Super Light Cells, each growing out of one
+Glow Cell and replacing it. Glow Cells are an anatomical feature (printed 85-89). A
+pool's `groups` in a class's `bio_e_pools` are the only groups it may buy from, and four
+pools list `light-cell` and not `anatomical`: the Archangel's Wing Pack and Living Body
+Armor, the Biotic's Living Body Armor and the Roughneck's. `allowed` in
+`apps/character-creator/js/bio-e.js` refuses the Glow Cell for its group and then the
+light cell for the missing Glow Cell, so both light cells are listed and can never be
+bought. The rows are in
+`apps/character-creator/db/~930-splicers-bio-e-weapons-pp101-108.sql`
+and `apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`; the pools are in
+`apps/character-creator/db/add-splicers-archangel-class.sql`,
+`add-splicers-biotic-class.sql` and `add-splicers-roughneck-class.sql`.
+
+The book does not say how such a construct comes by the Glow Cell. It only offers the
+light cells to these pools and prints the prerequisite with no exception.
+
+**Proposal:** a ruling, then the smaller change that carries it out. Either a pool that
+lists a group may also buy what that group's items grow out of, or it buys the light cell
+at the price of both (4 and 13 Bio-E). Not proposed: adding `anatomical` to the four
+pools, which would sell them the whole group.
+**Posture:** a ruling and a code change; no schema, no new gate.
+**Evidence:** `replay` run on both light cells with the Archangel's two pools, with a
+Glow Cell bought first and without, 2026-12-26; all four attempts per pool were refused.
+The Biotic's and Roughneck's `groups` were read. The wizard was not opened.
+
+**Confidence:** high on the mechanism; the ruling is open.
+**Ongoing cost:** while open, the light cells are closed to these four pools.
+
+### F260 - low - a ranged weapon upgrade is sold like any other item, so it can be bought at creation, with no weapon, or twice for one weapon at one level
+
+Splicers (printed 107) sells four upgrades for ranged bio-weapons: Mega, Omni, Super and
+Ultra. It says of each that it is added at a later level and never at creation, and that
+one weapon takes one upgrade a level, growing a size included. A `bio_e_items` row
+names no weapon, and no column says that a first purchase is an upgrade. `isUpgrade` in
+`apps/character-creator/js/bio-e.js` knows only a further step or a `replaces`. All of
+these were accepted for a Host Armor:
+
+- a Mega-Upgrade at creation, with no ranged weapon held;
+- a Mega-Upgrade and an Omni-Upgrade at level 2, with one weapon held;
+- a Light Gore Cannon grown to Medium and a Mega-Upgrade at the same level.
+
+The opposite case is refused: two Mega-Upgrades at one level, for two weapons, which the
+book allows (`F246`). The sheet cannot say which weapon was upgraded, so the doubled
+damage or range is not on it either. The rows are in
+`apps/character-creator/db/~930-splicers-bio-e-weapons-pp101-108.sql`,
+and each states the rule in its description. The create validator judges with the same
+function.
+
+**Proposal:** in two parts. First, `isUpgrade` counts every item of the
+`ranged-upgrade` group as an upgrade, which `spend` then refuses at creation, and
+`allowed` asks for a held item of the `ranged` group; that needs no schema. Second, and
+only once `F246` gives each copy of a weapon its own identity, a purchase names the
+weapon it upgrades, which gives the one-a-level rule and the doubled figure.
+**Posture:** a code change; new refusals, for purchases the book bars; no schema for the
+first part.
+**Evidence:** `replay` run on the rows with a `host-armor` pool, 2026-12-26; the wizard
+was not opened.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** while open, a player keeps to the rule by hand and notes which weapon
+was upgraded.

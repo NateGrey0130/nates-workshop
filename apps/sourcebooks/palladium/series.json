@@ -48,6 +48,12 @@
    "series": [
     { "name": "Core rules", "match": ["^Beyond the Supernatural RPG"] }
    ]
+  },
+  {
+   "name": "Splicers",
+   "series": [
+    { "name": "Core rules", "match": ["^Splicers Role-Playing Game"] }
+   ]
   }
  ]
 }

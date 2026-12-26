@@ -51,6 +51,12 @@
    "series": [
     "Core rules"
    ]
+  },
+  {
+   "system": "Splicers",
+   "series": [
+    "Core rules"
+   ]
   }
  ],
  "books": [
@@ -3153,6 +3159,50 @@
    "total": 272,
    "system": "Beyond the Supernatural",
    "series": "Core rules"
+  },
+  {
+   "slug": "splicers",
+   "title": "Splicers Role-Playing Game",
+   "code": "splicers",
+   "status": "imported",
+   "date": "2026-12-26",
+   "added": [
+    [
+     "Bio e items",
+     135
+    ],
+    [
+     "Classes",
+     10
+    ],
+    [
+     "Creatures",
+     9
+    ],
+    [
+     "Gear",
+     60
+    ],
+    [
+     "Notable NPCs",
+     5
+    ],
+    [
+     "Skill system bases",
+     25
+    ],
+    [
+     "Skills",
+     20
+    ],
+    [
+     "Vehicles",
+     20
+    ]
+   ],
+   "total": 284,
+   "system": "Splicers",
+   "series": "Core rules"
   }
  ],
  "missing": [
@@ -3354,11 +3404,6 @@
   {
    "slug": "mystic-china",
    "title": "Mystic China (Ninjas & Superspies sourcebook)",
-   "line": "Other Palladium games"
-  },
-  {
-   "slug": "splicers",
-   "title": "Splicers",
    "line": "Other Palladium games"
   }
  ]
