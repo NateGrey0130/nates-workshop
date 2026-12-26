@@ -2726,6 +2726,44 @@
    "series": "Core rules"
   },
   {
+   "slug": "nightbane-nightlands",
+   "title": "Nightbane World Book Two: Nightlands",
+   "code": "nightbane-nightlands",
+   "status": "imported",
+   "date": "2026-12-26",
+   "added": [
+    [
+     "Classes",
+     5
+    ],
+    [
+     "Creatures",
+     18
+    ],
+    [
+     "Gear",
+     21
+    ],
+    [
+     "Morphus characteristics",
+     18
+    ],
+    [
+     "Notable NPCs",
+     44
+    ],
+    [
+     "Talents",
+     1
+    ]
+   ],
+   "total": 107,
+   "system": "Nightbane",
+   "series": "Numbered books",
+   "number": 2,
+   "short": "Nightlands"
+  },
+  {
    "slug": "nightbane-through-the-glass-darkly",
    "title": "Nightbane World Book Three: Through the Glass Darkly",
    "code": "nightbane-through-the-glass-darkly",
@@ -3189,11 +3227,6 @@
   {
    "slug": "nightbane-survival-guide",
    "title": "Nightbane: Survival Guide",
-   "line": "Nightbane"
-  },
-  {
-   "slug": "nightbane-nightlands",
-   "title": "Nightbane: Nightlands",
    "line": "Nightbane"
   },
   {
