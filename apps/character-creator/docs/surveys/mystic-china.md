@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); 16 of its 35 mudra are in (2026-12-25); the other 19 mudra, the five katas printed inside its forms, classes, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); the five katas printed inside its forms, classes, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 102
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -552,6 +552,23 @@ ruling; each row says so in its `variant_note`:
   Infernal Entity (94), Draw Helix of Dragon Summoning/Control (95), Draw Yin
   Yang (97) and Enter Divine Realm of Jade Emperor (97).
 
+**In since 2026-12-26 (`~908`):** the last 19 mudra, printed 108-112: four of
+Protection, ten of Evocation and five for the Manipulation of Objects. Each Chi
+cost agrees between the list by type (103-104) and the mudra's own entry. All 35
+are in.
+
+Three places in that batch the book is at odds with itself or unclear, recorded
+for a later ruling; each row says so in its `variant_note`:
+
+- **Subtracting Oneself from the Sight of Others (108)** gives a 75% chance of
+  going unnoticed, then says the chance of detection drops to 50% when moving
+  slowly. The row reads that as 50% unnoticed.
+- **Terrible Anger (109)** has a Chinese name of Chin Rang Yin in its heading and
+  Chin Kang Yin in the list (103). The row takes the list.
+- **Release of Restrained Chi (110)** has a garbled Chinese name in its heading,
+  on the render too, so the row takes the list's Kai Chi Yin. Its duration is per
+  "level of attainment", read as level of experience.
+
 ### Gear, vehicles, creatures
 
 China 2's 97 gear rows are all M.D. magic, Geofront or Green Scarf gear; none
@@ -726,6 +743,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~893`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-12-15` | `~899`: 16 `spells` rows, levels 12-15 (93-98), the last of this book's 86; catalog `spells` citing this book 70 to 86; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~905`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
+| 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~908`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
 
 ### What remains
 
@@ -750,4 +768,5 @@ BACKLOG       rows an importer created and nobody finished
 
 The survey moved none of these counts (2026-12-20); the skills batch
 (2026-12-22) wrote no stub. The first 16 mudra raise `spell stubs` from 58 to
-74 and none of them is a stub: `BOOK-INGEST-AUDIT.md` F240.
+74, the last 19 (2026-12-26) raise it to 93, and none of them is a stub:
+`BOOK-INGEST-AUDIT.md` F240.
