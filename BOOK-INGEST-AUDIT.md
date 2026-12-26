@@ -11252,3 +11252,29 @@ was not opened.
 **Confidence:** high on the mechanism.
 **Ongoing cost:** while open, a player keeps to the rule by hand and notes which weapon
 was upgraded.
+
+### F261 - low - Ambidextrous needs a 20-point enhancement that the book's own example armor never buys, so Rush cannot be built as printed
+
+Splicers prints *Enhanced Neurological Connections* as the prerequisite of Ambidextrous
+(printed 86), and the row in
+`apps/character-creator/db/~924-splicers-bio-e-anatomical.sql` carries it as `requires`.
+The book's worked example (printed 107-108) breaks it. Rush is created with Ambidextrous
+for 15 Bio-E, spends the whole pool of 140, and has Enhanced Neurological Connections
+neither among the purchases nor on the finished armor. With the prerequisite, at 20
+Bio-E, level 1 would cost 160 and the armor 325, not the printed 305. So `allowed` in
+`apps/character-creator/js/bio-e.js` refuses the example's first line.
+
+Row and rule are each what printed 86 says; the book disagrees with itself. Every other
+line of the example costs what the rows charge, and the only other refusals are the
+blades and rockets of `F246`.
+
+**Proposal:** a ruling. Recommended: keep the prerequisite, because the entry states the
+rule and the example is an illustration, and close this as recorded. The other way is one
+data script that clears `requires` on the row.
+**Posture:** a ruling; at most one data script; no schema, no new gate.
+**Evidence:** `apps/character-creator/test/checks/bio-e-worked-example.mjs` walks the
+example through `allowed`, `price`, `stepAllowed` and `spend` on the repo's rows,
+2026-12-26. It lists the three refused items with their reasons and fails on any other.
+
+**Confidence:** high on both pages.
+**Ongoing cost:** while open, a player who copies Rush is asked for 20 Bio-E more.

@@ -598,6 +598,7 @@ import { run as bioERuleChecks } from './checks/bio-e-rules.mjs';
 import { run as bioEStepChecks } from './checks/bio-e-step.mjs';
 import { run as bioELevelChecks } from './checks/bio-e-levels.mjs';
 import { run as bioEDeriveChecks } from './checks/bio-e-derive.mjs';
+import { run as bioEWorkedExampleChecks } from './checks/bio-e-worked-example.mjs';
 import { run as martialArtChecks } from './checks/martial-arts.mjs';
 import { run as namedProgramChecks } from './checks/named-programs.mjs';
 import { run as cyberAccountChecks } from './checks/cybernetics-account.mjs';
@@ -5522,6 +5523,9 @@ bioELevelChecks();
 
 // And what its purchases make of each construct, Splicers pp.70-72: checks/bio-e-derive.mjs.
 bioEDeriveChecks();
+
+// And the book's own worked example, on the catalog's rows, Splicers pp.107-108: checks/bio-e-worked-example.mjs.
+bioEWorkedExampleChecks();
 
 // Martial art forms, N&S p47-55, p81-83, p164-165: checks/martial-arts.mjs.
 await martialArtChecks();
