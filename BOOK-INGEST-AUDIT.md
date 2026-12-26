@@ -10401,3 +10401,86 @@ found none for this. The wizard was not opened.
 
 **Confidence:** high on the mechanism.
 **Ongoing cost:** while declined, a player must read the book to learn these.
+
+### F237 - low - the Morphus generator always starts at the core Appearance table, so the Survival Guide's New Appearance and New Nightbane Characteristics tables are held and no character can start on them
+
+Nightbane Survival Guide (printed 70-71) prints a New Appearance table and a New
+Nightbane Characteristics table, made to lead into every Morphus table published
+by 2009. The book has them replace the core pair; Nate ruled on 2026-12-20 that
+they are an alternative to it. Their 36 rows are in
+`apps/character-creator/db/~897-nightbane-survival-guide-morphus-new-pair.sql`.
+
+`replayMorphus` in `apps/character-creator/js/morphus.js` seeds its queue with
+`MORPHUS_START`, the constant `Appearance`, and no core row routes to the new
+pair. So neither table is ever offered, and most tables that only they lead to
+(Angelic, Infernal, Undead, Fantasy, Dinosaur Form and the rest) stay out of
+reach with them. F183 is the neighbouring gap, a table chosen in place of a
+pending one; this one is a second place to begin.
+
+**Proposal:** let the player choose the starting table before the first roll,
+store the choice with the decisions so a draft replays from it, and default to
+the core table. Take it with map entries in `MORPHUS_RULES` for the new pair's
+reroll rules: Two Characteristics rerolls above 95%, and Almost Human,
+Dimensional Traveler, Chosen One and Condemned reroll a result that asks for
+more than one. **Posture:** one module, the wizard step that calls it and the
+server's check of stored results if it assumes the start; no schema.
+**Evidence:** the pages and the module, read 2026-12-25. Run the same day in
+memory with the repo's rows and one core route pointed at New Appearance: 500
+random Morphuses all finished, and Two Characteristics offered itself again.
+Not driven in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a player who
+wants the book's own way into its tables rolls by hand.
+
+### F238 - low - a Morphus route cannot say "one table or the other", so New Appearance and New Nightbane Characteristics entries that give a choice route to one side of it
+
+Many entries on the two tables of F237 let the player choose: Divine is the
+Angelic or the Unearthly Beauty table, Condemned is one set of four tables or
+another of three, and Dimensional Traveler is 1D4 rolls on one of two tables or
+one roll on each of three. `childrenOf` in
+`apps/character-creator/js/morphus.js` queues every table in a row's `routes`,
+`count` times each, and `count` is a plain number. Listing both sides would roll
+on both.
+
+So `apps/character-creator/db/~897-nightbane-survival-guide-morphus-new-pair.sql`
+stores one complete way through each choice in `routes` and the whole choice in
+`route_rule`, which the generator does not read. Nothing is wrong for a character
+today, because no row leads to either table (F237).
+
+**Proposal:** a `one_of` form inside `routes`, holding the alternative lists,
+answered like a sub-choice before the next step; and a dice `count`, rolled when
+the entry is decided. The rows then need an update that lists every side. F183's
+numbered variants (Stigmata or Stigmata III) could use the same form.
+**Posture:** one module, the wizard's step and a data script; no new column.
+**Evidence:** the pages, the module and the script, read 2026-12-25; not driven
+in a browser.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** none until F237 is taken;
+after that, a choice the book gives is made for the player.
+
+### F239 - low - stacked Morphus bonuses are added without the Survival Guide's caps, so a Morphus built from many tables is stronger than that book allows
+
+Nightbane Survival Guide (printed 70) gives formal limits for a Morphus built
+from several tables, and offers uncapped bonuses as the alternative for a truly
+superhuman game:
+
+- an attribute's total Morphus bonus above 6 is halved, rounded up; Spd is
+  exempt;
+- each combat bonus (strike, parry, dodge, initiative, Perception and so on) and
+  the Horror Factor bonus is totalled and halved, rounded down;
+- an S.D.C. bonus above 180 becomes 180 or half the total, whichever is greater.
+
+`secondFormView` in `apps/character-creator/js/second-form.js` sums every
+result's bonuses in full. Its one limit is the class's `horror_factor_max`. No
+catalog row can carry a rule about the total, so the caps are recorded here only.
+
+**Proposal:** none chosen. If wanted, an opt-in campaign or character setting
+that applies the three caps to the summed results and shows both figures. Two
+rulings come first: whether the R.C.C.'s own Morphus bonuses count toward the
+totals (the page speaks of the bonuses from the tables), and whether penalties
+are netted before halving. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the page and the function, read 2026-12-25;
+not run with a fixture.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while declined, a G.M. who
+uses the caps works them out by hand.
