@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); the five katas printed inside its forms, classes, mudra, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); 16 of its 35 mudra are in (2026-12-25); the other 19 mudra, the five katas printed inside its forms, classes, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 86
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 102
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -652,7 +652,8 @@ What is deliberately left, with the reason for each:
    spells table carries P.P.E. only. The 35 mudra cost Chi alone (0-20,
    103-104). The 39 new powers' costs were not extracted by the survey;
    the first 17 were on 2026-12-24, and the other 22 have none (2026-12-25).
-   Filed for the spells on 2026-12-25 as `BOOK-INGEST-AUDIT.md` F230.
+   Filed for the spells on 2026-12-25 as `BOOK-INGEST-AUDIT.md` F230, and
+   extended there to the mudra the same day.
 3. **G3. A frozen martial-art level.** The Antiquarian rolls a fixed form level
    once (49-52) and the Wu Shih's form stays at 3rd (67-68); neither
    advances. The creator advances a form with the class.
@@ -724,6 +725,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-4-7` | `~886`: 25 `spells` rows, levels 4-7 (79-86), 49 of this book's 86; catalog `spells` citing this book 24 to 49; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~893`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-12-15` | `~899`: 16 `spells` rows, levels 12-15 (93-98), the last of this book's 86; catalog `spells` citing this book 70 to 86; applied `--remote` before the merge; no finding filed, F230 extended |
+| 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~900`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
 
 ### What remains
 
@@ -747,4 +749,5 @@ BACKLOG       rows an importer created and nobody finished
 ```
 
 The survey moved none of these counts (2026-12-20); the skills batch
-(2026-12-22) wrote no stub.
+(2026-12-22) wrote no stub. The first 16 mudra raise `spell stubs` from 58 to
+74 and none of them is a stub: `BOOK-INGEST-AUDIT.md` F240.
