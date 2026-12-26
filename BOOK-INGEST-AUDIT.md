@@ -9889,6 +9889,19 @@ endpoint and the wizard were not). If wanted,
 adding `martial_arts` to `VARIANT_OVERRIDES` would let a fourth variant carry
 the forms at four Secondary Skills.
 
+**Widened 2026-12-26, to a form given up for an Agent style.** Two more of that
+book's classes meet the same missing key. The Cyborg Soldier (printed 55) may
+give two Secondary Skills for one of four forms, which is the Thief's case. The
+Commando Mercenary (printed 54) is the reverse: the Assassin (Agent) style is one
+of the eleven choices in its list of forms, at no cost.
+`apps/character-creator/db/add-ns-commando-mercenary-class.sql` stores the ten
+forms and names the style in a restriction line, and
+`apps/character-creator/db/add-ns-cyborg-soldier-class.sql` names its swap in
+one. In the wizard a Commando who wants the style cannot go on without a form:
+`martialBlocker` in `apps/character-creator/app.js` asks for a Primary while
+one is open to the character (read, not run in a browser). The same change to
+`VARIANT_OVERRIDES` would serve both, if a variant could also drop the block.
+
 ### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
 
 Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
