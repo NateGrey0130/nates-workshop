@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~930-aliens-unlimited-galaxy-guide-ships-c.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~931-aliens-unlimited-galaxy-guide-ships-c.sql
 --
 -- Written by scripts/vessel-sql.mjs from 1 worker file(s). Every value
 -- is printable ASCII, every row cites its book, and a Main Body location
@@ -72,4 +72,4 @@ SELECT 'each main body location equals mdc_main_body' AS assertion, count(*) AS 
   WHERE v.slug IN ('gigantor-class-heavy-destroyer', 'leviathan-class-battleship', 'eviscerator-class-battleship', 'horde-class-deployer', 'spike-class-defense-satellite', 'outland-class-space-station', 'metropolis-class-space-station') AND l.mdc IS NOT NULL AND v.mdc_main_body IS NOT NULL AND l.mdc <> v.mdc_main_body;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~930-aliens-unlimited-galaxy-guide-ships-c.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~931-aliens-unlimited-galaxy-guide-ships-c.sql');

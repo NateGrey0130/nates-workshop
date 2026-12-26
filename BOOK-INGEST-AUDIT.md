@@ -11107,7 +11107,7 @@ parts list, so nothing adds up a designed ship's cost, S.D.C. or modules.
 The 20 standard designs (printed 183-190) are rows, in
 `apps/character-creator/db/~927-aliens-unlimited-galaxy-guide-ships-a.sql`,
 `~929-aliens-unlimited-galaxy-guide-ships-b.sql` and
-`~930-aliens-unlimited-galaxy-guide-ships-c.sql`. `F206` is the neighbouring
+`~931-aliens-unlimited-galaxy-guide-ships-c.sql`. `F206` is the neighbouring
 gap, a part fitted to a vehicle already owned.
 
 **Proposal:** none to build now. If wanted, a parts catalog (name, kind, price,
