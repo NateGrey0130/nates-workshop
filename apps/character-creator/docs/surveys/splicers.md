@@ -1,10 +1,10 @@
 # Splicers Role-Playing Game (core book) — survey
 
-**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; the three Wilderness skills they left on printed 203 are tagged too, with one more base, 2026-12-25) (2026-12-22), and the gear on printed 129-142 (the 52 rows of the equipment chapter) and 62-64 (the 7 robot weapons) (2026-12-23), and the android and four drones on printed 29-36 (5 of the 21 machines) (2026-12-23), and the four robots starting on printed 36-44 (9 of the 21) (2026-12-24), and the five robots starting on printed 45-53 (14 of the 21) (2026-12-24), and the last six robots, starting on printed 54-62, which close the machines (20 rows for the 21 counted) (2026-12-24), and the first three war mounts, on printed 110-118 (3 of the 9) (2026-12-24), and the last six, on printed 118-129, which close the war mounts (9 of the 9) (2026-12-25), and the first two O.C.C.s, Archangel and Biotic, on printed 143-149 (2 of the 10) (2026-12-25), and the Dreadguard and Outrider, on printed 149-153 (4 of the 10) (2026-12-25), and the Packmaster and Roughneck, on printed 153-156 (6 of the 10) (2026-12-25), and the Saint and Scarecrow, on printed 156-162 (8 of the 10) (2026-12-26); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — the three skill batches are in (descriptions on printed 189-206: 20 new skills, 87 held skills tagged `splicers`, 24 `splicers` skill bases; the three Wilderness skills they left on printed 203 are tagged too, with one more base, 2026-12-25) (2026-12-22), and the gear on printed 129-142 (the 52 rows of the equipment chapter) and 62-64 (the 7 robot weapons) (2026-12-23), and the android and four drones on printed 29-36 (5 of the 21 machines) (2026-12-23), and the four robots starting on printed 36-44 (9 of the 21) (2026-12-24), and the five robots starting on printed 45-53 (14 of the 21) (2026-12-24), and the last six robots, starting on printed 54-62, which close the machines (20 rows for the 21 counted) (2026-12-24), and the first three war mounts, on printed 110-118 (3 of the 9) (2026-12-24), and the last six, on printed 118-129, which close the war mounts (9 of the 9) (2026-12-25), and the first two O.C.C.s, Archangel and Biotic, on printed 143-149 (2 of the 10) (2026-12-25), and the Dreadguard and Outrider, on printed 149-153 (4 of the 10) (2026-12-25), and the Packmaster and Roughneck, on printed 153-156 (6 of the 10) (2026-12-25), and the Saint and Scarecrow, on printed 156-162 (8 of the 10) (2026-12-26), and the Skinjob and Technojacker, on printed 162-167, which close the O.C.C.s (10 of the 10) (2026-12-26); the rest of the extraction plan follows. Its own game, the `splicers` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 8, gear 60, vehicles 20, skills 20, skill_system_bases 25, creatures 9
+**Rows citing this book:** classes 10, gear 60, vehicles 20, skills 20, skill_system_bases 25, creatures 9
 
-**MOS:** splicers-archangel 37 choose 2, splicers-biotic 34 choose 2, splicers-dreadguard 36 choose 1, splicers-outrider 37 choose 2, splicers-packmaster 36 choose 2, splicers-roughneck 38 choose 4, splicers-saint 28 choose 1, splicers-scarecrow 38 choose 3
+**MOS:** splicers-archangel 37 choose 2, splicers-biotic 34 choose 2, splicers-dreadguard 36 choose 1, splicers-outrider 37 choose 2, splicers-packmaster 36 choose 2, splicers-roughneck 38 choose 4, splicers-saint 28 choose 1, splicers-scarecrow 38 choose 3, splicers-skinjob 2 choose 1, splicers-technojacker 36 choose 1
 
 Slug `splicers`. Cached 2026-12-20 from `Splicers - Core.pdf`, 226 PDF pages,
 **text layer** (no OCR). Palladium, copyright 2004, First Printing October
@@ -62,7 +62,7 @@ matters (`text-layer-caches-carry-a-digit-cipher` memory).
 | **78-107** | *Bio-E catalog* (Step Four) | every Host Armor enhancement with its Bio-E cost and prerequisite; 135 rows; the only price list for the build currency |
 | **143** and **177** | the O.C.C. list | both name exactly ten playable O.C.C.s; neither names the Engineer or the Librarian |
 | **183** | *Splicer O.C.C. Experience Tables* | seven ladders, levels 1-15, some shared by two O.C.C.s |
-| **184-185** | O.C.C. Skill Programs | 41 named programs, each taken once |
+| **184-185** | O.C.C. Skill Programs | 42 named programs, each taken once |
 | **187-188** | *Skill List* | the 12 categories and every skill in them; a few skills listed under two categories |
 | **213** | saving throws | the standard Palladium save table |
 
@@ -99,7 +99,7 @@ Counted by structure over all 226 cached pages, not by reading prose.
 | War Mounts | 109-128 | **9 entries**: 6 true War Mounts (Behemoth, Dracos, Grendel, Leviathan, Strider, Zephyr), the Gorehound (a Packmaster's dog, not a full War Mount), the ordinary Horse and the Mega-Horse (an M.D.C. animal, not a War Mount) |
 | Equipment & Bio-Weapons | 129-142 | **52 gear rows**: equipment 5 (incl. the standard Wing Pack), melee 18, ranged 14, explosives 6, conventional armor 4, living armor 5 (incl. Proto-Host Armor) |
 | O.C.C.s | 143-167 | **10 playable O.C.C.s**; rules for characters from other Palladium games (pp.167-168) |
-| Rules | 167-223 | creation, attributes, strength, H.P./S.D.C./M.D.C., **168 skills** in 12 categories, **41 skill programs**, alignments, **7 XP ladders**, combat, 5 Hand to Hand styles, saves, Horror Factor, guns, missiles, robot critical tables |
+| Rules | 167-223 | creation, attributes, strength, H.P./S.D.C./M.D.C., **168 skills** in 12 categories, **42 skill programs**, alignments, **7 XP ladders**, combat, 5 Hand to Hand styles, saves, Horror Factor, guns, missiles, robot critical tables |
 
 Skills by category (the 168): Communication 11, Domestic 10, Espionage 14,
 Medical 13, Military 13, Physical 22, Rogue 11, Science 9, Technical 11,
@@ -202,7 +202,7 @@ are printed folios.
 
 - **Common Skills** (p.184): Basic Mathematics, Speak Native Language, Read &
   Write Native Language; each O.C.C. adds a flat modifier (-10% to +5%).
-- **O.C.C. Skill Programs** (pp.184-185): 41 named bundles (Basic Military,
+- **O.C.C. Skill Programs** (pp.184-185): 42 named bundles (Basic Military,
   Bio-Technology, Host Pilot, War Mount Rider, Wingman, Infantryman, Support
   Man, Saboteur, Medical Doctor, Espionage …), each taken once, each with a
   per-O.C.C. % bonus. Assassination needs an evil alignment. Some O.C.C.s swap
@@ -591,7 +591,7 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     Skill Programs that share a skill) and `F233` (one program from a short list,
     one of any).
 14. **A class that halves an attribute** (added 2026-12-26) - filed as
-    `BOOK-INGEST-AUDIT` `F241`: the Scarecrow's P.B.
+    `BOOK-INGEST-AUDIT` `F241`: the Scarecrow's P.B., and the Skinjob's.
 
 ## Open questions for Nate
 
@@ -663,6 +663,7 @@ Nate, 2026-12-20, each taken as recommended (Q1-Q2 by this survey, Q3-Q5 by the 
 | 2026-12-25 | `pal/data/splicers-occ-dreadguard-outrider` | two O.C.C.s, printed 149-153, with their skill programs from 184-185, experience tables from 183 and the Host Armor base figures and starting pool from 71-76: `add-splicers-dreadguard-class.sql` and `add-splicers-outrider-class.sql` add 2 `splicers` classes; applied `--remote` before the merge. Both carry their Bio-E pools as `bio_e_pools`: Host Armor and Living Body Armor, and the Outrider's personal War Mount. No pool names groups, because neither page limits what it may buy. The Mega-Horse and the War Mounts are `creatures` rows, so they are special abilities and not starting gear. Printed 151 says a replacement Host Armor has only the most basic enhancements and printed 76 gives it a full new roll; the roll is used. **Left for the next batches:** the 6 other O.C.C.s, from the Packmaster on printed 153. No new app gap: the Outrider must take Bio-Technology or Cowboy as one of his two programs, which is `BOOK-INGEST-AUDIT` `F233` again, two programs that share a skill are `F232`, and the bonuses of a rider and his mount fighting as one are `F224` |
 | 2026-12-25 | `pal/data/splicers-occ-packmaster-roughneck` | two O.C.C.s, printed 153-156, with their skill programs from 184-185, experience tables from 183 and the Host Armor base figures from 71-72: `add-splicers-packmaster-class.sql` and `add-splicers-roughneck-class.sql` add 2 `splicers` classes, and the first adds 1 `splicers` gear row (Packmaster Sword, printed 154-155, which prints a damage and no price or weight); applied `--remote` before the merge. Both carry their Bio-E pools as `bio_e_pools`: the Gorehounds (3, growing to 9) and the two limited pools of the Packmaster's armor, and the Roughneck's Host Armor and Living Body Armor. The Packmaster's Bio-E per level is one roll for the whole pack, so the first hound's pool carries it and the split is prose (*Gaps to file* 4). **Left for the next batches:** the 4 other O.C.C.s, from printed 156. No new app gap: a program that must come from a short list is `BOOK-INGEST-AUDIT` `F233`, and two programs that share a skill are `F232` |
 | 2026-12-26 | `pal/data/splicers-occ-saint-scarecrow` | two O.C.C.s, printed 156-162, with their skill programs from 184-185 and the experience table they share from 183: `add-splicers-saint-class.sql` and `add-splicers-scarecrow-class.sql` add 2 `splicers` classes; applied `--remote` before the merge. Both are M.D.C. beings with no Bio-E pool. The Scarecrow's Horror Factor note follows printed 210, as ruled. The Saint's Healing Touch is printed both as once per melee round and as taking 1D4 melee rounds, and the class keeps both. The page bars a Saint from "any military based program" and does not say which those are; the class's notes name the six left out. The long coat, the M.D.C. daggers and the Elixir of Life have no figures or no row, so they are special abilities, as is the Mega-Horse, a `creatures` row. **Left for the next batch:** the last 2 O.C.C.s, Skinjob and Technojacker, from printed 162. New app gap: `BOOK-INGEST-AUDIT` `F241`. The Scarecrow must take Assassination or Guerilla Warfare, which is `F233` again, and two programs that share a skill are `F232` |
+| 2026-12-26 | `pal/data/splicers-occ-skinjob-technojacker` | the last two O.C.C.s, printed 162-167, with their skill programs from 184-185 and experience tables from 183: `add-splicers-skinjob-class.sql` and `add-splicers-technojacker-class.sql` add 2 `splicers` classes; applied `--remote` before the merge. **That closes the O.C.C.s:** 10 classes for the survey's 10. Neither has a Bio-E pool. The Skinjob is an M.D.C. being, and his touch penalty is printed twice: -30% for Escape Artist, Palming, Pick Locks and Pick Pockets (163), and "the -20% skill penalty" for Sleight of Hand (164). Each figure is stored on the skills it names; Sleight of Hand has no percentage of its own, so its figure is a record only. The Technojacker has S.D.C. 40, and his Nanobot Armor, Meld with Machines and Jury-Rigging are special abilities. His own W.P. Modern Weapons schedule is not stored (`F193`). The M.D.C. knives, the satchel and the War Mount have no gear row and are special abilities. The survey counted 41 Skill Programs; printed 184-185 name 42, corrected above. No new app gap: the Skinjob's halved P.B. is `F241`, two programs or picks that share a skill are `F232` |
 
 ### What remains
 

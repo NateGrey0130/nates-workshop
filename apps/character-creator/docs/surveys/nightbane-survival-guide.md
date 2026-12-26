@@ -1,8 +1,8 @@
 # Nightbane Survival Guide — survey
 
-**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; all 28 Morphus tables (printed 70-101) are in, though the generator cannot start on New Appearance yet (F237); the 7 common Talents (printed 101-103) are in; the 15 Elite Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-26; surveyed 2026-12-20)
+**Status:** `importing` — its 42 skills (printed 54-60) are in: 3 new rows and 39 held rows tagged `nightbane`, four with this book's own figures; all 12 education packages (printed 60-65) are in; all 28 Morphus tables (printed 70-101) are in, though the generator cannot start on New Appearance yet (F237); the 7 common Talents (printed 101-103) and the first 8 of the 15 Elite Talents (printed 103-105) are in; the other 7 Elite Talents and the NPCs still to come. A sourcebook for the existing `nightbane` system. (2026-12-26; surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, talents 7, morphus_characteristics 280
+**Rows citing this book:** classes 12, skills 3, skill_system_bases 4, talents 15, morphus_characteristics 280
 
 **MOS:** nb-package-associates 5 choose 1, nb-package-bachelors 6 choose 1, nb-package-light-laborer 5 choose 1, nb-package-heavy-laborer 4 choose 1
 
@@ -314,13 +314,24 @@ the script's header):
 | Air Swim, Severance | 102 | nothing on which form can use it | `form_required` empty |
 | Heal Facade | 102 | no form for the use, only that the healing reaches the Facade alone | `form_required` facade |
 
+**Elite Talents, A Face in the Crowd to Lend a Hand, readings to rule on
+later** (2026-12-26; each is also in the script's header):
+
+| entry | page | the page prints | stored as |
+|---|---|---|---|
+| Forbidding Woods | 104 | 5 P.P.E. per 100-foot radius in its opening text, 7 on its Cost line | 7, the Cost line |
+| Guardian Angel | 105 | a single target, and also as many as two people per level | both, described |
+| Abduction | 103-104 | no level at which it can be taken | `min_character_level` empty |
+
 ## Extraction plan
 
 The survey itself extracted nothing; the ledger says what is in. In order:
 
 1. 22 Talents (7 common, 15 Elite), with their Morphus-trait requirements in
    `talents.prerequisite`. **Done 2026-12-26:** the seven common ones, listed on
-   printed 101 and described on 102-103. None prints a prerequisite.
+   printed 101 and described on 102-103. None prints a prerequisite. **Also
+   done 2026-12-26:** the first eight Elite ones, printed 103-105, each with its
+   prerequisite. The other seven, printed 105-107, are still to come.
 2. 28 Morphus tables (252 rows). **Done 2026-12-24:** the six aquatic tables,
    printed 75-80 (Aquatic Animal Form, Crustacean, Dolphin/Whale, Fish,
    Octopus/Squid, Shark): 36 entries and one intro row per table, 42 rows. The
@@ -423,6 +434,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-alien` | 2 Morphus tables, printed 72-75, 25 rows (`~894`): Alien Shape II, Angelic. Morphus rows from this book 219 to 244. Applied `--remote` before the merge. F183, F225 and F234 extended. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-new-pair` | the last 2 Morphus tables, printed 70-71, 36 rows (`~897`): New Appearance, New Nightbane Characteristics. Morphus rows from this book 244 to 280. Applied `--remote` before the merge. F237, F238 and F239 filed. |
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-common` | the 7 common Talents, printed 101-103 (`~900`): Air Swim, Fire Breather, Heal Facade, Severance, Shadow Pockets, Shadow Weapon, Speed Darkling. Catalog Talents 31 to 38. Applied `--remote` before the merge. No app gap found. |
+| 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-a` | the first 8 Elite Talents, printed 103-105 (`~913`): A Face in the Crowd, Abduction, Commanding Presence, Forbidding Woods, Gorgon's Touch, Guardian Angel, Kill Switch, Lend a Hand. Catalog Talents 38 to 46. Applied `--remote` before the merge. No app gap found. |
 
 ### What remains
 
