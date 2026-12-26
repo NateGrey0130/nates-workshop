@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); two of its 13 classes, the Chun Tzu and the Demon Hunter, are in (2026-12-26); the other 11 classes and the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); five of its 13 classes, the Chun Tzu, Demon Hunter, Jian Shih, Nei Chia Wu Shih and Wai Chia Wu Shih, are in (2026-12-26); the other eight classes and the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 2, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
+**Rows citing this book:** classes 5, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -75,7 +75,7 @@ Counted by structure over all 210 cached pages.
 | Character creation | 7 | 8 steps, pointing to Revised N&S, BTS, Revised HU and TMNT for detail |
 | Attribute bonus chart | 8 | the standard 16-30 chart |
 | Taoist alignment (optional) | 8 | 1 alignment, 12 numbered behaviours |
-| Skills | 9-13 | **23 non-W.P. skills** in 6 categories (15 marked new) and **18 W.P.s** (6 new). 4 more appear only inside class or weapon text: W.P. Demon Snare and Arm Wrestling (42), Read/Acquire Magic (68), W.P. Shen Biau (34). 45 in all |
+| Skills | 9-13 | **23 non-W.P. skills** in 6 categories (15 marked new) and **18 W.P.s** (6 new). 4 more appear only inside class or weapon text: W.P. Demon Snare and Arm Wrestling (42), Read/Acquire Magic (68), W.P. Shen Biau (34). 45 in all. **The count missed one (2026-12-26):** Bicycle, printed 48 inside the Wai Chia Wu Shih as a new skill. It is no gap: the catalog's `Bicycling` holds the same figures |
 | GM section | 13-23 | lore: hours, astrological calendar, naming, a 129-character name table, the Hundred Family Names, glossary. No stats |
 | Money | 24-26 | 4 exchange rates, a d100 fluctuation table in 9 bands, 8 cost-of-living rows, 10 trade goods |
 | Documents, clothing, electronics | 26-28 | 7 documents, 8 outfits, 6 clothing gimmicks, 10 electronics, 3 medical, 5 optics, 11 miscellaneous |
@@ -130,8 +130,9 @@ Counted by structure over all 210 cached pages.
 Notes the import needs, by class:
 
 - **Martial art access is a list of forms**, not a skill pick: Chun Tzu one of
-  13 (this said 14 until 2026-12-26; printed 36 lists 13), Nei Chia Wu Shih one of 17, Wai Chia Wu Shih a primary of 10 and a
-  secondary of 10, Jian Shih one of four (Gui Long, Liang Hsiung, Shih Ba Ban
+  13 (this said 14 until 2026-12-26; printed 36 lists 13), Nei Chia Wu Shih one of
+  15, Wai Chia Wu Shih a primary of 9 and a secondary of 8 (these said 17, 10
+  and 10 until 2026-12-26; printed 45, 47 and 48 list 15, 9 and 8), Jian Shih one of four (Gui Long, Liang Hsiung, Shih Ba Ban
   Wu Yi, Triad Assassin) or optionally Zanji Shinjinken from Revised N&S (44),
   Fang Shih one of four, Tao Shih Hsien Hsia only, Blind Mystic any form
   offering the Blind Man's Kata.
@@ -865,6 +866,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-creatures-a` | `~923`: 8 `creatures` rows with 12 `stat_attacks`, the three wandering infernals (134-136), the Fox Spirit (54-56) and four servitors (136-141); catalog `creatures` citing this book 0 to 8; applied `--remote` before the merge; finding F248 filed |
 | 2026-12-26 | `pal/data/mystic-china-creatures-b` | `~925`: 5 `creatures` rows with 7 `stat_attacks`, the last two servitors (141-143) and the three typical demons (143-146); catalog `creatures` citing this book 8 to 13; applied `--remote` before the merge; no finding filed, F248 extended |
 | 2026-12-26 | `pal/data/mystic-china-classes-chun-tzu-hunter` | `add-ns-chun-tzu-class.sql` and `add-ns-demon-hunter-class.sql`: 2 `imported_classes` rows, `ns-chun-tzu` (36, 38) and `ns-demon-hunter` (38-42), the first 2 of this book's 13; ladders off printed 207; classes citing this book 0 to 2; applied `--remote` before the merge; finding F258 filed, F195 and F244 extended |
+| 2026-12-26 | `pal/data/mystic-china-classes-jian-nei-wai` | `add-ns-jian-shih-class.sql`, `add-ns-nei-chia-wu-shih-class.sql` and `add-ns-wai-chia-wu-shih-class.sql`: 3 `imported_classes` rows, `ns-jian-shih` (43-45), `ns-nei-chia-wu-shih` (45, 47) and `ns-wai-chia-wu-shih` (47-49), 5 of this book's 13; ladders off printed 207; classes citing this book 2 to 5; applied `--remote` before the merge; finding F262 filed, F195 and F258 extended |
 
 ### Figures left for a ruling
 
@@ -872,6 +874,10 @@ Nate, 2026-12-20, each taken as this survey recommended:
   `History, Chinese` holds 40%. The Chun Tzu's +5% was added to the catalog's
   figure, so the class states 45% where the book's own sum is 50%
   (2026-12-26).
+- **Bicycle.** Printed 48 makes it a new skill that costs any other class two
+  selections. The catalog's `Bicycling` is not tagged
+  `ninjas-and-superspies`, so the Wai Chia Wu Shih is granted it by name and
+  no other class of this game is offered it (2026-12-26).
 
 ### What remains
 

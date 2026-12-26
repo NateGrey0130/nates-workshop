@@ -9131,6 +9131,13 @@ its existing Chi at level 12 and takes no form, so the doubling is text in
 `apps/character-creator/db/add-ns-demon-hunter-class.sql`. A key on a form's
 level entry would not reach it; a class's `bonuses.at_level` would need one too.
 
+**Three more classes gain pools later, 2026-12-26.** The Jian Shih, Nei Chia Wu
+Shih and Wai Chia Wu Shih (Mystic China printed 44, 45 and 47) gain hit points,
+S.D.C., Chi or P.P.E. at set levels, in dice except the Nei Chia's +5 Chi at 4, 8
+and 12. The parser warns that a level step's pools are not applied, so all of
+them are text in `apps/character-creator/db/add-ns-jian-shih-class.sql`,
+`add-ns-nei-chia-wu-shih-class.sql` and `add-ns-wai-chia-wu-shih-class.sql`.
+
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
 Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
@@ -11189,6 +11196,11 @@ other classes print such a pick was **not counted**.
 **Ongoing cost:** while declined, the player or G.M. holds the Chun Tzu to its
 W.P. picks from the note.
 
+**A second class, 2026-12-26.** The Jian Shih (printed 44) gains one new W.P. at
+each of levels 4, 7 and 14 and no other related skill, so every one of its later
+picks is a W.P. pick. `apps/character-creator/db/add-ns-jian-shih-class.sql` holds
+the limit in the note.
+
 ### F259 - low - four Splicers pools offer light cells but not the Glow Cells they grow out of, so none of them can buy one
 
 Splicers (printed 104-105) sells Simple and Super Light Cells, each growing out of one
@@ -11278,3 +11290,36 @@ example through `allowed`, `price`, `stepAllowed` and `spend` on the repo's rows
 
 **Confidence:** high on both pages.
 **Ongoing cost:** while open, a player who copies Rush is asked for 20 Bio-E more.
+
+### F262 - low - a form's own row outranks the list a class prints, so the Wai Chia Wu Shih is refused three of its eight Secondary forms, and any Secondary beside Tien-Hsueh
+
+Mystic China (printed 47-48) gives the Wai Chia Wu Shih a Primary form from a list
+of nine and a Secondary from a list of eight. Both lists are in
+`apps/character-creator/db/add-ns-wai-chia-wu-shih-class.sql` as printed. After the
+list, `formRefusal` in `apps/character-creator/js/martial-forms.js` reads the form's
+own row, which bars four of the seventeen:
+
+- An Yin Kung Fu, Han Yu Kung Fu and Pao Chih are refused as the Secondary with "is
+  not offered as a Secondary form", because their `secondary_years` is NULL. In a
+  Ninjas & Superspies row that means the book offers no Secondary. Mystic China
+  prints no years for any of its new forms, so in its rows it means only that
+  nothing is printed.
+- Tien-Hsueh, on the Primary list, is an exclusive form, so `martialArtsFindings`
+  refuses any Secondary beside it. The class page prints no exception either way.
+
+The create validator judges with the same functions. This is the only class whose
+data script has a `secondary_from`.
+
+**Proposal:** a form that a class names in `secondary_from` is allowed there without
+`secondary_years`; the refusal stays for a class whose list is `any` or absent.
+Tien-Hsueh needs a ruling first: recommended, keep the refusal, because exclusive is
+the form's own rule. Not proposed: writing years into the three rows, which the book
+does not print.
+**Posture:** a code change that removes a refusal, and a ruling; no schema, no data.
+**Evidence:** `formRefusal` run on all seventeen with every attribute at 18, and
+`martialArtsFindings` on Tien-Hsueh with Ch'in-Na, against the local rows,
+2026-12-26. The wizard was not opened.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** while open, a Wai Chia Wu Shih picks a Secondary from five forms, and
+one with Tien-Hsueh has none.
