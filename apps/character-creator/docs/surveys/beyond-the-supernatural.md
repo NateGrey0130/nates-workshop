@@ -1,8 +1,8 @@
 # Beyond the Supernatural RPG (1st edition) — survey
 
-**Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 and the psychic powers described on printed 76-91 (2026-12-23), and the invocations described on printed 103-127 (2026-12-24), and the eleven Educational Levels of printed 27 as classes (2026-12-24), and the Parapsychologist's special equipment of printed 63-64 (2026-12-25), and the cartridge table of printed 231-232 (2026-12-25), and every monster of the Monsters chapter, the 24 rows whose stat blocks start on printed 153-175 (2026-12-25), and the eight greater beings, whose stat blocks start on printed 176-188 (2026-12-26), and the Arcanist, Latent Psychic, Natural / Genius, Nega-Psychic, Parapsychologist, Physical Psychic and Psi-Mechanic P.C.C.s of printed 50-69 (2026-12-26); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
+**Status:** `imported` — every batch of the extraction plan is in, the last two of the nine P.C.C.s with it; what was left out on purpose is under *What remains*. A core rulebook of its own game, the `beyond-the-supernatural` `system`, surveyed 2026-12-20. (2026-12-26)
 
-**Rows citing this book:** classes 18, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17, gear 44, creatures 32
+**Rows citing this book:** classes 20, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17, gear 44, creatures 32
 
 Slug `beyond-the-supernatural`. Cached 2026-12-20 from
 `771633282-Palladium-Beyond-the-Supernatural.pdf`, 129 PDF pages, a **scan**
@@ -431,7 +431,8 @@ All nine P.C.C.s are gaps; two collide by id (*Classes*).
 
 ## Extraction plan
 
-**Proposed, not agreed.** Nothing below is armed; each batch waits on Nate.
+**Done.** Proposed 2026-12-20, ruled the same day (*Rulings*), and every batch
+shipped by 2026-12-26 (*Ledger*).
 
 1. **Registry** — done in this branch (`books.json` `beyond-the-supernatural`,
    two-up offsets, 256 printed pages, and its `book-registry.js` entry).
@@ -538,6 +539,9 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
     `F251`.
 30. **Six free powers offered to the Latent Psychic.** The shipped class does not
     state `powers_starting`. Filed as `BOOK-INGEST-AUDIT.md` `F252`.
+31. **A power on a price list that needs another.** The Healer's Psychic Surgery
+    needs Psychic Diagnosis (p.71), and `ppe_purchases` sells it alone. Filed as
+    `BOOK-INGEST-AUDIT.md` `F253`.
 
 ## Open questions for Nate
 
@@ -603,8 +607,22 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-55-59` | printed 55-59, the third of the nine P.C.C.s. `add-bts-natural-genius-class.sql`, `category: rcc`. The seven special abilities are variants, for the skills and unconditional bonuses they give, and `ppe_purchases` options, for their price; an eighth variant takes skill bonuses only. Nothing ties a variant to its price (`F247`). Kept as prose: every penalty table, the one-time bonuses to skills already held, the Weapons Expert's W.P. bonuses, and all of Bio-Feedback, whose bonuses last only while concentrating. Hot Wiring, Computer Hacking, Make and Modify Weapons and Recognize Weapon Quality are granted by name; their rows are not tagged for this game, so nobody else in it is offered them. As printed: the revolver example on 57 gives 57% where the listed penalties give 62%, and the listed penalties are stored. The psychic save of 15 (p.59) was missing from this survey's class table and is now in it. Classes citing this book go from 13 to 14. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-59-64` | printed 59-64, the fourth and fifth of the nine P.C.C.s. `add-bts-nega-psychic-class.sql` (p.59-60) and `add-bts-parapsychologist-class.sql` (p.61-64), both `category: rcc`; the Parapsychologist has `takes_occ: false` because its own skill list replaces the Educational Level, and `psionics_allowed: false`. The Nega-Psychic's save bonuses are `ppe_purchases` options, each stored to +6 (a reading: p.60 can also mean +6 in all), and its `psionics` block carries only the save of 10. The Parapsychologist starts with the 15 rows of `~854-` and the two held Optic Systems. Kept as prose: the Disruptive Force, the Parapsychology skill, which has a bonus and no base (p.62), the five class skills, and the two sponsor tables (p.64). Two shipped P.C.C.s with no psychic powers are still offered the Rifts psionics roll (`F249`). Classes citing this book go from 14 to 16. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-65-69` | printed 65-69, the sixth and seventh of the nine P.C.C.s. `add-bts-physical-psychic-class.sql` (p.65-66, 20 powers on its price list) and `add-bts-psi-mechanic-class.sql` (p.67-69, 16), both `category: rcc`. Several prices differ between the two lists and each is stored as its own page has it. Kept as prose: that a Psi-Mechanic's power works only through its device, who else can use one, the building P.P.E. from level 2 (`F251`), and the +10% on physical skills (p.66) and on mechanical and electrical ones (p.69). The page prints no number of tries for a child using a device, and the row says so. Reading them showed that the shipped Latent Psychic is offered six free powers (`F252`). Classes citing this book go from 16 to 18. Applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-69-73` | printed 69-73, the last two of the nine P.C.C.s. `add-bts-psychic-healer-class.sql` (p.69-71, 13 powers on its price list) and `add-bts-psychic-sensitive-class.sql` (p.72-73, 21), both `category: rcc`. Kept as prose: the Healer's bio-regeneration, which prints no I.S.P. cost and so is not the catalog power; that Psychic Surgery needs Psychic Diagnosis (`F253`); that Suggestion costs a Healer 4 I.S.P. where the row holds 2 (`F204`); and the Sensitive's percentages to recognize possession and enchantment. The Sensitive's psychic save is stored as 10 closed and 15 open. Classes citing this book go from 18 to 20. Applied `--remote` before the merge |
 
 ### What remains
+
+Nothing the extraction plan names. Every batch is in, and the book is `imported`
+(2026-12-26). `source-coverage.mjs --remote` was not run again.
+
+**Not imported, by choice** (the reasons are under *Extraction plan*, *Deliberately
+left*): the places of power and the Victim rules and adventures; the 8 adventure
+NPCs (201-204) and the 2 adventure creature blocks, Tentacle Creatures and Energy
+Creatures (216-217), which are the two creature gaps still open; the 18 generic
+animals (75); and the random generators and energy-eruption tables. Ordinary People
+(74-75), printed as optional, is not a class here either.
+
+**What the app cannot yet hold** is under *Gaps to file*, each with its finding
+where one was filed.
 
 At the survey (2026-12-20) nothing was imported, so `source-coverage.mjs` had
 no rows citing this book. The backlog it reported then is the whole catalog's,
