@@ -10735,6 +10735,15 @@ level, and one hand of five takes five levels. The wings' and thrusters' speed i
 amount, as printed 86's is. The rows are in
 `apps/character-creator/db/~926-splicers-bio-e-limbs-legs-flight-tail.sql`.
 
+**Extended 2026-12-26 by the first weapon batch (printed 95-101).** All 18 rows have a
+`step_cost`: a further gun, whip, vent or nodule, a larger size of claw, horn or fang,
+or a further 2D6 M.D. of blade. The book's own worked example breaks the rule: Rush
+(printed 108) is created with two Forearm Blades of 4D6 M.D. for 40 Bio-E, which is
+four purchases, and `replay` refuses them ("has already grown a step at level 1").
+A pair of clawed hands, or one hand of medium claws, is refused the same way. The
+rows are in
+`apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
 
@@ -11010,5 +11019,40 @@ purchases the book bars.
 **Evidence:** `replay` run on the rows with a `host-armor` pool, 2026-12-26; the
 wizard was not opened.
 
+**Extended 2026-12-26 by the first weapon batch (printed 96).** Two more maximums are not
+a count of steps. A head holds three large pairs of horns, four medium or five small, or
+a mix, and a large pair is three purchases, a medium one two. A Forearm Blade stops at
+50 Bio-E per weapon, and one row holds every blade the armor has. Neither row has a
+`cap`: `replay` accepted 12 purchases of horns, a head's worth being nine at most, and
+six of blade. The proposal's shared pool holds neither, the blades because the row does
+not know which weapon a purchase went to (`F246`). The rows are in
+`apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
-**Ongoing cost:** while open, a player keeps to both limits by hand.
+**Ongoing cost:** while open, a player keeps to these limits by hand.
+
+### F255 - low - a Bio-E chain step uses up one purchase of what it grows out of, so a Tendril Injector leaves most of its blade behind
+
+A Tendril Injector (Splicers, printed 97-98) grows out of a Forearm Blade or large Bone
+Weapon and replaces it. The blade is sold by the 2D6 M.D., 10 Bio-E a time up to 50 for
+one weapon, so a weapon can be five purchases of one row. `applyReplaces` in
+`apps/character-creator/js/bio-e.js` takes one purchase off the item named in
+`replaces`, which is right where one purchase is one gun and wrong here. Run: five
+purchases of blade and then an injector leaves four held, a 40 Bio-E blade the book says
+is gone. The row is in
+`apps/character-creator/db/~928-splicers-bio-e-weapons-pp95-100.sql`, and its description
+states the prerequisite and the replacement. The other five chain steps of that batch
+grow from an item sold whole, and are right.
+
+**Proposal:** none until `F246` is decided. Once a row can say that a step makes one
+item larger and another purchase starts a new one, `applyReplaces` can use up the whole
+weapon. Not proposed: using up every purchase held, which would take both blades of a
+pair.
+**Posture:** a code change that follows `F246`; no schema of its own, no data, no new
+gate.
+**Evidence:** `replay` run on the row with a `host-armor` pool, 2026-12-26; the wizard
+was not opened.
+
+**Confidence:** high.
+**Ongoing cost:** while open, a player whose blade was more than 10 Bio-E keeps the
+difference on the sheet, and has to ignore it.
