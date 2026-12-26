@@ -581,7 +581,7 @@ Quicksilver Monkeys, Copper Pigeons, Black Steel Centipede, White Lead
 Leopards; Typical Infernal, Horned Usher, Demon Overlord; William Davis Ko and
 Bo Nan Mihn (`notable_npcs`); Jiang the laboratory cat.
 
-**In since 2026-12-26 (`~911`, `~912`):** 29 gear rows from the documents,
+**In since 2026-12-26 (`~914`, `~912`):** 29 gear rows from the documents,
 clothing, electronics and equipment of printed 26-28, and the three vehicles of
 printed 28, each figure read off renders. The cost is the US price; the yuan and
 Hong Kong prices are in `cost_note`. Fake Civilian I.D. and Binoculars match
@@ -590,7 +590,7 @@ Rifts rows only, which this system does not reach, so they have their own.
 Not written, because a row this system reaches holds the same thing: Reversible
 Suit, Nerve Gas Protection, Designer Pockets and Fake Wound Capsules (Ninjas &
 Superspies p.156-157), and the `heroes-unlimited` and `nightbane` rows that
-`~911` lists. Figures that differ from the held row, for a later ruling:
+`~914` lists. Figures that differ from the held row, for a later ruling:
 
 | item | printed | Mystic China | the held row |
 |---|---|---|---|
@@ -773,7 +773,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-12-15` | `~899`: 16 `spells` rows, levels 12-15 (93-98), the last of this book's 86; catalog `spells` citing this book 70 to 86; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~905`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
 | 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~908`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
-| 2026-12-26 | `pal/data/mystic-china-gear-equipment-vehicles` | `~911`: 29 `gear` rows, the documents, outfits, two clothing gimmicks, electronics and equipment of printed 26-28; `~912`: 3 `vehicles` rows, Mountain Bicycle, Junk or Small Cargo Ship and Cargo Aircraft (28); catalog `gear` citing this book 0 to 29 and `vehicles` 0 to 3; both applied `--remote` before the merge; no finding filed |
+| 2026-12-26 | `pal/data/mystic-china-gear-equipment-vehicles` | `~914`: 29 `gear` rows, the documents, outfits, two clothing gimmicks, electronics and equipment of printed 26-28; `~912`: 3 `vehicles` rows, Mountain Bicycle, Junk or Small Cargo Ship and Cargo Aircraft (28); catalog `gear` citing this book 0 to 29 and `vehicles` 0 to 3; both applied `--remote` before the merge; no finding filed |
 
 ### What remains
 

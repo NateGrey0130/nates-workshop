@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~911-mystic-china-gear-equipment.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~914-mystic-china-gear-equipment.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -64,4 +64,4 @@ SELECT 'all 29 gear rows are in' AS assertion, count(*) AS got, 29 AS want
   FROM gear WHERE slug IN ('export-import-permits', 'fake-civilian-id', 'fake-military-id', 'fake-government-id', 'counterfeit-money', 'temple-outfit', 'poor-outfit', 'casual-outfit', 'exercise-outfit', 'heavy-work-clothing', 'military-outfit', 'business-outfit', 'prosperous-outfit', 'bullet-proofing-clothing', 'wired-clothing', 'portable-lap-top-computer', 'personal-computer-system', 'desk-top-publishing-setup', 'video-production-mini-studio', 'video-transmission-unit', 'advanced-walkie-talkies', 'portable-radio-satellite-broadcast-setup', 'binoculars-ns', 'hand-held-sonar-gear', 'suitcase-radar-setup', 'portable-x-ray-scanner', 'shoulder-bag-canvas', 'instant-print-camera', 'chinese-calligraphers-kit') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~911-mystic-china-gear-equipment.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~914-mystic-china-gear-equipment.sql');
