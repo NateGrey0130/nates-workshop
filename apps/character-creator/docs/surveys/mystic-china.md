@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, and four of its six servitors are in (2026-12-26); the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 86, vehicles 3, creatures 8
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 86, vehicles 3, creatures 13
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -679,6 +679,23 @@ One place the book is at odds with itself, recorded for a later ruling and said
 in the row: **Quicksilver Monkeys (139-140)** take about three seconds to re-form
 from a pool in the stat block, and an instant in the text.
 
+**In since 2026-12-26 (`~925`):** 5 `creatures` rows with 7 attacks, each
+figure read off renders: the last two servitors (141-143), Black Steel Centipede
+and White Lead Leopards; and the three typical demons (143-146), Typical
+Infernal, Horned Usher and Demon Overlord. All are S.D.C., and none was a held
+name (asked `--remote` 2026-12-26). The strengths, weaknesses, special powers
+and ranks of Infernals (143-144) are on the Typical Infernal row, and the other
+two rows point to it. Chi is in `pools_note` here too (F248).
+
+Two places the book is unclear, recorded for a later ruling and said in the rows:
+
+- **Demon Overlord (145)** calls every attribute but I.Q. standard for Infernals,
+  yet prints P.E. 3D6+20 where the Typical Infernal (143) has 3D6+15. The row
+  takes the Overlord's own 3D6+20.
+- **Horned Usher and Demon Overlord (145)** print bonuses without saying whether
+  they replace the standard Infernal ones or add to them. The rows carry the
+  printed figures alone and name the standard ones in `bonuses_note`.
+
 ### False gaps and false matches
 
 | book prints | catalog holds | action |
@@ -846,6 +863,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-gear-modern-weapons` | `~915`: 19 `gear` rows, 17 modern guns and 2 ammunition entries of printed 29; catalog `gear` citing this book 29 to 48; applied `--remote` before the merge; no finding filed |
 | 2026-12-26 | `pal/data/mystic-china-gear-ancient-weapons` | `~921`: 38 `gear` rows, 23 of the 31 weapons of ancient China (30-35), the other eight being held; catalog `gear` citing this book 48 to 86; applied `--remote` before the merge; no finding filed |
 | 2026-12-26 | `pal/data/mystic-china-creatures-a` | `~923`: 8 `creatures` rows with 12 `stat_attacks`, the three wandering infernals (134-136), the Fox Spirit (54-56) and four servitors (136-141); catalog `creatures` citing this book 0 to 8; applied `--remote` before the merge; finding F248 filed |
+| 2026-12-26 | `pal/data/mystic-china-creatures-b` | `~925`: 5 `creatures` rows with 7 `stat_attacks`, the last two servitors (141-143) and the three typical demons (143-146); catalog `creatures` citing this book 8 to 13; applied `--remote` before the merge; no finding filed, F248 extended |
 
 ### What remains
 
