@@ -10834,3 +10834,51 @@ copy with the dice stored, 2026-12-26; the wizard was not opened.
 **Confidence:** high on the mechanism; low on whether one item is worth it.
 **Ongoing cost:** while open, a player reads the field's M.D.C. off its
 description and stops at 300 by hand.
+
+### F251 - low - P.P.E. gained after creation has nowhere to be spent, so a Psi-Mechanic's later devices are not on the sheet
+
+Beyond the Supernatural (1st edition), printed 69, gives the Psi-Mechanic 10 more
+P.P.E. for building at level 2 and 2D4 more at each level after that. It is kept
+apart from the permanent base, may be saved, and buys devices from the class's own
+price list; a duplicate costs half. `ppe_purchases` is spent once, at creation:
+`ppePurchaseState` in `apps/character-creator/js/ppe-purchases.js` prices a list
+for the create endpoint, `functions/api/character-creator/characters.js`, and
+`level-confirm.js` beside it never calls it. So
+`apps/character-creator/db/add-bts-psi-mechanic-class.sql` keeps the gain, the
+saving and the half price as prose. The Latent Psychic (printed 53-54) meets the
+same limit from the other side: its powers are bought from level 3 and none may
+be bought before, so `apps/character-creator/db/add-bts-latent-psychic-class.sql`
+states no price list at all.
+
+**Proposal:** an optional per-level gain on `ppe_purchases`, a stored balance of
+P.P.E. to spend, and the price list offered at level-up as well as at creation,
+with a first level for the Latent. Survey the last P.C.C. batch first (printed
+70-73), so that one shape serves all nine.
+**Posture:** a class key, a column or a key in an existing JSON column, and a code
+change; no new gate.
+**Evidence:** the module and its importers read 2026-12-26; no level-up was run.
+
+**Confidence:** high on the mechanism; the shape needs a choice. **Ongoing cost:**
+while open, a player keeps the building P.P.E. and the later devices in notes.
+
+### F252 - medium - the Latent Psychic's page offers six free psychic powers that the server then refuses, because the class does not say it has none
+
+`psiConfig` in `apps/character-creator/app.js` gives a class whose `psionics` block
+states no `powers_starting` a default by type, six for a major psychic.
+`apps/character-creator/db/add-bts-latent-psychic-class.sql` has type `major` and
+no `powers_starting`; its three powers come from the tables of printed 53. So the
+wizard's count is 6, on top of those three, while the validator reads the same
+block as granting none: one free power, or six, draws "this class grants none to
+choose". The other psychic P.C.C.s in state `powers_starting: 0`, and for them
+both sides say zero.
+
+**Proposal:** a `fix-` script that adds `powers_starting: 0` to the Latent. Whether
+the wizard's default and the validator should also be made to agree for every class
+is a separate question: `startingPicksFor` reports the missing key as `unknown`.
+**Posture:** one data script; no schema, no code, no new gate.
+**Evidence:** `psiConfig` cut out of `app.js`, `startingPicksFor` and
+`validateCharacter` run on the class's own markdown, 2026-12-26; the wizard was not
+opened.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a player who
+fills the six picks cannot save until they are cleared.
