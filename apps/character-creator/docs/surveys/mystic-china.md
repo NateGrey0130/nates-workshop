@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); the five katas printed inside its forms, classes, weapons and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); the five katas printed inside its forms, classes, ancient weapons and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 29, vehicles 3
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 48, vehicles 3
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -610,6 +610,29 @@ concealed Body Armor of N&S p.157 (A.R. 12, $4,000).
 | Rowboat, Dinghy or Inflatable | $1,000 | 1,600 | $7,000 | eight people, or four with heavy gear |
 | Ocean-Going Sailboat or Yacht | $500,000 | 1,000,000 | $6,000,000 | eight people, three months of supplies |
 
+**In since 2026-12-26 (`~915`):** 19 gear rows from printed 29: 17 of the 24
+modern guns and 2 of the 4 ammunition entries, each figure read off renders.
+Ammunition is stored per 100 rounds, as the held rows are; the book prices it by
+the bullet. The other seven guns and two ammunition entries are held by rows
+this system reaches:
+
+- Ninjas & Superspies p.155 holds six guns with the same damage and US price:
+  .22 Magnum Advantage 422, .38 Special Single Shot Derringer, the 9 mm, .45
+  Magnum and .30-06 tube guns, and the Throw-Away Automatic Pistol. That core
+  import came after the 2026-12-20 count of 22 gun gaps.
+- `heroes-unlimited` and `nightbane` hold Browning High Power 9 mm (as Browning
+  GP 35) and the standard pistol and rifle ammunition, by caliber.
+
+Colt .45 Automatic Pistol (Used) prints 2D6 on the render, so it is a row of its
+own and not the .45 Colt (4D6). Figures that differ from the held row, for a
+later ruling:
+
+| item | printed | Mystic China | the held row |
+|---|---|---|---|
+| Browning High Power 9 mm | 29 | $750 | HU and Nightbane, Browning GP 35: $590 |
+| Standard Pistol Ammunition | 29 | $0.20 a bullet, $20 per 100 | HU and Nightbane: $12 to $32 per 100, by caliber |
+| Standard Rifle Ammunition | 29 | $0.40 a bullet, $40 per 100 | HU and Nightbane: $40 (5.56mm), $48 (7.62mm) per 100 |
+
 ### False gaps and false matches
 
 | book prints | catalog holds | action |
@@ -632,7 +655,7 @@ concealed Body Armor of N&S p.157 (A.R. 12, $4,000).
 | Smoke Grenade/Generator | Smoke Grenade | reuse |
 | Standard Pistol / Rifle Ammunition | the HU 9mm, 5.56mm, 7.62mm rows | reuse; the book's rows are generic |
 | Browning High Power 9 mm | Browning GP 35 (HU) | reuse, the same pistol |
-| Colt .45 Automatic Pistol (Used) | .45 Colt (HU, 4D6; extract read 2D6) | **disputed**: render printed 29-30 first |
+| Colt .45 Automatic Pistol (Used) | .45 Colt (HU, 4D6) | **not** the same: the render prints 2D6; new row (2026-12-26) |
 | Gen (Sai) / Mei Far Chen (Blowpipe) | Jitte or Sai / Blow Gun (HU) | reuse |
 | Shao Tzu (Flail) | Flail (HU) | reuse candidate |
 | Fake Civilian I.D. / Fake Wound Capsules | Fake Identification (Psyscape, Rifts-tagged) / Fake Wounding (N&S) | the I.D. has a new row; the capsules reuse the N&S row (2026-12-26) |
@@ -774,6 +797,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~905`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
 | 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~908`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
 | 2026-12-26 | `pal/data/mystic-china-gear-equipment-vehicles` | `~914`: 29 `gear` rows, the documents, outfits, two clothing gimmicks, electronics and equipment of printed 26-28; `~912`: 3 `vehicles` rows, Mountain Bicycle, Junk or Small Cargo Ship and Cargo Aircraft (28); catalog `gear` citing this book 0 to 29 and `vehicles` 0 to 3; both applied `--remote` before the merge; no finding filed |
+| 2026-12-26 | `pal/data/mystic-china-gear-modern-weapons` | `~915`: 19 `gear` rows, 17 modern guns and 2 ammunition entries of printed 29; catalog `gear` citing this book 29 to 48; applied `--remote` before the merge; no finding filed |
 
 ### What remains
 
