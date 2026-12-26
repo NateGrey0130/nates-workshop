@@ -1,8 +1,8 @@
 # Nightbane World Book Two: Nightlands — survey
 
-**Status:** `importing` — Mark of the Nightbane and the Mineral and Plant Life Morphus tables, the gear and all five classes with the Doppleganger Warlord variant are in, with the first 44 NPCs (the three Nightlords, eight of their avatars, the six characters of Doom's Harbor, the seven of Devil's City, the five of Typhoon, Robert the Norman and Walker Dark of Jagged Tooth, the Warcamp's three leaders, the two of Mu-Talan, the three of the Atlantis Foundation, Death Harley of the Hell Riders and the four of the Red Flames) and the first 11 creatures; 1 NPC block and 8 creatures remain. A sourcebook for the existing `nightbane` system. (2026-12-25)
+**Status:** `imported` — the extraction plan is done: 5 classes and 1 variant, 1 Talent, 2 Morphus tables, 21 gear rows, 44 named NPCs and 18 creatures. What was left out on purpose is under *What was not imported*. A sourcebook for the existing `nightbane` system. (2026-12-26)
 
-**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 44, creatures 11
+**Rows citing this book:** classes 5, gear 21, talents 1, morphus_characteristics 18, notable_npcs 44, creatures 18
 
 Slug `nightbane-nightlands`. Cached 2026-12-20 from
 `Nightbane - World Book 2 - Nightlands.pdf`, 146 PDF pages, **text layer**.
@@ -264,6 +264,22 @@ Three facts from the first demons batch (printed 124-133), none an app gap
   the Demon Hordes heading. The text layer runs his skills and sword into the
   Demonlings; they are stored on his row.
 
+Three facts from the second demons batch (printed 134-141), none an app gap
+(2026-12-26):
+
+- **The Demon Lords block has lost part of itself in the book** (141): it breaks
+  off at Size and resumes at the special powers, in the text layer and on the
+  render alike. Size, hit points, S.D.C., horror factor, P.P.E. and life span are
+  NULL on the row, and its `pools_note` says so. Flame Fist (130) is a worked
+  example of one, at 5th level.
+- **The Dream Sellers print no initiative, strike, parry or dodge bonus**
+  (138-139). The `combat` holds the five attacks alone, and the `bonuses_note`
+  says so.
+- **The inventory's counts were high.** Of the 19 creatures, the Doppleganger
+  Warlord is a variant of a class, so 18 have rows. Of the 45 NPC blocks, 44 are
+  named people and all have rows. The Flint People's class block (100-101) falls
+  among the 11 counted for the other communities, where 10 are people.
+
 ## Catalog diff
 
 Run against **production** (`--remote`) on 2026-12-20 with
@@ -366,8 +382,45 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-nightlands-towns-b` | 5 `nightbane` notable NPCs with 3 attacks (`~889-`): Xateca and Albert Vraj of Mu-Talan, and Richard Henessy, Dr. Daniel O'Riley and Capt. Angus McDougall of the Atlantis Foundation (printed 101-105); and 3 `nightbane` creatures with 7 attacks: Flesh Lamprey, Great Hound and Living Chariot (107-111); notable NPCs citing this book 34 to 39, creatures 0 to 3; applied `--remote` before the merge. Production held none of the five people. It held the three creatures only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-denizens` | 7 `nightbane` creatures with 20 attacks (`~890-`): Shadow Scorpion, Skinners, Giant Scorpion, Gauntsteed, Slitherers, Trappers and Emperor Crab (printed 112-120), and 6 `creature_locations` rows for the Slitherers and the Emperor Crab (`~891-`, which must sort after `~890-`); creatures citing this book 3 to 10; applied `--remote` before the merge. Production held all seven only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. The Shadow Warlock (113-114) went in as a class, and the Hell Riders (120-121) print no creature block. No app gap was found |
 | 2026-12-25 | `pal/data/nightbane-nightlands-demons-a` | 5 `nightbane` notable NPCs with 21 attacks: Death Harley of the Hell Riders, and Flame Fist, Arrak, Jekasta and Pithell the Betrayer of the Red Flames (printed 124-133); and 1 `nightbane` creature with 3 attacks, the Demonlings (133) (`~902-`); notable NPCs citing this book 39 to 44, creatures 10 to 11; applied `--remote` before the merge. Production held none of the five people. It held the Demonlings only as a `rifts` row from Dark Conversions, which stays untouched; this one takes a `-nb` slug by the ruling of 2026-12-20. The Geo-Immortal (125-127) went in as a class; the Soul Trackers (134) go in with the next batch. No app gap was found |
+| 2026-12-26 | `pal/data/nightbane-nightlands-demons-b` | 7 `nightbane` creatures with 10 attacks (`~909-`): Soul Trackers, Asurk-Demonians, Demongoyles, Dakini Demon Women, Blood Dancers, Dream Sellers and Demon Lords (printed 134-141; 140 is a full-page picture); creatures citing this book 11 to 18; applied `--remote` before the merge. Production held the first five only as `rifts` rows from Dark Conversions, which stay untouched; these take a `-nb` slug by the ruling of 2026-12-20. Dream Sellers and Demon Lords were held by no book; the Red Flame Demon Lords of Dark Conversions are a different creature. This is the last batch. No app gap was found |
+
+### Choices taken
+
+Each is argued where it is cited:
+
+- The two ladders and the Morphus route: *Rulings*.
+- A creature whose slug a Dark Conversions `rifts` row holds takes a `-nb` suffix
+  beside it (ruled 2026-12-20). The option not taken was replacing the `rifts`
+  rows.
+- The Darkblade list (78) is stored over the four later entries that disagree:
+  *Rules it adds or changes*.
+- The five Talents Dark Conversions already holds are not re-cited: *Catalog
+  diff*.
+- The facts that would change a held race wait for a ruling: *Left for a later
+  ruling*.
+
+### What was not imported
+
+- **The Doppleganger Warlord as a class or creature of its own** (106-107): it is a
+  variant on `nb-doppleganger`.
+- **The stat blocks a class row stands for**: Flint People, Doppleganger Warlord,
+  Shadow Warlock and Geo-Immortal.
+- **Five of the six Talents** (142-143): Animate Shadow, Darkbonds, Remove Facade,
+  Shadows of Fear and Shadow Storm are held from Dark Conversions, and both costs
+  of each agree (ledger, 2026-12-22).
+- **People without a stat block of their own**: An Kai Shung, Jules Bonavide,
+  Dr. Heidi Zeiss, Luisa Vargas and Susan Weng.
+- **Other Reshapers** (57): the book prints no S.D.C. for them.
+- **The artifact power lists as gear** (18-20): a build system, not items. The
+  Sword Bearer's powers are a choice on the class.
+- **Lore and adventure text**: the factions, the cities, the Hell Riders' vehicles
+  (120-121) and the scenario ideas (143).
 
 ### What remains
+
+Nothing from the extraction plan. Two gear stubs the Hell Rider and Geo-Immortal
+import made, `saddle-nb` and `map-making-utensils-nb`, still have no stats. The run
+below is the one taken before the import.
 
 `node scripts/source-coverage.mjs --remote` (2026-12-20) lists no line for this
 book: no row cites it. Its BACKLOG block on that run, for comparison after an

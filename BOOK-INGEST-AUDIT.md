@@ -9875,6 +9875,20 @@ style as a variant with that many fewer Secondary Skills, so the count is right
 at creation. The style is then chosen with the variant and not in the skills
 step. The proposal is unchanged.
 
+**Widened again 2026-12-25, to a martial art form as the thing bought.** The
+same book's Thief (printed 52) may give four Secondary Skills for one of four
+martial art forms instead of an Agent style. `VARIANT_OVERRIDES`
+(`apps/character-creator/js/parser.js`) does not hold `martial_arts`, so a
+variant cannot carry the form, and a `martial_arts` block on the class would
+offer a free form beside every Agent style.
+`apps/character-creator/db/add-ns-thief-class.sql` stores the Agent styles and
+names the swap in a restriction line, and a Thief who holds a form is refused
+as `martial_arts_not_offered` (`martialArtsFindings`,
+`apps/character-creator/js/martial-forms.js`, run on this class; the create
+endpoint and the wizard were not). If wanted,
+adding `martial_arts` to `VARIANT_OVERRIDES` would let a fourth variant carry
+the forms at four Secondary Skills.
+
 ### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
 
 Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
@@ -10222,7 +10236,10 @@ writes them the same way.
 The mudra (printed 103-112) go further: they cost Chi and no P.P.E. at all. The
 first 16, in `apps/character-creator/db/~905-mystic-china-mudra-a.sql`, cost 0 to
 20 Chi and are stored at 0 P.P.E. with the Chi first in the description, so using
-one takes nothing from either pool.
+one takes nothing from either pool. The other 19, in
+`apps/character-creator/db/~908-mystic-china-mudra-b.sql`, are stored the same way
+and also cost 0 to 20; two of them, Evocation of Healing Energy and Fulfilling of
+the Vow, take Positive Chi only. That is all 35.
 
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
@@ -10512,8 +10529,8 @@ Production held 58 such rows on 2026-12-25 (`--remote`), before the mudra. 57 ha
 both a description and a `ppe_note`: 24 are `Demonic Curse:` rows, 13 are
 `Circle:` rows, and the rest are others like them. One, Open Rift, has neither
 and is a real stub. The first 16 Mystic China mudra cost Chi alone, so they are
-stored at level 0 and 0 P.P.E. and take the line to 74; this book's other 19 will
-take it further.
+stored at level 0 and 0 P.P.E. and take the line to 74; this book's other 19
+(2026-12-26) take it to 93.
 
 The `skill stubs` line beside it already asks for a missing note and missing
 bonuses, for this reason, and its comment says so.
@@ -10527,3 +10544,26 @@ changed query was not run.
 
 **Confidence:** high. **Ongoing cost:** while declined, the one real stub is hidden
 among finished rows, and each mudra batch raises the number.
+
+### F241 - low - a class cannot halve an attribute, so a new Scarecrow keeps the full P.B. his book cuts in two
+
+Splicers' Scarecrow loses half his P.B. (printed 160). A class's `bonuses`
+adds flat numbers and dice and can set a floor with `attribute_minimums`;
+`validateBonuses` in `apps/character-creator/js/parser.js` knows no group that
+multiplies. `apps/character-creator/db/add-splicers-scarecrow-class.sql` therefore
+puts the cut in a special ability and tells the player to halve P.B. by hand.
+
+It is not the first: `apps/character-creator/db/add-bio-freak-class.sql` says its
+halved P.B. is "not applied by the sheet". `F234` is the same gap for a Morphus
+result, which has its own bonus code.
+
+**Proposal:** none to build now. If wanted, an `attribute_multipliers` map beside
+`attribute_minimums`, applied to the rolled value. Whether it comes before or
+after the class's other bonuses to that attribute would need a ruling.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the validator and the two scripts, read 2026-12-26; the wizard was
+not opened, and the other classes were not counted.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player who misses the ability keeps a P.B.
+twice what the book gives him.
