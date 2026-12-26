@@ -1,8 +1,8 @@
 # Revised Ninjas & Superspies — survey
 
-**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the 38 skill programs and the first 3 of the 16 O.C.C.s, the Dedicated and Worldly Martial Artists and the Cyber Agent, are in (2026-12-25); the next 3, the Wired, Gadgeteer and Operative Agents, are in, so 6 of the 16 are (2026-12-25); the next 3, the Private Eye, the Professional Free Agent and the Wandering Free Agent, are in, so 9 of the 16 are (2026-12-25); the next 3, the Thief, the Dreamer Gizmoteer and the Gizoid Gizmoteer, are in, so 12 of the 16 are (2026-12-26); the rest of the extraction plan follows. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
+**Status:** `importing` — this game's own skill bases are in: 77 `skill_system_bases` rows for every held skill whose printed figures differ from `skills.base` (76 still cite this book: Mystic China's Begging figure replaced one), Prowl read on renders (2026-12-22); its 33 new skills are in and 61 held skills carry its tag (2026-12-23); the four AGENT hand to hand tables and the forms Aikido, Bok Pai and Ch'a Ch'uan are in (2026-12-23); the seven forms Chi Hsuan Men to Hwarang-Do are in (2026-12-23); the seven forms Isshin-Ryu Karate to Mien-Ch'uan are in (2026-12-23); the seven forms Monkey Style Kung Fu to Snake Style Kung Fu are in (2026-12-23); the seven forms Sumo to Thai Kick Boxing are in (2026-12-23); the last six forms, Tien-Hsueh to Zanji Shinjinken-Ryu, are in, so all 37 named forms are (2026-12-23); all 49 martial art powers are in (2026-12-24); the 35 missing gear rows and the large twin-engine airplane are in (2026-12-24); the first 23 of the cybernetics, every eye attachment and the first seven hands, are in (2026-12-24); the next 33, the last hands, the hand options and the arms, feet and legs of p.68-69, are in (2026-12-25); the last 41, the leg and foot options, the disguises and the implants of p.70-73, are in, so all the cybernetics are (2026-12-25); the 38 skill programs and the first 3 of the 16 O.C.C.s, the Dedicated and Worldly Martial Artists and the Cyber Agent, are in (2026-12-25); the next 3, the Wired, Gadgeteer and Operative Agents, are in, so 6 of the 16 are (2026-12-25); the next 3, the Private Eye, the Professional Free Agent and the Wandering Free Agent, are in, so 9 of the 16 are (2026-12-25); the next 3, the Thief, the Dreamer Gizmoteer and the Gizoid Gizmoteer, are in, so 12 are (2026-12-26); the last 4 of the extraction plan, the Tinker Gizmoteer, the Academy Officer, the Commando Mercenary and the Cyborg Soldier, are in, so 16 of the book's 17 are (2026-12-26). **Still owed: the Veteran Grunt (p.56)**, which this survey had wrongly recorded as having no stat block; the book is `imported` once it is in. A new game system, `ninjas-and-superspies`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 12, gear 132, vehicles 1, skills 40, skill_system_bases 88, martial_art_powers 49, martial_art_forms 37, named_skill_programs 38
+**Rows citing this book:** classes 16, gear 132, vehicles 1, skills 40, skill_system_bases 88, martial_art_powers 49, martial_art_forms 37, named_skill_programs 38
 
 Slug `ninjas-and-superspies`. Cached 2026-12-20 from `NinjasSuperspies Revised.pdf`,
 184 PDF pages, **text layer** (median 5,435 chars/page; no OCR). Revised Edition
@@ -86,7 +86,7 @@ Counted by structure over all 184 cached pages. Printed folios throughout.
 | character creation | 8-25 | attributes (p8), quick-roll tables (p9), background, origin, height/weight and family tables (p10-13), H.P., S.D.C. and coma (p13-15), Chi (p16), attribute bonus table (p17), alignment and Discipline of Honor (p17-20), experience (p21-22), insanity and its Chi effects (p22-25) |
 | skill programs | 26-35 | 38 program bodies (37 listed); gizmo building and explosives (p26-29); the Microchip program lists 27 chips (p30-31) |
 | skills | 36-46 | category list (p36), secondary skill list (p37), descriptions (p37-46). Archery and Fencing are listed on p36 but no description was found |
-| O.C.C.s | 47-55 | 17 names, 16 stat blocks (see *Classes*) |
+| O.C.C.s | 47-56 | 17 names, 17 stat blocks (see *Classes*) |
 | cover identities | 56-59 | 30 numbered covers, each with acceptance, contact, discovery and years-of-employment lines |
 | spy agencies | 60-65 | 14 agency features A-N, each at 6 levels (84 options) with a point cost; 5 budgets (50, 100, 200, 300, 400); a worked police example of 73 points (p65) |
 | cybernetics | 65-72 | 86 numbered items in three families (attachments, disguises, implants) plus an 8-row missing-body-part table (p65) |
@@ -110,18 +110,18 @@ conversion notes and the psionics save. Chi takes their place.
 
 ## Classes
 
-### Playable O.C.C.s (16) — pages 47-55
+### Playable O.C.C.s (17) — pages 47-56
 
 The count disagrees with itself three ways: the cover says **14** character
 classes, the p47 heading says a list of **16**, and the list names **17**. The
-text holds **16** stat blocks. The 17th, the **Veteran Grunt**, is named in the
-p47 list and the Mercenary introduction (p54) and nowhere else: it has no stat
-block, so there is nothing to import. The p47 list also spells the Operative
+text holds **17** stat blocks. The 17th, the **Veteran Grunt**, is on p56, after
+the Cyborg Soldier's Man-Machine Option. *Corrected 2026-12-26: this survey said
+16 and that the Grunt had none.* The p47 list also spells the Operative
 Agent as Operator Agent; the stat block's spelling wins.
 
 | class | family | pages | XP ladder (p21-22) | skills | hand to hand | base S.D.C. |
 |---|---|---|---|---|---|---|
-| Dedicated Martial Artist | Martial Artist | 47 | Dedicated Martial Artist | no programs, 2 secondary | two forms (Primary + Secondary) or one EXCLUSIVE; the only class allowed exclusive forms | 25 |
+| Dedicated Martial Artist | Martial Artist | 47 | Dedicated Martial Artist | no programs, 2 secondary | two forms (Primary + Secondary) or one EXCLUSIVE; the only class allowed any exclusive form (the Commando's list names three) | 25 |
 | Worldly Martial Artist | Martial Artist | 47-48 | Worldly MA & Free Agent | Basic Military + 2 Basic + 1 more, 8 secondary | one Primary form; extra power at L1 and L6, Zenjoriki at L10 | 35 |
 | Cyber Agent | Espionage Agent | 49 | Espionage Agent | 3 Espionage + 1 other, 6 secondary | AGENT only | 15 |
 | Wired Agent | Espionage Agent | 49 | Espionage Agent | 1 Espionage + 1 Military + 1 Basic + 1 any, 6 secondary | one non-exclusive form | 20 |
@@ -133,11 +133,11 @@ Agent as Operator Agent; the stat block's spelling wins.
 | Thief | Free Agent | 52-53 | Worldly MA & Free Agent | Professional Thief + 3 from a named list, 8 secondary | AGENT, priced in secondary skills | 10 |
 | Dreamer Gizmoteer | Gizmoteer | 53 | Gizmoteer | 3 Gizmoteer + 2, 8 secondary | one non-exclusive form | 10 |
 | Gizoid Gizmoteer | Gizmoteer | 53 | Gizmoteer | 4 Gizmoteer + 1, 4 secondary | AGENT only | — |
-| Tinker Gizmoteer | Gizmoteer | 54 | Gizmoteer | 5 Gizmoteer + 1, 6 secondary | AGENT only | — |
+| Tinker Gizmoteer | Gizmoteer | 54 | Gizmoteer | 5 Gizmoteer + 1, 6 secondary | AGENT only | 15 |
 | Academy Officer | Mercenary | 54 | Mercenary | Basic Military + 4 Military + 2 Basic, 5 secondary | Martial Arts or Assassin (Agent) | 15 |
 | Commando Mercenary | Mercenary | 54-55 | Mercenary | Basic Military + 2 Military + 1 Basic + 1 Espionage, 6 secondary | one of 11 listed (Assassin (Agent) and ten named forms) | 25 |
-| Cyborg Soldier | Mercenary | 55 | Mercenary | Basic Military + 2 Military + 1 Basic, 6 secondary | Expert or Martial Arts (Agent), or a listed form for 2 secondary | 40 |
-| *Veteran Grunt* | Mercenary | 54 (named only) | Mercenary | — | — | — |
+| Cyborg Soldier | Mercenary | 55-56 | Mercenary | Basic Military + 2 Military + 1 Basic, 6 secondary | Expert or Martial Arts (Agent), or a listed form for 2 secondary | 40 |
+| *Veteran Grunt* (owed) | Mercenary | 56 | Mercenary | Basic Military + 3 Military + 1 Basic or Espionage, 10 secondary | one non-exclusive form | 25 |
 
 A dash in base S.D.C. means the survey's extraction did not record it; read the
 stat block at import. **No id collides by name** with a live class: the near
@@ -203,7 +203,8 @@ has a 15-level advancement table. Ninjitsu counts as two forms (p9).
 | Yu-Sool | 112-113 | | 12 (8) | 2 | Body Hardening, Chi Mastery, Special Kata |
 | Zanji Shinjinken-Ryu | 113 | | 10 (6) | 4 | Body Hardening, Techniques |
 
-Nine EXCLUSIVE forms, all for the Dedicated Martial Artist only. Six forms
+Nine EXCLUSIVE forms, for the Dedicated Martial Artist, except that the
+Commando Mercenary's list (p54) also names three of them. Six forms
 print their own special katas inside the entry (Bok Pai, Choy-Li-Fut,
 Shao-Lin, Thai Kick Boxing, Wu Shu T'sung one each; Monkey Style five); these
 are not on the p114 list. A form entry carries entrance requirements read
@@ -317,7 +318,7 @@ Run against **production** (`--remote`) on 2026-12-20. Read-only.
 
 | table | book holds | reuse | true gaps |
 |---|---|---|---|
-| `imported_classes` | 16 stat blocks (17 names) | 0 | 16 |
+| `imported_classes` | 17 stat blocks (counted as 16 until 2026-12-26) | 0 | 17 |
 | `skills` | 153 | 117 (82 exact, 35 hand-checked) | 36 |
 | Hand to Hand forms (`skills`) | 41 | 4 AGENT names (tables differ) + 10 named forms held as Rifts rows | 27 named forms + 4 AGENT tables |
 | Martial Art Powers | 49 | 17 found as Rifts Japan wordings inside class `special_abilities` | 32; and no table holds powers at all |
@@ -326,7 +327,7 @@ Run against **production** (`--remote`) on 2026-12-20. Read-only.
 | `vehicles` | 20 conventional | 19 | 1 |
 | cybernetics (`gear`, category `cybernetics`) | 86 | 5 (raw) | 81 (raw, pending hand-check) |
 
-### imported_classes: 0 of 16
+### imported_classes: 0 of 17
 
 `imported_classes` (977 live: rifts 859, palladium-fantasy 69,
 heroes-unlimited 30, nightbane 19) holds none of these. No near name is the
@@ -576,8 +577,9 @@ Base Hand's two optional digits.
    15-level table, bonuses, years and power categories.
 4. **Martial Art Powers**: 49 rows, once G5 gives them a home.
 5. **Skill programs**: done 2026-12-25, 38 rows (`~882`).
-6. **Classes**: the 16 stat blocks, after 2-5, since each class names programs
-   by kind and forms by list. 9 of 16 in, 2026-12-25 (`add-ns-*-class.sql`).
+6. **Classes**: the 17 stat blocks, after 2-5, since each class names programs
+   by kind and forms by list. 16 of 17 in, 2026-12-26 (`add-ns-*-class.sql`);
+   the Veteran Grunt (p56) is owed.
 7. **Gear**: done 2026-12-24, 35 rows (`~830`); still open, tag the 318 reused rows'
    systems if the picker filters by system.
 8. **Cybernetics**: done 2026-12-25, 97 rows (`~848`, `~857`, `~866`).
@@ -658,8 +660,9 @@ Numbered for this survey; none is filed in `BOOK-INGEST-AUDIT.md` by it.
     against a category of 467 mostly-Rifts rows, pending a hand-check before
     it means anything. Check the near-misses first (Micro-Manipulator Hand,
     Nightsight, Razor Sharp Nails, Retractable Claws, Mini-Laser).
-16. **G16 — the Veteran Grunt.** Named on p47 and p54 with no stat block; a
-    class with no data, so it is not imported. Recorded so nobody hunts for it.
+16. **G16 — the Veteran Grunt.** Open, and owed. As surveyed: named on p47 and
+    p54 with no stat block. Corrected 2026-12-26: the stat block is on p56
+    (cache p057), and the class is the one of this book's 17 not yet in.
 
 ## Questions for Nate
 
@@ -706,8 +709,38 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/ninjas-and-superspies-classes-b` | `add-ns-wired-agent-class.sql`, `add-ns-gadgeteer-agent-class.sql` and `add-ns-operative-agent-class.sql`: the last three Espionage Agents (p.49-50), classes 3 to 6 of 16 for this book; no new app gap; applied `--remote` before the merge |
 | 2026-12-25 | `pal/data/ninjas-and-superspies-classes-c` | `add-ns-private-eye-class.sql`, `add-ns-professional-free-agent-class.sql` and `add-ns-wandering-free-agent-class.sql`: the first three Free Agents (p.51-52), classes 6 to 9 of 16 for this book; F219 widened; applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/ninjas-and-superspies-classes-d` | `add-ns-thief-class.sql`, `add-ns-dreamer-gizmoteer-class.sql` and `add-ns-gizoid-gizmoteer-class.sql`: the last Free Agent and the first two Gizmoteers (p.52-53), classes 9 to 12 of 16 for this book; F219 widened; applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/ninjas-and-superspies-classes-e` | `add-ns-tinker-gizmoteer-class.sql`, `add-ns-academy-officer-class.sql`, `add-ns-commando-mercenary-class.sql` and `add-ns-cyborg-soldier-class.sql`: the last Gizmoteer and three of the four Mercenaries (p.54-56), classes 12 to 16 of 17 for this book, the Veteran Grunt (p.56) owed; F219 widened; applied `--remote` before the merge |
 
 ### What remains
+
+**The Veteran Grunt (p.56, cache p057) is owed**, the last of the 17 classes.
+It was left out because this survey said it had no stat block. Unlike the other
+Mercenaries it gains a new W.P. at levels 3, 8 and 12 beside its new Secondary
+Skills, and its W.P. from Basic Military is at +1 to strike.
+
+**Where the four classes of `pal/data/ninjas-and-superspies-classes-e`
+disagree with the book or stay unclear**, stored as printed unless a line says
+otherwise, for a later ruling:
+
+- The three Mercenaries choose from "General Skill Programs" (p.54-55) and the
+  book has no such kind. They are read as the Basic Skill Programs of p.35.
+- The Tinker's +6 is on the five gizmoteer programs only; the sixth program
+  carries none (p.54). The Tinker's base S.D.C. is 15.
+- The Academy Officer's +10% is on military skills (p.54). It is stored on Basic
+  Military and the four Military programs, and the two Basic ones carry none.
+- The Academy Officer's starting age is 18, beside at least 10 years of service
+  (p.54).
+- The Commando's list of forms holds three exclusive ones, Tien-Hsueh, Wui Wing
+  Chun and Wu Shu T'sung (p.54). The class allows them.
+- The Commando may fight in the Assassin (AGENT) style in place of a form (p.54),
+  and the Cyborg Soldier may give two Secondary Skills for one of four forms
+  (p.55). Both swaps are text: `BOOK-INGEST-AUDIT.md` `F219`.
+- The Cyborg Soldier's page prints Kypkushinkai Karate (p.55). It is read as
+  Kyokushinkai Karate.
+- The Man-Machine Option replaces the Cyborg Soldier's expense account by a
+  percentile roll (p.55-56). It is text, because a variant cannot carry
+  `cybernetics`. The account held is the standard $450,000.
+- The two native-language skills hold 98%, as in the twelve classes before them.
 
 **Where the three classes of `pal/data/ninjas-and-superspies-classes-d`
 disagree with the book or stay unclear**, stored as printed unless a line says
