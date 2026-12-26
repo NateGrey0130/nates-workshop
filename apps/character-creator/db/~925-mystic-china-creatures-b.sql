@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~924-mystic-china-creatures-b.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~925-mystic-china-creatures-b.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -35,4 +35,4 @@ SELECT 'the creatures carry 7 attacks' AS assertion, count(*) AS got, 7 AS want
   FROM stat_attacks WHERE owner_kind = 'creature' AND owner_slug IN ('black-steel-centipede', 'white-lead-leopards', 'typical-infernal', 'horned-usher', 'demon-overlord');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~924-mystic-china-creatures-b.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~925-mystic-china-creatures-b.sql');
