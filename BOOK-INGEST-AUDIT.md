@@ -10202,6 +10202,12 @@ Elemental Wood, Fire, Metal and Earth each invest as much Chi as the caster
 wants. `apps/character-creator/db/~893-mystic-china-chi-spells-8-11.sql` writes
 them the same way.
 
+Of the 16 at levels 12-15 (printed 93-98), three more do: Evoke Animus of
+Elemental Water and Spit Dragon Pearl invest as much Chi as the caster wants, and
+Chi Cache seals some of his own in a packet, with Negative Chi on top for its
+Contrivance. `apps/character-creator/db/~899-mystic-china-chi-spells-12-15.sql`
+writes them the same way.
+
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
 the description (Nate, 2026-12-20). A character can hold a Chi pool
