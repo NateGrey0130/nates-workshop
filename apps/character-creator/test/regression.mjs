@@ -2680,9 +2680,10 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
 // JSON decode are proved together; one created without it reads `[]`.
 //
 // Since plan sys-03 row 14 the create endpoint judges what each construct
-// bought (js/bio-e.js, against `bio_e_items`), which has no rows yet. So the
-// constructs are held by a fixture class that grows them, from two fixture
-// items, all three removed again below.
+// bought (js/bio-e.js, against `bio_e_items`). The constructs are held by a
+// fixture class that grows them, from two fixture items rather than the book's,
+// so a catalog correction cannot move these figures; all three are removed
+// again below.
 {
   const bioMd = ['---', 'id: bio-probe', 'name: Bio Probe', 'system: splicers', 'source_book: fixture',
     'category: occ', 'tags: []',

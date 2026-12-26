@@ -10654,3 +10654,56 @@ with such a bonus were not counted.
 
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, the player adds 5% to ten skills by hand.
+
+### F245 - medium - the Bio-E step does not know what a construct is grown with, so Host Armor and War Mounts are refused enhancements the book lets them buy
+
+Splicers grows every Host Armor and War Mount with Advanced Eyes and Advanced
+Senses at no Bio-E cost (printed 78, 79 and 81), and says that this meets the
+prerequisite of the items built on them. `allowed` in
+`apps/character-creator/js/bio-e.js` looks for a prerequisite only among the
+items a construct has bought. Two results, both run:
+
+- Enhanced Hearing and Enhanced Senses are refused outright. They need Advanced
+  Senses, and the book sells that only to Biotics, Gorehounds and Wing Packs, so
+  a Host Armor can never hold it.
+- Electromagnetic Vision, Enhanced Sight and Macro-Vision need Advanced Eyes, so
+  the player must first pay 5 Bio-E for what the armor already has.
+
+The rows are in `apps/character-creator/db/~920-splicers-bio-e-sensory.sql`, and
+each of the five says in its description that the construct meets the
+prerequisite free. The create validator judges with the same function, so the
+refusal is the server's too.
+
+**Proposal:** a list of standard-issue slugs per construct beside
+`CONSTRUCT_BASE` in the same module, which `allowed` counts as held for a
+`requires` and which cost nothing. Not proposed: dropping `requires` from the
+rows, which would let a Biotic skip Advanced Senses.
+**Posture:** a code change; no schema, no data, no new gate.
+**Evidence:** `replay` run on the five items' costs and prerequisites with a
+`host-armor` and a `war-mount` pool, 2026-12-26; the wizard was not opened.
+
+**Confidence:** high. **Ongoing cost:** while open, a Host Armor cannot have two
+of the 23 sensory enhancements, and pays 5 Bio-E too much for three more.
+
+### F246 - low - a second pair of eyes counts as an upgrade, so a construct cannot be created with two
+
+Splicers prices Extra Eyes and the other eye items per pair (printed 78-79), and
+a player may buy several pairs. A `bio_e_items` row can say that only with
+`step_cost`, and `js/bio-e.js` treats every further step as growth:
+`isUpgrade` is true for any item already held, `spend` refuses an upgrade at
+the construct's creation, and `stepAllowed` refuses a second step at one level.
+Those limits are the book's for growing an item, not for buying another copy of
+it. So two pairs of Extra Eyes are refused at creation, and later pairs come one
+a level.
+
+**Proposal:** a way for a row to say that `step_cost` buys another instance and
+not a step, which `isUpgrade` and `stepAllowed` read. `unit` is prose and should
+not be parsed for it. Survey the later Bio-E batches first: limbs, hands and
+blades are priced per instance as well.
+**Posture:** a schema column or a key in an existing JSON column, and a code
+change; no new gate.
+**Evidence:** `replay` run with two Extra Eyes at level 1, refused with
+"has already grown a step at level 1", 2026-12-26; the wizard was not opened.
+
+**Confidence:** high on the mechanism; the shape needs a choice.
+**Ongoing cost:** while open, a player waits a level for each further pair.
