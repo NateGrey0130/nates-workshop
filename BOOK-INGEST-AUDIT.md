@@ -10707,3 +10707,36 @@ change; no new gate.
 
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
+
+### F247 - medium - a class variant cannot name the P.P.E. purchase that pays for it, so a Beyond the Supernatural Genius can have a special ability free, or pay for one and not get its skills
+
+Beyond the Supernatural (1st edition), printed 55-59, sells the Natural / Genius
+one of seven special abilities for 15 to 18 P.P.E. Four of them grant skills,
+which an ability option cannot do (`F131`, declined). So
+`apps/character-creator/db/add-bts-natural-genius-class.sql` holds each one
+twice: as a variant, which gives the skills and bonuses, and as a
+`ppe_purchases` option, which takes the price. `ppePurchaseState` in
+`apps/character-creator/js/ppe-purchases.js` prices the list and never looks at
+the variant. Run on the class with a total of 20 P.P.E., each of these is
+accepted with no finding:
+
+- the Computer Hacker variant with nothing bought: the skills for free;
+- the Computer Hacker variant with Bio-Feedback bought;
+- no special ability as the variant, with Computer Hacker bought: 15 P.P.E. gone
+  and no skills.
+
+The first also passes on a total of 14, where only 12 may be spent. The class
+tells the player to pick both, in the special ability *Taking a Special Ability*.
+
+**Proposal:** an optional `variant: <id>` on a `ppe_purchases` option of kind
+`ability`. `ppePurchaseState` would refuse that option without its variant, and
+that variant without its option; the wizard would buy the option when the variant
+is picked; then a `fix-` script adds the key to the seven options. It leaves
+`F131` as it stands, because the skills still arrive by the variant.
+**Posture:** an opt-in class key, a code change and one data script; no schema.
+It adds a refusal at create, for a class that states the key.
+**Evidence:** `applyVariant` and `ppePurchaseState` run on the class's own
+markdown, 2026-12-26; the wizard and the create endpoint were not run.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, the G.M.
+checks by eye that a Genius paid for the ability on the sheet.
