@@ -1,8 +1,8 @@
 # Nightbane World Book Three: Through the Glass Darkly — survey
 
-**Status:** `importing` — the skills batch (printed 9-10), every spell (the 22 Sorcery, 37 Fleshsculptor and 19 Mirror spells of 56-75, and the two at 93 and 144), all five new O.C.C.s (Acolyte, Channeller, Cybermage, Fleshsculptor, Mirrormage), and all 19 familiars (14 Earth animals, 46-49; 5 of the Nightlands, 50-53) and all 22 gear rows (the five Cybermagic samples of 19-20 and the 17 artifacts, charms, rings and talismans of 109-120) and the first six named NPCs (84, 102-104, 129-131) are in production; the 4 adventure creatures and the remaining NPCs are not. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
+**Status:** `imported` — the extraction plan is done: 5 classes, 80 spells, 3 skills, 31 gear rows, 21 creatures and 12 named NPCs. What was left out on purpose is under *What was not imported*. A sourcebook for the existing `nightbane` system: the magic book. (2026-12-25)
 
-**Rows citing this book:** classes 5, gear 31, skills 3, spells 80, notable_npcs 6, creatures 19
+**Rows citing this book:** classes 5, gear 31, skills 3, spells 80, notable_npcs 12, creatures 21
 
 Slug `nightbane-through-the-glass-darkly`. Cached 2026-12-20 from
 `Nightbane - World Book 3 - Through the Glass Darkly.pdf`, 154 PDF pages,
@@ -224,6 +224,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-a` | `~887`: ten `nightbane` gear rows. The four sample Cybermage devices (19), the Bionic-Grotesque camera eye (20) and five artifacts (109-113): the Grey Tarot, the Dull Jar of Al'Adin, Mad Michele's Sculpting Hammers, the Haussman Memorial Slaughterhouse and the Hand of Simon de Barre; gear 9 to 19. Applied `--remote` before the merge. Left for the next batch: the artifacts from The Perfect Heart (113) on, the charms, rings and talismans |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-gr-b` | `~892`: the last twelve `nightbane` gear rows (113-120): the Perfect Heart, the four voodoo talismans, the Salus Ring, the Talismans of Teta, three treasures of the Shahs (the Merzoum, the Amber Talisman and the Enchanted Scimitar), the Lee Amulet and the Babylonian Devil-Trap; gear 19 to 31. Applied `--remote` before the merge. The gear is complete |
 | 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-npc-a` | `~898`: six named NPCs as `nightbane` notable NPCs: Angelica Lawrence and John Blake (84), Countess Erzebet Bathory (102-104), Elisa's Revenant (129), Mike Brown (129-130) and Gregg Brown (130-131); notable NPCs 0 to 6, no attacks. Applied `--remote` before the merge. Left for the next batch: the remaining NPCs and the 4 adventure creatures |
+| 2026-12-25 | `pal/data/nightbane-through-the-glass-darkly-npc-b` | `~900`: two creatures, the Guard of the Astral Palace (144) and the Puppet-Slave (144-146), with 4 attacks, and six notable NPCs: Floretta (131-132), Christian Schaller (132), Devika Kenkali (141-146), Madame Li (148-149), Devika the Second (149-150) and her four servants in one row (149-150); creatures 19 to 21, notable NPCs 6 to 12. Applied `--remote` before the merge. The extraction plan is done |
 
 ### Figures the skills batch recorded, for a later ruling
 
@@ -425,7 +426,46 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **Judas Bleak** (84), **Dorko** (103) and **Father O'Malley** (129) have no stat
   block and no row.
 
+### Figures the second NPC batch recorded, for a later ruling
+
+- **Puppet-Slave** (145): the text layer reads its hit points as "IS"; the render
+  shows 15.
+- **Devika's Servants** (150) share one printed block and so one row. Their level,
+  4, is an average.
+- **Devika the Second** (150) prints the same eight attributes as the first
+  Devika (146). They are stored as printed.
+- **Devika Kenkali's "reanimate dead flesh"** (146) is read as the Sorcery spell
+  Reanimate Flesh; the row names the printed form.
+- **The Guard** (144) is one individual with fixed figures, held as a creature.
+- **None of the six NPCs** prints a number of attacks, so none is stored.
+- **Faith, Hope and Mercy** (142) have hit points and S.D.C. in the text and no
+  stat block, so no row.
+- **Christian Schaller's death** (139) gives his victims their minds back and does
+  Floretta no harm; both rows say so.
+
+### What was not imported
+
+- **The Nemesis R.C.C.** (23-24): not playable, by the ruling above. Its ladder on
+  152 is not held.
+- **The typical Hunter** (143): it restates the core book's creature, which is held
+  as `hunters`.
+- **This book's Sorcerer and Mystic ladders** (152): in the `extraction_notes` of
+  `nb-sorcerer` and `nb-mystic`. The core ladders stay.
+- **Making Clear the Unseen Spirits** (118) and the other folklore rituals: no spell
+  figures.
+- **Named people without a stat block**, such as Judas Bleak, Dorko and Father
+  O'Malley.
+- **The optional tables and rules** (24-39, 53-55), and familiar powers bought with
+  permanent P.P.E. (45): no carrier. The Channeller's Source table (14-15) is in
+  that class's GM Notes.
+- **Lore and adventure text**: the organisations, the sites, the story plots and the
+  Mirrorwall's cosmology.
+
+This batch found no new app gap.
+
 ### What remains
+
+Nothing from the extraction plan. The run below is the one taken before the import.
 
 `node scripts/source-coverage.mjs --remote` (2026-12-20) lists no line for this
 book: no row cites it. Its BACKLOG block on that run:

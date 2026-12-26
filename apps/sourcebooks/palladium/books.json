@@ -34,7 +34,8 @@
   {
    "system": "Nightbane",
    "series": [
-    "Core rules"
+    "Core rules",
+    "World Books"
    ]
   },
   {
@@ -2725,6 +2726,44 @@
    "series": "Core rules"
   },
   {
+   "slug": "nightbane-through-the-glass-darkly",
+   "title": "Nightbane World Book Three: Through the Glass Darkly",
+   "code": "nightbane-through-the-glass-darkly",
+   "status": "imported",
+   "date": "2026-12-25",
+   "added": [
+    [
+     "Classes",
+     5
+    ],
+    [
+     "Creatures",
+     21
+    ],
+    [
+     "Gear",
+     31
+    ],
+    [
+     "Notable NPCs",
+     12
+    ],
+    [
+     "Skills",
+     3
+    ],
+    [
+     "Spells",
+     80
+    ]
+   ],
+   "total": 152,
+   "system": "Nightbane",
+   "series": "World Books",
+   "number": 3,
+   "short": "Through the Glass Darkly"
+  },
+  {
    "slug": "dead-reign",
    "title": "Dead Reign",
    "code": "dead-reign",
@@ -3150,11 +3189,6 @@
   {
    "slug": "nightbane-survival-guide",
    "title": "Nightbane: Survival Guide",
-   "line": "Nightbane"
-  },
-  {
-   "slug": "nightbane-through-the-glass-darkly",
-   "title": "Nightbane: Through the Glass Darkly",
    "line": "Nightbane"
   },
   {
