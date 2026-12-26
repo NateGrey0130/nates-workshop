@@ -9864,6 +9864,17 @@ price was **not checked**.
 **Confidence:** high on the mechanism; low on whether one class is worth it.
 **Ongoing cost:** while declined, the player and the G.M. make the swap by hand.
 
+**Widened 2026-12-25 to prices in Secondary Skills.** Revised Ninjas &
+Superspies sells Agent styles for Secondary Skills: the Private Eye (printed 51)
+has Basic free, Expert for one and Martial Arts for two, and the Professional
+Free Agent (printed 52) has Expert free and Martial Arts for one. These classes
+grant no related skills to pay with.
+`apps/character-creator/db/add-ns-private-eye-class.sql` and
+`apps/character-creator/db/add-ns-professional-free-agent-class.sql` store each
+style as a variant with that many fewer Secondary Skills, so the count is right
+at creation. The style is then chosen with the variant and not in the skills
+step. The proposal is unchanged.
+
 ### F220 - low - an ability can restate the number of related skills but not of secondary skills, so Through the Glass Darkly's Acolyte who trades Secondary Skills for psychic powers is still offered all six
 
 Through the Glass Darkly (Nightbane World Book Three, printed 14) lets an Acolyte
