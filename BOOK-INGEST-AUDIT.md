@@ -10567,3 +10567,31 @@ not opened, and the other classes were not counted.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player who misses the ability keeps a P.B.
 twice what the book gives him.
+
+### F242 - low - a creature's attacks per melee cannot be a roll, so a copied Alien Intelligence has no number of attacks on its sheet
+
+Beyond the Supernatural prints the Alien Intelligence's physical attacks per
+melee as 1D6 (printed 187-188). `rollCreature` in
+`apps/character-creator/js/creature-roll.js` rolls a creature's attributes,
+pools and locations, and `from-creature.js` in
+`functions/api/character-creator/campaigns/[id]/npcs/` copies `combat` as
+stored. A formula in `combat.attacks` would reach the sheet unrolled, and the
+sheet's melee tracker takes `Number()` of it, which gives 0. So
+`apps/character-creator/db/~910-beyond-the-supernatural-beings-183-188.sql`
+stores no `attacks` and puts the 1D6 in `bonuses_note`, which the copy carries
+into its notes: the G.M. reads it there and types the number in.
+
+`F180` is a neighbour, not the same gap: there a type table changes a fixed
+number, here the number itself is dice.
+
+**Proposal:** none to build now. If wanted, `rollCreature` rolls a dice formula
+in `combat.attacks` once for each copy. Whether this book means one roll for
+each being or a new roll every melee would need a ruling.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the two modules, the sheet and the script, read 2026-12-26; no copy
+was made in a browser, and the other creatures with rolled attacks were not
+counted.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. who misses the note runs the being with
+no attack count.
