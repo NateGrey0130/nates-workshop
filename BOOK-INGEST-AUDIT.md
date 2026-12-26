@@ -10904,6 +10904,20 @@ change; no new gate.
 **Confidence:** high on the mechanism; the shape needs a choice. **Ongoing cost:**
 while open, a player keeps the building P.P.E. and the later devices in notes.
 
+**Partly taken, 2026-12-26 (branch `pal/data/beyond-the-supernatural-pcc-purchases-a`),
+for the Latent Psychic only, and the finding stays open.** Data only, with the keys
+the app already reads: `fix-bts-latent-psychic-purchases.sql` gives the class
+`ppe_purchases` with `keep: half` and one option, 4 I.S.P. a point, and a
+`powers_schedule` of one power a level from 3 to 15 off the lists of printed 66 and
+73.
+
+- **Run on a `--local` server.** A Latent of 25 P.P.E. spends 12 and is refused 13,
+  and its rise to level 3 proposes one power from the 35.
+- **Not held:** the pick does not charge its P.P.E. price, which each schedule line
+  says in its note, and the I.S.P. is sold at creation where the page sells it from
+  level 3 in place of a power. Both need the stored balance proposed above.
+- **Not touched:** the Psi-Mechanic's later P.P.E. and devices.
+
 ### F252 - medium - the Latent Psychic's page offers six free psychic powers that the server then refuses, because the class does not say it has none
 
 `psiConfig` in `apps/character-creator/app.js` gives a class whose `psionics` block
@@ -10925,6 +10939,14 @@ opened.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while open, a player who
 fills the six picks cannot save until they are cleared.
+
+**Taken, 2026-12-26 (branch `pal/data/beyond-the-supernatural-pcc-purchases-a`).** As
+proposed: `fix-bts-latent-psychic-purchases.sql` adds `powers_starting: 0`, beside
+the `F251` keys in the same script. `psiConfig` cut out of `app.js` and run on the
+class's markdown gives 6 before and 0 after; `startingPicksFor` gives no free picks
+both times. On a `--local` server the class is created with its three table powers
+and refused with a fourth. The wizard was not opened. Whether its default and the
+validator should agree for every class was not taken up.
 
 ### F253 - low - a P.P.E. price list cannot say that one power needs another, so a Psychic Healer can buy Psychic Surgery without Psychic Diagnosis
 
