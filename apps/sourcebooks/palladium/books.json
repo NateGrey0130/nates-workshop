@@ -2597,6 +2597,42 @@
    "series": "Supplements"
   },
   {
+   "slug": "aliens-unlimited-galaxy-guide",
+   "title": "Aliens Unlimited Galaxy Guide",
+   "code": "aliens-unlimited-galaxy-guide",
+   "status": "imported",
+   "date": "2026-12-23",
+   "added": [
+    [
+     "Creatures",
+     19
+    ],
+    [
+     "Gear",
+     178
+    ],
+    [
+     "Skill system bases",
+     3
+    ],
+    [
+     "Skills",
+     25
+    ],
+    [
+     "Spells",
+     8
+    ],
+    [
+     "Vehicles",
+     26
+    ]
+   ],
+   "total": 259,
+   "system": "Heroes Unlimited",
+   "series": "Supplements"
+  },
+  {
    "slug": "mutant-underground",
    "title": "Mutant Underground",
    "code": "mutant-underground",
@@ -3309,11 +3345,6 @@
    "slug": "mysteries-of-magic-1",
    "title": "Mysteries of Magic Book One: The Heart of Magic",
    "line": "Palladium Fantasy"
-  },
-  {
-   "slug": "aliens-unlimited-galaxy-guide",
-   "title": "Aliens Unlimited Galaxy Guide",
-   "line": "Heroes Unlimited"
   },
   {
    "slug": "ninjas-and-superspies",

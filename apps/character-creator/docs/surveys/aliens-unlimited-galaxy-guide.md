@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases), and the FAR, Krakyt, Mogomian and TGE gear (43-45, 50-52, 58-59, 78-81, 2026-12-25: 23 rows), and the TGE taser, Toke Tuul and TMC gear (83, 87, 95-100, 2026-12-25: 35 rows), and the organisation robots and vehicles (82-83, 86-87, 101-106, 2026-12-25: 5 rows), and the bionic and robot systems, the robotics kits and the Mass Market Humanoid Robot (137-141, 2026-12-25: 28 rows), and the genetic augmentations, precision and microjet weapons, rail guns and first five mini-missiles (144-149, 2026-12-26: 59 rows), and the gas mini-missiles, missile cases and launchers, computers, virtual reality gear and devices (149-153, 2026-12-26: 34 rows), which completes the equipment chapter, and the first seven standard spacecraft, Flitter to Barbarian (183-186, 2026-12-26: 7 rows), and the next six, Peon to Marauder (186-188, 2026-12-26: 6 rows); the other seven (188-190) follow. (surveyed 2026-12-20)
+**Status:** `imported` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases), and the FAR, Krakyt, Mogomian and TGE gear (43-45, 50-52, 58-59, 78-81, 2026-12-25: 23 rows), and the TGE taser, Toke Tuul and TMC gear (83, 87, 95-100, 2026-12-25: 35 rows), and the organisation robots and vehicles (82-83, 86-87, 101-106, 2026-12-25: 5 rows), and the bionic and robot systems, the robotics kits and the Mass Market Humanoid Robot (137-141, 2026-12-25: 28 rows), and the genetic augmentations, precision and microjet weapons, rail guns and first five mini-missiles (144-149, 2026-12-26: 59 rows), and the gas mini-missiles, missile cases and launchers, computers, virtual reality gear and devices (149-153, 2026-12-26: 34 rows), which completes the equipment chapter, and the first seven standard spacecraft, Flitter to Barbarian (183-186, 2026-12-26: 7 rows), and the next six, Peon to Marauder (186-188, 2026-12-26: 6 rows), and the last seven, Gigantor to Metropolis (188-190, 2026-12-26: 7 rows), which completes the 20 spacecraft and the import. What was left out is under *What was not imported*. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 178, vehicles 19, skills 25, skill_system_bases 3, spells 8, creatures 19
+**Rows citing this book:** gear 178, vehicles 26, skills 25, skill_system_bases 3, spells 8, creatures 19
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -274,12 +274,43 @@ Nate, 2026-12-20, all four taken as recommended above:
 - **Skill programs are left out** (3) until HU2 education is modelled.
 - **Skills held under a Rifts tag are tagged for `heroes-unlimited` and given per-system bases** (4), not duplicated.
 
-## Gaps to file
+Taken on the recommendation, 2026-12-20: `aliens-unlimited`'s naming rule
+carries over. A name production holds for a different item, or a bare weapon
+type, takes its maker in front or `Galactic`. Not taken: bare names.
 
-Not filed in `BOOK-INGEST-AUDIT.md` by this survey: HU2 skill programs
-(191-200); spacecraft built from priced parts (167-182); augmentations
-and precision weapons priced as a percentage (144-148); playable races
-(the gap `aliens-unlimited` filed).
+## Gaps filed
+
+All four gaps this survey named are in `BOOK-INGEST-AUDIT.md`:
+
+- HU2 skill programs (191-200): F256, filed 2026-12-26 with the last batch.
+- Spacecraft built from priced parts (167-182): F257, filed the same day.
+- Augmentations and precision weapons priced as a percentage (144-148): F176,
+  with F160 for priced options. The rows are in, with the terms in `cost_note`.
+- Playable races: F175, filed with `aliens-unlimited`.
+
+The import filed two more, F213 (a rolled A.R. or Horror Factor) and F228 (a
+skill taken once per type).
+
+## What was not imported
+
+- **HU2's creation and construction rules** (ruling 1): the planet creation
+  steps and Planet Magic Levels (22-27), the back-street bionics tables, repair
+  and optional robot construction (134-136, 141-143), and spacecraft built from
+  priced parts (167-182). The 20 standard designs are in.
+- **The 16 skill programs** (191-200, ruling 3).
+- **Percentage prices as rules** (144-148): the items are rows, but nothing
+  works out a price from the weapon it is bought for.
+- **The held Riathenors row** (ruling 2) is kept as it was, beside the four new
+  types.
+- **Items held by name with the same figures**: the two bionic climbing systems
+  (137-138) and the kisentite knife (86). The eight held skills are in *Held
+  skills this book reprints*, and the six super abilities (219-223) are held
+  from Powers Unlimited Three.
+- **Rules no table holds**: Planet-Fall and environments (17-22), travel, damage
+  and crash tables (153-166), Cyberjacking and Lightning Rider (205-210), space
+  survival, zero gravity and space combat (211-218), and the Kisentite M.D.
+  conversion (65).
+- **Lore**: the setting, the time-line, the worlds and the Gallery of Rogues.
 
 ## Figures the book prints two ways
 
@@ -397,6 +428,20 @@ Facts for a later ruling; what was stored is named for each.
   second drive. The printed factor is stored.
 - **Marauder's turrets** (188): 17 armored turrets are printed against 34
   weapons; the Gladiator's 32 match its 32. Both are stored as printed.
+- **Battleship armor on the last four** (176, 188-190): the Gigantor, Leviathan,
+  Eviscerator and Metropolis print A.R. 17 too, against the table's 16. The
+  entry's 17 is stored for the craft, the entry's own 16 for the turrets.
+- **Spike's heavy armor** (176, 189): the armor table gives A.R. 15, the entry
+  A.R. 16. The entry's 16 is stored.
+- **Gigantor and Spike S.D.C.** (188-189): the totals, 180,000 and 2,500, do not
+  say whether they include the armor (80,000 and 2,000), as the other entries
+  do. The printed totals are stored, read as including it.
+- **Eviscerator's turrets** (189): 152 armored turrets are printed against 26
+  weapons; the Leviathan's 152 match its 152. Both are stored as printed.
+- **Metropolis diameter** (190): 100,000 feet, glossed as 18.9 miles or 30.2 km;
+  100,000 feet is 30.5 km. The three are stored as printed.
+- **Metropolis crew** (190): a crew of 1,000 against 525,000 crew quarters. Both
+  are stored as printed, and `passengers` is NULL because no figure is given.
 
 ## Held bionics this book reprints
 
@@ -449,7 +494,8 @@ and already tagged `heroes-unlimited`.
   skill counts of two programs.
 - No figure of a held row was compared, the skills above excepted; names only.
 - Equipment names come from the cache text, not renders.
-- `source-coverage.mjs --remote` was not run: no row cites the book.
+- `source-coverage.mjs --remote` was not run by the survey: no row cited the
+  book then.
 
 ## Ledger
 
@@ -471,3 +517,4 @@ and already tagged `heroes-unlimited`.
 | 2026-12-26 | `pal/data/aliens-unlimited-galaxy-guide-computers` | `~911-aliens-unlimited-galaxy-guide-computers.sql`: 34 `gear` rows, `heroes-unlimited`, S.D.C., read off renders of printed 150-153, which takes the book to 178: two gas mini-missiles, five missile cases, four launchers, the satellite uplink and the Reality Enforcing System, five pieces of virtual reality gear, four VR filters, the hacking computer, and 11 miscellaneous rows (network access, climbing gloves and boots, gravity systems, reference library, communicator, quiet boots). An item priced by grade or option is one row at the low price with the rest in `cost_note`; the VR filters are four rows because A.R. and S.D.C. change. A second reader's one correction, the VR gear and a Cyberjack's bonuses, is in. Completes the equipment chapter. No new gap: `BOOK-INGEST-AUDIT` F160 (priced options) and F168 (bonuses an item gives) cover the prose. Applied `--remote` before the merge. |
 | 2026-12-26 | `pal/data/aliens-unlimited-galaxy-guide-ships-a` | `~927-aliens-unlimited-galaxy-guide-ships-a.sql`: 7 `vehicles` rows of class `ship` with 3 `vehicle_locations` and 12 `vehicle_weapons`, `heroes-unlimited`, S.D.C., read off renders of printed 183-186, which takes the book to 13 vehicles: the Flitter and Atlantis shuttles, the Insurgent attack shuttle, and the Warshrike, Cavalier, Dragon and Barbarian interceptors. Space speed is in `speed_air`, as `~684` stores it. Weapon damage and range are the book's ratings for one weapon (174-175), not multiplied for a fire-linked group; missile damage is NULL because it varies with the missile. A cost range stores its low end. The Barbarian's pinpoint shields (177) were read off the text layer only. The next batch starts at the Peon (186). No new gap: `BOOK-INGEST-AUDIT` F177 (a turret's own A.R.) and F188 (handling bonuses) cover the prose. Applied `--remote` before the merge. |
 | 2026-12-26 | `pal/data/aliens-unlimited-galaxy-guide-ships-b` | `~929-aliens-unlimited-galaxy-guide-ships-b.sql`: 6 `vehicles` rows of class `ship` with 4 `vehicle_locations` and 9 `vehicle_weapons`, `heroes-unlimited`, S.D.C., read off renders of printed 186-188, which takes the book to 19 vehicles: the Peon, Roundabout and Samson cargo transports, the Xanadu liner, and the Gladiator and Marauder destroyers. Stored as `~927` stores its seven: space speed in `speed_air`, weapon damage and range for one weapon or battery (174-175), missile damage NULL, the low end of a cost range. The next batch starts at the Gigantor (188). No new gap: `BOOK-INGEST-AUDIT` F177 (a turret's own A.R.) and F188 (handling bonuses) cover the prose. Applied `--remote` before the merge. |
+| 2026-12-26 | `pal/data/aliens-unlimited-galaxy-guide-ships-c` | `~930-aliens-unlimited-galaxy-guide-ships-c.sql`: 7 `vehicles` rows with 6 `vehicle_locations` and 19 `vehicle_weapons`, `heroes-unlimited`, S.D.C., read off renders of printed 188-190, which takes the book to 26 vehicles: the Gigantor destroyer, the Leviathan and Eviscerator battleships and the Horde deployer (class `ship`), and the Spike satellite and the Outland and Metropolis stations (class `other`, as the held Tangent station is). Stored as `~927` and `~929` store theirs. The drive bonuses cited to 156 were read off the cache text only. Completes the 20 spacecraft and the import. New gaps, both the survey's own: `BOOK-INGEST-AUDIT` F256 (HU2 skill programs) and F257 (a spacecraft built from priced parts); F177 (a turret's own A.R.) and F188 (handling bonuses) cover the prose. Applied `--remote` before the merge. |
