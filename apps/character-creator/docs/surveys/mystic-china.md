@@ -725,7 +725,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-4-7` | `~886`: 25 `spells` rows, levels 4-7 (79-86), 49 of this book's 86; catalog `spells` citing this book 24 to 49; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-8-11` | `~893`: 21 `spells` rows, levels 8-11 (86-93), 70 of this book's 86; catalog `spells` citing this book 49 to 70; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-12-15` | `~899`: 16 `spells` rows, levels 12-15 (93-98), the last of this book's 86; catalog `spells` citing this book 70 to 86; applied `--remote` before the merge; no finding filed, F230 extended |
-| 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~900`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
+| 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~905`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
 
 ### What remains
 

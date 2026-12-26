@@ -4,7 +4,7 @@
 -- One-off data script, run once per environment. NOT a migration - it adds
 -- rows, not schema.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~900-mystic-china-mudra-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~905-mystic-china-mudra-a.sql
 --
 -- Written by scripts/rows-sql.mjs from 1 worker file(s). Every value is
 -- printable ASCII and every row cites its book. Rows are keyed on their
@@ -34,4 +34,4 @@ SELECT 'all 16 spells rows are in' AS assertion, count(*) AS got, 16 AS want
   FROM spells WHERE name IN ('Mudra: Tranquility and Collection', 'Mudra: Fearlessness & Banishment of Fear', 'Mudra: Appeasement', 'Mudra: Ceremony of Unction', 'Mudra: First Mudra of Unmoving', 'Mudra: Second Mudra of Unmoving', 'Mudra: Third Mudra of Unmoving', 'Mudra: Fourth Mudra of Unmoving', 'Mudra: Fifth Mudra of Unmoving', 'Mudra: Thousandth Mudra of Unmoving', 'Mudra: Silent Contemplation', 'Mudra: Deflection of Negative Chi', 'Mudra: Deflection of Positive Chi', 'Mudra: Protection from Magic', 'Mudra: Reflection of the Dragon''s Gaze', 'Mudra: Quenches Hellfire') AND source_book IS NOT NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~900-mystic-china-mudra-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~905-mystic-china-mudra-a.sql');

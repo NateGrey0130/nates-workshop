@@ -10220,7 +10220,7 @@ Contrivance. `apps/character-creator/db/~899-mystic-china-chi-spells-12-15.sql`
 writes them the same way.
 
 The mudra (printed 103-112) go further: they cost Chi and no P.P.E. at all. The
-first 16, in `apps/character-creator/db/~900-mystic-china-mudra-a.sql`, cost 0 to
+first 16, in `apps/character-creator/db/~905-mystic-china-mudra-a.sql`, cost 0 to
 20 Chi and are stored at 0 P.P.E. with the Chi first in the description, so using
 one takes nothing from either pool.
 
