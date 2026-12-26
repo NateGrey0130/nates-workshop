@@ -9126,6 +9126,11 @@ and Pao Chih at 11.
 Hsing-I's +5 S.D.C. at level 6 and Shan Tung's +10 Chi at 8 as notes, because
 a level entry's pools are not read.
 
+**Also on a class, 2026-12-26.** Mystic China's Demon Hunter (printed 42) doubles
+its existing Chi at level 12 and takes no form, so the doubling is text in
+`apps/character-creator/db/add-ns-demon-hunter-class.sql`. A key on a form's
+level entry would not reach it; a class's `bonuses.at_level` would need one too.
+
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
 Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
@@ -10655,6 +10660,13 @@ with such a bonus were not counted.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, the player adds 5% to ten skills by hand.
 
+**A second class, 2026-12-26.** Mystic China's Demon Hunter (printed 42) has ten
+secondary skills and no related ones, with a bonus that differs by category: +5%
+to game and swindler skills, +10% to physical skills and to languages. It is a
+note in `apps/character-creator/db/add-ns-demon-hunter-class.sql`. The flat
+`secondary_skills.bonus` proposed above would not hold it; a bonus by category
+would.
+
 ### F245 - medium - the Bio-E step does not know what a construct is grown with, so Host Armor and War Mounts are refused enhancements the book lets them buy
 
 Splicers grows every Host Armor and War Mount with Advanced Eyes and Advanced
@@ -11124,3 +11136,31 @@ and the pages were read in part, off the cache text.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, a player who designs a ship keeps it on paper, or
 buys a standard design from the Codex.
+
+### F258 - low - a later related-skill pick cannot be limited to one category, so the Chun Tzu's five W.P. picks can be spent on any related skill
+
+Mystic China (printed 36) gives the Chun Tzu one new W.P. at each of levels 3, 6,
+9, 12 and 15, and one new related skill of any kind at 4, 7, 10 and 13. Both are
+steps of `skills.occ_related_skills.schedule` in
+`apps/character-creator/db/add-ns-chun-tzu-class.sql`. `skillGrantsFor` in
+`apps/character-creator/js/leveling.js` gives every step the class's whole
+category list, so the W.P. picks take any related skill. The limit is in the
+note only.
+
+Run 2026-12-26 on that class: its level 3 grant carries all 19 category entries and
+admits Cook. With `categories: ["Weapon Proficiencies"]` written on the step the
+result is the same, and the parser gives no error and no warning, so an author
+who tries it is not told that it does nothing. `minimums` (`F6`) does not cover
+this: a floor counts the picks as a whole and ties none of them to a level.
+
+**Proposal:** an optional `categories` on a schedule step, validated as the
+class's own list is, which `skillGrantsFor` uses in place of that list, keeping
+the class's bonus for the category. The least of it is a warning for a key on a
+step that nothing reads. **Posture:** documentation only; no schema, no data,
+no code, no new gate. **Evidence:** the page, the parser and `skillGrantsFor`,
+read and run 2026-12-26; the level-up page itself was not driven. How many
+other classes print such a pick was **not counted**.
+
+**Confidence:** high on the mechanism; low on how many classes need it.
+**Ongoing cost:** while declined, the player or G.M. holds the Chun Tzu to its
+W.P. picks from the note.
