@@ -4,7 +4,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local apps/character-creator/db/~897-nightbane-glass-darkly-npcs-a.sql
+--   node scripts/d1-apply.mjs --local apps/character-creator/db/~898-nightbane-glass-darkly-npcs-a.sql
 --
 -- Written by scripts/bestiary-sql.mjs from 1 worker file(s). Every
 -- creature row passes creatureFormulaGaps, every value is printable ASCII,
@@ -33,4 +33,4 @@ SELECT 'and the notables 0' AS assertion, count(*) AS got, 0 AS want
   FROM stat_attacks WHERE owner_kind = 'notable_npc' AND owner_slug IN ('angelica-lawrence', 'john-blake', 'countess-erzebet-bathory', 'elisas-revenant', 'mike-brown', 'gregg-brown');
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~897-nightbane-glass-darkly-npcs-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~898-nightbane-glass-darkly-npcs-a.sql');
