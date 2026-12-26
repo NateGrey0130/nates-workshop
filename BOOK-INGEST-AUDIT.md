@@ -10233,6 +10233,11 @@ Chi Cache seals some of his own in a packet, with Negative Chi on top for its
 Contrivance. `apps/character-creator/db/~899-mystic-china-chi-spells-12-15.sql`
 writes them the same way.
 
+The mudra (printed 103-112) go further: they cost Chi and no P.P.E. at all. The
+first 16, in `apps/character-creator/db/~905-mystic-china-mudra-a.sql`, cost 0 to
+20 Chi and are stored at 0 P.P.E. with the Chi first in the description, so using
+one takes nothing from either pool.
+
 `spells` has `ppe` and `ppe_note` and no Chi cost, so
 `apps/character-creator/db/~867-mystic-china-chi-spells-1-3.sql` writes the Chi in
 the description (Nate, 2026-12-20). A character can hold a Chi pool
@@ -10509,3 +10514,30 @@ not run with a fixture.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while declined, a G.M. who
 uses the caps works them out by hand.
+
+### F240 - low - source-coverage counts every spell of level 0 and 0 P.P.E. as a stub, so finished circles, curses and mudra read as owed work
+
+The `spell stubs` line of `scripts/source-coverage.mjs` counts imported `spells`
+rows with `level = 0 AND ppe = 0`, and reads nothing else. That is the shape a
+class import leaves behind, and it is also the finished shape of a power whose
+book prints neither a level nor a fixed P.P.E. cost.
+
+Production held 58 such rows on 2026-12-25 (`--remote`), before the mudra. 57 have
+both a description and a `ppe_note`: 24 are `Demonic Curse:` rows, 13 are
+`Circle:` rows, and the rest are others like them. One, Open Rift, has neither
+and is a real stub. The first 16 Mystic China mudra cost Chi alone, so they are
+stored at level 0 and 0 P.P.E. and take the line to 74; this book's other 19 will
+take it further.
+
+The `skill stubs` line beside it already asks for a missing note and missing
+bonuses, for this reason, and its comment says so.
+
+**Proposal:** add `AND (description IS NULL OR trim(description) = '')` to the
+`spell stubs` query and say so in its label. By the figures above it would print 1.
+`psionic stubs` reads `isp = 0` alone and may have the same fault; its 3 rows were
+not looked at. **Posture:** a report's count; no schema, no data, no gate.
+**Evidence:** the query, read, and the counts, run `--remote` 2026-12-25; the
+changed query was not run.
+
+**Confidence:** high. **Ongoing cost:** while declined, the one real stub is hidden
+among finished rows, and each mudra batch raises the number.
