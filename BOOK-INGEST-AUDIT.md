@@ -10727,6 +10727,14 @@ purchases; the step sells one point of P.S., or 5 mph, a level. So the key this
 finding proposes has to cover an amount as well as another copy. The rows are in
 `apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`.
 
+**Extended 2026-12-26 by the limb, leg, flight and tail batch (printed 89-95).** 15 of
+its 26 rows have a `step_cost`. Most are another copy: a pair of arms, a pair of
+hands or feet, a single hand, a finger, a tail. Stabbing Tendrils is the worst case:
+it is sold by the finger, so `replay` turns down two at creation and two at one later
+level, and one hand of five takes five levels. The wings' and thrusters' speed is an
+amount, as printed 86's is. The rows are in
+`apps/character-creator/db/~926-splicers-bio-e-limbs-legs-flight-tail.sql`.
+
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
 
@@ -10856,6 +10864,16 @@ this shape, and two others are near it:
 The rows are in `apps/character-creator/db/~924-splicers-bio-e-anatomical.sql`,
 read against `price` and `deriveConstruct`.
 
+**Extended 2026-12-26 by the limb, leg, flight and tail batch (printed 89-91).** Six more
+rows have no `effects` for this reason. Multiple Pairs of legs gives two pairs first
+and one pair a step, so its speed is one figure and then another. Elongated Arms,
+Armored Skin, Pincers or Scythes and Stabbing Tendrils give a bonus that the book does
+not say adds up when a second pair, hand or finger is bought. `step_effects` would
+hold those five. It would not hold Tentacles, whose extra attack comes with every
+second pair. The rows are in
+`apps/character-creator/db/~926-splicers-bio-e-limbs-legs-flight-tail.sql`, read
+against `deriveConstruct`.
+
 **Confidence:** high on the mechanism; low on whether two items are worth it.
 **Ongoing cost:** while open, a player reads the field's M.D.C. off its
 description and stops at 300 by hand.
@@ -10929,3 +10947,36 @@ Psychic Surgery alone, 2026-12-26: 5 spent, no finding. The wizard was not opene
 
 **Confidence:** high on the mechanism; low on whether one power is worth a key.
 **Ongoing cost:** while open, a player reads the rule off the class page.
+
+### F254 - low - a Bio-E item's maximum is its own, so a construct can hold more extra limbs or tails than Splicers allows
+
+Splicers (printed 89) gives extra humanoid arms, insect limbs and tentacles one
+shared allowance: two pairs of arms, four of insect limbs or eight of tentacles,
+where a pair of arms uses as much as two pairs of insect limbs or four of
+tentacles. It also (printed 94-95) allows up to three tails only if all are
+Prehensile Tails; a Combat, Stinger or Whip Tail is the armor's only tail. A
+`bio_e_items` row has a `cap` on itself and no way to name another row, and
+`price` and `allowed` in `apps/character-creator/js/bio-e.js` read nothing else.
+Both of these were accepted for a Host Armor:
+
+- two pairs of arms, four of insect limbs and eight of tentacles together, three
+  times the allowance;
+- three Prehensile Tails grown into a Combat, a Stinger and a Whip Tail, and a new
+  Prehensile Tail bought after a Combat Tail.
+
+The rows are in
+`apps/character-creator/db/~926-splicers-bio-e-limbs-legs-flight-tail.sql`, and
+each states the limit in its description. The create validator judges with the
+same function, so the server accepts them too.
+
+**Proposal:** a shared limit per row, a pool's name and the share of it one purchase
+uses, which `allowed` adds up over the items held. Arms would use 4 of 8, insect
+limbs 2 and tentacles 1; a Prehensile Tail 1 of 3 and the other tails all 3. Survey
+the later Bio-E batches first: the weapons have maximums of their own.
+**Posture:** a schema column, a code change and one data script; new refusals, for
+purchases the book bars.
+**Evidence:** `replay` run on the rows with a `host-armor` pool, 2026-12-26; the
+wizard was not opened.
+
+**Confidence:** high on the mechanism; the shape needs a choice.
+**Ongoing cost:** while open, a player keeps to both limits by hand.
