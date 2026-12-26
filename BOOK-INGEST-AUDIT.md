@@ -10541,3 +10541,26 @@ changed query was not run.
 
 **Confidence:** high. **Ongoing cost:** while declined, the one real stub is hidden
 among finished rows, and each mudra batch raises the number.
+
+### F241 - low - a class cannot halve an attribute, so a new Scarecrow keeps the full P.B. his book cuts in two
+
+Splicers' Scarecrow loses half his P.B. (printed 160). A class's `bonuses`
+adds flat numbers and dice and can set a floor with `attribute_minimums`;
+`validateBonuses` in `apps/character-creator/js/parser.js` knows no group that
+multiplies. `apps/character-creator/db/add-splicers-scarecrow-class.sql` therefore
+puts the cut in a special ability and tells the player to halve P.B. by hand.
+
+It is not the first: `apps/character-creator/db/add-bio-freak-class.sql` says its
+halved P.B. is "not applied by the sheet". `F234` is the same gap for a Morphus
+result, which has its own bonus code.
+
+**Proposal:** none to build now. If wanted, an `attribute_multipliers` map beside
+`attribute_minimums`, applied to the rolled value. Whether it comes before or
+after the class's other bonuses to that attribute would need a ruling.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the validator and the two scripts, read 2026-12-26; the wizard was
+not opened, and the other classes were not counted.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a player who misses the ability keeps a P.B.
+twice what the book gives him.
