@@ -10766,6 +10766,9 @@ Ghost have no hit points or S.D.C., and usually no P.P.E. `creatures` holds
 `apps/character-creator/db/~923-mystic-china-creatures-a.sql` puts the Chi in
 `pools_note`, as dice where the book prints dice. The copy carries that into its
 notes as printed: the G.M. rolls it and keeps count by hand.
+`apps/character-creator/db/~925-mystic-china-creatures-b.sql` does the same for
+five more. Three of them, the Typical Infernal, Horned Usher and Demon Overlord,
+are made of Negative Chi and buy S.D.C. or hit points with it.
 
 **Proposal:** none to build now. If wanted, a `chi` formula column on
 `creatures`, rolled with the other pools and written to `chi_max` and
