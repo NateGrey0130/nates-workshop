@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); the five katas printed inside its forms, classes, ancient weapons and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 48, vehicles 3
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 86, vehicles 3
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -633,6 +633,35 @@ later ruling:
 | Standard Pistol Ammunition | 29 | $0.20 a bullet, $20 per 100 | HU and Nightbane: $12 to $32 per 100, by caliber |
 | Standard Rifle Ammunition | 29 | $0.40 a bullet, $40 per 100 | HU and Nightbane: $40 (5.56mm), $48 (7.62mm) per 100 |
 
+**In since 2026-12-26 (`~921`):** 38 gear rows from 23 of the 31 headed entries
+of printed 30-35, each figure read off renders. A variant with its own damage or
+price has its own row. The cost is the low end of a printed range, and the whole
+range is in `cost_note`. The other eight entries are held by rows this system
+reaches, so the 2026-12-20 count of 28 ancient-weapon gaps was too high: the
+Ninjas & Superspies core import came after it. The held rows and their figures,
+the differing ones for a later ruling:
+
+| item | printed | Mystic China | the held row |
+|---|---|---|---|
+| Da Kan Dau (Short Sword) | 31 | $130 each | N&S p.145, Butterfly Knives: $130 each, 1D6+1; no difference |
+| Gen (Sai) | 31-32 | $50 to $200 a pair; 1D6 a thrust, 1D4 for a pommel side strike | HU p.195, Jitte or Sai: $50 a pair, 1D6 |
+| Gieh Bian (Whip) | 32 | $175 to $500; 2D8 or 4D4 | N&S p.146, Steel Whip: $400, 2D6 |
+| Mei Far Chen (Blowpipe) | 32 | $15 to $50; one point plus poison; 20 ft | HU p.195, Blow Gun: $45, no damage of its own, 50 ft |
+| Shan Gieh Kun (Nunchuk) | 33 | $150; 2D4+2 | HU p.196, Sa Tjat Koen: $150, 1D10 |
+| Lo Han Chain (Throwing) | 34 | under $10; 1D4 | N&S p.145, Coins (sharpened): the coin's value plus $3, 1D4 |
+| Shao Tzu (Flail) | 34 | $100 to $200; 2D6 | HU p.193-194, Flail: $355, 2-12 |
+| Shi-Zi Jen (Sword) | 34 | $250 to $15,000; 2D6, 3D6 for the highest quality | N&S p.145, Lion Head Sword: $250 to $15,000, 2D6 to 3D6; no difference |
+
+Two places the book is at odds with itself or silent, recorded for a later
+ruling; each row says so:
+
+- **Mao Chiang (31)** prints no damage, so its column is empty. The Chiang, which
+  it is otherwise the same as, does 2D6.
+- **Chiang Zhu (31)** prints $500, though its own text calls it incredibly cheap.
+  The row takes the $500.
+
+Pi Bian of tendons (33) is stored at $235: the printed $60 plus the printed $175.
+
 ### False gaps and false matches
 
 | book prints | catalog holds | action |
@@ -657,12 +686,12 @@ later ruling:
 | Browning High Power 9 mm | Browning GP 35 (HU) | reuse, the same pistol |
 | Colt .45 Automatic Pistol (Used) | .45 Colt (HU, 4D6) | **not** the same: the render prints 2D6; new row (2026-12-26) |
 | Gen (Sai) / Mei Far Chen (Blowpipe) | Jitte or Sai / Blow Gun (HU) | reuse |
-| Shao Tzu (Flail) | Flail (HU) | reuse candidate |
+| Shao Tzu (Flail) | Flail (HU) | reuse (2026-12-26) |
 | Fake Civilian I.D. / Fake Wound Capsules | Fake Identification (Psyscape, Rifts-tagged) / Fake Wounding (N&S) | the I.D. has a new row; the capsules reuse the N&S row (2026-12-26) |
 | Compact Car / Luxury Car / Four-Wheel Drive / Quarter Ton Truck / Motorbike / airplanes / Private Jet | Compact / Luxury Sedan / Jeep / .25 Ton Truck / Motorcycle - Light/Medium / Single and Twin Engine / Small Jet (HU) | reuse |
 | Utility Van | Mini Van or Full-Size Van (HU) | reuse; pick one |
 | Street Bicycle / Rowboat / Sailboat or Yacht | Rifts-tagged gear rows (RUE, Underseas) | **not reachable** from this system, so still a gap (2026-12-26) |
-| Shan Gieh Kun (2D4+2) | Nunchaku (HU 1D8) | **not** the same: a three-section staff; new row |
+| Shan Gieh Kun (2D4+2) | Nunchaku (HU 1D8); Sa Tjat Koen (HU 1D10) | **not** the Nunchaku but a three-section staff, which is Sa Tjat Koen: reuse (corrected 2026-12-26 from a new row) |
 | Jiu Long Bar (3D6+1) | Trident (HU 1D8) | new row |
 | Liang Hsiung Kung Fu (Demon Combat) | `Hand to Hand: Demon Combat` (Lemuria) | **not** the same form; new row |
 | Fox Spirit (R.C.C.) | Fox Spirit creature (China 1, M.D.C.) | Rifts counterpart; new class |
@@ -798,6 +827,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~908`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
 | 2026-12-26 | `pal/data/mystic-china-gear-equipment-vehicles` | `~914`: 29 `gear` rows, the documents, outfits, two clothing gimmicks, electronics and equipment of printed 26-28; `~912`: 3 `vehicles` rows, Mountain Bicycle, Junk or Small Cargo Ship and Cargo Aircraft (28); catalog `gear` citing this book 0 to 29 and `vehicles` 0 to 3; both applied `--remote` before the merge; no finding filed |
 | 2026-12-26 | `pal/data/mystic-china-gear-modern-weapons` | `~915`: 19 `gear` rows, 17 modern guns and 2 ammunition entries of printed 29; catalog `gear` citing this book 29 to 48; applied `--remote` before the merge; no finding filed |
+| 2026-12-26 | `pal/data/mystic-china-gear-ancient-weapons` | `~921`: 38 `gear` rows, 23 of the 31 weapons of ancient China (30-35), the other eight being held; catalog `gear` citing this book 48 to 86; applied `--remote` before the merge; no finding filed |
 
 ### What remains
 
