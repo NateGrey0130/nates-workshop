@@ -529,10 +529,10 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 27. **A kind of class that must be paid for in P.P.E.** The Genius's seven
     abilities (p.55-59) grant skills, so each is a variant, and nothing ties the
     variant to its price. Filed as `BOOK-INGEST-AUDIT.md` `F247`.
-28. **A class with no psychic powers is offered the Rifts psionics roll.** The
-    shipped Arcanist and Natural / Genius do not state `psionics_allowed:
-    false`, and nor do the Educational Levels. Filed as
-    `BOOK-INGEST-AUDIT.md` `F249`.
+28. **A class with no psychic powers is offered the Rifts psionics roll.** Filed
+    as `BOOK-INGEST-AUDIT.md` `F249`, still open: since 2026-12-26 the Arcanist
+    and the Natural / Genius state `psionics_allowed: false`, but an Educational
+    Level by itself still rolls.
 29. **P.P.E. gained after creation.** The Psi-Mechanic (p.69) builds devices
     with P.P.E. from each new level, and the Latent (p.53-54) buys from level 3;
     `ppe_purchases` spends at creation only. Filed as `BOOK-INGEST-AUDIT.md`
@@ -611,6 +611,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-65-69` | printed 65-69, the sixth and seventh of the nine P.C.C.s. `add-bts-physical-psychic-class.sql` (p.65-66, 20 powers on its price list) and `add-bts-psi-mechanic-class.sql` (p.67-69, 16), both `category: rcc`. Several prices differ between the two lists and each is stored as its own page has it. Kept as prose: that a Psi-Mechanic's power works only through its device, who else can use one, the building P.P.E. from level 2 (`F251`), and the +10% on physical skills (p.66) and on mechanical and electrical ones (p.69). The page prints no number of tries for a child using a device, and the row says so. Reading them showed that the shipped Latent Psychic is offered six free powers (`F252`). Classes citing this book go from 16 to 18. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-69-73` | printed 69-73, the last two of the nine P.C.C.s. `add-bts-psychic-healer-class.sql` (p.69-71, 13 powers on its price list) and `add-bts-psychic-sensitive-class.sql` (p.72-73, 21), both `category: rcc`. Kept as prose: the Healer's bio-regeneration, which prints no I.S.P. cost and so is not the catalog power; that Psychic Surgery needs Psychic Diagnosis (`F253`); that Suggestion costs a Healer 4 I.S.P. where the row holds 2 (`F204`); and the Sensitive's percentages to recognize possession and enchantment. The Sensitive's psychic save is stored as 10 closed and 15 open. Classes citing this book go from 18 to 20. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-purchases-a` | printed 53-54, the Latent Psychic again, after the P.P.E. purchase code. `fix-bts-latent-psychic-purchases.sql` replaces the class's text: half the P.P.E. is kept, a point of the rest buys 4 I.S.P., one power a level from 3 comes off the lists of p.66 and p.73, and `powers_starting: 0` ends the six free picks (`F252`). Not held: the P.P.E. price of a power picked at a level (`F251`). No rows added. Applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-purchases-b` | printed 50-52 and 55-59, the Arcanist and the Natural / Genius again. `fix-bts-arcanist-genius-no-psionics.sql` adds `psionics_allowed: false` to both, so neither is offered the Rifts psionics roll (part of `F249`). Not held: the Arcanist's 4D6 known as both spell and ritual (`F243`) and the tie between a Genius's variant and its price (`F247`). No rows added. Applied `--remote` before the merge |
 
 ### What remains
 

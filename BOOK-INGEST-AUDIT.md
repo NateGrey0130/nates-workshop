@@ -10828,6 +10828,16 @@ the classes' own markdown, 2026-12-26; the wizard was not opened.
 **Confidence:** high on the mechanism. **Ongoing cost:** while open, a player of
 either class must skip the roll by hand.
 
+**Partly taken, 2026-12-26 (branch `pal/data/beyond-the-supernatural-pcc-purchases-b`),
+for the two P.C.C.s, and the finding stays open.** Data only:
+`fix-bts-arcanist-genius-no-psionics.sql` adds `psionics_allowed: false` to the
+Arcanist and the Natural / Genius. `rollsForPsionics` run on each class's markdown
+gives true without the key and false with it, and a tier sent for either is
+ignored. The wizard was not opened.
+
+- **Still open:** an Educational Level chosen by itself still rolls. The
+  separate look the proposal asks for was not taken here.
+
 ### F250 - low - a Bio-E item's effects count the same for every step, so a Bio-Force Field's M.D.C. is not on the sheet
 
 Splicers sells the Bio-Force Field (printed 83) for 35 Bio-E, which gives 3D6x10
