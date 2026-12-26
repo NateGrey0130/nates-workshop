@@ -2,7 +2,7 @@
 --
 -- One-off data script, run once per environment. NOT a migration.
 --
---   node scripts/d1-apply.mjs --local "apps/character-creator/db/~911-nightbane-survival-guide-talents-elite-a.sql"
+--   node scripts/d1-apply.mjs --local "apps/character-creator/db/~913-nightbane-survival-guide-talents-elite-a.sql"
 --
 -- The New Elite Talents list on printed 103 names fifteen; these are the first
 -- eight in page order, A Face in the Crowd to Lend a Hand. Every row is tier
@@ -76,4 +76,4 @@ SELECT 'Abduction carries no level gate' AS assertion, count(*) AS got, 1 AS wan
   FROM talents WHERE name = 'Abduction' AND min_character_level IS NULL;
 
 -- Records this run. See db/migrations/024-data-script-runs.sql.
-INSERT INTO data_script_runs (filename) VALUES ('~911-nightbane-survival-guide-talents-elite-a.sql');
+INSERT INTO data_script_runs (filename) VALUES ('~913-nightbane-survival-guide-talents-elite-a.sql');

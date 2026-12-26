@@ -434,7 +434,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-alien` | 2 Morphus tables, printed 72-75, 25 rows (`~894`): Alien Shape II, Angelic. Morphus rows from this book 219 to 244. Applied `--remote` before the merge. F183, F225 and F234 extended. |
 | 2026-12-25 | `pal/data/nightbane-survival-guide-mor-new-pair` | the last 2 Morphus tables, printed 70-71, 36 rows (`~897`): New Appearance, New Nightbane Characteristics. Morphus rows from this book 244 to 280. Applied `--remote` before the merge. F237, F238 and F239 filed. |
 | 2026-12-26 | `pal/data/nightbane-survival-guide-talents-common` | the 7 common Talents, printed 101-103 (`~900`): Air Swim, Fire Breather, Heal Facade, Severance, Shadow Pockets, Shadow Weapon, Speed Darkling. Catalog Talents 31 to 38. Applied `--remote` before the merge. No app gap found. |
-| 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-a` | the first 8 Elite Talents, printed 103-105 (`~911`): A Face in the Crowd, Abduction, Commanding Presence, Forbidding Woods, Gorgon's Touch, Guardian Angel, Kill Switch, Lend a Hand. Catalog Talents 38 to 46. Applied `--remote` before the merge. No app gap found. |
+| 2026-12-26 | `pal/data/nightbane-survival-guide-talents-elite-a` | the first 8 Elite Talents, printed 103-105 (`~913`): A Face in the Crowd, Abduction, Commanding Presence, Forbidding Woods, Gorgon's Touch, Guardian Angel, Kill Switch, Lend a Hand. Catalog Talents 38 to 46. Applied `--remote` before the merge. No app gap found. |
 
 ### What remains
 
