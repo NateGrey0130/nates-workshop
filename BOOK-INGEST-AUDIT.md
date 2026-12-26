@@ -10740,3 +10740,29 @@ markdown, 2026-12-26; the wizard and the create endpoint were not run.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while open, the G.M.
 checks by eye that a Genius paid for the ability on the sheet.
+
+### F248 - low - a creature has no Chi pool, so a Mystic China being copied into a campaign has no Chi to spend or lose
+
+Mystic China gives every being in its bestiary a Chi or Negative Chi pool, and
+for some it is the only pool they have: the Angry Po Spirit and the Bodiless
+Ghost have no hit points or S.D.C., and usually no P.P.E. `creatures` holds
+`hp`, `sdc`, `mdc`, `ppe` and `isp`, and no Chi. A character has had
+`chi_max` and `chi_current` since migration 099, but `rollCreature` in
+`apps/character-creator/js/creature-roll.js` never rolls one, and the insert in
+`from-creature.js` under
+`functions/api/character-creator/campaigns/[id]/npcs/` names neither column. So
+`apps/character-creator/db/~923-mystic-china-creatures-a.sql` puts the Chi in
+`pools_note`, as dice where the book prints dice. The copy carries that into its
+notes as printed: the G.M. rolls it and keeps count by hand.
+
+**Proposal:** none to build now. If wanted, a `chi` formula column on
+`creatures`, rolled with the other pools and written to `chi_max` and
+`chi_current`, with a word for whether it is Positive or Negative. Decide it when
+the rest of this book's infernals are in, because they will carry it too.
+**Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the schema, the two modules and the script, read 2026-12-26; no copy
+was made in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. rolls and tracks these beings' Chi by
+hand.
