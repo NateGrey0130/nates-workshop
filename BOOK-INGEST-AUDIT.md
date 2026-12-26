@@ -10740,3 +10740,57 @@ markdown, 2026-12-26; the wizard and the create endpoint were not run.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while open, the G.M.
 checks by eye that a Genius paid for the ability on the sheet.
+
+### F248 - low - a creature has no Chi pool, so a Mystic China being copied into a campaign has no Chi to spend or lose
+
+Mystic China gives every being in its bestiary a Chi or Negative Chi pool, and
+for some it is the only pool they have: the Angry Po Spirit and the Bodiless
+Ghost have no hit points or S.D.C., and usually no P.P.E. `creatures` holds
+`hp`, `sdc`, `mdc`, `ppe` and `isp`, and no Chi. A character has had
+`chi_max` and `chi_current` since migration 099, but `rollCreature` in
+`apps/character-creator/js/creature-roll.js` never rolls one, and the insert in
+`from-creature.js` under
+`functions/api/character-creator/campaigns/[id]/npcs/` names neither column. So
+`apps/character-creator/db/~923-mystic-china-creatures-a.sql` puts the Chi in
+`pools_note`, as dice where the book prints dice. The copy carries that into its
+notes as printed: the G.M. rolls it and keeps count by hand.
+
+**Proposal:** none to build now. If wanted, a `chi` formula column on
+`creatures`, rolled with the other pools and written to `chi_max` and
+`chi_current`, with a word for whether it is Positive or Negative. Decide it when
+the rest of this book's infernals are in, because they will carry it too.
+**Posture:** documentation only; no schema, no code, no new gate.
+**Evidence:** the schema, the two modules and the script, read 2026-12-26; no copy
+was made in a browser.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, a G.M. rolls and tracks these beings' Chi by
+hand.
+
+### F249 - low - a Beyond the Supernatural class with no psychic powers is offered the Rifts random psionics roll, so an Arcanist or a Genius can come out a minor or major psychic
+
+`rollsForPsionics` in `apps/character-creator/js/psionics.js` is true for any
+class with no `psionics` block that does not state `psionics_allowed: false`,
+unless its whole game has no psionics. Beyond the Supernatural (1st edition) has
+psionics, but only as its own P.C.C.s, bought with P.P.E.; the Arcanist (printed
+50-52) and the Natural / Genius (printed 55-59) are given none. Neither
+`apps/character-creator/db/add-bts-arcanist-class.sql` nor
+`apps/character-creator/db/add-bts-natural-genius-class.sql` states the key, so
+both roll. A rolled minor tier gives them two powers and the Rifts I.S.P.
+formula, M.E. + 2D6 and 1D6 a level. The Genius still rolls with an Educational
+Level under it, and an Educational Level by itself rolls too. The Latent and the
+Nega-Psychic have a `psionics` block and the Parapsychologist states the key, so
+those three do not.
+
+**Proposal:** a `fix-` script that adds `psionics_allowed: false` to the two
+P.C.C.s. The Educational Levels need a separate look first: `combineClasses`
+carries an occupation's key onto the pair, and that must not switch off a psychic
+P.C.C. The alternative is one per-game rule beside `SYSTEMS_WITHOUT`, for a game
+that has psionics and no random roll; adding this game to `SYSTEMS_WITHOUT`
+itself is wrong, because that also takes the picks from its psychic classes.
+**Posture:** one data script, or a small code change; no schema, no new gate.
+**Evidence:** `rollsForPsionics`, `withRolledPsionics` and `combineClasses` run on
+the classes' own markdown, 2026-12-26; the wizard was not opened.
+
+**Confidence:** high on the mechanism. **Ongoing cost:** while open, a player of
+either class must skip the roll by hand.
