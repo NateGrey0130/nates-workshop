@@ -10682,6 +10682,14 @@ rows, which would let a Biotic skip Advanced Senses.
 **Evidence:** `replay` run on the five items' costs and prerequisites with a
 `host-armor` and a `war-mount` pool, 2026-12-26; the wizard was not opened.
 
+**Extended 2026-12-26 by the defense batch (printed 84).** Basic Regeneration is
+standard issue on every Host Armor and War Mount too, and sold only to Biotics,
+Gorehounds and Wing Packs. So `regeneration-enhanced` is refused to both
+("needs regeneration-basic first"), and `regeneration-super`, which needs
+Enhanced, with it. `regeneration-basic` belongs in the proposed list. The rows are
+in `apps/character-creator/db/~922-splicers-bio-e-defense.sql`; `replay` was run on
+both pools.
+
 **Confidence:** high. **Ongoing cost:** while open, a Host Armor cannot have two
 of the 23 sensory enhancements, and pays 5 Bio-E too much for three more.
 
@@ -10704,6 +10712,10 @@ blades are priced per instance as well.
 change; no new gate.
 **Evidence:** `replay` run with two Extra Eyes at level 1, refused with
 "has already grown a step at level 1", 2026-12-26; the wizard was not opened.
+
+**Extended 2026-12-26 by the defense batch (printed 83).** Increased M.D.C. is
+sold per reinforcement, up to 11, and meets the same two refusals: `replay` turns
+down two at creation, and two at one later level.
 
 **Confidence:** high on the mechanism; the shape needs a choice.
 **Ongoing cost:** while open, a player waits a level for each further pair.
@@ -10794,3 +10806,28 @@ the classes' own markdown, 2026-12-26; the wizard was not opened.
 
 **Confidence:** high on the mechanism. **Ongoing cost:** while open, a player of
 either class must skip the roll by hand.
+
+### F250 - low - a Bio-E item's effects count the same for every step, so a Bio-Force Field's M.D.C. is not on the sheet
+
+Splicers sells the Bio-Force Field (printed 83) for 35 Bio-E, which gives 3D6x10
+M.D.C., and then 20 M.D.C. more for every 5 Bio-E, to a total of 300.
+`deriveConstruct` in `apps/character-creator/js/bio-e.js` adds an item's
+`effects` once per step held, so a row cannot say that its first purchase gives
+one thing and each later one another. With the dice stored, one step more showed
+3D6x10 twice. `cap` counts steps, so it cannot hold a limit on a rolled total
+either. The row in `apps/character-creator/db/~922-splicers-bio-e-defense.sql`
+therefore has no `effects` and no `cap`, and its description carries the figures:
+the construct's statistics do not show the field, and the builder never stops
+selling steps.
+
+**Proposal:** a `step_effects` key inside `effects`, which `deriveConstruct`
+counts for every step after the first while the rest counts once. The 300 stays
+prose, because the app does not store what the dice came up. Survey the later
+Bio-E batches first: this is the only such item in the 42 rows held.
+**Posture:** a code change and one data script; no schema, no new gate.
+**Evidence:** `replay` and `deriveConstruct` run on the row as shipped and on a
+copy with the dice stored, 2026-12-26; the wizard was not opened.
+
+**Confidence:** high on the mechanism; low on whether one item is worth it.
+**Ongoing cost:** while open, a player reads the field's M.D.C. off its
+description and stops at 300 by hand.
