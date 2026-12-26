@@ -1,8 +1,8 @@
 # Aliens Unlimited Galaxy Guide — survey
 
-**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases), and the FAR, Krakyt, Mogomian and TGE gear (43-45, 50-52, 58-59, 78-81, 2026-12-25: 23 rows), and the TGE taser, Toke Tuul and TMC gear (83, 87, 95-100, 2026-12-25: 35 rows), and the organisation robots and vehicles (82-83, 86-87, 101-106, 2026-12-25: 5 rows); the rest of the extraction plan follows. (surveyed 2026-12-20)
+**Status:** `importing` — the six races (printed 36, 50, 63, 71-72, 84-86, 107-109) and the three dinosaurs of Jerrick 7 (54-57) are in the repo (2026-12-23), with the Riathenor Warrior and the Heretshi (109-120, 2026-12-24) and the Dagotte, Kilm'aktro, Asteropids and Bontu (120-126, 2026-12-24) and the Gari-Goma, Gammorites, Gorgons and Void Whales (126-133, 2026-12-24), which completes the 19 stat blocks, and the eight spells (209, 224, 2026-12-24), and the skills (201-204, 2026-12-25: 25 new rows, 3 held ones given Heroes Unlimited bases), and the FAR, Krakyt, Mogomian and TGE gear (43-45, 50-52, 58-59, 78-81, 2026-12-25: 23 rows), and the TGE taser, Toke Tuul and TMC gear (83, 87, 95-100, 2026-12-25: 35 rows), and the organisation robots and vehicles (82-83, 86-87, 101-106, 2026-12-25: 5 rows), and the bionic and robot systems, the robotics kits and the Mass Market Humanoid Robot (137-141, 2026-12-25: 28 rows); the rest of the extraction plan follows. (surveyed 2026-12-20)
 
-**Rows citing this book:** gear 58, vehicles 5, skills 25, skill_system_bases 3, spells 8, creatures 19
+**Rows citing this book:** gear 85, vehicles 6, skills 25, skill_system_bases 3, spells 8, creatures 19
 
 Slug `aliens-unlimited-galaxy-guide`. Cached from
 `Aliens Unlimited - Galaxy Guide_text.pdf`, 226 PDF pages, **text layer**.
@@ -363,6 +363,24 @@ Facts for a later ruling; what was stored is named for each.
 - **TMC Armored Hover Car thrusters** (104-106): six are listed, but the
   effects of losing them are printed for three, as on the hovercycle. Both are
   in the location's note.
+- **Bionic zero-gravity maneuvering system** (137-138): 95,000 credits on the
+  cyborg's own power, the weakest version, but 75,000 for super-solar. The
+  robot version (140) runs 40,000, 75,000 and 350,000 in order. 75,000 is
+  stored as the low end, with all three in `cost_note`.
+
+## Held bionics this book reprints
+
+Read `--remote`, 2026-12-25; the held rows are Rifts, from the Bionics
+Sourcebook, and none was changed. Facts for a later ruling.
+
+| this book | printed | held row | what was done |
+|---|---|---|---|
+| Bionic Climbing System, chemical and mechanical | 137-138 | the two rows of that name (p.86), 125,000 and 75,000, same prices and bonuses | not added |
+| Bionic Jet Pack: 250,000 / 375,000 / 600,000, 75 mph to Mach 1, +3 to dodge | 137 | Bionic Jet Pack (p.87): 250,000 / 450,000 / 1.2 million, 200 mph, +1 to dodge | new row, Galactic Bionic Jet Pack |
+| Data Plug, or headjack: 14,000 | 138 | Advanced Bionic Headjack (p.85): 24,000, with a conventional one at 8,400 | new row, Data Plug (Headjack) |
+| Built-in hacking computer: 650,000 to 800,000 | 138 | Hacking Computer (p.87): 195,000 | new row, Built-in Hacking Computer |
+
+The held climbing systems stay tagged `rifts` only.
 
 ## Held skills this book reprints
 
@@ -408,3 +426,4 @@ and already tagged `heroes-unlimited`.
 | 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-org-gear-a` | `~868-aliens-unlimited-galaxy-guide-org-gear-a.sql`: 23 `gear` rows, `heroes-unlimited`, S.D.C., read off renders: 7 FAR (printed 43-45), 5 Krakyt (50-52), 2 Mogomian (58-59: Florasteel, and the Robian elixir under its printed name, Mogane Healer) and 9 TGE (78-81), which are four armors, the two Targesspa suits and their three built-in weapons. Two are beyond the inventory above: the Krakyt wing pack and environmental battle armor. Where the book prints a range the low end is stored and the range is in `cost_note` or `description`. The TGE Class One robot and its taser (82-83) wait for the later batches. No new gap: `BOOK-INGEST-AUDIT` F160 (priced options), F161 (mobility penalties), F168 (bonuses a worn suit gives) and F171 (S.D.C. by location) cover the prose. Applied `--remote` before the merge. |
 | 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-org-gear-b` | `~888-aliens-unlimited-galaxy-guide-org-gear-b.sql`: 35 `gear` rows, `heroes-unlimited`, S.D.C., read off renders of printed 83, 87 and 95-100, which takes the book to 58: the TGE Class One robot's taser, 4 built-in weapons of the Toke Tuul robot (Tully Guard) and 30 TMC rows (11 hand weapons, 5 handcuffs, 6 devices, the helmet, 5 suits and the power armor's 2 built-in weapons). `cost` is the TMC officer price with the open market multiple in `cost_note`; the Particle Beam Rifle, which is not for purchase, has its black market price, and the Heavy Assault Armor and power armor their full price. The kisentite knife (86) is not added: production holds it as Kisentite Knives (Aliens Unlimited p.175), same 2D6. The three robots, the Robot Assault Trooper's weapons and the two vehicles (82-106) wait for the later batches. No new gap: `BOOK-INGEST-AUDIT` F160, F161, F168 and F171 cover the prose. Applied `--remote` before the merge. |
 | 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-org-robots` | `~895-aliens-unlimited-galaxy-guide-org-robots.sql`: 5 `vehicles` rows with 27 `vehicle_locations` and 17 `vehicle_weapons`, `heroes-unlimited`, S.D.C., read off renders of printed 82-83, 86-87 and 101-106 (the hover car's block ends on 106): the TGE Class One Security Robot, the Toke Tuul Robot Guard and the TMC Robot Assault Trooper (class `drone`, as ruled for `aliens-unlimited`), and the TMC Comet Hovercycle and Armored Hover Car. Completes the organisation chapters' machines; the 20 spacecraft wait for their batch. No new gap: `BOOK-INGEST-AUDIT` F173 (a robot's attributes, attacks and bonuses), F188 (handling bonuses) and F160 (priced options) cover the prose. Applied `--remote` before the merge. |
+| 2026-12-25 | `pal/data/aliens-unlimited-galaxy-guide-bionics` | `~903-aliens-unlimited-galaxy-guide-bionics.sql`: 27 `gear` rows, `heroes-unlimited`, S.D.C., read off renders of printed 137-141, which takes the book to 85: 12 bionic systems (`cybernetics`: wings, jet pack, hover jets, zero-gravity system, headjack hardware and filters, hacking computer), 10 robot systems and the transfer case among them, and 5 robotics kits and computers. `~901-aliens-unlimited-galaxy-guide-market-robot.sql`: 1 `vehicles` row with 1 `vehicle_locations`, the Mass Market Humanoid Robot (139, class `drone`), which takes the book to 6. The two climbing systems are held and not repeated (*Held bionics this book reprints*). Implant surgery at a further 10% of the parts cost is printed on 134. A second reader agreed every figure on 137-141. The back-street bionics tables, repair rules and optional robot construction rules (134-136, 141-143) are not imported. No new gap: `BOOK-INGEST-AUDIT` F160 (priced options), F168 (bonuses an item gives) and F173 (a robot's attributes and attacks) cover the prose. Applied `--remote` before the merge. |
