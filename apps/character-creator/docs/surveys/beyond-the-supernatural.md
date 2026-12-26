@@ -1,8 +1,8 @@
 # Beyond the Supernatural RPG (1st edition) — survey
 
-**Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 and the psychic powers described on printed 76-91 (2026-12-23), and the invocations described on printed 103-127 (2026-12-24), and the eleven Educational Levels of printed 27 as classes (2026-12-24), and the Parapsychologist's special equipment of printed 63-64 (2026-12-25), and the cartridge table of printed 231-232 (2026-12-25), and every monster of the Monsters chapter, the 24 rows whose stat blocks start on printed 153-175 (2026-12-25), and the eight greater beings, whose stat blocks start on printed 176-188 (2026-12-26), and the Arcanist, Latent Psychic and Natural / Genius P.C.C.s of printed 50-59 (2026-12-26); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
+**Status:** `importing` — every skill described on printed 32-41 is in, tagged `beyond-the-supernatural` with this game's own bases, and so are the 17 skill programs of printed 28 and the psychic powers described on printed 76-91 (2026-12-23), and the invocations described on printed 103-127 (2026-12-24), and the eleven Educational Levels of printed 27 as classes (2026-12-24), and the Parapsychologist's special equipment of printed 63-64 (2026-12-25), and the cartridge table of printed 231-232 (2026-12-25), and every monster of the Monsters chapter, the 24 rows whose stat blocks start on printed 153-175 (2026-12-25), and the eight greater beings, whose stat blocks start on printed 176-188 (2026-12-26), and the Arcanist, Latent Psychic, Natural / Genius, Nega-Psychic and Parapsychologist P.C.C.s of printed 50-64 (2026-12-26); the rest of the extraction plan follows. A core rulebook of its own game, the `beyond-the-supernatural` `system`. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 14, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17, gear 44, creatures 32
+**Rows citing this book:** classes 16, skills 7, skill_system_bases 95, psionic_powers 1, spells 46, psionic_system_costs 10, named_skill_programs 17, gear 44, creatures 32
 
 Slug `beyond-the-supernatural`. Cached 2026-12-20 from
 `771633282-Palladium-Beyond-the-Supernatural.pdf`, 129 PDF pages, a **scan**
@@ -160,9 +160,8 @@ a fixed permanent base and spends the rest** on its own priced list.
 | Psychic Sensitive | 72-73 | 2,241 / 335,921 | 4D6+10, 8 kept | 2 x P.P.E., +10 a level | 21 sensitive powers (73) | 10 closed, 15 open |
 
 Ladder slips: the Arcanist's level 15 tops out at 385,000 where its steps end
-in 700 (p.20, read on a render 2026-12-26). Unchecked against a render: the
-Parapsychologist's level 15 reads 389,961 at its top where every other step
-ends in 960.
+in 700, and the Parapsychologist's at 389,961 where its other steps end in 960
+(p.20, both read on a render 2026-12-26). Only the lower bounds are stored.
 
 **Natural / Genius sub-types (pp.55-59)**, one bought with P.P.E.: Electrical
 Genius 16, Computer Hacker 15, Human Calculator 15, Weapons Expert 16,
@@ -529,6 +528,10 @@ For `BOOK-INGEST-AUDIT.md` (not edited here):
 27. **A kind of class that must be paid for in P.P.E.** The Genius's seven
     abilities (p.55-59) grant skills, so each is a variant, and nothing ties the
     variant to its price. Filed as `BOOK-INGEST-AUDIT.md` `F247`.
+28. **A class with no psychic powers is offered the Rifts psionics roll.** The
+    shipped Arcanist and Natural / Genius do not state `psionics_allowed:
+    false`, and nor do the Educational Levels. Filed as
+    `BOOK-INGEST-AUDIT.md` `F249`.
 
 ## Open questions for Nate
 
@@ -592,6 +595,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/beyond-the-supernatural-beings-183-188` | the greater beings whose stat blocks start on printed 183-188, the last five. `~910-`: 5 `creatures` rows with 12 `stat_attacks`: Master Vampire and Secondary Vampire (p.181-183), Vampire Intelligence (p.181-185), Demon Familiar and Alien Intelligence (p.185-188). Every row is S.D.C. under this game's own `system`. All five names are held as other games' rows, and those are not touched, so none of the six creature gaps closes here. As printed: the Secondary Vampire has no number of attacks and no damage in human shape; the Alien Intelligence's attacks per melee are a roll, 1D6, which is kept in `bonuses_note` (`F242`); the Demon Familiar and the Alien Intelligence have no alignment. An ink blot covers the middle digit of the Demon Familiar's S.D.C. multiplier (p.187), read as 2D4x100 from its width. Printed 184 and 186 are full-page art. Creatures citing this book go from 27 to 32. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-48-54` | printed 48-54, the first two of the nine P.C.C.s. `add-bts-arcanist-class.sql` (p.50-52) and `add-bts-latent-psychic-class.sql` (p.53-54), both `category: rcc`; the Arcanist has `takes_occ: false` because its own skill list replaces the Educational Level. The Latent's three random power tables (p.53) are three choices of one, each option named with its printed band. Kept as prose: the Arcanist's five magic skills, the 4D6 known as both spell and ritual (`F243`) and the +5% on secondary skills (`F244`), and the Latent's powers bought from level 3 (G11), so its sheet shows the whole P.P.E. total and not the half kept (G9). Classes citing this book go from 11 to 13. Applied `--remote` before the merge |
 | 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-55-59` | printed 55-59, the third of the nine P.C.C.s. `add-bts-natural-genius-class.sql`, `category: rcc`. The seven special abilities are variants, for the skills and unconditional bonuses they give, and `ppe_purchases` options, for their price; an eighth variant takes skill bonuses only. Nothing ties a variant to its price (`F247`). Kept as prose: every penalty table, the one-time bonuses to skills already held, the Weapons Expert's W.P. bonuses, and all of Bio-Feedback, whose bonuses last only while concentrating. Hot Wiring, Computer Hacking, Make and Modify Weapons and Recognize Weapon Quality are granted by name; their rows are not tagged for this game, so nobody else in it is offered them. As printed: the revolver example on 57 gives 57% where the listed penalties give 62%, and the listed penalties are stored. The psychic save of 15 (p.59) was missing from this survey's class table and is now in it. Classes citing this book go from 13 to 14. Applied `--remote` before the merge |
+| 2026-12-26 | `pal/data/beyond-the-supernatural-pcc-59-64` | printed 59-64, the fourth and fifth of the nine P.C.C.s. `add-bts-nega-psychic-class.sql` (p.59-60) and `add-bts-parapsychologist-class.sql` (p.61-64), both `category: rcc`; the Parapsychologist has `takes_occ: false` because its own skill list replaces the Educational Level, and `psionics_allowed: false`. The Nega-Psychic's save bonuses are `ppe_purchases` options, each stored to +6 (a reading: p.60 can also mean +6 in all), and its `psionics` block carries only the save of 10. The Parapsychologist starts with the 15 rows of `~854-` and the two held Optic Systems. Kept as prose: the Disruptive Force, the Parapsychology skill, which has a bonus and no base (p.62), the five class skills, and the two sponsor tables (p.64). Two shipped P.C.C.s with no psychic powers are still offered the Rifts psionics roll (`F249`). Classes citing this book go from 14 to 16. Applied `--remote` before the merge |
 
 ### What remains
 
