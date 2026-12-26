@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); the five katas printed inside its forms, classes, gear and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); the five katas printed inside its forms, classes, weapons and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121
+**Rows citing this book:** skills 10, skill_system_bases 3, martial_art_forms 14, martial_art_powers 39, spells 121, gear 29, vehicles 3
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -581,6 +581,35 @@ Quicksilver Monkeys, Copper Pigeons, Black Steel Centipede, White Lead
 Leopards; Typical Infernal, Horned Usher, Demon Overlord; William Davis Ko and
 Bo Nan Mihn (`notable_npcs`); Jiang the laboratory cat.
 
+**In since 2026-12-26 (`~911`, `~912`):** 29 gear rows from the documents,
+clothing, electronics and equipment of printed 26-28, and the three vehicles of
+printed 28, each figure read off renders. The cost is the US price; the yuan and
+Hong Kong prices are in `cost_note`. Fake Civilian I.D. and Binoculars match
+Rifts rows only, which this system does not reach, so they have their own.
+
+Not written, because a row this system reaches holds the same thing: Reversible
+Suit, Nerve Gas Protection, Designer Pockets and Fake Wound Capsules (Ninjas &
+Superspies p.156-157), and the `heroes-unlimited` and `nightbane` rows that
+`~911` lists. Figures that differ from the held row, for a later ruling:
+
+| item | printed | Mystic China | the held row |
+|---|---|---|---|
+| Professional Medical Kit | 28 | $2,000, drugs for 16 patients | HU: $200, six doses of each drug |
+| Designer Pockets | 27 | $100 | N&S: $50 |
+
+Bullet-Proofing (27; A.R. 13, 40 S.D.C., $2,500) is a row of its own, not the
+concealed Body Armor of N&S p.157 (A.R. 12, $4,000).
+
+**Still a gap:** three machines of printed 28 match only `rifts` and
+`dead-reign` rows, which a Ninjas & Superspies character does not reach. The
+2026-12-20 count of 14 held vehicles included them, so they were not written:
+
+| item | US | yuan | HK | capacity |
+|---|---|---|---|---|
+| Street Bicycle | $150 | 300 | $750 | - |
+| Rowboat, Dinghy or Inflatable | $1,000 | 1,600 | $7,000 | eight people, or four with heavy gear |
+| Ocean-Going Sailboat or Yacht | $500,000 | 1,000,000 | $6,000,000 | eight people, three months of supplies |
+
 ### False gaps and false matches
 
 | book prints | catalog holds | action |
@@ -593,7 +622,7 @@ Bo Nan Mihn (`notable_npcs`); Jiang the laboratory cat.
 | W.P. Polearm / W.P. Crossbow | W.P. Pole Arm / W.P. Cross Bow | reuse |
 | Language (Other Oriental) | Language: Other (50/5; book 55/5) | reuse, a judgement call |
 | Exorcism (Chi, L8, 28 P.P.E.) | Exorcism (RUE invocation, L8, 30 P.P.E.) | **false match**: a different tradition; new row |
-| Medical Aid Kit | First-Aid Kit | reuse |
+| Medical Aid Kit | Medical Bag (HU, the same contents and $275; corrected 2026-12-26 from First-Aid Kit) | reuse |
 | Portable Bio-Lab | Portable Laboratory | reuse, probable |
 | Nightsight | Night Sight Goggles | reuse, probable |
 | Backpack, Nylon / Sleeping Bag, Basic / Flashlight, Utility | Back Pack / Sleeping Bag / Flashlight (HU) | reuse |
@@ -606,10 +635,10 @@ Bo Nan Mihn (`notable_npcs`); Jiang the laboratory cat.
 | Colt .45 Automatic Pistol (Used) | .45 Colt (HU, 4D6; extract read 2D6) | **disputed**: render printed 29-30 first |
 | Gen (Sai) / Mei Far Chen (Blowpipe) | Jitte or Sai / Blow Gun (HU) | reuse |
 | Shao Tzu (Flail) | Flail (HU) | reuse candidate |
-| Fake Civilian I.D. / Fake Wound Capsules | Fake Identification (Psyscape) / Fake Wounding (Japan), Rifts-tagged | reuse candidates |
+| Fake Civilian I.D. / Fake Wound Capsules | Fake Identification (Psyscape, Rifts-tagged) / Fake Wounding (N&S) | the I.D. has a new row; the capsules reuse the N&S row (2026-12-26) |
 | Compact Car / Luxury Car / Four-Wheel Drive / Quarter Ton Truck / Motorbike / airplanes / Private Jet | Compact / Luxury Sedan / Jeep / .25 Ton Truck / Motorcycle - Light/Medium / Single and Twin Engine / Small Jet (HU) | reuse |
 | Utility Van | Mini Van or Full-Size Van (HU) | reuse; pick one |
-| Street Bicycle / Rowboat / Sailboat or Yacht | Rifts-tagged gear rows (RUE, Underseas) | reuse candidates |
+| Street Bicycle / Rowboat / Sailboat or Yacht | Rifts-tagged gear rows (RUE, Underseas) | **not reachable** from this system, so still a gap (2026-12-26) |
 | Shan Gieh Kun (2D4+2) | Nunchaku (HU 1D8) | **not** the same: a three-section staff; new row |
 | Jiu Long Bar (3D6+1) | Trident (HU 1D8) | new row |
 | Liang Hsiung Kung Fu (Demon Combat) | `Hand to Hand: Demon Combat` (Lemuria) | **not** the same form; new row |
@@ -744,6 +773,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-25 | `pal/data/mystic-china-chi-spells-12-15` | `~899`: 16 `spells` rows, levels 12-15 (93-98), the last of this book's 86; catalog `spells` citing this book 70 to 86; applied `--remote` before the merge; no finding filed, F230 extended |
 | 2026-12-25 | `pal/data/mystic-china-mudra-a` | `~905`: 16 `spells` rows, the ten mudra of Self-Possession and the first six of Protection (104-107), 16 of this book's 35; catalog `spells` citing this book 86 to 102; applied `--remote` before the merge; finding F240 filed, F230 extended |
 | 2026-12-26 | `pal/data/mystic-china-mudra-b` | `~908`: 19 `spells` rows, the last four mudra of Protection, the ten of Evocation and the five for the Manipulation of Objects (108-112), the last of this book's 35; catalog `spells` citing this book 102 to 121; applied `--remote` before the merge; no finding filed, F230 and F240 extended |
+| 2026-12-26 | `pal/data/mystic-china-gear-equipment-vehicles` | `~911`: 29 `gear` rows, the documents, outfits, two clothing gimmicks, electronics and equipment of printed 26-28; `~912`: 3 `vehicles` rows, Mountain Bicycle, Junk or Small Cargo Ship and Cargo Aircraft (28); catalog `gear` citing this book 0 to 29 and `vehicles` 0 to 3; both applied `--remote` before the merge; no finding filed |
 
 ### What remains
 
