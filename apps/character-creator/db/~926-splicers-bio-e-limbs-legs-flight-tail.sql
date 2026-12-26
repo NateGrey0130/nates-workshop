@@ -31,6 +31,9 @@
 --   of the appendage alone (tongue, trunk, the three tails that replace one).
 --   The Insect Limbs' +1 to parry, disarm and entangle is read as per pair,
 --   as the humanoid arms' is.
+-- * effects.attributes.Spd is running speed in MPH, not the Spd attribute: that
+--   is how deriveConstruct in js/bio-e.js reads it, onto a base of 60 mph +
+--   1D6x10. So the running legs' +28 Spd (+20 mph) is stored as 20.
 -- * The M.D.C. of a new part is prose; mdc_by_location is only an addition to
 --   a location the armor already has.
 -- * cap counts purchases, the first included: wings 1 + 7 speed upgrades,
