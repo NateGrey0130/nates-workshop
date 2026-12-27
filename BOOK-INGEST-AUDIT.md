@@ -9149,6 +9149,13 @@ and 1D6 to P.P.E. at 8 and 15. All are text in
 `apps/character-creator/db/add-ns-blind-mystic-class.sql` and
 `apps/character-creator/db/add-ns-fang-shih-class.sql`.
 
+**The last two, 2026-12-26.** Mystic China's Tao Shih (printed 63-64) adds 1D6 to
+S.D.C. at levels 3, 7 and 13, 1D6 to hit points at 10, and 1D6 to P.P.E. at 3, 5, 9,
+11, 13 and 15. Its Wu Shih (printed 67) adds 1D6 to Chi at 3, 6, 9, 12 and 14, 1D6 to
+S.D.C. at 6, 10 and 13, 1D6 to hit points at 2, 8 and 10, and 1D6 to P.P.E. at 2, 4, 7,
+11 and 15. All are text in `apps/character-creator/db/add-ns-tao-shih-class.sql` and
+`apps/character-creator/db/add-ns-wu-shih-class.sql`.
+
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
 Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
@@ -11534,3 +11541,23 @@ categories and level 1 picks, 2026-12-26; the wizard was not opened.
 **Confidence:** high.
 **Ongoing cost:** while open, a Blind Mystic of three forms cannot record the kata its
 page requires, and one of the other three can leave it out unnoticed.
+
+### F271 - low - five katas printed inside two Mystic China forms have no row, so Chao Ta Kung Fu cannot pick any of its own
+
+Mystic China prints five katas inside its form descriptions and leaves them off its
+master list of powers: the Ba Gua Circle Kata and the Pun Gung Bi Weapon Kata (Ba Gua
+Kung Fu, printed 172), and Greased Lightning, Kung Sao and Ni Huei (Chao Ta Kung Fu,
+printed 175-177). The import followed the master list. Production holds six
+`special_kata` rows for this game, all from Ninjas & Superspies and none with a `form`.
+Both forms open `special_kata`, so each is offered those six and none of its own, and
+Chao Ta's page spends picks at levels 1, 8 and 14 on its three.
+
+**Proposal:** one data script adding five `martial_art_powers` rows, category
+`special_kata`, with `form` set to the form's name; `powerRefusal` in
+`apps/character-creator/js/martial-forms.js` already limits such a row to its form.
+**Posture:** data only; no code, no schema, no new gate. **Evidence:** the
+`special_kata` rows by name and form, `scripts/q.mjs --remote`, 2026-12-26, and the
+cache text of the two forms; no figure was read off a render.
+
+**Confidence:** high.
+**Ongoing cost:** while open, a player of either form writes its own katas in by hand.
