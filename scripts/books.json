@@ -127,7 +127,7 @@
       "published": 2001,
       "aliases": ["Aliens Unlimited Galaxy Guide", "Aliens Unlimited: Galaxy Guide", "The Aliens Unlimited Galaxy Guide", "Galaxy Guide", "Heroes Unlimited Galaxy Guide", "HU Galaxy Guide"],
       "source_pdf": "Aliens Unlimited - Galaxy Guide_text.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 224,
       "page_offset": 1,
       "note": "A Heroes Unlimited 2ND EDITION sourcebook (the copyright page says so, and it cites HU2 pages up to 351), NOT for the Revised first edition registered as heroes-unlimited-core. First Printing May 2001, copyright 2001. Written by Wayne Breaux Jr. A companion to aliens-unlimited (the Revised Aliens Unlimited), which it cites by page. Cached from its TEXT LAYER, 226 PDF pages. Offset +1 verified by folio: off renders at printed 36, 110 and 224, and off the cache text on 207 of the 225 pages p002-p226 that carry a folio line (the rest are art, a welded folio or a folio read as letters, e.g. Ill for 111). printed_pages 224 is the last folio and the last content page; its last entry, Sticky Feet, is complete on a render. Cache p001 is the cover, p007 (printed 6) art, p226 the back cover. welded_pages 10 (content: 52, 63, 74, 177, 195), corrupt_pages 2 (p85 1, p180 1), substituted_digits none detected. Unlike the aliens-unlimited layer, dice are printed as dice (3D6, not 306); letters in digit slots still occur (xIO is x10). Not to be confused with Aliens Unlimited (Revised), a separate book. See apps/character-creator/docs/surveys/aliens-unlimited-galaxy-guide.md."
@@ -138,7 +138,7 @@
       "published": 2002,
       "aliases": ["The Anvil Galaxy", "Anvil Galaxy"],
       "source_pdf": "Rifts- Dimension Book 5 The Anvil Galaxy.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 160,
       "page_offset": 0,
       "note": "Cached 2026-12-01 from a SCAN (--probe median 0 chars/page). 161 PDF pages. Printed N is cache pNNN: the OCR run detected +0, the contents fix Faustian R.C.C. at printed 36 and Naruni Enterprises at 94 (both found on cache p036 and p094), and the last page prints its folio 160 on cache p160. Published 2002 is the Siembieda credit on cache p003 and the Summer 2002 release line on p161."
@@ -204,7 +204,7 @@
         "Beyond the Supernatural (1st edition)"
       ],
       "source_pdf": "771633282-Palladium-Beyond-the-Supernatural.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 256,
       "page_offset": -127,
       "page_offset_exceptions": [
@@ -488,7 +488,7 @@
         "Dead Reign The Zombie Apocalypse"
       ],
       "source_pdf": "Dead Reign - Core.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 223,
       "page_offset": 1,
       "note": "A COMPLETE ROLE-PLAYING GAME of its own (printed 1 says so), not a sourcebook for Rifts, Nightbane or Heroes Unlimited: a modern-day zombie apocalypse on the Palladium engine with no magic and no psionics (printed 187-188), S.D.C. only. Copyright 2008; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 226 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 2, 3, 49, 119, 199, 222 and 223 - one region. printed_pages is 223, the last folio (cache p224); cache p001 is the cover and p225-p226 are unnumbered back matter. welded_pages 1 (p226, back matter), corrupt_pages 0, substituted_digits 1 page (p038). See apps/character-creator/docs/surveys/dead-reign.md."
@@ -498,7 +498,7 @@
       "published": 2009,
       "aliases": ["Civilization Gone", "Dead Reign Civilization Gone", "Dead Reign: Civilization Gone", "Dead Reign Sourcebook One", "Dead Reign Sourcebook 1"],
       "source_pdf": "Dead Reign - Civilization Gone.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 63,
       "page_offset": 1,
       "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): villain and madman types, bandits and raiders, illnesses, 3 new zombies, home-search resource tables. Written by Kevin Siembieda. Copyright 2009; the copyright page (printed 2) prints PDF Edition - September 2015; Cat. No. 231 on the back cover. Cached from its TEXT LAYER, 66 PDF pages (the manifest names the PDF DeadReign-CivilizationGone.pdf; the copy in Downloads is the file named here). Offset +1 verified by folio on every page p002-p064 off the cache text, one region. Cache p001 is the cover, p065 carries no folio, p066 is the back cover. welded_pages 1 (p066, the back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-civilization-gone.md."
@@ -515,7 +515,7 @@
         "Dead Reign Sourcebook 2: Dark Places"
       ],
       "source_pdf": "Dead Reign - Dark Places.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 64,
       "page_offset": 1,
       "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its cover prints Sourcebook Two. Copyright 2009; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 66 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 29 and 63 - one region. printed_pages is 64: cache p065 carries content but no folio, and p066 is the back cover. welded_pages 2 (p015, p066), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-dark-places.md."
@@ -532,7 +532,7 @@
         "Dead Reign Sourcebook 3: Endless Dead"
       ],
       "source_pdf": "Dead Reign - Endless Dead.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 96,
       "page_offset": 1,
       "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign); its title page prints Dead Reign Sourcebook 3. Copyright 2012; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 98 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 49, 94 and 95 - one region. printed_pages is 96, the last folio (cache p097, the last animal stat block and an art key; its folio sits inside the art key rather than at the foot); p098 is the back cover. welded_pages 1 (p098, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-endless-dead.md."
@@ -549,7 +549,7 @@
         "Dead Reign Sourcebook 4: Fear the Reaper"
       ],
       "source_pdf": "Dead Reign - Fear the Reaper.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 48,
       "page_offset": 1,
       "note": "A sourcebook for the Dead Reign RPG (registered as dead-reign), about the Road Reapers. Copyright 2013; the copyright page prints PDF Edition - September 2015. Cached 2026-12-20 from its TEXT LAYER, 50 PDF pages. Offset +1 verified by folio off the cache text at printed 1, 24, 47 and 48 - one region. printed_pages is 48, the last folio (cache p049, which carries content); p050 is the back cover. welded_pages 1 (p050, back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-fear-the-reaper.md."
@@ -559,7 +559,7 @@
       "published": 2014,
       "aliases": ["Graveyard Earth", "Dead Reign Graveyard Earth", "Dead Reign: Graveyard Earth", "Dead Reign Sourcebook Five", "Dead Reign Sourcebook 5"],
       "source_pdf": "Dead Reign - Graveyard Earth.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 64,
       "page_offset": 1,
       "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): a world overview, regional and travel random tables, no new O.C.C.s. Written by Matthew Clements. Copyright 2014; the copyright page (printed 2) prints PDF Edition - September 2015; Cat. No. 235 on the back cover. Cached from its TEXT LAYER, 66 PDF pages. Offset +1 verified by folio on every page p002-p065 off the cache text, one region. Cache p001 is the cover, p066 the back cover. welded_pages 1 (p066, the back cover), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-graveyard-earth.md."
@@ -569,7 +569,7 @@
       "published": 2016,
       "aliases": ["Hell Followed", "Dead Reign Hell Followed", "Dead Reign: Hell Followed", "Dead Reign Sourcebook Six", "Dead Reign Sourcebook 6"],
       "source_pdf": "Dead Reign - Hell Followed.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 160,
       "page_offset": 1,
       "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): 7 survivor O.C.C.s, 11 zombies, 22 disasters (its Contents and Types list; In the Face of Death printed 2 advertises 23), masked lunatic NPCs. Written by Taylor White and Kevin Siembieda. Copyright 2016; the copyright page (printed 2) prints PDF Edition - January 2018; Cat. No. 236 on the back cover. Cached from its TEXT LAYER, 168 PDF pages. Offset +1 verified by folio on every page p002-p161 off the cache text, one region. Cache p001 is the cover; p161 (printed 160) carries only its folio; p162-p167 are unnumbered house advertisements and p168 the back cover. welded_pages 6 (content: p092, p151; ads and cover: p162, p164, p165, p168), corrupt_pages 0, substituted_digits 0; the ads print ligatures as odd glyphs (Ō, Ɵ). See apps/character-creator/docs/surveys/dead-reign-hell-followed.md."
@@ -579,7 +579,7 @@
       "published": 2020,
       "aliases": ["In the Face of Death", "Dead Reign In the Face of Death", "Dead Reign: In the Face of Death", "Dead Reign Sourcebook Seven", "Dead Reign Sourcebook 7"],
       "source_pdf": "866375354-Dead-Reign-Sourcebook-7-In-the-Face-of-Death-PAL237.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 160,
       "page_offset": 1,
       "note": "A SOURCEBOOK for the Dead Reign game (dead-reign is the core): city survival, 8 new skills, 4 playable O.C.C.s (three kid O.C.C.s and the Masked Lunatic Hero) plus a Villain Survivor variant with no stat block (printed 146), and a cross-book Reference Guide of zombies and O.C.C.s by sourcebook (printed 28-30). Written by Kevin Siembieda. Copyright 2020; the copyright page (printed 2) prints PDF Edition - October 2020; Cat. No. 237 on the back cover. Cached from its TEXT LAYER, 166 PDF pages. Offset +1 verified by folio on every page p002-p161 off the cache text, one region. Cache p001 is the cover; p161 (printed 160) carries only its folio; p162-p165 are unnumbered house advertisements and p166 the back cover. welded_pages 4 (content: p005 the Contents, p110; ads: p162, p163), corrupt_pages 0, substituted_digits 0. See apps/character-creator/docs/surveys/dead-reign-in-the-face-of-death.md."
@@ -887,7 +887,7 @@
         "Mystic China (Ninjas & Superspies sourcebook)"
       ],
       "source_pdf": "Mystic China.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 208,
       "page_offset": 1,
       "note": "Cached 2026-12-20 from its TEXT LAYER (210 cache pages, median 4,682 chars/page). First printing February 1995 (cache p003). A sourcebook for Ninjas & Superspies and Heroes Unlimited, with Beyond the Supernatural and Rifts named as compatible on its cover (cache p002); NOT Rifts World Book 24/25 China, which adapt much of it to Rifts and are registered separately as china-1 and china-2. Offset +1 verified by folio - cache p005 reads 4, p150 reads 149, p207 reads 206 - with no region disagreeing. printed_pages is 208, the reading list on the last numbered page; cache p210 is the back cover. welded_pages 13 (the contents and quick find among them), corrupt_pages 8, substituted_digits 10 pages. No production row cited this book on 2026-12-20. See apps/character-creator/docs/surveys/mystic-china.md."
@@ -944,7 +944,7 @@
       "published": 1996,
       "aliases": ["Nightlands", "Nightbane Nightlands", "Nightbane: Nightlands", "Nightbane World Book Two", "Nightbane World Book 2", "World Book Two: Nightlands", "nightbane-nightlands"],
       "source_pdf": "Nightbane - World Book 2 - Nightlands.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 144,
       "page_offset": 1,
       "note": "A sourcebook for the nightbane system (core: nightbane-core). Copyright 1996; the copyright page prints a printing of October 1999. Written by C.J. Carella. Cached 2026-12-20 from its TEXT LAYER, 146 PDF pages. Offset +1 verified by folio off the cache text at cache p101 (100), p140 (139), p145 (144) - one region. printed_pages is 144, the last numbered folio (cache p145); cache p146 is the back cover. welded_pages 1, corrupt_pages 3 (p13 1, p14 3, p22 6), substituted_digits 52 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-nightlands.md."
@@ -955,7 +955,7 @@
       "published": 2009,
       "aliases": ["Nightbane Survival Guide", "Nightbane: Survival Guide", "Survival Guide", "Nightbane World Book 5", "Nightbane World Book Five", "nightbane-survival-guide"],
       "source_pdf": "Nightbane - Sourcebook 1 - Survival Guide.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 159,
       "page_offset": 1,
       "note": "A sourcebook for the nightbane system (core: nightbane-core). The copyright page calls it Nightbane World Book 5 although the PDF's file name says Sourcebook 1. Copyright 2009, first printing July 2009. Cached 2026-12-20 from its TEXT LAYER, 162 PDF pages. Offset +1 verified by folio off the cache text at cache p010 (9), p050 (49), p101 (100), p140 (139), p160 (159) - one region. printed_pages is 159, the last numbered folio (cache p160); cache p147 (printed 146) is a full-page illustration with no text; cache p161 is a Rifter subscription ad and p162 the blank back cover. welded_pages 2, corrupt_pages 0, substituted_digits 28 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-survival-guide.md."
@@ -966,7 +966,7 @@
       "published": 1997,
       "aliases": ["Through the Glass Darkly", "Nightbane: Through the Glass Darkly", "Nightbane Through the Glass Darkly", "Nightbane World Book Three", "Nightbane World Book 3", "nightbane-through-the-glass-darkly"],
       "source_pdf": "Nightbane - World Book 3 - Through the Glass Darkly.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 151,
       "page_offset": 1,
       "note": "A sourcebook for the nightbane system (core: nightbane-core). Copyright 1997; the copyright page prints a printing of June 2000. Written by Kevin Hassall. Cached 2026-12-20 from its TEXT LAYER, 154 PDF pages. Offset +1 verified by folio off the cache text at cache p050 (49), p140 (139), p152 (151) - one region. printed_pages is 151, the last numbered folio (cache p152); cache p153-p154 are an ad and the back cover. Cache p101 is a full-page illustration whose text layer is noise. welded_pages 0, corrupt_pages 6 pages of one glyph each, substituted_digits 21 pages: read every dice expression as the one it can only be. See apps/character-creator/docs/surveys/nightbane-through-the-glass-darkly.md."
@@ -981,7 +981,7 @@
         "N&S"
       ],
       "source_pdf": "NinjasSuperspies Revised.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 176,
       "page_offset": 1,
       "note": "Cached 2026-12-20 from its TEXT LAYER (184 cache pages, median 5,435 chars/page). Revised Edition copyright 1990, PDF Edition July 2017 (cache p003). ITS OWN PALLADIUM GAME, a fifth beside Rifts, Palladium Fantasy, Nightbane and Heroes Unlimited, which the cover declares compatible with Heroes Unlimited and After the Bomb. Offset +1 verified by folio at the start, middle and tail - cache p010 reads 9, p100 reads 99, p150 reads 149, p170 reads 169, p176 reads 175, p177 reads 176 - and no region disagrees. The book's own content ends at printed 172 (glossary); printed 173 (cache p174) is the character sheet and printed 174-176 are house ads the book numbers. printed_pages is 176, the last numbered folio, and the manifest's 175 is one short. Cache p178-p184 are unnumbered 2012-2017 Palladium ads, an order form and the back cover. welded_pages 11, corrupt_pages 9 (mostly the weapons chapter, printed 143-158), substituted_digits 16 pages. No production row cited this book on 2026-12-20. See apps/character-creator/docs/surveys/ninjas-and-superspies.md."
@@ -1071,7 +1071,7 @@
       "published": 1995,
       "aliases": [],
       "source_pdf": "Rifts- Dimension Book 3 Phase World Sourcebook.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 111,
       "page_offset": 0,
       "note": "Cached 2026-11-30 from a SCAN (--probe median 0 chars/page). 113 PDF pages. Printed N is cache pNNN: the OCR run detected +0 and a render of printed 65 (PDF index 64) confirmed it. printed_pages is 111, the last folio the PDF prints, on a Palladium advertisement page; the last content page is 110 (experience tables). Published 1995 is the copyright line OCR read on cache p111 and p112."
@@ -1283,7 +1283,7 @@
       "published_basis": "read from the copyright line on printed 159 (the last page)",
       "aliases": ["Skraypers", "Rifts Skraypers", "Dimension Book 4"],
       "source_pdf": "Rifts- Dimension Book 4 Skraypers.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 159,
       "page_offset": 0,
       "note": "Cached 2026-12-01 from a SCAN (--probe median 0 chars/page on all 20 samples), OCR 300 dpi psm 3. ocr-book.py measured +0 and the printed contents agree: printed 12 (Tarlok Warrior R.C.C.) is p012 and printed 159 is p159. Cache holds p001-p161; p160-p161 are the back matter after the last folio. See apps/character-creator/docs/surveys/skraypers.md."
@@ -1367,7 +1367,7 @@
         "Splicers Role-Playing Game"
       ],
       "source_pdf": "Splicers - Core.pdf",
-      "source_pdf_dir": "C:\\Users\\natha\\Downloads",
+      "source_pdf_dir": "C:\\Users\\natha\\Projects\\workshop\\books",
       "printed_pages": 223,
       "page_offset": 1,
       "note": "ITS OWN PALLADIUM GAME, not a Rifts book: copyright 2004, First Printing October 2004 (printed 2). Cached from its TEXT LAYER, 226 PDF pages. Offset +1 verified 2026-12-20 by folio on every folio-bearing cache page p003-p225 - one region, no exceptions (cache p003 reads 2, p101 reads 100, p170 reads 169, p224 reads 223). printed_pages is 223, the last page with content (robot damage and missile tables, cache p224); ocr-book.py measured 224, which is the last folio and sits on a Beyond the Supernatural house ad (cache p225). Cache p001 is the cover, p226 the back cover; contents and Quick Find are printed 4-5 (cache p005-p006). welded_pages 5 (p071, p075, p111, p188, p224), corrupt_pages 7 pages at 1 glyph each, substituted_digits 78 pages, worst p224 (20) and p123 (12): read every figure as the dice expression it can only be (2D4xlO is 2D4x10, SOOmph is 500mph). See apps/character-creator/docs/surveys/splicers.md."
