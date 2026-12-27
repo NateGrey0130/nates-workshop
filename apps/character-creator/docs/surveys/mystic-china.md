@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); eleven of its 13 classes, the Chun Tzu, Demon Hunter, Jian Shih, Nei Chia Wu Shih, Wai Chia Wu Shih, Antiquarian, Capitalist Entrepreneur, Fox Spirit, Reformed Demon, Blind Mystic and Fang Shih, are in (2026-12-26); the other two classes, the Tao Shih and Wu Shih, and the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `imported` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); all 13 of its classes, the Tao Shih and Wu Shih last, are in (2026-12-26). Five katas printed inside two of its forms have no row (`BOOK-INGEST-AUDIT.md` F271); what else was left out on purpose is under *Extraction plan*. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 11, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
+**Rows citing this book:** classes 13, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -150,7 +150,8 @@ Notes the import needs, by class:
 - **Chi Magic users**: the Fang Shih learns geomantic spells only, at fixed
   gains by level (P.P.E. 3D6+10); the Tao Shih learns Chi Magic by a
   percentile table, five mudra, and Celestial Calligraphy (P.P.E. 6D6); the Wu
-  Shih starts with 15 spells by percentile table, no geomantic ones, and
+  Shih starts with 16 or 15 spells by percentile table, geomantic ones barred
+  only on 76-00 (this said 15 and no geomantic until 2026-12-26; printed 68), and
   Read/Acquire Magic (P.P.E. 6D6+10). The Nei Chia Wu Shih gains one mudra at
   most levels from 2nd.
 - **The two R.C.C.s** are made of Chi. The Fox Spirit has three forms, Base
@@ -226,7 +227,8 @@ the 39 new powers counted below do not include them: Ba Gua Circle Kata and Pun
 Gung Bi Weapon Kata (Ba Gua, 172), Greased Lightning, Kung Sao and Ni Huei
 (Chao Ta, 175-177). Their rules are in the form descriptions. Each still needs
 a `martial_art_powers` row, category `special_kata`, with `form` set to the
-form's name; until then Chao Ta has none of its own katas to pick.
+form's name; until then Chao Ta has none of its own katas to pick. Filed as
+`BOOK-INGEST-AUDIT.md` F271 (2026-12-26).
 
 What the rows cannot carry: Mudra picks, powers a form names outright, and a
 category that opens at a later level (`BOOK-INGEST-AUDIT` `F194`); and Chi
@@ -875,6 +877,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-classes-antiquarian` | `add-ns-antiquarian-class.sql` and `add-ns-capitalist-entrepreneur-class.sql`: 2 `imported_classes` rows, `ns-antiquarian` (49-52) and `ns-capitalist-entrepreneur` (52-54), 7 of this book's 13; ladder off printed 207; classes citing this book 5 to 7; applied `--remote` before the merge; findings F263, F264 and F265 filed, F244 extended |
 | 2026-12-26 | `pal/data/mystic-china-classes-fox-spirit-demon` | `add-ns-fox-spirit-class.sql` and `add-ns-reformed-demon-class.sql`: 2 `imported_classes` rows, `ns-fox-spirit` (54-56) and `ns-reformed-demon` (56-58), 9 of this book's 13; ladders off printed 207; classes citing this book 7 to 9; applied `--remote` before the merge; findings F266, F267, F268 and F269 filed, F195 and F244 extended |
 | 2026-12-26 | `pal/data/mystic-china-classes-mang-wu-fang-shih` | `add-ns-blind-mystic-class.sql` and `add-ns-fang-shih-class.sql`: 2 `imported_classes` rows, `ns-blind-mystic` (58-61) and `ns-fang-shih` (61-63), 11 of this book's 13; ladders off printed 207; classes citing this book 9 to 11; applied `--remote` before the merge; finding F270 filed, F195, F258 and F265 extended |
+| 2026-12-26 | `pal/data/mystic-china-classes-tao-shih-wu-shih` | `add-ns-tao-shih-class.sql` and `add-ns-wu-shih-class.sql`: 2 `imported_classes` rows, `ns-tao-shih` (63-66) and `ns-wu-shih` (67-68), the last of this book's 13; ladder off printed 207; classes citing this book 11 to 13; applied `--remote` before the merge; finding F271 filed, F195 extended |
 
 ### Figures left for a ruling
 
@@ -898,6 +901,16 @@ Nate, 2026-12-20, each taken as this survey recommended:
 - **The Blind Mystic's 7th experience band.** Printed 207 makes it 33,601 to
   36,600, only 3,000 wide between bands of 10,000 and 20,000. It is stored as
   printed (2026-12-26).
+- **Two starting-spell bands that do not add up.** The Tao Shih's 96-00 (printed
+  65) splits into 17 spells and is totaled as 19. The Wu Shih's 76-80 (printed
+  68) splits into 15 and is totaled as 16. The classes store the splits
+  (2026-12-26).
+- **Chinese History, a third time.** The Tao Shih's +10% was added to the
+  catalog's 40%, so the class states 50% where the book's own sum is 55%
+  (2026-12-26).
+- **Research.** The Wu Shih is given it at +15% (printed 67), and neither this
+  book nor Ninjas & Superspies prints a base. The class states 55%, the
+  catalog's 40% plus the bonus (2026-12-26).
 
 ### What remains
 

@@ -57,6 +57,12 @@
    "series": [
     "Core rules"
    ]
+  },
+  {
+   "system": "Ninjas & Superspies",
+   "series": [
+    "Sourcebooks"
+   ]
   }
  ],
  "books": [
@@ -3203,6 +3209,54 @@
    "total": 284,
    "system": "Splicers",
    "series": "Core rules"
+  },
+  {
+   "slug": "mystic-china",
+   "title": "Mystic China",
+   "code": "mystic-china",
+   "status": "imported",
+   "date": "2026-12-26",
+   "added": [
+    [
+     "Classes",
+     13
+    ],
+    [
+     "Creatures",
+     13
+    ],
+    [
+     "Gear",
+     86
+    ],
+    [
+     "Martial art forms",
+     14
+    ],
+    [
+     "Martial art powers",
+     39
+    ],
+    [
+     "Skill system bases",
+     3
+    ],
+    [
+     "Skills",
+     10
+    ],
+    [
+     "Spells",
+     121
+    ],
+    [
+     "Vehicles",
+     3
+    ]
+   ],
+   "total": 302,
+   "system": "Ninjas & Superspies",
+   "series": "Sourcebooks"
   }
  ],
  "missing": [
@@ -3399,11 +3453,6 @@
   {
    "slug": "ninjas-and-superspies",
    "title": "Ninjas & Superspies",
-   "line": "Other Palladium games"
-  },
-  {
-   "slug": "mystic-china",
-   "title": "Mystic China (Ninjas & Superspies sourcebook)",
    "line": "Other Palladium games"
   }
  ]

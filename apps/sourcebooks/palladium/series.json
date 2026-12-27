@@ -54,6 +54,13 @@
    "series": [
     { "name": "Core rules", "match": ["^Splicers Role-Playing Game"] }
    ]
+  },
+  {
+   "name": "Ninjas & Superspies",
+   "series": [
+    { "name": "Core rules", "match": ["^Ninjas & Superspies$"] },
+    { "name": "Sourcebooks", "match": ["^Mystic China"] }
+   ]
   }
  ]
 }
