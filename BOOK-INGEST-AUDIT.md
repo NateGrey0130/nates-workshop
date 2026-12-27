@@ -9142,6 +9142,13 @@ them are text in `apps/character-creator/db/add-ns-jian-shih-class.sql`,
 Base Chi at levels 2, 4, 6, 8 and 12 and doubles its existing Chi at 14. Both are text
 in `apps/character-creator/db/add-ns-fox-spirit-class.sql`.
 
+**Two more, 2026-12-26.** Mystic China's Blind Mystic (printed 59) adds 2D6 to Chi at
+levels 6 and 14, 1D6 to S.D.C. at 3, 7 and 15, and 1D6 to hit points at 9 and 15. Its
+Fang Shih (printed 61) adds 2D6 to S.D.C. at 8 and 14, 1D6 to hit points at 10 and 14,
+and 1D6 to P.P.E. at 8 and 15. All are text in
+`apps/character-creator/db/add-ns-blind-mystic-class.sql` and
+`apps/character-creator/db/add-ns-fang-shih-class.sql`.
+
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
 Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
@@ -11216,6 +11223,11 @@ each of levels 4, 7 and 14 and no other related skill, so every one of its later
 picks is a W.P. pick. `apps/character-creator/db/add-ns-jian-shih-class.sql` holds
 the limit in the note.
 
+**A third class, 2026-12-26.** The Fang Shih (printed 61) gains one new W.P. at each of
+levels 2, 6 and 12, and a related skill of any kind at 4, 7 and 10. Run on
+`apps/character-creator/db/add-ns-fang-shih-class.sql`, `skillGrantsFor` gives the
+level 2 pick the class's whole category list; the limit is in the note.
+
 ### F259 - low - four Splicers pools offer light cells but not the Glow Cells they grow out of, so none of them can buy one
 
 Splicers (printed 104-105) sells Simple and Super Light Cells, each growing out of one
@@ -11403,6 +11415,13 @@ the query, 2026-12-26; which classes would need the `except` was **not counted**
 **Confidence:** high.
 **Ongoing cost:** while open, the player works out 40% +4% per level by hand.
 
+**A second skill, 2026-12-26.** Mystic China gives the Blind Mystic a skill of its own,
+Sculpture/Identify Features by Touch, at 22% +4% per level (printed 59-60).
+Production's `skills` has no row of that name (`scripts/q.mjs --remote`, 2026-12-26);
+Whittling & Sculpting is another skill, at 30% +5%, and is not tagged for this game.
+It is a special ability in `apps/character-creator/db/add-ns-blind-mystic-class.sql`,
+and the same row, ruling and `except` would settle it.
+
 ### F266 - low - a class cannot refuse the power picks of a form it is given, so the Reformed Demon is offered two Body Hardening exercises the book denies it
 
 Mystic China (printed 58) has the Reformed Demon fight as Liang Hsiung Kung Fu at
@@ -11487,3 +11506,31 @@ refused, 2026-12-26; the sheet was not opened.
 **Confidence:** high on the mechanism; low on whether it is worth building.
 **Ongoing cost:** while declined, the sheet shows horror factor 14 at every level, and
 the player reads the A.R. and P.B. from the abilities.
+
+### F270 - low - a class cannot name a power its form must take, and three of the Blind Mystic's six forms refuse the Blind Man's Kata the book requires
+
+Mystic China (printed 59) limits the Blind Mystic to forms that offer the Blind Man's
+Kata, makes that kata the first one taken, and lists six forms. The kata's row is
+category `chi_kata`. In production, Ba Gua Kung Fu, Han Yu Kung Fu and Hsing-I Kung Fu
+open that category; Bok Pai, Mien-Ch'uan and Shao-Lin Kung Fu do not. So
+`powerRefusal` in `apps/character-creator/js/martial-forms.js` refuses the kata to a
+Blind Mystic who studies one of those three. On the other three nothing asks for it:
+with Hsing-I and its one pick spent on another kata, `martialPowerFindings` returns no
+violation and no warning. The class's Blind Man's Kata ability states the rule in
+`apps/character-creator/db/add-ns-blind-mystic-class.sql`.
+
+Adding `chi_kata` to the three form rows would be wrong: it would open every Chi kata
+to every class that studies them. `extra_power_picks` would be wrong too, because it
+adds a pick where the book spends one of the form's own.
+
+**Proposal:** an optional `required_powers` list in a class's `martial_arts` block.
+A named power may be taken from any held form's bucket whatever its category, and
+`martialPowerFindings` warns while it is not held, so the wizard and the create
+validator agree; then a `fix-` script that sets it on the class.
+**Posture:** a code change and one data script; no schema, and a warning rather than a
+gate. **Evidence:** both functions run on the class with the six forms' production
+categories and level 1 picks, 2026-12-26; the wizard was not opened.
+
+**Confidence:** high.
+**Ongoing cost:** while open, a Blind Mystic of three forms cannot record the kata its
+page requires, and one of the other three can leave it out unnoticed.
