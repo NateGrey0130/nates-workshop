@@ -6443,12 +6443,16 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // from "none carries one" to "whatever carries one is a real ladder, and
   // never beats an occupation's".
   const rccWithTable = rccs.filter((c) => c.xp_table !== undefined);
+  // One race ends early by the book. Mystic China printed 207 stops the Reformed
+  // Demon at level 10, where it becomes human and starts again at level 1 of any
+  // O.C.C., so it is held to exactly 10 rather than let off the length check.
+  const rccShortLadders = { 'ns-reformed-demon': 10 };
   const rccMisshapen = rccWithTable.filter((c) => {
     const t = c.xp_table;
-    return !Array.isArray(t) || t.length !== 15 || t[0] !== 0
+    return !Array.isArray(t) || t.length !== (rccShortLadders[c.id] || 15) || t[0] !== 0
       || t.some((n, i) => !Number.isInteger(n) || (i > 0 && n <= t[i - 1]));
   });
-  check('every R.C.C. that carries a ladder carries 15 levels, starting at 0, strictly rising',
+  check('every R.C.C. that carries a ladder carries 15 levels (the Reformed Demon exactly 10), starting at 0, strictly rising',
     rccMisshapen.length === 0, rccMisshapen.map((c) => c.id).join(', '));
 
   // Pinned by name, both ways: the nine races whose ladders moved out of their

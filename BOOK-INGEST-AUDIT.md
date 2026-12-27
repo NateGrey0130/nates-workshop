@@ -9138,6 +9138,10 @@ and 12. The parser warns that a level step's pools are not applied, so all of
 them are text in `apps/character-creator/db/add-ns-jian-shih-class.sql`,
 `add-ns-nei-chia-wu-shih-class.sql` and `add-ns-wai-chia-wu-shih-class.sql`.
 
+**A fifth class, 2026-12-26.** Mystic China's Fox Spirit (printed 55) adds 1D6 to its
+Base Chi at levels 2, 4, 6, 8 and 12 and doubles its existing Chi at 14. Both are text
+in `apps/character-creator/db/add-ns-fox-spirit-class.sql`.
+
 ### F196 - low - magic that raises a suit of armor's S.D.C. or A.R. cannot change the item it is on, so Nightlands' artifact armors have no S.D.C. figure
 
 Nightbane World Book Two: Nightlands (printed 18) makes artifact armor out of
@@ -10679,6 +10683,12 @@ secondary skills, with +5% on game and swindler skills only. It is in the note o
 `secondary_skills` in `apps/character-creator/db/add-ns-antiquarian-class.sql`,
 and it too needs a bonus by category.
 
+**A fourth class, 2026-12-26.** Mystic China's Fox Spirit (printed 55-56) has four
+secondary skills, with +10% on physical skills and +7% on swindler skills that need
+physical dexterity. It is in the note of `secondary_skills` in
+`apps/character-creator/db/add-ns-fox-spirit-class.sql`. A bonus by category would
+hold the first; the second also depends on the skill.
+
 ### F245 - medium - the Bio-E step does not know what a construct is grown with, so Host Armor and War Mounts are refused enhancements the book lets them buy
 
 Splicers grows every Host Armor and War Mount with Advanced Eyes and Advanced
@@ -11392,3 +11402,88 @@ the query, 2026-12-26; which classes would need the `except` was **not counted**
 
 **Confidence:** high.
 **Ongoing cost:** while open, the player works out 40% +4% per level by hand.
+
+### F266 - low - a class cannot refuse the power picks of a form it is given, so the Reformed Demon is offered two Body Hardening exercises the book denies it
+
+Mystic China (printed 58) has the Reformed Demon fight as Liang Hsiung Kung Fu at
+10th level, with none of the form's Body Hardening or Demon Hunter Body Hardening
+exercises. The picks are the form's own: `martialPowerBuckets` in
+`apps/character-creator/js/martial-forms.js` reads them from the row's `power_picks`,
+and a class can add to them (`extra_power_picks`) but not take them away. For
+`apps/character-creator/db/add-ns-reformed-demon-class.sql` it returns a bucket of two
+at level 1. Later levels return none, because the form is frozen at 10. With the two
+left unspent, `martialPowerFindings` gives a warning and no violation, so the character
+can still be saved. The class's Demon Combat ability tells the player to leave them.
+
+**Proposal:** a `power_picks: false` key in a class's `martial_arts` block, read by
+`martialPowerBuckets` so that the wizard, the level-up and the create validator all
+agree; then a `fix-` script that sets it on the class.
+**Posture:** a code change and one data script; no schema, no new gate.
+**Evidence:** both functions run on the class and the local form row, 2026-12-26; the
+wizard was not opened.
+
+**Confidence:** high.
+**Ongoing cost:** while open, a Reformed Demon can take two exercises the page denies,
+and one that takes none carries a warning.
+
+### F267 - low - an attribute bonus cannot depend on the roll, so a Fox Spirit with a low P.B. is 5 short on the sheet
+
+Mystic China (printed 55) gives the Fox Spirit's human form +9 to P.B. when the roll is
+under 10, and +4 otherwise. `bonuses.attributes` holds one figure or one die roll for an
+attribute, with no condition on what was rolled. So
+`apps/character-creator/db/add-ns-fox-spirit-class.sql` stores +4, and the Human Form
+ability tells the player to add 5 by hand after a roll under 10.
+
+**Proposal:** none to build now. If wanted, an attribute bonus written as
+`{ below: 10, then: 9, else: 4 }`, settled once against the roll when the character is
+made. **Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the class script's record of the page, 2026-12-26; the wizard was not
+opened. Other classes with such a bonus were **not counted**.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, the player adds 5 to P.B. by hand for a roll of 3 to 9.
+
+### F268 - low - a class holds two bodies that share one Chi maximum, so the third body and the Chi of each form are text for the Fox Spirit and Reformed Demon
+
+Mystic China (printed 54-55 and 57) gives both classes three bodies: a human one, a fox
+or demon one, and one of pure Chi. Each has a Chi maximum of its own. The Fox Spirit has
+its Base Chi less 40 as a human, less 16 as a fox, and all of it as pure Chi; the
+Reformed Demon has its Base Chi less whatever S.D.C. the body was given. `second_form`
+describes one body beside the first, and `SECOND_FORM_POOLS` in
+`apps/character-creator/js/parser.js` lets it change S.D.C. and hit points only: a
+`chi` pool is an error. So `apps/character-creator/db/add-ns-fox-spirit-class.sql` and
+`apps/character-creator/db/add-ns-reformed-demon-class.sql` keep the pure Chi body and
+the per-form Chi in special abilities, and the sheet shows the Base Chi in every form.
+F226 is the same limit on P.P.E.
+
+**Proposal:** none to build now. If wanted, `chi` joins the pools that a second form may
+change, which covers the two bodies held; a list of forms in place of `second_form` is a
+larger change, and the pure Chi body has few figures to show.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the parser run on the Reformed Demon with a `chi` pool in its second form,
+which it refused, 2026-12-26; the sheet was not opened.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, the player works out the Chi maximum of each form.
+
+### F269 - low - one form's figures cannot change by level, so the Reformed Demon's armor rating, horror factor and human P.B. stay at their 1st-level values
+
+Mystic China (printed 57-58) lowers the demon form's natural A.R. from 17 to 16 at
+level 2 and to 14 at level 8, and its horror factor from 14 to 12 and then 10 at the
+same levels, while the human form gains 1 P.B. at each. The parser refuses
+`at_level` in `second_form.bonuses`, on purpose, because a second form's dice are rolled
+once when the form is made. Its message sends the author to the class's own `bonuses`,
+which are on in both forms. So
+`apps/character-creator/db/add-ns-reformed-demon-class.sql` states `horror_factor: 14`
+and carries the rest in the Demon Form and Human Form abilities and the level table.
+
+**Proposal:** none to build now. If wanted, `at_level` in `second_form.bonuses` for whole
+numbers only, which need no roll; that covers the P.B. The falling A.R. and horror factor
+belong to the first form and would need a level table of their own.
+**Posture:** documentation only; no schema, no data, no code, no new gate.
+**Evidence:** the parser run on the class with `at_level` in its second form, which it
+refused, 2026-12-26; the sheet was not opened.
+
+**Confidence:** high on the mechanism; low on whether it is worth building.
+**Ongoing cost:** while declined, the sheet shows horror factor 14 at every level, and
+the player reads the A.R. and P.B. from the abilities.
