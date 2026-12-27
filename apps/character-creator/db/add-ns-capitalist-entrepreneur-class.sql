@@ -38,7 +38,7 @@ bonuses:
     - { level: 9, saves: { possession: 1 } }
     - { level: 12, combat: { initiative: 1 } }
 skills:
-  hand_to_hand: { costs: { commando: 2, martial_arts: 2 } }
+  hand_to_hand: { costs: { expert: 2, martial_arts: 2 } }
   occ_skills:
     - { name: "Chinese Language & Literacy", base: 55, per_level: 5, note: "At Stage 2, Chinese Literacy." }
     - { name: "Radio: Basic", base: 60, per_level: 5, note: "+10%" }
@@ -47,7 +47,7 @@ skills:
     - { name: "Athletics (general)", base: 0, per_level: 0 }
     - { name: "Running", base: 0, per_level: 0 }
     - { choose: 3, bonus: 10, from: ["Airplane", "Automobile", "Boat: Motor, Race & Hydrofoil", "Boat: Sail Type", "Boat: Submersibles", "Combat Driving", "Commercial Vehicles", "Freight Hauler", "Motorcycles & Snowmobiles", "Pilot Professional Race Car", "Tracked & Construction Vehicles", "Truck"], note: "Three basic pilot skills of choice (+10%)." }
-    - { name: "Hand to Hand: Basic", base: 0, per_level: 0, note: "Can be changed to Commando (Agent) or Martial Arts (Agent) at the cost of two O.C.C. related skills." }
+    - { name: "Hand to Hand: Basic", base: 0, per_level: 0, note: "Can be changed to Expert, the Commando (Agent) style, or Martial Arts (Agent) at the cost of two O.C.C. related skills." }
   occ_related_skills:
     count: 8
     schedule: [{ level: 3, count: 1 }, { level: 7, count: 1 }, { level: 10, count: 1 }, { level: 13, count: 1 }]
@@ -57,7 +57,7 @@ skills:
       - "Electrical"
       - { name: "Espionage", except: ["Intelligence"] }
       - { name: "Rogue", except: ["Calligraphic Forgery"] }
-      - { name: "Physical", only: ["Hand to Hand: Commando", "Hand to Hand: Martial Arts"] }
+      - { name: "Physical", only: ["Hand to Hand: Expert", "Hand to Hand: Martial Arts"] }
       - { name: "Pilot", except: ["Air-to-Air Combat", "Helicopter", "Jet Aircraft", "Military: Combat Helicopter", "Military: Jet Fighters", "Military: Tanks & APCs"], bonus: 10 }
       - { name: "Pilot", only: ["Air-to-Air Combat", "Helicopter", "Jet Aircraft", "Military: Combat Helicopter", "Military: Jet Fighters"], bonus: 5 }
       - { name: "Pilot Related", bonus: 5 }
@@ -115,7 +115,7 @@ restrictions:
   - "A high M.A. is suggested but not required (printed 52)."
   - "Studies no martial art form: only the basic Hand to Hand styles (printed 53)."
   - "Income, not part of the starting money: about $1,000 a week to spend. On paper it is nearer $10,000 a week, but loans, investments and property upkeep take the rest (printed 53)."
-extraction_notes: "Mystic China printed 52-54 (cache p053-p055); I.Q., M.E., the ladder and every bold figure read off renders. LADDER: Antiquarian & Capitalist, printed 207, lower bound of each band. STARTING MONEY is the $250,000 in cash; the further $150,000 takes 48 hours to raise and is an ability. Chi is the standard P.E. figure, so none is stated. ENTREPRENEURSHIP is printed as a special skill of this class, with no catalog row, and is stored as an ability. HAND TO HAND: Basic, with Commando (Agent) or Martial Arts (Agent) for two related skills; no other style is sold. The S.D.C. dice and the +10% at later levels are kept as text. SKILL BASES are this game''s own figures plus the printed bonus. SECONDARY SKILLS: the page says any four from the previous list and then prints a list of its own; both are read as allowed. CATEGORIES follow the skill lists of Mystic China printed 9 and Ninjas & Superspies printed 36-37, which differ from the catalog''s: Sing, Calligraphy, Calligraphic Forgery, Desert Survival, Mountaineering and Spelunking are cultural and Begging, Fasting, Feng Shui, Oriental Philosophies and Philosophy are temple skills, so none of them is a related skill; Land Navigation, Wilderness Survival, Concealment, Palming, Imitate Voices and Safe-Cracking are espionage (none); Chinese Alchemy is a science (none); the four computer skills take the Computer +5%; Military Intelligence and Pilot Tank are military, so secondary only. Radar/Sonar is communications, at the same +5%. GEAR: the leisure, business and formal wardrobe is the casual, business and prosperous outfits; the homes, vehicles and staff are an ability. The book sorts its O.C.C.s into no group of ours, so occ_group is optional."
+extraction_notes: "Mystic China printed 52-54 (cache p053-p055); I.Q., M.E., the ladder and every bold figure read off renders. LADDER: Antiquarian & Capitalist, printed 207, lower bound of each band. STARTING MONEY is the $250,000 in cash; the further $150,000 takes 48 hours to raise and is an ability. Chi is the standard P.E. figure, so none is stated. ENTREPRENEURSHIP is printed as a special skill of this class, with no catalog row, and is stored as an ability. HAND TO HAND: Basic, with Commando (Agent) or Martial Arts (Agent) for two related skills; no other style is sold. Commando (Agent) is the subtitle Ninjas & Superspies prints on its Expert style (printed 83) and on its Assassin style (printed 84); it is read as Expert, the one that book prices at two skills (printed 9). The catalog row Hand to Hand: Commando is another game''s style and is not offered. The S.D.C. dice and the +10% at later levels are kept as text. SKILL BASES are this game''s own figures plus the printed bonus. SECONDARY SKILLS: the page says any four from the previous list and then prints a list of its own; both are read as allowed. CATEGORIES follow the skill lists of Mystic China printed 9 and Ninjas & Superspies printed 36-37, which differ from the catalog''s: Sing, Calligraphy, Calligraphic Forgery, Desert Survival, Mountaineering and Spelunking are cultural and Begging, Fasting, Feng Shui, Oriental Philosophies and Philosophy are temple skills, so none of them is a related skill; Land Navigation, Wilderness Survival, Concealment, Palming, Imitate Voices and Safe-Cracking are espionage (none); Chinese Alchemy is a science (none); the four computer skills take the Computer +5%; Military Intelligence and Pilot Tank are military, so secondary only. Radar/Sonar is communications, at the same +5%. GEAR: the leisure, business and formal wardrobe is the casual, business and prosperous outfits; the homes, vehicles and staff are an ability. The book sorts its O.C.C.s into no group of ours, so occ_group is optional."
 ---
 
 ## Lore
