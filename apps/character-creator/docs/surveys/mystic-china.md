@@ -1,8 +1,8 @@
 # Mystic China — survey
 
-**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); seven of its 13 classes, the Chun Tzu, Demon Hunter, Jian Shih, Nei Chia Wu Shih, Wai Chia Wu Shih, Antiquarian and Capitalist Entrepreneur, are in (2026-12-26); the other six classes and the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
+**Status:** `importing` — the ten new skills are in, the 31 held skills on its list whose `systems` lacked it are tagged `ninjas-and-superspies`, and this book's Begging, Fasting, Archaeology and Chinese Antiquarianism figures are that system's skill bases (2026-12-22); all 14 of its new martial art forms are in (2026-12-23); its changes to all 15 reprinted forms are noted on the Ninjas & Superspies rows (2026-12-24); all 39 of its new martial art powers are in, and its expanded Mind Walk is noted on the Ninjas & Superspies row (2026-12-25); all 86 of its Chi spells are in (2026-12-25); all 35 of its mudra are in (2026-12-26); its documents, clothing, electronics and equipment, and the three missing vehicles, are in (2026-12-26); its modern guns and ammunition are in (2026-12-26); its weapons of ancient China are in (2026-12-26); its three wandering infernals, the Fox Spirit as a creature, all six of its servitors and its three typical demons are in (2026-12-26); nine of its 13 classes, the Chun Tzu, Demon Hunter, Jian Shih, Nei Chia Wu Shih, Wai Chia Wu Shih, Antiquarian, Capitalist Entrepreneur, Fox Spirit and Reformed Demon, are in (2026-12-26); the other four classes and the five katas printed inside its forms, classes and creatures follow. Content for the ninjas-and-superspies system. (surveyed 2026-12-20)
 
-**Rows citing this book:** classes 7, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
+**Rows citing this book:** classes 9, gear 86, vehicles 3, skills 10, skill_system_bases 3, spells 121, martial_art_powers 39, martial_art_forms 14, creatures 13
 
 Slug `mystic-china`. Cached 2026-12-20 from `Mystic China.pdf`, 210 PDF
 pages, **text layer** (median 4,682 characters per cached page). First
@@ -872,6 +872,7 @@ Nate, 2026-12-20, each taken as this survey recommended:
 | 2026-12-26 | `pal/data/mystic-china-classes-chun-tzu-hunter` | `add-ns-chun-tzu-class.sql` and `add-ns-demon-hunter-class.sql`: 2 `imported_classes` rows, `ns-chun-tzu` (36, 38) and `ns-demon-hunter` (38-42), the first 2 of this book's 13; ladders off printed 207; classes citing this book 0 to 2; applied `--remote` before the merge; finding F258 filed, F195 and F244 extended |
 | 2026-12-26 | `pal/data/mystic-china-classes-jian-nei-wai` | `add-ns-jian-shih-class.sql`, `add-ns-nei-chia-wu-shih-class.sql` and `add-ns-wai-chia-wu-shih-class.sql`: 3 `imported_classes` rows, `ns-jian-shih` (43-45), `ns-nei-chia-wu-shih` (45, 47) and `ns-wai-chia-wu-shih` (47-49), 5 of this book's 13; ladders off printed 207; classes citing this book 2 to 5; applied `--remote` before the merge; finding F262 filed, F195 and F258 extended |
 | 2026-12-26 | `pal/data/mystic-china-classes-antiquarian` | `add-ns-antiquarian-class.sql` and `add-ns-capitalist-entrepreneur-class.sql`: 2 `imported_classes` rows, `ns-antiquarian` (49-52) and `ns-capitalist-entrepreneur` (52-54), 7 of this book's 13; ladder off printed 207; classes citing this book 5 to 7; applied `--remote` before the merge; findings F263, F264 and F265 filed, F244 extended |
+| 2026-12-26 | `pal/data/mystic-china-classes-fox-spirit-demon` | `add-ns-fox-spirit-class.sql` and `add-ns-reformed-demon-class.sql`: 2 `imported_classes` rows, `ns-fox-spirit` (54-56) and `ns-reformed-demon` (56-58), 9 of this book's 13; ladders off printed 207; classes citing this book 7 to 9; applied `--remote` before the merge; findings F266, F267, F268 and F269 filed, F195 and F244 extended |
 
 ### Figures left for a ruling
 
@@ -883,6 +884,10 @@ Nate, 2026-12-20, each taken as this survey recommended:
   selections. The catalog's `Bicycling` is not tagged
   `ninjas-and-superspies`, so the Wai Chia Wu Shih is granted it by name and
   no other class of this game is offered it (2026-12-26).
+- **The Reformed Demon's human S.D.C.** Printed 57 gives the human form a base
+  of 30 S.D.C., and the Chi note beside it says the base 20 S.D.C. is taken out
+  of Chi. The class stores 30 and its ability states both, for the G.M. to
+  settle (2026-12-26).
 
 ### What remains
 
