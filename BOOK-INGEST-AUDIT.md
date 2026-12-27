@@ -10674,6 +10674,11 @@ note in `apps/character-creator/db/add-ns-demon-hunter-class.sql`. The flat
 `secondary_skills.bonus` proposed above would not hold it; a bonus by category
 would.
 
+**A third class, 2026-12-26.** Mystic China's Antiquarian (printed 50) has four
+secondary skills, with +5% on game and swindler skills only. It is in the note of
+`secondary_skills` in `apps/character-creator/db/add-ns-antiquarian-class.sql`,
+and it too needs a bonus by category.
+
 ### F245 - medium - the Bio-E step does not know what a construct is grown with, so Host Armor and War Mounts are refused enhancements the book lets them buy
 
 Splicers grows every Host Armor and War Mount with Advanced Eyes and Advanced
@@ -11323,3 +11328,67 @@ does not print.
 **Confidence:** high on the mechanism.
 **Ongoing cost:** while open, a Wai Chia Wu Shih picks a Secondary from five forms, and
 one with Tien-Hsueh has none.
+
+### F263 - low - a frozen martial art level cannot be a die roll, so the Antiquarian's 1D4 form level is always 1
+
+Mystic China (printed 49) makes the Antiquarian a retired martial artist: one form,
+at a level rolled once on 1D4, which never advances. `martial_arts.form_level` takes
+null, a whole number or a formula on `level`: `formLevelFrom` in
+`apps/character-creator/js/combine.js` reads those three and the parser refuses
+anything else. So `apps/character-creator/db/add-ns-antiquarian-class.sql` stores 1,
+the lowest roll, and a special ability tells the player to roll and read the form's
+own table. `martialArtsPayload` in `apps/character-creator/app.js` saves the class's
+figure and has no field for another. The saved shape is not the obstacle: an entry
+of `characters.martial_arts` already holds its own whole-number `form_level`, and
+`heldFormLevel` reads that first.
+
+**Proposal:** let `form_level` be a die such as `"1d4"`, which the wizard rolls once
+when the form is picked and saves in the entry, with the create validator holding
+the saved figure to the die's range; then a `fix-` script that sets it on the class.
+**Posture:** a code change and one data script; no schema, no new gate.
+**Evidence:** the page as the class script records it and the functions above, read
+2026-12-26; the wizard was not opened. The Wu Shih of the same book is frozen at 3,
+which the key already holds.
+
+**Confidence:** high on the mechanism.
+**Ongoing cost:** while open, three Antiquarians in four show a form below the level
+they rolled.
+
+### F264 - low - a class cannot cap the picks from one category, so the Antiquarian's one Medical skill is a note
+
+Mystic China (printed 50) sells the Antiquarian "any one" Medical skill among twelve
+related picks. An entry of `skills.occ_related_skills.categories` can narrow which
+skills it holds (`only`, `except`) and carry a `bonus`, and `minimums` (`F6`) sets a
+floor, but nothing sets a ceiling on how many picks one category takes
+(`apps/character-creator/js/categories.js`, read 2026-12-26). The Skills step
+therefore lets all twelve be Medical. The limit is in the note of
+`apps/character-creator/db/add-ns-antiquarian-class.sql`.
+
+**Proposal:** a `maximums` list beside `minimums`, in the same two spellings
+(`category` or `categories`), read by the wizard and the create validator through one
+function as the floors are. **Posture:** documentation only; no schema, no data, no
+code, no new gate. **Evidence:** the page and the module, read 2026-12-26; the
+wizard was not opened. How many other classes print such a cap was **not counted**.
+
+**Confidence:** high on the mechanism; low on how many classes need it.
+**Ongoing cost:** while declined, the player or G.M. holds the class to the cap from
+the note.
+
+### F265 - low - Entrepreneurship is a percentile skill with no catalog row, so the Capitalist Entrepreneur's sheet never works out its figure
+
+Mystic China (printed 53) gives the Capitalist Entrepreneur a skill of its own,
+Entrepreneurship, at 40% +4% per level. Production's `skills` has no row of that name
+(`scripts/q.mjs --remote`, 2026-12-26), and the book's skill batch did not add one.
+`apps/character-creator/db/add-ns-capitalist-entrepreneur-class.sql` carries it as a
+special ability, so the figure is text and does not grow with the level.
+
+**Proposal:** one `skills` row, tagged `ninjas-and-superspies`, and a `fix-` script
+that grants it to the class and drops the ability. The row needs a ruling first: a
+tagged row is offered to every class of the game that sells its category, and the
+page gives the skill to this class alone. Recommended: add the row and name it in
+the `except` list of any class of the game that sells Technical whole.
+**Posture:** data only; no schema, no code, no new gate. **Evidence:** the page and
+the query, 2026-12-26; which classes would need the `except` was **not counted**.
+
+**Confidence:** high.
+**Ongoing cost:** while open, the player works out 40% +4% per level by hand.
