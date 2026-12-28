@@ -110,7 +110,8 @@ function getFilteredLibrary() {
     if (query) {
       let searchable;
       if (searchField === 'all') {
-        searchable = [item.title, item.author, item.genre, item.series, item.location, item.notes].join(' ').toLowerCase();
+        // The Stats page sends its actor and producer rows here, so both are read.
+        searchable = [item.title, item.author, item.actors, item.producers, item.genre, item.series, item.location, item.notes].join(' ').toLowerCase();
       } else if (searchField === 'author') {
         searchable = (item.author || '').toLowerCase();
       } else {
