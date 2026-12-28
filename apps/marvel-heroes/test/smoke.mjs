@@ -4145,6 +4145,7 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
   const { sqlite, env, media, route, call } = await marvelStandIn();
   const R = {
     list: await route('campaigns.js'),
+    one: await route('campaigns/[id].js'),
     link: await route('campaigns/[id]/heroes.js'),
     journal: await route('journal.js'),
     entry: await route('journal/[entryId].js'),
@@ -4190,8 +4191,17 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
   await call(R.entry, 'PATCH', { who: 'ann@x.org', params: { entryId: String(n1.body.entry.id) }, body: { body: 'We cornered @O\'Brien alone.' } });
   check('an edit that takes a name out stops listing the note under them',
     (await call(R.person, 'GET', { params: { ...p, npcId: String(king) } })).body.mentions.length === 1);
+  // One answer for "not yours" and "not there", so probing ids tells nothing.
+  const notHers = { who: 'ann@x.org', params: { entryId: String(n2.body.entry.id) } };
+  const missing = { who: 'ann@x.org', params: { entryId: '999999' } };
+  for (const [method, extra] of [['PATCH', { body: { body: 'rewritten' } }], ['DELETE', {}]]) {
+    const real = await call(R.entry, method, { ...notHers, ...extra });
+    const none = await call(R.entry, method, { ...missing, ...extra });
+    check(`a ${method} of someone else's note gets the same 404 a missing id gets`,
+      none.status === 404 && JSON.stringify(real) === JSON.stringify(none), JSON.stringify({ real, none }));
+  }
   check('a note is changed only by its author or the GM',
-    (await call(R.entry, 'DELETE', { who: 'ann@x.org', params: { entryId: String(n2.body.entry.id) } })).status === 403
+    sqlite.prepare('SELECT body FROM msh_journal_entries WHERE id = ?').get(n2.body.entry.id)?.body === '@Kingpin\'s men took the crate.'
       && (await call(R.entry, 'DELETE', { params: { entryId: String(n2.body.entry.id) } })).status === 200);
   const hit = await call(R.search, 'GET', { who: 'ann@x.org', params: p, query: '?q=' + encodeURIComponent('o\'bri') });
   check('search takes an apostrophe as a word break, and marks the match with \\u0001 and \\u0002, never markup',
@@ -4237,6 +4247,45 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
       && (await call(R.image, 'GET', { who: 'ann@x.org', params: ip })).status === 200, JSON.stringify(shown));
   check('deleting the page deletes its pictures from R2', (await call(R.page, 'DELETE', { params: { ...p, entryId: String(pg.id) } })).status === 200
     && ![...media.objects.keys()].some((k) => k.startsWith('msh/campaign/')));
+
+  // Row first, pictures after: a row left behind by a failed delete must still
+  // have its pictures. Each stored key's delete looks for the rows, then fails,
+  // which must change neither the answer nor the outcome.
+  {
+    const c2 = (await call(R.list, 'POST', { body: { name: 'Doomed' } })).body.campaign;
+    const p2 = { id: String(c2.id) };
+    const person = async (name) => {
+      const id = (await call(R.people, 'POST', { params: p2, body: { name } })).body.npc.id;
+      await call(R.portrait, 'POST', { params: { ...p2, npcId: String(id) }, type: 'image/png', raw: png });
+      return id;
+    };
+    const page = async (title) => {
+      const id = (await call(R.pages, 'POST', { params: p2, body: { title, kind: 'place' } })).body.entry.id;
+      for (const n of [1, 2]) await call(R.upload, 'POST', { params: { ...p2, entryId: String(id) }, query: `?caption=${n}`, type: 'image/png', raw: png });
+      return id;
+    };
+    const count = (table, col, id) => sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ?`).get(id).n;
+    const drops = async (rowsLeft, mod, params) => {
+      const original = media.delete;
+      const seen = [];
+      media.delete = async () => { seen.push(rowsLeft()); throw new Error('R2 is down'); };
+      try { return { ...(await call(mod, 'DELETE', { params })), seen }; } finally { media.delete = original; }
+    };
+    const npcGone = await person('Turk');
+    const d1 = await drops(() => count('msh_npcs', 'id', npcGone), R.person, { ...p2, npcId: String(npcGone) });
+    check('deleting a dossier removes its row before its portrait', d1.status === 200 && d1.seen.join() === '0', JSON.stringify(d1));
+    const pageGone = await page('Pier');
+    const d2 = await drops(() => count('msh_campaign_entries', 'id', pageGone) + count('msh_campaign_images', 'entry_id', pageGone),
+      R.page, { ...p2, entryId: String(pageGone) });
+    check('deleting a page removes its rows before its pictures, and counts them',
+      d2.status === 200 && d2.body.images_deleted === 2 && d2.seen.join() === '0,0', JSON.stringify(d2));
+    await person('Grotto');
+    await page('Warehouse');
+    const d3 = await drops(() => count('msh_campaigns', 'id', c2.id) + count('msh_campaign_images', 'campaign_id', c2.id) + count('msh_npcs', 'campaign_id', c2.id),
+      R.one, p2);
+    check('deleting a campaign removes its rows before its pictures, and counts them',
+      d3.status === 200 && d3.body.objects_deleted === 3 && d3.seen.join() === '0,0,0', JSON.stringify(d3));
+  }
 
   // Nate, 2026-09-28: Ask yes, the sweep no.
   check('the sweep answers 501 and says so', (await call(R.sweep, 'POST', { params: p })).status === 501);

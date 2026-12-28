@@ -10,9 +10,10 @@
 //              one-open-campaign index (migration 086).
 //   DELETE  -> GM only. The links, notes and events go with it; the heroes do
 //              not, because they were never copied in. Stored pictures are
-//              deleted from R2 by hand first, since no cascade reaches a bucket.
+//              deleted from R2 by hand, since no cascade reaches a bucket: their
+//              keys are read first, and the objects go after the rows.
 
-import { requireCampaign, json, readJson, parseCampaign, heroView, isUniqueViolation } from '../_lib/campaigns.js';
+import { requireCampaign, json, readJson, parseCampaign, heroView, isUniqueViolation, dropObject } from '../_lib/campaigns.js';
 
 export async function onRequestGet({ request, env, params }) {
   const g = await requireCampaign(request, env, params.id);
@@ -56,13 +57,8 @@ export async function onRequestDelete({ request, env, params }) {
     `SELECT r2_key AS k FROM msh_campaign_images WHERE campaign_id = ?
      UNION ALL SELECT portrait_key FROM msh_npcs WHERE campaign_id = ? AND portrait_key IS NOT NULL`
   ).bind(g.campaign.id, g.campaign.id).all();
-  if (env.MEDIA) {
-    for (const row of keys ?? []) {
-      // The CHECK on both columns means every key is under msh/; a failed
-      // delete is swallowed so the campaign is never left half-deleted.
-      try { await env.MEDIA.delete(row.k); } catch { /* see above */ }
-    }
-  }
   await db.prepare('DELETE FROM msh_campaigns WHERE id = ? AND gm_email = ?').bind(g.campaign.id, g.email).run();
+  // The CHECK on both columns means every key is under msh/.
+  for (const row of keys ?? []) await dropObject(env, row.k);
   return json({ ok: true, objects_deleted: (keys ?? []).length });
 }

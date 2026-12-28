@@ -5,6 +5,7 @@
 //   DELETE -> a hard delete; the search index follows by trigger.
 // Its author, or the campaign's GM, and nobody else: everyone at the table can
 // write notes, and letting any of them rewrite another's is a different thing.
+// Anyone else gets the 404 a missing note gets.
 
 import { owner, json, readJson } from '../_lib/campaigns.js';
 import { reconcileMentions } from '../_lib/notes.js';
@@ -16,10 +17,9 @@ async function guard(request, env, entryId) {
   if (!email) return { res: json({ error: 'not signed in' }, 401) };
   const entry = ROW_ID.test(String(entryId)) && await env.DB_MARVEL.prepare(`SELECT e.id, e.campaign_id, e.author_email, c.gm_email
     FROM msh_journal_entries e JOIN msh_campaigns c ON c.id = e.campaign_id WHERE e.id = ?`).bind(Number(entryId)).first();
-  // 404 before 403, so probing ids cannot tell which exist.
-  if (!entry) return { res: json({ error: 'Entry not found' }, 404) };
-  if (entry.author_email !== email && entry.gm_email !== email) {
-    return { res: json({ error: 'Only the author or the campaign GM can change a note' }, 403) };
+  // One answer for "not there" and "not yours", so probing ids cannot tell which exist.
+  if (!entry || (entry.author_email !== email && entry.gm_email !== email)) {
+    return { res: json({ error: 'Entry not found' }, 404) };
   }
   return { email, entry };
 }
