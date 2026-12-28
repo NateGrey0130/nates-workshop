@@ -282,7 +282,7 @@ prints it. Migration `082`, and `104` for `version`.
 | `build` | JSON: the generator's seeds and picks, so the hero reopens in the generator exactly as it was made - or, for a Point Buy hero, `{ mode: 'pointbuy', pb }` with what was bought, which reopens it on that tab |
 | `snapshot` | JSON: what that built, resolved to names and numbers at save time. **The sheet draws only from this**, so a later correction to a table here cannot quietly change a saved hero |
 | `sheet` | JSON: what the player writes on the sheet - identity lines, background, notes - and the numbers tracked in play (Health and Karma now, Karma pool, Advancement fund) |
-| `version` | a whole number, 0 on a new hero, meant to count the writes to the row so that a save made from an old copy can be told from a fresh one. `updated_at` cannot do that: it is one second fine, and the GM's change to a play number does not set it. **Nothing reads or raises it yet**, so every hero is at 0 |
+| `version` | a whole number, 0 on a new hero, raised by every write to the row: the owner's save, the GM's change or undo, a transfer. A save that carries a `sheet` must send the version it was read at, and any other is a 409 that writes nothing, so a sheet left open cannot undo what the GM changed. `updated_at` cannot do that: it is one second fine, and the GM's change to a play number does not set it. |
 
 `/api/marvel-heroes/heroes` is GET (a list, or one hero by `?id=`), POST (no
 id saves a new hero; an id updates one the caller owns, and anything else is a
@@ -290,7 +290,7 @@ id saves a new hero; an id updates one the caller owns, and anything else is a
 one already written. The checks every write passes through - known sheet fields
 only, lengths, 48 KB per JSON column, 200 heroes each - are in
 `functions/api/marvel-heroes/_lib/heroes.js`, and the suite runs the endpoint
-against migration 082 itself in `node:sqlite`.
+against migrations 082 and 104 themselves in `node:sqlite`.
 
 ## Campaigns: the `msh_campaign` tables
 

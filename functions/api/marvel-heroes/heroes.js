@@ -3,7 +3,10 @@
 //   GET              -> { heroes: [{ id, name, snapshot, updated_at }] }, newest first
 //   GET ?id=<id>     -> { hero } with its build, snapshot and sheet
 //   POST { hero }    -> save: a new hero without an id, an update with one;
-//                       an update with no `sheet` keeps the one already saved
+//                       an update with no `sheet` keeps the one already saved,
+//                       and one with a `sheet` must carry the `version` it was
+//                       read at: any other is a 409 and writes nothing. A 200
+//                       answers with the new version
 //   DELETE ?id=<id>  -> delete one
 //
 // Every query is scoped to the caller's Access email, as MediaVault's are:
@@ -47,10 +50,18 @@ export async function onRequestPost({ request, env }) {
   if (hero.id) {
     // An update touches only a row this owner already has; anything else is a 404,
     // so a guessed id cannot overwrite someone else's hero or plant one under theirs.
-    const res = await db.prepare(`UPDATE msh_heroes SET name = ?, build = ?, snapshot = ?, sheet = COALESCE(?, sheet), updated_at = datetime('now')
-      WHERE id = ? AND owner_email = ?`).bind(hero.name, hero.build, hero.snapshot, hero.sheet, hero.id, email).run();
-    if (!res.meta?.changes) return json({ error: 'no such hero' }, 404);
-    return json({ ok: true, id: hero.id });
+    // A sheet replaces the whole sheet, the GM's play numbers included, so it is
+    // written only over the version it was read at. A missing version binds NULL,
+    // which equals nothing: it is refused, not waved through.
+    const withSheet = hero.sheet !== null;
+    const saved = await db.prepare(`UPDATE msh_heroes SET name = ?, build = ?, snapshot = ?, sheet = COALESCE(?, sheet),
+        version = version + 1, updated_at = datetime('now')
+      WHERE id = ? AND owner_email = ?${withSheet ? ' AND version = ?' : ''} RETURNING version`)
+      .bind(hero.name, hero.build, hero.snapshot, hero.sheet, hero.id, email, ...(withSheet ? [hero.version] : [])).first();
+    if (saved) return json({ ok: true, id: hero.id, version: saved.version });
+    const still = await db.prepare('SELECT 1 FROM msh_heroes WHERE id = ? AND owner_email = ?').bind(hero.id, email).first();
+    return still ? json({ error: 'this hero has changed since its sheet was opened. What you typed is still here; copy what you need, then reload the page and save again.' }, 409)
+      : json({ error: 'no such hero' }, 404);
   }
 
   const { n } = await db.prepare('SELECT COUNT(*) AS n FROM msh_heroes WHERE owner_email = ?').bind(email).first();

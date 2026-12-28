@@ -506,12 +506,14 @@ section('The power-text endpoint reads one row, GET only, and answers a missing 
 section('Saved heroes: every read and write is the owner\'s own, against the real migration');
 
 {
-  // A D1 stand-in over node:sqlite, built from migration 082 itself, so the
-  // SQL the endpoint sends is the SQL that runs.
+  // A D1 stand-in over node:sqlite, built from migrations 082 and 104
+  // themselves, so the SQL the endpoint sends is the SQL that runs.
   const { DatabaseSync } = await import('node:sqlite');
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY, applied_at TEXT)');
-  sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', '082-msh-heroes.sql'), 'utf8'));
+  for (const f of ['082-msh-heroes.sql', '104-msh-heroes-version.sql']) {
+    sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', f), 'utf8'));
+  }
   const DB = {
     prepare: (sql) => {
       const st = sqlite.prepare(sql);
@@ -581,7 +583,7 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
   // The sheet: written fields are kept to the known ones and their lengths,
   // and a save from the generator (no sheet) leaves them alone.
   const sheet = { identity: 'Secret', base: 'x'.repeat(500), evil: 'dropped', health: 42, karma: 1.5, notes: '' };
-  await call('POST', { body: { ...hero, id, sheet } });
+  await call('POST', { body: { ...hero, id, sheet, version: 0 } });
   let got = (await call('GET', { query: `?id=${id}` })).body.hero;
   check('the sheet keeps its known fields, cut to length', got.sheet.identity === 'Secret'
     && got.sheet.base.length === lib.SHEET_FIELDS.base && !('evil' in got.sheet) && !('notes' in got.sheet), JSON.stringify(got.sheet).slice(0, 200));
@@ -700,7 +702,7 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
 }
 
 // A D1 stand-in over node:sqlite for the campaign endpoints: built from the
-// migrations a database has by now (082, 086), with foreign keys on as D1 has
+// migrations a database has by now (082, 086, 104), with foreign keys on as D1 has
 // them, and a batch that is one transaction as D1's is. `media` is an R2
 // stand-in that remembers every key written, and `call` runs a route's
 // handler the way Pages would, with the caller's Access email.
@@ -709,7 +711,7 @@ async function marvelStandIn() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
   sqlite.exec('CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY, applied_at TEXT)');
-  for (const f of ['082-msh-heroes.sql', '086-msh-campaigns.sql']) {
+  for (const f of ['082-msh-heroes.sql', '086-msh-campaigns.sql', '104-msh-heroes-version.sql']) {
     sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', f), 'utf8'));
   }
   const statement = (sql, args) => {
@@ -907,6 +909,69 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
       && sqlite.prepare('SELECT count(*) AS n FROM msh_hero_events').get().n === 0);
 }
 
+section('A stale sheet save: refused with a 409, so it cannot undo what the GM changed');
+
+{
+  const { sqlite, route, call } = await marvelStandIn();
+  const R = {
+    list: await route('campaigns.js'),
+    link: await route('campaigns/[id]/heroes.js'),
+    hero: await route('campaigns/[id]/heroes/[heroId].js'),
+    events: await route('campaigns/[id]/events.js'),
+    heroes: await route('heroes.js'),
+  };
+  const id = 'hero-ann-0001', who = 'ann@x.org';
+  const abilities = Object.fromEntries(['fighting', 'agility', 'strength', 'endurance', 'reason', 'intuition', 'psyche', 'resources', 'popularity']
+    .map((k) => [k, { number: 20 }]));
+  sqlite.prepare(`INSERT INTO msh_heroes (id, owner_email, name, build, snapshot, sheet) VALUES (?, ?, 'Ann', '{"seeds":{}}', ?, ?)`)
+    .run(id, who, JSON.stringify({ abilities, powers: [], health: 80, karma: 30 }), '{"health":80,"notes":"mine"}');
+  const camp = (await call(R.list, 'POST', { body: { name: 'Tuesday' } })).body.campaign;
+  await call(R.link, 'POST', { who, params: { id: String(camp.id) }, body: { hero_id: id } });
+  const gm = (body) => call(R.hero, 'PATCH', { params: { id: String(camp.id), heroId: id }, body });
+  const open = async () => (await call(R.heroes, 'GET', { who, query: `?id=${id}` })).body.hero;
+  // What the page's Save sends: the hero as it was read, and its sheet.
+  const save = (h, sheet = h.sheet, as = who) => call(R.heroes, 'POST', { who: as,
+    body: { id: h.id, name: h.name, build: h.build, snapshot: h.snapshot, version: h.version, sheet } });
+  const stored = () => { const r = sqlite.prepare('SELECT name, sheet, version FROM msh_heroes WHERE id = ?').get(id); return { ...r, sheet: JSON.parse(r.sheet) }; };
+
+  const opened = await open();
+  await gm({ health: -10 });
+  const stale = await save(opened, { ...opened.sheet, notes: 'typed' });
+  check('a sheet read before the GM took 10 Health is refused with a 409', stale.status === 409, JSON.stringify(stale));
+  check('and the stored Health is still the GM\'s, with nothing else written', stored().sheet.health === 70 && stored().sheet.notes === 'mine', JSON.stringify(stored()));
+  check('the refusal says what happened and what to do', /changed since/.test(stale.body.error || '') && /[Rr]eload/.test(stale.body.error || ''), JSON.stringify(stale.body));
+
+  const fresh = await open();
+  const ok = await save(fresh, { ...fresh.sheet, notes: 'typed' });
+  check('the same save made from a fresh read is a 200, and keeps both', ok.status === 200
+    && stored().sheet.health === 70 && stored().sheet.notes === 'typed', JSON.stringify(ok));
+  check('its answer carries the new version', Number.isInteger(ok.body.version) && ok.body.version === stored().version, JSON.stringify(ok.body));
+  const again = await save({ ...fresh, version: ok.body.version }, { ...fresh.sheet, notes: 'typed twice' });
+  check('so the page can save again without reading the hero back', again.status === 200 && stored().sheet.notes === 'typed twice', JSON.stringify(again));
+
+  await gm({ health: -5 });
+  await gm({ health: -5 });
+  check('two GM changes in a row both land', stored().sheet.health === 60, JSON.stringify(stored()));
+
+  // Undo is a GM write too, so it makes an open sheet stale as the change did.
+  const beforeUndo = await open();
+  const last = (await call(R.events, 'GET', { params: { id: String(camp.id) } })).body.events.sort((a, b) => b.id - a.id)[0];
+  await call(R.events, 'POST', { params: { id: String(camp.id) }, body: { undo: last.id } });
+  check('a sheet read before the GM\'s undo is refused as well', (await save(beforeUndo)).status === 409 && stored().sheet.health === 65, JSON.stringify(stored()));
+
+  const now = await open();
+  const gen = await call(R.heroes, 'POST', { who, body: { id, name: 'Renamed', build: now.build, snapshot: now.snapshot } });
+  check('a generator save sends no sheet and no version, and is still a 200 that keeps the sheet', gen.status === 200
+    && stored().name === 'Renamed' && stored().sheet.health === 65, JSON.stringify(gen));
+  check('and it makes a sheet opened before it stale', (await save(now)).status === 409 && stored().name === 'Renamed');
+
+  const current = await open();
+  for (const [label, version] of [['no version', undefined], ['a version that is text', String(current.version)], ['a null version', null]]) {
+    check(`a save that carries a sheet and ${label} is refused with a 409`, (await save({ ...current, version })).status === 409);
+  }
+  check('someone else\'s hero is still a 404, not a 409 that says it exists', (await save(current, current.sheet, 'bob@x.org')).status === 404);
+}
+
 section('Transfer to a player: only the owner or the GM, only to someone who can sign in, and the notes stay behind');
 
 {
@@ -951,6 +1016,8 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
   check('the owner moves their hero: the recipient owns it now', moved.status === 200 && after.owner_email === 'bob@x.org', JSON.stringify(moved));
   check('its notes are cleared and the rest of its sheet is kept',
     sheet.notes === undefined && sheet.background === 'from Queens' && sheet.karma === 12, after.sheet);
+  check('its version goes up, so a sheet opened before the move is stale',
+    sqlite.prepare("SELECT version FROM msh_heroes WHERE id = 'hero-ann-0001'").get().version === 1);
   check('and updated_at moves', after.updated_at > '2020-01-01 00:00:00', after.updated_at);
   check('its campaign link stays', !!sqlite.prepare('SELECT 1 FROM msh_campaign_heroes WHERE hero_id = ? AND campaign_id = ?').get('hero-ann-0001', camp.id));
   check('it leaves the giver\'s list and is in the recipient\'s',
@@ -996,7 +1063,7 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
   const { makeBookNpc, NPC_BOOK_DATA } = await import(new URL('../js/npc-book.js', import.meta.url));
   const fromBook = makeBookNpc(Object.fromEntries(NPC_BOOK_DATA.map((n) => [n, load(`${n}.json`)])))({ character: 'nightcrawler' });
   const saved = await call(R.heroes, 'POST', { who: 'ann@x.org', body: { id: newId, name: 'Thug', build: JSON.parse(book),
-    snapshot: fromBook.snapshot, sheet: { notes: 'mine now' } } });
+    snapshot: fromBook.snapshot, sheet: { notes: 'mine now' }, version: 0 } });
   check('the new owner can save the sheet of a hero that came from the book', saved.status === 200
     && JSON.parse(heroRow(newId).build).mode === 'book' && JSON.parse(heroRow(newId).sheet).notes === 'mine now', JSON.stringify(saved));
 }

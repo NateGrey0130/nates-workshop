@@ -70,10 +70,12 @@ export function parseCampaign(body, { partial = false } = {}) {
 }
 
 // The GM's change to a hero: { field: delta } for the four play numbers, and
-// nothing else. A delta rather than a value, so two quick clicks - or a player
-// saving their sheet between them - cannot lose one. -> { changes: [[f, d]] }
-// or { error }, and ANY other key is an error, not something silently dropped:
-// the GM is writing to someone else's hero.
+// nothing else. A delta rather than a value, so two quick clicks cannot lose
+// one. A player's save is the other way to lose one, because it replaces the
+// whole sheet: playStatements raises the hero's version, and heroes.js refuses a
+// sheet read before that. -> { changes: [[f, d]] } or { error }, and ANY other
+// key is an error, not something silently dropped: the GM is writing to someone
+// else's hero.
 export function parsePlayPatch(body) {
   if (!plainObject(body)) return { error: 'A change is a JSON object of field: amount' };
   const keys = Object.keys(body);
@@ -115,7 +117,7 @@ export function playStatements(db, { campaignId, heroId, email, field, delta, un
     db.prepare(`INSERT INTO msh_hero_events (hero_id, campaign_id, actor_email, field, delta, before, after, undoes)
       SELECT id, ?, ?, ?, CAST(? AS INTEGER), ${cur}, ${cur} + CAST(? AS INTEGER), ? FROM msh_heroes WHERE id = ? AND ${GM_GUARD}`)
       .bind(campaignId, email, field, delta, delta, undoes, heroId, campaignId, email),
-    db.prepare(`UPDATE msh_heroes SET sheet = json_set(sheet, '$.${field}', ${cur} + CAST(? AS INTEGER))
+    db.prepare(`UPDATE msh_heroes SET sheet = json_set(sheet, '$.${field}', ${cur} + CAST(? AS INTEGER)), version = version + 1
       WHERE id = ? AND ${GM_GUARD}`)
       .bind(delta, heroId, campaignId, email),
   ];
