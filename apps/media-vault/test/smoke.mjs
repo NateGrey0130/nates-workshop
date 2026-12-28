@@ -11,9 +11,10 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { section, check, summary } from '../../../shared/test/harness.mjs';
 import {
-  ITEM_FIELDS, MAX_ITEMS, MAX_FIELD_LEN, sanitizeItem, rowToItem, UPSERT_SQL,
+  ITEM_FIELDS, ITEM_TYPES, ITEM_FORMATS, MAX_ITEMS, MAX_FIELD_LEN, sanitizeItem, rowToItem, UPSERT_SQL,
   normalizeIsbn, isIsbnShape, looksLikeIsbn, isbnCheckDigitValid,
 } from '../../../functions/api/media-vault/_lib/common.js';
 import { mergeKey, planMigration } from '../../../functions/api/media-vault/migrate.js';
@@ -165,6 +166,23 @@ check('an over-long field is truncated rather than rejected',
 check('a non-string field becomes an empty string, not the word',
   sanitizeItem({ id: 'a', title: 'T', genre: 42 }).genre === '');
 {
+  const clean = (over) => sanitizeItem({ id: 'a', title: 'T', ...over });
+  check('a type outside the list falls to the default',
+    clean({ type: 'x"><b>' }).type === 'audiobook', clean({ type: 'x"><b>' }).type);
+  check('a format outside the list falls to the default',
+    clean({ format: 'x"><b>' }).format === 'digital', clean({ format: 'x"><b>' }).format);
+  check('and every type and format on the list is kept',
+    ['audiobook', 'movie', 'series'].every((t) => clean({ type: t }).type === t)
+    && ['digital', 'physical'].every((f) => clean({ format: f }).format === f));
+  const bad = ['javascript:alert(1)', 'data:text/html,<b>', '"><img src=x onerror=1>']
+    .filter((c) => clean({ cover: c }).cover !== '');
+  check('a cover that is not an http, https or data:image address is stored empty',
+    bad.length === 0, 'kept: ' + bad.join(' | '));
+  const good = ['', 'http://x.test/a.jpg', 'https://x.test/a.jpg', 'HTTPS://x.test/a.jpg', 'data:image/png;base64,AA==']
+    .filter((c) => clean({ cover: c }).cover !== c);
+  check('and a cover that is one is stored as it came', good.length === 0, 'changed: ' + good.join(' | '));
+}
+{
   const stored = {
     item_id: 'a', type: 'movie', format: 'physical', title: 'T', author: 'A',
     actors: 'B', producers: 'C', genre: 'D', series: 'E', location: 'F',
@@ -175,6 +193,96 @@ check('a non-string field becomes an empty string, not the word',
     out.id === 'a' && out.addedAt === 7);
   check('and carries every item field',
     ITEM_FIELDS.every((f) => out[f] === stored[f]));
+}
+
+// ---------- 2b. A stored item cannot become markup ----------
+// A library can be shared, so one person's stored item is printed on another
+// person's page. The three functions that print one are pure, so they are run
+// here for real, beside the shared/js/ui.js the page loads before app.js.
+section('A stored item cannot become markup');
+
+{
+  const names = ['cardHtml', 'listRowHtml', 'detailHtml', 'esc'];
+  const decl = (name) => {
+    const at = appSrc.indexOf('function ' + name + '(');
+    if (at < 0) return '';
+    const m = /\r?\n\}/.exec(appSrc.slice(at));
+    return m ? appSrc.slice(at, at + m.index + m[0].length) : '';
+  };
+  const missing = names.filter((n) => !decl(n));
+  check('the card, list row and detail are functions this suite can run',
+    missing.length === 0, 'not found: ' + missing.join(', '));
+
+  // app.js's own esc() needs a document. This one escapes what a browser's
+  // textContent-to-innerHTML trip does, & < and > but NOT the quote, so a
+  // return to esc() in an attribute fails below as it would on the page.
+  const ctx = vm.createContext({
+    document: {
+      createElement: () => ({
+        set textContent(v) { this.v = v == null ? '' : String(v); },
+        get innerHTML() { return this.v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
+      }),
+    },
+  });
+  vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), ctx);
+  vm.runInContext(names.map(decl).join('\n'), ctx);
+  const render = (it) => ({
+    card: ctx.cardHtml(it, 0, true),
+    'list row': ctx.listRowHtml(it, 0, { selected: true, selectMode: false, canWrite: true }),
+    detail: ctx.detailHtml(it),
+  });
+
+  // Undoes escHtml, as a browser does to an attribute before using it.
+  const decode = (v) => v.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  // Tags as a browser cuts them: a quoted attribute value may hold a `>`.
+  const shape = (html) => [...html.matchAll(/<([a-z]+)((?:\s+[a-z-]+(?:="[^"]*")?|[^>"]|"[^"]*")*)>/g)]
+    .map((m) => m[1] + ':' + [...m[2].matchAll(/([^\s"=]+)(?:="[^"]*")?/g)].map((a) => a[1]).join(','));
+
+  const plain = {
+    id: 'x1', title: 'T', type: 'movie1', format: 'digital1', cover: 'https://x.test/a.jpg',
+    author: 'A', genre: 'G', series: 'S', location: 'L', notes: 'N', addedAt: 1,
+  };
+  const safe = render(plain);
+  const fields = {
+    id: `x');alert(1);//`,
+    cover: '"><img src=x onerror=1>',
+    type: 't"><b>',
+    format: 'f"><b>',
+    title: 'T" onmouseover="alert(1)',
+  };
+  // One field at a time, so a failure names the field and the place. The tags
+  // and attribute names must be those of the plain item: a value that got out
+  // of its attribute adds one.
+  for (const [field, value] of Object.entries(fields)) {
+    const out = render({ ...plain, [field]: value });
+    const broken = Object.keys(out).filter((k) =>
+      JSON.stringify(shape(out[k])) !== JSON.stringify(shape(safe[k])) || (value.includes('<') && out[k].includes(value)));
+    check(`a hostile ${field} adds no tag and no attribute`, broken.length === 0, 'got out in: ' + broken.join(', '));
+  }
+
+  // The id also lands in a JS string inside a handler, where the entity decode
+  // comes first. So decode, then RUN each handler, as a click would.
+  const ids = [fields.id, `o'brien`, 'back\\slash', 'q"uote'];
+  const wrong = [];
+  let ran = 0;
+  for (const id of ids) {
+    const out = render({ ...plain, id });
+    for (const [k, html] of Object.entries(out)) {
+      for (const [, raw] of html.matchAll(/ onclick="([^"]*)"/g)) {
+        const got = [];
+        const take = (v) => { got.push(v); };
+        const sandbox = {
+          event: { stopPropagation() {} }, alert: () => got.push('ALERT'),
+          handleCardClick: (e, v) => take(v), toggleSelect: take, editItem: take, deleteItem: take,
+        };
+        try { vm.runInNewContext(decode(raw), sandbox); } catch (err) { got.push(err.name); }
+        ran++;
+        if (got.length !== 1 || got[0] !== id) wrong.push(`${k}: ${raw}`);
+      }
+    }
+  }
+  check('every inline handler passes the id it was given, and runs nothing else',
+    ran === ids.length * 6 && wrong.length === 0, `${ran} ran; wrong: ${wrong.join(' | ')}`);
 }
 
 // ---------- 3. No endpoint can replace a library ----------
@@ -463,12 +571,16 @@ check('and nothing still calls its path',
   // deleted: the enumerated fields must still be enumerated, and the text
   // fields must still be a closed set.
   const wl = endpointSrc['items/bulk-update.js'];
-  const enumerated = [...wl.matchAll(/^  ([a-z]+): \{ values: \[/gm)].map((m) => m[1]);
+  const enumerated = [...wl.matchAll(/^  ([a-z]+): \{ values: [A-Z_]+ \}/gm)].map((m) => m[1]);
   const text = [...wl.matchAll(/^  ([a-z]+): \{ text: true \}/gm)].map((m) => m[1]);
   check('bulk-update still enumerates the values of exactly type and format',
     JSON.stringify(enumerated) === '["type","format"]', enumerated.join(','));
   check('and those two are still checked against that list, not merely typed',
     wl.includes('rule.values.includes(set[f])'));
+  check('and the lists are the ones the sanitizer uses, not a second copy',
+    wl.includes('type: { values: ITEM_TYPES }') && wl.includes('format: { values: ITEM_FORMATS }')
+    && JSON.stringify([ITEM_TYPES, ITEM_FORMATS])
+      === '[["audiobook","movie","series"],["digital","physical"]]');
   check('the free-text fields are exactly location, series and genre',
     JSON.stringify(text) === '["location","series","genre"]', text.join(','));
   // The whole reason the other eight columns are not here. Setting every

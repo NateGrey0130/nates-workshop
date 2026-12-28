@@ -14,11 +14,11 @@
 // definition, and there is no use for it that is not a mistake. The three text
 // fields below are the ones where a single shared value is the POINT — a shelf,
 // a series, a genre.
-import { getUserEmail, json, MAX_ITEMS, MAX_FIELD_LEN } from '../_lib/common.js';
+import { getUserEmail, json, MAX_ITEMS, MAX_FIELD_LEN, ITEM_TYPES, ITEM_FORMATS } from '../_lib/common.js';
 
 const SETTABLE = {
-  type: { values: ['audiobook', 'movie', 'series'] },
-  format: { values: ['digital', 'physical'] },
+  type: { values: ITEM_TYPES },
+  format: { values: ITEM_FORMATS },
   location: { text: true },
   series: { text: true },
   genre: { text: true },
