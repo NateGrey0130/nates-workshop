@@ -5,7 +5,7 @@
 // Free and instant, which is the point: this is what runs as you type, and the
 // paid `ask` endpoint beside it is what runs when someone presses a button.
 
-import { json, requireCampaign } from '../../_lib/auth.js';
+import { json, requireCampaign, hiddenNotes } from '../../_lib/auth.js';
 import { paging, pagedQuery, pageBody } from '../../_lib/paging.js';
 
 // FTS5 treats a bare apostrophe, hyphen or quote as syntax, so a query typed by
@@ -55,7 +55,7 @@ export async function onRequestGet({ request, env, params }) {
   const binds = [params.id, match];
   if (author) { where.push('j.author_email = ?'); binds.push(author); }
   if (since) { where.push('j.created_at >= ?'); binds.push(since); }
-  const clause = where.join(' AND ');
+  const clause = where.join(' AND ') + hiddenNotes(guard.access.isGm, 'j');
 
   // snippet() marks the matched words so the result list can show WHY a row
   // matched. bm25 ranks; the created_at tiebreak keeps two equally-relevant

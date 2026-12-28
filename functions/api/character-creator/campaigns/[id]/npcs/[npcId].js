@@ -8,7 +8,7 @@
 //        themselves are untouched, because the @ in the text is just text.
 //        Whoever created it, or the G.M. - see mayDelete.
 
-import { json, readJson, requireCampaign, requireMember, tooLong, TEXT_MAX } from '../../../_lib/auth.js';
+import { json, readJson, requireCampaign, requireMember, hiddenNotes, tooLong, TEXT_MAX } from '../../../_lib/auth.js';
 import { STATUSES, trim, serialiseAliases, parseAliases, forViewer, SHEET_LIVE } from '../npcs.js';
 
 export async function onRequestGet({ request, env, params }) {
@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env, params }) {
   const { results } = await env.DB.prepare(
     `SELECT j.id, j.title, j.body, j.author_email, j.session_date, j.created_at, m.source
      FROM npc_mentions m JOIN journal_entries j ON j.id = m.journal_entry_id
-     WHERE m.npc_id = ? ORDER BY j.created_at, j.id`
+     WHERE m.npc_id = ?${hiddenNotes(guard.access.isGm, 'j')} ORDER BY j.created_at, j.id`
   ).bind(params.npcId).all();
 
   return json({ npc: forViewer(npc, guard.access.isGm), mentions: results, can_write: guard.access.isMember,

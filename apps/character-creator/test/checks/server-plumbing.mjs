@@ -734,6 +734,8 @@ section('A deleted character is read by nothing');
       why: 'a library transfer that lost the race for its entry takes back the row it just wrote, as the restore does' },
     { file: 'campaigns/[id]/items.js', has: 'AS claimed_by_name',
       why: 'the stash history names a claimant deleted since, by ruling (2026-10-19); it reads the name, and the kind that hides an NPC\'s' },
+    { file: '_lib/auth.js', has: "characters.kind = 'npc'",
+      why: 'hiddenNotes: a note filed under an NPC stays the G.M.\'s after the NPC is deleted, by ruling (2026-12-28)' },
   ];
 
   const fnDir = join(repoRoot, 'functions');
