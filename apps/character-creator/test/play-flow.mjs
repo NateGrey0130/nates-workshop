@@ -10,8 +10,9 @@
 // hand in a browser against a live dev server to close that, and existed
 // nowhere afterwards. This is those assertions, kept.
 //
-// WHAT IT DOES. Loads the real sheet.js - and the seven classic scripts the
-// page loads before it - into a node:vm context, points its fetch at a real
+// WHAT IT DOES. Loads the real sheet.js - and every classic script the page
+// loads before it, read off the page's own tags - into a node:vm context (the
+// page's module scripts are only import-checked), points its fetch at a real
 // `wrangler pages dev` over a scratch D1 built from nothing, and drives the
 // real functions: quickDamage(), flushQueue(), resolveConflict(), undoLast().
 // Assertions are made against the DATABASE through the app's own endpoints, so
@@ -49,7 +50,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import vm from 'node:vm';
 import { choosePort, refuseIfTaken, runMarker, waitForOwnServer } from './dev-server.mjs';
@@ -345,25 +346,58 @@ const ctx = {
 ctx.window = ctx; ctx.globalThis = ctx; ctx.self = ctx;
 const sandbox = vm.createContext(ctx);
 
-for (const f of [
-  join(repoRoot, 'shared', 'js', 'ui.js'),
-  join(appDir, 'js', 'play-queue.js'),
-  join(appDir, 'js', 'sticky.js'),
-  join(appDir, 'js', 'sheet-layout.js'),
-  join(appDir, 'js', 'derive.js'),
-  join(appDir, 'js', 'rules.js'),
-  join(appDir, 'js', 'picker.js'),
-  join(appDir, 'js', 'api.js'),
-  // The sheet moved to its own app on 2026-09-19; the modules it loads did not.
-  join(appDir, '..', 'character-sheet', 'sheet.js'),
-]) {
-  try { vm.runInContext(readFileSync(f, 'utf8'), sandbox, { filename: f }); }
-  catch (e) {
-    check('every script the sheet page loads runs in the harness', false, f + ': ' + e.message);
-    console.log('\nPLAY FLOW FAILED (the page did not load)'); process.exit(1);
-  }
+// ── what the page loads ─────────────────────────────────────────────────────
+// Read off the page's own tags, so a script added there tomorrow is run here or
+// turns a check red. Comments go first: a <script> written in one is not a tag.
+const SHEET_PAGE = '/apps/character-sheet/index.html';
+const pageHtml = readFileSync(join(repoRoot, SHEET_PAGE), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+const pageScripts = [...pageHtml.matchAll(/<script\b([^>]*)>/gi)].map(([, attrs]) => {
+  const src = (attrs.match(/(?:^|\s)src\s*=\s*["']([^"']+)["']/i) || [])[1];
+  return {
+    // Resolved the way the browser does, so sheet.js's bare name lands beside the page.
+    path: src ? new URL(src, ORIGIN + SHEET_PAGE).pathname : null,
+    module: /\btype\s*=\s*["']module["']/i.test(attrs),
+  };
+});
+const classicScripts = pageScripts.filter((s) => s.path && !s.module).map((s) => s.path);
+const moduleScripts = pageScripts.filter((s) => s.path && s.module).map((s) => s.path);
+const inlineScripts = pageScripts.filter((s) => !s.path);
+
+// A classic script that cannot run against the stub DOM goes here by its page
+// path, with the reason. Empty today: all of them run.
+const CANNOT_RUN = {};
+
+const ran = [];
+const threw = [];
+for (const path of classicScripts) {
+  if (CANNOT_RUN[path]) continue;
+  const f = join(repoRoot, path);
+  try { vm.runInContext(readFileSync(f, 'utf8'), sandbox, { filename: f }); ran.push(path); }
+  catch (e) { threw.push(path + ': ' + e.message); }
 }
-check('every script the sheet page loads runs in the harness', true);
+// An excuse for a script the page no longer loads is a failure too.
+const expected = classicScripts.filter((s) => !CANNOT_RUN[s]);
+const staleExcuses = Object.keys(CANNOT_RUN).filter((s) => !classicScripts.includes(s));
+const classicOk = classicScripts.includes('/apps/character-sheet/sheet.js')
+  && JSON.stringify(ran) === JSON.stringify(expected) && staleExcuses.length === 0;
+check('the harness runs every classic script the page loads, in the page\'s order'
+  + ` (${ran.length} of ${classicScripts.length})`, classicOk,
+  [...threw, ...expected.filter((s) => !ran.includes(s)).map((s) => 'not run: ' + s),
+    ...staleExcuses.map((s) => 'excused but not on the page: ' + s)].join(' | '));
+if (!classicOk) { console.log('\nPLAY FLOW FAILED (the page did not load)'); process.exit(1); }
+
+// What vm.runInContext cannot run: the module scripts and the two inline ones,
+// which import modules. Pinned, so a new one is a decision made here rather
+// than a script nobody noticed was never run.
+check('and what it cannot run is 3 module scripts and 2 inline ones',
+  moduleScripts.length === 3 && inlineScripts.length === 2,
+  `${moduleScripts.length} modules (${moduleScripts.join(', ')}), ${inlineScripts.length} inline`);
+for (const path of moduleScripts) {
+  let why = '';
+  try { await import(pathToFileURL(join(repoRoot, path)).href); }
+  catch (e) { why = e.message || String(e); }
+  check(`the module ${path.split('/').pop()} imports without throwing (outside the sandbox)`, !why, why);
+}
 
 // The IndexedDB store is replaced AFTER play-queue.js has installed the real
 // one - see caveat 2 in the header.
