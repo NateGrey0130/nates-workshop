@@ -1382,6 +1382,15 @@ function joinBlock(body, style) {
   return out.trim();
 }
 
+// A block stops at the first line that is not its own and hands back where. A
+// caller with nothing left to give that line to calls this, because carrying on
+// would drop the line and everything after it from a class that still says `ok`.
+function refuseUnread(lines, next) {
+  if (next < lines.length) {
+    throw new Error(`Reading stopped at: "${lines[next].text}" - its indent or its "- " does not match the lines around it`);
+  }
+}
+
 // Parses lines[start...] at exactly `indent`; returns [value, nextIndex].
 function parseBlock(lines, start, indent) {
   if (lines[start].text.startsWith('- ') || lines[start].text === '-') {
@@ -1439,7 +1448,8 @@ function parseList(lines, start, indent) {
         item.push(lines[i]);
         i++;
       }
-      const [child] = parseMap(item, 0, indent + 2);
+      const [child, next] = parseMap(item, 0, indent + 2);
+      refuseUnread(item, next); // `item` is a copy, so parseYaml never sees this stop
       list.push(child);
     } else {
       list.push(rest === '' ? null : parseInlineValue(rest));
@@ -1452,7 +1462,8 @@ function parseList(lines, start, indent) {
 export function parseYaml(text) {
   const lines = toLines(text);
   if (lines.length === 0) return {};
-  const [value] = parseBlock(lines, 0, lines[0].indent);
+  const [value, next] = parseBlock(lines, 0, lines[0].indent);
+  refuseUnread(lines, next);
   return value;
 }
 
