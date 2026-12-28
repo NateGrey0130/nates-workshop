@@ -209,8 +209,67 @@ section('Access JWT verification');
     }
   }
 
+  // A handler that throws. Every page's fetch wrapper expects JSON from /api/,
+  // and Pages' own answer to an uncaught exception is not JSON and names no
+  // route. `next` rejects rather than throwing synchronously, as a real
+  // handler does, so a `return next()` that lost its await fails here too.
+  {
+    const { onRequest } = await import('../../../../functions/api/_middleware.js');
+    const armed = { ACCESS_TEAM_DOMAIN: 'catch.example', ACCESS_AUD: 'site-aud' };
+    const paths = [
+      ['unconfigured', {}, 'https://site.example', {}],
+      ['localhost', armed, 'http://localhost:8788', {}],
+      ['verified', armed, 'https://site.example', { 'Cf-Access-Jwt-Assertion': good }],
+    ];
+    const realFetch = globalThis.fetch;
+    const realError = console.error;
+    const ask = async ([, env, origin, headers], next) => {
+      const lines = [];
+      console.error = (...args) => lines.push(args);
+      try {
+        const res = await onRequest({
+          request: new Request(origin + '/api/x/7?secret=q', { method: 'POST', headers }), env, next,
+        });
+        return { res, lines };
+      } catch (err) {
+        return { escaped: String(err), lines };
+      } finally {
+        console.error = realError;
+      }
+    };
+    try {
+      globalThis.fetch = async () => Response.json({ keys: [jwk] });
+      for (const p of paths) {
+        const { res, lines, escaped } = await ask(p, async () => { throw new Error('boom'); });
+        const text = res ? await res.text() : '';
+        let body = null;
+        try { body = JSON.parse(text); } catch { /* reported by the check below */ }
+        check(`a handler that throws answers a JSON 500 (${p[0]} path)`,
+          res?.status === 500 && res.headers.get('Content-Type') === 'application/json'
+            && typeof body?.error === 'string' && Object.keys(body).length === 1,
+          escaped ? 'the error escaped: ' + escaped : `${res?.status} ${text}`);
+        check(`and the answer does not carry the error's own message (${p[0]} path)`,
+          !!text && !text.includes('boom'), text || 'no answer');
+        let entry = null;
+        try { entry = JSON.parse(String(lines[0]?.[0]).replace(/^api-error /, '')); } catch { /* as above */ }
+        check(`and writes one log line naming the method, path and message (${p[0]} path)`,
+          lines.length === 1 && lines[0].length === 1 && !/[\r\n]/.test(lines[0][0])
+            && lines[0][0].startsWith('api-error ') && entry?.method === 'POST'
+            && entry.path === '/api/x/7' && entry.message === 'boom' && /boom/.test(entry.stack),
+          JSON.stringify(lines));
+
+        const own = new Response('teapot', { status: 503 });
+        const kept = await ask(p, async () => own);
+        check(`a Response a handler returned, even an error, is passed on untouched (${p[0]} path)`,
+          kept.res === own && kept.lines.length === 0, kept.escaped || JSON.stringify(kept.lines));
+      }
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
+
   const fnDir = join(appDir, '..', '..', 'functions', 'api');
-  const mw = readFileSync(join(fnDir, '_middleware.js'), 'utf8');
+  const mw =readFileSync(join(fnDir, '_middleware.js'), 'utf8');
   check('the middleware passes through when unconfigured — the original posture',
     /if \(!domain \|\| !aud\) return next\(\)/.test(mw));
   check('and requires the token identity to match the header everything reads',
