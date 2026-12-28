@@ -1,8 +1,10 @@
 // /api/marvel-heroes/campaigns/:id - one campaign.
 //
 //   GET     -> { campaign, is_gm, heroes }. The GM gets gm_notes and every linked
-//              hero's snapshot and sheet; anyone else gets no gm_notes, the sheet
-//              of their own heroes only, and the other heroes' names.
+//              hero's snapshot and sheet; a player with a hero here gets no
+//              gm_notes, the sheet of their own heroes only, and the others'
+//              names and owners; anyone else gets no sheet and no email, only
+//              what joining needs.
 //   PATCH   -> GM only: name, description, gm_notes, open. Reopening a campaign
 //              whose hero has since joined another open one is a 409, from the
 //              one-open-campaign index (migration 086).
@@ -20,8 +22,11 @@ export async function onRequestGet({ request, env, params }) {
     SELECT h.id, h.name, h.owner_email, h.snapshot, h.sheet, h.updated_at, ch.added_at
     FROM msh_campaign_heroes ch JOIN msh_heroes h ON h.id = ch.hero_id
     WHERE ch.campaign_id = ? ORDER BY h.name`).bind(campaign.id).all();
+  const mine = (r) => r.owner_email === email;
+  const member = isGm || results.some(mine); // requireMember's rule, from the rows already read
   if (!isGm) delete campaign.gm_notes;
-  const heroes = results.map((r) => heroView(r, { full: isGm || r.owner_email === email }));
+  if (!member) delete campaign.gm_email;
+  const heroes = results.map((r) => heroView(r, { full: isGm || mine(r), member }));
   return json({ campaign, is_gm: isGm, heroes });
 }
 
