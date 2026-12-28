@@ -130,10 +130,41 @@ export function proxyPayload(body) {
   return out;
 }
 
+// The `stop_reason` values that mean a 200 is not a finished answer, each with
+// a sentence a person can read. From the API's own list (read 2026-12-28):
+// https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons
+// `end_turn` and `stop_sequence` are the finished ones. `pause_turn` and
+// `tool_use` ask the caller to carry on, and no caller here sends tools or
+// would; one that starts to must take them out. A value the list does not have
+// is not a failure, so a new benign one cannot take every model feature down.
+// shared/js/api.js carries the same sentences for the browser, which cannot
+// import this module; smoke fails when the two disagree.
+const STOP_FAILURES = {
+  max_tokens: 'Claude\'s reply was cut off at its length limit before it finished. Try again, or ask for less at once.',
+  model_context_window_exceeded: 'Claude\'s reply was cut off because the request and the reply together were too long. Try again with less text.',
+  server_timeout: 'Claude ran out of time before its reply was finished. Try again.',
+  refusal: 'Claude declined to answer this request. Try wording it differently.',
+  schema_enforcement_failed: 'Claude\'s reply did not come back in the form that was asked for. Try again.',
+  pause_turn: 'Claude paused before its reply was finished. Try again.',
+  tool_use: 'Claude asked for a tool instead of answering. Try again.',
+};
+
+function stopFailure(text) {
+  let kind;
+  try { kind = JSON.parse(text)?.stop_reason; } catch { return null; }
+  return Object.hasOwn(STOP_FAILURES, kind) ? { kind, message: STOP_FAILURES[kind] } : null;
+}
+
 /**
  * Calls the Anthropic Messages API. Assumes the body already passed
- * validateClaudeRequest(). Returns { status, text } — the raw upstream status
- * and body, so the HTTP route can pass them through untouched.
+ * validateClaudeRequest(). Returns { status, text, failure }.
+ *
+ * `status` and `text` are the raw upstream status and body, so the HTTP route
+ * can pass them through untouched. `failure` is null, or { kind, message } when
+ * the reply was cut off, refused or otherwise not a finished answer: `kind` is
+ * the upstream `stop_reason` and `message` a sentence to show a person. Such a
+ * reply is a 200, so a caller checks both: `failure` is null on an upstream
+ * error, which `status` reports.
  */
 export async function callAnthropic(body, env) {
   const payload = { ...body, max_tokens: Math.min(body.max_tokens || 2000, MAX_TOKENS_CEILING) };
@@ -146,7 +177,8 @@ export async function callAnthropic(body, env) {
     },
     body: JSON.stringify(payload),
   });
-  return { status: res.status, text: await res.text() };
+  const text = await res.text();
+  return { status: res.status, text, failure: stopFailure(text) };
 }
 
 // How many model calls one person may make in any rolling 24 hours (Nate,
