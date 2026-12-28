@@ -352,7 +352,16 @@ expand globs for native commands, so the same line works in either shell. It
 prints `skipping ... marked local-only` for `seed-dev.sql`, which inserts a test
 campaign and character and must never reach production. That exclusion is the
 file's own `-- local-only` marker, not a list kept in the script, so a new
-local-only script is protected as soon as it **Each book's rows are pinned in its own survey**, on the line under its
+local-only script is protected as soon as it says so.
+
+On a database that has already recorded those files, the third line still runs
+all of them: `d1-apply.mjs` refuses a recorded migration under `--remote`, and
+no flag overrides that, but it does not refuse a recorded data script. Each one
+is applied again and `data_script_runs` gains another row for it. A glob over
+`db/migrations/` is the opposite case: one recorded file in it refuses the whole
+command, and nothing is applied.
+
+**Each book's rows are pinned in its own survey**, on the line under its
 status: `**Rows citing this book:** classes 12, gear 40, ...`, in
 `apps/character-creator/docs/surveys/<slug>.md`. `test/regression.mjs` builds a
 database from nothing under a scratch directory, counts the rows citing each
@@ -377,8 +386,6 @@ endpoints serve every row, is checked without a written number:
 `regression.mjs` compares each endpoint's count with the database's own. The
 version before the totals claimed 23/231/366/52/407 and was verified by
 nothing.
-
-ilently.
 
 **What a rebuild produces, and what it does not.** The rows counted
 above are the CATALOG and the class definitions. That is the whole of what this repo can
