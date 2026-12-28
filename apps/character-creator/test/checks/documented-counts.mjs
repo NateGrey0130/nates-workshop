@@ -78,6 +78,47 @@ export function run() {
     check('every migration has a row in the docs/operations.md table',
       undocumented.length === 0, undocumented.join(', '));
 
+    // What the docs say about a SECOND run. operations.md and the schema-change
+    // skill both called one safe, and it is not: a migration that rebuilds a
+    // table by naming its columns drops every later column without an error, and
+    // schema.sql errors on a database that lacks migration 049.
+    {
+      const flat = (s) => s.replace(/\s+/g, ' ');
+      const skill = readFileSync(join(repoRoot, '.claude', 'skills', 'schema-change', 'SKILL.md'), 'utf8');
+      const rule = readFileSync(join(repoRoot, '.claude', 'rules', 'd1-schema.md'), 'utf8');
+      const unsafe = [];
+      for (const [name, text] of [['operations.md', operations], ['schema-change/SKILL.md', skill]]) {
+        if (/safe to re-run regardless/i.test(flat(text))) unsafe.push(`${name}: a migration is called safe to re-run`);
+        if (/schema\.sql` is safe to re-run/i.test(flat(text))) unsafe.push(`${name}: schema.sql is called safe to re-run`);
+        const row = text.split(/\r?\n/).find((l) => /^\| `db\/schema\.sql` \|/.test(l));
+        if (!row) unsafe.push(`${name}: no db/schema.sql row in its new/existing table`);
+        else if (/harmless/i.test(row) || !/up to date with its migrations/i.test(row)) {
+          unsafe.push(`${name}: the db/schema.sql row does not say which existing database it is for`);
+        }
+      }
+      check('no doc calls a second run of a migration or schema.sql safe without its condition',
+        unsafe.length === 0, unsafe.join('; '));
+
+      // The paragraphs that describe the refusal, and the flags they name. The
+      // accepted flags are read out of the script, so a renamed one fails here.
+      const refusal = operations.split(/\r?\n\s*\r?\n/).map(flat)
+        .filter((p) => /refuses a recorded migration/i.test(p));
+      check('operations.md says d1-apply refuses a recorded migration under --remote, with no override',
+        refusal.some((p) => /d1-apply\.mjs/.test(p) && /`--remote`/.test(p) && /no flag overrides/i.test(p)),
+        `${refusal.length} paragraph(s) mention the refusal`);
+      const apply = readFileSync(join(repoRoot, 'scripts', 'd1-apply.mjs'), 'utf8');
+      const parsed = new Set([...apply.matchAll(/args\.includes\('(--[a-z-]+)'\)/g)].map((m) => m[1]));
+      const unknown = refusal.flatMap((p) => p.match(/--[a-z][a-z-]*/g) ?? []).filter((f) => !parsed.has(f));
+      check('and every flag those sentences name is one d1-apply.mjs parses',
+        refusal.length > 0 && parsed.size > 0 && unknown.length === 0,
+        unknown.length ? unknown.join(', ') : `${refusal.length} paragraph(s), ${parsed.size} flag(s) read`);
+
+      const writing = rule.split(/\n## /).find((s) => s.startsWith('Writing the migration')) ?? '';
+      check('d1-schema.md says a by-name rebuild run again drops a later column',
+        /drops every column added since/i.test(flat(writing)),
+        'the note is missing from Writing the migration');
+    }
+
     // Every endpoint must appear in the API surface table, or it is undiscoverable
     // to anyone reading the docs rather than the routing tree.
     const walkFns = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

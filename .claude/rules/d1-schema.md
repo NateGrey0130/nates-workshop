@@ -94,6 +94,11 @@ INSERT OR IGNORE INTO schema_migrations (filename) VALUES ('020-psionic-isp-note
 - Filenames are `NNN-kebab-description.sql`, applied in ascending order.
 - **Migrations are never edited after being applied anywhere.** A mistake gets a
   new numbered file.
+- **A rebuild that copies by named columns does not fail on a column added
+  later.** Run again, it copies the columns it names and drops every column added
+  since, without an error. The comments in `036`, `045`, `046` and `047` that say
+  such a column "fails loudly" are wrong, and stay, because a migration is never
+  edited. Name every column the table has on the day you write the rebuild.
 - Non-ASCII is fine in comments and refused in executable SQL. For a stored
   em-dash, splice it: `'a ' || char(8212) || ' b'`.
 

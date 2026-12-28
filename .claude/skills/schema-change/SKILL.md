@@ -40,8 +40,13 @@ applied instead, guarded, so a fresh database is current the moment it exists.
 
 | | new database | existing database |
 |---|---|---|
-| `db/schema.sql` | yes | yes — harmless, and how you backfill the records |
-| `db/migrations/*.sql` | **no** | yes — the ones it has not had, in order |
+| `db/schema.sql` | yes | only when it is up to date with its migrations, to backfill the records; an older one can error |
+| `db/migrations/*.sql` | **no** | yes — the ones it has not had, in order, **once each** |
+
+A second run of a migration that rebuilds a table can drop every column added
+since, without an error. `d1-apply.mjs` refuses a recorded migration under
+`--remote`, and no flag overrides that: leave the file out, or write a new
+migration. Under `--local` it only warns, and goes on.
 
 See *Standing up a new environment* in
 `apps/character-creator/docs/operations.md`.
