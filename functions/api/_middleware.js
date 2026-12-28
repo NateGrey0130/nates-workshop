@@ -17,7 +17,7 @@
 // the data is. Static pages carry none, and a site-wide middleware would bill
 // a function invocation for every asset request.
 
-import { verifyAccessJwt, fetchAccessKeys } from './_lib/access-jwt.js';
+import { verifyAccessJwt, fetchAccessKeys, NO_MATCHING_KEY } from './_lib/access-jwt.js';
 
 const refuse = (status, error) => new Response(JSON.stringify({ error }), {
   status, headers: { 'Content-Type': 'application/json' },
@@ -57,7 +57,14 @@ export async function onRequest(context) {
       + `fetched from ${domain} - check ACCESS_TEAM_DOMAIN`);
   }
 
-  const v = await verifyAccessJwt(token, keys, { aud });
+  let v = await verifyAccessJwt(token, keys, { aud });
+  if (!v.ok && v.reason === NO_MATCHING_KEY) {
+    // Access may have published this key after the cache was filled, so look
+    // once more before refusing. This cannot throw: the call above left keys
+    // in the cache, and a failed refetch returns those.
+    keys = await fetchAccessKeys(domain, { force: true });
+    v = await verifyAccessJwt(token, keys, { aud });
+  }
   if (!v.ok) return refuse(403, 'Access token rejected: ' + v.reason);
 
   // The token and the header must agree about who this is: the header is what
