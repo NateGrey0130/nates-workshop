@@ -765,6 +765,8 @@ function validateVariants(variants, errors, warnings, granted = null) {
       } else {
         if (!Array.isArray(sa.occ_skills)) {
           errors.push(`variant "${v.id}" skills_additional needs an occ_skills list`);
+        } else {
+          validateSkillEntries(`variant "${v.id}" skills_additional.occ_skills`, sa.occ_skills, errors, warnings);
         }
         for (const k of Object.keys(sa)) {
           if (k !== 'occ_skills') {
@@ -1327,12 +1329,46 @@ function splitKeyValue(s) {
   return null;
 }
 
+// Whether every brace and bracket in `s` closes, in order. Quoted text is
+// skipped the way splitTopLevel skips it, so the two agree on what is nested.
+function isBalanced(s) {
+  const open = [];
+  let inQuote = null;
+  for (const ch of s) {
+    if (inQuote) {
+      if (ch === inQuote) inQuote = null;
+    } else if (ch === '"' || ch === "'") {
+      inQuote = ch;
+    } else if (ch === '{' || ch === '[') {
+      open.push(ch);
+    } else if ((ch === '}' || ch === ']') && open.pop() !== (ch === '}' ? '{' : '[')) {
+      return false;
+    }
+  }
+  return open.length === 0;
+}
+
 function parseInlineValue(s) {
+  // Unbalanced, the split below puts a comma in the wrong part or the whole
+  // value falls through to a plain string. Neither is what was written. A
+  // value that ends in its own closer is judged on what is inside it, the text
+  // the split reads: the apostrophe in `{ note: don't }` would otherwise open a
+  // quote that hides the closing brace and refuse a map that reads correctly.
+  if (s[0] === '{' || s[0] === '[') {
+    const closed = s.endsWith(s[0] === '{' ? '}' : ']');
+    if (!isBalanced(closed ? s.slice(1, -1) : s)) {
+      throw new Error(`Braces or brackets do not match in: "${s}"`);
+    }
+  }
   if (s[0] === '{' && s.endsWith('}')) {
     const obj = {};
     for (const part of splitTopLevel(s.slice(1, -1))) {
       const kv = splitKeyValue(part);
-      if (kv) obj[kv[0]] = parseInlineValue(kv[1]);
+      // Skipping the part would lose it from a class that still says `ok`.
+      if (!kv) {
+        throw new Error(`Expected "key: value" at: "${part.trim()}" in "${s}" - quote a value that holds a comma, and write a number without them`);
+      }
+      obj[kv[0]] = parseInlineValue(kv[1]);
     }
     return obj;
   }
