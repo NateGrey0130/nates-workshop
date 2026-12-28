@@ -13,7 +13,7 @@
 
 import { generateCity, rerollCity, rerollEntry, toggleLock, settingsProblems, restAreHuman,
   suggestions, sizeFor, newSeed, poolPrompt, parsePool, exportJson, SUPPORTED_SYSTEMS, rollRequest, rollBlocker, linkSheet,
-  linkDossier, npcLevel, npcOcc, wantsOcc, levelRange, npcDossier, npcNotes,
+  linkDossier, npcLevel, npcOcc, wantsOcc, levelRange, npcDossier, npcNotes, sheetWithNotes,
   stockShop, restockShop, fleshPrompt, parseFlesh, withFlesh, tablesFor,
   THEME_PARTS, THEME_INTENSITY, THEME_TABLES, THEME_MIN_LINES, themePrompt, parseThemePart, assembleThemePack,
   validateSavedTheme, themeParts, editThemeTable, adaptPrompt }
@@ -1062,20 +1062,22 @@ window.City = {
       step('Writing the prose…');
       const opts = S.city.npcs.find((n) => n.id === id).sheet_id ? {} : { level: f.level, occ: f.occ };
       if (!(await City.flesh(id, opts))) throw new Error('The prose was not written, so nothing else was made');
-      let n = S.city.npcs.find((x) => x.id === id);
-      let rolled = '';
-      if (!n.sheet_id) {
-        step('Rolling the sheet…');
-        try {
-          const { body, made } = await rollSheet(id, { level: f.level, occ: f.occ });
-          rolled = rolledAs(id, body, made);
-        } catch (err) {
-          throw new Error(`The prose is kept. No sheet: ${err.message}`);
-        }
+      const rolled = await sheetWithNotes({
+        sheetId: () => S.city.npcs.find((x) => x.id === id).sheet_id,
+        roll: async () => {
+          step('Rolling the sheet…');
+          try {
+            const { body, made } = await rollSheet(id, { level: f.level, occ: f.occ });
+            return rolledAs(id, body, made);
+          } catch (err) {
+            throw new Error(`The prose is kept. No sheet: ${err.message}`);
+          }
+        },
+        readNotes: async (sheet) => (await api(`characters/${sheet}`)).character.notes,
         // Only the G.M. can open an NPC sheet, so the secret goes here.
-        await post(`characters/${S.city.npcs.find((x) => x.id === id).sheet_id}`, 'PATCH', { notes: npcNotes(S.city, id) });
-      }
-      n = S.city.npcs.find((x) => x.id === id);
+        writeNotes: (sheet) => post(`characters/${sheet}`, 'PATCH', { notes: npcNotes(S.city, id) }),
+      });
+      const n = S.city.npcs.find((x) => x.id === id);
       if (!n.dossier_id) {
         step('Making the dossier…');
         try {

@@ -54,6 +54,8 @@
 // left off the roller's request, a lock that re-rolled the level, the secret
 // put in the dossier's description, and the page making the dossier before
 // the sheet.
+// The sheet's notes on a second press, 2026-12-28: seen to fail on the page's
+// own code before the fix, which skipped the notes whenever a sheet existed.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -62,7 +64,7 @@ import { generateCity, rerollCity, rerollEntry, toggleLock, settingsProblems, re
   parsePool, tablesFor, exportJson, rollRequest, linkSheet, stockShop, restockShop, fleshPrompt, parseFlesh, withFlesh,
   FLESH_KINDS, validateThemePack, raceNamed, THEME_TABLES, THEME_MIN_LINES, THEME_INTENSITY, MAP_STYLES, RUMOUR_SLOTS,
   THEME_PARTS, themePrompt, parseThemePart, assembleThemePack, rollBlocker, validateSavedTheme, themeParts, editThemeTable, adaptPrompt,
-  levelRange, npcLevel, npcOcc, wantsOcc, linkDossier, npcDossier, npcNotes }
+  levelRange, npcLevel, npcOcc, wantsOcc, linkDossier, npcDossier, npcNotes, sheetWithNotes }
   from '../../../city-creator/js/city-engine.js';
 import { W, westPack } from '../fixtures/city-theme-pack.mjs';
 import { layoutMap, inside, area } from '../../../city-creator/js/city-map.js';
@@ -77,6 +79,30 @@ const base = () => ({
   races: [{ id: 'human', name: 'Human', pct: 55 }, { id: 'dwarf', name: 'Dwarf', pct: 25 },
           { id: 'wolfen', name: 'Wolfen', pct: 10 }, { id: 'elf', name: 'Elf', pct: 10 }],
 });
+
+// Flesh out's sheet and notes steps, pressed again and again on one NPC, with
+// the requests faked and logged. Awaited here because run() is not async.
+async function press(state, { writeFails = false } = {}) {
+  const calls = [];
+  let error = null;
+  try {
+    await sheetWithNotes({
+      sheetId: () => state.city.npcs[0].sheet_id,
+      roll: async () => { calls.push('roll'); state.city = linkSheet(state.city, state.city.npcs[0].id, 501); return 'Rolled'; },
+      readNotes: async () => state.notes,
+      writeNotes: async (sheet) => {
+        calls.push(`write ${sheet}`);
+        if (writeFails) throw new Error('the notes write failed');
+        state.notes = npcNotes(state.city, state.city.npcs[0].id);
+      },
+    });
+  } catch (err) { error = err.message; }
+  return { calls: calls.join(', '), error, sheet: state.city.npcs[0].sheet_id, notes: state.notes };
+}
+const retried = { city: generateCity(base(), 4242), notes: null };
+const presses = [await press(retried, { writeFails: true }), await press(retried), await press(retried)];
+const pressWith = (notes) => press({ city: linkSheet(generateCity(base(), 4242), 'npc-0', 501), notes });
+const [pressOwn, pressEmpty] = [await pressWith('My own words.'), await pressWith('')];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -1108,6 +1134,23 @@ export function run() {
     fnp.length > 0 && order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), order.join());
   check('a roller refusal keeps the prose and says why',
     /throw new Error\(`The prose is kept\. No sheet: \$\{err\.message\}`\)/.test(fnp));
+  // A press that made the sheet and then lost the notes: the next one writes
+  // them, and no press writes over notes that are there.
+  const secret = retried.city.npcs[0].secret;
+  check('a notes write that fails is an error, and the NPC keeps the sheet it was for',
+    presses[0].calls === 'roll, write 501' && presses[0].error === 'the notes write failed' && presses[0].sheet === 501,
+    JSON.stringify(presses[0]));
+  check('pressing again writes the notes the first press did not, and rolls no second sheet',
+    presses[1].calls === 'write 501' && !presses[1].error && !!presses[1].notes?.includes(secret),
+    `second press called: ${presses[1].calls || 'nothing'}; notes: ${presses[1].notes}`);
+  check('once the notes are written, another press neither rolls nor writes',
+    !!presses[1].notes && presses[2].calls === '' && !presses[2].error, JSON.stringify(presses[2]));
+  check('a sheet with empty notes gets them, and one with the G.M.\'s own words keeps those',
+    pressEmpty.calls === 'write 501' && pressOwn.calls === '' && pressOwn.notes === 'My own words.',
+    `empty: ${pressEmpty.calls || 'nothing'}; own words: ${pressOwn.calls || 'nothing'}`);
+  check('the page takes both steps through that function, and reads the notes off the sheet itself',
+    /const rolled = await sheetWithNotes\(\{/.test(fnp)
+      && /readNotes: async \(sheet\) => \(await api\(`characters\/\$\{sheet\}`\)\)\.character\.notes,/.test(fnp));
   check('a dossier name already in the campaign is offered for linking, not refused or duplicated',
     /err\.status !== 409 \|\| !err\.detail\?\.npc_id/.test(fnp) && /f\.clash = \{ npc_id: err\.detail\.npc_id/.test(fnp)
       && /await joinDossier\(id, f\.clash\.npc_id\)/.test(page));
