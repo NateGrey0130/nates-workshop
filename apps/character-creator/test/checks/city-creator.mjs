@@ -295,6 +295,65 @@ export function run() {
   check('rerolling a shop moves no pin in any other district',
     elsewhere.length > 0 && strayed.length === 0,
     elsewhere.length ? strayed.map((p) => p.id).join(', ') : 'no pin outside the shop\'s district to compare');
+  // A rerolled district gets a new name, and places and shops point at their
+  // district by name: until 2026-12-28 they kept the old one, and the map
+  // scattered that district's pins over the whole city.
+  let compared = 0, renamed = 0, told = 0;
+  const scattered = [], unlinked = [], orphans = [], staleTold = [];
+  for (let seed = 1; seed <= 50; seed++) {
+    const c = generateCity(base(), seed);
+    const old = c.districts.find((d) => !d.race);
+    const was = layoutMap(c);
+    const re = rerollEntry(c, old.id);
+    const now = layoutMap(re);
+    const fresh = re.districts.find((d) => d.id === old.id);
+    if (fresh.name !== old.name) renamed++;
+    for (const p of was.pins) {
+      compared++;
+      if (now.pins.find((x) => x.id === p.id)?.districtId !== p.districtId) scattered.push(`${seed}:${p.id}`);
+    }
+    const names = new Set(re.districts.map((d) => d.name));
+    const after = Object.fromEntries([...re.places, ...re.shops].map((e) => [e.id, e.district]));
+    for (const e of [...c.places, ...c.shops]) {
+      if (e.district === old.name && after[e.id] !== fresh.name) unlinked.push(`${seed}:${e.id}`);
+      if (!names.has(after[e.id])) orphans.push(`${seed}:${e.id}`);
+    }
+    c.rumours.forEach((x, i) => {
+      if (!x.text.includes(old.name)) return;
+      told++;
+      if (re.rumours[i].text !== x.text.replace(old.name, () => fresh.name)) staleTold.push(`${seed}:${x.id}`);
+    });
+  }
+  check('rerolling a district moves no pin to another district (50 cities)',
+    compared >= 50 && renamed > 0 && scattered.length === 0,
+    compared < 50 ? `only ${compared} pins compared` : !renamed ? 'no reroll changed a district\'s name'
+      : `${scattered.length} of ${compared} pins moved, in ${new Set(scattered.map((x) => x.split(':')[0])).size} cities: ${scattered.slice(0, 5).join(', ')}`);
+  check('every place and shop that named the old district names the new one', unlinked.length === 0,
+    `${unlinked.length}: ${unlinked.slice(0, 5).join(', ')}`);
+  check('and none names a district the city does not have', orphans.length === 0,
+    `${orphans.length}: ${orphans.slice(0, 5).join(', ')}`);
+  check('and a rumour about the old district is about the new one', told > 0 && staleTold.length === 0,
+    told ? `${staleTold.length} of ${told}: ${staleTold.slice(0, 5).join(', ')}` : 'no rumour named the rerolled district');
+  // The name inside a longer one is not the district, and a name two districts
+  // share says nothing about which one an entry meant.
+  const inn = generateCity(base(), 1);
+  const row = inn.districts.find((d) => !d.race);
+  inn.shops[0].name = `The ${row.name} Tavern`;
+  inn.rumours[0].text = `The ${row.name} Tavern waters its ale, and ${row.name} knows it.`;
+  const innRe = rerollEntry(inn, row.id);
+  const rowName = innRe.districts.find((d) => d.id === row.id).name;
+  check('and a longer name holding the district\'s words is left alone',
+    rowName !== row.name && innRe.rumours[0].text === `The ${row.name} Tavern waters its ale, and ${rowName} knows it.`,
+    innRe.rumours[0].text);
+  const twin = generateCity(base(), 1);
+  const [one1, two2] = twin.districts.filter((d) => !d.race);
+  const own2 = [...twin.places, ...twin.shops].filter((e) => e.district === two2.name).map((e) => e.id);
+  for (const e of [...twin.places, ...twin.shops]) if (e.district === two2.name) e.district = one1.name;
+  two2.name = one1.name;
+  const twinRe = rerollEntry(twin, one1.id);
+  check('and a name another district still has is not taken from it',
+    own2.length > 0 && [...twinRe.places, ...twinRe.shops].filter((e) => own2.includes(e.id)).every((e) => e.district === two2.name),
+    own2.length ? '' : 'the second district had no place or shop');
   check('the view is cropped to the city, inside the sheet',
     wm.view[0] >= 0 && wm.view[1] >= 0 && wm.view[2] < wm.size && wm.view[0] + wm.view[2] <= wm.size);
 

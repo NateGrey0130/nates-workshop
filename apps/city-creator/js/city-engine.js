@@ -895,6 +895,22 @@ function dedupeNames(city, locked) {
   }
 }
 
+// Places, shops and rumours hold their district by NAME, so a district that is
+// renamed takes them along; without this the map finds no district for them
+// and scatters their pins. A name another district still has stays: which of
+// the two an entry meant is not recorded.
+function carryDistrictName(city, old, name) {
+  if (!old || old === name || city.districts.some((d) => d.name === old)) return;
+  for (const x of [...city.places, ...city.shops]) if (x.district === old) x.district = name;
+  // In a rumour only the district itself, never a longer name that holds its
+  // words ("Salt Row" in "The Salt Row Tavern"): longer names match first.
+  const longer = [...namesIn(city), ...city.places.map((p) => p.name)].filter((n) => n !== old && n.includes(old));
+  const any = [...longer.sort((a, b) => b.length - a.length), old]
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${any})(?![\\p{L}\\p{N}])`, 'gu');
+  for (const x of city.rumours) x.text = x.text.replace(re, (m) => (m === old ? name : m));
+}
+
 /**
  * One entry rebuilt. `id` names it; the city's roll counter for that id makes
  * each reroll different and every one of them repeatable.
@@ -913,7 +929,9 @@ export function rerollEntry(city, id) {
     const i = at(out.districts);
     const q = out.districts[i].race ? out.settings.races.find((x) => x.id === out.districts[i].race) : null;
     if (!q) ctx.used.delete((out.districts[i].name || '').toLowerCase());
+    const old = out.districts[i].name;
     out.districts[i] = { ...makeDistrict(ctx, r, i, q), id };
+    carryDistrictName(out, old, out.districts[i].name);
   } else if (id.startsWith('place-')) {
     const i = at(out.places);
     const got = drawFree(ctx, r, 'PLACES', new Set(out.places.map((p) => p.name)));
