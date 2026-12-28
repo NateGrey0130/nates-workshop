@@ -568,8 +568,8 @@ section('One revalidating answer, one member guard');
     && /write: false \}\);\s+if \(guard\.res\) return guard\.res;\s+(?:\/\/[^\n]*\s+)*if \(!guard\.access\.isMember\)/.test(r.src));
   check('no read re-tests membership after asking for a read guard', retyped.length === 0, retyped.map((r) => r.f).join(', '));
   const ownGuard = routes.filter((r) => r.f.startsWith('characters/[id]/') && /characterAccess\(/.test(r.src)).map((r) => r.f);
-  // stash.js reads the character row itself and calls isHiddenNpc, which
-  // _lib/auth.js names as one of three deliberate exceptions.
+  // stash.js calls characterAccess itself rather than through the guard, and
+  // characterAccess applies the hidden-NPC rule for it.
   check('and the item and vessel routes go through requireCharacter',
     ownGuard.join() === 'characters/[id]/items/[itemId]/stash.js', ownGuard.join());
 }
@@ -733,7 +733,7 @@ section('A deleted character is read by nothing');
     { file: 'npc-library/[id]/transfer.js', has: 'DELETE FROM characters',
       why: 'a library transfer that lost the race for its entry takes back the row it just wrote, as the restore does' },
     { file: 'campaigns/[id]/items.js', has: 'AS claimed_by_name',
-      why: 'the stash history names a claimant deleted since, by ruling (2026-10-19); it reads the name only' },
+      why: 'the stash history names a claimant deleted since, by ruling (2026-10-19); it reads the name, and the kind that hides an NPC\'s' },
   ];
 
   const fnDir = join(repoRoot, 'functions');
