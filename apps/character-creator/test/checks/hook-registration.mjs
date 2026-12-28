@@ -478,4 +478,75 @@ export function run() {
       guard.onFailure === 'block',
       `${JSON.stringify(guard)} - without it a guard that cannot start is reported and the command runs anyway`);
   }
+
+  // The other two gates that REFUSE. skill-gate.mjs and agent-slice.mjs each
+  // exit 2 to block, and node exits 1 on a script it cannot load or a throw it
+  // does not catch - reported, and the call runs. Until 2026-12-28 neither
+  // entry carried the key, so a crash in either waved its call through.
+  // agent-run-cap.mjs and session-budget.mjs are left out on purpose: their
+  // posture is "never blocks on input it cannot read".
+  for (const { matcher, script } of [
+    { matcher: 'Bash', script: 'skill-gate.mjs' },
+    { matcher: 'Agent', script: 'agent-slice.mjs' },
+  ]) {
+    const entry = hookObjects(hooks, 'PreToolUse', matcher).find((h) => h.command.includes(script));
+    check(`and ${script}'s entry carries "onFailure": "block" too`,
+      entry !== undefined && entry.onFailure === 'block',
+      `${JSON.stringify(entry)} - a gate that crashes must stop the call it was judging`);
+  }
+
+  // The secrets file. Nothing in this repo needs a session to read .dev.vars,
+  // and until 2026-12-28 the settings had no deny list at all.
+  let deny = [];
+  try { deny = JSON.parse(readFileSync(PROJECT_SETTINGS, 'utf8'))?.permissions?.deny ?? []; } catch { /* reported above */ }
+  check('.claude/settings.json denies the Read tool .dev.vars, at the root and in any folder',
+    deny.includes('Read(./.dev.vars)') && deny.includes('Read(**/.dev.vars)'),
+    `permissions.deny is ${JSON.stringify(deny)}`);
+
+  guardFlagChecks();
+}
+
+// ── the three flags that switch off d1-apply.mjs's own checks ────────────────
+//
+// CLAUDE.md -> Permissions allows `node scripts/d1-apply.mjs --remote *` and says
+// "never with --skip-preflight, --allow-number or --allow-unchecked unless Nate
+// asks". The allow rule matches all three spellings, so that sentence was the
+// whole control. guard-bash.sh rule 3 now refuses them; this runs the script as
+// the harness does, an envelope on stdin, and reads the exit code back.
+//
+// `sh` is on PATH on the runner and in Git Bash. From PowerShell it may not be,
+// so Git for Windows' own copies are tried before the check gives up - and it
+// gives up as a FAILURE, never as a pass that ran nothing.
+function guardFlagChecks() {
+  const guard = join(HOOK_DIR, SCRIPT);
+  const shells = ['sh', 'C:\\Program Files\\Git\\bin\\sh.exe', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe'];
+  const runGuard = (command) => {
+    for (const sh of shells) {
+      const r = spawnSync(sh, [guard], {
+        input: JSON.stringify({ tool_name: 'Bash', cwd: repoRoot, tool_input: { command } }),
+        encoding: 'utf8',
+      });
+      if (r.error?.code === 'ENOENT') continue;
+      return { code: r.status, err: r.stderr ?? '' };
+    }
+    return { code: null, err: 'no sh found on PATH or under C:\\Program Files\\Git; run smoke from Git Bash' };
+  };
+
+  const apply = 'node scripts/d1-apply.mjs --remote db/migrations/094-x.sql';
+  for (const flag of ['--skip-preflight', '--allow-number', '--allow-unchecked']) {
+    const r = runGuard(`${apply} ${flag}`);
+    check(`the guard refuses d1-apply.mjs --remote with ${flag}, exit 2`,
+      r.code === 2 && /guard-bash: d1-apply\.mjs --remote with/.test(r.err), JSON.stringify(r));
+  }
+  const early = runGuard('node scripts/d1-apply.mjs --allow-number --remote --db marvel db/migrations/marvel/001-x.sql');
+  check('and wherever the flag sits on the line', early.code === 2, JSON.stringify(early));
+  const plain = runGuard(apply);
+  check('an ordinary --remote apply still passes the guard: the deliberate allow is not narrowed',
+    plain.code === 0 && plain.err === '', JSON.stringify(plain));
+  const local = runGuard('node scripts/d1-apply.mjs --local db/migrations/094-x.sql --skip-preflight');
+  check('and so does a --local apply with the flag, which cannot reach production',
+    local.code === 0, JSON.stringify(local));
+  const named = runGuard('node scripts/d1-apply.mjs --remote apps/character-creator/db/fix-allow-number-note.sql');
+  check('a file whose NAME holds one of the words is not mistaken for the flag',
+    named.code === 0, JSON.stringify(named));
 }

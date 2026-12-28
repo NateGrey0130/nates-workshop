@@ -19,7 +19,11 @@
 #   3. node .../q.mjs or .../d1-apply.mjs with neither --local nor --remote
 #      - the flagless call used to read (q.mjs) or refuse (d1-apply.mjs)
 #      PRODUCTION, and a "local readback" that silently read production hid an
-#      unapplied change on 2026-09-11.
+#      unapplied change on 2026-09-11. The same rule refuses d1-apply.mjs
+#      --remote carrying --skip-preflight, --allow-number or --allow-unchecked:
+#      the allow rule `node scripts/d1-apply.mjs --remote *` matches all three,
+#      so until 2026-12-28 the only thing keeping an unattended worker from
+#      skipping the pre-flight on production was a sentence in CLAUDE.md.
 #   4. gh pr merge on a line with && ; || or |  - a merge chained onto a check
 #      read merged PR #1094 while regression was still running, 2026-09-16, and
 #      PR #668 merged on a red build through `gh pr checks | tail && gh pr merge`.
@@ -301,6 +305,16 @@ lines | while IFS= read -r line; do
       printf 'guard-bash: %s\n' "q.mjs / d1-apply.mjs need --local or --remote on the same line; a flagless call used to mean PRODUCTION" >&2
       exit 2
     fi
+  fi
+  # The three flags that switch off d1-apply.mjs's own checks, on production.
+  # CLAUDE.md -> Permissions says "never ... unless Nate asks"; the allow rule
+  # cannot tell them apart from an ordinary apply, so the refusal lives here.
+  # --local is left alone: it prompts anyway and cannot reach production.
+  if printf '%s\n' "$line" | grep -Eq 'node[[:space:]]+([^[:space:]]*/)?d1-apply\.mjs([[:space:]]|$)' \
+    && printf '%s\n' "$line" | grep -Eq -- '--remote([[:space:]]|$|=)' \
+    && printf '%s\n' "$line" | grep -Eq -- '--(skip-preflight|allow-number|allow-unchecked)([[:space:]]|$|=)'; then
+    printf 'guard-bash: %s\n' "d1-apply.mjs --remote with --skip-preflight, --allow-number or --allow-unchecked switches off its own checks on PRODUCTION; no session runs it - if the apply truly needs one, Nate runs it himself in a terminal" >&2
+    exit 2
   fi
 done
 rc=$?

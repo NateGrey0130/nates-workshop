@@ -47,6 +47,10 @@
       "Bash(node .claude/scripts/pr-merge.mjs *)",
       "Bash(git pull --ff-only origin main)",
       "Bash(node scripts/d1-apply.mjs --remote *)"
+    ],
+    "deny": [
+      "Read(./.dev.vars)",
+      "Read(**/.dev.vars)"
     ]
   },
   "hooks": {
@@ -63,7 +67,8 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/skill-gate.mjs\"",
-            "timeout": 15
+            "timeout": 15,
+            "onFailure": "block"
           }
         ]
       },
@@ -73,7 +78,8 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent-slice.mjs\"",
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },
