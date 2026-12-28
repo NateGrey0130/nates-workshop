@@ -98,7 +98,7 @@ section('No query binds an unbounded list');
 // the kind that vanish silently in a refactor.
 section('Access JWT verification');
 {
-  const { verifyAccessJwt } = await import('../../../../functions/api/_lib/access-jwt.js');
+  const { verifyAccessJwt, fetchAccessKeys } = await import('../../../../functions/api/_lib/access-jwt.js');
   const b64u = (buf) => Buffer.from(buf).toString('base64url');
   const enc = (obj) => b64u(JSON.stringify(obj));
   const { publicKey, privateKey } = await crypto.subtle.generateKey(
@@ -107,9 +107,9 @@ section('Access JWT verification');
     true, ['sign', 'verify']);
   const jwk = { ...(await crypto.subtle.exportKey('jwk', publicKey)), kid: 'test-key', use: 'sig' };
   const now = Math.floor(Date.now() / 1000);
-  const sign = async (payload, header = { alg: 'RS256', kid: 'test-key' }) => {
+  const sign = async (payload, header = { alg: 'RS256', kid: 'test-key' }, signer = privateKey) => {
     const input = enc(header) + '.' + enc(payload);
-    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey,
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', signer,
       new TextEncoder().encode(input));
     return input + '.' + b64u(sig);
   };
@@ -141,6 +141,67 @@ section('Access JWT verification');
     ];
     return bad.every((r) => r.ok === false && typeof r.reason === 'string' && r.reason.trim());
   })());
+
+  // A key Access published after this isolate filled its cache. The real
+  // middleware runs against a stubbed certs endpoint and a clock this block
+  // moves, because the refetch is limited to one per minute.
+  {
+    const { onRequest } = await import('../../../../functions/api/_middleware.js');
+    const second = await crypto.subtle.generateKey(
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]) },
+      true, ['sign', 'verify']);
+    const jwkB = { ...(await crypto.subtle.exportKey('jwk', second.publicKey)), kid: 'key-b', use: 'sig' };
+    const signedByB = await sign(claims, { alg: 'RS256', kid: 'key-b' }, second.privateKey);
+    const realFetch = globalThis.fetch;
+    const realNow = Date.now;
+    let published = [jwk];
+    let fetches = 0;
+    let skew = 0;
+    const ask = async (token) => {
+      let passed = false;
+      const res = await onRequest({
+        request: new Request('https://site.example/api/x', { headers: { 'Cf-Access-Jwt-Assertion': token } }),
+        env: { ACCESS_TEAM_DOMAIN: 'team.example', ACCESS_AUD: 'site-aud' },
+        next: async () => { passed = true; return new Response('next'); },
+      });
+      return { passed, status: res.status };
+    };
+    const forged = (kid) => sign(claims, { alg: 'RS256', kid });
+    try {
+      Date.now = () => realNow() + skew;
+      globalThis.fetch = async (url) => {
+        if (String(url) !== 'https://team.example/cdn-cgi/access/certs') throw new Error('unexpected fetch ' + url);
+        fetches++;
+        return published ? Response.json({ keys: published }) : new Response('down', { status: 500 });
+      };
+      await fetchAccessKeys('team.example');
+      published = [jwk, jwkB];
+      const rotated = await ask(signedByB);
+      check('a token signed by a key published after the cache filled is let through',
+        rotated.passed && fetches === 2, JSON.stringify({ ...rotated, fetches }));
+
+      skew = 61 * 1000;
+      fetches = 0;
+      const unknown = await ask(await forged('in-neither-answer'));
+      check('a key id in neither answer is refused after exactly one more fetch',
+        !unknown.passed && unknown.status === 403 && fetches === 1, JSON.stringify({ ...unknown, fetches }));
+      const again = await ask(await forged('another-unknown'));
+      check('and a second unknown key id inside the minute fetches nothing',
+        !again.passed && again.status === 403 && fetches === 1, JSON.stringify({ ...again, fetches }));
+
+      skew = 122 * 1000;
+      fetches = 0;
+      published = null;
+      const failed = await ask(await forged('unknown-while-down'));
+      const kept = await ask(signedByB);
+      check('a refetch that fails keeps the keys already held',
+        failed.status === 403 && kept.passed && fetches === 1, JSON.stringify({ failed, kept, fetches }));
+    } finally {
+      globalThis.fetch = realFetch;
+      Date.now = realNow;
+    }
+  }
 
   const fnDir = join(appDir, '..', '..', 'functions', 'api');
   const mw = readFileSync(join(fnDir, '_middleware.js'), 'utf8');

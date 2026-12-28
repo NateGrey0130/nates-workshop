@@ -24,6 +24,10 @@ const b64uToBytes = (s) => {
 };
 const b64uToJson = (s) => JSON.parse(new TextDecoder().decode(b64uToBytes(s)));
 
+// The one refusal a newer key list could change, so the middleware compares
+// against it before it asks for a refetch.
+export const NO_MATCHING_KEY = 'no published signing key matches the token';
+
 /**
  * Verify one Access JWT against the team's published keys.
  * Returns { ok: true, email, payload } or { ok: false, reason } — the reason
@@ -50,7 +54,7 @@ export async function verifyAccessJwt(token, keys, { aud, now = Math.floor(Date.
   if (header.alg !== 'RS256') return { ok: false, reason: `unsupported algorithm ${header.alg}` };
 
   const jwk = (keys || []).find((k) => k.kid === header.kid);
-  if (!jwk) return { ok: false, reason: 'no published signing key matches the token' };
+  if (!jwk) return { ok: false, reason: NO_MATCHING_KEY };
 
   let key;
   try {
@@ -81,18 +85,30 @@ export async function verifyAccessJwt(token, keys, { aud, now = Math.floor(Date.
   return { ok: true, email, payload };
 }
 
-// The team's signing keys, cached per isolate. Access rotates keys rarely, so
-// stale-on-failure is the right posture: a JWKS fetch hiccup must not brick
-// every API call, and only a cache that has never been filled lets the error
-// propagate (the middleware turns that into a 503 that says what to check).
+// The team's signing keys, cached per isolate for six hours. Access can publish
+// a new key inside that time, so the middleware passes `force` when a token
+// names a key the cache does not hold. A forced refetch runs at most once a
+// minute per isolate, and inside that minute the cached keys are the answer:
+// the key id is read before any signature is checked, so without the limit a
+// stream of forged ids would become a stream of requests to the certs endpoint.
+//
+// Stale-on-failure is the right posture for both kinds of fetch: a JWKS hiccup
+// must not brick every API call, and only a cache that has never been filled
+// lets the error propagate (the middleware turns that into a 503 that says what
+// to check).
 let cache = { domain: null, keys: null, at: 0 };
+let forcedAt = -Infinity;
 const KEY_TTL_MS = 6 * 60 * 60 * 1000;
+const FORCED_REFETCH_MS = 60 * 1000;
 
-export async function fetchAccessKeys(teamDomain) {
+export async function fetchAccessKeys(teamDomain, { force = false } = {}) {
   const domain = String(teamDomain).replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-  if (cache.domain === domain && cache.keys && Date.now() - cache.at < KEY_TTL_MS) {
-    return cache.keys;
-  }
+  const now = Date.now();
+  const fresh = force ? now - forcedAt < FORCED_REFETCH_MS : now - cache.at < KEY_TTL_MS;
+  if (cache.domain === domain && cache.keys && fresh) return cache.keys;
+  // Before the await, so requests that miss together cause one fetch, and a
+  // fetch that fails uses up the minute too.
+  if (force) forcedAt = now;
   try {
     const res = await fetch(`https://${domain}/cdn-cgi/access/certs`);
     if (!res.ok) throw new Error(`certs endpoint answered ${res.status}`);
