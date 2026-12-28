@@ -41,6 +41,7 @@ const SAVE_FIELDS = [
   ['illusionary_magic', 'vs Illusionary Magic'], ['mind_control', 'vs Mind Control'],
   ['curses', 'vs Curses'], ['faerie_magic', 'vs Faerie Magic'],
   ['disease', 'vs Disease'], ['fatigue', 'vs Fatigue'],
+  ['wards', 'vs Wards'],
 ];
 // The combat rows play mode offers a die on: the four the old play view drew as
 // .play-roll buttons, and no more. Attacks per melee, damage bonuses and Run
@@ -50,7 +51,7 @@ const SAVE_FIELDS = [
 // them.
 const ROLLABLE_COMBAT = new Set(['initiative', 'strike', 'parry', 'dodge']);
 
-// The saves a book states that the sixteen fields above do not name
+// The saves a book states that the fixed fields above do not name
 // (BOOK-INGEST-AUDIT.md F7) — the Spacer's "+2 to any saves against explosive
 // decompression or other space dangers" being the case that filed it.
 //
@@ -3270,7 +3271,7 @@ function render() {
           ? { name: l, pct: saves[k] }
           : { kind: 'save', name: k === 'psionics' ? psi.rollName : l, bonus: saves[k],
               target: k === 'psionics' ? psi.target : null } })).join('')
-      // Book-stated saves the sixteen do not name (F7), after them and READ
+      // Book-stated saves the fixed rows do not name (F7), after them and READ
       // ONLY. Not editField: an editable row needs a storage key to write to,
       // and these are identified by a free-text label rather than a key. There
       // is also nothing to override — no chart contributed to them, so the

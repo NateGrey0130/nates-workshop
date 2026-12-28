@@ -209,7 +209,7 @@ export async function run() {
     // side with a recorded incident was unguarded (SKILL-AUDIT F22).
     //
     // `psionics_target` is excluded deliberately: the sheet renders it ABOVE the
-    // sixteen as its own editField, because it is the number you roll against
+    // save list as its own editField, because it is the number you roll against
     // rather than a bonus - the only absolute value in that box.
     const savesDerived = Object.keys(win.derive.saves({ ME: 12, PE: 12, PP: 12 }))
       .filter((k) => k !== 'psionics_target');

@@ -35,7 +35,7 @@ import { loadBookRegistry, loadNotBooks } from '../../../scripts/books-lib.mjs';
 import { bootstrapSql } from '../../../scripts/build-local-d1.mjs';
 import { wranglerShellWords } from '../../../scripts/d1-query-lib.mjs';
 import { creatureFormulaGaps } from '../js/creature-roll.js';
-import { grantsLiteracyPlaceholder } from '../../../scripts/class-check-lib.mjs';
+import { grantsLiteracyPlaceholder, sheetDrawableKeys } from '../../../scripts/class-check-lib.mjs';
 import { normalizeBookTitle } from '../js/book-title.js';
 import { heldPrograms, programGrants } from '../js/named-programs.js';
 import { skillsAtLevelOne } from '../js/wizard-rules.js';
@@ -8266,7 +8266,18 @@ const POOL_TWINS_READ = {
   // indistinguishable from one that works. Protection from Circles and from
   // Witches are real book bonuses with no save to land on, and are prose for
   // exactly that reason - so nothing here may name a key the sheet lacks.
-  const SHEET_SAVES = new Set(['horror_factor', 'psionics', 'ritual_magic', 'spell_magic', 'wards']);
+  //
+  // Read from the sheet's own SAVE_FIELDS. This was a list typed here, and it
+  // named `wards` while the sheet had no such row, so it could not fail. The
+  // two keys the reader adds by hand are dropped: `psionics_target` is a number
+  // to roll against and `other` is a class's labelled list, and neither is a
+  // save an enchantment may give a bonus to.
+  const SHEET_SAVES = sheetDrawableKeys(
+    readFileSync(join(appDir, '..', 'character-sheet', 'sheet.js'), 'utf8')).saves;
+  SHEET_SAVES.delete('psionics_target');
+  SHEET_SAVES.delete('other');
+  check('the sheet\'s save list was read, not come back empty', SHEET_SAVES.has('spell_magic'),
+    [...SHEET_SAVES].join(', '));
   const unrendered = withBonuses.flatMap((e) => Object.keys(e.bonuses.saves || {})
     .filter((k) => !SHEET_SAVES.has(k)).map((k) => `${e.slug}.${k}`));
   check('and no save bonus names a category the sheet cannot show',
