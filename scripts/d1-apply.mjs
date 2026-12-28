@@ -16,6 +16,11 @@
 //   and its required checks are green (d1-gate-lib.mjs). Data goes in before the
 //   merge, so those checks are the only review it gets. --allow-unchecked
 //   overrides. --check does not ask.
+// - Under --remote, a migration the target's schema_migrations already records
+//   is REFUSED, and so is any migration when that ledger cannot be read. There
+//   is NO override. --local prints the same sentence as a warning and goes on,
+//   because db/schema.sql records every migration on a fresh local database. A
+//   recorded data script is not refused: the glob above re-applies them.
 // - Under --remote, the D1 Time Travel bookmark is printed before the first
 //   apply: the point to restore to. A restore rewinds the WHOLE database.
 //
@@ -75,7 +80,7 @@ import path from 'node:path';
 import { trailingSelects, stripComments, statements, expressionDepth, D1_MAX_EXPR_DEPTH, sequenceCollisions } from './sql-statements.mjs';
 import { assertionMismatches, preflightReadbacks } from './readback-lib.mjs';
 import { d1Batch, d1Query, dbFromArgv, localD1Args, repoRoot, runWrangler } from './d1-query-lib.mjs';
-import { bookmarkFrom, filesNeedingGreen, gateRefusal } from './d1-gate-lib.mjs';
+import { bookmarkFrom, filesNeedingGreen, gateRefusal, recordedRefusal } from './d1-gate-lib.mjs';
 
 // --db <palladium|marvel|tools>, default palladium: which group's database the
 // files go to (d1-query-lib.mjs). Removed from args here, so the group's name
@@ -377,6 +382,25 @@ if (remote && !process.env.CLOUDFLARE_API_TOKEN) {
   console.log('ok');
 } else if (remote) {
   console.log('CLOUDFLARE_API_TOKEN set - skipping auth warm-up.');
+}
+
+// ── a migration this target already has ──
+//
+// After the warm-up, so a stale login is not read as an unreadable ledger. With
+// no ledger the answer is a refusal exactly when the list holds a migration, so
+// a run of data scripts alone never spends the query.
+{
+  const paths = files.map((f) => path.relative(repoRoot, path.resolve(f)).replace(/\\/g, '/'));
+  let recorded = null;
+  if (recordedRefusal({ files: paths, recorded })) {
+    try {
+      recorded = d1Query('SELECT filename FROM schema_migrations', { target: remote ? '--remote' : '--local', db: binding })
+        .map((x) => x.filename);
+    } catch { /* recorded stays null: refused under --remote, warned about under --local */ }
+  }
+  const why = recordedRefusal({ files: paths, recorded });
+  if (why && remote) die(`NOTHING was applied: ${why}.`);
+  if (why) console.log(`\nWARNING ${why}. Going on, because this is --local.`);
 }
 
 // ── the way back, printed before the first write ──

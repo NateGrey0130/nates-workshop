@@ -10,8 +10,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot, check, section, wantSection } from '../harness.mjs';
 import { REQUIRED_CHECKS, bookmarkFrom, gateRefusal } from '../../../../scripts/d1-gate-lib.mjs';
+import * as gateLib from '../../../../scripts/d1-gate-lib.mjs';
 
-const SECTIONS = ['A production apply waits for green checks'];
+const SECTIONS = ['A production apply waits for green checks', 'A recorded migration is not applied twice'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -52,4 +53,37 @@ export function run() {
   const mark = src.indexOf("'time-travel', 'info'");
   const write = src.indexOf("'d1', 'execute', binding");
   check('d1-apply asks the gate, then prints the restore point, then writes', gate > 0 && gate < mark && mark < write);
+
+  section('A recorded migration is not applied twice');
+
+  // Through the namespace, so a lib without the function fails these checks
+  // instead of stopping the whole suite at load. `undefined` is no answer: it is
+  // neither a refusal nor the null that lets a file through.
+  const twice = (files, recorded, extra = {}) => gateLib.recordedRefusal?.({ files, recorded, ...extra });
+  const refused = (r, name) => typeof r === 'string' && r.includes(name);
+  const old = 'db/migrations/058-campaign-system-third-game.sql';
+  const ledger = new Set(['058-campaign-system-third-game.sql', '087-msh-book-text.sql', '039-filament-forge.sql', 'x.sql']);
+
+  check('a recorded migration is refused by name', refused(twice([old], ledger), '058-campaign-system-third-game.sql'));
+  check('the refusal says nothing overrides it', /no override/i.test(twice([old], ledger) ?? ''));
+  check('no argument overrides it', refused(twice([old], ledger,
+    { allowRecorded: true, allowNumber: true, allowUnchecked: true, skipPreflight: true, force: true }), '058-'));
+  for (const file of ['db/migrations/marvel/087-msh-book-text.sql', 'db/migrations/tools/039-filament-forge.sql']) {
+    check(`so is a recorded ${file.split('/')[2]} migration`, refused(twice([file], ledger), file));
+  }
+  check('a Windows spelling of the path is the same migration',
+    refused(twice(['C:\\repo\\DB\\Migrations\\058-Campaign-system-third-game.sql'], ledger), '058-'));
+  check('one recorded migration among new files refuses the whole call',
+    refused(twice(['db/migrations/900-new.sql', old], ledger), '058-'));
+  check('an unrecorded migration is let through', twice(['db/migrations/900-new.sql'], ledger) === null);
+  check('a recorded data script is let through', twice(['apps/character-creator/db/x.sql'], ledger) === null);
+  check('a ledger that could not be read refuses a migration', refused(twice(['db/migrations/900-new.sql'], null), '900-new.sql'));
+  check('and does not stop a data script', twice(['apps/character-creator/db/x.sql'], null) === null);
+
+  const checkEnds = src.indexOf("console.log('\\nNothing was applied.');");
+  const asked = src.indexOf('recordedRefusal({ files');
+  check('d1-apply asks the ledger after --check has left, before the restore point and the first write',
+    checkEnds > 0 && asked > checkEnds && asked < mark && mark < write);
+  check('d1-apply stops on that answer under --remote', /if \(why && remote\) die\(/.test(src));
+  check('d1-apply parses no flag that overrides it', !src.includes('--allow-recorded'));
 }
