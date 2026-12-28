@@ -325,7 +325,7 @@ The rows deliberately disagree with one another, and that is the point:
 |---|---|---|
 | P.P. | strike, parry, dodge | +1 per **two** points from 16 |
 | P.S. | damage bonus | +1 per point from 16 |
-| P.E. | vs poison, drugs, disease, spell/ritual magic, curses, faerie magic, pain, illusionary magic | +1 per **two** points |
+| P.E. | vs poison, drugs, disease, spell/ritual magic, curses, faerie magic, wards, pain, illusionary magic | +1 per **two** points |
 | P.E. | coma/death | +4% at 16, +5% at 17, then +2% a point |
 | M.E. | vs psionics, possession, horror factor, mind control | +1 per **two** points |
 | M.E. | vs insanity | +1 per two to 19, then +1 a point |
@@ -343,10 +343,10 @@ end on, since the chart ends there and dragons do not, and the two percentile
 rows are **capped at 98%**, matching the skill ceiling. The flat rows are
 bonuses added to a roll rather than percentages, so the cap does not reach them.
 Possession, horror factor, pain, illusionary magic, mind control, curses, faerie
-magic and disease are not on the chart at all; each borrows the row for its own
-attribute. Every one of them exists because a real class or race grants a bonus
-to it, and **until there is a key the bonus reaches nothing** - it parses, it
-stores, and it renders nowhere. The last two arrived with the Palladium Fantasy
+magic, disease and wards are not on the chart at all; each borrows the row for its
+own attribute. Every one of them exists because a real class, race or enchantment
+grants a bonus to it, and **until there is a key the bonus reaches nothing** - it parses, it
+stores, and it renders nowhere. Faerie magic and disease arrived with the Palladium Fantasy
 player races: goblins and hob-goblins are +1 to save vs faerie magic, gnomes +1
 and troglodytes +2 to save vs poison and disease.
 

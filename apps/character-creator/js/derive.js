@@ -287,6 +287,11 @@
   // fatigue and disease"), and borrows the same P.E. row — the p.17 line
   // above names fatigue outright.
   //
+  // Wards joined for the Protection from Wards charm (Palladium Fantasy printed
+  // 253: +1 to save against wards). A ward is magic, so it borrows the magic
+  // row, as curses do. The charm's own +1 is NOT in this number: an
+  // enchantment's bonus is text under the item and is summed into no row.
+  //
   // `psychic` is the character's psionics block (or a bare tier), used only for
   // the psionic save TARGET — the bonus stays purely M.E.
   function deriveSaves(attrs = {}, psychic = null, system = null) {
@@ -308,6 +313,7 @@
       faerie_magic: peMagic,
       disease: peMagic,
       fatigue: peMagic,
+      wards: peMagic,
       coma_death_pct: chart('pe_coma_pct', attrs.PE, system),
       pain: peMagic,
     };

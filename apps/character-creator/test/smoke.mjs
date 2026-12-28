@@ -7030,6 +7030,11 @@ section('The save list');
     return s(15).fatigue === 0 && s(18).fatigue === s(18).toxins_poisons
       && s(30).fatigue === 8;
   })());
+  check('wards follow the P.E. magic row', (() => {
+    const s = (pe) => D.saves({ PE: pe }, null);
+    return s(15).wards === 0 && s(18).wards === s(18).spell_magic
+      && s(30).wards === 8;
+  })());
   check('a race can grant both', (() => {
     const b = { attributes: {}, combat: {}, saves: { faerie_magic: 1, disease: 2 } };
     const s = D.saves({ PE: 10, ME: 10 }, null, null, b);

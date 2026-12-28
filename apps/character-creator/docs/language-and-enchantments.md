@@ -322,11 +322,16 @@ Godling's *"+1D4 on initiative"* made it a hard parse error.
 **The rest stay prose, deliberately.** Three fireballs a day, double damage to
 demons, teleport three times daily: a number would be a lie about what the book
 grants. Two more are prose for a different reason — Protection from Circles and
-from Witches are real `+1`s with **no save to land on**, since the sheet's save
-block covers spell magic, ritual magic, wards, psionics and horror factor. A
-bonus on a key nothing renders is stored, ignored, and indistinguishable from
-one that works, so both the generator and regression **refuse** a save key the
-sheet cannot show.
+from Witches are real `+1`s with **no save to land on**: `SAVE_FIELDS` in
+`sheet.js` has a *vs Wards* row and none for circles or for witches. A bonus on
+a key nothing renders is stored, ignored, and indistinguishable from one that
+works, so regression reads that list and **refuses** a save key the sheet cannot
+show.
+
+**An enchantment's bonus is not added to any row.** The sheet prints it as text
+under the item that carries it (`+1 wards`), and the save block and the combat
+block sum class and character bonuses only. A player with the Protection from
+Wards charm adds its +1 to the *vs Wards* roll by hand.
 
 ### The rules live on the server
 

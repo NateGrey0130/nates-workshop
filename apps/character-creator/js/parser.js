@@ -882,7 +882,7 @@ function validateBonusGroup(where, group, block, errors, warnings) {
   }
 }
 
-// A save the sixteen fixed fields do not name (BOOK-INGEST-AUDIT.md F7).
+// A save the fixed fields do not name (BOOK-INGEST-AUDIT.md F7).
 //
 // `SAVE_FIELDS` in sheet.js is a literal list, and a book bonus outside it -
 // the Spacer's "+2 to any saves against explosive decompression or other space

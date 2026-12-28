@@ -901,7 +901,7 @@ section('Category skill bonuses');
       !categoryAllows(neither, { name: 'Airplane', category: 'Pilot' }));
   }
 
-  // ── a save the sixteen fields do not name (F7) ────────────────────────────
+  // ── a save the fixed fields do not name (F7) ──────────────────────────────
   // The Spacer's whole mechanical grant is "+2 to any saves against explosive
   // decompression or other space dangers". Writing it as an invented key
   // (`space_hazards: 2`) parsed and rendered nowhere; writing it as the nearest
