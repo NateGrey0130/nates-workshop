@@ -8,7 +8,7 @@
 // and soft-deleted rather than deleted, because "what did we used to have" is
 // a question a party asks and a DELETE cannot answer.
 
-import { json, readJson, requireCampaign, requireMember, tooLong, TEXT_MAX } from '../../_lib/auth.js';
+import { json, readJson, requireCampaign, requireMember, isHiddenNpc, tooLong, TEXT_MAX } from '../../_lib/auth.js';
 import { paging, pagedQuery, pageBody } from '../../_lib/paging.js';
 import { gearJoin } from '../../_lib/catalog-redirects.js';
 
@@ -20,12 +20,24 @@ import { gearJoin } from '../../_lib/catalog-redirects.js';
 // The claimant is joined whether or not it has been deleted since (migration
 // 091): the history says who took a thing, and a character deleted later
 // still took it (Nate, 2026-10-19). Only the name is read, and only for a row
-// it claimed. The hard delete's ON DELETE SET NULL used to blank it.
+// it claimed, with the kind that decides who may see it (showClaimant below).
+// The hard delete's ON DELETE SET NULL used to blank it.
 const SELECT = `SELECT ci.*, g.name AS item_name, g.slug AS item_slug, g.category AS item_category,
-                       g.weight_lbs, g.cost, c.name AS claimed_by_name
+                       g.weight_lbs, g.cost, c.name AS claimed_by_name,
+                       c.kind AS claimed_by_kind
                 FROM campaign_items ci
                 ${gearJoin('ci.gear_slug', 'g')}
                 LEFT JOIN characters c ON c.id = ci.claimed_by_character_id`;
+
+// Every member reads the stash, and the G.M. can claim an item for an NPC, so
+// a claimant is named under the same rule as a character read: to anyone but
+// the G.M. a hidden NPC's name and id are both blank, and `claimed_hidden`
+// says only that the item was claimed (Nate, 2026-12-28). The kind itself is
+// never sent.
+function showClaimant({ claimed_by_kind: kind, ...item }, guard) {
+  if (!isHiddenNpc(kind, guard.access.campaign.gm_email, guard.email)) return item;
+  return { ...item, claimed_by_name: null, claimed_by_character_id: null, claimed_hidden: true };
+}
 
 export async function onRequestGet({ request, env, params }) {
   // Membership gates reading the stash, as it does the notes: the two are the
@@ -45,6 +57,7 @@ export async function onRequestGet({ request, env, params }) {
     rowsBinds: [params.id],
     limit, offset,
   });
+  page.results = page.results.map((item) => showClaimant(item, guard));
   return json(pageBody('items', page));
 }
 
@@ -79,7 +92,7 @@ export async function onRequestPost({ request, env, params }) {
   ).bind(params.id, itemId, customName, qty, b.notes ?? null, entryId, guard.email).first();
 
   const created = await env.DB.prepare(`${SELECT} WHERE ci.id = ?`).bind(row.id).first();
-  return json({ item: created }, 201);
+  return json({ item: showClaimant(created, guard) }, 201);
 }
 
 export async function entryInCampaign(env, rawId, campaignId) {

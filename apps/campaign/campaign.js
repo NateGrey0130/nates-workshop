@@ -286,7 +286,7 @@ function stashView() {
     <h3>No longer held <span class="muted small">— kept as history</span></h3>
     ${gone.map((i) => `<p class="small muted">${esc(i.item_name || i.custom_name)}${
       i.qty > 1 ? ` ×${i.qty}` : ''} — ${i.claimed_by_name
-        ? `claimed by ${esc(i.claimed_by_name)}` : 'removed'} ${esc((i.removed_at || '').slice(0, 10))}</p>`).join('')}
+        ? `claimed by ${esc(i.claimed_by_name)}` : i.claimed_hidden ? 'claimed' : 'removed'} ${esc((i.removed_at || '').slice(0, 10))}</p>`).join('')}
   </div>` : ''}`;
 }
 

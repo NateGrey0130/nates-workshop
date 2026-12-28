@@ -4267,8 +4267,63 @@ check('and none of them with ?mine=1',
     typeof countBefore === 'number' && countAfter === countBefore - 1,
     JSON.stringify({ countBefore, countAfter }));
 
+  // The party stash is read by every member, and a claimed row names its
+  // claimant. The G.M. can claim for an NPC, so the reader here is a PLAYER
+  // with a character in the campaign: a stranger is refused the stash outright.
+  const PLAYER = 'stash-reader@example.com';
+  const joined = await apiAs(PLAYER, 'POST', '/characters', {
+    campaign_id: campaignId, name: 'Stash Reader', class_id: cls.id,
+    attributes: attrs, skills: occSkills, abilities: [],
+    bio: { alignment: 'Principled' },
+  });
+  const readerId = joined.body.id;
+  const claimFor = async (name, qty, take, characterId) => {
+    const put = await api('POST', `/campaigns/${campaignId}/items`, { custom_name: name, qty });
+    return api('POST', `/campaigns/${campaignId}/items/${put.body.item?.id}`,
+      { claim_for_character_id: characterId, qty: take });
+  };
+  const claims = [
+    await claimFor('Villain whole claim', 1, 1, npcId),
+    await claimFor('Villain part claim', 5, 2, npcId),
+    await claimFor('Player claim', 1, 1, readerId),
+  ];
+  check('the G.M. claims stash items for the NPC, whole and in part, and one for a player',
+    joined.status === 201 && claims.every((c) => c.status === 200),
+    JSON.stringify({ joined: joined.body, claims: claims.map((c) => c.body) }));
+
+  const historyAs = async (who) => {
+    const r = await apiAs(who, 'GET', `/campaigns/${campaignId}/items?include_removed=1&limit=500`);
+    const taken = (r.body.items || []).filter((i) => i.removed_at);
+    return { status: r.status, npc: taken.filter((i) => /^Villain (whole|part) claim$/.test(i.custom_name)),
+      pc: taken.filter((i) => i.custom_name === 'Player claim') };
+  };
+  const hidesNpc = (h) => h.status === 200 && h.npc.length === 2
+    && h.npc.every((i) => i.claimed_by_name === null && i.claimed_by_character_id === null
+      && i.claimed_hidden === true && !('claimed_by_kind' in i))
+    && !JSON.stringify(h.npc).includes('Hidden Villain');
+  const claimant = (h) => JSON.stringify([...h.npc, ...h.pc].map((i) => [i.custom_name,
+    i.claimed_by_character_id, i.claimed_by_name, i.claimed_hidden]));
+  const asPlayer = await historyAs(PLAYER);
+  check('a player reading the stash history is told neither the name nor the id of the NPC that claimed',
+    hidesNpc(asPlayer), claimant(asPlayer));
+  const asGm = await historyAs(me.body.email);
+  check('while the G.M. still reads both',
+    asGm.npc.length === 2 && asGm.npc.every((i) => i.claimed_by_name === 'Hidden Villain'
+      && i.claimed_by_character_id === npcId && !i.claimed_hidden), claimant(asGm));
+  check('and a player character that claimed is named to both',
+    [asPlayer, asGm].every((h) => h.pc.length === 1 && h.pc[0].claimed_by_name === 'Stash Reader'
+      && h.pc[0].claimed_by_character_id === readerId && !('claimed_hidden' in h.pc[0])),
+    claimant(asPlayer));
+
   const removed = await api('DELETE', `/characters/${npcId}`);
   check('its G.M. can delete it', removed.status === 200 || removed.status === 204, removed.status);
+
+  // A deleted claimant is still named in the history, so a deleted NPC has to
+  // stay hidden there too.
+  const afterDelete = await historyAs(PLAYER);
+  check('and the stash history hides it from a player after that as well',
+    hidesNpc(afterDelete), claimant(afterDelete));
+  await api('DELETE', `/characters/${readerId}`);
 }
 
 // ── The NPC generator (js/npc-generate.js, campaigns/:id/npcs/generate) ──────
