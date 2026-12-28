@@ -3170,14 +3170,24 @@ export async function run() {
     // A roll is deliberately absent - it carries no state change, and queueing
     // every tap of an offline fight would fill the queue with commentary. It
     // reports its own failures instead.
-    for (const kind of ['pool', 'damage', 'ammo', 'power']) {
-      check(`a ${kind} change queues`, new RegExp(`await queueChange\\('${kind}'`).test(sheet),
+    //
+    // The +/- press, Damage and Rest queue through sendPoolChange, which hands
+    // its own `kind` on; ammo and a power spend call queueChange themselves.
+    const viaPool = /await queueChange\(kind,/.test(functionBody(sheet, 'async function sendPoolChange(') || '');
+    const sendsPool = (sig, kind) => viaPool
+      && (functionBody(sheet, sig) || '').includes(`sendPoolChange('${kind}'`);
+    for (const [kind, queues] of [
+      ['pool', sendsPool('async function sendPoolPress(', 'pool')],
+      ['damage', sendsPool('async function bodyDamage(', 'damage')],
+      ['ammo', /await queueChange\('ammo'/.test(sheet)],
+      ['power', /await queueChange\('power'/.test(sheet)],
+    ]) {
+      check(`a ${kind} change queues`, queues,
         `nothing queues a '${kind}' change, so a dropped one is lost`);
     }
-    check('and rest queues among the pool changes',
-      /queueChange\('pool',\s*\n?\s*`rested/.test(sheet),
+    check('and rest queues among the pool changes', sendsPool('async function applyRest(', 'pool'),
       'a rest lost to a dropped connection is not recoverable');
-    check('a roll is NOT queued', !/await queueChange\('roll'/.test(sheet),
+    check('a roll is NOT queued', !/(await queueChange|sendPoolChange)\('roll'/.test(sheet),
       'rolls queue now - deliberate? they carry no change and can flood the queue');
     check('and a browser with no IndexedDB falls back to rolling back',
       /if \(!window\.playQueue \|\| !\(await playQueue\.available\(\)\)\) return false;/.test(sheet),

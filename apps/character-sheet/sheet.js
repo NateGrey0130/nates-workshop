@@ -1393,7 +1393,8 @@ async function bodyDamage(amt) {
   // Sent in turn with the pool presses, because it is guarded on the number the
   // press before it left (sendPoolChange). A hit made again on the server's
   // numbers runs the whole cascade again: less S.D.C. there spills more into H.P.
-  const changes = derive.playChanges(C.data, C.secondForm, derive.damageCascade(poolData(), amt));
+  const patch = derive.damageCascade(poolData(), amt);
+  const changes = derive.playChanges(C.data, C.secondForm, patch);
   const guard = guardable(C.data, C.secondForm, changes);
   const note = `took ${amt}`;
   applyChanges(changes, 'to');
@@ -2405,9 +2406,9 @@ async function applyRest() {
   // Each pool back to where it came from: the active form's S.D.C. and hit
   // points, and the character's own P.P.E. and I.S.P., in ONE event.
   const changes = derive.playChanges(C.data, C.secondForm, patch);
-  const guard = guardable(C.data, C.secondForm, changes);
   // A rest recovers P.P.E. and I.S.P. as well as H.P., so it can bring a ⚡
   // button back to life - applyChanges re-syncs them.
+  const guard = guardable(C.data, C.secondForm, changes);
   applyChanges(changes, 'to');
   // Rest is several pools at once, which is the shape a queue entry already
   // takes, so it is refused, queued and guarded exactly as Damage is.
