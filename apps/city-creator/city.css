@@ -15,8 +15,8 @@
 .city-tools { display: inline-flex; flex: 0 0 auto; gap: 2px; }
 .city-race select { max-width: 100%; }
 .city-race .picker-input { flex: 1 1 14em; min-width: 0; }
-.rumour-true { background: var(--success-bg, #e6f2e6); }
-.rumour-false { background: var(--danger-bg, #f6e3e1); }
+.rumour-true { background: color-mix(in srgb, var(--success) 14%, var(--bg-card)); }
+.rumour-false { background: color-mix(in srgb, var(--danger) 14%, var(--bg-card)); }
 
 /* ── the map (Phase 2) ──
    Drawn in the page's own tokens, so it is the Board & Tissue board rather
