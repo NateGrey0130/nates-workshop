@@ -427,9 +427,10 @@ export function run() {
     // says paginates two ways must SAY so, or --field-sources reads the minority
     // region one page out and nothing notices.
     const splitButUnrecorded = [];
+    const uncached = [];
     for (const [slug, book] of Object.entries(registry)) {
       const txtDir = join(ocrCacheDir(), slug, 'txt');
-      if (!existsSync(txtDir)) continue;
+      if (!existsSync(txtDir)) { uncached.push(slug); continue; }
       const cachePages = readdirSync(txtDir)
         .map((f) => f.match(/^p(\d+)\.txt$/)).filter(Boolean)
         .map((m) => ({ page: Number(m[1]),
@@ -442,8 +443,15 @@ export function run() {
         }
       }
     }
-    // Skips entirely on a machine with no caches - they are gitignored.
-    check('every offset region the caches show is recorded in scripts/books.json',
+    // A book with no cache is skipped, on purpose: the caches are gitignored, so
+    // CI has none and compares nothing. The pass must SAY so. Printed here, not
+    // only in the label, because a quiet run prints no passing label.
+    const skippedNote = uncached.length
+      ? `no cache for ${uncached.length} of ${Object.keys(registry).length} books, their offset regions were not compared`
+      : '';
+    if (skippedNote && wantSection('Book registry')) console.log(`  (${skippedNote})`);
+    check('every offset region the caches show is recorded in scripts/books.json'
+      + (skippedNote && ` (${skippedNote})`),
       splitButUnrecorded.length === 0, splitButUnrecorded.join(' | '));
 
     // ---- source coverage ----
