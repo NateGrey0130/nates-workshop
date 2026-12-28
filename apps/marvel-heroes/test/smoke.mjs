@@ -615,6 +615,33 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
     ['a body that is not JSON', '{nope'],
   ]) check(`${label} is refused with a 400`, (await call('POST', { body })).status === 400);
 
+  // The page prints a snapshot's numbers and a build's seeds, so the server
+  // refuses one that holds anything else. Each case changes one value of a
+  // hero that saves.
+  const MARKUP = '<img src=x onerror=1>';
+  const spoil = (from, edit) => { const h = JSON.parse(JSON.stringify(from)); edit(h.snapshot, h.build); return h; };
+  const refused = async (label, body) => {
+    const r = await call('POST', { body });
+    check(`${label} is refused with a 400`, r.status === 400, `answered ${r.status}`);
+  };
+  check('the hero those cases start from has a Power, and the Point Buy one a bonus',
+    snap.powers.length > 0 && pbHero.snapshot.grants.bonuses.length > 0);
+  await refused('an ability number that is markup', spoil(hero, (s) => { s.abilities.fighting.number = MARKUP; }));
+  await refused('an ability number that is a numeric string', spoil(hero, (s) => { s.abilities.fighting.number = '7'; }));
+  await refused('a Health that is markup', spoil(hero, (s) => { s.health = MARKUP; }));
+  await refused('a Karma that is markup', spoil(hero, (s) => { s.karma = MARKUP; }));
+  await refused('a Power number that is markup', spoil(hero, (s) => { s.powers[0].number = MARKUP; }));
+  await refused('a grant amount that is markup', spoil(pbHero, (s) => { s.grants.bonuses[0].amount = MARKUP; }));
+  await refused('a second form\'s ability number that is markup', spoil(hero, (s) => {
+    s.forms = [1, 2].map((n) => ({ name: `f${n}`, variant: null, abilities: JSON.parse(JSON.stringify(s.abilities)), health: 1, karma: 1 }));
+    s.forms[1].abilities.agility.number = MARKUP;
+  }));
+  await refused('a seed that is a string', spoil(hero, (s, b) => { b.seeds.body = MARKUP; }));
+  await refused('a snapshot with no abilities in it', spoil(hero, (s) => { s.abilities = {}; }));
+  await refused('one missing a single ability', spoil(hero, (s) => { delete s.abilities.popularity; }));
+  await refused('one whose ability has no number', spoil(hero, (s) => { delete s.abilities.psyche.number; }));
+  await refused('one whose Powers are not a list', spoil(hero, (s) => { s.powers = {}; }));
+
   sqlite.prepare("UPDATE msh_heroes SET owner_email = 'full@x.org'").run();
   for (let i = 1; i < lib.MAX_HEROES; i++) {
     sqlite.prepare("INSERT INTO msh_heroes (id, owner_email, name, build, snapshot) VALUES (?, 'full@x.org', 'n', '{}', '{}')").run(`filler-${String(i).padStart(4, '0')}`);
@@ -628,6 +655,26 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
   const html = sheetMod.renderSheet({ name: '<img src=x onerror=alert(1)>', snapshot: snap, sheet: { identity: '"><script>x</script>' } });
   check('the sheet escapes the hero\'s name and everything written on it',
     !/<img|<script/.test(html) && html.includes('&lt;img') && html.includes('&quot;&gt;&lt;script'));
+  // A row saved before the server checked them can still hold anything.
+  const rendersClean = (from, edit) => {
+    const out = sheetMod.renderSheet({ name: 'Old row', snapshot: spoil(from, edit).snapshot });
+    return !out.includes('<img') && out.includes('&lt;img');
+  };
+  check('a stored ability number that is markup is escaped', rendersClean(hero, (s) => { s.abilities.fighting.number = MARKUP; }));
+  check('and a stored Health and Karma, in the box and in the placeholder', rendersClean(hero, (s) => { s.health = MARKUP; s.karma = MARKUP; }));
+  check('and a stored Power number', rendersClean(hero, (s) => { s.powers[0].number = MARKUP; }));
+  check('and a stored grant amount', rendersClean(pbHero, (s) => { s.grants.bonuses[0].amount = MARKUP; }));
+  // These two are drawn by page scripts Node cannot load, so read the source.
+  const src = (...p) => readFileSync(join(repoRoot, 'apps', 'marvel-heroes', ...p), 'utf8');
+  check('the GM page escapes an initiative entry\'s Agility', src('gm', 'gm.js').includes('Agility ${esc(e.agility)}'));
+  check('the generator escapes the seeds it prints', src('app.js').includes('Seeds ${STEPS.map((s) => esc(h.seeds[s]))'));
+  // One thin row must not stop a whole list drawing.
+  for (const thin of [{}, { abilities: {} }, null, { body: {} }, { mode: 'book' }, { mode: 'pointbuy' }]) {
+    let line;
+    try { line = sheetMod.tagline(thin); } catch (e) { line = e; }
+    check(`tagline(${JSON.stringify(thin)}) is a line of text, not a throw`,
+      typeof line === 'string' && line.length > 0 && !/undefined|null/.test(line), String(line));
+  }
   check('it shows all seven abilities with rank and points',
     PRIMARY_ABILITIES.every((k) => html.includes(`>${snap.abilities[k].name}</td><td class="num">${snap.abilities[k].number}<`)));
   check('and every identity line of the Judge\'s Book sheet, each one a key the endpoint keeps',
@@ -903,8 +950,10 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
   check('while its People dossier stays with the GM, unlinked',
     sqlite.prepare('SELECT sheet_id FROM msh_npcs WHERE id = ?').get(dossier)?.sheet_id === null);
   check('a second transfer of the same sheet finds nothing', (await giveNpc('gm@x.org', 'bob@x.org')).status === 404);
+  const { makeBookNpc, NPC_BOOK_DATA } = await import(new URL('../js/npc-book.js', import.meta.url));
+  const fromBook = makeBookNpc(Object.fromEntries(NPC_BOOK_DATA.map((n) => [n, load(`${n}.json`)])))({ character: 'nightcrawler' });
   const saved = await call(R.heroes, 'POST', { who: 'ann@x.org', body: { id: newId, name: 'Thug', build: JSON.parse(book),
-    snapshot: { abilities: { fighting: { rank: 'good' } } }, sheet: { notes: 'mine now' } } });
+    snapshot: fromBook.snapshot, sheet: { notes: 'mine now' } } });
   check('the new owner can save the sheet of a hero that came from the book', saved.status === 200
     && JSON.parse(heroRow(newId).build).mode === 'book' && JSON.parse(heroRow(newId).sheet).notes === 'mine now', JSON.stringify(saved));
 }
@@ -918,6 +967,14 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
   const bookNpc = makeBookNpc(data);
   const LADDER = new Set(data.ranks.ranks.map((r) => r.id));
   const abil = (s) => ['fighting', 'agility', 'strength', 'endurance', 'reason', 'intuition', 'psyche'].map((k) => s.abilities[k]);
+
+  // Any of them can be transferred to a player, who then saves its sheet.
+  const { sanitizeHero } = await import(new URL('../../../functions/api/marvel-heroes/_lib/heroes.js', import.meta.url));
+  const all = data.npcs.characters.flatMap((c) => c.versions.flatMap((v) => (isForms(v) ? [undefined] : v.blocks.map((_, i) => i))
+    .map((which) => bookNpc({ character: c.id, version: v.id, block: which }))));
+  const unsaved = all.map((n) => n.error || sanitizeHero(n).error && `${n.name}: ${sanitizeHero(n).error}`).filter(Boolean);
+  check('every character in the books is a hero the server will save', all.length > 100 && !unsaved.length,
+    `${all.length} built; ${unsaved.slice(0, 5).join(' | ')}`);
 
   const nc = bookNpc({ character: 'nightcrawler' });
   check('Nightcrawler comes out as MA1 p.7 prints him: F20 A50 S6 E30 R10 I20 P20, Health 106, Karma 50',

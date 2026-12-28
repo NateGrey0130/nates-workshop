@@ -523,7 +523,7 @@ function initGenerator(gen, data, tabs) {
         <p><b>Talents:</b> ${h.talents.map((x) => esc(byId(data.talents.talents, x.id).name)).join('; ') || 'none'}</p>
         <p><b>Contacts:</b> ${Array.from({ length: h.contacts.slots }, (_, i) => esc(byId(data.contacts.contacts, chosenContacts[i])?.name || 'to choose')).join('; ') || 'none'}</p>
         <p><b>Weakness:</b> ${esc(byId(w.stimulus, h.weakness.stimulus.id).name)}, ${esc(byId(w.effect, h.weakness.effect.id).name)}, ${esc(byId(w.duration, h.weakness.duration.id).name)}</p>
-        <p class="muted seeds">Seeds ${STEPS.map((s) => h.seeds[s]).join('-')}</p>
+        <p class="muted seeds">Seeds ${STEPS.map((s) => esc(h.seeds[s])).join('-')}</p>
       </section>`;
 
     // Every change redraws the panel, which would drop keyboard focus to the
