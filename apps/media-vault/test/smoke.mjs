@@ -928,6 +928,42 @@ check('and it survives a missing value rather than throwing',
     readme.includes('The Stats screen has no selection'));
 }
 {
+  // The library filter, run rather than read. A ranked actor or producer on
+  // the Stats page searches "all", and "all" did not read either field, so the
+  // click landed on an empty library.
+  const at = appSrc.indexOf('function getFilteredLibrary(');
+  const end = /\r?\n\}/.exec(appSrc.slice(at));
+  const src = at >= 0 && end ? appSrc.slice(at, at + end.index + end[0].length) : '';
+  const shelf = [
+    { id: 'film', type: 'movie', title: 'Harbour Lights', author: 'Dee Rector', actors: 'Ann Actor, Bob Player', producers: 'Pat Producer' },
+    { id: 'show', type: 'series', title: 'Night Ferry', author: 'Lee Helm', actors: 'Cy Star', producers: 'Quinn Backer' },
+    // No actors or producers at all, as an older row can be.
+    { id: 'book', type: 'audiobook', title: 'Tide Tables', author: 'Wren Writer' },
+  ];
+  const find = (query, field = 'all', filter = 'all') => {
+    const values = { searchInput: query, searchField: field };
+    const document = { getElementById: (id) => ({ value: values[id] }) };
+    return new Function('document', 'library', 'currentFilter',
+      `${src}\nreturn getFilteredLibrary();`)(document, shelf, filter).map((i) => i.id).join();
+  };
+  check('searching everything for an actor finds that actor\'s item and no other',
+    !!src && find('Bob Player') === 'film', `got "${find('Bob Player')}"`);
+  check('and the same for a producer',
+    find('Quinn Backer') === 'show', `got "${find('Quinn Backer')}"`);
+  check('a title still matches, and a query nothing carries matches nothing',
+    find('tide tables') === 'book' && find('zzz nobody') === '' && find('undefined') === '');
+  check('the type filter still applies to an actor search',
+    find('Bob Player', 'all', 'series') === '' && find('Bob Player', 'all', 'movie') === 'film');
+  // The field each Stats list hands to the search, read off its call, has to be
+  // one the filter finds that name through.
+  const fieldOf = (list) =>
+    (appSrc.match(new RegExp(`renderRankedList\\('${list}',[^)]*, '([^']+)', '[^']+'\\);`)) || [])[1];
+  check('the Stats lists of actors and producers pass a field that finds them',
+    find('Ann Actor', fieldOf('listActors') || 'none') === 'film'
+    && find('Pat Producer', fieldOf('listProducers') || 'none') === 'film',
+    `actors search "${fieldOf('listActors')}", producers search "${fieldOf('listProducers')}"`);
+}
+{
   // A selection that survives a view change can be acted on while its items
   // are off screen: select everything, filter to Movies, and Delete still
   // targeted the lot. Both paths that change what is shown have to prune it.
