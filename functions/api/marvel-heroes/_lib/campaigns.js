@@ -13,6 +13,7 @@
 // land on msh_heroes itself - through the PATCH, and nowhere else.
 
 import { getAccessEmail } from '../../_lib/access.js';
+import { normalizeEmail } from '../../_lib/people.js';
 import { SHEET_NUMBERS, ID as HERO_ID } from './heroes.js';
 
 export { HERO_ID };
@@ -22,8 +23,10 @@ export const NUMBER_MAX = 1000000;                 // the same bound the owner's
 const NAME_MAX = 80;
 const TEXT_MAX = 8000;
 
+// The caller's email, trimmed and lower-cased: a transfer stores its new owner
+// that way, and every query compares the stored address with this one exactly.
 export function owner(request) {
-  const email = getAccessEmail(request);
+  const email = normalizeEmail(getAccessEmail(request));
   if (email) return email;
   const host = new URL(request.url).hostname;
   return host === 'localhost' || host === '127.0.0.1' ? 'dev@localhost' : null;

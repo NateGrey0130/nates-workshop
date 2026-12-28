@@ -560,6 +560,18 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
     && (await call('GET', { query: `?id=${id}` })).body.hero.name === 'Test Hero');
   check('or delete it', (await call('DELETE', { who: 'bob@x.org', query: `?id=${id}` })).status === 404
     && (await call('GET', { query: `?id=${id}` })).status === 200);
+  // A transfer stores its new owner lower-cased, and Access sends the address
+  // however the person's sign-in spells it.
+  const theirs = (await call('POST', { who: 'friend@x.org', body: hero })).body.id;
+  const CAPS = 'Friend@X.org';
+  check('a hero stored under friend@x.org is listed for the header Friend@X.org',
+    (await call('GET', { who: CAPS })).body.heroes.map((h) => h.id).join() === theirs);
+  check('and read by its id', (await call('GET', { who: CAPS, query: `?id=${theirs}` })).body.hero?.id === theirs);
+  const capsMade = (await call('POST', { who: CAPS, body: hero })).body.id;
+  check('and a hero saved under that header is stored lower-cased',
+    sqlite.prepare('SELECT owner_email FROM msh_heroes WHERE id = ?').get(capsMade)?.owner_email === 'friend@x.org');
+  check('and both can be deleted under it', (await call('DELETE', { who: CAPS, query: `?id=${theirs}` })).status === 200
+    && (await call('DELETE', { who: CAPS, query: `?id=${capsMade}` })).status === 200);
   check('nobody signed in is a 401 for every method', (await Promise.all([
     call('GET', { who: null }), call('POST', { who: null, body: hero }), call('DELETE', { who: null, query: `?id=${id}` }),
   ])).every((r) => r.status === 401));
@@ -868,6 +880,10 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
   check('a player in the campaign and its GM still get a shown one',
     (await call(R.npcs, 'GET', { who: 'ann@x.org', params: p1 })).body.npcs?.length === 1
     && (await call(R.npcs, 'GET', { params: p1 })).body.npcs?.length === 1);
+  check('a member whose sign-in header is in capitals is still a member',
+    (await call(R.npcs, 'GET', { who: 'ANN@X.ORG', params: p1 })).body.npcs?.length === 1);
+  check('and a GM whose header is in capitals is still the GM',
+    (await call(R.one, 'GET', { who: 'GM@X.ORG', params: p1 })).body.is_gm === true);
   const outView = await call(R.one, 'GET', { who: 'bob@x.org', params: p1 });
   check('a non-member\'s campaign read carries no gm_email, no owner_email and no address at all',
     outView.status === 200 && !/gm_email|owner_email|@x\.org/.test(JSON.stringify(outView.body)), JSON.stringify(outView.body));

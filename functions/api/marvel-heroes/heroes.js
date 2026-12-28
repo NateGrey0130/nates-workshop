@@ -10,15 +10,8 @@
 // a hero someone else owns answers exactly like one that does not exist.
 // Local dev has no Access in front of it, so localhost is dev@localhost.
 
-import { getAccessEmail } from '../_lib/access.js';
+import { owner } from './_lib/campaigns.js';
 import { sanitizeHero, rowToHero, MAX_HEROES, ID } from './_lib/heroes.js';
-
-function owner(request) {
-  const email = getAccessEmail(request);
-  if (email) return email;
-  const host = new URL(request.url).hostname;
-  return host === 'localhost' || host === '127.0.0.1' ? 'dev@localhost' : null;
-}
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
