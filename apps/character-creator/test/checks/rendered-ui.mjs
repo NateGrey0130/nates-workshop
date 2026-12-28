@@ -132,6 +132,7 @@ const SECTIONS = [
   'An item that was not added leaves no note saying it was',
   'Pool presses go out one at a time',
   'A power spend is guarded on the number it was made from',
+  'Damage, Rest and a second form press are guarded too',
   'A notice is said after the redraw that would wipe it',
   'An overflow that was refused is still on offer',
   'A value is escaped for the place it is written into',
@@ -3169,14 +3170,24 @@ export async function run() {
     // A roll is deliberately absent - it carries no state change, and queueing
     // every tap of an offline fight would fill the queue with commentary. It
     // reports its own failures instead.
-    for (const kind of ['pool', 'damage', 'ammo', 'power']) {
-      check(`a ${kind} change queues`, new RegExp(`await queueChange\\('${kind}'`).test(sheet),
+    //
+    // The +/- press, Damage and Rest queue through sendPoolChange, which hands
+    // its own `kind` on; ammo and a power spend call queueChange themselves.
+    const viaPool = /await queueChange\(kind,/.test(functionBody(sheet, 'async function sendPoolChange(') || '');
+    const sendsPool = (sig, kind) => viaPool
+      && (functionBody(sheet, sig) || '').includes(`sendPoolChange('${kind}'`);
+    for (const [kind, queues] of [
+      ['pool', sendsPool('async function sendPoolPress(', 'pool')],
+      ['damage', sendsPool('async function bodyDamage(', 'damage')],
+      ['ammo', /await queueChange\('ammo'/.test(sheet)],
+      ['power', /await queueChange\('power'/.test(sheet)],
+    ]) {
+      check(`a ${kind} change queues`, queues,
         `nothing queues a '${kind}' change, so a dropped one is lost`);
     }
-    check('and rest queues among the pool changes',
-      /queueChange\('pool',\s*\n?\s*`rested/.test(sheet),
+    check('and rest queues among the pool changes', sendsPool('async function applyRest(', 'pool'),
       'a rest lost to a dropped connection is not recoverable');
-    check('a roll is NOT queued', !/await queueChange\('roll'/.test(sheet),
+    check('a roll is NOT queued', !/(await queueChange|sendPoolChange)\('roll'/.test(sheet),
       'rolls queue now - deliberate? they carry no change and can flood the queue');
     check('and a browser with no IndexedDB falls back to rolling back',
       /if \(!window\.playQueue \|\| !\(await playQueue\.available\(\)\)\) return false;/.test(sheet),
@@ -4538,7 +4549,8 @@ export async function run() {
     const press = fn('async function adjustPool('), apply = fn('function applyChanges(changes, side) {');
     // New with the fix, so optional: against the old file the checks below
     // must FAIL, not stop at "cannot be located".
-    const turn = (/\nlet poolSends = [^\n]*\n/.exec(sheet) || [''])[0] + (fn('async function sendPoolPress(') || '');
+    const turn = (/\nlet poolSends = [^\n]*\n/.exec(sheet) || [''])[0] + ['async function sendPoolPress(',
+      'function sendInTurn(', 'function guardable(', 'async function sendPoolChange('].map((h) => fn(h) || '').join('');
     check('adjustPool and applyChanges can be located', !!press && !!apply, 'one of them is not where this looks for it');
     const win = {};
     new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(win, win);
@@ -4733,6 +4745,164 @@ export async function run() {
     }
   }
 
+  // ---------- Damage, Rest and a second form press are guarded too ----------
+  // Three pool writes still sent no `guard` after the +/- press and the spend
+  // had one: Damage, Rest, and a +/- press on a second form's own pool. Each
+  // stored "what I showed, less the hit" over whatever the G.M. had set.
+  //
+  // RUN, not matched: the sheet's own functions and the real derive.js, over a
+  // stand-in for the events route that holds the character's row and the second
+  // form's apart, as events.js does.
+  section('Damage, Rest and a second form press are guarded too');
+  {
+    const sheet = readFileSync(appPath('sheet.js'), 'utf8').replace(/\r\n/g, '\n');
+    const fn = (head) => {
+      const from = sheet.indexOf('\n' + head), to = sheet.indexOf('\n}\n', from);
+      return from < 0 || to < 0 ? null : sheet.slice(from, to + 2);
+    };
+    const line = (head) => (new RegExp(`\\n${head}[^\\n]*\\n`).exec(sheet) || [''])[0];
+    const src = ['async function bodyDamage(amt) {', 'async function applyRest() {', 'function restPreview() {',
+      'async function adjustPool(', 'async function sendPoolPress(', 'function applyChanges(changes, side) {',
+      'async function postEvent('].map(fn);
+    // New with the fix, so optional: against the old file the checks below
+    // must FAIL, not stop at "cannot be located".
+    const added = ['function sendInTurn(', 'function guardable(', 'async function sendPoolChange('].map((h) => fn(h) || '');
+    check('Damage, Rest and the pool press can be located', src.every(Boolean), 'one of them is not where this looks for it');
+    const win = {};
+    new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(win, win);
+
+    // `form` puts a second form on screen, with pools of its own.
+    const world = ({ data = {}, form = null, hours = 2, rates = {} } = {}) => {
+      const row = { hp_current: 20, hp_max: 30, sdc_current: 10, sdc_max: 40, ppe_current: 5, ppe_max: 50, ...data };
+      const server = { character: { ...row }, second_form: form ? { ...form } : {} };
+      const C = { data: { ...row }, secondForm: form ? { active: 'second', ...form } : null };
+      const w = { server, C, bodies: [], alerts: [], flashes: [], rolls: [], queued: [], fail: null, before: null };
+      const api = async (path, req) => {
+        await null;
+        const body = JSON.parse(req.body);
+        w.bodies.push(body);
+        w.before?.(w.bodies.length);
+        if (w.fail) throw w.fail;
+        const stale = (group) => Object.entries(body.changes[group] || {})
+          .filter(([f, v]) => server[group][f] !== v.from)
+          .map(([f, v]) => [f, { mine: v.to, theirs: server[group][f], base: v.from }]);
+        const own = stale('character'), forms = stale('second_form');
+        if (body.guard && (own.length || forms.length)) {
+          throw Object.assign(new Error('changed elsewhere'), { status: 409, detail: { conflict: true,
+            fields: Object.fromEntries(own), form_fields: Object.fromEntries(forms) } });
+        }
+        for (const group of ['character', 'second_form']) {
+          for (const [f, v] of Object.entries(body.changes[group] || {})) server[group][f] = v.to;
+        }
+        return { ok: true };
+      };
+      const inputs = { 'rest-hours': { value: hours } };
+      for (const [k, v] of Object.entries(rates)) inputs[`rest-rate-${k}`] = { value: v };
+      w.fns = new Function('C', 'id', 'derive', 'api', 'jsonReq', 'poolData', 'poolMax', '$', 'paintPool', 'syncPowerBtns',
+        'recordRoll', 'flash', 'queueChange', 'renderQueueState',
+        line('const POOLS = ') + line('const formExtra = ') + line('let poolSends = ')
+          + added.join('') + src.join('') + '; return { bodyDamage, applyRest, adjustPool };')(
+        C, 3, win.derive, api, (method, body) => ({ method, body: JSON.stringify(body) }),
+        () => win.derive.activePools(C.data, C.secondForm), (d, key) => d[key + '_max'], (elId) => inputs[elId] || null,
+        () => {}, () => {}, (kind, name, entry) => { w.rolls.push(`${name}: ${entry.note}`); },
+        // An error flash is what an alert box used to say; `w.alerts` keeps the name.
+        (m, isError) => { (isError ? w.alerts : w.flashes).push(m); },
+        async (kind, note, fields, item, extra) => { w.queued.push({ kind, note, fields, ...extra }); return true; }, () => {});
+      w.all = () => JSON.stringify({ server, screen: C.data, form: C.secondForm, sent: w.bodies,
+        alerts: w.alerts, flashes: w.flashes, rolls: w.rolls, queued: w.queued });
+      return w;
+    };
+    // Both sides of one pool: `10/10` is a screen that agrees with the server.
+    const both = (w, f, group = 'character') => `${(group === 'character' ? w.C.data : w.C.secondForm)[f]}/${w.server[group][f]}`;
+    const MORPHUS = { hp_current: 50, hp_max: 60, sdc_current: 30, sdc_max: 80 };
+
+    if (src.every(Boolean)) {
+      let w = world(), stood = await w.fns.bodyDamage(4);
+      check('Damage nobody else touched is sent once, guarded, and lands',
+        w.bodies.length === 1 && w.bodies[0].guard === true && both(w, 'sdc_current') === '6/6'
+          && stood === true && !w.alerts.length && !w.flashes.length, w.all());
+
+      w = world(); w.server.character.sdc_current = 3;
+      stood = await w.fns.bodyDamage(4);
+      check('Damage on a pool set elsewhere is taken from what is stored, and spills from there',
+        both(w, 'sdc_current') === '0/0' && both(w, 'hp_current') === '19/19' && stood === true, w.all());
+      check('re-made once, guarded, and said so', w.bodies.length === 2 && w.bodies.every((b) => b.guard === true)
+        && w.flashes.length === 1 && !w.alerts.length, w.all());
+
+      w = world(); w.before = () => { w.server.character.sdc_current -= 1; };
+      stood = await w.fns.bodyDamage(4);
+      check('a second conflict on one hit stops: rolled back to what is stored, with the message',
+        w.bodies.length === 2 && both(w, 'sdc_current') === '8/8' && both(w, 'hp_current') === '20/20'
+          && stood === false && w.alerts.length === 1, w.all());
+
+      w = world({ form: MORPHUS }); w.server.second_form.sdc_current = 2;
+      await w.fns.bodyDamage(5);
+      check("Damage on a second form is re-made on that form's stored pools, and the first form's are untouched",
+        both(w, 'sdc_current', 'second_form') === '0/0' && both(w, 'hp_current', 'second_form') === '47/47'
+          && both(w, 'sdc_current') === '10/10' && both(w, 'hp_current') === '20/20'
+          && w.bodies.every((b) => b.guard === true), w.all());
+
+      w = world();
+      await Promise.all([w.fns.bodyDamage(2), w.fns.bodyDamage(2), w.fns.adjustPool('sdc', 1)]);
+      check('two hits and a press made at once go out in turn, and none reads as a conflict',
+        both(w, 'sdc_current') === '7/7' && w.bodies.length === 3 && !w.flashes.length && !w.alerts.length, w.all());
+
+      w = world(); w.fail = new Error('Failed to fetch');
+      stood = await w.fns.bodyDamage(4);
+      check('a hit the network ate still waits in the queue and stays on screen',
+        w.queued.length === 1 && w.queued[0].kind === 'damage' && w.C.data.sdc_current === 6 && stood === true, w.all());
+
+      // The route wants a number for `from` and compares it with the NULL a
+      // pool nobody has set holds, so a guard there refuses the hit for good.
+      w = world({ data: { hp_current: null, sdc_current: null } });
+      stood = await w.fns.bodyDamage(4);
+      check('a hit on a pool that was never set still lands', both(w, 'hp_current') === '-4/-4' && stood === true, w.all());
+
+      w = world({ rates: { hp: 1, ppe: 5 } });
+      await w.fns.applyRest();
+      check('a Rest nobody else touched is one guarded event',
+        w.bodies.length === 1 && w.bodies[0].guard === true && both(w, 'hp_current') === '22/22'
+          && both(w, 'ppe_current') === '15/15' && w.rolls.length === 1, w.all());
+
+      w = world({ rates: { hp: 1, ppe: 5 } }); w.server.character.hp_current = 29;
+      await w.fns.applyRest();
+      check('a Rest on a pool set elsewhere recovers from what is stored, still never past the maximum',
+        both(w, 'hp_current') === '30/30' && both(w, 'ppe_current') === '15/15' && w.bodies.length === 2
+          && w.flashes.length === 1 && !w.alerts.length, w.all());
+      check('and the log says what it recovered, not what it first expected to',
+        w.rolls.join() === 'Rested 2h: H.P. +1, P.P.E. +10' && w.bodies[1]?.note === 'rested 2h: H.P. +1, P.P.E. +10', w.all());
+
+      w = world({ rates: { hp: 1, ppe: 5 } }); w.server.character.hp_current = 25;
+      await Promise.all([w.fns.applyRest(), w.fns.adjustPool('ppe', -1)]);
+      check('making a Rest again leaves a later press on another pool on the screen',
+        both(w, 'hp_current') === '27/27' && both(w, 'ppe_current') === '14/14' && !w.alerts.length, w.all());
+
+      w = world({ rates: { hp: 1 } }); w.server.character.hp_current = 30;
+      await w.fns.applyRest();
+      check('a Rest with nothing left to recover shows what is stored and writes nothing more',
+        both(w, 'hp_current') === '30/30' && w.bodies.length === 1 && !w.alerts.length
+          && w.rolls.join() === 'Rest: nothing to recover', w.all());
+
+      w = world({ form: MORPHUS });
+      await w.fns.adjustPool('hp', -1);
+      check("a press on a second form's pool is guarded",
+        w.bodies.length === 1 && w.bodies[0].guard === true && both(w, 'hp_current', 'second_form') === '49/49', w.all());
+
+      w = world({ form: MORPHUS }); w.server.second_form.hp_current = 40;
+      await w.fns.adjustPool('hp', -1);
+      check('and on a conflict is made again on the number stored for that form, once',
+        both(w, 'hp_current', 'second_form') === '39/39' && both(w, 'hp_current') === '20/20'
+          && w.bodies.length === 2 && w.flashes.length === 1 && !w.alerts.length, w.all());
+
+      w = world({ form: MORPHUS }); w.server.second_form.hp_current = 40;
+      const toggled = w.fns.adjustPool('hp', -1);
+      w.C.secondForm.active = 'first';
+      await toggled;
+      check('even when the toggle has moved since the press',
+        both(w, 'hp_current', 'second_form') === '39/39' && both(w, 'hp_current') === '20/20', w.all());
+    }
+  }
+
   // ---------- A notice is said after the redraw that would wipe it ----------
   // flash() writes #msg and render()/load() redraw it, so a flash before the
   // redraw is gone as it appears. openLevelUp's "No level-up is due after all"
@@ -4790,8 +4960,9 @@ export async function run() {
       return from < 0 || to < 0 ? null : sheet.slice(from, to + 2);
     };
     const src = ['async function bodyDamage(amt) {', 'async function applyOverflow() {',
-      'function applyChanges(changes, side) {'].map(fn);
-    check('applyOverflow, bodyDamage and applyChanges can be located', src.every(Boolean),
+      'function applyChanges(changes, side) {', 'function sendInTurn(', 'function guardable(',
+      'async function sendPoolChange('].map(fn);
+    check('applyOverflow, bodyDamage and what they send through can be located', src.every(Boolean),
       'one of them is not where this looks for it');
     const win = {};
     new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(win, win);
@@ -4807,15 +4978,16 @@ export async function run() {
         w.log.push(`${name}: ${entry.note}`); bar.innerHTML = name;
       };
       w.recordRoll = recordRoll;
-      w.fns = new Function('C', 'derive', '$', 'poolData', 'paintPool', 'syncPowerBtns', 'postEvent', 'queueChange',
-        'renderQueueState', 'formExtra', 'recordRoll', 'rollBarHtml', 'flash',
-        src.join('\n') + '; return { applyOverflow };')(
+      w.fns = new Function('C', 'derive', '$', 'poolData', 'paintPool', 'syncPowerBtns', 'api', 'queueChange',
+        'renderQueueState', 'formExtra', 'recordRoll', 'rollBarHtml', 'flash', 'id', 'jsonReq',
+        'let poolSends = Promise.resolve();' + src.join('\n') + '; return { applyOverflow };')(
         C, win.derive, (elId) => (elId === 'roll-line' ? bar : null), () => C.data, () => {}, () => {},
         async () => { w.posts++; await w.during?.(); if (w.fail) throw w.fail; }, async () => { w.queued++; return true; },
         () => {}, () => undefined, recordRoll,
         () => (C.overflow ? `Apply ${C.overflow.amount} to body` : (C.lastRoll?.name ?? '')),
         // `w.alerts` is what the sheet flashed as an error; a notice is marked.
-        (msg, isError) => { w.alerts.push(isError ? msg : '(notice) ' + msg); });
+        (msg, isError) => { w.alerts.push(isError ? msg : '(notice) ' + msg); },
+        3, (method, body) => ({ method, body }));
       w.all = () => JSON.stringify({ pools: [C.data.sdc_current, C.data.hp_current], offer: C.overflow, log: w.log,
         bar: bar.innerHTML, posts: w.posts, queued: w.queued, alerts: w.alerts });
       return w;

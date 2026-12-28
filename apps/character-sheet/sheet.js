@@ -967,44 +967,98 @@ async function adjustPool(key, delta) {
   const cur = poolData()[key + '_current'];
   if (cur == null) return;
   const changes = derive.playChanges(C.data, C.secondForm, { [key + '_current']: cur + delta });
+  const guard = guardable(C.data, C.secondForm, changes);
   applyChanges(changes, 'to');
-  const sent = poolSends.then(() => sendPoolPress(key, delta, changes));
+  return sendInTurn(() => sendPoolPress(key, delta, changes, guard));
+}
+
+function sendInTurn(send) {
+  const sent = poolSends.then(send);
   poolSends = sent.catch(() => {});
   return sent;
 }
 
-async function sendPoolPress(key, delta, changes, retried = false) {
+// A press means "one more than there is", so a conflict makes it again on the
+// server's number.
+async function sendPoolPress(key, delta, changes, guard) {
   const note = `${key.toUpperCase()} ${delta > 0 ? '+' : ''}${delta}`;
-  // GUARDED when it is the first form's own pool. The number on screen may be
-  // minutes old - the G.M. applied damage while this phone slept - and an
-  // unguarded write of "what I showed, plus one" would erase that. A press
-  // means "one more than there is", so on a conflict it is re-made on the
-  // server's number, once.
-  const guard = !changes.second_form && !!changes.character;
+  return sendPoolChange('pool', note, changes, guard,
+    (pools) => ({ note, patch: { [key + '_current']: pools[key + '_current'] + delta } }));
+}
+
+// Whether the events route can guard this change. It wants a number for `from`
+// and compares that with what is stored, so a pool nobody has ever set - NULL
+// there, 0 here - would be refused every time. Asked BEFORE the change is
+// drawn, while the pools still hold what it was made from.
+function guardable(data, form, changes) {
+  return Object.keys(changes.character || {}).every((f) => data[f] != null)
+    && Object.keys(changes.second_form || {}).every((f) => form?.[f] != null);
+}
+
+// A change to the pools - a +/- press, a Damage, a Rest - already on screen,
+// sent GUARDED. The numbers on screen may be minutes old - the G.M. applied
+// damage while this phone slept - and an unguarded write of what was shown,
+// changed, would erase that. So on a conflict the change is made again on the
+// server's numbers, once: `remake` is handed the pools as the server holds
+// them and answers { patch, note }. A second conflict takes the change back.
+//
+// Answers the note of what STANDS - sent, or waiting in the queue - or null.
+//
+// THE REMAKE RUNS ON COPIES, and only what came out different is drawn. A later
+// press may already be on screen, waiting its turn, and its number is right
+// wherever this one's did not change. The copy's form is the one the change was
+// made in, which the toggle may have left since.
+async function sendPoolChange(kind, note, changes, guard, remake, retried = false) {
   try {
-    await api(`characters/${id}/events`, jsonReq('POST', { kind: 'pool', note, changes, ...(guard ? { guard: true } : {}) }));
+    await api(`characters/${id}/events`, jsonReq('POST', { kind, note, changes, ...(guard ? { guard: true } : {}) }));
+    return note;
   } catch (err) {
-    const theirs = err.status === 409 ? err.detail?.fields?.[key + '_current']?.theirs : undefined;
-    if (!retried && typeof theirs === 'number') {
-      applyChanges(changes, 'from');
-      applyChanges({ character: { [key + '_current']: { to: theirs } } }, 'to');
-      flash(`${key.toUpperCase()} was changed elsewhere to ${theirs}; applied to that.`);
-      const again = derive.playChanges(C.data, C.secondForm, { [key + '_current']: poolData()[key + '_current'] + delta });
-      applyChanges(again, 'to');
-      return sendPoolPress(key, delta, again, true);
+    // What the server holds, where that is not what this change was made from.
+    const theirs = {};
+    for (const [group, fields] of [['character', err.detail?.fields], ['second_form', err.detail?.form_fields]]) {
+      for (const [f, v] of Object.entries((err.status === 409 && fields) || {})) {
+        if (typeof v?.theirs === 'number') (theirs[group] ||= {})[f] = { to: v.theirs };
+      }
+    }
+    const moved = [...Object.entries(theirs.character || {}), ...Object.entries(theirs.second_form || {})];
+    if (moved.length && !retried) {
+      const data = { ...C.data };
+      const form = C.secondForm && { ...C.secondForm, active: changes.second_form ? 'second' : 'first' };
+      derive.applyPlayChanges(data, form, changes, 'from');
+      derive.applyPlayChanges(data, form, theirs, 'to');
+      const again = remake(derive.activePools(data, form));
+      const next = derive.playChanges(data, form, again.patch);
+      const nextGuard = guardable(data, form, next);
+      derive.applyPlayChanges(data, form, next, 'to');
+      const redraw = {};
+      for (const [group, now] of [['character', data], ['second_form', form]]) {
+        for (const f of Object.keys({ ...changes[group], ...next[group] })) {
+          if (now[f] !== changes[group]?.[f]?.to) (redraw[group] ||= {})[f] = { to: now[f] };
+        }
+      }
+      applyChanges(redraw, 'to');
+      flash(moved.map(([f, v]) => `${f.replace(/_current$/, '').toUpperCase()} was changed elsewhere to ${v.to}`).join(', ')
+        + '; applied to that.');
+      if (!Object.keys(again.patch).length) return again.note;
+      return sendPoolChange(kind, again.note, next, nextGuard, remake, true);
     }
     // A REFUSAL AND A SILENCE ARE DIFFERENT THINGS. err.status means the
     // server answered and said no - a bad field, a gone character - and the
     // change was never valid, so it rolls back the way it always did. No
     // status means the request never arrived: the change is fine and the
-    // wi-fi is not, so it stands on screen and waits in the queue.
-    if (err.status === undefined && await queueChange('pool',
+    // wi-fi is not, so it stands on screen and waits in the queue. Damage is
+    // the press this matters most for - it is the one a player cannot simply do
+    // again, because doing it again means deciding a second time how much came
+    // off.
+    if (err.status === undefined && await queueChange(kind,
       note, changes.character || {}, null, formExtra(changes))) {
       renderQueueState(err);
-      return;
+      return note;
     }
     applyChanges(changes, 'from');
+    applyChanges(theirs, 'to');
     flash('Failed: ' + err.message, true);
+    return null;
   }
 }
 
@@ -1335,27 +1389,17 @@ async function bodyDamage(amt) {
   //
   // It answers whether the hit STANDS - sent or waiting in the queue - because
   // applyOverflow below logs it and withdraws its offer only when it does.
+  //
+  // Sent in turn with the pool presses, because it is guarded on the number the
+  // press before it left (sendPoolChange). A hit made again on the server's
+  // numbers runs the whole cascade again: less S.D.C. there spills more into H.P.
   const patch = derive.damageCascade(poolData(), amt);
   const changes = derive.playChanges(C.data, C.secondForm, patch);
+  const guard = guardable(C.data, C.secondForm, changes);
+  const note = `took ${amt}`;
   applyChanges(changes, 'to');
-  try {
-    await postEvent('damage', `took ${amt}`, changes);
-    return true;
-  } catch (err) {
-    // THE SAME SPLIT THE +/- BUTTONS MAKE, and for the same reason: a hit that
-    // the server refused was never valid and rolls back, but a hit the wi-fi
-    // ate happened at the table and stands. Damage is the press this matters
-    // most for - it is the one a player cannot simply do again, because doing
-    // it again means deciding a second time how much came off.
-    if (err.status === undefined && await queueChange('damage', `took ${amt}`,
-      changes.character || {}, null, formExtra(changes))) {
-      renderQueueState(err);
-      return true;
-    }
-    applyChanges(changes, 'from');
-    flash('Failed: ' + err.message, true);
-    return false;
-  }
+  return (await sendInTurn(() => sendPoolChange('damage', note, changes, guard,
+    (pools) => ({ note, patch: derive.damageCascade(pools, amt) })))) !== null;
 }
 
 // ── Hit to: armour and vessel locations (UI-AUDIT F40) ──
@@ -2340,36 +2384,38 @@ function updateRestPreview() {
 
 async function applyRest() {
   const { hours, pools } = restPreview();
-  const patch = {};
-  const applied = [];
-  for (const p of pools) {
-    if (p.gain <= 0) continue;
-    patch[p.key + '_current'] = p.cur + p.gain;
-    applied.push(`${p.label} +${p.gain}`);
-  }
-  if (!applied.length) { recordRoll('rest', 'Rest', { note: 'nothing to recover' }); return; }
+  // What the rest gives, out of pools holding `cur` - asked again on the
+  // server's numbers if they turn out not to be the ones on screen. Only the
+  // pools this rest set out to recover, at the hours and rates it was pressed
+  // with.
+  const resting = pools.filter((p) => p.gain > 0);
+  const recover = (pd) => {
+    const patch = {}, applied = [];
+    for (const p of resting) {
+      const cur = pd[p.key + '_current'] ?? 0;
+      const gain = derive.restGain(cur, poolMax(pd, p.key), p.rate, hours);
+      if (gain <= 0) continue;
+      patch[p.key + '_current'] = cur + gain;
+      applied.push(`${p.label} +${gain}`);
+    }
+    return { patch, note: applied.length ? `rested ${hours}h: ${applied.join(', ')}` : '' };
+  };
+  const nothing = () => recordRoll('rest', 'Rest', { note: 'nothing to recover' });
+  const { patch, note } = recover(poolData());
+  if (!note) { nothing(); return; }
   // Each pool back to where it came from: the active form's S.D.C. and hit
   // points, and the character's own P.P.E. and I.S.P., in ONE event.
   const changes = derive.playChanges(C.data, C.secondForm, patch);
   // A rest recovers P.P.E. and I.S.P. as well as H.P., so it can bring a ⚡
   // button back to life - applyChanges re-syncs them.
+  const guard = guardable(C.data, C.secondForm, changes);
   applyChanges(changes, 'to');
-  try {
-    await postEvent('pool', `rested ${hours}h: ${applied.join(', ')}`, changes);
-    recordRoll('rest', `Rested ${hours}h`, { note: applied.join(', ') });
-  } catch (err) {
-    // Rest is several pools at once, which is the shape a queue entry already
-    // takes, so it queues for the same reason Damage does: a refusal was never
-    // valid and rolls back, a drop happened at the table and stands.
-    if (err.status === undefined && await queueChange('pool',
-      `rested ${hours}h: ${applied.join(', ')}`, changes.character || {}, null, formExtra(changes))) {
-      recordRoll('rest', `Rested ${hours}h`, { note: applied.join(', ') });
-      renderQueueState(err);
-      return;
-    }
-    applyChanges(changes, 'from');
-    flash('Failed: ' + err.message, true);
-  }
+  // Rest is several pools at once, which is the shape a queue entry already
+  // takes, so it is refused, queued and guarded exactly as Damage is.
+  const stood = await sendInTurn(() => sendPoolChange('pool', note, changes, guard, recover));
+  if (stood === null) return;
+  if (!stood) { nothing(); return; }
+  recordRoll('rest', `Rested ${hours}h`, { note: stood.slice(stood.indexOf(': ') + 2) });
 }
 
 function restPanelHtml() {
