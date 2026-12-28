@@ -2132,6 +2132,13 @@ function setSaveStatus(status) {
 
 async function apiFetch(url, opts) {
   const res = await fetch(url, opts);
+  // A PAGE WHERE DATA WAS EXPECTED. Pages answers an unrouted path with the
+  // site's index.html and a 200, and an expired Access session can answer with
+  // its sign-in page. Either one used to come back as null, which apiWrite read
+  // as a save that worked. The character creator's js/api.js has the same guard.
+  if (res.ok && res.status !== 204 && !/json/i.test(res.headers.get('content-type') || '')) {
+    throw new Error('The server sent a page instead of data. You may need to sign in again: reload the page.');
+  }
   let body = null;
   try { body = await res.json(); } catch {}
   if (!res.ok) throw new Error((body && body.error) || `API error ${res.status}`);
@@ -2147,9 +2154,12 @@ async function apiFetch(url, opts) {
 // a bare `true` and the count was discarded at every call site.
 //
 // `body == null ? true` is the compatibility hinge and is not decoration:
-// every existing call site tests `if (!ok) return`, so an endpoint answering
-// 200 with an empty body would otherwise read as a failure and abort a write
-// that had in fact succeeded.
+// every existing call site tests `if (!ok) return`, so a 204, or a JSON answer
+// with nothing in it, would otherwise read as a failure and abort a write that
+// had in fact succeeded. No MediaVault route answers either way today. A 200
+// that is NOT JSON never gets this far: apiFetch throws on it, so it is a
+// failed save. While a session is expired the re-fetch below throws as well,
+// and the dot stays red until the page is reloaded.
 async function apiWrite(fn) {
   setSaveStatus('syncing');
   try {

@@ -998,10 +998,46 @@ check('and it survives a missing value rather than throwing',
   check('apiWrite hands the response body back instead of a bare true',
     /const body = await fn\(\);/.test(declOf('apiWrite'))
     && /return body == null \? true : body;/.test(declOf('apiWrite')));
-  // The compatibility hinge. Without it an endpoint answering 200 with no body
-  // reads as a failure at all eight call sites, aborting a write that worked.
+  // The compatibility hinge. Without it a 204, or a JSON answer with no body,
+  // reads as a failure at every call site, aborting a write that worked.
   check('and a success can never come back falsy, whatever the endpoint answers',
     !declOf('apiWrite').includes('return body;'));
+  // These RUN the two wrappers, because the bug was in what they did with an
+  // answer: a 200 carrying a page (an expired Access session, or Pages serving
+  // index.html for an unrouted path) came back as null, which apiWrite reads as
+  // a save that worked.
+  {
+    const wrappers = (answer) => {
+      const seen = { status: [], alerts: [] };
+      const made = new Function('fetch', 'setSaveStatus', 'alert', 'currentLibraryUrl', 'renderLibrary',
+        `let library = [];\nasync ${declOf('apiFetch')}\nasync ${declOf('apiWrite')}\nreturn { apiFetch, apiWrite };`)(
+        async () => answer, (s) => seen.status.push(s), (m) => seen.alerts.push(m), () => '/items', () => {});
+      return { ...made, seen };
+    };
+    const answerOf = (status, type, json) => ({
+      ok: status >= 200 && status < 300, status,
+      headers: { get: (h) => (h.toLowerCase() === 'content-type' ? type : null) }, json,
+    });
+    const settle = (p) => p.then((value) => ({ value }), (err) => ({ err }));
+
+    const page = answerOf(200, 'text/html', async () => { throw new SyntaxError('x'); });
+    const read = await settle(wrappers(page).apiFetch('/x'));
+    check('apiFetch throws on a 200 that is a page, and says to sign in again',
+      !!read.err && /sign in again/.test(read.err.message),
+      read.err ? read.err.message : 'returned ' + JSON.stringify(read.value));
+
+    const good = await settle(wrappers(answerOf(200, 'application/json', async () => ({ count: 3 }))).apiFetch('/x'));
+    const refused = await settle(wrappers(answerOf(400, 'application/json', async () => ({ error: 'too many' }))).apiFetch('/x'));
+    check('and still returns a JSON body, and still throws a refusal in its own words',
+      !!good.value && good.value.count === 3 && !!refused.err && refused.err.message === 'too many',
+      JSON.stringify(good.value) + ' / ' + (refused.err && refused.err.message));
+
+    const w = wrappers(page);
+    const wrote = await settle(w.apiWrite(() => w.apiFetch('/x')));
+    check('so a write answered with a page is a failed save, and the dot says error',
+      wrote.value === false && w.seen.status.at(-1) === 'error' && w.seen.alerts.length === 1,
+      'returned ' + JSON.stringify(wrote.value) + ', status ' + w.seen.status.join(' > '));
+  }
   check('the two endpoints that measure their own work are both compared against',
     declOf('bulkSet').includes('agreesWithServer(res, ids.length)')
     && declOf('bulkDelete').includes('agreesWithServer(res, ids.length)'));
