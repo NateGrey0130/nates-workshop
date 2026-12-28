@@ -21,12 +21,15 @@ import { jsonWithEtag } from '../../../../functions/api/character-creator/_lib/e
 import { requireMember } from '../../../../functions/api/character-creator/_lib/auth.js';
 import { once } from '../../../../functions/api/character-creator/_lib/once.js';
 import { loadCharacterClass } from '../../../../functions/api/character-creator/_lib/class-loader.js';
+import { loadPublished } from '../../../../functions/api/character-creator/_lib/class-store.js';
+import { parseClassMarkdown } from '../../js/parser.js';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list', 'Access JWT verification',
   'The browser Claude proxy forwards only the fields it checked',
   'A person is limited to 100 Claude calls a day', 'Paging',
   'One revalidating answer, one member guard', 'A load made once per request',
+  'One bad class row does not fail the class list',
   'A deleted character is read by nothing', 'A deleted campaign is read by nothing',
   'A transfer is refused before the database is read', 'Client error reporting',
   'Undo restores only a play pool', 'The NPC library list is paged'];
@@ -633,6 +636,42 @@ section('One revalidating answer, one member guard');
   // characterAccess applies the hidden-NPC rule for it.
   check('and the item and vessel routes go through requireCharacter',
     ownGuard.join() === 'characters/[id]/items/[itemId]/stash.js', ownGuard.join());
+}
+
+// ---------- One bad class row does not fail the class list ----------
+// The parser refuses most bad markdown by returning `ok: false`, but some
+// input makes it throw, and a throw used to reject the whole list. Rows go
+// through the real loadPublished here, against a stand-in database.
+section('One bad class row does not fail the class list');
+{
+  const fixture = readFileSync(join(appDir, 'test', 'fixtures', 'cyber-knight.md'), 'utf8').replace(/\r\n/g, '\n');
+  const named = (id) => fixture.replace(/^id: .*$/m, 'id: ' + id);
+  const bad = named('list-bad').replace(/^equipment_starting:.*(?:\n[ \t].*)*/m, 'equipment_starting: 5');
+  let thrown = null;
+  try { parseClassMarkdown(bad); } catch (e) { thrown = e; }
+  // If this one fails the parser has learned to refuse the input: find another
+  // that throws, or the checks below prove nothing.
+  check('the bad row makes the parser throw rather than return a refusal', thrown !== null);
+
+  const row = (id, markdown) => ({ class_id: id, markdown, updated_at: '2026-01-01 00:00:00', deleted_at: null });
+  const rows = [row('list-good-1', named('list-good-1')), row('list-bad', bad), row('list-good-2', named('list-good-2'))];
+  const env = { DB: { prepare: () => ({ all: async () => ({ results: rows }) }) } };
+  const load = () => loadPublished(env).catch((e) => ({ rejected: String(e), classes: [], failures: [] }));
+  const right = (r) => !r.rejected
+    && r.classes.map((c) => c.id).join() === 'list-good-1,list-good-2'
+    && r.failures.length === 1 && r.failures[0].file === 'list-bad (imported)'
+    && Array.isArray(r.failures[0].errors) && r.failures[0].errors.length === 1
+    && r.failures[0].errors[0].includes(thrown?.message);
+  const seen = (r) => r.rejected || JSON.stringify({ classes: r.classes.map((c) => c.id), failures: r.failures });
+
+  const first = await load();
+  check('a row that makes the parser throw is reported and the classes either side of it still load', right(first), seen(first));
+  const second = await load();
+  check('and a second load of the same rows reports it again', right(second), seen(second));
+  // Same updated_at, so a cached throw would still be served here.
+  rows[1] = row('list-bad', named('list-bad'));
+  const third = await load();
+  check('and the throw itself is never cached', !third.rejected && third.classes.length === 3 && third.failures.length === 0, seen(third));
 }
 
 // ---------- A load made once per request ----------
