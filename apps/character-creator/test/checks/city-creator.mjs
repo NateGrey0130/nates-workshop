@@ -54,6 +54,8 @@
 // left off the roller's request, a lock that re-rolled the level, the secret
 // put in the dossier's description, and the page making the dossier before
 // the sheet.
+// The sheet's notes on a second press, 2026-12-28: seen to fail on the page's
+// own code before the fix, which skipped the notes whenever a sheet existed.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -62,7 +64,7 @@ import { generateCity, rerollCity, rerollEntry, toggleLock, settingsProblems, re
   parsePool, tablesFor, exportJson, rollRequest, linkSheet, stockShop, restockShop, fleshPrompt, parseFlesh, withFlesh,
   FLESH_KINDS, validateThemePack, raceNamed, THEME_TABLES, THEME_MIN_LINES, THEME_INTENSITY, MAP_STYLES, RUMOUR_SLOTS,
   THEME_PARTS, themePrompt, parseThemePart, assembleThemePack, rollBlocker, validateSavedTheme, themeParts, editThemeTable, adaptPrompt,
-  levelRange, npcLevel, npcOcc, wantsOcc, linkDossier, npcDossier, npcNotes }
+  levelRange, npcLevel, npcOcc, wantsOcc, linkDossier, npcDossier, npcNotes, sheetWithNotes }
   from '../../../city-creator/js/city-engine.js';
 import { W, westPack } from '../fixtures/city-theme-pack.mjs';
 import { layoutMap, inside, area } from '../../../city-creator/js/city-map.js';
@@ -77,6 +79,30 @@ const base = () => ({
   races: [{ id: 'human', name: 'Human', pct: 55 }, { id: 'dwarf', name: 'Dwarf', pct: 25 },
           { id: 'wolfen', name: 'Wolfen', pct: 10 }, { id: 'elf', name: 'Elf', pct: 10 }],
 });
+
+// Flesh out's sheet and notes steps, pressed again and again on one NPC, with
+// the requests faked and logged. Awaited here because run() is not async.
+async function press(state, { writeFails = false } = {}) {
+  const calls = [];
+  let error = null;
+  try {
+    await sheetWithNotes({
+      sheetId: () => state.city.npcs[0].sheet_id,
+      roll: async () => { calls.push('roll'); state.city = linkSheet(state.city, state.city.npcs[0].id, 501); return 'Rolled'; },
+      readNotes: async () => state.notes,
+      writeNotes: async (sheet) => {
+        calls.push(`write ${sheet}`);
+        if (writeFails) throw new Error('the notes write failed');
+        state.notes = npcNotes(state.city, state.city.npcs[0].id);
+      },
+    });
+  } catch (err) { error = err.message; }
+  return { calls: calls.join(', '), error, sheet: state.city.npcs[0].sheet_id, notes: state.notes };
+}
+const retried = { city: generateCity(base(), 4242), notes: null };
+const presses = [await press(retried, { writeFails: true }), await press(retried), await press(retried)];
+const pressWith = (notes) => press({ city: linkSheet(generateCity(base(), 4242), 'npc-0', 501), notes });
+const [pressOwn, pressEmpty] = [await pressWith('My own words.'), await pressWith('')];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -295,6 +321,65 @@ export function run() {
   check('rerolling a shop moves no pin in any other district',
     elsewhere.length > 0 && strayed.length === 0,
     elsewhere.length ? strayed.map((p) => p.id).join(', ') : 'no pin outside the shop\'s district to compare');
+  // A rerolled district gets a new name, and places and shops point at their
+  // district by name: until 2026-12-28 they kept the old one, and the map
+  // scattered that district's pins over the whole city.
+  let compared = 0, renamed = 0, told = 0;
+  const scattered = [], unlinked = [], orphans = [], staleTold = [];
+  for (let seed = 1; seed <= 50; seed++) {
+    const c = generateCity(base(), seed);
+    const old = c.districts.find((d) => !d.race);
+    const was = layoutMap(c);
+    const re = rerollEntry(c, old.id);
+    const now = layoutMap(re);
+    const fresh = re.districts.find((d) => d.id === old.id);
+    if (fresh.name !== old.name) renamed++;
+    for (const p of was.pins) {
+      compared++;
+      if (now.pins.find((x) => x.id === p.id)?.districtId !== p.districtId) scattered.push(`${seed}:${p.id}`);
+    }
+    const names = new Set(re.districts.map((d) => d.name));
+    const after = Object.fromEntries([...re.places, ...re.shops].map((e) => [e.id, e.district]));
+    for (const e of [...c.places, ...c.shops]) {
+      if (e.district === old.name && after[e.id] !== fresh.name) unlinked.push(`${seed}:${e.id}`);
+      if (!names.has(after[e.id])) orphans.push(`${seed}:${e.id}`);
+    }
+    c.rumours.forEach((x, i) => {
+      if (!x.text.includes(old.name)) return;
+      told++;
+      if (re.rumours[i].text !== x.text.replace(old.name, () => fresh.name)) staleTold.push(`${seed}:${x.id}`);
+    });
+  }
+  check('rerolling a district moves no pin to another district (50 cities)',
+    compared >= 50 && renamed > 0 && scattered.length === 0,
+    compared < 50 ? `only ${compared} pins compared` : !renamed ? 'no reroll changed a district\'s name'
+      : `${scattered.length} of ${compared} pins moved, in ${new Set(scattered.map((x) => x.split(':')[0])).size} cities: ${scattered.slice(0, 5).join(', ')}`);
+  check('every place and shop that named the old district names the new one', unlinked.length === 0,
+    `${unlinked.length}: ${unlinked.slice(0, 5).join(', ')}`);
+  check('and none names a district the city does not have', orphans.length === 0,
+    `${orphans.length}: ${orphans.slice(0, 5).join(', ')}`);
+  check('and a rumour about the old district is about the new one', told > 0 && staleTold.length === 0,
+    told ? `${staleTold.length} of ${told}: ${staleTold.slice(0, 5).join(', ')}` : 'no rumour named the rerolled district');
+  // The name inside a longer one is not the district, and a name two districts
+  // share says nothing about which one an entry meant.
+  const inn = generateCity(base(), 1);
+  const row = inn.districts.find((d) => !d.race);
+  inn.shops[0].name = `The ${row.name} Tavern`;
+  inn.rumours[0].text = `The ${row.name} Tavern waters its ale, and ${row.name} knows it.`;
+  const innRe = rerollEntry(inn, row.id);
+  const rowName = innRe.districts.find((d) => d.id === row.id).name;
+  check('and a longer name holding the district\'s words is left alone',
+    rowName !== row.name && innRe.rumours[0].text === `The ${row.name} Tavern waters its ale, and ${rowName} knows it.`,
+    innRe.rumours[0].text);
+  const twin = generateCity(base(), 1);
+  const [one1, two2] = twin.districts.filter((d) => !d.race);
+  const own2 = [...twin.places, ...twin.shops].filter((e) => e.district === two2.name).map((e) => e.id);
+  for (const e of [...twin.places, ...twin.shops]) if (e.district === two2.name) e.district = one1.name;
+  two2.name = one1.name;
+  const twinRe = rerollEntry(twin, one1.id);
+  check('and a name another district still has is not taken from it',
+    own2.length > 0 && [...twinRe.places, ...twinRe.shops].filter((e) => own2.includes(e.id)).every((e) => e.district === two2.name),
+    own2.length ? '' : 'the second district had no place or shop');
   check('the view is cropped to the city, inside the sheet',
     wm.view[0] >= 0 && wm.view[1] >= 0 && wm.view[2] < wm.size && wm.view[0] + wm.view[2] <= wm.size);
 
@@ -307,6 +392,17 @@ export function run() {
       && /id="e-\$\{esc\(id\)\}"/.test(page));
   const css = readFileSync(join(repoRoot, 'apps', 'city-creator', 'city.css'), 'utf8');
   check('and the map has a print rule that keeps it whole', /@media print[\s\S]*\.city-map \{[^}]*break-inside: avoid/.test(css));
+  // A var() nobody defines is silent: its fallback applies for good, in every
+  // palette. Seen to fail 2026-12-28 on the two rumour backgrounds, which
+  // named tokens no stylesheet had.
+  const bare = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const tokens = new Set([css, ...[['shared'], ['apps', 'character-creator']]
+    .map((dir) => readFileSync(join(repoRoot, ...dir, 'styles.css'), 'utf8'))]
+    .flatMap((text) => [...bare(text).matchAll(/(?:^|[{;\s])(--[\w-]+)\s*:/g)].map((m) => m[1])));
+  const cssNames = [...new Set([...bare(css).matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))];
+  const undefinedTokens = cssNames.filter((name) => !tokens.has(name));
+  check('and every colour token city.css names is defined in a stylesheet the page loads',
+    cssNames.length > 0 && undefinedTokens.length === 0, undefinedTokens.join(', '));
 
   // ── keeping (Phase 3) ──
   // What the players were shown is the G.M.'s decision, not the dice's: a
@@ -1049,6 +1145,23 @@ export function run() {
     fnp.length > 0 && order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), order.join());
   check('a roller refusal keeps the prose and says why',
     /throw new Error\(`The prose is kept\. No sheet: \$\{err\.message\}`\)/.test(fnp));
+  // A press that made the sheet and then lost the notes: the next one writes
+  // them, and no press writes over notes that are there.
+  const secret = retried.city.npcs[0].secret;
+  check('a notes write that fails is an error, and the NPC keeps the sheet it was for',
+    presses[0].calls === 'roll, write 501' && presses[0].error === 'the notes write failed' && presses[0].sheet === 501,
+    JSON.stringify(presses[0]));
+  check('pressing again writes the notes the first press did not, and rolls no second sheet',
+    presses[1].calls === 'write 501' && !presses[1].error && !!presses[1].notes?.includes(secret),
+    `second press called: ${presses[1].calls || 'nothing'}; notes: ${presses[1].notes}`);
+  check('once the notes are written, another press neither rolls nor writes',
+    !!presses[1].notes && presses[2].calls === '' && !presses[2].error, JSON.stringify(presses[2]));
+  check('a sheet with empty notes gets them, and one with the G.M.\'s own words keeps those',
+    pressEmpty.calls === 'write 501' && pressOwn.calls === '' && pressOwn.notes === 'My own words.',
+    `empty: ${pressEmpty.calls || 'nothing'}; own words: ${pressOwn.calls || 'nothing'}`);
+  check('the page takes both steps through that function, and reads the notes off the sheet itself',
+    /const rolled = await sheetWithNotes\(\{/.test(fnp)
+      && /readNotes: async \(sheet\) => \(await api\(`characters\/\$\{sheet\}`\)\)\.character\.notes,/.test(fnp));
   check('a dossier name already in the campaign is offered for linking, not refused or duplicated',
     /err\.status !== 409 \|\| !err\.detail\?\.npc_id/.test(fnp) && /f\.clash = \{ npc_id: err\.detail\.npc_id/.test(fnp)
       && /await joinDossier\(id, f\.clash\.npc_id\)/.test(page));

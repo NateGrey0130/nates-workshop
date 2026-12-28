@@ -108,6 +108,16 @@ export const ITEM_FIELDS = ['type', 'format', 'title', 'author', 'actors', 'prod
 export const MAX_ITEMS = 5000;
 export const MAX_FIELD_LEN = 4000;
 
+// The two closed vocabularies. bulk-update.js checks against these same lists.
+// The first of each is what an item gets when it names none, or one not here.
+export const ITEM_TYPES = ['audiobook', 'movie', 'series'];
+export const ITEM_FORMATS = ['digital', 'physical'];
+
+// A cover is printed as an image address, on the page of everyone the library
+// is shared with. Any other scheme is stored empty rather than refusing the
+// item, which would drop it out of a bulk import or a migration.
+const COVER_SHAPE = /^(?:https?:\/\/|data:image\/)/i;
+
 export function sanitizeItem(item) {
   if (!item || typeof item !== 'object') return null;
   if (typeof item.id !== 'string' || !item.id || item.id.length > 100) return null;
@@ -117,8 +127,9 @@ export function sanitizeItem(item) {
     const v = item[f];
     clean[f] = typeof v === 'string' ? v.slice(0, MAX_FIELD_LEN) : '';
   }
-  if (!clean.type) clean.type = 'audiobook';
-  if (!clean.format) clean.format = 'digital';
+  if (!ITEM_TYPES.includes(clean.type)) clean.type = ITEM_TYPES[0];
+  if (!ITEM_FORMATS.includes(clean.format)) clean.format = ITEM_FORMATS[0];
+  if (!COVER_SHAPE.test(clean.cover)) clean.cover = '';
   return clean;
 }
 

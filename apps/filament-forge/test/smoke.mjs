@@ -1,6 +1,7 @@
 // FilamentForge smoke test: the deterministic parts of the OFD refresh (CSV
-// in, ASCII SQL out), the data endpoint's sanitizers, and the claims the
-// app's README makes — table names, caps, counts, and what the app talks to —
+// in, ASCII SQL out), the data endpoint's sanitizers, the three route handlers
+// against an in-memory database (fake-d1.mjs), and the claims the app's
+// README makes — table names, caps, counts, and what the app talks to —
 // so the README cannot quietly stop being true.
 //
 // Run from anywhere:  node apps/filament-forge/test/smoke.mjs
@@ -18,7 +19,10 @@ import {
 } from '../../../scripts/ofd-refresh-lib.mjs';
 import {
   MAX_HISTORY, sanitizeEntry, sanitizePreset, sanitizeCustom, entryOut,
+  onRequestGet as dataGet, onRequestPut as dataPut,
 } from '../../../functions/api/filament-forge/data.js';
+import { onRequestGet as catalogGet } from '../../../functions/api/filament-forge/catalog.js';
+import { fakeD1 } from './fake-d1.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(appDir, '..', '..');
@@ -153,7 +157,183 @@ check('a custom filament must carry brand and name',
     JSON.stringify(entryOut({ ...row, settings: '{broken' }).settings) === '{}');
 }
 
-// ---------- 4. What the app talks to ----------
+// ---------- 4. The handlers, called in-process ----------
+// Each route handler runs the way Pages runs it, against a D1 stand-in built
+// from db/schema-tools.sql. `who` is the Access identity header, and
+// example.com is a host the dev@localhost fallback does not cover.
+const caller = (db) => async (handler, { who = 'ann@x.org', host = 'example.com', body } = {}) => {
+  const headers = who ? { 'Cf-Access-Authenticated-User-Email': who } : {};
+  const init = body === undefined ? { headers }
+    : { method: 'PUT', headers, body: typeof body === 'string' ? body : JSON.stringify(body) };
+  const request = new Request(`https://${host}/api/filament-forge/`, init);
+  // A handler that throws is a red check, not the end of the run.
+  try {
+    const res = await handler({ request, env: { DB_TOOLS: db } });
+    return { status: res.status, body: await res.json() };
+  } catch (err) {
+    return { status: 'threw', body: { error: String(err) } };
+  }
+};
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+section('The D1 stand-in');
+
+{
+  // What MediaVault's handlers read from D1 and FilamentForge's do not.
+  const { db } = fakeD1();
+  const add = db.prepare('INSERT INTO ff_config (email) VALUES (?)');
+  const [first, second, read] = await db.batch([
+    add.bind('a'), add.bind('b'), db.prepare('SELECT email FROM ff_config ORDER BY email')]);
+  check('a batch answers a SELECT with its rows',
+    same(read.results, [{ email: 'a' }, { email: 'b' }]), JSON.stringify(read));
+  const gone = await db.prepare('DELETE FROM ff_config').run();
+  check('a write reports how many rows it changed',
+    first.meta.changes === 1 && second.meta.changes === 1 && gone.meta.changes === 2, JSON.stringify(gone));
+  check('first() with no row is null',
+    await db.prepare('SELECT 1 FROM ff_config').first() === null);
+  const ids = Array.from({ length: 101 }, () => 'x');
+  const over = await db.prepare(`SELECT 1 FROM ff_config WHERE email IN (${ids.map(() => '?').join(', ')})`)
+    .bind(...ids).all().then(() => 'accepted', (err) => err.message);
+  check('a statement with 101 values is refused, as D1 refuses it',
+    /too many SQL variables/.test(over), over);
+}
+
+section('The catalog handler');
+
+{
+  const { db, sqlite } = fakeD1();
+  sqlite.exec(`INSERT INTO ff_brands (id, name, fetched_at) VALUES
+    ('b2', 'Zeta', '2026-01-01'), ('b1', 'Alpha', '2026-01-01')`);
+  sqlite.exec(`INSERT INTO ff_filaments (id, brand_id, name, material, min_print_temperature, fetched_at) VALUES
+    ('f1', 'b1', 'PLA One', 'PLA', '190', '2026-01-01'),
+    ('f2', 'b2', 'PETG Two', 'PETG', '230', '2026-02-02')`);
+  const call = caller(db);
+
+  const refused = await call(catalogGet, { who: null });
+  check('GET catalog without an identity is a 401 that carries no rows',
+    refused.status === 401 && same(Object.keys(refused.body), ['error']), JSON.stringify(refused));
+
+  const ok = await call(catalogGet);
+  check('GET catalog answers 200 with the brands in name order',
+    ok.status === 200 && same(ok.body.brands, [{ id: 'b1', name: 'Alpha' }, { id: 'b2', name: 'Zeta' }]),
+    JSON.stringify(ok.body.brands));
+  check('and every filament under the column names the client reads',
+    ok.body.filaments?.length === 2
+    && FILAMENT_COLUMNS.every((c) => c in ok.body.filaments[0])
+    && ok.body.filaments.find((f) => f.id === 'f2')?.min_print_temperature === '230',
+    JSON.stringify(ok.body.filaments));
+  check('and the newest snapshot date as fetchedAt', ok.body.fetchedAt === '2026-02-02', ok.body.fetchedAt);
+
+  sqlite.exec('DROP TABLE ff_filaments');
+  const broken = await call(catalogGet);
+  check('a database error in GET catalog is a 500 with an error, not a throw',
+    broken.status === 500 && /^DB error: /.test(broken.body.error), JSON.stringify(broken));
+}
+
+section('The data handlers');
+
+{
+  const { db, sqlite } = fakeD1();
+  const call = caller(db);
+  const get = async (who) => (await call(dataGet, { who })).body;
+  const rowCount = () => ['ff_config', 'ff_history', 'ff_presets', 'ff_custom_filaments']
+    .reduce((n, t) => n + sqlite.prepare(`SELECT count(*) AS n FROM ${t}`).get().n, 0);
+
+  const entry = (id, name) => ({
+    id, timestamp: '2026-08-01T12:00:00.000Z',
+    filament: { brand: 'Polymaker', name, material: 'PLA' },
+    printer: 'x1c', nozzle: '0.6', intent: 'quality',
+    settings: { temperature: { nozzle: '215' } }, rawJSON: '{"x":1}',
+  });
+  // Ids run backwards, so an answer in id order is not the order sent.
+  const library = {
+    config: { printer: 'x1c', nozzle: '0.6', ams: 'yes' },
+    history: [entry('h2', 'Newest'), entry('h1', 'Oldest')],
+    presets: [{ ...entry('p1', 'Kept'), presetName: 'Mine', savedAt: '2026-08-02T12:00:00.000Z' }],
+    customFilaments: [{
+      id: 'c1', source: 'custom', brand: 'Local', name: 'Mystery', material: 'PETG',
+      min_print_temp: '220', max_print_temp: '240', min_bed_temp: '70', max_bed_temp: '80',
+    }],
+  };
+  const nothing = { config: null, history: [], presets: [], customFilaments: [] };
+
+  const refusedPut = await call(dataPut, { who: null, body: library });
+  check('PUT data without an identity is a 401 and writes nothing',
+    refusedPut.status === 401 && rowCount() === 0, `${refusedPut.status}, ${rowCount()} rows`);
+
+  const put = await call(dataPut, { body: library });
+  check('PUT data answers 200 { ok: true }',
+    put.status === 200 && same(put.body, { ok: true }), JSON.stringify(put));
+  const mine = await call(dataGet);
+  check('and GET data by the same email returns all four collections as sent',
+    mine.status === 200 && same(mine.body, { email: 'ann@x.org', ...library }), JSON.stringify(mine));
+
+  const refusedGet = await call(dataGet, { who: null });
+  check('GET data without an identity is a 401 that carries no rows',
+    refusedGet.status === 401 && same(Object.keys(refusedGet.body), ['error']), JSON.stringify(refusedGet));
+  const local = await call(dataGet, { who: null, host: 'localhost' });
+  check('on localhost the same request is dev@localhost',
+    local.status === 200 && local.body.email === 'dev@localhost', JSON.stringify(local));
+
+  const other = await get('bob@x.org');
+  check('a second email reads none of the first one\'s rows',
+    same(other, { email: 'bob@x.org', ...nothing }), JSON.stringify(other));
+  await call(dataPut, { who: 'bob@x.org', body: { ...nothing, config: { printer: 'p1s' } } });
+  check('and its own PUT, empty collections included, leaves the first one\'s alone',
+    same(await get('ann@x.org'), { email: 'ann@x.org', ...library })
+    && (await get('bob@x.org')).config?.printer === 'p1s');
+
+  // Refusals. Each is a 400, and none may touch what is stored.
+  const refuses = async (label, body) => {
+    const res = await call(dataPut, { body });
+    check(`PUT data refuses ${label} with a 400`,
+      res.status === 400 && typeof res.body.error === 'string', JSON.stringify(res));
+  };
+  await refuses('a body that is not JSON', '{not json');
+  await refuses('a body that is not an object', '7');
+  await refuses('a body with none of the four collections', { other: 1 });
+  await refuses('a history that is not an array', { history: {} });
+  await refuses('a history entry without an id', { history: [{ printer: 'x1c' }] });
+  await refuses('presets that are not an array', { presets: {} });
+  await refuses('a preset without a name', { presets: [entry('p9', 'Nameless')] });
+  await refuses('201 presets',
+    { presets: Array.from({ length: 201 }, (_, i) => ({ ...entry('p' + i, 'N'), presetName: 'N' })) });
+  await refuses('custom filaments that are not an array', { customFilaments: {} });
+  await refuses('a custom filament without a brand', { customFilaments: [{ id: 'c9', name: 'N' }] });
+  await refuses('201 custom filaments',
+    { customFilaments: Array.from({ length: 201 }, (_, i) => ({ id: 'c' + i, brand: 'B', name: 'N' })) });
+  check('and after every refusal the stored rows are as they were',
+    same(await get('ann@x.org'), { email: 'ann@x.org', ...library }));
+
+  // The DELETE and the INSERTs are one batch: a repeated id fails the second
+  // INSERT, and the history that was there has to survive it.
+  const clash = await call(dataPut, { body: { history: [entry('h3', 'A'), entry('h3', 'B')] } });
+  check('a PUT the database refuses is a 500 with an error, not a throw',
+    clash.status === 500 && /^DB error: /.test(clash.body.error), JSON.stringify(clash));
+  check('and it leaves the old history in place',
+    same((await get('ann@x.org')).history, library.history));
+
+  await call(dataPut, { body: { history: [entry('h4', 'Only')] } });
+  check('a PUT of one collection replaces it and leaves the other three',
+    same(await get('ann@x.org'), { email: 'ann@x.org', ...library, history: [entry('h4', 'Only')] }));
+  await call(dataPut, { body: { config: { printer: 'a1', nozzle: '0.4', ams: 'no' } } });
+  check('a second config replaces the first',
+    same((await get('ann@x.org')).config, { printer: 'a1', nozzle: '0.4', ams: 'no' }));
+
+  const many = Array.from({ length: MAX_HISTORY + 1 }, (_, i) => entry('m' + i, 'N'));
+  await call(dataPut, { body: { history: many } });
+  const kept = (await get('ann@x.org')).history;
+  check('a history over the cap keeps the first MAX_HISTORY entries',
+    kept.length === MAX_HISTORY && kept[0].id === 'm0' && kept.at(-1).id === 'm' + (MAX_HISTORY - 1),
+    `${kept.length} kept`);
+
+  sqlite.exec('DROP TABLE ff_presets');
+  const broken = await call(dataGet);
+  check('a database error in GET data is a 500 with an error, not a throw',
+    broken.status === 500 && /^DB error: /.test(broken.body.error), JSON.stringify(broken));
+}
+
+// ---------- 5. What the app talks to ----------
 section('What the app talks to');
 
 check('openfilamentdatabase.org appears nowhere in the app',
@@ -207,7 +387,7 @@ check('openfilamentdatabase.org appears nowhere in the app',
     apiAt !== -1 && appAt !== -1 && apiAt < appAt, `api.js at ${apiAt}, app.js at ${appAt}`);
 }
 
-// ---------- 5. The README's claims ----------
+// ---------- 6. The README's claims ----------
 section('The README’s claims');
 
 const schemaTables = [...schema.matchAll(/CREATE TABLE IF NOT EXISTS (ff_[a-z_]+)/g)].map((m) => m[1]);
@@ -258,7 +438,7 @@ check('the refresh procedure is documented with its real command',
 check('the README says how to run this test',
   readme.includes('node apps/filament-forge/test/smoke.mjs'));
 
-// ---------- 6. The two copies of the schema agree ----------
+// ---------- 7. The two copies of the schema agree ----------
 // The migration brings an existing database forward; the schema.sql CREATE is
 // what a brand-new one gets. Both, every time — and nothing fails at the
 // moment they diverge, so they are compared here.

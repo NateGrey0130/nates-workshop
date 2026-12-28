@@ -719,8 +719,8 @@ honest-word one: the module has to keep saying what it does **not** promise,
 or the check fails.
 
 **Those are text checks, and `test/play-flow.mjs` is the one that runs the
-thing.** It loads the real `sheet.js` — and the seven scripts the page loads
-before it — into a `node:vm` context, points its `fetch` at a real
+thing.** It loads the real `sheet.js` — and every classic script the page
+loads before it — into a `node:vm` context, points its `fetch` at a real
 `wrangler pages dev` over a database built from nothing, and drives
 `quickDamage()`, `flushQueue()` and `resolveConflict()` for real, asserting
 against the rows that come back. It is what proves the half-answered press

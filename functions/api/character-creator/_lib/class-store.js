@@ -51,7 +51,14 @@ export async function loadPublished(env, { includeRetired = false } = {}) {
     const hit = parseCache.get(row.class_id);
     let parsed = hit && hit.updated_at === row.updated_at ? hit.parsed : null;
     if (!parsed) {
-      parsed = parseClassMarkdown(row.markdown);
+      // The parser returns `ok: false` for what it knows to refuse and throws on
+      // the rest. A throw is this row's failure only, and is not cached.
+      try {
+        parsed = parseClassMarkdown(row.markdown);
+      } catch (e) {
+        failures.push({ file: `${row.class_id} (imported)`, errors: [`could not be parsed: ${e?.message || e}`] });
+        continue;
+      }
       parseCache.set(row.class_id, { updated_at: row.updated_at, parsed });
     }
     if (parsed.ok) classes.push({ ...parsed.data, _source: 'imported', _retired: !!row.deleted_at });

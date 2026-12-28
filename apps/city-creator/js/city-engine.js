@@ -656,7 +656,7 @@ function makeOverview(ctx, r, keepName = null) {
   return o;
 }
 
-// The race quarters first: every race at 20% or more has one.
+// The race quarters first: every race at 20% or more has one, except humans.
 function quarterRaces(settings) {
   return (settings.races || []).filter((x) => Number(x.pct) >= 20 && x.id !== 'human');
 }
@@ -895,6 +895,22 @@ function dedupeNames(city, locked) {
   }
 }
 
+// Places, shops and rumours hold their district by NAME, so a district that is
+// renamed takes them along; without this the map finds no district for them
+// and scatters their pins. A name another district still has stays: which of
+// the two an entry meant is not recorded.
+function carryDistrictName(city, old, name) {
+  if (!old || old === name || city.districts.some((d) => d.name === old)) return;
+  for (const x of [...city.places, ...city.shops]) if (x.district === old) x.district = name;
+  // In a rumour only the district itself, never a longer name that holds its
+  // words ("Salt Row" in "The Salt Row Tavern"): longer names match first.
+  const longer = [...namesIn(city), ...city.places.map((p) => p.name)].filter((n) => n !== old && n.includes(old));
+  const any = [...longer.sort((a, b) => b.length - a.length), old]
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${any})(?![\\p{L}\\p{N}])`, 'gu');
+  for (const x of city.rumours) x.text = x.text.replace(re, (m) => (m === old ? name : m));
+}
+
 /**
  * One entry rebuilt. `id` names it; the city's roll counter for that id makes
  * each reroll different and every one of them repeatable.
@@ -913,7 +929,9 @@ export function rerollEntry(city, id) {
     const i = at(out.districts);
     const q = out.districts[i].race ? out.settings.races.find((x) => x.id === out.districts[i].race) : null;
     if (!q) ctx.used.delete((out.districts[i].name || '').toLowerCase());
+    const old = out.districts[i].name;
     out.districts[i] = { ...makeDistrict(ctx, r, i, q), id };
+    carryDistrictName(out, old, out.districts[i].name);
   } else if (id.startsWith('place-')) {
     const i = at(out.places);
     const got = drawFree(ctx, r, 'PLACES', new Set(out.places.map((p) => p.name)));
@@ -1235,4 +1253,17 @@ export function npcNotes(city, npcId) {
   if (!n) throw new Error(`No NPC ${npcId}`);
   return [`From ${city.overview.name}: ${n.race}, ${n.role}. ${n.look}; ${n.quirk}. Wants ${n.want}.`,
     `Secret: ${n.secret}.`, ...(n.flesh ? [n.flesh] : [])].join('\n\n');
+}
+// The sheet and its notes, the two steps of Flesh out that one press can leave
+// half done. The page hands in the requests: sheetId() is the entry's sheet
+// now, roll() makes one and links it, readNotes(id) and writeNotes(id) are that
+// sheet's. Answers what roll() said, or '' when there was a sheet already.
+// A sheet that was already there is read first and written only when its notes
+// are empty: that finishes a press whose notes write failed, and never writes
+// over the G.M.'s own words.
+export async function sheetWithNotes({ sheetId, roll, readNotes, writeNotes }) {
+  const there = sheetId();
+  const rolled = there ? '' : await roll();
+  if (!there || !String((await readNotes(there)) ?? '').trim()) await writeNotes(sheetId());
+  return rolled;
 }

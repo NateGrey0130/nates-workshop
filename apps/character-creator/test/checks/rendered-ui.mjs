@@ -106,6 +106,7 @@ const SECTIONS = [
   'A step change puts focus on the step\'s heading and announces it',
   'Every wizard select and input has a name',
   'A quiz answer says it is pressed, and a class card holds phrasing content',
+  'The race briefing prints labelled saves',
   'A game names its own class slots, and a class may take no occupation',
   'Undo instead of confirm for one-row deletes',
   'The GM dashboard',
@@ -1774,6 +1775,34 @@ export async function run() {
       }
       check('a game with no classes says so on the Race step, by name, in both modes',
         !wrong.length, wrong.join(', '));
+    }
+  }
+
+  // bonuses.saves.other is a list of { label, bonus }, not a number, and the
+  // briefing printed it as "save vs other [object Object]". Run, not read:
+  // raceBriefing() is cut out of app.js and called on a race that has one.
+  section('The race briefing prints labelled saves');
+  {
+    const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+    const body = functionBody(app, 'function raceBriefing() {');
+    check('raceBriefing() is found', !!body, 'functionBody could not cut raceBriefing out of app.js');
+    if (body) {
+      const rcc = { name: 'Fixture', system: 'rifts', category: 'rcc', bonuses: { saves: { magic: 2,
+        other: [{ label: 'vs possession', bonus: 3 }, { label: 'vs disease', bonus: '-1d6' }] } } };
+      let html;
+      try {
+        html = new Function('S', 'applyVariant', 'esc', 'ATTRS', 'ispFormulaText', 'systemAllows',
+          'abilityOffersPsionics', 'startingLevelPicker', 'classSlotLabel', 'needsOccupation',
+          `${body}\n}\nreturn raceBriefing();`)(
+          { rcc, variant: null }, (c) => c, (s) => String(s), [], () => null, () => true,
+          () => false, () => '', () => 'O.C.C.', () => false);
+      } catch (e) { html = `threw: ${e.message}`; }
+      const tags = [...html.matchAll(/<span class="tag">([^<]*)<\/span>/g)].map((m) => m[1]);
+      const got = `tags: ${tags.join(' | ') || html.slice(0, 200)}`;
+      check('no tag on the race briefing prints an object', tags.length > 0 && !html.includes('[object Object]'), got);
+      check('each labelled save is its own tag with its signed bonus',
+        tags.includes('vs possession +3') && tags.includes('vs disease -1d6'), got);
+      check('a keyed save still prints beside them', tags.includes('save vs magic +2'), got);
     }
   }
 

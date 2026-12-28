@@ -110,7 +110,8 @@ function getFilteredLibrary() {
     if (query) {
       let searchable;
       if (searchField === 'all') {
-        searchable = [item.title, item.author, item.genre, item.series, item.location, item.notes].join(' ').toLowerCase();
+        // The Stats page sends its actor and producer rows here, so both are read.
+        searchable = [item.title, item.author, item.actors, item.producers, item.genre, item.series, item.location, item.notes].join(' ').toLowerCase();
       } else if (searchField === 'author') {
         searchable = (item.author || '').toLowerCase();
       } else {
@@ -149,6 +150,77 @@ function getPageView() {
   if (totalPages > 0 && currentPage > totalPages) currentPage = totalPages;
   const start = (currentPage - 1) * ITEMS_PER_PAGE;
   return { filtered, totalPages, start, items: filtered.slice(start, start + ITEMS_PER_PAGE) };
+}
+
+// ─── ITEM MARKUP ───
+// Pure: an item in, a string out, nothing read from the page, so the smoke
+// suite can run these three against a hostile item without a DOM.
+//
+// A library can be shared, so a stored item is somebody else's text on this
+// page. Every field goes through shared/js/ui.js: escHtml in markup, and escJs
+// for the id inside an inline handler's quoted string. NOT this file's esc(),
+// which leaves the double quote alone and so lets a value out of an attribute.
+function cardHtml(item, i, selected) {
+  return `
+    <div class="media-card${selected ? ' selected' : ''}" id="card-${escHtml(item.id)}" onclick="handleCardClick(event, '${escJs(item.id)}')" style="animation-delay: ${i * 0.03}s">
+      <input type="checkbox" class="card-checkbox" id="chk-${escHtml(item.id)}" ${selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelect('${escJs(item.id)}')">
+      <div class="media-card-cover">
+        ${item.cover ? `<img src="${escHtml(item.cover)}" alt="${escHtml(item.title)}" onerror="this.parentElement.innerHTML='<div class=\\'no-cover\\'>${item.type === 'movie' ? '🎬' : '📚'}</div>'">` : `<div class="no-cover">${item.type === 'movie' ? '🎬' : '📚'}</div>`}
+        <span class="media-card-type type-${escHtml(item.type)}">${escHtml(item.type)}</span>
+      </div>
+      <div class="media-card-info">
+        <div class="media-card-title">${escHtml(item.title)}</div>
+        <div class="media-card-author">${escHtml(item.author || '')}</div>
+        <div class="media-card-meta">
+          ${item.genre ? `<span class="meta-tag">${escHtml(item.genre.split(',')[0].trim())}</span>` : ''}
+          <span class="meta-tag ${escHtml(item.format)}">${escHtml(item.format)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function listRowHtml(item, i, { selected, selectMode, canWrite }) {
+  return `
+    <div class="list-row${selected ? ' selected' : ''}" id="row-${escHtml(item.id)}" onclick="handleCardClick(event, '${escJs(item.id)}')" style="animation-delay: ${i * 0.02}s">
+      <div style="display:flex;align-items:center;justify-content:center;">
+        <input type="checkbox" class="row-checkbox" ${selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelect('${escJs(item.id)}')">
+        ${!selectMode ? `<div class="list-row-cover" style="display:flex">
+          ${item.cover ? `<img src="${escHtml(item.cover)}" alt="" onerror="this.parentElement.innerHTML='<div class=\\'no-cover\\'>${item.type === 'movie' ? '🎬' : '📚'}</div>'">` : `<div class="no-cover">${item.type === 'movie' ? '🎬' : '📚'}</div>`}
+        </div>` : ''}
+      </div>
+      <div>
+        <div class="list-row-title">${escHtml(item.title)}</div>
+        ${item.series ? `<div class="list-row-secondary">${escHtml(item.series)}</div>` : ''}
+      </div>
+      <div class="list-row-secondary">${escHtml(item.author || '')}</div>
+      <div class="list-row-secondary">${escHtml(item.genre || '')}</div>
+      <div><span class="meta-tag ${escHtml(item.format)}">${escHtml(item.format)}</span></div>
+      <div><span class="meta-tag type-${escHtml(item.type)}" style="font-size:10px;padding:2px 6px;border-radius:3px;">${escHtml(item.type)}</span></div>
+      <div class="list-row-secondary">${escHtml(item.location || '')}</div>
+      <div class="list-row-actions">
+        ${canWrite ? `<button class="list-action-btn" onclick="event.stopPropagation(); editItem('${escJs(item.id)}')">✏️</button>
+        <button class="list-action-btn delete" onclick="event.stopPropagation(); deleteItem('${escJs(item.id)}')">🗑</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function detailHtml(item) {
+  return `
+    ${item.cover ? `<img src="${escHtml(item.cover)}" class="detail-cover" alt="${escHtml(item.title)}" onerror="this.style.display='none'">` : ''}
+    <div class="detail-title">${escHtml(item.title)}</div>
+    <div class="detail-author">${escHtml(item.author || 'Unknown')}</div>
+    <div class="detail-fields">
+      <div><div class="detail-field-label">Type</div><div class="detail-field-value">${escHtml(item.type)}</div></div>
+      <div><div class="detail-field-label">Format</div><div class="detail-field-value">${escHtml(item.format)}</div></div>
+      <div><div class="detail-field-label">Genre</div><div class="detail-field-value">${escHtml(item.genre || '—')}</div></div>
+      <div><div class="detail-field-label">Series</div><div class="detail-field-value">${escHtml(item.series || '—')}</div></div>
+      <div><div class="detail-field-label">Location</div><div class="detail-field-value">${escHtml(item.location || '—')}</div></div>
+      <div><div class="detail-field-label">Added</div><div class="detail-field-value">${new Date(item.addedAt).toLocaleDateString()}</div></div>
+    </div>
+    ${item.notes ? `<div style="font-size:13px;color:var(--text-secondary);line-height:1.6;padding:12px;background:var(--bg-tertiary);border-radius:var(--radius-sm);">${escHtml(item.notes)}</div>` : ''}
+  `;
 }
 
 function renderLibrary() {
@@ -203,48 +275,12 @@ function renderLibrary() {
   renderPaginationButtons(totalPages);
 
   // Grid
-  document.getElementById('libraryGrid').innerHTML = paginated.map((item, i) => `
-    <div class="media-card${selectedIds.has(item.id) ? ' selected' : ''}" id="card-${item.id}" onclick="handleCardClick(event, '${item.id}')" style="animation-delay: ${i * 0.03}s">
-      <input type="checkbox" class="card-checkbox" id="chk-${item.id}" ${selectedIds.has(item.id) ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelect('${item.id}')">
-      <div class="media-card-cover">
-        ${item.cover ? `<img src="${item.cover}" alt="${esc(item.title)}" onerror="this.parentElement.innerHTML='<div class=\\'no-cover\\'>${item.type === 'movie' ? '🎬' : '📚'}</div>'">` : `<div class="no-cover">${item.type === 'movie' ? '🎬' : '📚'}</div>`}
-        <span class="media-card-type type-${item.type}">${item.type}</span>
-      </div>
-      <div class="media-card-info">
-        <div class="media-card-title">${esc(item.title)}</div>
-        <div class="media-card-author">${esc(item.author || '')}</div>
-        <div class="media-card-meta">
-          ${item.genre ? `<span class="meta-tag">${esc(item.genre.split(',')[0].trim())}</span>` : ''}
-          <span class="meta-tag ${item.format}">${item.format}</span>
-        </div>
-      </div>
-    </div>
-  `).join('');
+  document.getElementById('libraryGrid').innerHTML =
+    paginated.map((item, i) => cardHtml(item, i, selectedIds.has(item.id))).join('');
 
   // List
-  document.getElementById('listRows').innerHTML = paginated.map((item, i) => `
-    <div class="list-row${selectedIds.has(item.id) ? ' selected' : ''}" id="row-${item.id}" onclick="handleCardClick(event, '${item.id}')" style="animation-delay: ${i * 0.02}s">
-      <div style="display:flex;align-items:center;justify-content:center;">
-        <input type="checkbox" class="row-checkbox" ${selectedIds.has(item.id) ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelect('${item.id}')">
-        ${!selectMode ? `<div class="list-row-cover" style="display:flex">
-          ${item.cover ? `<img src="${item.cover}" alt="" onerror="this.parentElement.innerHTML='<div class=\\'no-cover\\'>${item.type === 'movie' ? '🎬' : '📚'}</div>'">` : `<div class="no-cover">${item.type === 'movie' ? '🎬' : '📚'}</div>`}
-        </div>` : ''}
-      </div>
-      <div>
-        <div class="list-row-title">${esc(item.title)}</div>
-        ${item.series ? `<div class="list-row-secondary">${esc(item.series)}</div>` : ''}
-      </div>
-      <div class="list-row-secondary">${esc(item.author || '')}</div>
-      <div class="list-row-secondary">${esc(item.genre || '')}</div>
-      <div><span class="meta-tag ${item.format}">${item.format}</span></div>
-      <div><span class="meta-tag type-${item.type}" style="font-size:10px;padding:2px 6px;border-radius:3px;">${item.type}</span></div>
-      <div class="list-row-secondary">${esc(item.location || '')}</div>
-      <div class="list-row-actions">
-        ${canWrite ? `<button class="list-action-btn" onclick="event.stopPropagation(); editItem('${item.id}')">✏️</button>
-        <button class="list-action-btn delete" onclick="event.stopPropagation(); deleteItem('${item.id}')">🗑</button>` : ''}
-      </div>
-    </div>
-  `).join('');
+  document.getElementById('listRows').innerHTML =
+    paginated.map((item, i) => listRowHtml(item, i, { selected: selectedIds.has(item.id), selectMode, canWrite })).join('');
 }
 
 function renderPaginationButtons(totalPages) {
@@ -424,20 +460,7 @@ function openDetail(id) {
   if (!item) return;
   detailItemId = id;
 
-  document.getElementById('detailContent').innerHTML = `
-    ${item.cover ? `<img src="${item.cover}" class="detail-cover" alt="${esc(item.title)}" onerror="this.style.display='none'">` : ''}
-    <div class="detail-title">${esc(item.title)}</div>
-    <div class="detail-author">${esc(item.author || 'Unknown')}</div>
-    <div class="detail-fields">
-      <div><div class="detail-field-label">Type</div><div class="detail-field-value">${item.type}</div></div>
-      <div><div class="detail-field-label">Format</div><div class="detail-field-value">${item.format}</div></div>
-      <div><div class="detail-field-label">Genre</div><div class="detail-field-value">${esc(item.genre || '—')}</div></div>
-      <div><div class="detail-field-label">Series</div><div class="detail-field-value">${esc(item.series || '—')}</div></div>
-      <div><div class="detail-field-label">Location</div><div class="detail-field-value">${esc(item.location || '—')}</div></div>
-      <div><div class="detail-field-label">Added</div><div class="detail-field-value">${new Date(item.addedAt).toLocaleDateString()}</div></div>
-    </div>
-    ${item.notes ? `<div style="font-size:13px;color:var(--text-secondary);line-height:1.6;padding:12px;background:var(--bg-tertiary);border-radius:var(--radius-sm);">${esc(item.notes)}</div>` : ''}
-  `;
+  document.getElementById('detailContent').innerHTML = detailHtml(item);
 
   document.getElementById('detailModal').classList.add('active');
 }
@@ -2110,6 +2133,13 @@ function setSaveStatus(status) {
 
 async function apiFetch(url, opts) {
   const res = await fetch(url, opts);
+  // A PAGE WHERE DATA WAS EXPECTED. Pages answers an unrouted path with the
+  // site's index.html and a 200, and an expired Access session can answer with
+  // its sign-in page. Either one used to come back as null, which apiWrite read
+  // as a save that worked. The character creator's js/api.js has the same guard.
+  if (res.ok && res.status !== 204 && !/json/i.test(res.headers.get('content-type') || '')) {
+    throw new Error('The server sent a page instead of data. You may need to sign in again: reload the page.');
+  }
   let body = null;
   try { body = await res.json(); } catch {}
   if (!res.ok) throw new Error((body && body.error) || `API error ${res.status}`);
@@ -2125,9 +2155,12 @@ async function apiFetch(url, opts) {
 // a bare `true` and the count was discarded at every call site.
 //
 // `body == null ? true` is the compatibility hinge and is not decoration:
-// every existing call site tests `if (!ok) return`, so an endpoint answering
-// 200 with an empty body would otherwise read as a failure and abort a write
-// that had in fact succeeded.
+// every existing call site tests `if (!ok) return`, so a 204, or a JSON answer
+// with nothing in it, would otherwise read as a failure and abort a write that
+// had in fact succeeded. No MediaVault route answers either way today. A 200
+// that is NOT JSON never gets this far: apiFetch throws on it, so it is a
+// failed save. While a session is expired the re-fetch below throws as well,
+// and the dot stays red until the page is reloaded.
 async function apiWrite(fn) {
   setSaveStatus('syncing');
   try {

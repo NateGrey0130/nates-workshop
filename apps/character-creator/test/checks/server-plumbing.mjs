@@ -13,20 +13,26 @@
 // nowhere else in the suite. The body moved verbatim, apart from the two
 // `import()` paths, which are one directory deeper from here.
 
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { paging } from '../../../../functions/api/character-creator/_lib/paging.js';
 import { chunks, D1_MAX_BINDS, BIND_CHUNK } from '../../../../functions/api/character-creator/_lib/sql-chunk.js';
 import { jsonWithEtag } from '../../../../functions/api/character-creator/_lib/etag.js';
 import { requireMember } from '../../../../functions/api/character-creator/_lib/auth.js';
 import { once } from '../../../../functions/api/character-creator/_lib/once.js';
 import { loadCharacterClass } from '../../../../functions/api/character-creator/_lib/class-loader.js';
+import { loadPublished } from '../../../../functions/api/character-creator/_lib/class-store.js';
+import * as classesRoute from '../../../../functions/api/character-creator/classes.js';
+import { parseClassMarkdown } from '../../js/parser.js';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list', 'Access JWT verification',
   'The browser Claude proxy forwards only the fields it checked',
   'A person is limited to 100 Claude calls a day', 'Paging',
   'One revalidating answer, one member guard', 'A load made once per request',
+  'The class list tag moves with the code that builds the list',
+  'One bad class row does not fail the class list',
   'A deleted character is read by nothing', 'A deleted campaign is read by nothing',
   'A transfer is refused before the database is read', 'Client error reporting',
   'Undo restores only a play pool', 'The NPC library list is paged'];
@@ -98,7 +104,7 @@ section('No query binds an unbounded list');
 // the kind that vanish silently in a refactor.
 section('Access JWT verification');
 {
-  const { verifyAccessJwt } = await import('../../../../functions/api/_lib/access-jwt.js');
+  const { verifyAccessJwt, fetchAccessKeys } = await import('../../../../functions/api/_lib/access-jwt.js');
   const b64u = (buf) => Buffer.from(buf).toString('base64url');
   const enc = (obj) => b64u(JSON.stringify(obj));
   const { publicKey, privateKey } = await crypto.subtle.generateKey(
@@ -107,9 +113,9 @@ section('Access JWT verification');
     true, ['sign', 'verify']);
   const jwk = { ...(await crypto.subtle.exportKey('jwk', publicKey)), kid: 'test-key', use: 'sig' };
   const now = Math.floor(Date.now() / 1000);
-  const sign = async (payload, header = { alg: 'RS256', kid: 'test-key' }) => {
+  const sign = async (payload, header = { alg: 'RS256', kid: 'test-key' }, signer = privateKey) => {
     const input = enc(header) + '.' + enc(payload);
-    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey,
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', signer,
       new TextEncoder().encode(input));
     return input + '.' + b64u(sig);
   };
@@ -142,8 +148,128 @@ section('Access JWT verification');
     return bad.every((r) => r.ok === false && typeof r.reason === 'string' && r.reason.trim());
   })());
 
+  // A key Access published after this isolate filled its cache. The real
+  // middleware runs against a stubbed certs endpoint and a clock this block
+  // moves, because the refetch is limited to one per minute.
+  {
+    const { onRequest } = await import('../../../../functions/api/_middleware.js');
+    const second = await crypto.subtle.generateKey(
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]) },
+      true, ['sign', 'verify']);
+    const jwkB = { ...(await crypto.subtle.exportKey('jwk', second.publicKey)), kid: 'key-b', use: 'sig' };
+    const signedByB = await sign(claims, { alg: 'RS256', kid: 'key-b' }, second.privateKey);
+    const realFetch = globalThis.fetch;
+    const realNow = Date.now;
+    let published = [jwk];
+    let fetches = 0;
+    let skew = 0;
+    const ask = async (token) => {
+      let passed = false;
+      const res = await onRequest({
+        request: new Request('https://site.example/api/x', { headers: { 'Cf-Access-Jwt-Assertion': token } }),
+        env: { ACCESS_TEAM_DOMAIN: 'team.example', ACCESS_AUD: 'site-aud' },
+        next: async () => { passed = true; return new Response('next'); },
+      });
+      return { passed, status: res.status };
+    };
+    const forged = (kid) => sign(claims, { alg: 'RS256', kid });
+    try {
+      Date.now = () => realNow() + skew;
+      globalThis.fetch = async (url) => {
+        if (String(url) !== 'https://team.example/cdn-cgi/access/certs') throw new Error('unexpected fetch ' + url);
+        fetches++;
+        return published ? Response.json({ keys: published }) : new Response('down', { status: 500 });
+      };
+      await fetchAccessKeys('team.example');
+      published = [jwk, jwkB];
+      const rotated = await ask(signedByB);
+      check('a token signed by a key published after the cache filled is let through',
+        rotated.passed && fetches === 2, JSON.stringify({ ...rotated, fetches }));
+
+      skew = 61 * 1000;
+      fetches = 0;
+      const unknown = await ask(await forged('in-neither-answer'));
+      check('a key id in neither answer is refused after exactly one more fetch',
+        !unknown.passed && unknown.status === 403 && fetches === 1, JSON.stringify({ ...unknown, fetches }));
+      const again = await ask(await forged('another-unknown'));
+      check('and a second unknown key id inside the minute fetches nothing',
+        !again.passed && again.status === 403 && fetches === 1, JSON.stringify({ ...again, fetches }));
+
+      skew = 122 * 1000;
+      fetches = 0;
+      published = null;
+      const failed = await ask(await forged('unknown-while-down'));
+      const kept = await ask(signedByB);
+      check('a refetch that fails keeps the keys already held',
+        failed.status === 403 && kept.passed && fetches === 1, JSON.stringify({ failed, kept, fetches }));
+    } finally {
+      globalThis.fetch = realFetch;
+      Date.now = realNow;
+    }
+  }
+
+  // A handler that throws. Every page's fetch wrapper expects JSON from /api/,
+  // and Pages' own answer to an uncaught exception is not JSON and names no
+  // route. `next` rejects rather than throwing synchronously, as a real
+  // handler does, so a `return next()` that lost its await fails here too.
+  {
+    const { onRequest } = await import('../../../../functions/api/_middleware.js');
+    const armed = { ACCESS_TEAM_DOMAIN: 'catch.example', ACCESS_AUD: 'site-aud' };
+    const paths = [
+      ['unconfigured', {}, 'https://site.example', {}],
+      ['localhost', armed, 'http://localhost:8788', {}],
+      ['verified', armed, 'https://site.example', { 'Cf-Access-Jwt-Assertion': good }],
+    ];
+    const realFetch = globalThis.fetch;
+    const realError = console.error;
+    const ask = async ([, env, origin, headers], next) => {
+      const lines = [];
+      console.error = (...args) => lines.push(args);
+      try {
+        const res = await onRequest({
+          request: new Request(origin + '/api/x/7?secret=q', { method: 'POST', headers }), env, next,
+        });
+        return { res, lines };
+      } catch (err) {
+        return { escaped: String(err), lines };
+      } finally {
+        console.error = realError;
+      }
+    };
+    try {
+      globalThis.fetch = async () => Response.json({ keys: [jwk] });
+      for (const p of paths) {
+        const { res, lines, escaped } = await ask(p, async () => { throw new Error('boom'); });
+        const text = res ? await res.text() : '';
+        let body = null;
+        try { body = JSON.parse(text); } catch { /* reported by the check below */ }
+        check(`a handler that throws answers a JSON 500 (${p[0]} path)`,
+          res?.status === 500 && res.headers.get('Content-Type') === 'application/json'
+            && typeof body?.error === 'string' && Object.keys(body).length === 1,
+          escaped ? 'the error escaped: ' + escaped : `${res?.status} ${text}`);
+        check(`and the answer does not carry the error's own message (${p[0]} path)`,
+          !!text && !text.includes('boom'), text || 'no answer');
+        let entry = null;
+        try { entry = JSON.parse(String(lines[0]?.[0]).replace(/^api-error /, '')); } catch { /* as above */ }
+        check(`and writes one log line naming the method, path and message (${p[0]} path)`,
+          lines.length === 1 && lines[0].length === 1 && !/[\r\n]/.test(lines[0][0])
+            && lines[0][0].startsWith('api-error ') && entry?.method === 'POST'
+            && entry.path === '/api/x/7' && entry.message === 'boom' && /boom/.test(entry.stack),
+          JSON.stringify(lines));
+
+        const own = new Response('teapot', { status: 503 });
+        const kept = await ask(p, async () => own);
+        check(`a Response a handler returned, even an error, is passed on untouched (${p[0]} path)`,
+          kept.res === own && kept.lines.length === 0, kept.escaped || JSON.stringify(kept.lines));
+      }
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
+
   const fnDir = join(appDir, '..', '..', 'functions', 'api');
-  const mw = readFileSync(join(fnDir, '_middleware.js'), 'utf8');
+  const mw =readFileSync(join(fnDir, '_middleware.js'), 'utf8');
   check('the middleware passes through when unconfigured — the original posture',
     /if \(!domain \|\| !aud\) return next\(\)/.test(mw));
   check('and requires the token identity to match the header everything reads',
@@ -568,10 +694,95 @@ section('One revalidating answer, one member guard');
     && /write: false \}\);\s+if \(guard\.res\) return guard\.res;\s+(?:\/\/[^\n]*\s+)*if \(!guard\.access\.isMember\)/.test(r.src));
   check('no read re-tests membership after asking for a read guard', retyped.length === 0, retyped.map((r) => r.f).join(', '));
   const ownGuard = routes.filter((r) => r.f.startsWith('characters/[id]/') && /characterAccess\(/.test(r.src)).map((r) => r.f);
-  // stash.js reads the character row itself and calls isHiddenNpc, which
-  // _lib/auth.js names as one of three deliberate exceptions.
+  // stash.js calls characterAccess itself rather than through the guard, and
+  // characterAccess applies the hidden-NPC rule for it.
   check('and the item and vessel routes go through requireCharacter',
     ownGuard.join() === 'characters/[id]/items/[itemId]/stash.js', ownGuard.join());
+}
+
+// ---------- The class list's tag moves with the code that builds it ----------
+// /classes answers 304 before it parses anything, so its tag cannot come from
+// the body. Built from the table alone it stood still when a deploy changed the
+// parser, and a browser kept classes the old parser had read. The tag carries
+// CLASS_LIST_CODE, and the second half here holds that constant to the files.
+section('The class list tag moves with the code that builds the list');
+{
+  const code = classesRoute.CLASS_LIST_CODE;
+  check('classes.js exports the version of its code', typeof code === 'string' && /^[0-9a-f]{16}$/.test(code), String(code));
+
+  const env = { DB: { prepare: () => ({
+    first: async () => ({ n: 3, ts: '2026-12-28 01:02:03' }), all: async () => ({ results: [] }),
+  }) } };
+  const ask = (tag) => classesRoute.onRequestGet({ env, request: new Request(
+    'http://localhost/api/character-creator/classes?names=1', tag ? { headers: { 'If-None-Match': tag } } : {}) });
+  const tag = (await ask()).headers.get('ETag') || '';
+  check('the /classes tag carries that version', !!code && tag.includes(code), tag);
+  check('the /classes tag still revalidates to a 304', (await ask(tag)).status === 304);
+  const before = code ? tag.replace(code, '0'.repeat(16)) : tag;
+  const stale = await ask(before);
+  check('a tag the same rows gave under other code is answered whole',
+    stale.status === 200, `${before} was answered ${stale.status}`);
+
+  // Every file reached from classes.js by a relative import. CRLF is folded
+  // because the same commit is CRLF on this machine and LF in CI.
+  const start = 'functions/api/character-creator/classes.js';
+  const ownLine = /^export const CLASS_LIST_CODE = .*\n/m;
+  const files = new Map();
+  const visit = (f) => {
+    if (files.has(f)) return;
+    const src = readFileSync(join(repoRoot, f), 'utf8').replace(/\r\n/g, '\n');
+    files.set(f, f === start ? src.replace(ownLine, '') : src);
+    const code = src.replace(/^\s*(?:\/\/|\*).*$/gm, '');
+    for (const m of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      visit(posix.join(posix.dirname(f), m[1]));
+    }
+  };
+  visit(start);
+  check('the walk reaches the store, the parser and what the parser imports',
+    ['functions/api/character-creator/_lib/class-store.js', 'apps/character-creator/js/parser.js',
+      'apps/character-creator/js/class-keys.js', 'apps/character-creator/js/dice.js'].every((f) => files.has(f)),
+    [...files.keys()].join(', '));
+  const hash = createHash('sha256');
+  for (const f of [...files.keys()].sort()) hash.update(`${f}\0${files.get(f)}\0`);
+  const want = hash.digest('hex').slice(0, 16);
+  check('CLASS_LIST_CODE is the hash of the files that build the list', code === want,
+    `a file behind /classes changed; in ${start} paste: export const CLASS_LIST_CODE = '${want}';`);
+}
+
+// ---------- One bad class row does not fail the class list ----------
+// The parser refuses most bad markdown by returning `ok: false`, but some
+// input makes it throw, and a throw used to reject the whole list. Rows go
+// through the real loadPublished here, against a stand-in database.
+section('One bad class row does not fail the class list');
+{
+  const fixture = readFileSync(join(appDir, 'test', 'fixtures', 'cyber-knight.md'), 'utf8').replace(/\r\n/g, '\n');
+  const named = (id) => fixture.replace(/^id: .*$/m, 'id: ' + id);
+  const bad = named('list-bad').replace(/^equipment_starting:.*(?:\n[ \t].*)*/m, 'equipment_starting: 5');
+  let thrown = null;
+  try { parseClassMarkdown(bad); } catch (e) { thrown = e; }
+  // If this one fails the parser has learned to refuse the input: find another
+  // that throws, or the checks below prove nothing.
+  check('the bad row makes the parser throw rather than return a refusal', thrown !== null);
+
+  const row = (id, markdown) => ({ class_id: id, markdown, updated_at: '2026-01-01 00:00:00', deleted_at: null });
+  const rows = [row('list-good-1', named('list-good-1')), row('list-bad', bad), row('list-good-2', named('list-good-2'))];
+  const env = { DB: { prepare: () => ({ all: async () => ({ results: rows }) }) } };
+  const load = () => loadPublished(env).catch((e) => ({ rejected: String(e), classes: [], failures: [] }));
+  const right = (r) => !r.rejected
+    && r.classes.map((c) => c.id).join() === 'list-good-1,list-good-2'
+    && r.failures.length === 1 && r.failures[0].file === 'list-bad (imported)'
+    && Array.isArray(r.failures[0].errors) && r.failures[0].errors.length === 1
+    && r.failures[0].errors[0].includes(thrown?.message);
+  const seen = (r) => r.rejected || JSON.stringify({ classes: r.classes.map((c) => c.id), failures: r.failures });
+
+  const first = await load();
+  check('a row that makes the parser throw is reported and the classes either side of it still load', right(first), seen(first));
+  const second = await load();
+  check('and a second load of the same rows reports it again', right(second), seen(second));
+  // Same updated_at, so a cached throw would still be served here.
+  rows[1] = row('list-bad', named('list-bad'));
+  const third = await load();
+  check('and the throw itself is never cached', !third.rejected && third.classes.length === 3 && third.failures.length === 0, seen(third));
 }
 
 // ---------- A load made once per request ----------
@@ -733,7 +944,9 @@ section('A deleted character is read by nothing');
     { file: 'npc-library/[id]/transfer.js', has: 'DELETE FROM characters',
       why: 'a library transfer that lost the race for its entry takes back the row it just wrote, as the restore does' },
     { file: 'campaigns/[id]/items.js', has: 'AS claimed_by_name',
-      why: 'the stash history names a claimant deleted since, by ruling (2026-10-19); it reads the name only' },
+      why: 'the stash history names a claimant deleted since, by ruling (2026-10-19); it reads the name, and the kind that hides an NPC\'s' },
+    { file: '_lib/auth.js', has: "characters.kind = 'npc'",
+      why: 'hiddenNotes: a note filed under an NPC stays the G.M.\'s after the NPC is deleted, by ruling (2026-12-28)' },
   ];
 
   const fnDir = join(repoRoot, 'functions');

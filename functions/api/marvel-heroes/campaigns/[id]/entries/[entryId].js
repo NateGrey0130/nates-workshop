@@ -3,8 +3,9 @@
 //
 //   GET    -> { entry, images }: the page and its pictures, in their order
 //   PATCH  { title?, kind?, body? } -> { entry }
-//   DELETE -> the page and its pictures. The objects go from R2 first, by hand,
-//             because no cascade reaches a bucket.
+//   DELETE -> the page and its pictures. The objects go from R2 by hand,
+//             because no cascade reaches a bucket, and after the rows: an
+//             orphan picture is better than a row whose picture is gone.
 
 import { requireCampaign, json, readJson, dropObject } from '../../../_lib/campaigns.js';
 import { KINDS } from '../entries.js';
@@ -57,7 +58,7 @@ export async function onRequestDelete({ request, env, params }) {
   const entry = await found(db, g.campaign.id, params.entryId);
   if (!entry) return json({ error: 'Page not found' }, 404);
   const { results } = await db.prepare('SELECT r2_key FROM msh_campaign_images WHERE entry_id = ?').bind(entry.id).all();
-  for (const r of results) await dropObject(env, r.r2_key);
   await db.prepare('DELETE FROM msh_campaign_entries WHERE id = ?').bind(entry.id).run();
+  for (const r of results) await dropObject(env, r.r2_key);
   return json({ ok: true, images_deleted: results.length });
 }

@@ -14,7 +14,7 @@
 // until somebody stopped it; the review step is the same shape the catalog
 // importers use, and it earns its place for the same reason.
 
-import { json, readJson, requireCampaign } from '../../../_lib/auth.js';
+import { json, readJson, requireCampaign, hiddenNotes } from '../../../_lib/auth.js';
 import { validateClaudeRequest, callAnthropic, recordUsage, refuseOverCallLimit, DEFAULT_MODEL }
   from '../../../../_lib/claude-client.js';
 import { parseAliases, trim } from '../npcs.js';
@@ -52,12 +52,13 @@ export async function onRequestPost({ request, env, params }) {
   if (!env.ANTHROPIC_API_KEY) return json({ error: 'API key not configured on server' }, 500);
 
   // Only what has not been looked at. A sweep that re-read everything would
-  // cost the same call every time and propose the same names.
+  // cost the same call every time and propose the same names. A player's sweep
+  // skips the notes filed under an NPC, and leaves them unswept for the G.M.
   const { results: entries } = await env.DB.prepare(
     `SELECT j.id, j.title, j.body, j.session_date
      FROM journal_entries j
      LEFT JOIN npc_sweeps s ON s.journal_entry_id = j.id
-     WHERE j.campaign_id = ? AND s.journal_entry_id IS NULL
+     WHERE j.campaign_id = ? AND s.journal_entry_id IS NULL${hiddenNotes(guard.access.isGm, 'j')}
      ORDER BY j.created_at LIMIT ?`
   ).bind(params.id, MAX_ENTRIES).all();
 
@@ -137,7 +138,7 @@ export async function onRequestPost({ request, env, params }) {
   const remaining = await env.DB.prepare(
     `SELECT count(*) AS n FROM journal_entries j
      LEFT JOIN npc_sweeps s ON s.journal_entry_id = j.id
-     WHERE j.campaign_id = ? AND s.journal_entry_id IS NULL`
+     WHERE j.campaign_id = ? AND s.journal_entry_id IS NULL${hiddenNotes(guard.access.isGm, 'j')}`
   ).bind(params.id).first();
 
   return json({ proposals, swept: entries.length, remaining: remaining?.n ?? 0 });

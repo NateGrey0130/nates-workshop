@@ -506,12 +506,14 @@ section('The power-text endpoint reads one row, GET only, and answers a missing 
 section('Saved heroes: every read and write is the owner\'s own, against the real migration');
 
 {
-  // A D1 stand-in over node:sqlite, built from migration 082 itself, so the
-  // SQL the endpoint sends is the SQL that runs.
+  // A D1 stand-in over node:sqlite, built from migrations 082 and 104
+  // themselves, so the SQL the endpoint sends is the SQL that runs.
   const { DatabaseSync } = await import('node:sqlite');
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY, applied_at TEXT)');
-  sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', '082-msh-heroes.sql'), 'utf8'));
+  for (const f of ['082-msh-heroes.sql', '104-msh-heroes-version.sql']) {
+    sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', f), 'utf8'));
+  }
   const DB = {
     prepare: (sql) => {
       const st = sqlite.prepare(sql);
@@ -560,6 +562,18 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
     && (await call('GET', { query: `?id=${id}` })).body.hero.name === 'Test Hero');
   check('or delete it', (await call('DELETE', { who: 'bob@x.org', query: `?id=${id}` })).status === 404
     && (await call('GET', { query: `?id=${id}` })).status === 200);
+  // A transfer stores its new owner lower-cased, and Access sends the address
+  // however the person's sign-in spells it.
+  const theirs = (await call('POST', { who: 'friend@x.org', body: hero })).body.id;
+  const CAPS = 'Friend@X.org';
+  check('a hero stored under friend@x.org is listed for the header Friend@X.org',
+    (await call('GET', { who: CAPS })).body.heroes.map((h) => h.id).join() === theirs);
+  check('and read by its id', (await call('GET', { who: CAPS, query: `?id=${theirs}` })).body.hero?.id === theirs);
+  const capsMade = (await call('POST', { who: CAPS, body: hero })).body.id;
+  check('and a hero saved under that header is stored lower-cased',
+    sqlite.prepare('SELECT owner_email FROM msh_heroes WHERE id = ?').get(capsMade)?.owner_email === 'friend@x.org');
+  check('and both can be deleted under it', (await call('DELETE', { who: CAPS, query: `?id=${theirs}` })).status === 200
+    && (await call('DELETE', { who: CAPS, query: `?id=${capsMade}` })).status === 200);
   check('nobody signed in is a 401 for every method', (await Promise.all([
     call('GET', { who: null }), call('POST', { who: null, body: hero }), call('DELETE', { who: null, query: `?id=${id}` }),
   ])).every((r) => r.status === 401));
@@ -569,7 +583,7 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
   // The sheet: written fields are kept to the known ones and their lengths,
   // and a save from the generator (no sheet) leaves them alone.
   const sheet = { identity: 'Secret', base: 'x'.repeat(500), evil: 'dropped', health: 42, karma: 1.5, notes: '' };
-  await call('POST', { body: { ...hero, id, sheet } });
+  await call('POST', { body: { ...hero, id, sheet, version: 0 } });
   let got = (await call('GET', { query: `?id=${id}` })).body.hero;
   check('the sheet keeps its known fields, cut to length', got.sheet.identity === 'Secret'
     && got.sheet.base.length === lib.SHEET_FIELDS.base && !('evil' in got.sheet) && !('notes' in got.sheet), JSON.stringify(got.sheet).slice(0, 200));
@@ -688,7 +702,7 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
 }
 
 // A D1 stand-in over node:sqlite for the campaign endpoints: built from the
-// migrations a database has by now (082, 086), with foreign keys on as D1 has
+// migrations a database has by now (082, 086, 104), with foreign keys on as D1 has
 // them, and a batch that is one transaction as D1's is. `media` is an R2
 // stand-in that remembers every key written, and `call` runs a route's
 // handler the way Pages would, with the caller's Access email.
@@ -697,7 +711,7 @@ async function marvelStandIn() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
   sqlite.exec('CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY, applied_at TEXT)');
-  for (const f of ['082-msh-heroes.sql', '086-msh-campaigns.sql']) {
+  for (const f of ['082-msh-heroes.sql', '086-msh-campaigns.sql', '104-msh-heroes-version.sql']) {
     sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', f), 'utf8'));
   }
   const statement = (sql, args) => {
@@ -859,9 +873,103 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
     && (await call(R.npcs, 'GET', { params: p1 })).body.npcs.length === 1);
   check('a player cannot roll one', (await call(R.generate, 'POST', { who: 'ann@x.org', params: p1, body: { name: 'X' } })).status === 403);
   check('a count past the table\'s highest maximum is refused', (await call(R.generate, 'POST', { params: p1, body: { name: 'X', powers: 19 } })).status === 400);
+
+  // Someone signed in with no hero here (bob's is in Friday) may see that the
+  // campaign exists, so they can join it: no NPC sheets, and nobody's email.
+  await call(R.npcs, 'PATCH', { params: p1, query: `?id=${npc.body.npc.id}`, body: { hidden: false } });
+  const outNpcs = await call(R.npcs, 'GET', { who: 'bob@x.org', params: p1 });
+  check('a non-member is refused the NPC sheets, even a shown one', outNpcs.status === 403 && !outNpcs.body.npcs, JSON.stringify(outNpcs).slice(0, 160));
+  check('a player in the campaign and its GM still get a shown one',
+    (await call(R.npcs, 'GET', { who: 'ann@x.org', params: p1 })).body.npcs?.length === 1
+    && (await call(R.npcs, 'GET', { params: p1 })).body.npcs?.length === 1);
+  check('a member whose sign-in header is in capitals is still a member',
+    (await call(R.npcs, 'GET', { who: 'ANN@X.ORG', params: p1 })).body.npcs?.length === 1);
+  check('and a GM whose header is in capitals is still the GM',
+    (await call(R.one, 'GET', { who: 'GM@X.ORG', params: p1 })).body.is_gm === true);
+  const outView = await call(R.one, 'GET', { who: 'bob@x.org', params: p1 });
+  check('a non-member\'s campaign read carries no gm_email, no owner_email and no address at all',
+    outView.status === 200 && !/gm_email|owner_email|@x\.org/.test(JSON.stringify(outView.body)), JSON.stringify(outView.body));
+  const oc = outView.body.campaign, oh = outView.body.heroes;
+  check('but keeps what joining needs: the campaign, and each hero\'s id and name without a sheet',
+    oc?.id === one.id && oc.name === 'Tuesday' && 'description' in oc && oc.open === 1 && !('gm_notes' in oc) && outView.body.is_gm === false
+    && oh.length === 1 && oh[0].id === 'hero-ann-0001' && oh[0].name === 'Hero hero-ann-0001' && !oh[0].snapshot && !oh[0].sheet, JSON.stringify(outView.body));
+  for (const who of ['ann@x.org', 'gm@x.org']) {
+    const v = (await call(R.one, 'GET', { who, params: p1 })).body;
+    check(`${who}, a member, still reads the GM's and the players' emails`, v.campaign.gm_email === 'gm@x.org' && v.heroes[0].owner_email === 'ann@x.org');
+  }
+  for (const who of ['bob@x.org', 'ann@x.org', 'gm@x.org']) {
+    const { campaigns } = (await call(R.list, 'GET', { who })).body;
+    const c = campaigns.find((x) => x.id === one.id);
+    check(`the list gives ${who} no gm_email on any campaign, and keeps is_gm, hero_count and my_heroes`,
+      campaigns.length === 2 && !/gm_email|@x\.org/.test(JSON.stringify(campaigns))
+      && c.is_gm === (who === 'gm@x.org') && c.hero_count === 1 && c.my_heroes.length === (who === 'ann@x.org' ? 1 : 0), JSON.stringify(campaigns));
+  }
   check('deleting the campaign leaves every hero where it was',
     (await call(R.one, 'DELETE', { params: p1 })).status === 200 && sqlite.prepare('SELECT count(*) AS n FROM msh_heroes').get().n === 2
       && sqlite.prepare('SELECT count(*) AS n FROM msh_hero_events').get().n === 0);
+}
+
+section('A stale sheet save: refused with a 409, so it cannot undo what the GM changed');
+
+{
+  const { sqlite, route, call } = await marvelStandIn();
+  const R = {
+    list: await route('campaigns.js'),
+    link: await route('campaigns/[id]/heroes.js'),
+    hero: await route('campaigns/[id]/heroes/[heroId].js'),
+    events: await route('campaigns/[id]/events.js'),
+    heroes: await route('heroes.js'),
+  };
+  const id = 'hero-ann-0001', who = 'ann@x.org';
+  const abilities = Object.fromEntries(['fighting', 'agility', 'strength', 'endurance', 'reason', 'intuition', 'psyche', 'resources', 'popularity']
+    .map((k) => [k, { number: 20 }]));
+  sqlite.prepare(`INSERT INTO msh_heroes (id, owner_email, name, build, snapshot, sheet) VALUES (?, ?, 'Ann', '{"seeds":{}}', ?, ?)`)
+    .run(id, who, JSON.stringify({ abilities, powers: [], health: 80, karma: 30 }), '{"health":80,"notes":"mine"}');
+  const camp = (await call(R.list, 'POST', { body: { name: 'Tuesday' } })).body.campaign;
+  await call(R.link, 'POST', { who, params: { id: String(camp.id) }, body: { hero_id: id } });
+  const gm = (body) => call(R.hero, 'PATCH', { params: { id: String(camp.id), heroId: id }, body });
+  const open = async () => (await call(R.heroes, 'GET', { who, query: `?id=${id}` })).body.hero;
+  // What the page's Save sends: the hero as it was read, and its sheet.
+  const save = (h, sheet = h.sheet, as = who) => call(R.heroes, 'POST', { who: as,
+    body: { id: h.id, name: h.name, build: h.build, snapshot: h.snapshot, version: h.version, sheet } });
+  const stored = () => { const r = sqlite.prepare('SELECT name, sheet, version FROM msh_heroes WHERE id = ?').get(id); return { ...r, sheet: JSON.parse(r.sheet) }; };
+
+  const opened = await open();
+  await gm({ health: -10 });
+  const stale = await save(opened, { ...opened.sheet, notes: 'typed' });
+  check('a sheet read before the GM took 10 Health is refused with a 409', stale.status === 409, JSON.stringify(stale));
+  check('and the stored Health is still the GM\'s, with nothing else written', stored().sheet.health === 70 && stored().sheet.notes === 'mine', JSON.stringify(stored()));
+  check('the refusal says what happened and what to do', /changed since/.test(stale.body.error || '') && /[Rr]eload/.test(stale.body.error || ''), JSON.stringify(stale.body));
+
+  const fresh = await open();
+  const ok = await save(fresh, { ...fresh.sheet, notes: 'typed' });
+  check('the same save made from a fresh read is a 200, and keeps both', ok.status === 200
+    && stored().sheet.health === 70 && stored().sheet.notes === 'typed', JSON.stringify(ok));
+  check('its answer carries the new version', Number.isInteger(ok.body.version) && ok.body.version === stored().version, JSON.stringify(ok.body));
+  const again = await save({ ...fresh, version: ok.body.version }, { ...fresh.sheet, notes: 'typed twice' });
+  check('so the page can save again without reading the hero back', again.status === 200 && stored().sheet.notes === 'typed twice', JSON.stringify(again));
+
+  await gm({ health: -5 });
+  await gm({ health: -5 });
+  check('two GM changes in a row both land', stored().sheet.health === 60, JSON.stringify(stored()));
+
+  // Undo is a GM write too, so it makes an open sheet stale as the change did.
+  const beforeUndo = await open();
+  const last = (await call(R.events, 'GET', { params: { id: String(camp.id) } })).body.events.sort((a, b) => b.id - a.id)[0];
+  await call(R.events, 'POST', { params: { id: String(camp.id) }, body: { undo: last.id } });
+  check('a sheet read before the GM\'s undo is refused as well', (await save(beforeUndo)).status === 409 && stored().sheet.health === 65, JSON.stringify(stored()));
+
+  const now = await open();
+  const gen = await call(R.heroes, 'POST', { who, body: { id, name: 'Renamed', build: now.build, snapshot: now.snapshot } });
+  check('a generator save sends no sheet and no version, and is still a 200 that keeps the sheet', gen.status === 200
+    && stored().name === 'Renamed' && stored().sheet.health === 65, JSON.stringify(gen));
+  check('and it makes a sheet opened before it stale', (await save(now)).status === 409 && stored().name === 'Renamed');
+
+  const current = await open();
+  for (const [label, version] of [['no version', undefined], ['a version that is text', String(current.version)], ['a null version', null]]) {
+    check(`a save that carries a sheet and ${label} is refused with a 409`, (await save({ ...current, version })).status === 409);
+  }
+  check('someone else\'s hero is still a 404, not a 409 that says it exists', (await save(current, current.sheet, 'bob@x.org')).status === 404);
 }
 
 section('Transfer to a player: only the owner or the GM, only to someone who can sign in, and the notes stay behind');
@@ -908,6 +1016,8 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
   check('the owner moves their hero: the recipient owns it now', moved.status === 200 && after.owner_email === 'bob@x.org', JSON.stringify(moved));
   check('its notes are cleared and the rest of its sheet is kept',
     sheet.notes === undefined && sheet.background === 'from Queens' && sheet.karma === 12, after.sheet);
+  check('its version goes up, so a sheet opened before the move is stale',
+    sqlite.prepare("SELECT version FROM msh_heroes WHERE id = 'hero-ann-0001'").get().version === 1);
   check('and updated_at moves', after.updated_at > '2020-01-01 00:00:00', after.updated_at);
   check('its campaign link stays', !!sqlite.prepare('SELECT 1 FROM msh_campaign_heroes WHERE hero_id = ? AND campaign_id = ?').get('hero-ann-0001', camp.id));
   check('it leaves the giver\'s list and is in the recipient\'s',
@@ -953,7 +1063,7 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
   const { makeBookNpc, NPC_BOOK_DATA } = await import(new URL('../js/npc-book.js', import.meta.url));
   const fromBook = makeBookNpc(Object.fromEntries(NPC_BOOK_DATA.map((n) => [n, load(`${n}.json`)])))({ character: 'nightcrawler' });
   const saved = await call(R.heroes, 'POST', { who: 'ann@x.org', body: { id: newId, name: 'Thug', build: JSON.parse(book),
-    snapshot: fromBook.snapshot, sheet: { notes: 'mine now' } } });
+    snapshot: fromBook.snapshot, sheet: { notes: 'mine now' }, version: 0 } });
   check('the new owner can save the sheet of a hero that came from the book', saved.status === 200
     && JSON.parse(heroRow(newId).build).mode === 'book' && JSON.parse(heroRow(newId).sheet).notes === 'mine now', JSON.stringify(saved));
 }
@@ -4102,6 +4212,7 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
   const { sqlite, env, media, route, call } = await marvelStandIn();
   const R = {
     list: await route('campaigns.js'),
+    one: await route('campaigns/[id].js'),
     link: await route('campaigns/[id]/heroes.js'),
     journal: await route('journal.js'),
     entry: await route('journal/[entryId].js'),
@@ -4147,8 +4258,17 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
   await call(R.entry, 'PATCH', { who: 'ann@x.org', params: { entryId: String(n1.body.entry.id) }, body: { body: 'We cornered @O\'Brien alone.' } });
   check('an edit that takes a name out stops listing the note under them',
     (await call(R.person, 'GET', { params: { ...p, npcId: String(king) } })).body.mentions.length === 1);
+  // One answer for "not yours" and "not there", so probing ids tells nothing.
+  const notHers = { who: 'ann@x.org', params: { entryId: String(n2.body.entry.id) } };
+  const missing = { who: 'ann@x.org', params: { entryId: '999999' } };
+  for (const [method, extra] of [['PATCH', { body: { body: 'rewritten' } }], ['DELETE', {}]]) {
+    const real = await call(R.entry, method, { ...notHers, ...extra });
+    const none = await call(R.entry, method, { ...missing, ...extra });
+    check(`a ${method} of someone else's note gets the same 404 a missing id gets`,
+      none.status === 404 && JSON.stringify(real) === JSON.stringify(none), JSON.stringify({ real, none }));
+  }
   check('a note is changed only by its author or the GM',
-    (await call(R.entry, 'DELETE', { who: 'ann@x.org', params: { entryId: String(n2.body.entry.id) } })).status === 403
+    sqlite.prepare('SELECT body FROM msh_journal_entries WHERE id = ?').get(n2.body.entry.id)?.body === '@Kingpin\'s men took the crate.'
       && (await call(R.entry, 'DELETE', { params: { entryId: String(n2.body.entry.id) } })).status === 200);
   const hit = await call(R.search, 'GET', { who: 'ann@x.org', params: p, query: '?q=' + encodeURIComponent('o\'bri') });
   check('search takes an apostrophe as a word break, and marks the match with \\u0001 and \\u0002, never markup',
@@ -4194,6 +4314,45 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
       && (await call(R.image, 'GET', { who: 'ann@x.org', params: ip })).status === 200, JSON.stringify(shown));
   check('deleting the page deletes its pictures from R2', (await call(R.page, 'DELETE', { params: { ...p, entryId: String(pg.id) } })).status === 200
     && ![...media.objects.keys()].some((k) => k.startsWith('msh/campaign/')));
+
+  // Row first, pictures after: a row left behind by a failed delete must still
+  // have its pictures. Each stored key's delete looks for the rows, then fails,
+  // which must change neither the answer nor the outcome.
+  {
+    const c2 = (await call(R.list, 'POST', { body: { name: 'Doomed' } })).body.campaign;
+    const p2 = { id: String(c2.id) };
+    const person = async (name) => {
+      const id = (await call(R.people, 'POST', { params: p2, body: { name } })).body.npc.id;
+      await call(R.portrait, 'POST', { params: { ...p2, npcId: String(id) }, type: 'image/png', raw: png });
+      return id;
+    };
+    const page = async (title) => {
+      const id = (await call(R.pages, 'POST', { params: p2, body: { title, kind: 'place' } })).body.entry.id;
+      for (const n of [1, 2]) await call(R.upload, 'POST', { params: { ...p2, entryId: String(id) }, query: `?caption=${n}`, type: 'image/png', raw: png });
+      return id;
+    };
+    const count = (table, col, id) => sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ?`).get(id).n;
+    const drops = async (rowsLeft, mod, params) => {
+      const original = media.delete;
+      const seen = [];
+      media.delete = async () => { seen.push(rowsLeft()); throw new Error('R2 is down'); };
+      try { return { ...(await call(mod, 'DELETE', { params })), seen }; } finally { media.delete = original; }
+    };
+    const npcGone = await person('Turk');
+    const d1 = await drops(() => count('msh_npcs', 'id', npcGone), R.person, { ...p2, npcId: String(npcGone) });
+    check('deleting a dossier removes its row before its portrait', d1.status === 200 && d1.seen.join() === '0', JSON.stringify(d1));
+    const pageGone = await page('Pier');
+    const d2 = await drops(() => count('msh_campaign_entries', 'id', pageGone) + count('msh_campaign_images', 'entry_id', pageGone),
+      R.page, { ...p2, entryId: String(pageGone) });
+    check('deleting a page removes its rows before its pictures, and counts them',
+      d2.status === 200 && d2.body.images_deleted === 2 && d2.seen.join() === '0,0', JSON.stringify(d2));
+    await person('Grotto');
+    await page('Warehouse');
+    const d3 = await drops(() => count('msh_campaigns', 'id', c2.id) + count('msh_campaign_images', 'campaign_id', c2.id) + count('msh_npcs', 'campaign_id', c2.id),
+      R.one, p2);
+    check('deleting a campaign removes its rows before its pictures, and counts them',
+      d3.status === 200 && d3.body.objects_deleted === 3 && d3.seen.join() === '0,0,0', JSON.stringify(d3));
+  }
 
   // Nate, 2026-09-28: Ask yes, the sweep no.
   check('the sweep answers 501 and says so', (await call(R.sweep, 'POST', { params: p })).status === 501);

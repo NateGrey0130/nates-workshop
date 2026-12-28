@@ -6,7 +6,8 @@
 //             sheet (msh_npc_sheets in this campaign) or unlinks it with null:
 //             GM only. A rename onto a name already in People is a 409.
 //   DELETE -> any member. Its mentions cascade; the notes are untouched, since
-//             the @ in the text is just text. The portrait goes from R2 too.
+//             the @ in the text is just text. The portrait goes from R2
+//             after the row, so a failed delete never leaves a row without it.
 
 import { requireMember, json, readJson, dropObject } from '../../../_lib/campaigns.js';
 import { STATUSES, trim, serialiseAliases, dossierFor } from '../../../_lib/notes.js';
@@ -73,7 +74,7 @@ export async function onRequestDelete({ request, env, params }) {
   const db = env.DB_MARVEL;
   const npc = await found(db, g.campaign.id, params.npcId);
   if (!npc) return json({ error: 'Not in People' }, 404);
-  await dropObject(env, npc.portrait_key);
   await db.prepare('DELETE FROM msh_npcs WHERE id = ?').bind(npc.id).run();
+  await dropObject(env, npc.portrait_key);
   return json({ ok: true });
 }

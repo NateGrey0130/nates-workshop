@@ -21,8 +21,9 @@ sheets). Built one phase per PR; the plan's phases are:
 
 - **`js/city-engine.js`** is a pure module with a seeded generator: the same
   seed and settings always give the same city. Each section is seeded on its
-  own, so more NPCs changes the NPCs and nothing else, and a one-entry reroll
-  reseeds that entry alone.
+  own, so more NPCs changes the NPCs and only what is drawn from them: who owns
+  each shop, and who a rumour names. A one-entry reroll reseeds that entry
+  alone.
 - **`js/city-tables-pf.js`** is every line the Palladium Fantasy city is built
   from - 40 or more lines in each table of lines (the shop adjectives are 30-odd
   single words, and walls and shop kinds are shorter lists), all written for
@@ -48,8 +49,8 @@ sheets). Built one phase per PR; the plan's phases are:
   are among those NPCs - with fewer NPCs than shops, one person owns two.
 - **The racial breakdown** is chosen from the setting's published R.C.C.s (the
   classes request leaves retired ones out by `deleted_at`) and must total 100%.
-  A race at 20% or more gets its own quarter, and some quirks and shops only
-  appear when their race is in the city. *At least one NPC of every listed race*
+  A race at 20% or more gets its own quarter, except humans, who never do, and
+  some quirks and shops only appear when their race is in the city. *At least one NPC of every listed race*
   is on by default.
 - **Refuse, never pad.** A table line whose `{slot}` the city cannot fill is
   skipped, and a name source that runs out leaves the entry unnamed and says so,

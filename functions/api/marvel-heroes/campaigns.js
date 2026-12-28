@@ -6,8 +6,9 @@
 //                                            heroes linked to it
 //   POST { name, description? }           -> create one; the caller is its GM
 //
-// gm_notes never appears in the list, even for the GM: the campaign's own GET
-// carries it, and only to them.
+// gm_notes and gm_email never appear in the list, even for the GM: any signed-in
+// friend reads it. The campaign's own GET carries gm_notes to the GM, and
+// gm_email to its members.
 
 import { owner, json, readJson, parseCampaign } from './_lib/campaigns.js';
 
@@ -26,8 +27,8 @@ export async function onRequestGet({ request, env }) {
   const { results: mine } = await db.prepare(`
     SELECT ch.campaign_id, h.id, h.name FROM msh_campaign_heroes ch JOIN msh_heroes h ON h.id = ch.hero_id
     WHERE h.owner_email = ? ORDER BY h.name`).bind(email).all();
-  const campaigns = results.map((c) => ({
-    ...c, is_gm: c.gm_email === email,
+  const campaigns = results.map(({ gm_email: gmEmail, ...c }) => ({
+    ...c, is_gm: gmEmail === email,
     my_heroes: mine.filter((m) => m.campaign_id === c.id).map((m) => ({ id: m.id, name: m.name })),
   }));
   return json({ campaigns });

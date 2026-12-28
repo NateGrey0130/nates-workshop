@@ -1495,7 +1495,10 @@ function raceBriefing() {
     ...Object.entries(b.attributes || {}).map(([k, v]) => tag(k, plus(v))),
     ...Object.entries(b.pools || {}).map(([k, v]) => tag(POOL_LABELS_SHORT[k] || k, plus(v))),
     ...Object.entries(b.combat || {}).map(([k, v]) => tag(k.replace(/_/g, ' '), plus(v))),
-    ...Object.entries(b.saves || {}).map(([k, v]) => tag('save vs ' + k.replace(/_/g, ' '), plus(v))),
+    ...Object.entries(b.saves || {}).filter(([k]) => k !== 'other')
+      .map(([k, v]) => tag('save vs ' + k.replace(/_/g, ' '), plus(v))),
+    // saves.other is a list of { label, bonus }, and the label carries its own "vs".
+    ...(b.saves?.other || []).map((o) => tag(o.label, plus(o.bonus))),
   ].join(' ');
 
   // Named skills only. A choice-group has no name to print here, and it is
