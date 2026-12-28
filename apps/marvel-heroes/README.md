@@ -272,7 +272,7 @@ be re-run alone and replaces only its own.
 
 The generator's **Save hero** writes the hero to D1, and **My heroes** lists
 them, opens each on a sheet laid out after the Judge's Book character sheet, and
-prints it. Migration `082`.
+prints it. Migration `082`, and `104` for `version`.
 
 | column | what |
 |---|---|
@@ -282,6 +282,7 @@ prints it. Migration `082`.
 | `build` | JSON: the generator's seeds and picks, so the hero reopens in the generator exactly as it was made - or, for a Point Buy hero, `{ mode: 'pointbuy', pb }` with what was bought, which reopens it on that tab |
 | `snapshot` | JSON: what that built, resolved to names and numbers at save time. **The sheet draws only from this**, so a later correction to a table here cannot quietly change a saved hero |
 | `sheet` | JSON: what the player writes on the sheet - identity lines, background, notes - and the numbers tracked in play (Health and Karma now, Karma pool, Advancement fund) |
+| `version` | a whole number, 0 on a new hero, meant to count the writes to the row so that a save made from an old copy can be told from a fresh one. `updated_at` cannot do that: it is one second fine, and the GM's change to a play number does not set it. **Nothing reads or raises it yet**, so every hero is at 0 |
 
 `/api/marvel-heroes/heroes` is GET (a list, or one hero by `?id=`), POST (no
 id saves a new hero; an id updates one the caller owns, and anything else is a

@@ -39,13 +39,18 @@ CREATE TABLE IF NOT EXISTS msh_heroes (
   snapshot TEXT NOT NULL,                -- JSON: what that built, resolved at save time
   sheet TEXT NOT NULL DEFAULT '{}',      -- JSON: what the player wrote on the sheet
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  version INTEGER NOT NULL DEFAULT 0     -- a counter for telling a stale save from a fresh one (migration 104)
 );
 CREATE INDEX IF NOT EXISTS idx_msh_heroes_owner ON msh_heroes (owner_email, updated_at);
 
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '082-msh-heroes.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'msh_heroes');
+
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '104-msh-heroes-version.sql'
+WHERE EXISTS (SELECT 1 FROM pragma_table_info('msh_heroes') WHERE name = 'version');
 
 -- Marvel Heroes: the prose of the sourcebooks' character entries (MA1 first),
 -- one row per power, section or member of an entry. Like msh_power_text its
