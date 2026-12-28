@@ -256,6 +256,30 @@ check('invalid file rejected', !bad.ok && bad.errors.some((e) => e.includes('id'
 const noFm = parseClassMarkdown('# just markdown, no frontmatter');
 check('missing frontmatter rejected', !noFm.ok);
 
+// A line at an indent no open block has. The block parser stops there, and the
+// rest of the frontmatter used to be dropped without a word: the class came
+// back `ok` with half its keys.
+{
+  const yamlError = (text) => {
+    try { return 'parsed as ' + JSON.stringify(parseYaml(text)); } catch (e) { return e.message; }
+  };
+  const refuses = (label, text, line) => {
+    const got = yamlError(text);
+    check(label, !got.startsWith('parsed as') && got.includes(`"${line}"`), got);
+  };
+  refuses('a line indented past its map is refused, and named', 'a: 1\n b: 2\nc: 3', 'b: 2');
+  refuses('a dedent to a level no open block has is refused', 'a:\n    b:\n        c: 1\n      d: 2\ne: 3', 'd: 2');
+  refuses('a stray indent inside a list item is refused', 'a:\n  - x: 1\n     y: 2\n    z: 3\nb: 4', 'y: 2');
+
+  const head = ['id: stray-indent', 'name: Stray Indent', 'system: rifts', 'source_book: Test', 'category: occ', 'hp_base: "1d6"'];
+  const asClass = (lines) => parseClassMarkdown(`---\n${lines.join('\n')}\n---\nbody`);
+  const straight = asClass(head);
+  check('the control for the stray-indent class parses', straight.ok, JSON.stringify(straight.errors));
+  const stray = asClass(head.map((l) => (l.startsWith('hp_base') ? ' ' + l : l)));
+  check('a class with one top-level line indented by a space is refused, and the line named',
+    !stray.ok && stray.errors.some((e) => e.includes('hp_base: "1d6"')), JSON.stringify(stray.errors));
+}
+
 // ---------- 1a. Every browser script parses ----------
 // Cheap, and it would have caught a real one: a prompt string written with real
 // newlines inside single quotes shipped a SyntaxError in import.js, which meant
