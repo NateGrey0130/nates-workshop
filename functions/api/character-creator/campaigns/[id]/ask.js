@@ -11,7 +11,7 @@
 // embeddings would add a store, a backfill and a re-embed-on-edit path for a
 // retrieval problem that is not yet hard.
 
-import { json, readJson, requireCampaign } from '../../_lib/auth.js';
+import { json, readJson, requireCampaign, hiddenNotes } from '../../_lib/auth.js';
 import { gearJoin } from '../../_lib/catalog-redirects.js';
 import { validateClaudeRequest, callAnthropic, recordUsage, refuseOverCallLimit, DEFAULT_MODEL }
   from '../../../_lib/claude-client.js';
@@ -49,17 +49,18 @@ export async function onRequestPost({ request, env, params }) {
 
   // Ranked matches when the question has searchable words in it, and the most
   // recent entries when it does not — "what happened last time?" retrieves
-  // nothing by keyword and is exactly the question people ask.
+  // nothing by keyword and is exactly the question people ask. Either way a
+  // player's question is answered without the notes filed under an NPC.
   const entries = match
     ? (await env.DB.prepare(
         `SELECT j.id, j.title, j.body, j.author_email, j.session_date, j.created_at
          FROM journal_fts JOIN journal_entries j ON j.id = journal_fts.rowid
-         WHERE j.campaign_id = ? AND journal_fts MATCH ?
+         WHERE j.campaign_id = ? AND journal_fts MATCH ?${hiddenNotes(guard.access.isGm, 'j')}
          ORDER BY bm25(journal_fts) LIMIT ?`
       ).bind(params.id, match, MAX_ENTRIES).all()).results
     : (await env.DB.prepare(
         `SELECT id, title, body, author_email, session_date, created_at
-         FROM journal_entries WHERE campaign_id = ?
+         FROM journal_entries WHERE campaign_id = ?${hiddenNotes(guard.access.isGm, 'journal_entries')}
          ORDER BY created_at DESC, id DESC LIMIT ?`
       ).bind(params.id, MAX_ENTRIES).all()).results;
 

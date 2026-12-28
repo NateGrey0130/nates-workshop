@@ -1,6 +1,7 @@
 // GET  /api/character-creator/journal?campaign_id=&character_id= — newest first.
 //      character_id omitted = all entries for the campaign (NULL character_id
-//      rows are campaign-level). MEMBERS ONLY.
+//      rows are campaign-level). MEMBERS ONLY, and an entry filed under an NPC
+//      is the G.M.'s alone (hiddenNotes in _lib/auth.js).
 // POST /api/character-creator/journal — character-level entries need owner/GM
 //      of that character; campaign-level entries (no character_id) need only
 //      MEMBERSHIP of the campaign, which is what "anyone at the table can write
@@ -13,7 +14,7 @@
 //
 // PATCH and DELETE for a single entry live in journal/[entryId].js.
 
-import { getUserEmail, unauthorized, json, forbidden, characterAccess, campaignAccess, readJson, tooLong, TEXT_MAX } from './_lib/auth.js';
+import { getUserEmail, unauthorized, json, forbidden, characterAccess, campaignAccess, hiddenNotes, readJson, tooLong, TEXT_MAX } from './_lib/auth.js';
 import { paging, pagedQuery, pageBody } from './_lib/paging.js';
 import { parseMentions, resolveMentions } from './_lib/mentions.js';
 
@@ -50,6 +51,7 @@ export async function onRequestGet({ request, env }) {
     where = 'campaign_id = ?';
     binds = [campaignId];
   }
+  where += hiddenNotes(access.isGm, 'journal_entries');
 
   const page = await pagedQuery(env, {
     countSql: `SELECT count(*) AS n FROM journal_entries WHERE ${where}`,

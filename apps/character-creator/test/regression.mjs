@@ -4315,6 +4315,58 @@ check('and none of them with ?mine=1',
       && h.pc[0].claimed_by_character_id === readerId && !('claimed_hidden' in h.pc[0])),
     claimant(asPlayer));
 
+  // A note filed under an NPC is the G.M.'s alone (Nate, 2026-12-28): its body,
+  // its id and the NPC's id reach no player, by any read of the journal, and no
+  // total counts it. The controls are a player character's note and one filed
+  // under nobody, which everyone still reads. All three name one dossier and
+  // carry one rare word, so every read below has the same three to choose from.
+  const noteFor = (title, characterId) => api('POST', '/journal', {
+    ...(characterId ? { character_id: characterId } : { campaign_id: campaignId }),
+    title, body: `@Quillon spoke of the zyzzogeton. ${title}.`,
+  });
+  const filed = [await noteFor('Villain note', npcId), await noteFor('Reader note', readerId),
+    await noteFor('Table note', null)];
+  const quillonId = filed[0].body.mentioned?.[0];
+  check('the G.M. files one note under the NPC, one under a player character and one under nobody',
+    filed.every((r) => r.status === 201) && !!quillonId, JSON.stringify(filed.map((r) => r.body)).slice(0, 400));
+  const NOTE_READS = [
+    ['the journal list', `/journal?campaign_id=${campaignId}&limit=500`, 'entries', 'Reader note|Table note|Villain note'],
+    ['the journal list asked for the NPC by id', `/journal?campaign_id=${campaignId}&character_id=${npcId}`, 'entries', 'Villain note'],
+    ['that list with the campaign\'s own notes', `/journal?campaign_id=${campaignId}&character_id=${npcId}&include_campaign=1&limit=500`, 'entries', 'Table note|Villain note'],
+    ['search', `/campaigns/${campaignId}/search?q=zyzzogeton`, 'entries', 'Reader note|Table note|Villain note'],
+    ['the dossier page', `/campaigns/${campaignId}/npcs/${quillonId}`, 'mentions', 'Reader note|Table note|Villain note'],
+  ];
+  const noteChecks = async (when) => {
+    for (const [name, path, key, all] of NOTE_READS) {
+      const [player, gm] = [await apiAs(PLAYER, 'GET', path), await api('GET', path)];
+      const titles = (r) => (r.body[key] || []).map((e) => e.title)
+        .filter((t) => / note$/.test(t || '')).sort().join('|');
+      check(`${name} hides the NPC's note from a player${when}`,
+        player.status === 200 && titles(player) === all.split('|').filter((t) => t !== 'Villain note').join('|')
+          && !JSON.stringify(player.body).includes('Villain note'),
+        `${player.status} ${titles(player)}`);
+      check(`and ${name} gives the G.M. every one${when}`, gm.status === 200 && titles(gm) === all,
+        `${gm.status} ${titles(gm)}`);
+      if (key === 'entries') {
+        check(`and the total beside ${name} leaves it out for the player only${when}`,
+          gm.body.total - player.body.total === 1, JSON.stringify({ gm: gm.body.total, player: player.body.total }));
+      }
+    }
+  };
+  await noteChecks('');
+  // Ask and the sweep hand the notes to a model, which nothing here may call,
+  // so their half is read from the source: every statement that reads a note's
+  // body carries the filter the reads above are proved on.
+  for (const [file, reads] of [['ask.js', 2], ['npcs/sweep.js', 2]]) {
+    const src = readFileSync(join(appDir, '..', '..', 'functions', 'api', 'character-creator',
+      'campaigns', '[id]', ...file.split('/')), 'utf8');
+    const statements = (src.match(/`[^`]*\b(?:FROM|JOIN)\s+journal_entries\b[^`]*`/g) || [])
+      .filter((t) => !/SELECT id FROM journal_entries/.test(t));  // the accept path: ids only
+    check(`every note ${file} reads for the model is filtered the same way`,
+      statements.length === reads && statements.every((t) => /\$\{hiddenNotes\(guard\.access\.isGm, '\w+'\)\}/.test(t)),
+      `${statements.length} statements, ${statements.filter((t) => t.includes('hiddenNotes(')).length} filtered`);
+  }
+
   const removed = await api('DELETE', `/characters/${npcId}`);
   check('its G.M. can delete it', removed.status === 200 || removed.status === 204, removed.status);
 
@@ -4323,6 +4375,7 @@ check('and none of them with ?mine=1',
   const afterDelete = await historyAs(PLAYER);
   check('and the stash history hides it from a player after that as well',
     hidesNpc(afterDelete), claimant(afterDelete));
+  await noteChecks(', the NPC deleted');
   await api('DELETE', `/characters/${readerId}`);
 }
 

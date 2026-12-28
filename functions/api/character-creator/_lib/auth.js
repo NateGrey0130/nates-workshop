@@ -108,6 +108,19 @@ export function isHiddenNpc(kind, gmEmail, email) {
   return kind === 'npc' && email !== gmEmail;
 }
 
+// The same rule for what is WRITTEN ABOUT an NPC: a journal entry filed under one
+// is the G.M.'s alone (Nate, 2026-12-28). This is the clause every read
+// that lists notes, or hands them to a model, adds after its own WHERE terms.
+// It is empty for the G.M.
+// `table` is the name or alias the query gives journal_entries. It asks the kind
+// and nothing else, so a deleted NPC's notes stay hidden (migration 091 leaves
+// both the row and the note). A note that only names somebody by @Name is not
+// filed under them, and is not hidden.
+export function hiddenNotes(isGm, table) {
+  return isGm ? '' : ` AND NOT EXISTS (SELECT 1 FROM characters
+    WHERE characters.id = ${table}.character_id AND characters.kind = 'npc')`;
+}
+
 export async function characterAccess(env, characterId, email) {
   const row = await env.DB.prepare(
     `SELECT characters.id, characters.player_email, characters.campaign_id, characters.kind,
