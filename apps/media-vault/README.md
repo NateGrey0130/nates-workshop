@@ -28,8 +28,9 @@ apps/media-vault/
 │                         the undo window and "Fill blanks" came from it
 └── test/
     └── smoke.mjs         The merge planner, the duplicate scanner, the
-                          sanitizer, the ISBN input rules, and the claims
-                          this README makes
+                          sanitizer, the ISBN input rules, every handler
+                          called in-process, and the claims this README
+                          makes
 
 functions/api/media-vault/
 ├── _lib/common.js        Identity (Access email, dev@localhost fallback),

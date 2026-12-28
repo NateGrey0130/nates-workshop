@@ -1,6 +1,6 @@
 // MediaVault smoke test: the migration planner, the item sanitizer, the
 // structural guarantee that no endpoint can replace a whole library again,
-// the item, bulk and duplicates handlers called in-process on a D1 stand-in,
+// every handler called in-process on a D1 stand-in (lookup on a stubbed fetch),
 // and the claims this app's README makes — so none of them can quietly stop
 // being true.
 //
@@ -18,7 +18,7 @@ import {
   ITEM_FIELDS, ITEM_TYPES, ITEM_FORMATS, MAX_ITEMS, MAX_FIELD_LEN, sanitizeItem, rowToItem, UPSERT_SQL,
   normalizeIsbn, isIsbnShape, looksLikeIsbn, isbnCheckDigitValid,
 } from '../../../functions/api/media-vault/_lib/common.js';
-import { mergeKey, planMigration } from '../../../functions/api/media-vault/migrate.js';
+import { mergeKey, planMigration, onRequestPost as migratePost } from '../../../functions/api/media-vault/migrate.js';
 import {
   planDedupe, dupSurvivor, DUP_MERGE_FIELDS, DUP_BLOCKING_FIELDS,
 } from '../../../functions/api/media-vault/_lib/dedupe.js';
@@ -29,6 +29,11 @@ import { onRequestPost as bulkPost } from '../../../functions/api/media-vault/it
 import { onRequestPost as bulkUpdatePost } from '../../../functions/api/media-vault/items/bulk-update.js';
 import { onRequestPost as bulkDeletePost } from '../../../functions/api/media-vault/items/bulk-delete.js';
 import { onRequestGet as duplicatesGet } from '../../../functions/api/media-vault/duplicates.js';
+import {
+  onRequestGet as sharesGet, onRequestPost as sharesPost, onRequestDelete as sharesDelete,
+} from '../../../functions/api/media-vault/shares.js';
+import { onRequestGet as vaultGet } from '../../../functions/api/media-vault/vault.js';
+import { onRequestGet as lookupGet } from '../../../functions/api/media-vault/lookup.js';
 import { fakeD1 } from '../../filament-forge/test/fake-d1.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1318,7 +1323,7 @@ section('The duplicate scanner');
     readme.includes('never overwrites'));
 }
 
-// ---------- 8. The item, bulk and duplicates handlers, called in-process ----------
+// ---------- 8. The handlers, called in-process ----------
 // The structural checks in section 3 read SQL text, so they cannot see WHICH
 // email is bound. These can: every case runs the real handler as Ann, on a
 // database where Bob holds rows under the SAME item ids, and compares Bob's
@@ -1330,6 +1335,21 @@ const ANN = 'ann@x.org';
 const BOB = 'bob@x.org';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const idRange = (from, to) => Array.from({ length: to - from }, (_, i) => 'i' + (from + i));
+
+// Calls a handler the way Pages does: { request, env }, the identity a header.
+const callerOn = (env) => async (handler, { who = ANN, body, query = '' } = {}) => {
+  const headers = who ? { 'Cf-Access-Authenticated-User-Email': who } : {};
+  const init = body === undefined ? { headers }
+    : { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) };
+  const request = new Request('https://example.com/api/media-vault/' + query, init);
+  // A handler that throws is a red check, not the end of the run.
+  try {
+    const res = await handler({ request, env });
+    return { status: res.status, body: await res.json() };
+  } catch (err) {
+    return { status: 'threw', body: { error: String(err) } };
+  }
+};
 
 // A fresh database holding `annIds` for Ann and i0-i209 for Bob, written by SQL
 // so that no handler is trusted to set up the test of another.
@@ -1343,19 +1363,7 @@ const twoLibraries = (annIds) => {
   sqlite.exec('COMMIT');
   const rows = (email) => sqlite.prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at, item_id').all(email);
   const total = () => sqlite.prepare('SELECT count(*) AS n FROM media_items').get().n;
-  const call = async (handler, { who = ANN, body, query = '' } = {}) => {
-    const headers = who ? { 'Cf-Access-Authenticated-User-Email': who } : {};
-    const init = body === undefined ? { headers }
-      : { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) };
-    const request = new Request('https://example.com/api/media-vault/' + query, init);
-    // A handler that throws is a red check, not the end of the run.
-    try {
-      const res = await handler({ request, env: { DB_TOOLS: db } });
-      return { status: res.status, body: await res.json() };
-    } catch (err) {
-      return { status: 'threw', body: { error: String(err) } };
-    }
-  };
+  const call = callerOn({ DB_TOOLS: db });
   // Bob's rows are as seeded, and nobody but the two of them holds any.
   const bobBefore = JSON.stringify(rows(BOB));
   const bobUntouched = () => JSON.stringify(rows(BOB)) === bobBefore
@@ -1527,6 +1535,279 @@ section('The duplicates handler, called in-process');
     scan.status === 200 && scan.body.scanned === 3 && scan.body.removable === 1
     && same(scan.body.groups?.map((g) => [g.title, g.survivorId, g.loserIds]), [['Dune', 'i1', ['i2']]]), brief(scan));
   check('and writes nothing', same(lib.rows(ANN), annBefore) && same(lib.rows(BOB), bobBefore));
+}
+
+section('The sharing and vault handlers, called in-process');
+
+// Headers in mixed case on purpose: an owner is stored exactly as the header
+// gave it and a viewer lowercased, and only a header with capitals can tell a
+// bind that keeps to that from one that does not.
+const OWNER = 'Ann.Lee@X.org';
+const VIEWER = 'Bob@X.org';
+const VIEWER_STORED = 'bob@x.org';
+const CAT = 'cat@x.org';
+const DEE = 'dee@x.org';
+const CANDIDATES = `${OWNER}, ${VIEWER}, ${CAT}, ${DEE}`;
+
+// Four people, two libraries that matter, and a third under the owner's address
+// in lower case, which nobody was ever given.
+const shareWorld = ({ shares = [], candidates = CANDIDATES } = {}) => {
+  const { db, sqlite } = fakeD1();
+  const add = sqlite.prepare(
+    'INSERT INTO media_items (user_email, item_id, type, title, added_at) VALUES (?, ?, ?, ?, ?)');
+  add.run(OWNER, 'a2', 'movie', 'Ann second', 2);
+  add.run(OWNER, 'a1', 'movie', 'Ann first', 1);
+  add.run(VIEWER, 'a1', 'movie', 'Bob first', 1);
+  add.run(OWNER.toLowerCase(), 'a1', 'movie', 'Lower-case library', 1);
+  const grant = sqlite.prepare('INSERT INTO media_shares (owner_email, viewer_email, created_at) VALUES (?, ?, ?)');
+  shares.forEach(([owner, viewer], i) => grant.run(owner, viewer, i + 1));
+  const grants = () => sqlite.prepare('SELECT owner_email, viewer_email FROM media_shares ORDER BY owner_email, viewer_email')
+    .all().map((r) => [r.owner_email, r.viewer_email]);
+  const call = callerOn({ DB_TOOLS: db, MV_SHARE_CANDIDATES: candidates });
+  const readAs = (who, owner = OWNER) => call(vaultGet, { who, query: '?owner=' + encodeURIComponent(owner) });
+  return { sqlite, call, grants, readAs };
+};
+const refusedVault = (r) => r.status === 403 && same(Object.keys(r.body), ['error']);
+
+{
+  const calls = {
+    'GET shares': [sharesGet, {}],
+    'POST shares': [sharesPost, { body: { email: CAT } }],
+    'DELETE shares': [sharesDelete, { query: '?email=' + VIEWER_STORED }],
+    'GET vault': [vaultGet, { query: '?owner=' + encodeURIComponent(OWNER) }],
+    'POST migrate': [migratePost, { body: { items: [item({ id: 'new' })] } }],
+  };
+  for (const [name, [handler, req]] of Object.entries(calls)) {
+    const world = shareWorld({ shares: [[OWNER, VIEWER_STORED]] });
+    const items = () => world.sqlite.prepare('SELECT * FROM media_items ORDER BY user_email, item_id').all();
+    const itemsBefore = items();
+    const refused = await world.call(handler, { ...req, who: null });
+    check(`${name} without an identity is a 401 that returns and changes nothing`,
+      refused.status === 401 && same(Object.keys(refused.body), ['error'])
+      && same(world.grants(), [[OWNER, VIEWER_STORED]]) && same(items(), itemsBefore), brief(refused));
+
+    world.sqlite.exec('DROP TABLE media_shares; DROP TABLE media_items');
+    const broken = await world.call(handler, { ...req, who: OWNER });
+    check(`a database error in ${name} is a 500 with an error`,
+      broken.status === 500 && /^DB error: /.test(broken.body.error), brief(broken));
+  }
+}
+
+{
+  // One share, from before it exists to after it is withdrawn.
+  const world = shareWorld({ shares: [[OWNER, DEE]] });
+  const early = await world.readAs(VIEWER);
+  check('GET vault refuses a viewer before the owner shares', refusedVault(early), brief(early));
+
+  const shared = await world.call(sharesPost, { who: OWNER, body: { email: '  BOB@x.org ' } });
+  check('POST shares stores the owner as the header gave it and the viewer lowercased',
+    shared.status === 200 && shared.body.email === VIEWER_STORED
+    && same(world.grants(), [[OWNER, VIEWER_STORED], [OWNER, DEE]]), brief([shared, world.grants()]));
+  const twice = await world.call(sharesPost, { who: OWNER, body: { email: VIEWER_STORED } });
+  check('and sharing twice is one grant', twice.status === 200 && world.grants().length === 2, brief(twice));
+
+  const read = await world.readAs(VIEWER);
+  check('GET vault then gives a viewer whose header has capitals the owner’s items and no others, read-only',
+    read.status === 200 && read.body.owner === OWNER && read.body.can_write === false
+    && same(read.body.items?.map((i) => i.title), ['Ann first', 'Ann second']), brief(read));
+  const outsider = await world.readAs(CAT);
+  check('and still refuses somebody it was not shared with', refusedVault(outsider), brief(outsider));
+  const back = await world.readAs(OWNER, VIEWER);
+  check('and the share runs one way: the owner cannot read the viewer’s library', refusedVault(back), brief(back));
+  const lower = await world.readAs(VIEWER, OWNER.toLowerCase());
+  check('and the owner is matched exactly: the same address in lower case is another library',
+    refusedVault(lower), brief(lower));
+  const noOwner = await world.call(vaultGet, { who: VIEWER });
+  check('GET vault without an owner is a 400', noOwner.status === 400 && !noOwner.body.items, brief(noOwner));
+
+  const before = world.grants();
+  await world.call(sharesDelete, { who: VIEWER, query: '?email=' + DEE });
+  check('DELETE shares by a viewer cannot withdraw the owner’s share with somebody else',
+    same(world.grants(), before), brief(world.grants()));
+  const noEmail = await world.call(sharesDelete, { who: OWNER });
+  check('DELETE shares without an address is a 400 that withdraws nothing',
+    noEmail.status === 400 && same(world.grants(), before), brief(noEmail));
+
+  const gone = await world.call(sharesDelete, { who: OWNER, query: '?email=' + encodeURIComponent(VIEWER) });
+  check('DELETE shares by the owner withdraws that one share, whatever its letter case',
+    gone.status === 200 && same(world.grants(), [[OWNER, DEE]]), brief([gone, world.grants()]));
+  const late = await world.readAs(VIEWER);
+  check('and GET vault refuses the viewer again', refusedVault(late), brief(late));
+  const outsiderLate = await world.readAs(CAT);
+  check('and still refuses the outsider', refusedVault(outsiderLate), brief(outsiderLate));
+}
+
+{
+  const world = shareWorld({ shares: [[OWNER, VIEWER_STORED], [OWNER, DEE], [VIEWER, CAT]] });
+  const lists = async (who) => {
+    const r = await world.call(sharesGet, { who });
+    return [r.status, r.body.email, r.body.sharedByMe?.map((s) => s.email), r.body.sharedWithMe?.map((s) => s.email),
+      r.body.candidates, r.body.candidateCount];
+  };
+  const owner = await lists(OWNER);
+  check('GET shares lists what the owner gave, and offers only people not yet given it',
+    same(owner, [200, OWNER, [VIEWER_STORED, DEE], [], [CAT], 4]), brief(owner));
+  const viewer = await lists(VIEWER);
+  check('GET shares lists both directions for a person who has both',
+    same(viewer, [200, VIEWER, [CAT], [OWNER], [OWNER.toLowerCase(), DEE], 4]), brief(viewer));
+  const cat = await lists(CAT);
+  check('and shows a third person only the share made to them',
+    same(cat, [200, CAT, [], [VIEWER], [OWNER.toLowerCase(), VIEWER_STORED, DEE], 4]), brief(cat));
+}
+
+{
+  const world = shareWorld();
+  const refusals = {
+    'a body that is not JSON': ['{', /Invalid JSON/],
+    'something that is not an address': [{ email: 'bob' }, /Needs an email address/],
+    'the caller’s own address in another letter case': [{ email: 'ANN.LEE@x.org' }, /your own library/],
+    'an address that cannot sign in': [{ email: 'stranger@x.org' }, /cannot sign in/],
+  };
+  for (const [what, [body, says]] of Object.entries(refusals)) {
+    const r = await world.call(sharesPost, { who: OWNER, body });
+    check(`POST shares refuses ${what}, and stores nothing`,
+      r.status === 400 && says.test(r.body.error) && world.grants().length === 0, brief(r));
+  }
+  const blank = shareWorld({ candidates: null });
+  const closed = await blank.call(sharesPost, { who: OWNER, body: { email: CAT } });
+  check('POST shares refuses everybody when the candidate list is not configured',
+    closed.status === 400 && /not configured/.test(closed.body.error) && blank.grants().length === 0, brief(closed));
+
+  const many = Array.from({ length: 50 }, (_, i) => `v${i}@x.org`);
+  const full = shareWorld({ shares: many.map((v) => [OWNER, v]), candidates: [...many, CAT].join(' ') });
+  const over = await full.call(sharesPost, { who: OWNER, body: { email: CAT } });
+  check('POST shares refuses a 51st person', over.status === 400 && full.grants().length === 50, brief(over));
+  const held = await full.call(sharesPost, { who: OWNER, body: { email: 'v3@x.org' } });
+  check('but not one the owner already shares with', held.status === 200 && full.grants().length === 50, brief(held));
+}
+
+section('The migration handler, called in-process');
+
+{
+  const lib = twoLibraries(idRange(0, 3));
+  const annBefore = lib.rows(ANN);
+  const items = [
+    { ...item({ id: 'x1', title: 'ANN I0', type: 'movie' }) },            // held, in another letter case
+    { ...item({ id: 'x2', title: 'Ann i0', type: 'audiobook' }) },        // held title, another type
+    { ...item({ id: 'x3', title: 'Bob i5', type: 'movie' }), user_email: BOB }, // only Bob holds it
+    { ...item({ id: 'i1', title: 'New under a taken id', type: 'movie' }) },
+    { ...item({ id: 'x4', title: 'bob I5', type: 'movie' }) },            // repeats x3
+  ];
+  const moved = await lib.call(migratePost, { body: { items } });
+  const added = () => lib.rows(ANN).filter((r) => !annBefore.some((b) => b.item_id === r.item_id));
+  check('POST migrate inserts only the items whose title and type the caller does not hold',
+    moved.status === 200 && moved.body.imported === 3 && moved.body.skipped === 2
+    && same(added().map((r) => [r.title, r.type]).sort(),
+      [['Ann i0', 'audiobook'], ['Bob i5', 'movie'], ['New under a taken id', 'movie']]), brief([moved, added()]));
+  check('and leaves every row the caller held as it was',
+    same(lib.rows(ANN).filter((r) => annBefore.some((b) => b.item_id === r.item_id)), annBefore));
+  check('and writes under the caller’s email only', lib.bobUntouched());
+  const again = await lib.call(migratePost, { body: { items } });
+  check('and the same call again inserts nothing',
+    again.status === 200 && again.body.imported === 0 && again.body.skipped === 5 && lib.rows(ANN).length === 6, brief(again));
+
+  const before = lib.rows(ANN);
+  for (const [what, body] of Object.entries({
+    'one item the sanitizer refuses': { items: [item({ id: 'ok', title: 'Fine' }), { id: 'bad', title: '' }] },
+    'no items list': { items: 'all' },
+    'a body that is not JSON': '{',
+  })) {
+    const r = await lib.call(migratePost, { body });
+    check(`POST migrate with ${what} is a 400 that stores nothing`,
+      r.status === 400 && same(lib.rows(ANN), before), brief(r));
+  }
+
+  const full = twoLibraries(idRange(0, MAX_ITEMS));
+  const over = await full.call(migratePost, { body: { items: [item({ id: 'one-more' })] } });
+  check('POST migrate refuses to pass the library cap',
+    over.status === 400 && full.rows(ANN).length === MAX_ITEMS, brief(over));
+}
+
+section('The lookup handler, called in-process on a stubbed fetch');
+
+{
+  const KEY = 'made-up-key';
+  const ISBN = '043935806X';
+  const BOOK_URL = `https://openlibrary.org/api/books?bibkeys=ISBN:${ISBN}&format=json&jscmd=data`;
+  const COVER_URL = `https://openlibrary.org/search.json?isbn=${ISBN}&limit=1&fields=cover_i`;
+  const FOUND = {
+    title: 'A Book', authors: [{ name: 'One' }, { name: 'Two' }],
+    subjects: ['a', 'b', 'c', 'd'].map((name) => ({ name })), cover: { large: 'https://covers.example/L.jpg' },
+  };
+  const answer = (body, status = 200) => () => new Response(JSON.stringify(body), { status });
+  const realFetch = globalThis.fetch;
+  // `replies` are used in order, one a call. A call past the last one throws, so
+  // nothing here can reach the network.
+  const lookup = async (query, replies = [], { who = ANN, env = { TMDB_API_KEY: KEY } } = {}) => {
+    const urls = [];
+    globalThis.fetch = async (url) => {
+      const reply = replies[urls.length];
+      urls.push(String(url));
+      if (!reply) throw new Error('no canned answer');
+      return reply();
+    };
+    try {
+      return { ...await callerOn(env)(lookupGet, { who, query }), urls };
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  };
+
+  const anon = await lookup('?mode=isbn&isbn=' + ISBN, [answer({ ['ISBN:' + ISBN]: FOUND })], { who: null });
+  check('GET lookup without an identity is a 401 that asks nobody',
+    anon.status === 401 && anon.urls.length === 0, brief(anon));
+  const short = await lookup('?mode=isbn&isbn=04393580', [answer({})]);
+  check('GET lookup refuses a number that is not an ISBN with a 400, and asks nobody',
+    short.status === 400 && /ISBN/.test(short.body.error) && short.urls.length === 0, brief(short));
+  for (const mode of ['video-title', 'video-person', 'video-detail']) {
+    const r = await lookup(`?mode=${mode}&q=Alien&id=1`, [answer({})], { env: {} });
+    check(`GET lookup ${mode} with no TMDB key is a 503 that asks nobody`,
+      r.status === 503 && /TMDB_API_KEY/.test(r.body.error) && r.urls.length === 0, brief(r));
+  }
+  const unknown = await lookup('?mode=music');
+  check('GET lookup refuses a mode it does not have', unknown.status === 400, brief(unknown));
+
+  const book = await lookup('?mode=isbn&isbn=0-439-35806-x', [answer({ ['ISBN:' + ISBN]: FOUND })], { env: {} });
+  check('GET lookup finds a book by ISBN in one request, with no TMDB key',
+    book.status === 200 && same(book.urls, [BOOK_URL]) && same(book.body, { found: true, book: {
+      title: 'A Book', authors: 'One, Two', genre: 'a, b, c', cover: 'https://covers.example/L.jpg' } }), brief(book));
+  const bare = await lookup('?mode=isbn&isbn=' + ISBN,
+    [answer({ ['ISBN:' + ISBN]: { title: 'Bare' } }), answer({ docs: [{ cover_i: 77 }] })]);
+  check('and asks for a cover when the edition has none',
+    same(bare.urls, [BOOK_URL, COVER_URL])
+    && bare.body.book?.cover === 'https://covers.openlibrary.org/b/id/77-L.jpg', brief(bare));
+  const bareFailed = await lookup('?mode=isbn&isbn=' + ISBN, [answer({ ['ISBN:' + ISBN]: { title: 'Bare' } })]);
+  check('and still returns the book when that second request fails',
+    bareFailed.status === 200 && bareFailed.body.book?.title === 'Bare' && bareFailed.body.book.cover === ''
+    && bareFailed.urls.length === 2, brief(bareFailed));
+  const second = await lookup('?mode=isbn&isbn=' + ISBN, [answer({}), answer({ ['ISBN:' + ISBN]: FOUND })]);
+  check('an empty answer is asked once more before it is believed',
+    second.body.found === true && same(second.urls, [BOOK_URL, BOOK_URL]), brief(second));
+  const nobody = await lookup('?mode=isbn&isbn=' + ISBN, [answer({}), answer({}, 500)]);
+  check('and a failed second try is “not found”, not an error',
+    nobody.status === 200 && same(nobody.body, { found: false }) && nobody.urls.length === 2, brief(nobody));
+
+  const down = await lookup('?mode=isbn&isbn=' + ISBN, [answer({}, 500)]);
+  check('an upstream that answers with an error is a 502 that says so',
+    down.status === 502 && down.body.error === 'Upstream error 500', brief(down));
+  const unreachable = await lookup('?mode=book-title&q=Dune');
+  check('an upstream that cannot be reached is a 502, not a throw',
+    unreachable.status === 502 && unreachable.body.error === 'no canned answer', brief(unreachable));
+  const slow = await lookup('?mode=isbn&isbn=' + ISBN,
+    [() => { throw new DOMException('timed out', 'TimeoutError'); }]);
+  check('an upstream that times out is a 502 that names the service',
+    slow.status === 502 && /^OpenLibrary didn’t answer/.test(slow.body.error), brief(slow));
+
+  const film = await lookup('?mode=video-title&q=Alien&year=1979',
+    [answer({ results: [{ id: 348, title: 'Alien', release_date: '1979-05-25', poster_path: '/p.jpg', overview: 'O', secret: 1 }] })]);
+  check('GET lookup finds a film with the key, and answers without it or the raw payload',
+    film.status === 200 && film.urls.length === 1 && film.urls[0].startsWith('https://api.themoviedb.org/3/search/movie?')
+    && new URL(film.urls[0]).searchParams.get('api_key') === KEY && !JSON.stringify(film.body).includes(KEY)
+    && same(film.body.results, [{ id: 348, title: 'Alien', year: '1979',
+      poster: 'https://image.tmdb.org/t/p/w92/p.jpg', overview: 'O', kind: 'movie' }]), brief(film));
+  const badKey = await lookup('?mode=video-title&q=Alien', [answer({}, 401)]);
+  check('a key TMDB rejects is a 502 that names the secret and not its value',
+    badKey.status === 502 && /TMDB_API_KEY/.test(badKey.body.error) && !badKey.body.error.includes(KEY), brief(badKey));
 }
 
 process.exit(summary() === 0 ? 0 : 1);
