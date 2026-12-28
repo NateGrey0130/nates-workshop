@@ -392,6 +392,17 @@ export function run() {
       && /id="e-\$\{esc\(id\)\}"/.test(page));
   const css = readFileSync(join(repoRoot, 'apps', 'city-creator', 'city.css'), 'utf8');
   check('and the map has a print rule that keeps it whole', /@media print[\s\S]*\.city-map \{[^}]*break-inside: avoid/.test(css));
+  // A var() nobody defines is silent: its fallback applies for good, in every
+  // palette. Seen to fail 2026-12-28 on the two rumour backgrounds, which
+  // named tokens no stylesheet had.
+  const bare = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const tokens = new Set([css, ...[['shared'], ['apps', 'character-creator']]
+    .map((dir) => readFileSync(join(repoRoot, ...dir, 'styles.css'), 'utf8'))]
+    .flatMap((text) => [...bare(text).matchAll(/(?:^|[{;\s])(--[\w-]+)\s*:/g)].map((m) => m[1])));
+  const cssNames = [...new Set([...bare(css).matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))];
+  const undefinedTokens = cssNames.filter((name) => !tokens.has(name));
+  check('and every colour token city.css names is defined in a stylesheet the page loads',
+    cssNames.length > 0 && undefinedTokens.length === 0, undefinedTokens.join(', '));
 
   // ── keeping (Phase 3) ──
   // What the players were shown is the G.M.'s decision, not the dice's: a

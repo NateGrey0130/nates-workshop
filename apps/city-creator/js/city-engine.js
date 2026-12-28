@@ -656,7 +656,7 @@ function makeOverview(ctx, r, keepName = null) {
   return o;
 }
 
-// The race quarters first: every race at 20% or more has one.
+// The race quarters first: every race at 20% or more has one, except humans.
 function quarterRaces(settings) {
   return (settings.races || []).filter((x) => Number(x.pct) >= 20 && x.id !== 'human');
 }
