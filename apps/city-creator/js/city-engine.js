@@ -1254,3 +1254,16 @@ export function npcNotes(city, npcId) {
   return [`From ${city.overview.name}: ${n.race}, ${n.role}. ${n.look}; ${n.quirk}. Wants ${n.want}.`,
     `Secret: ${n.secret}.`, ...(n.flesh ? [n.flesh] : [])].join('\n\n');
 }
+// The sheet and its notes, the two steps of Flesh out that one press can leave
+// half done. The page hands in the requests: sheetId() is the entry's sheet
+// now, roll() makes one and links it, readNotes(id) and writeNotes(id) are that
+// sheet's. Answers what roll() said, or '' when there was a sheet already.
+// A sheet that was already there is read first and written only when its notes
+// are empty: that finishes a press whose notes write failed, and never writes
+// over the G.M.'s own words.
+export async function sheetWithNotes({ sheetId, roll, readNotes, writeNotes }) {
+  const there = sheetId();
+  const rolled = there ? '' : await roll();
+  if (!there || !String((await readNotes(there)) ?? '').trim()) await writeNotes(sheetId());
+  return rolled;
+}
