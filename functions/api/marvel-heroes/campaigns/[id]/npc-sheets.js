@@ -1,20 +1,21 @@
 // /api/marvel-heroes/campaigns/:id/npc-sheets - the campaign's statted NPCs.
 //
-//   GET                -> { npcs }: the GM gets every one; anyone else only those
-//                         the GM has shown (hidden = 0). Each has its snapshot and
-//                         sheet, so the page draws it with js/sheet.js.
+//   GET                -> { npcs }, members only: the GM gets every one, a player
+//                         with a hero here only those the GM has shown (hidden = 0).
+//                         Each has its snapshot and sheet, so the page draws it
+//                         with js/sheet.js.
 //   PATCH ?id=<id>     -> GM only: { hidden?, name? }.
 //   DELETE ?id=<id>    -> GM only. A People dossier backed by it keeps its page
 //                         and loses the link (ON DELETE SET NULL).
 // Rolled by POST npcs/generate.
 
-import { requireCampaign, json, readJson } from '../../_lib/campaigns.js';
+import { requireCampaign, requireMember, json, readJson } from '../../_lib/campaigns.js';
 
 const ROW_ID = /^[1-9]\d{0,11}$/;
 const parse = (s) => { try { return JSON.parse(s); } catch { return {}; } };
 
 export async function onRequestGet({ request, env, params }) {
-  const g = await requireCampaign(request, env, params.id);
+  const g = await requireMember(request, env, params.id);
   if (g.res) return g.res;
   const { results } = await env.DB_MARVEL.prepare(`SELECT id, name, snapshot, sheet, hidden, created_at FROM msh_npc_sheets
     WHERE campaign_id = ? AND (? = 1 OR hidden = 0) ORDER BY name`).bind(g.campaign.id, g.isGm ? 1 : 0).all();

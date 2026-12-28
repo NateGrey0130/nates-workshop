@@ -300,7 +300,7 @@ only its own database (`groups.json`).
 
 | table | what |
 |---|---|
-| `msh_campaigns` | one per campaign: `name`, `gm_email`, `description`, `gm_notes` (the GM's alone, never sent to a player), and `open` - 1 while the campaign is running, 0 once the GM closes it |
+| `msh_campaigns` | one per campaign: `name`, `gm_email` (sent to its members only), `description`, `gm_notes` (the GM's alone, never sent to a player), and `open` - 1 while the campaign is running, 0 once the GM closes it |
 | `msh_campaign_heroes` | the link, and only the link: `campaign_id`, `hero_id`, who added it. **A hero is never copied into a campaign**, so the sheet a player opens and the roster the GM adjusts are one row (Nate, 2026-09-28). `campaign_open` is a copy of the campaign's `open`, kept true by a trigger, because the unique index that allows a hero into **one open campaign at a time** cannot look at another table |
 | `msh_hero_events` | every change the GM makes to a hero's `health`, `karma`, `karma_pool` or `advancement`: who, the `before` and `after`, the `delta`. Written in the same batch as the change. Undo is a new row whose `undoes` names the one it reverses; unique, so a change is undone once |
 | `msh_journal_entries`, `msh_journal_fts` | the campaign's notes, optionally about one hero, and their full-text index (external-content FTS5 kept current by triggers) |
@@ -533,7 +533,7 @@ by roll, and they decide nothing here.
 | `/functions/api/marvel-heroes/campaigns/[id]/events.js` | the GM's last 50 changes, and `{ undo: id }`, which writes the reverse as a new event |
 | `/functions/api/marvel-heroes/campaigns/[id]/npcs/generate.js` | POST, GM only: roll an NPC on the server with `js/npc.js`, reading the data files through `env.ASSETS`; writes a hidden `msh_npc_sheets` row, and an `msh_npcs` dossier when asked |
 | `/functions/api/marvel-heroes/campaigns/[id]/npcs/from-book.js` | POST, GM only: add a Notable NPC with `js/npc-book.js`, on the same terms as the roller - a hidden sheet, a dossier when asked, a 400 that says which version or block to choose |
-| `/functions/api/marvel-heroes/campaigns/[id]/npc-sheets.js` | the campaign's NPC sheets: all of them to the GM, only the shown ones to anyone else; show, hide, rename, delete (GM) |
+| `/functions/api/marvel-heroes/campaigns/[id]/npc-sheets.js` | the campaign's NPC sheets: all of them to the GM, only the shown ones to a player with a hero here, none to anyone else; show, hide, rename, delete (GM) |
 | `/functions/api/marvel-heroes/campaigns/[id]/npc-sheets/transfer.js` | POST, GM only: hand an NPC sheet to a player on the list, as a hero of theirs linked to this campaign, notes cleared; the sheet row goes, its People dossier stays |
 | `/functions/api/marvel-heroes/journal.js`, `journal/[entryId].js`, `_lib/notes.js` | a campaign's notes: list and write (members), change and delete (author or GM); @mentions, and the full-text query |
 | `/functions/api/marvel-heroes/campaigns/[id]/search.js`, `ask.js` | full-text search over the notes, and Ask, the paid answer from them |

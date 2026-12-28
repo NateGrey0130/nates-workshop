@@ -859,6 +859,33 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
     && (await call(R.npcs, 'GET', { params: p1 })).body.npcs.length === 1);
   check('a player cannot roll one', (await call(R.generate, 'POST', { who: 'ann@x.org', params: p1, body: { name: 'X' } })).status === 403);
   check('a count past the table\'s highest maximum is refused', (await call(R.generate, 'POST', { params: p1, body: { name: 'X', powers: 19 } })).status === 400);
+
+  // Someone signed in with no hero here (bob's is in Friday) may see that the
+  // campaign exists, so they can join it: no NPC sheets, and nobody's email.
+  await call(R.npcs, 'PATCH', { params: p1, query: `?id=${npc.body.npc.id}`, body: { hidden: false } });
+  const outNpcs = await call(R.npcs, 'GET', { who: 'bob@x.org', params: p1 });
+  check('a non-member is refused the NPC sheets, even a shown one', outNpcs.status === 403 && !outNpcs.body.npcs, JSON.stringify(outNpcs).slice(0, 160));
+  check('a player in the campaign and its GM still get a shown one',
+    (await call(R.npcs, 'GET', { who: 'ann@x.org', params: p1 })).body.npcs?.length === 1
+    && (await call(R.npcs, 'GET', { params: p1 })).body.npcs?.length === 1);
+  const outView = await call(R.one, 'GET', { who: 'bob@x.org', params: p1 });
+  check('a non-member\'s campaign read carries no gm_email, no owner_email and no address at all',
+    outView.status === 200 && !/gm_email|owner_email|@x\.org/.test(JSON.stringify(outView.body)), JSON.stringify(outView.body));
+  const oc = outView.body.campaign, oh = outView.body.heroes;
+  check('but keeps what joining needs: the campaign, and each hero\'s id and name without a sheet',
+    oc?.id === one.id && oc.name === 'Tuesday' && 'description' in oc && oc.open === 1 && !('gm_notes' in oc) && outView.body.is_gm === false
+    && oh.length === 1 && oh[0].id === 'hero-ann-0001' && oh[0].name === 'Hero hero-ann-0001' && !oh[0].snapshot && !oh[0].sheet, JSON.stringify(outView.body));
+  for (const who of ['ann@x.org', 'gm@x.org']) {
+    const v = (await call(R.one, 'GET', { who, params: p1 })).body;
+    check(`${who}, a member, still reads the GM's and the players' emails`, v.campaign.gm_email === 'gm@x.org' && v.heroes[0].owner_email === 'ann@x.org');
+  }
+  for (const who of ['bob@x.org', 'ann@x.org', 'gm@x.org']) {
+    const { campaigns } = (await call(R.list, 'GET', { who })).body;
+    const c = campaigns.find((x) => x.id === one.id);
+    check(`the list gives ${who} no gm_email on any campaign, and keeps is_gm, hero_count and my_heroes`,
+      campaigns.length === 2 && !/gm_email|@x\.org/.test(JSON.stringify(campaigns))
+      && c.is_gm === (who === 'gm@x.org') && c.hero_count === 1 && c.my_heroes.length === (who === 'ann@x.org' ? 1 : 0), JSON.stringify(campaigns));
+  }
   check('deleting the campaign leaves every hero where it was',
     (await call(R.one, 'DELETE', { params: p1 })).status === 200 && sqlite.prepare('SELECT count(*) AS n FROM msh_heroes').get().n === 2
       && sqlite.prepare('SELECT count(*) AS n FROM msh_hero_events').get().n === 0);

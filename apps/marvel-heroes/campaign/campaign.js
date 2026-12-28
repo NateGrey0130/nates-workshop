@@ -78,7 +78,7 @@ function drawList() {
   list.innerHTML = S.campaigns.map((c) => `<li><button type="button" class="hero-item${S.current === c.id ? ' on' : ''}" data-c="${c.id}"
       aria-current="${S.current === c.id ? 'true' : 'false'}">
       <strong>${esc(c.name)}</strong>
-      <span class="muted">${c.is_gm ? 'You run it' : `GM ${esc(c.gm_email)}`}; ${c.hero_count} hero${c.hero_count === 1 ? '' : 'es'}${c.open ? '' : '; closed'}${
+      <span class="muted">${c.is_gm ? 'You run it; ' : ''}${c.hero_count} hero${c.hero_count === 1 ? '' : 'es'}${c.open ? '' : '; closed'}${
         c.my_heroes.length ? `; yours: ${c.my_heroes.map((h) => esc(h.name)).join(', ')}` : ''}</span>
     </button></li>`).join('');
 }
@@ -103,7 +103,8 @@ async function open(id) {
   $('#cd-caption').textContent = c.open ? 'Running' : 'Closed';
   $('#cd-name').textContent = c.name;
   $('#cd-description').textContent = c.description || '';
-  $('#cd-gm').textContent = gm ? 'You are the GM.' : `GM: ${c.gm_email}`;
+  // Emails reach members only, so a visitor's answer has none to print.
+  $('#cd-gm').textContent = gm ? 'You are the GM.' : c.gm_email ? `GM: ${c.gm_email}` : '';
   $('#cd-gm-tools').hidden = !gm;
   $('#cd-gm-link').href = `../gm/?c=${c.id}`;
   $('#cd-open').textContent = c.open ? 'Close the campaign' : 'Reopen the campaign';
@@ -111,8 +112,8 @@ async function open(id) {
 
   $('#cd-heroes').innerHTML = heroes.length ? heroes.map((h) => `<li class="camp-hero">
       ${h.snapshot ? `<button type="button" class="hero-item" data-hero="${esc(h.id)}"><strong>${esc(h.name)}</strong>
-        <span class="muted">${esc(tagline(h.snapshot))}; ${esc(h.owner_email)}</span></button>`
-        : `<span class="hero-item"><strong>${esc(h.name)}</strong> <span class="muted">${esc(h.owner_email)}</span></span>`}
+        <span class="muted">${esc(tagline(h.snapshot))}${h.owner_email ? `; ${esc(h.owner_email)}` : ''}</span></button>`
+        : `<span class="hero-item"><strong>${esc(h.name)}</strong>${h.owner_email ? ` <span class="muted">${esc(h.owner_email)}</span>` : ''}</span>`}
       ${gm || h.snapshot ? `<button type="button" class="btn secondary small" data-leave="${esc(h.id)}">Take out</button>` : ''}
     </li>`).join('') : '<li class="muted">Nobody yet.</li>';
 
@@ -126,7 +127,7 @@ async function open(id) {
     : '<option value="">No hero to add</option>';
   $('#cd-join-btn').disabled = !avail.length;
 
-  // For anyone else the server gives each hero's name only, so a hero arriving
+  // The server gives a player no sheet but their own, so a hero arriving
   // with its sheet is one of yours.
   S.member = gm || heroes.some((h) => h.snapshot);
   $('#cd-tabs').hidden = !S.member;

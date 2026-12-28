@@ -5,9 +5,10 @@
 // Three people can touch a campaign, and each gets a different answer:
 //   - its GM (msh_campaigns.gm_email) reads every linked hero's sheet and
 //     changes the four play numbers on them;
-//   - a player whose hero is linked reads their own hero and the names of
-//     the others;
-//   - anyone else signed in sees the campaign exists, so they can join it.
+//   - a player whose hero is linked reads their own hero, and the names and
+//     owners of the others;
+//   - anyone else signed in sees the campaign exists and its heroes' names, so
+//     they can join it, and nobody's email.
 // A hero is never copied into a campaign (migration 086), so the GM's writes
 // land on msh_heroes itself - through the PATCH, and nowhere else.
 
@@ -138,9 +139,10 @@ export const isUniqueViolation = (e) => /UNIQUE constraint failed/i.test(String(
 const parse = (s, dflt) => { try { return JSON.parse(s); } catch { return dflt; } };
 
 // A linked hero as its reader may see it: the GM and the hero's owner get the
-// sheet, everyone else the name.
-export function heroView(row, { full }) {
-  const base = { id: row.id, name: row.name, owner_email: row.owner_email, added_at: row.added_at };
+// sheet, another member the name and whose it is, anyone else the name alone.
+export function heroView(row, { full, member = full }) {
+  const base = { id: row.id, name: row.name, added_at: row.added_at };
+  if (member) base.owner_email = row.owner_email;
   return full ? { ...base, snapshot: parse(row.snapshot, {}), sheet: parse(row.sheet, {}), updated_at: row.updated_at } : base;
 }
 
