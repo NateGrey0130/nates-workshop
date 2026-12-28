@@ -25,7 +25,8 @@ apps/filament-forge/
 ├── vendor/
 │   └── jszip.min.js      JSZip v3.10.1, vendored — see "What still leaves the site"
 └── test/
-    └── smoke.mjs         Pure logic + the claims this README makes
+    ├── fake-d1.mjs       In-memory stand-in for DB_TOOLS, built from db/schema-tools.sql
+    └── smoke.mjs         Pure logic, the three handlers + the claims this README makes
 
 functions/api/filament-forge/
 ├── _lib/common.js        Identity (Access email, dev@localhost fallback) + JSON helper
@@ -174,6 +175,9 @@ prompt as machine limits, nothing more.
   reversible, chunking at the statement cap, deletes before inserts)
 - the `data.js` sanitizers (what they refuse, what they cap, and that an
   entry survives the row round-trip)
+- the three route handlers, called in-process against an in-memory database
+  built from `db/schema-tools.sql` (`test/fake-d1.mjs`): who is refused, what a
+  save returns to its own email and to another, and which bodies are a 400
 - this README's claims: the six table names against `db/schema-tools.sql`, the
   migration file, the endpoint files, the history cap against the endpoint's
   constant, the printer count against `app.js`, the localStorage keys, the
