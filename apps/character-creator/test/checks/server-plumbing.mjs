@@ -13,8 +13,9 @@
 // nowhere else in the suite. The body moved verbatim, apart from the two
 // `import()` paths, which are one directory deeper from here.
 
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { paging } from '../../../../functions/api/character-creator/_lib/paging.js';
 import { chunks, D1_MAX_BINDS, BIND_CHUNK } from '../../../../functions/api/character-creator/_lib/sql-chunk.js';
 import { jsonWithEtag } from '../../../../functions/api/character-creator/_lib/etag.js';
@@ -22,6 +23,7 @@ import { requireMember } from '../../../../functions/api/character-creator/_lib/
 import { once } from '../../../../functions/api/character-creator/_lib/once.js';
 import { loadCharacterClass } from '../../../../functions/api/character-creator/_lib/class-loader.js';
 import { loadPublished } from '../../../../functions/api/character-creator/_lib/class-store.js';
+import * as classesRoute from '../../../../functions/api/character-creator/classes.js';
 import { parseClassMarkdown } from '../../js/parser.js';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
@@ -29,6 +31,7 @@ const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list', 'Acce
   'The browser Claude proxy forwards only the fields it checked',
   'A person is limited to 100 Claude calls a day', 'Paging',
   'One revalidating answer, one member guard', 'A load made once per request',
+  'The class list tag moves with the code that builds the list',
   'One bad class row does not fail the class list',
   'A deleted character is read by nothing', 'A deleted campaign is read by nothing',
   'A transfer is refused before the database is read', 'Client error reporting',
@@ -636,6 +639,55 @@ section('One revalidating answer, one member guard');
   // characterAccess applies the hidden-NPC rule for it.
   check('and the item and vessel routes go through requireCharacter',
     ownGuard.join() === 'characters/[id]/items/[itemId]/stash.js', ownGuard.join());
+}
+
+// ---------- The class list's tag moves with the code that builds it ----------
+// /classes answers 304 before it parses anything, so its tag cannot come from
+// the body. Built from the table alone it stood still when a deploy changed the
+// parser, and a browser kept classes the old parser had read. The tag carries
+// CLASS_LIST_CODE, and the second half here holds that constant to the files.
+section('The class list tag moves with the code that builds the list');
+{
+  const code = classesRoute.CLASS_LIST_CODE;
+  check('classes.js exports the version of its code', typeof code === 'string' && /^[0-9a-f]{16}$/.test(code), String(code));
+
+  const env = { DB: { prepare: () => ({
+    first: async () => ({ n: 3, ts: '2026-12-28 01:02:03' }), all: async () => ({ results: [] }),
+  }) } };
+  const ask = (tag) => classesRoute.onRequestGet({ env, request: new Request(
+    'http://localhost/api/character-creator/classes?names=1', tag ? { headers: { 'If-None-Match': tag } } : {}) });
+  const tag = (await ask()).headers.get('ETag') || '';
+  check('the /classes tag carries that version', !!code && tag.includes(code), tag);
+  check('the /classes tag still revalidates to a 304', (await ask(tag)).status === 304);
+  const before = code ? tag.replace(code, '0'.repeat(16)) : tag;
+  const stale = await ask(before);
+  check('a tag the same rows gave under other code is answered whole',
+    stale.status === 200, `${before} was answered ${stale.status}`);
+
+  // Every file reached from classes.js by a relative import. CRLF is folded
+  // because the same commit is CRLF on this machine and LF in CI.
+  const start = 'functions/api/character-creator/classes.js';
+  const ownLine = /^export const CLASS_LIST_CODE = .*\n/m;
+  const files = new Map();
+  const visit = (f) => {
+    if (files.has(f)) return;
+    const src = readFileSync(join(repoRoot, f), 'utf8').replace(/\r\n/g, '\n');
+    files.set(f, f === start ? src.replace(ownLine, '') : src);
+    const code = src.replace(/^\s*(?:\/\/|\*).*$/gm, '');
+    for (const m of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      visit(posix.join(posix.dirname(f), m[1]));
+    }
+  };
+  visit(start);
+  check('the walk reaches the store, the parser and what the parser imports',
+    ['functions/api/character-creator/_lib/class-store.js', 'apps/character-creator/js/parser.js',
+      'apps/character-creator/js/class-keys.js', 'apps/character-creator/js/dice.js'].every((f) => files.has(f)),
+    [...files.keys()].join(', '));
+  const hash = createHash('sha256');
+  for (const f of [...files.keys()].sort()) hash.update(`${f}\0${files.get(f)}\0`);
+  const want = hash.digest('hex').slice(0, 16);
+  check('CLASS_LIST_CODE is the hash of the files that build the list', code === want,
+    `a file behind /classes changed; in ${start} paste: export const CLASS_LIST_CODE = '${want}';`);
 }
 
 // ---------- One bad class row does not fail the class list ----------

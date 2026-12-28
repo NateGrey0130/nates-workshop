@@ -20,6 +20,12 @@
 import { getUserEmail, unauthorized, json } from './_lib/auth.js';
 import { loadPublished } from './_lib/class-store.js';
 
+// A hash of this file (without the next line) and of every file it imports, to
+// any depth: the code that turns a row into the body. Do not work it out by
+// hand. When one of those files changes, smoke fails and prints the line to
+// paste here (test/checks/server-plumbing.mjs, "The class list tag moves ...").
+export const CLASS_LIST_CODE = 'd4c7aa684782ee3f';
+
 export async function onRequestGet({ request, env }) {
   if (!getUserEmail(request)) return unauthorized();
 
@@ -30,9 +36,11 @@ export async function onRequestGet({ request, env }) {
   const includeRetired = url.searchParams.get('include_retired') === '1';
 
   // This is the app's heaviest response — ~750KB of parsed class markdown,
-  // fetched by three pages on load — and between imports it never changes. The
-  // validator is one aggregate: publish, edit, retire and restore all stamp
-  // updated_at (and the count catches anything that would not), so a warm boot
+  // fetched by three pages on load — and between imports and deploys it never
+  // changes. The validator has two parts. CLASS_LIST_CODE is the code that
+  // builds the body, so a deploy that changes the parser changes the tag. One
+  // aggregate is the rows: publish, edit, retire and restore all stamp
+  // updated_at (and the count catches anything that would not). A warm boot
   // revalidates to an empty 304 instead of re-downloading the catalog. The
   // browser does the caching; api() needs no change, because fetch handles
   // If-None-Match/304 transparently. One validator serves every filter variant
@@ -43,7 +51,7 @@ export async function onRequestGet({ request, env }) {
   const state = await env.DB.prepare(
     "SELECT count(*) AS n, max(updated_at) AS ts FROM imported_classes WHERE status = 'published'"
   ).first().catch(() => null);
-  const etag = state ? `W/"classes-${state.n}-${String(state.ts || '').replace(/[^0-9]/g, '')}"` : null;
+  const etag = state ? `W/"classes-${CLASS_LIST_CODE}-${state.n}-${String(state.ts || '').replace(/[^0-9]/g, '')}"` : null;
   const headers = etag ? { ETag: etag, 'Cache-Control': 'private, no-cache' } : {};
   if (etag && request.headers.get('If-None-Match') === etag) {
     return new Response(null, { status: 304, headers });
