@@ -145,7 +145,7 @@ function drawInit() {
     const rolled = I.order ? `<span class="init-roll">${String(r.roll).padStart(2, '0')}</span>${r.rerolls.length ? ` <span class="muted">then ${r.rerolls.map((n) => String(n).padStart(2, '0')).join(', ')}</span>` : ''}`
       : '<span class="muted">not rolled</span>';
     return `<li class="init-row${on ? ' on' : ''}"${on ? ' aria-current="true"' : ''}>
-      <span class="init-name"><strong>${esc(e.name)}</strong> <span class="muted">Agility ${e.agility}${e.kind === 'npc' ? ', NPC' : ''}</span></span>
+      <span class="init-name"><strong>${esc(e.name)}</strong> <span class="muted">Agility ${esc(e.agility)}${e.kind === 'npc' ? ', NPC' : ''}</span></span>
       <span class="init-rolled">${rolled} ${(r.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</span>
       ${e.talent ? `<label class="check"><input type="checkbox" data-applies="${esc(e.key)}"${e.applies ? ' checked' : ''}> Talent applies</label>`
         : '<span class="muted init-notalent">no initiative Talent</span>'}

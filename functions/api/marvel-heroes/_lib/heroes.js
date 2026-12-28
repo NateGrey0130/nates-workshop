@@ -2,8 +2,10 @@
 // of any request or database so apps/marvel-heroes/test/smoke.mjs can run them.
 //
 // A hero arrives as { id?, name, build, snapshot, sheet }. `build` and
-// `snapshot` are produced by the app, so they are only checked for shape and
-// size; `sheet` is what a person types, so it is cut down to the known fields.
+// `snapshot` are produced by the app, but anyone signed in can post one and
+// other people's pages draw it, so their shape, size, numbers and seeds are
+// checked and a wrong one is refused; `sheet` is what a person types, so it is
+// cut down to the known fields.
 
 export const MAX_HEROES = 200;          // per owner
 export const MAX_JSON = 48 * 1024;      // bytes, per JSON column
@@ -38,6 +40,32 @@ function sanitizeSheet(input) {
 const plainObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const bytes = (s) => new TextEncoder().encode(s).length;
 
+const PRIMARY = ['fighting', 'agility', 'strength', 'endurance', 'reason', 'intuition', 'psyche'];
+const ABILITIES = [...PRIMARY, 'resources', 'popularity'];
+// The keys a snapshot keeps a number under, wherever they sit in it: an
+// ability, a Power, a second form, a GM's grant. null is a number the book
+// does not print (js/npc-book.js). "7" is text, and is refused.
+const NUMBER_KEYS = new Set(['number', 'health', 'karma', 'amount']);
+const numberOrNull = (x) => x === null || Number.isFinite(x);
+
+// What is wrong with a snapshot, or null. All three kinds pass: the
+// generator's, Point Buy's and a book NPC's.
+function snapshotError(s) {
+  if (!plainObject(s) || !plainObject(s.abilities)) return 'A hero needs a snapshot of what was built';
+  if (!ABILITIES.every((k) => plainObject(s.abilities[k])) || !PRIMARY.every((k) => numberOrNull(s.abilities[k].number))) {
+    return 'A hero\'s snapshot needs all nine abilities';
+  }
+  if (!Array.isArray(s.powers)) return 'A hero\'s snapshot needs its list of Powers';
+  const left = [s];
+  while (left.length) {
+    for (const [k, v] of Object.entries(left.pop())) {
+      if (NUMBER_KEYS.has(k) && !numberOrNull(v)) return `A hero's ${k} must be a number`;
+      if (v && typeof v === 'object') left.push(v);
+    }
+  }
+  return null;
+}
+
 // -> { hero } or { error }. The id is optional: a new hero gets one from the
 // endpoint, never from the page.
 export function sanitizeHero(body) {
@@ -61,7 +89,9 @@ export function sanitizeHero(body) {
     : pointBuy ? !plainObject(b.pb) : !plainObject(b) || !plainObject(b.seeds)) {
     return { error: 'A hero needs the generator state it was built from' };
   }
-  if (!plainObject(body.snapshot) || !plainObject(body.snapshot.abilities)) return { error: 'A hero needs a snapshot of what was built' };
+  if (!book && !pointBuy && !Object.values(b.seeds).every(Number.isInteger)) return { error: 'A hero\'s seeds are whole numbers' };
+  const wrong = snapshotError(body.snapshot);
+  if (wrong) return { error: wrong };
   const build = JSON.stringify(book ? { mode: 'book', book: b.book, character: b.character, version: b.version ?? null, block: b.block ?? null }
     : pointBuy ? { mode: 'pointbuy', pb: b.pb }
     : { seeds: b.seeds, picks: plainObject(b.picks) ? b.picks : {} });

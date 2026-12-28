@@ -61,20 +61,26 @@ export function snapshot(h, gen, data, contactPicks = []) {
   };
 }
 
-// A one-line description for a list of heroes.
-export function tagline(s) {
+// A one-line description for a list of heroes. It never throws: it runs once
+// per row, so one thin snapshot would stop the whole list drawing.
+export function tagline(snap) {
+  const s = snap || {};
+  const n = Array.isArray(s.powers) ? s.powers.length : 0;
+  const line = (...parts) => `${parts.filter(Boolean).join(', ') || 'Unknown build'}; ${n} Power${n === 1 ? '' : 's'}`;
   if (s.mode === 'book') {
     // a boxed module's booklet goes with the page: "MHSP1 Secret Wars, Roster p.4"
-    return `${s.book.source}, ${s.book.cite || `p.${s.book.page}`}; ${s.powers.length} Power${s.powers.length === 1 ? '' : 's'}`;
+    const b = s.book || {};
+    return line(b.source || 'From a book', b.cite || (b.page !== undefined && `p.${b.page}`));
   }
   if (s.mode === 'pointbuy') {
     const p = s.pointbuy || {};
-    const pts = p.limit === null || p.limit === undefined ? `${p.spent} pts` : `${p.spent}/${p.limit} pts`;
-    return `Point Buy, ${pts}; ${s.powers.length} Power${s.powers.length === 1 ? '' : 's'}`;
+    const spent = p.spent ?? 0;
+    return line('Point Buy', p.limit === null || p.limit === undefined ? `${spent} pts` : `${spent}/${p.limit} pts`);
   }
-  const body = s.body.special ? `${s.body.special === 'compound' ? 'Compound' : 'Changeling'} (${s.body.aspects.join(', ')})`
-    : `${s.body.name}${s.body.variant ? ` (${s.body.variant})` : ''}`;
-  return `${body}, ${s.origin.name}; ${s.powers.length} Power${s.powers.length === 1 ? '' : 's'}`;
+  const b = s.body || {};
+  const body = b.special ? `${b.special === 'compound' ? 'Compound' : 'Changeling'} (${Array.isArray(b.aspects) ? b.aspects.join(', ') : ''})`
+    : b.name && `${b.name}${b.variant ? ` (${b.variant})` : ''}`;
+  return line(body, s.origin?.name);
 }
 
 const ordinal = (n) => ({ 1: '1st', 2: '2nd', 3: '3rd' }[n] || `${n}th`);   // a Changeling has at most a handful of forms
@@ -87,7 +93,7 @@ export function renderSheet({ name, snapshot: s, sheet = {} }) {
   const field = (key, label, attrs = '') => `<label class="sh-line"><span>${esc(label)}</span>
       <input type="text" data-field="${key}" value="${esc(sheet[key])}" ${attrs}></label>`;
   const abilityRows = (ab) => PRIMARY.map((k) => `<tr><th scope="row" title="${LABEL[k]}">${LABEL[k][0]}<span class="sr-only">${LABEL[k].slice(1)}</span></th>
-      <td>${esc(ab[k].name)}</td><td class="num">${ab[k].number}</td></tr>`).join('');
+      <td>${esc(ab[k].name)}</td><td class="num">${esc(ab[k].number)}</td></tr>`).join('');
   const abilities = (ab, caption) => `<table class="sh-faserip"><caption>${esc(caption)}</caption>
       <thead><tr><th></th><th>Rank</th><th class="num">Points</th></tr></thead><tbody>${abilityRows(ab)}</tbody></table>`;
   const forms = s.forms && s.forms.length > 1
@@ -95,14 +101,14 @@ export function renderSheet({ name, snapshot: s, sheet = {} }) {
     : `<div class="sh-form2">${field('second_form', '2nd form', 'placeholder="Trigger, and whether it is controlled"')}</div>`;
   const box = (label, value, sub = '') => `<div class="sh-box"><span class="sh-label">${esc(label)}</span><strong>${esc(value)}</strong>${sub ? `<span class="muted">${esc(sub)}</span>` : ''}</div>`;
   const num = (key, label, start) => `<label class="sh-box"><span class="sh-label">${esc(label)}</span>
-      <input type="number" inputmode="numeric" data-number="${key}" value="${Number.isInteger(sheet[key]) ? sheet[key] : ''}" placeholder="${start ?? ''}"></label>`;
+      <input type="number" inputmode="numeric" data-number="${key}" value="${Number.isInteger(sheet[key]) ? sheet[key] : ''}" placeholder="${esc(start)}"></label>`;
   const list = (items, empty) => (items.length ? `<ul class="sh-list">${items.join('')}</ul>` : `<p class="muted">${empty}</p>`);
   // A Point Buy hero (R24) has no body, origin or weakness, and may carry the
   // GM's grants; a granted Power is tagged where it is listed.
   const gm = '<span class="tag">GM</span>';
   const g = s.grants || { bonuses: [], items: [] };
   const grants = g.bonuses.length || g.items.length ? `<h3>GM grants</h3>${list([
-    ...g.bonuses.map((x) => `<li><strong>${esc(LABEL[x.ability])} +${x.amount}</strong>${x.reason ? ` <span class="muted">${esc(x.reason)}</span>` : ''}</li>`),
+    ...g.bonuses.map((x) => `<li><strong>${esc(LABEL[x.ability])} +${esc(x.amount)}</strong>${x.reason ? ` <span class="muted">${esc(x.reason)}</span>` : ''}</li>`),
     ...g.items.map((x) => `<li><strong>${esc(x.name)}</strong>${x.notes ? ` <span class="muted">${esc(x.notes)}</span>` : ''}</li>`),
   ], '')}` : '';
   return `
@@ -130,7 +136,7 @@ export function renderSheet({ name, snapshot: s, sheet = {} }) {
       </div>
       <div class="sh-bottom${s.mode === 'pointbuy' || s.mode === 'book' ? ' single' : ''}">
         <section class="sh-powers"><h3>Powers</h3>${list(s.powers.map((p) => `<li><strong>${esc(p.name)}</strong>${p.code ? ` <span class="code">${esc(p.code)}</span>` : ''}
-            ${p.number === null ? '' : `${esc(p.rankName)} (${p.number})`}${p.form ? ` <span class="muted">${esc(p.form)} form</span>` : ''}${p.source === 'granted' ? ` ${gm}` : ''}</li>`), 'None.')}
+            ${p.number === null ? '' : `${esc(p.rankName)} (${esc(p.number)})`}${p.form ? ` <span class="muted">${esc(p.form)} form</span>` : ''}${p.source === 'granted' ? ` ${gm}` : ''}</li>`), 'None.')}
           ${s.mode === 'book' ? `<p class="muted">A Power's rank, and the Talents, Contacts and notes, are in the book's text:
             <a href="../codex/?section=npcs&amp;entry=${encodeURIComponent(s.book.character)}">${esc(s.book.source)} in the Codex</a>.</p>` : ''}
           ${s.weakness ? `<h3>Weakness</h3><p>${esc(s.weakness.stimulus)}; ${esc(s.weakness.effect)}; ${esc(s.weakness.duration)}</p>` : ''}
