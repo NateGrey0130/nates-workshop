@@ -740,6 +740,13 @@ in its row — the roster endpoint folds them for a `campaign_id` list — and t
 row's −/+, Damage and ↶ act on that form, through the same `derive` helpers the
 sheet uses.
 
+The −/+, Damage, **Damage ticked** and **Rest ticked** are guarded the way the
+sheet's live press is, because the roster is up to twenty seconds old: on a
+conflict the change is made again on the server's numbers, once, and the line
+beside the buttons says so. A second conflict leaves the server's numbers
+showing with an error. There is no queue here: a press the network drops is
+reported and not kept.
+
 **The Table** ([apps/table/](../../table/README.md)) is the one place a sheet's
 rolls leave the sheet. While a character is seated at an open table, every roll
 the sheet logs is also sent there as the SAME note `rollNote()` wrote, so the

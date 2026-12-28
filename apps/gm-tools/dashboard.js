@@ -234,31 +234,88 @@ const postJson = (path, body) => api(path, {
 // so the G.M. sees which body took it without opening the log.
 const formLabel = (c) => (c.second_form?.active === 'second' && c.second_form.name ? ` (${c.second_form.name})` : '');
 
+// EVERY POOL WRITE BELOW GOES THROUGH gmSend: guarded, and one at a time.
+//
+// The roster is up to twenty seconds old (refreshRoster), so a write of "what
+// is shown, less the hit" would erase whatever the player did in between. The
+// guard has the server refuse that, and the change is made again on the
+// server's numbers, once - what the sheet's sendPoolChange does with a press.
+//
+// In turn, because each change is made from the row the one before it left:
+// two quick presses of + are both made from the same number otherwise, and the
+// second is refused as changed elsewhere by the first.
+//
+// `make` is handed the pools and answers { kind, note, patch }. The promise
+// answers { sent, moved }: whether anything was written, and what was found
+// changed elsewhere, in words. It rejects when the change did not stand.
+let gmSends = Promise.resolve();
+function gmSend(c, make) {
+  const active = c.second_form?.active;
+  const sent = gmSends.then(() => sendPoolWrite(c, active, make));
+  gmSends = sent.catch(() => {});
+  return sent;
+}
+
+async function sendPoolWrite(was, active, make, moved = '') {
+  // refreshRoster() replaces the rows, so the row is looked up again after
+  // every wait. The form is the one the press was made on.
+  const row = () => D.roster.find((x) => x.id === was.id) || was;
+  const c = row();
+  const form = c.second_form && { ...c.second_form, active };
+  const { kind, note, patch } = make(derive.activePools(c, form));
+  if (!Object.keys(patch).length) return { sent: false, moved };
+  const changes = derive.playChanges(c, form, patch);
+  // A pool nobody has ever set is NULL there and 0 in `from`, which the route
+  // would refuse every time, so that one goes unguarded.
+  const guard = Object.keys(changes.character || {}).every((f) => c[f] != null)
+    && Object.keys(changes.second_form || {}).every((f) => form[f] != null);
+  try {
+    await postJson(`characters/${was.id}/events`, { kind, note, changes, ...(guard ? { guard: true } : {}) });
+  } catch (err) {
+    const theirs = {}, said = [];
+    for (const [group, fields] of [['character', err.detail?.fields], ['second_form', err.detail?.form_fields]]) {
+      for (const [f, v] of Object.entries((err.status === 409 && fields) || {})) {
+        if (typeof v?.theirs !== 'number') continue;
+        (theirs[group] ||= {})[f] = v.theirs;
+        const key = f.replace(/_current$/, '');
+        said.push(`${POOLS.find(([k]) => k === key)?.[1] || key} was changed elsewhere to ${v.theirs}`);
+      }
+    }
+    if (!said.length) throw err;
+    const now = row();
+    derive.applyPlayChanges(now, now.second_form, theirs, null);
+    repaintRow(now);
+    if (moved) throw new Error(`${said.join(', ')} while this was being sent, so it was not applied. Try again.`);
+    return sendPoolWrite(was, active, make, said.join(', '));
+  }
+  const now = row();
+  derive.applyPlayChanges(now, now.second_form, changes);
+  repaintRow(now);
+  return { sent: true, moved };
+}
+
 async function gmStep(id, key, sign) {
   const c = D.roster.find((x) => x.id === id);
-  const from = c ? pools(c)[key + '_current'] : null;
-  if (!c || from == null) return;
-  const changes = derive.playChanges(c, c.second_form, { [key + '_current']: from + sign * D.amt });
+  if (!c || pools(c)[key + '_current'] == null) return;
+  const amt = D.amt;
   try {
-    await postJson(`characters/${id}/events`, {
-      kind: 'pool', note: `G.M.: ${key.toUpperCase()} ${sign > 0 ? '+' : '−'}${D.amt}`, changes,
-    });
-    derive.applyPlayChanges(c, c.second_form, changes);
-    repaintRow(c);
+    const { moved } = await gmSend(c, (p) => ({
+      kind: 'pool', note: `G.M.: ${key.toUpperCase()} ${sign > 0 ? '+' : '−'}${amt}`,
+      patch: { [key + '_current']: p[key + '_current'] + sign * amt },
+    }));
+    if (moved) gmMsg(`${c.name}: ${moved}; applied to that.`);
   } catch (err) { gmMsg(`${c.name}: ${err.message}`, true); }
 }
+
+const damageOf = (amt) => (p) => ({ kind: 'damage', note: `G.M.: took ${amt}`, patch: derive.damageCascade(p, amt) });
 
 async function gmDamage(id) {
   const c = D.roster.find((x) => x.id === id);
   if (!c) return;
-  const patch = derive.damageCascade(pools(c), D.amt);
-  if (!Object.keys(patch).length) return;
-  const changes = derive.playChanges(c, c.second_form, patch);
+  const amt = D.amt, who = c.name + formLabel(c);
   try {
-    await postJson(`characters/${id}/events`, { kind: 'damage', note: `G.M.: took ${D.amt}`, changes });
-    derive.applyPlayChanges(c, c.second_form, changes);
-    repaintRow(c);
-    gmMsg(`${c.name}${formLabel(c)} took ${D.amt}.`);
+    const { sent, moved } = await gmSend(c, damageOf(amt));
+    if (sent) gmMsg(`${who} took ${amt}.${moved ? ` ${moved}; applied to that.` : ''}`);
   } catch (err) { gmMsg(`${c.name}: ${err.message}`, true); }
 }
 
@@ -269,23 +326,24 @@ async function gmDamage(id) {
 // still its OWN event on its OWN route, exactly as a press on its row would
 // be, so every one lands in that character's log and is undone by that row's
 // ↶. NPCs are never ticked and are never included, as with XP.
+//
+// One character's conflict or failure is named at the end and never stops the
+// rest.
+const bulkTail = (moved, failed) => (moved.length ? ` ${moved.join('; ')}; applied to that.` : '')
+  + (failed.length ? ` Failed: ${failed.join('; ')}.` : '');
+
 async function gmDamageTicked() {
-  const party = xpTargets();
+  const party = xpTargets(), amt = D.amt;
   if (!party.length) return gmMsg('Nobody is ticked.', true);
-  if (!(await confirmDialog(`Apply ${D.amt} damage to ${party.map((c) => c.name).join(', ')}?`))) return;
-  const failed = [];
+  if (!(await confirmDialog(`Apply ${amt} damage to ${party.map((c) => c.name).join(', ')}?`))) return;
+  const failed = [], changed = [];
   for (const c of party) {
-    const patch = derive.damageCascade(pools(c), D.amt);
-    if (!Object.keys(patch).length) continue;
-    const changes = derive.playChanges(c, c.second_form, patch);
     try {
-      await postJson(`characters/${c.id}/events`, { kind: 'damage', note: `G.M.: took ${D.amt}`, changes });
-      derive.applyPlayChanges(c, c.second_form, changes);
-      repaintRow(c);
+      const { moved } = await gmSend(c, damageOf(amt));
+      if (moved) changed.push(`${c.name}: ${moved}`);
     } catch (err) { failed.push(`${c.name} (${err.message})`); }
   }
-  gmMsg(`${party.length - failed.length} of ${party.length} took ${D.amt}.`
-    + (failed.length ? ` Failed: ${failed.join('; ')}.` : ''), failed.length > 0);
+  gmMsg(`${party.length - failed.length} of ${party.length} took ${amt}.` + bulkTail(changed, failed), failed.length > 0);
 }
 
 // The campaign's own rest rates (set further down this page), for the hours
@@ -301,31 +359,28 @@ async function gmRestTicked() {
   }
   const party = xpTargets();
   if (!party.length) return gmMsg('Nobody is ticked.', true);
-  const failed = [];
+  const failed = [], changed = [];
   let rested = 0;
-  for (const c of party) {
-    const pd = pools(c);
+  const rest = (pd) => {
     const patch = {}, said = [];
     for (const [k, label] of POOLS) {
       const max = pd[k + '_max'];
       if (max == null) continue;
-      const cap = k === 'ppe' ? max - (Number(c.ppe_base_spent) || 0) : max;
+      const cap = k === 'ppe' ? max - (Number(pd.ppe_base_spent) || 0) : max;
       const cur = pd[k + '_current'] ?? 0;
       const gain = derive.restGain(cur, cap, Math.max(0, Number(rates[k]) || 0), hours);
       if (gain > 0) { patch[k + '_current'] = cur + gain; said.push(`${label} +${gain}`); }
     }
-    if (!said.length) continue;
-    const changes = derive.playChanges(c, c.second_form, patch);
+    return { kind: 'pool', note: `G.M.: rested ${hours}h: ${said.join(', ')}`, patch };
+  };
+  for (const c of party) {
     try {
-      await postJson(`characters/${c.id}/events`,
-        { kind: 'pool', note: `G.M.: rested ${hours}h: ${said.join(', ')}`, changes });
-      derive.applyPlayChanges(c, c.second_form, changes);
-      repaintRow(c);
-      rested += 1;
+      const { sent, moved } = await gmSend(c, rest);
+      if (sent) rested += 1;
+      if (moved) changed.push(`${c.name}: ${moved}`);
     } catch (err) { failed.push(`${c.name} (${err.message})`); }
   }
-  gmMsg(`Rested ${hours}h: ${rested} of ${party.length} recovered something.`
-    + (failed.length ? ` Failed: ${failed.join('; ')}.` : ''), failed.length > 0);
+  gmMsg(`Rested ${hours}h: ${rested} of ${party.length} recovered something.` + bulkTail(changed, failed), failed.length > 0);
 }
 
 async function gmUndo(id) {

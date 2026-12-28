@@ -490,8 +490,8 @@ section('Damage, healing and rest on the active form (Nightbane follow-up 5)');
     /if \(campaignId && page\.results\.length\)/.test(listSrc) && /target\.second_form = \{ name: v\.name/.test(listSrc));
   const dashSrc = readFileSync(appPath('dashboard.js'), 'utf8');
   check('the G.M. dashboard damages, steps and undoes the active form through the same helpers',
-    /const patch = derive\.damageCascade\(pools\(c\), D\.amt\);/.test(dashSrc)
-    && /derive\.playChanges\(c, c\.second_form, \{ \[key \+ '_current'\]/.test(dashSrc)
+    /make\(derive\.activePools\(c, form\)\)/.test(dashSrc) && /patch: derive\.damageCascade\(p, amt\)/.test(dashSrc)
+    && /derive\.playChanges\(c, form, patch\)/.test(dashSrc)
     && /second_form: res\.restored\?\.second_form/.test(dashSrc));
 }
 

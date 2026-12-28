@@ -133,6 +133,7 @@ const SECTIONS = [
   'Pool presses go out one at a time',
   'A power spend is guarded on the number it was made from',
   'Damage, Rest and a second form press are guarded too',
+  'The G.M. dashboard guards its pool writes',
   'A notice is said after the redraw that would wipe it',
   'An overflow that was refused is still on offer',
   'A value is escaped for the place it is written into',
@@ -4900,6 +4901,157 @@ export async function run() {
       await toggled;
       check('even when the toggle has moved since the press',
         both(w, 'hp_current', 'second_form') === '39/39' && both(w, 'hp_current') === '20/20', w.all());
+    }
+  }
+
+  // ---------- The G.M. dashboard guards its pool writes ----------
+  // The dashboard works from a roster up to twenty seconds old, and its four
+  // pool writes - a step, a Damage, Damage ticked, Rest ticked - sent no
+  // `guard`: a hit the player took in between was overwritten by the G.M.'s.
+  //
+  // RUN, not matched: the dashboard's own functions and the real derive.js,
+  // over the same stand-in for the events route the sheet's checks use.
+  section('The G.M. dashboard guards its pool writes');
+  {
+    const dash = readFileSync(appPath('dashboard.js'), 'utf8').replace(/\r\n/g, '\n');
+    const fn = (head) => {
+      const from = dash.indexOf('\n' + head), to = dash.indexOf('\n}\n', from);
+      return from < 0 || to < 0 ? null : dash.slice(from, to + 2);
+    };
+    const line = (head) => (new RegExp(`\\n${head}[^\\n]*\\n`).exec(dash) || [''])[0];
+    const src = ['async function gmStep(', 'async function gmDamage(', 'async function gmDamageTicked(',
+      'async function gmRestTicked('].map(fn);
+    const post = (/\nconst postJson = [\s\S]*?\n\}\);\n/.exec(dash) || [''])[0];
+    const lines = ['const POOLS = ', 'const pools = ', 'const formLabel = ', 'const xpParty = ', 'const xpTargets = '].map(line);
+    // New with the fix, so optional: against the old file the checks below
+    // must FAIL, not stop at "cannot be located".
+    const added = line('let gmSends = ') + (fn('function gmSend(') || '') + (fn('async function sendPoolWrite(') || '')
+      + line('const damageOf = ') + ((/\nconst bulkTail = [\s\S]*?;\n/.exec(dash) || [''])[0]);
+    check('the four pool writes can be located', src.every(Boolean) && !!post && lines.every(Boolean),
+      'one of them is not where this looks for it');
+    const win = {};
+    new Function('globalThis', readFileSync(join(appDir, 'js', 'derive.js'), 'utf8')).call(win, win);
+
+    const ROW = { hp_current: 20, hp_max: 30, sdc_current: 10, sdc_max: 40, ppe_current: 5, ppe_max: 50 };
+    const MORPHUS = { name: 'Morphus', active: 'second', hp_current: 50, hp_max: 60, sdc_current: 30, sdc_max: 80 };
+    // Two characters: 1 is Aria, whom each check moves, and 2 is Brom.
+    const world = ({ data = {}, form = null, amt = 4 } = {}) => {
+      const roster = () => [{ id: 1, name: 'Aria', ...ROW, ...data, ...(form ? { second_form: { ...form } } : {}) },
+        { id: 2, name: 'Brom', ...ROW }];
+      const server = Object.fromEntries(roster().map((c) => [c.id, { character: c, second_form: c.second_form || {} }]));
+      const D = { roster: roster(), amt, xpSkip: new Set(), campaign: { rest_rates: '{"hp":1,"ppe":5}' } };
+      const w = { server, D, bodies: [], msgs: [], painted: [], before: null, fail: null };
+      const api = async (path, req) => {
+        await null;
+        const id = Number(/^characters\/(\d+)\/events$/.exec(path)[1]), held = server[id], body = JSON.parse(req.body);
+        w.bodies.push({ id, ...body });
+        w.before?.(w.bodies.length, id);
+        if (w.fail) throw w.fail;
+        const stale = (group) => Object.entries(body.changes[group] || {})
+          .filter(([f, v]) => held[group][f] !== v.from)
+          .map(([f, v]) => [f, { mine: v.to, theirs: held[group][f], base: v.from }]);
+        const own = stale('character'), forms = stale('second_form');
+        if (body.guard && (own.length || forms.length)) {
+          throw Object.assign(new Error('changed elsewhere'), { status: 409, detail: { conflict: true,
+            fields: Object.fromEntries(own), form_fields: Object.fromEntries(forms) } });
+        }
+        for (const group of ['character', 'second_form']) {
+          for (const [f, v] of Object.entries(body.changes[group] || {})) held[group][f] = v.to;
+        }
+        return { ok: true };
+      };
+      w.fns = new Function('D', 'derive', 'api', '$', 'confirmDialog', 'gmMsg', 'repaintRow',
+        lines.join('') + post + added + src.join('') + '; return { gmStep, gmDamage, gmDamageTicked, gmRestTicked };')(
+        D, win.derive, api, () => ({ value: 2 }), async () => true,
+        (text, isErr) => { w.msgs.push({ text, isErr: !!isErr }); },
+        (c) => { w.painted.push({ ...c, second_form: { ...c.second_form } }); });
+      w.all = () => JSON.stringify({ server, roster: D.roster, sent: w.bodies, msgs: w.msgs });
+      return w;
+    };
+    // The roster row, what was last painted for it, and the server: `6/6/6` agrees.
+    const held = (w, f, id = 1, form = false) => {
+      const of = (c) => (form ? c?.second_form : c)?.[f];
+      return [of(w.D.roster.find((c) => c.id === id)), of(w.painted.filter((c) => c.id === id).pop()),
+        w.server[id][form ? 'second_form' : 'character'][f]].join('/');
+    };
+    const guarded = (w, n) => w.bodies.length === n && w.bodies.every((b) => b.guard === true);
+
+    if (src.every(Boolean) && post) {
+      const presses = [
+        // name, the press, the pool, its value untouched, the value the server
+        // moved to, where the press lands from there, and Brom's own request.
+        ['a step', (w) => w.fns.gmStep(1, 'hp', -1), 'hp_current', 16, 12, 8, 0],
+        ['Damage', (w) => w.fns.gmDamage(1), 'sdc_current', 6, 8, 4, 0],
+        ['Damage ticked', (w) => w.fns.gmDamageTicked(), 'sdc_current', 6, 8, 4, 1],
+        ['Rest ticked', (w) => w.fns.gmRestTicked(), 'hp_current', 22, 25, 27, 1],
+      ];
+      for (const [name, press, f, lands, moved, remade, others] of presses) {
+        let w = world(); await press(w);
+        check(`${name} nobody else touched is sent once, guarded, and lands`,
+          guarded(w, 1 + others) && held(w, f) === `${lands}/${lands}/${lands}` && !w.msgs.some((m) => m.isErr), w.all());
+
+        w = world(); w.server[1].character[f] = moved; await press(w);
+        check(`${name} on a pool changed elsewhere is made again on what is stored, once, and says so`,
+          guarded(w, 2 + others) && held(w, f) === `${remade}/${remade}/${remade}`
+            && w.msgs.length === 1 && !w.msgs[0].isErr && w.msgs[0].text.includes(`changed elsewhere to ${moved}`), w.all());
+
+        // Moved again before every request of Aria's.
+        w = world(); w.before = (n, id) => { if (id === 1) w.server[1].character[f] -= 1; };
+        await press(w);
+        const now = world().server[1].character[f] - 2;
+        check(`a second conflict on ${name} stops, with the stored number showing and an error`,
+          guarded(w, 2 + others) && held(w, f) === `${now}/${now}/${now}`
+            && w.msgs.length === 1 && w.msgs[0].isErr && w.msgs[0].text.includes('Aria'), w.all());
+        if (others) check(`and ${name} still reaches the next character`, held(w, f, 2) === `${lands}/${lands}/${lands}`, w.all());
+      }
+
+      let w = world(); w.server[1].character.sdc_current = 3;
+      await w.fns.gmDamage(1);
+      check('Damage made again spills into hit points from what is stored',
+        held(w, 'sdc_current') === '0/0/0' && held(w, 'hp_current') === '19/19/19', w.all());
+
+      w = world(); w.server[1].character.hp_current = 30; w.server[1].character.ppe_current = 50;
+      await w.fns.gmRestTicked();
+      check('a Rest with nothing left to recover shows what is stored and is not counted',
+        held(w, 'hp_current') === '30/30/30' && w.bodies.filter((b) => b.id === 1).length === 1
+          && /1 of 2 recovered/.test(w.msgs[0]?.text), w.all());
+
+      w = world({ form: MORPHUS }); w.server[1].second_form.sdc_current = 2;
+      await w.fns.gmDamage(1);
+      check("Damage on a second form is made again on that form's stored pools, and the first form's are untouched",
+        guarded(w, 2) && held(w, 'sdc_current', 1, true) === '0/0/0' && held(w, 'hp_current', 1, true) === '48/48/48'
+          && held(w, 'sdc_current') === '10/10/10' && held(w, 'hp_current') === '20/20/20', w.all());
+
+      // Only a shared pool in conflict: the change names no second_form field,
+      // and the Rest must still not fall through to the first form's.
+      w = world({ form: { ...MORPHUS, hp_current: 60 } }); w.server[1].second_form.hp_current = 60;
+      w.server[1].character.ppe_current = 7;
+      await w.fns.gmRestTicked();
+      check('a Rest made again for a shared pool stays on the form it was made in',
+        held(w, 'ppe_current') === '17/17/17' && held(w, 'hp_current') === '20/20/20', w.all());
+
+      w = world({ amt: 1 });
+      await Promise.all([w.fns.gmStep(1, 'hp', 1), w.fns.gmStep(1, 'hp', 1), w.fns.gmStep(1, 'hp', 1)]);
+      check('three quick presses all land, and none reads as a conflict',
+        guarded(w, 3) && held(w, 'hp_current') === '23/23/23' && !w.msgs.length, w.all());
+
+      // refreshRoster() replaces every row while a request is out.
+      w = world(); w.before = () => { w.D.roster = w.D.roster.map((c) => ({ ...c })); };
+      await w.fns.gmStep(1, 'hp', -1);
+      check('a press answered after the roster refreshed lands on the new row', held(w, 'hp_current') === '16/16/16', w.all());
+
+      // The route wants a number for `from` and compares it with the NULL a
+      // pool nobody has set holds, so a guard there refuses the hit for good.
+      w = world({ data: { hp_current: null, sdc_current: null } });
+      await w.fns.gmDamage(1);
+      check('a hit on a pool that was never set still lands', held(w, 'hp_current') === '-4/-4/-4' && !w.msgs[0]?.isErr, w.all());
+
+      w = world(); w.fail = Object.assign(new Error('no such character'), { status: 404 });
+      await w.fns.gmStep(1, 'hp', -1); w.fail = null;
+      const after = w.D.roster[0].hp_current;
+      await w.fns.gmStep(1, 'hp', -1);
+      check('a refused press changes nothing and says why, and the next one is still sent',
+        after === 20 && w.msgs.length === 1 && w.msgs[0].text === 'Aria: no such character' && held(w, 'hp_current') === '16/16/16', w.all());
     }
   }
 
