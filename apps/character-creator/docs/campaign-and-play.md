@@ -664,6 +664,14 @@ the endpoint puts `field IS ?` for each pool's `from` into the `UPDATE`'s
 what finally reads it, opt-in so every existing caller keeps the behaviour it
 has.
 
+**The live press is guarded too.** A pool +/−, a Damage, a Rest and a power
+spend each send `guard: true` the first time, on either form's pools, because a
+phone that slept shows old numbers. A conflict there is not a choice: the change
+is made again on the server's numbers, once, and the sheet says so. A second
+conflict takes it back and shows the message. A pool that has never been set is
+the exception and goes unguarded, since the route cannot compare a number with
+nothing.
+
 Guarded **per field rather than per row**: two people touching different pools
 are not in conflict, and a row-level check would call that a clash. The check
 also runs *before* the batch, because a batch that applies nothing still
