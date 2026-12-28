@@ -1,5 +1,6 @@
 // MediaVault smoke test: the migration planner, the item sanitizer, the
 // structural guarantee that no endpoint can replace a whole library again,
+// the item, bulk and duplicates handlers called in-process on a D1 stand-in,
 // and the claims this app's README makes — so none of them can quietly stop
 // being true.
 //
@@ -21,6 +22,14 @@ import { mergeKey, planMigration } from '../../../functions/api/media-vault/migr
 import {
   planDedupe, dupSurvivor, DUP_MERGE_FIELDS, DUP_BLOCKING_FIELDS,
 } from '../../../functions/api/media-vault/_lib/dedupe.js';
+import {
+  onRequestGet as itemsGet, onRequestPost as itemsPost, onRequestDelete as itemsDelete,
+} from '../../../functions/api/media-vault/items.js';
+import { onRequestPost as bulkPost } from '../../../functions/api/media-vault/items/bulk.js';
+import { onRequestPost as bulkUpdatePost } from '../../../functions/api/media-vault/items/bulk-update.js';
+import { onRequestPost as bulkDeletePost } from '../../../functions/api/media-vault/items/bulk-delete.js';
+import { onRequestGet as duplicatesGet } from '../../../functions/api/media-vault/duplicates.js';
+import { fakeD1 } from '../../filament-forge/test/fake-d1.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(appDir, '..', '..');
@@ -1307,6 +1316,217 @@ section('The duplicate scanner');
     /`genre` and `cover`/.test(readme));
   check('and states that the merge never overwrites a value that is already there',
     readme.includes('never overwrites'));
+}
+
+// ---------- 8. The item, bulk and duplicates handlers, called in-process ----------
+// The structural checks in section 3 read SQL text, so they cannot see WHICH
+// email is bound. These can: every case runs the real handler as Ann, on a
+// database where Bob holds rows under the SAME item ids, and compares Bob's
+// rows before and after. example.com is a host the dev@localhost fallback does
+// not cover.
+section('The item handlers, called in-process');
+
+const ANN = 'ann@x.org';
+const BOB = 'bob@x.org';
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const idRange = (from, to) => Array.from({ length: to - from }, (_, i) => 'i' + (from + i));
+
+// A fresh database holding `annIds` for Ann and i0-i209 for Bob, written by SQL
+// so that no handler is trusted to set up the test of another.
+const twoLibraries = (annIds) => {
+  const { db, sqlite } = fakeD1();
+  const add = sqlite.prepare(
+    'INSERT INTO media_items (user_email, item_id, type, title, location, added_at) VALUES (?, ?, ?, ?, ?, ?)');
+  sqlite.exec('BEGIN');
+  annIds.forEach((id, i) => add.run(ANN, id, 'movie', 'Ann ' + id, 'Ann shelf', i));
+  idRange(0, 210).forEach((id, i) => add.run(BOB, id, 'movie', 'Bob ' + id, 'Bob shelf', i));
+  sqlite.exec('COMMIT');
+  const rows = (email) => sqlite.prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at, item_id').all(email);
+  const total = () => sqlite.prepare('SELECT count(*) AS n FROM media_items').get().n;
+  const call = async (handler, { who = ANN, body, query = '' } = {}) => {
+    const headers = who ? { 'Cf-Access-Authenticated-User-Email': who } : {};
+    const init = body === undefined ? { headers }
+      : { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) };
+    const request = new Request('https://example.com/api/media-vault/' + query, init);
+    // A handler that throws is a red check, not the end of the run.
+    try {
+      const res = await handler({ request, env: { DB_TOOLS: db } });
+      return { status: res.status, body: await res.json() };
+    } catch (err) {
+      return { status: 'threw', body: { error: String(err) } };
+    }
+  };
+  // Bob's rows are as seeded, and nobody but the two of them holds any.
+  const bobBefore = JSON.stringify(rows(BOB));
+  const bobUntouched = () => JSON.stringify(rows(BOB)) === bobBefore
+    && total() === rows(ANN).length + rows(BOB).length;
+  return { sqlite, rows, call, bobUntouched };
+};
+const brief = (r) => JSON.stringify(r).slice(0, 300);
+
+{
+  // Each request is one the handler accepts from a signed-in caller, so the
+  // missing identity is the only reason to refuse it.
+  const calls = {
+    'GET items': [itemsGet, {}],
+    'POST items': [itemsPost, { body: item({ id: 'new' }) }],
+    'DELETE items': [itemsDelete, { query: '?id=i1' }],
+    'POST items/bulk': [bulkPost, { body: { items: [item({ id: 'new' })] } }],
+    'POST items/bulk-update': [bulkUpdatePost, { body: { ids: ['i1'], set: { type: 'series' } } }],
+    'POST items/bulk-delete': [bulkDeletePost, { body: { ids: ['i1'] } }],
+    'GET duplicates': [duplicatesGet, {}],
+  };
+  for (const [name, [handler, req]] of Object.entries(calls)) {
+    const lib = twoLibraries(idRange(0, 3));
+    const annBefore = lib.rows(ANN);
+    const refused = await lib.call(handler, { ...req, who: null });
+    check(`${name} without an identity is a 401 that returns and changes nothing`,
+      refused.status === 401 && same(Object.keys(refused.body), ['error'])
+      && same(lib.rows(ANN), annBefore) && lib.bobUntouched(), brief(refused));
+  }
+  // And a database error is an answer, not a throw.
+  for (const [name, [handler, req]] of Object.entries(calls)) {
+    const lib = twoLibraries([]);
+    lib.sqlite.exec('DROP TABLE media_items');
+    const broken = await lib.call(handler, req);
+    check(`a database error in ${name} is a 500 with an error`,
+      broken.status === 500 && /^DB error: /.test(broken.body.error), brief(broken));
+  }
+}
+
+{
+  const lib = twoLibraries(['i2', 'i1']);
+  const got = await lib.call(itemsGet);
+  check('GET items answers with the caller’s rows only, oldest first',
+    got.status === 200 && got.body.email === ANN && got.body.can_write === true
+    && same(got.body.items?.map((i) => i.title), ['Ann i2', 'Ann i1']), brief(got));
+}
+
+{
+  const lib = twoLibraries(idRange(0, 3));
+  const others = () => lib.rows(ANN).filter((r) => r.item_id !== 'i1');
+  const othersBefore = others();
+  const sent = item({ id: 'i1', title: 'Changed', author: 'Someone', type: 'series', addedAt: 7 });
+  const saved = await lib.call(itemsPost, { body: sent });
+  const stored = lib.rows(ANN).find((r) => r.item_id === 'i1');
+  check('POST items overwrites the caller’s row of that id and no other row of theirs',
+    saved.status === 200 && saved.body.ok === true && same(rowToItem(stored), rowToItem({
+      ...sent, item_id: 'i1', added_at: 7,
+    })) && lib.rows(ANN).length === 3 && same(others(), othersBefore), brief(saved));
+  check('and leaves another owner’s row of the same id alone', lib.bobUntouched());
+
+  const added = await lib.call(itemsPost, { body: item({ id: 'brand-new', title: 'Added' }) });
+  check('POST items adds a row for an id the caller does not hold',
+    added.status === 200 && lib.rows(ANN).length === 4
+    && lib.rows(ANN).some((r) => r.item_id === 'brand-new' && r.title === 'Added') && lib.bobUntouched(), brief(added));
+
+  const before = lib.rows(ANN);
+  const blank = await lib.call(itemsPost, { body: { id: 'bad', title: '   ' } });
+  check('POST items refuses an item the sanitizer refuses, and stores nothing',
+    blank.status === 400 && same(lib.rows(ANN), before), brief(blank));
+  const notJson = await lib.call(itemsPost, { body: '{' });
+  check('POST items answers a body that is not JSON with a 400', notJson.status === 400, brief(notJson));
+}
+
+{
+  const lib = twoLibraries(idRange(0, 3));
+  const gone = await lib.call(itemsDelete, { query: '?id=i1' });
+  check('DELETE items removes the caller’s one row',
+    gone.status === 200 && same(lib.rows(ANN).map((r) => r.item_id), ['i0', 'i2']), brief(gone));
+  check('and leaves another owner’s row of the same id in place', lib.bobUntouched());
+  const noId = await lib.call(itemsDelete);
+  check('DELETE items without an id is a 400 that deletes nothing',
+    noId.status === 400 && lib.rows(ANN).length === 2 && lib.bobUntouched(), brief(noId));
+}
+
+section('The bulk handlers, called in-process');
+
+{
+  // 200 ids, over the 90 one statement takes: i0-i99 are Ann's already.
+  const lib = twoLibraries([...idRange(0, 100), 'kept']);
+  const keptBefore = lib.rows(ANN).find((r) => r.item_id === 'kept');
+  const items = idRange(0, 200).map((id) => item({ id, title: 'Imported ' + id }));
+  const done = await lib.call(bulkPost, { body: { items } });
+  const after = lib.rows(ANN);
+  check('bulk upsert writes all of 200 items, over and beside what was there',
+    done.status === 200 && done.body.count === 200 && after.length === 201
+    && after.filter((r) => r.title === 'Imported ' + r.item_id).length === 200, brief(done));
+  check('and is not a replace: a row the body does not name is unchanged',
+    same(after.find((r) => r.item_id === 'kept'), keptBefore));
+  check('and leaves another owner’s rows of the same ids alone', lib.bobUntouched());
+
+  const mixed = await lib.call(bulkPost, { body: { items: [item({ id: 'good' }), { id: 'bad', title: '' }] } });
+  check('bulk upsert with one item the sanitizer refuses is a 400 that stores none of them',
+    mixed.status === 400 && same(lib.rows(ANN), after), brief(mixed));
+}
+
+{
+  const lib = twoLibraries(idRange(0, MAX_ITEMS));
+  const single = await lib.call(itemsPost, { body: item({ id: 'one-more' }) });
+  check('POST items refuses a new row in a full library',
+    single.status === 400 && lib.rows(ANN).length === MAX_ITEMS, brief(single));
+  const edit = await lib.call(itemsPost, { body: item({ id: 'i5', title: 'Edited' }) });
+  check('but still saves a change to a row a full library holds',
+    edit.status === 200 && lib.rows(ANN).some((r) => r.item_id === 'i5' && r.title === 'Edited'), brief(edit));
+  const bulk = await lib.call(bulkPost, { body: { items: [item({ id: 'i6' }), item({ id: 'one-more' })] } });
+  check('bulk upsert refuses a batch that would pass the cap, and writes none of it',
+    bulk.status === 400 && lib.rows(ANN).length === MAX_ITEMS
+    && lib.rows(ANN).find((r) => r.item_id === 'i6').title === 'Ann i6', brief(bulk));
+  const again = await lib.call(bulkPost, { body: { items: idRange(0, 200).map((id) => item({ id, title: 'Again' })) } });
+  check('but rewrites 200 rows a full library already holds, since none of them is new',
+    again.status === 200 && lib.rows(ANN).filter((r) => r.title === 'Again').length === 200, brief(again));
+}
+
+{
+  const lib = twoLibraries(idRange(0, 205));
+  const spared = () => lib.rows(ANN).filter((r) => Number(r.item_id.slice(1)) >= 200);
+  const sparedBefore = spared();
+  const set = { type: 'series', format: 'physical', location: '  Shelf B  ', series: 'S', genre: 'G' };
+  // The last id is nobody's, so a count of ids sent is not a count of rows.
+  const done = await lib.call(bulkUpdatePost, { body: { ids: [...idRange(0, 200), 'nobody'], set } });
+  const changed = lib.rows(ANN).filter((r) => r.type === 'series' && r.format === 'physical'
+    && r.location === 'Shelf B' && r.series === 'S' && r.genre === 'G').length;
+  check('bulk update sets every field on all 200 rows, trimmed, with all five fields at once',
+    done.status === 200 && changed === 200, `${changed} ${brief(done)}`);
+  check('and reports the rows really changed, not the ids sent', done.body.count === 200, brief(done));
+  check('and changes no row it was not given', same(spared(), sparedBefore) && lib.rows(ANN).length === 205);
+  check('and leaves another owner’s rows of the same ids alone', lib.bobUntouched());
+
+  const before = lib.rows(ANN);
+  const title = await lib.call(bulkUpdatePost, { body: { ids: ['i1'], set: { title: 'All one title' } } });
+  check('bulk update refuses a field that is not bulk-settable', title.status === 400
+    && same(lib.rows(ANN), before), brief(title));
+  const badType = await lib.call(bulkUpdatePost, { body: { ids: ['i1'], set: { type: 'vinyl' } } });
+  check('bulk update refuses a type outside the list', badType.status === 400
+    && same(lib.rows(ANN), before), brief(badType));
+}
+
+{
+  const lib = twoLibraries(idRange(0, 205));
+  const done = await lib.call(bulkDeletePost, { body: { ids: [...idRange(0, 200), 'nobody'] } });
+  check('bulk delete removes all 200 named rows and only those',
+    done.status === 200 && same(lib.rows(ANN).map((r) => r.item_id), idRange(200, 205)), brief(done));
+  check('and reports the rows really deleted, not the ids sent', done.body.count === 200, brief(done));
+  check('and leaves another owner’s rows of the same ids in place', lib.bobUntouched());
+  const none = await lib.call(bulkDeletePost, { body: { ids: [] } });
+  check('bulk delete with no ids is a 400, never a delete of everything',
+    none.status === 400 && lib.rows(ANN).length === 5 && lib.bobUntouched(), brief(none));
+}
+
+section('The duplicates handler, called in-process');
+
+{
+  // Ann repeats one title; Bob repeats another, and holds Ann's title too.
+  const lib = twoLibraries(['i1', 'i2', 'i3']);
+  lib.sqlite.exec(`UPDATE media_items SET title = 'Dune' WHERE item_id IN ('i1', 'i2');
+    UPDATE media_items SET title = 'Solaris' WHERE user_email = '${BOB}' AND item_id IN ('i3', 'i4')`);
+  const annBefore = lib.rows(ANN);
+  const bobBefore = lib.rows(BOB);
+  const scan = await lib.call(duplicatesGet);
+  check('GET duplicates scans the caller’s rows and none of another owner’s',
+    scan.status === 200 && scan.body.scanned === 3 && scan.body.removable === 1
+    && same(scan.body.groups?.map((g) => [g.title, g.survivorId, g.loserIds]), [['Dune', 'i1', ['i2']]]), brief(scan));
+  check('and writes nothing', same(lib.rows(ANN), annBefore) && same(lib.rows(BOB), bobBefore));
 }
 
 process.exit(summary() === 0 ? 0 : 1);
