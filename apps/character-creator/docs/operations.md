@@ -17,7 +17,9 @@ Set in the Cloudflare Pages dashboard, not in the repo:
 - `ADMIN_EMAIL` — the single email allowed to reach the admin routes. Fails closed.
 
 **Schema changes are applied by hand, before the deploy that needs them.**
-`db/schema.sql` is safe to re-run — every statement is `IF NOT EXISTS`:
+`db/schema.sql` is safe on a fresh database and on one that is up to date with
+its migrations. On an older one it can error: `idx_spells_same_spell_as` indexes
+a column that a `spells` table older than migration 049 does not have.
 
 ```bash
 npx wrangler d1 execute nates-workshop-media --remote --file db/schema.sql
@@ -570,7 +572,7 @@ So the two directions never mix:
 
 | | new database | existing database |
 |---|---|---|
-| `db/schema.sql` | **yes** — creates everything, records every migration | yes — harmless, and how you backfill the records |
+| `db/schema.sql` | **yes** — creates everything, records every migration | only when it is up to date with its migrations, to backfill the records; an older one can error (`idx_spells_same_spell_as` needs a column migration 049 adds) |
 | `db/migrations/*.sql` | **no** — the ALTERs error | yes — the ones it has not had, in order |
 | `db/seed-catalogs.sql` | yes | no — it seeds the ORIGINAL three classes |
 | `apps/character-creator/db/*.sql` | yes — the corrections on top | as needed; the log says which have run |
@@ -926,7 +928,9 @@ npx wrangler d1 execute DB --remote --command \
 
 `sqlite_master` and `schema_migrations` are authoritative. `pragma_table_info`
 is not — over `--remote` it has returned stale replica data mid-migration.
-Migrations are safe to re-run regardless (`IF NOT EXISTS` plus
-`INSERT OR IGNORE`), so the cost of checking first is nothing.
+A migration runs once per environment: a second run of one that rebuilds a
+table can drop every column added since, without an error.
+`scripts/d1-apply.mjs` refuses a recorded migration under `--remote`, and no
+flag overrides that.
 
 ---
