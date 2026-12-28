@@ -106,8 +106,8 @@ export function makeBookNpc(data) {
     abilities.popularity = { rank: null, name: b.popularity || '0', number: popN };
     const printedH = int(b.health);
     const printedK = int(b.karma);
-    const health = fixOf('health') ? fixOf('health').corrected : printedH;
-    const karma = fixOf('karma') ? fixOf('karma').corrected : printedK;
+    const health = fixOf('health') ? int(fixOf('health').corrected) : printedH;
+    const karma = fixOf('karma') ? int(fixOf('karma').corrected) : printedK;
     return { abilities, health, karma };
   }
 
