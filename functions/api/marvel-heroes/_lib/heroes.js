@@ -1,7 +1,7 @@
 // Marvel Heroes' saved heroes: the checks every write goes through, kept free
 // of any request or database so apps/marvel-heroes/test/smoke.mjs can run them.
 //
-// A hero arrives as { id?, name, build, snapshot, sheet }. `build` and
+// A hero arrives as { id?, name, build, snapshot, sheet?, version? }. `build` and
 // `snapshot` are produced by the app, but anyone signed in can post one and
 // other people's pages draw it, so their shape, size, numbers and seeds are
 // checked and a wrong one is refused; `sheet` is what a person types, so it is
@@ -102,7 +102,9 @@ export function sanitizeHero(body) {
   for (const [k, v] of [['build', build], ['snapshot', snapshot], ['sheet', sheet ?? '']]) {
     if (bytes(v) > MAX_JSON) return { error: `The hero's ${k} is too large` };
   }
-  return { hero: { id: body.id || null, name, build, snapshot, sheet } };
+  // The version the page read the hero at, or null. The endpoint compares it.
+  const version = Number.isInteger(body.version) ? body.version : null;
+  return { hero: { id: body.id || null, name, build, snapshot, sheet, version } };
 }
 
 // A stored row, back into what the page works with.
@@ -111,6 +113,6 @@ export function rowToHero(row) {
   return {
     id: row.id, name: row.name,
     build: parse(row.build, {}), snapshot: parse(row.snapshot, {}), sheet: parse(row.sheet, {}),
-    created_at: row.created_at, updated_at: row.updated_at,
+    version: row.version, created_at: row.created_at, updated_at: row.updated_at,
   };
 }

@@ -1036,13 +1036,23 @@ function initHeroes(generator, pointBuy) {
 
   list.addEventListener('click', (e) => { const b = e.target.closest('[data-hero]'); if (b) show(b.dataset.hero); });
   sheetEl.addEventListener('input', () => { dirty = true; sheetStatus.textContent = 'Changes not saved yet.'; });
-  $('#sheet-save').addEventListener('click', async () => {
+  // The save carries the version the hero was read at. If the GM or another tab
+  // has changed the hero since, the server answers 409 and writes nothing: the
+  // status line says so, what was typed stays on the page, and nothing retries.
+  // The button is off while a save is in flight, or a double click would send
+  // the same version twice and be told the hero had changed.
+  $('#sheet-save').addEventListener('click', async (e) => {
     if (!open) return;
+    const button = e.currentTarget;
+    const hero = open;
     sheetStatus.textContent = 'Saving...';
     const sheet = readSheet();
-    const r = await heroesApi.save({ id: open.id, name: open.name, build: open.build, snapshot: open.snapshot, sheet });
+    button.disabled = true;
+    const r = await heroesApi.save({ id: hero.id, name: hero.name, build: hero.build, snapshot: hero.snapshot, sheet, version: hero.version });
+    button.disabled = false;
+    if (r.ok) Object.assign(hero, { sheet, version: r.body.version });
+    if (open !== hero) return;       // another hero was opened while this one saved
     if (!r.ok) { sheetStatus.textContent = `Not saved: ${failure(r)}`; return; }
-    open.sheet = sheet;
     dirty = false;
     sheetStatus.textContent = 'Saved.';
     load();

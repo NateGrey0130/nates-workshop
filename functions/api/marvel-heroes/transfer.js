@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
   if (!hero) return json({ error: 'no such hero' }, 404);
   // The owner and the recipient's room are guarded in the UPDATE itself, so a
   // second request racing this one cannot move the hero twice or overfill a list.
-  const res = await db.prepare(`UPDATE msh_heroes SET owner_email = ?, sheet = ${clearedSheetSql('sheet')}, updated_at = datetime('now')
+  const res = await db.prepare(`UPDATE msh_heroes SET owner_email = ?, sheet = ${clearedSheetSql('sheet')}, version = version + 1, updated_at = datetime('now')
     WHERE id = ? AND owner_email = ? AND (SELECT COUNT(*) FROM msh_heroes WHERE owner_email = ?) < ?`)
     .bind(to.email, heroId, email, to.email, MAX_HEROES).run();
   if (!res.meta?.changes) {
