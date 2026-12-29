@@ -14,7 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { statements } from '../../../../scripts/sql-statements.mjs';
 import { catalogInserts, conflictingInserts } from '../../../../scripts/catalog-inserts-lib.mjs';
-import { appDir, repoRoot, check, section, wantSection, appPath } from '../harness.mjs';
+import { appDir, repoRoot, check, classScripts, section, wantSection, appPath } from '../harness.mjs';
 import { composeClass } from '../../js/compose.js';
 import { bonusesFromSkills, combineClasses, levelGrants, parseClassMarkdown, skillLevelNotes, skillConditionalBonuses } from '../../js/parser.js';
 import { rollPoolFormula } from '../../js/dice.js';
@@ -47,11 +47,10 @@ section('Core pools (p.18)');
 //
 // Until 2026-09-25 the grouping was CORE_SDC_BY_CLASS, a map in compose.js.
 // Its entries moved into the classes' markdown with one late data script, so
-// a class says it in one of two places: its own add-*-class.sql (every class
+// a class says it in one of two places: its own *-class.sql (every class
 // imported since), or that script. Both are read here, as text.
-const classFiles = readdirSync(join(appDir, 'db'))
-  .filter((f) => /^add-.*-class\.sql$/.test(f)).sort();
-check('class definition scripts found', classFiles.length > 0, 'no add-*-class.sql in db/');
+const classFiles = classScripts();
+check('class definition scripts found', classFiles.length > 0, 'no *-class.sql in db/');
 
 // Read off the embedded markdown rather than the parsed class: the point is
 // what the BOOK page states, and a key is stated only if the frontmatter has
@@ -95,7 +94,7 @@ const unknown = [...moaFromFile.keys()].filter((id) => !byId.has(id));
 check('no S.D.C. grouping sits on a class that states its own', stale.length === 0,
   stale.join(', ') + ' — the class page prints a formula, so the grouping never applies');
 check('every S.D.C. grouping names a class that exists', unknown.length === 0,
-  unknown.join(', ') + ' — no add-*-class.sql defines this id');
+  unknown.join(', ') + ' — no *-class.sql defines this id');
 
 // The defaults have to survive composition, not merely exist as constants.
 //
