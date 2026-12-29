@@ -1896,6 +1896,12 @@ if (itemId) {
 // exist only in this scratch database, with a sheet item, a held stash row and
 // a removed stash row all on the loser; every fixture row is removed at the end.
 // Until this block no check had run a gear merge at all.
+//
+// The G.M.'s NPC library holds gear slugs too, inside each entry's JSON, where
+// no foreign key guards them. A merge that skipped it left an entry naming a row
+// that was gone, and every pull of that entry answered 500. So one entry here
+// holds the loser, its NPC is deleted before the merge (the library copy is then
+// the only place the slug is left), and the entry is pulled afterwards.
 {
   const q = (sql) => {
     const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--command', `"${sql}"`]);
@@ -1907,15 +1913,28 @@ if (itemId) {
     return [];
   };
   const KEEP = 'regression-merge-keep', LOSE = 'regression-merge-lose';
+  // The library takes a statted NPC, never a player's character.
+  const npc = await api('POST', `/campaigns/${campaignId}/npcs/generate`, { class_id: cls.id, level: 1, name: 'Merge Shelved' });
+  const npcId = Number(npc.body.npcs?.[0]?.id) || 0;
   const fixture = join(state, 'gear-merge-fixture.sql');
   writeFileSync(fixture, [
     `INSERT INTO gear (slug, name, system, category, source_book) VALUES ('${KEEP}', 'Regression Merge Keep', 'rifts', 'gear', 'fixture'), ('${LOSE}', 'Regression Merge Lose', 'rifts', 'gear', 'fixture')`,
     `INSERT INTO character_items (character_id, gear_slug, qty) VALUES (${Number(charId)}, '${LOSE}', 1)`,
+    `INSERT INTO character_items (character_id, gear_slug, qty, notes) VALUES (${npcId}, '${LOSE}', 4, 'kept in the library')`,
     `INSERT INTO campaign_items (campaign_id, gear_slug, qty, added_by) VALUES (${Number(campaignId)}, '${LOSE}', 2, 'regression@localhost')`,
     `INSERT INTO campaign_items (campaign_id, gear_slug, qty, added_by, removed_at, removed_by) VALUES (${Number(campaignId)}, '${LOSE}', 1, 'regression@localhost', datetime('now'), 'regression@localhost')`,
   ].join(';\n') + ';\n', 'utf8');
   const seeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', fixture]);
   check('the gear merge fixture is seeded', seeded.status === 0, cleanErr(seeded.stderr || seeded.stdout || ''));
+
+  const shelved = await api('POST', '/npc-library', { character_id: npcId });
+  const entryId = Number(shelved.body.entry?.id) || 0;
+  const sheetOf = async () => (await api('GET', `/npc-library/${entryId}`)).body.entry?.sheet;
+  const shelfBefore = await sheetOf();
+  check('an NPC holding the losing row is kept in the library',
+    shelved.status === 201 && (shelfBefore?.items || []).filter((i) => i.gear_slug === LOSE).length === 1,
+    JSON.stringify(shelfBefore?.items ?? shelved.body));
+  q(`DELETE FROM characters WHERE id = ${npcId}`);
 
   const ids = Object.fromEntries(q(`SELECT slug, id FROM gear WHERE slug IN ('${KEEP}', '${LOSE}')`)
     .map((r) => [r.slug, r.id]));
@@ -1942,8 +1961,26 @@ if (itemId) {
       === JSON.stringify([['Regression Merge Lose', 'merge'], [LOSE, 'merge']]),
     JSON.stringify(redirects));
 
+  const shelfNote = (merged.body.repointed || []).find((r) => r.table === 'npc_library');
+  check('and it lists the library entry it rewrote',
+    shelfNote?.rows === 1 && JSON.stringify(shelfNote.entries) === JSON.stringify([entryId]),
+    JSON.stringify(merged.body.repointed));
+  const shelfAfter = await sheetOf();
+  check('the library copy names the keeper, and nothing else in it changed',
+    !!shelfBefore && JSON.stringify(shelfAfter) === JSON.stringify({ ...shelfBefore,
+      items: shelfBefore.items.map((i) => (i.gear_slug === LOSE ? { ...i, gear_slug: KEEP } : i)) }),
+    JSON.stringify(shelfAfter?.items));
+  const pulled = await api('POST', `/npc-library/${entryId}/pull`, { campaign_id: campaignId });
+  const pulledId = Number(pulled.body.character?.id) || 0;
+  const pulledItems = pulledId ? (await api('GET', `/characters/${pulledId}`)).body.items || [] : [];
+  check('and pulling it after the merge puts the kept item on the new sheet',
+    pulled.status === 201 && pulledItems.some((i) => i.gear_slug === KEEP && i.qty === 4 && i.item_name === 'Regression Merge Keep'),
+    JSON.stringify({ status: pulled.status, body: pulled.body, items: pulledItems.map((i) => i.gear_slug) }));
+
   const cleanup = join(state, 'gear-merge-cleanup.sql');
   writeFileSync(cleanup, [
+    `DELETE FROM npc_library WHERE id = ${entryId}`,
+    `DELETE FROM characters WHERE id IN (${npcId}, ${pulledId})`,
     `DELETE FROM character_items WHERE gear_slug IN ('${KEEP}', '${LOSE}')`,
     `DELETE FROM campaign_items WHERE gear_slug IN ('${KEEP}', '${LOSE}')`,
     `DELETE FROM catalog_redirects WHERE catalog = 'gear' AND from_key IN ('${LOSE}', 'Regression Merge Lose')`,
