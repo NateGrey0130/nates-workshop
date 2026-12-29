@@ -2230,12 +2230,20 @@ export async function run() {
     // A fourth column for the control moved the printed sheet - the +%/Lvl
     // column shifted 4.5pt left on every skill table. Measured, and the reason
     // the control lives INSIDE the % cell instead.
+    // The sheet draws this table in more than one place, so EVERY header is
+    // counted against the whole three-column row, closing tag included: one
+    // match anywhere let a single table gain a column unseen.
+    const countIn = (re) => (sheet.match(re) || []).length;
+    const skillHeads = countIn(/<th>Skill<\/th>/g);
+    const threeWide = countIn(/<tr class="skill-head">\s*<th>Skill<\/th><th class="num">\+%\/Lvl<\/th><th class="num">%<\/th>\s*<\/tr>/g);
     check('the skill table gained no column for the control',
-      !/roll-col/.test(sheet) && /<th>Skill<\/th><th class="num">\+%\/Lvl<\/th><th class="num">%<\/th>/.test(sheet),
-      'the roll control took a table column again and will move the printout');
+      !/roll-col/.test(sheet) && skillHeads >= 2 && threeWide === skillHeads,
+      `the roll control took a table column again and will move the printout: ${threeWide} of ${skillHeads} skill headers have the three columns`);
+    const skillNotes = countIn(/<tr class="skill-note/g);
+    const spanThree = countIn(/<tr class="skill-note"><td colspan="3">/g);
     check('so the skill note still spans exactly three',
-      /<tr class="skill-note"><td colspan="3">/.test(sheet),
-      'the note colspan no longer matches the table');
+      skillNotes >= 2 && spanThree === skillNotes,
+      `the note colspan no longer matches the table: ${spanThree} of ${skillNotes} note rows span three`);
 
     check('the mode is what reveals the play blocks',
       /body:not\(\.play-mode\) #play-controls,[\s\S]{0,80}?#play-roll-bar \{ display: none; \}/.test(css),
@@ -5900,9 +5908,15 @@ export async function run() {
 
     // The URL is the truth. A link sent to a player must open on THAT
     // character, so storage may only fill what the URL leaves unsaid.
+    // Anchored on the USE of the store, not on `readStore()`: the declaration
+    // above it satisfied that on its own, with both assignments deleted.
+    const storeRead = navSrc.indexOf('const ctx = readStore();');
+    const charWins = navSrc.indexOf('if (urlChar) { ctx.characterId = urlChar;');
+    const campWins = navSrc.indexOf('if (urlCamp) { ctx.campaignId = urlCamp;');
     check('the URL wins over the remembered context',
-      /params\.get\('id'\)/.test(navSrc) && /params\.get\('campaign_id'\)/.test(navSrc)
-      && navSrc.indexOf('readStore()') < navSrc.indexOf("params.get('id')"));
+      /const urlChar = params\.get\('id'\)/.test(navSrc) && /const urlCamp = params\.get\('campaign_id'\)/.test(navSrc)
+      && storeRead > 0 && charWins > storeRead && campWins > storeRead,
+      `offsets in appnav.js: store read ${storeRead}, character from the URL ${charWins}, campaign from the URL ${campWins}`);
   }
 
   // ---------- the screen turned round at the table ----------
