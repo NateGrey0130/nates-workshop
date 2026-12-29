@@ -821,16 +821,18 @@ section('Agents stay true');
   const nameMismatch = [];
   const badTools = [];
 
-  for (const file of agentFiles) {
-    const text = readFileSync(join(agentsDir, file), 'utf8');
+  // One file's text in, what is wrong with it out, so the fixtures below can
+  // feed it frontmatter no real agent file should ever hold.
+  const judgeAgent = (file, text) => {
     // \r? because these files are CRLF. Without it the block never matches,
     // every list below stays empty, and three checks go green on nothing -
     // the vacuous pass the ship-pr fence check above exists to prevent.
     const block = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
-    if (!block) { noFrontmatter.push(file); continue; }
+    if (!block) return { noFrontmatter: true };
     const front = block[1];
+    // null when the line is absent, '' when it is there and empty.
     const field = (k) => {
-      const hit = new RegExp('^' + k + ':[ \\t]*(\\S.*?)[ \\t]*$', 'm').exec(front);
+      const hit = new RegExp('^' + k + ':[ \\t]*(.*?)[ \\t]*$', 'm').exec(front);
       return hit ? hit[1] : null;
     };
 
@@ -838,16 +840,27 @@ section('Agents stay true');
     const description = field('description');
     const tools = field('tools');
 
-    if (!name || !description) { missingField.push(file); continue; }
-    // The harness spawns by the name field; the filename is how a person finds
-    // the file. A disagreement means the agent someone edits is not the agent
-    // that runs.
-    if (name !== file.replace(/\.md$/, '')) nameMismatch.push(file + ' -> ' + name);
-    // tools: is optional - an agent without one inherits everything. When it
-    // is present it is a comma-separated list of bare tool names.
-    if (tools !== null && !/^[A-Za-z][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*)*$/.test(tools)) {
-      badTools.push(file + ' -> ' + tools);
-    }
+    if (!name || !description) return { missingField: true };
+    return {
+      // The harness spawns by the name field; the filename is how a person finds
+      // the file. A disagreement means the agent someone edits is not the agent
+      // that runs.
+      nameMismatch: name !== file.replace(/\.md$/, '') ? name : null,
+      // tools: is optional - an agent without one inherits everything. When it
+      // is present it is a comma-separated list of bare tool names, and an
+      // empty line is an error: it reads as "no tools" to a person, and nobody
+      // can tell whether that or an omitted line was meant.
+      badTools: tools !== null && !/^[A-Za-z][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*)*$/.test(tools)
+        ? tools || '(empty)' : null,
+    };
+  };
+
+  for (const file of agentFiles) {
+    const got = judgeAgent(file, readFileSync(join(agentsDir, file), 'utf8'));
+    if (got.noFrontmatter) { noFrontmatter.push(file); continue; }
+    if (got.missingField) { missingField.push(file); continue; }
+    if (got.nameMismatch !== null) nameMismatch.push(file + ' -> ' + got.nameMismatch);
+    if (got.badTools !== null) badTools.push(file + ' -> ' + got.badTools);
   }
 
   check('every agent file opens with frontmatter', noFrontmatter.length === 0,
@@ -858,6 +871,16 @@ section('Agents stay true');
     nameMismatch.join('; '));
   check('and every tools line is a comma-separated list of tool names',
     badTools.length === 0, badTools.join('; '));
+
+  // CRLF, like the real files.
+  const fixture = (...extra) =>
+    ['---', 'name: fixture', 'description: A fixture.', ...extra, 'model: sonnet', '---', 'Body.', ''].join('\r\n');
+  const emptyTools = judgeAgent('fixture.md', fixture('tools:'));
+  const noTools = judgeAgent('fixture.md', fixture());
+  check('an empty tools: line is flagged', typeof emptyTools.badTools === 'string',
+    'judged ' + JSON.stringify(emptyTools));
+  check('and an omitted tools: line is not', noTools.badTools === null,
+    'judged ' + JSON.stringify(noTools));
 
   // maxTurns is a count that was measured, not chosen. #2135 set the
   // pr-worker's to the p95 of tool calls per run that scripts/pr-worker-cost.mjs
@@ -1084,10 +1107,11 @@ section('What Pages will compile');
   walkFn(fnDir);
 
   // Follow relative imports out from every route. Bare specifiers are runtime
-  // builtins and never files here.
+  // builtins and never files here. A side-effect import (`import './x.js'`) has
+  // no `from` and is bundled all the same, so it is followed too.
   const bundled = new Set();
   const queue = [...seeds];
-  const IMPORTS = /^\s*(?:import|export)[^'"]*?from\s*['"](\.[^'"]+)['"]/gm;
+  const IMPORTS = /^\s*(?:(?:import|export)[^'"]*?from|import)\s*['"](\.[^'"]+)['"]/gm;
   while (queue.length) {
     const f = queue.pop();
     if (bundled.has(f) || !existsSync(f)) continue;
@@ -1098,6 +1122,10 @@ section('What Pages will compile');
   const relB = (f) => f.slice(repoRoot.length + 1).replace(/\\/g, '/');
   check('the bundle closure resolves past functions/ itself',
     bundled.size > seeds.length, bundled.size + ' files from ' + seeds.length + ' routes');
+  // combat-numbers.js reaches this one by `import '...'`, with no `from`.
+  check('and it follows a bare side-effect import',
+    [...bundled].some((f) => relB(f) === 'apps/character-creator/js/derive.js'),
+    'apps/character-creator/js/derive.js is not among the ' + bundled.size + ' files');
 
   // Import attributes, in either spelling. `assert` is the older one and is
   // gone from Node 24, so neither form satisfies both runtimes: a module that
