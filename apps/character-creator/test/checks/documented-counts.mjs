@@ -264,6 +264,44 @@ export function run() {
         spent.length === 0, `${spent.join(', ')} - take it out of STILL_TRUE`);
     }
 
+    // operations.md kept a table of columns nothing rendered, dated 2026-09-04,
+    // and the codex came to show every one of them. A table row whose last cell
+    // opens "**nothing.**" is held to what the page scripts and endpoints name.
+    {
+      const readByNothing = (text) => text.split(/\r?\n/)
+        .map((l) => l.match(/^\| ([^|]+) \|.*\| \*\*nothing\.\*\*[^|]*\|\s*$/))
+        .filter(Boolean)
+        .flatMap((m) => [...m[1].matchAll(/`([a-z_]+)\.([a-z_]+)`/g)].map((c) => `${c[1]}.${c[2]}`));
+      const sample = '| `a.one`, `b.two` | `033` | 20 | **nothing.** Not in any `x.js` |\n| `c.three` | `034` | 4 | the catalog editor only |';
+      check('the read-by-nothing rule reads every column of such a row, and passes a row with a reader',
+        readByNothing(sample).join(' ') === 'a.one b.two', readByNothing(sample).join(' '));
+
+      const scripts = [fnRoot, join(repoRoot, 'apps')].flatMap((root) =>
+        readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js'))
+          .map((f) => [join(root, f).slice(repoRoot.length + 1).replace(/\\/g, '/'), readFileSync(join(root, f), 'utf8')]));
+      const read = readByNothing(operations).flatMap((name) => {
+        const word = new RegExp(`\\b${name.split('.')[1]}\\b`);
+        const by = scripts.filter(([, src]) => word.test(src)).map(([f]) => f);
+        return by.length ? [`${name} is named by ${by.join(', ')}`] : [];
+      });
+      check('no operations.md table says nothing reads a column a .js file names',
+        scripts.length > 0 && read.length === 0, read.join('; '));
+
+      // The sentences that replaced the table: each column they name is selected
+      // from its own table by the codex endpoint, and read by the codex page.
+      const rendered = (operations.split(/^### The columns that were once stored but not rendered\r?$/m)[1] ?? '')
+        .split(/^#{1,6} /m)[0];
+      const listed = [...rendered.matchAll(/`([a-z_]+)\.([a-z_]+)`/g)].filter((m) => m[2] !== 'js');
+      const selects = [...readFileSync(join(fnRoot, 'codex.js'), 'utf8').matchAll(/SELECT([^`]*?)\sFROM ([a-z_]+)/g)];
+      const codexPage = readFileSync(appPath('codex.js'), 'utf8');
+      const unshown = listed.filter(([, table, col]) =>
+        !selects.some((s) => s[2] === table && new RegExp(`\\b${col}\\b`).test(s[1]))
+        || !new RegExp(`\\.${col}\\b`).test(codexPage)).map((m) => `${m[1]}.${m[2]}`);
+      check('and every column operations.md says is rendered now is one the codex selects and shows',
+        listed.length > 0 && unshown.length === 0,
+        listed.length ? unshown.join(', ') : 'the section names no column, or its heading changed');
+    }
+
     // Documented and routed is not the same as reachable. `admin/audit` shipped
     // complete and had no caller in any page script for as long as it existed —
     // curl-only by accident rather than by decision, and so exercised by nothing.
