@@ -449,6 +449,16 @@ function rewriteSnapshot(raw, { list, field }, fromKey, toKey) {
   });
 }
 
+// Write one rewritten JSON text back, only where the row still holds the text it
+// was made from. Guarded on the text and not on `updated_at`: that is stored to
+// the second, so a save in the same second would pass, and renaming a library
+// entry moves it without touching the sheet.
+function writeBack(env, { table, column }, id, next, read) {
+  return env.DB.prepare(
+    `UPDATE ${table} SET ${column} = ?, updated_at = datetime('now') WHERE id = ? AND ${column} = ?`
+  ).bind(next, id, read);
+}
+
 // Which class definitions mention the losing name. Reported, never rewritten:
 // class markdown is frontmatter plus prose, and a blind replace would hit lore
 // text as readily as a skill list.
@@ -491,6 +501,28 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
   const statements = [];
   const repointed = [];
 
+  // The sheets rewritten in JS: read here, written back in the batch. `at` is
+  // the row's statement in that batch, so its change count can be read after it.
+  // `read` names its table in full, not through `table`, so the smoke sweep for
+  // reads of a deleted character still sees this one.
+  const sheets = ref.kind === 'fk'
+    ? { ...ref.snapshots,
+      read: `SELECT id, name, ${ref.snapshots.column} AS payload FROM npc_library`,
+      rewrite: (raw) => rewriteSnapshot(raw, ref.snapshots, remove[ref.key], keep[ref.key]) }
+    : { table: 'characters', column: ref.column,
+      read: `SELECT id, name, ${ref.column} AS payload FROM characters`,
+      rewrite: (raw) => rewriteJson(raw, ref, remove[cat.displayField], keep[cat.displayField]) };
+  const written = [];
+  const queueSheets = async () => {
+    const { results } = await env.DB.prepare(sheets.read).all();
+    for (const row of results) {
+      const next = sheets.rewrite(row.payload);
+      if (!next) continue;
+      written.push({ id: row.id, name: row.name, at: statements.length });
+      statements.push(writeBack(env, sheets, row.id, next, row.payload));
+    }
+  };
+
   if (ref.kind === 'fk') {
     // Gear: inventory points at the row by SLUG, so this is a straight repoint
     // of one text key onto another. A character holding both rows keeps both
@@ -518,36 +550,14 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
       repointed.push({ table, rows: results.length });
     }
 
-    // The NPC library, every owner's. Entry ids only in the answer: an entry is
-    // its owner's alone, and whoever runs the merge need not be that G.M.
-    const { table, column } = ref.snapshots;
-    const { results: kept } = await env.DB.prepare(`SELECT id, ${column} AS payload FROM ${table}`).all();
-    const entries = [];
-    for (const row of kept) {
-      const next = rewriteSnapshot(row.payload, ref.snapshots, removeKey, keepKey);
-      if (!next) continue;
-      statements.push(env.DB.prepare(
-        `UPDATE ${table} SET ${column} = ?, updated_at = datetime('now') WHERE id = ?`
-      ).bind(next, row.id));
-      entries.push(row.id);
-    }
-    if (entries.length) repointed.push({ table, rows: entries.length, entries });
+    // The NPC library, every owner's.
+    await queueSheets();
   } else {
     // Skills, spells, psionics: referenced by name inside a JSON column.
     // EVERY row, a deleted character's included (migration 091): a delete is
     // undone by SQL, and a character put back should not come back holding a
     // name the catalog merged away while it was gone.
-    const { results } = await env.DB.prepare(
-      `SELECT id, name, ${ref.column} AS payload FROM characters`
-    ).all();
-    for (const row of results) {
-      const next = rewriteJson(row.payload, ref, remove[cat.displayField], keep[cat.displayField]);
-      if (!next) continue;
-      statements.push(env.DB.prepare(
-        `UPDATE characters SET ${ref.column} = ?, updated_at = datetime('now') WHERE id = ?`
-      ).bind(next, row.id));
-      repointed.push({ character_id: row.id, character: row.name });
-    }
+    await queueSheets();
   }
 
   // Anything already redirecting to the row about to disappear has to move onto
@@ -586,11 +596,42 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
   const perGameRows = (offset) => (perGame ? done[perGameAt + offset].results : [])
     .map(({ [perGame?.column]: _name, ...row }) => row);
 
+  // A write that changed no row met a sheet saved since it was read. That save
+  // stands: read the sheet again and rewrite the new text, once. The losing row
+  // is already deleted, so a sheet passed over twice has no later repair and is
+  // named in the answer. A row that is gone, or no longer holds the loser, needs
+  // nothing and is neither repointed nor skipped.
+  const landed = [];
+  const missed = [];
+  for (const row of written) {
+    if (done[row.at].meta?.changes) { landed.push(row); continue; }
+    const now = await env.DB.prepare(`${sheets.read} WHERE id = ?`).bind(row.id).first();
+    const next = now && sheets.rewrite(now.payload);
+    if (!next) continue;
+    const again = await writeBack(env, sheets, row.id, next, now.payload).run();
+    (again.meta?.changes ? landed : missed).push(row);
+  }
+
+  // A rewritten library entry is listed by id only: it is its owner's alone, and
+  // whoever runs the merge need not be that G.M. A skipped one carries its name,
+  // because somebody has to be told which entry to mend.
+  let skipped;
+  if (ref.kind === 'fk') {
+    if (landed.length) repointed.push({ table: sheets.table, rows: landed.length, entries: landed.map((r) => r.id) });
+    skipped = missed.map((r) => ({ library_id: r.id, name: r.name }));
+  } else {
+    repointed.push(...landed.map((r) => ({ character_id: r.id, character: r.name })));
+    skipped = missed.map((r) => ({ character_id: r.id, character: r.name }));
+  }
+
   return {
     ok: true,
     kept: { id: keep.id, name: keep[cat.displayField] },
     removed: { id: remove.id, name: remove[cat.displayField] },
     repointed,
+    // Sheets still holding the removed row's name or slug, saved twice over
+    // while the merge ran.
+    skipped,
     redirected: forwarded,
     // One entry per game, the whole override row less its name. A dropped one is
     // gone after this, so its numbers are here and nowhere else.
