@@ -583,16 +583,41 @@ section('the table routes: the role at the table comes from D1');
   S.sqlite.exec(`INSERT INTO msh_heroes (id, owner_email, name, build, snapshot) VALUES ('h1', '${BEN}', 'Nightfox', '{}', '{}')`);
   S.sqlite.exec(`INSERT INTO msh_campaign_heroes (campaign_id, hero_id, campaign_open, added_by) VALUES (5, 'h1', 1, '${BEN}')`);
   const M = {};
-  for (const a of ['open', 'access', 'close', 'sessions']) M[a] = await S.route(`marvel-heroes/table/${a}.js`);
+  for (const a of ['open', 'access', 'join', 'close', 'status', 'sessions']) M[a] = await S.route(`marvel-heroes/table/${a}.js`);
   const mcode = (await S.call(M.open, 'POST', { who: GM, body: { campaign_id: 5 } })).body?.code;
   check('a Marvel GM opens a Marvel table', validCode(mcode));
   check('Palladium\'s routes do not answer for a Marvel code', (await S.call(T.access, 'GET', { who: BEN, query: `?code=${mcode}` })).status === 404);
   check('the lookup sends the page to Marvel', (await S.call(lookup, 'GET', { who: BEN, query: `?code=${mcode}` })).body?.game === 'marvel');
   const mAccess = await S.call(M.access, 'GET', { who: BEN, query: `?code=${mcode}` });
   check('a hero\'s owner sits at the Marvel table with that hero', mAccess.body?.characters?.[0]?.name === 'Nightfox', JSON.stringify(mAccess.body));
+
+  // Marvel's own status and sessions routes: which table, who is the GM, who is a member.
+  const mStatus = (who) => S.call(M.status, 'GET', { who, query: '?campaign_id=5' });
+  const mSessions = (who) => S.call(M.sessions, 'GET', { who, query: '?campaign_id=5' });
+  const mOpen = (await mStatus(GM)).body;
+  check('the GM\'s Marvel status says the table is open, with its code',
+    mOpen?.open === true && mOpen.code === mcode && mOpen.is_gm === true && 'shown' in mOpen, JSON.stringify(mOpen));
+  const mPlayer = (await mStatus(BEN)).body;
+  check('a hero\'s owner reads the Marvel status, without what is shown',
+    mPlayer?.open === true && mPlayer.code === mcode && mPlayer.is_gm === false && !('shown' in mPlayer), JSON.stringify(mPlayer));
+  check('someone outside the Marvel campaign is refused its status', (await mStatus(CARL)).status === 403);
+  await S.call(M.join, 'GET', { who: GM, query: `?code=${mcode}&as=gm`, headers: up });
+  const mgm = S.socketOf(mcode);
+  await say(S.rooms.get(mcode).room, mgm, { type: 'roll', kind: 'dice', expr: 'd100', label: 'Doom plots', visibility: 'secret' });
+  await say(S.rooms.get(mcode).room, mgm, { type: 'roll', kind: 'dice', expr: 'd100', label: 'Bridge falls', visibility: 'all' });
+
   check('Marvel\'s close saves to its own table',
     (await S.call(M.close, 'POST', { who: GM, body: { campaign_id: 5 } })).body?.saved === true
     && S.sqlite.prepare('SELECT count(*) AS n FROM msh_table_sessions WHERE closed_at IS NOT NULL').get().n === 1);
+  const mShut = (await mStatus(GM)).body;
+  check('after Close the Marvel status says no table is open', mShut?.open === false && !('code' in mShut), JSON.stringify(mShut));
+  const mRead = async (who) => (await mSessions(who)).body?.sessions ?? [];
+  const forGm = await mRead(GM);
+  check('the GM reads the saved Marvel session whole', forGm.length === 1 && forGm[0].code === mcode && forGm[0].feed.length === 2, JSON.stringify(forGm));
+  const forBen = await mRead(BEN);
+  check('a hero\'s owner reads it too, without the GM-only roll',
+    forBen.length === 1 && forBen[0].code === mcode && forBen[0].feed.length === 1 && !JSON.stringify(forBen).includes('Doom plots'), JSON.stringify(forBen));
+  check('someone outside the Marvel campaign is refused its sessions', (await mSessions(CARL)).status === 403);
 }
 
 // ── Pictures through the routes: the design's "done when" ────────────────────
