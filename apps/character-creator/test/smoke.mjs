@@ -613,7 +613,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'no
 import { availableParallelism } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { basename, join } from 'node:path';
-import { appDir, repoRoot, check, section, summary, appPath, siblingAppDirs } from './harness.mjs';
+import { appDir, repoRoot, check, classScripts, section, summary, appPath, siblingAppDirs } from './harness.mjs';
 import { run as environmentChecks } from './checks/environment.mjs';
 import { run as catalogDataChecks } from './checks/catalog-data.mjs';
 import { run as documentedCountsChecks } from './checks/documented-counts.mjs';
@@ -2311,7 +2311,7 @@ section('Class prompt covers the schema');
   check('the sheet\'s combat and save fields are found', hasField.combat.length > 10 && hasField.saves.length > 10);
   const used = { combat: new Set(), saves: new Set() };
   const dbDir = join(appDir, 'db');
-  for (const f of readdirSync(dbDir).filter((n) => /^add-.*-class[.]sql$/.test(n))) {
+  for (const f of classScripts()) {
     const md = extractClassMarkdown(readFileSync(join(dbDir, f), 'utf8'));
     const b = md ? parseClassMarkdown(md).data?.bonuses : null;
     for (const group of ['combat', 'saves']) {

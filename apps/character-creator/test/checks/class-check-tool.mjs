@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
+import { appDir, repoRoot, check, classScripts, section, wantSection } from '../harness.mjs';
 import { bestMatchingPages, detectPageOffset, extractClassMarkdown, fieldSourceSpans,
   fieldTokens, freeTextFields, parseSourcePages, resolveBookSlug, unclosedFlowLines,
   unmodelledKeys, unmodelledSkillKeys, KNOWN_KEYS, KNOWN_SKILL_KEYS, LITERACY_PLACEHOLDER,
@@ -127,12 +127,20 @@ export function run() {
     check(`skills.${k} is known`, KNOWN_SKILL_KEYS.has(k));
   }
 
+  // The list every class sweep walks, held against the directory itself: a
+  // filter that also asks how a name STARTS drops a class and says nothing.
+  const listedScripts = new Set(classScripts());
+  const unlisted = readdirSync(join(appDir, 'db'))
+    .filter((n) => /class\.sql$/i.test(n) && !listedScripts.has(n));
+  check('the class sweeps read every file in db/ ending class.sql',
+    listedScripts.size > 0 && unlisted.length === 0, unlisted.join(', '));
+
   // Every shipped class must come back clean. If one does not, KNOWN_KEYS has
   // gone stale and every future run cries wolf.
   const unmodelledOffenders = (() => {
     const dbDir = join(appDir, 'db');
     const out = [];
-    for (const f of readdirSync(dbDir).filter((n) => /^add-.*-class[.]sql$/.test(n))) {
+    for (const f of classScripts()) {
       const md = extractClassMarkdown(readFileSync(join(dbDir, f), 'utf8'));
       if (!md) { out.push(f + ' (no class found)'); continue; }
       const keys = unmodelledKeys(parseClassMarkdown(md).data);
@@ -170,7 +178,7 @@ export function run() {
   const unclosedOffenders = (() => {
     const dbDir = join(appDir, 'db');
     const out = [];
-    for (const f of readdirSync(dbDir).filter((n) => /^add-.*-class[.]sql$/.test(n))) {
+    for (const f of classScripts()) {
       const md = extractClassMarkdown(readFileSync(join(dbDir, f), 'utf8'));
       if (!md) continue;
       const hits = unclosedFlowLines(md);

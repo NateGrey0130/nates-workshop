@@ -7,6 +7,7 @@
 // module under test/checks/ had to change when it moved. Import it from here
 // in this app's suites; every other app imports the shared file directly.
 
+import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,3 +53,13 @@ export function appPath(name) {
 // has no page of it, and no sweep opened city.js until 2026-12-28.
 export const siblingAppDirs = [...new Set(Object.values(MOVED).map(([slug]) => slug)), 'city-creator']
   .map((slug) => join(appDir, '..', slug));
+
+/**
+ * The data scripts that each hold one whole class, in the order a rebuild
+ * applies them. Matched by how the name ENDS: four sweeps asked for a name
+ * starting `add-` as well, and so never read
+ * `~120-coalition-military-specialist-class.sql` until 2026-12-28.
+ */
+export function classScripts() {
+  return readdirSync(join(appDir, 'db')).filter((f) => f.endsWith('-class.sql')).sort();
+}
