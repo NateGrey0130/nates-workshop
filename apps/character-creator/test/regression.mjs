@@ -1410,7 +1410,7 @@ check('a character that does not exist is a 404, not a 403', missing.status === 
   const imageId = up.body.image?.id;
   check('a campaign with a character, a note, a page, a picture, a stash item and a dossier',
     made.status === 201 && pc.status === 201 && [200, 201].includes(note.status) && page.status === 201
-      && stash.status === 201 && npc.status === 201 && (up.status === 201 || up.status === 501),
+      && stash.status === 201 && npc.status === 201 && up.status === 201,
     JSON.stringify({ camp: made.status, pc: pc.status, note: note.status, page: page.status, stash: stash.status,
       npc: npc.status, image: up.status }));
 
@@ -1429,7 +1429,7 @@ check('a character that does not exist is a 404, not a 403', missing.status === 
       (SELECT count(*) FROM npcs WHERE campaign_id = ${cid}) AS npcs`)[0] || {};
   check('and every child is still attached to it, its character not marked deleted',
     kids.characters === 1 && kids.pages === 1 && kids.notes === 1 && kids.stash === 1 && kids.npcs === 1
-      && kids.images === (up.status === 201 ? 1 : 0),
+      && kids.images === 1,
     JSON.stringify(kids));
 
   // Everywhere the campaign or its character could come back.
@@ -1441,14 +1441,14 @@ check('a character that does not exist is a 404, not a 403', missing.status === 
     apiAs(gm, 'GET', '/characters?mine=1'),
     apiAs(gm, 'GET', `/characters?campaign_id=${cid}`),
     apiAs(gm, 'GET', `/characters/${pcId}`),
-    imageId ? apiAs(gm, 'GET', `/campaigns/${cid}/images/${imageId}`) : Promise.resolve({ status: 'no image' }),
+    apiAs(gm, 'GET', `/campaigns/${cid}/images/${imageId}`),
   ]);
   const listed = (r, key) => (r.body?.[key] || []).map((x) => x.id);
   const [list, campPage, items, npcs, mine, roster, sheet, image] = await ask();
   check('it is in no campaign list, and its page and the routes under it answer as missing',
     list.status === 200 && !listed(list, 'campaigns').includes(cid)
       && campPage.status === 404 && items.status === 404 && npcs.status === 404
-      && (!imageId || image.status === 404),
+      && !!imageId && image.status === 404,
     JSON.stringify({ listed: listed(list, 'campaigns').includes(cid), page: campPage.status,
       items: items.status, npcs: npcs.status, image: image.status }));
   check('its character is in neither its owner\'s list nor a roster, and its sheet answers as missing',
@@ -1479,7 +1479,7 @@ check('a character that does not exist is a 404, not a 403', missing.status === 
   // The delete no longer empties the bucket (Nate, 2026-10-12: a deleted
   // campaign keeps its pictures), so the picture is still there to serve.
   check('and its picture is still in the bucket',
-    up.status === 501 || (image2.status === 200),
+    image2.status === 200,
     JSON.stringify({ upload: up.status, image: image2.status }));
 }
 
@@ -1656,31 +1656,33 @@ SELECT '${who}', 'proxy', 200, datetime('now', '-' || i || ' minutes') FROM n;
   const upRes = await fetch(BASE + `/campaigns/${campaignId}/entries/${entryId}/images?caption=The%20east%20docks`,
     { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: png });
   const up = { status: upRes.status, body: await upRes.json().catch(() => ({})) };
-  // R2 is bound in dev, and 501 means this environment has no bucket - worth
-  // saying rather than failing as if the rule were broken.
-  check('a picture uploads to the page', up.status === 201 || up.status === 501,
-    JSON.stringify(up.body).slice(0, 200));
+  // 201 and nothing else. wrangler.jsonc binds MEDIA for this server, so a 501
+  // here is a lost binding. It used to pass, and took the checks below with it.
+  // They always run now, and the ones that expect an absence also ask for
+  // `imageId`, because a picture that was never uploaded is absent too.
+  const imageId = up.body.image?.id;
+  check('a picture uploads to the page', up.status === 201 && !!imageId,
+    up.status + ' ' + JSON.stringify(up.body).slice(0, 200));
 
-  if (up.status === 201) {
-    const imageId = up.body.image.id;
-    check('and arrives unrevealed', up.body.image.revealed_at === null, up.body.image.revealed_at);
+  {
+    check('and arrives unrevealed', up.body.image?.revealed_at === null, up.body.image?.revealed_at);
 
     const hidden = await apiAs('player2@example.com', 'GET', `/campaigns/${campaignId}/images/${imageId}`);
     // 404 rather than 403 on purpose: a refusal that says "not for you" tells a
     // player the picture exists and is being held back.
     check('a member cannot fetch an unrevealed picture, and is not told it exists',
-      hidden.status === 404, hidden.status);
+      !!imageId && hidden.status === 404, hidden.status);
     const gmSees = await fetch(BASE + `/campaigns/${campaignId}/images/${imageId}`);
     check('while the GM can', gmSees.status === 200 && (gmSees.headers.get('content-type') || '').startsWith('image/'),
       gmSees.status + ' ' + gmSees.headers.get('content-type'));
     const emptyList = await apiAs('player2@example.com', 'GET', `/campaigns/${campaignId}/handouts`);
-    check('and it is in no handout list yet', (emptyList.body.handouts || []).length === 0,
+    check('and it is in no handout list yet', !!imageId && emptyList.body.handouts?.length === 0,
       JSON.stringify(emptyList.body).slice(0, 120));
 
     const revealed = await api('PATCH', `/campaigns/${campaignId}/images/${imageId}`, { revealed: true });
-    check('the GM reveals it', revealed.status === 200 && !!revealed.body.image.revealed_at,
+    check('the GM reveals it', revealed.status === 200 && !!revealed.body.image?.revealed_at,
       JSON.stringify(revealed.body).slice(0, 160));
-    const shownAt = revealed.body.image.revealed_at;
+    const shownAt = revealed.body.image?.revealed_at;
 
     const nowSees = await apiAs('player2@example.com', 'GET', `/campaigns/${campaignId}/images/${imageId}`);
     check('now the member can fetch it', nowSees.status === 200, nowSees.status);
@@ -1696,22 +1698,44 @@ SELECT '${who}', 'proxy', 200, datetime('now', '-' || i || ' minutes') FROM n;
 
     const again = await api('PATCH', `/campaigns/${campaignId}/images/${imageId}`, { revealed: true });
     check('revealing twice does not move the moment they first saw it',
-      again.body.image.revealed_at === shownAt, again.body.image.revealed_at + ' vs ' + shownAt);
+      !!shownAt && again.body.image?.revealed_at === shownAt, again.body.image?.revealed_at + ' vs ' + shownAt);
 
     const hiddenAgain = await api('PATCH', `/campaigns/${campaignId}/images/${imageId}`, { revealed: false });
-    check('and it can be taken back', hiddenAgain.body.image.revealed_at === null,
-      hiddenAgain.body.image.revealed_at);
+    check('and it can be taken back', hiddenAgain.body.image?.revealed_at === null,
+      hiddenAgain.body.image?.revealed_at);
     const goneAgain = await apiAs('player2@example.com', 'GET', `/campaigns/${campaignId}/images/${imageId}`);
-    check('after which the member cannot see it again', goneAgain.status === 404, goneAgain.status);
+    check('after which the member cannot see it again', !!imageId && goneAgain.status === 404, goneAgain.status);
   }
 
   const memberWrite = await apiAs('player2@example.com', 'POST', `/campaigns/${campaignId}/entries`,
     { title: 'A page of my own' });
   check('a member cannot write a setting page', memberWrite.status === 403, memberWrite.status);
 
+  // Two halves, asked separately. The route's count comes from a SELECT made
+  // before anything is deleted, and its 404 afterwards comes from the D1 row,
+  // which cascades with the page. Neither can see an object left in the bucket,
+  // so the bucket is read directly, before the delete as well as after: a wrong
+  // key or bucket name would also read as "gone".
+  const keyed = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--command',
+    `"SELECT r2_key FROM campaign_images WHERE entry_id = ${Number(entryId)}"`]);
+  const r2Key = (keyed.stdout || '').match(/"r2_key":\s*"([^"]+)"/)?.[1];
+  const inBucket = () => {
+    if (!r2Key) return 'no key';
+    const r = wrangler(['r2', 'object', 'get', `nates-workshop-media/${r2Key}`, '--local', '--persist-to', state,
+      '--file', join(state, 'picture-read-back.png')]);
+    if (r.status === 0) return 'there';
+    return /key does not exist/i.test((r.stderr || '') + (r.stdout || '')) ? 'gone' : cleanErr(r.stderr || r.stdout);
+  };
+  const objectBefore = inBucket();
+  check('the picture is an object in the bucket before its page is deleted', objectBefore === 'there', objectBefore);
+
   const gone = await api('DELETE', `/campaigns/${campaignId}/entries/${entryId}`);
   check('the GM deletes the page, and its pictures go with it',
-    gone.status === 200 && gone.body.images_deleted >= 0, JSON.stringify(gone.body));
+    gone.status === 200 && gone.body.images_deleted === 1, JSON.stringify(gone.body));
+  const picGone = await api('GET', `/campaigns/${campaignId}/images/${imageId}`);
+  check('after which the picture answers as missing, to the GM too', !!imageId && picGone.status === 404, picGone.status);
+  const objectAfter = inBucket();
+  check('and its object is gone from the bucket', objectAfter === 'gone', objectAfter);
 }
 
 // ── inventory ───────────────────────────────────────────────────────────────
