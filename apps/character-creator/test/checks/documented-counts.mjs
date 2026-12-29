@@ -114,6 +114,32 @@ export function run() {
     check('every migration has a row in the docs/operations.md table',
       undocumented.length === 0, undocumented.join(', '));
 
+    // The migration table sent a reader to a Marvel migration by a number that
+    // belongs to another database's file: the three databases share one sequence,
+    // so a wrong number usually exists somewhere. "migration NNN in
+    // `db/migrations/<group>/`" is held to that directory, and the file has to
+    // hold the `<group>_` table the same sentence names, when it names one.
+    {
+      const wrongNumbers = (text) => [...text.matchAll(/(?:`([a-z_]+)`, )?migration (\d{3})\s+in\s+`db\/migrations\/([a-z]+)\/`/g)]
+        .filter(([, table, number, group]) => {
+          const dir = join(migDir, group);
+          const file = readdirSync(dir).find((f) => f.startsWith(`${number}-`) && f.endsWith('.sql'));
+          return !file || (table && !new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`).test(readFileSync(join(dir, file), 'utf8')));
+        }).map((m) => m[0]);
+      const pages = readdirSync(join(appDir, 'docs')).filter((f) => f.endsWith('.md'));
+      const cases = [
+        ['a number the directory lacks', '`msh_heroes`, migration 090 in `db/migrations/marvel/`', 1],
+        ['a number that is another table\'s file', '`msh_heroes`, migration 089 in `db/migrations/marvel/`', 1],
+        ['the right number', '`msh_heroes`, migration 082 in `db/migrations/marvel/`', 0],
+      ];
+      const misread = cases.filter(([, text, want]) => wrongNumbers(text).length !== want).map(([name]) => name);
+      check('the group-migration rule catches a missing number and another table\'s number',
+        misread.length === 0, misread.join('; '));
+      const wrong = pages.flatMap((f) => wrongNumbers(doc(f)).map((w) => `docs/${f}: ${w}`));
+      check('every migration a doc places in a group\'s directory is there, under that number',
+        pages.length > 0 && wrong.length === 0, wrong.join('; '));
+    }
+
     // What the docs say about a SECOND run. operations.md and the schema-change
     // skill both called one safe, and it is not: a migration that rebuilds a
     // table by naming its columns drops every later column without an error, and
