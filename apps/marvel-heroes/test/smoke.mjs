@@ -4438,6 +4438,38 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
     JSON.stringify(sent?.thinking));
   const row = usage.prepare('SELECT model FROM claude_usage').get();
   check('and its usage row records that model', row?.model === DEFAULT_MODEL, String(row?.model));
+
+  // A cut-off or refused reply is a 200 upstream. Ask answers it with an error,
+  // never as a whole or an empty answer, and still records what it cost.
+  for (const [kind, content, says] of [
+    ['max_tokens', [{ type: 'text', text: 'O\'Brien was cornered by' }], /cut off/],
+    ['refusal', [], /declined/],
+  ]) {
+    usage.exec('DELETE FROM claude_usage');
+    env.DB = { prepare: (sql) => {
+      const st = usage.prepare(sql);
+      return { bind: (...args) => ({ first: async () => st.get(...args) ?? null, run: async () => st.run(...args) }) };
+    } };
+    env.ANTHROPIC_API_KEY = 'not-a-key';
+    globalThis.fetch = async () => new Response(JSON.stringify({ stop_reason: kind, content,
+      usage: { input_tokens: 1, output_tokens: 1 } }), { status: 200 });
+    let failed;
+    try {
+      const request = new Request('https://example.com/api/marvel-heroes/x', { method: 'POST',
+        headers: { 'Cf-Access-Authenticated-User-Email': 'ann@x.org', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: 'Who was cornered alone?' }) });
+      const res = await R.ask.onRequestPost({ request, env, params: p });
+      failed = { status: res.status, body: await res.json() };
+    } finally {
+      globalThis.fetch = realFetch;
+      delete env.DB;
+      delete env.ANTHROPIC_API_KEY;
+    }
+    check(`Ask answers a reply that stopped on ${kind} with a 502 that says why, and no answer`,
+      failed.status === 502 && says.test(failed.body.error || '') && !('answer' in failed.body), JSON.stringify(failed));
+    const spent = usage.prepare('SELECT count(*) AS n FROM claude_usage').get().n;
+    check(`and the ${kind} reply still writes its one usage row`, spent === 1, String(spent));
+  }
 }
 
 section('The shared campaign views are loaded in order, reach only this app\'s API, and are styled here');
