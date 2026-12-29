@@ -4266,9 +4266,10 @@ section('Super abilities');
   // pinned: when the superseding occ STATES a block, magic and super_abilities
   // take it OUTRIGHT, while psionics merges - promoting the tier and taking the
   // max of the counts (F10). All three agree about an occ that states nothing;
-  // two of three differ about one that states something. No class reaches this
-  // case, so it is pinned rather than reconciled - and a future change to any
-  // of the three fails here by name instead of silently.
+  // two of three differ about one that states something. For magic that is the
+  // chosen outcome (Nate, 2026-12-28) and it is live: demon-knight, one of the
+  // three classes carrying the flag on 2026-12-29, states magic. A future
+  // change to any of the three blocks fails here by name instead of silently.
   check('but a superseding occ that STATES a block is where they differ (F81)', (() => {
     const race = { id: 'r', name: 'R', skills: { occ_skills: [] },
                    magic: { type: 'spell', spells_starting: 4 },
@@ -7522,9 +7523,10 @@ section('Magic composition');
     return combineClasses(race, withLists).magic.spell_lists[0] === 'Ley Line';
   })());
 
-  // A superseding class does not inherit the race's magic either - the same
-  // exception it makes everywhere else (F11). Unexercised today, because the
-  // only class carrying the flag states no magic, and coherent for when one does.
+  // A superseding class that states magic does not merge in the race's - the
+  // same exception it makes everywhere else (F11), and the chosen outcome (Nate,
+  // 2026-12-28). demon-knight is the live case: it carries the flag and states
+  // magic; cosmo-knight and ojahee-borg carry it and state none.
   check('a superseding class takes its own magic outright', (() => {
     const reborn = parseClassMarkdown(
       '---\nid: t\nname: T\nsystem: rifts\nsource_book: B\ncategory: occ\nsupersedes_race: true\nmagic:\n  type: "druid"\n  spells_starting: 2\n---\n\n## Lore\n\nx\n').data;
