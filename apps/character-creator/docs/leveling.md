@@ -630,12 +630,10 @@ re-rolls starting money, exactly as a totem change already did.
 
 **Three more handlers do it since F68**, and they need no predicate because
 what they change always can move a pool: `pickVariant` and `pickOccVariant`
-(a variant may restate every pool formula through `VARIANT_OVERRIDES`, and all
-thirteen live variants compose to a different pool signature from their
-siblings) and `pickOcc` (a race stating no formula takes the occupation's, an
-occupation's `bonuses.pools` are summed in, and the core S.D.C. default is
-keyed off the occupation's id). `pickVariant` and `pickOccVariant` now
-recompose as well, which nothing on the Race or Occupation step did before.
+(a variant may restate every pool formula through `VARIANT_OVERRIDES`) and
+`pickOcc` (a race stating no formula takes the occupation's, an occupation's
+`bonuses.pools` are summed in, and the core S.D.C. default is keyed off the
+occupation's id). `pickVariant` and `pickOccVariant` now recompose as well, which nothing on the Race or Occupation step did before.
 
 **And the attribute handlers since F70**, which is the same rule one input
 further back: every pool formula reads `S.attrs`, so `setRoll` — the one place
