@@ -88,6 +88,8 @@ export async function onRequestPost({ request, env, params }) {
   if (upstream.status !== 200) {
     return json({ error: 'Sweep failed: ' + (payload.error?.message || `status ${upstream.status}`) }, 502);
   }
+  // A cut-off or refused reply is a 200 too, and its text is not a whole list.
+  if (upstream.failure) return json({ error: 'Sweep failed: ' + upstream.failure.message }, 502);
 
   const text = (Array.isArray(payload.content) ? payload.content : [])
     .filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();

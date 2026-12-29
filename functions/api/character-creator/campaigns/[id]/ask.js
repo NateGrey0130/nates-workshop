@@ -125,6 +125,8 @@ export async function onRequestPost({ request, env, params }) {
   if (upstream.status !== 200) {
     return json({ error: 'Ask failed: ' + (payload.error?.message || `status ${upstream.status}`) }, 502);
   }
+  // A cut-off or refused reply is a 200 too, and half an answer reads as a whole one.
+  if (upstream.failure) return json({ error: 'Ask failed: ' + upstream.failure.message }, 502);
 
   const answer = (Array.isArray(payload.content) ? payload.content : [])
     .filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
