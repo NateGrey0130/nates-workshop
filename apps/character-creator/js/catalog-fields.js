@@ -597,9 +597,9 @@ export const CATALOGS = {
   // since it landed. The badge fetch in catalog.js fails silently by design -
   // "a badge that could not be computed is a missing hint" - so the panel
   // simply does not appear. Adding a `MERGE_REFS` entry would be the decision
-  // to start proposing vessel merges, and nothing has asked for one; there is
-  // also nothing yet for a merge to REPOINT, since no character can hold a
-  // vessel and no class cites one.
+  // to start proposing vessel merges, and nothing has asked for one. A merge
+  // would have rows to REPOINT: the ones a rename moves are listed in
+  // functions/api/character-creator/catalogs/rows.js (SLUG_REFS).
   vehicles: {
     table: 'vehicles',
     label: 'Vessels',
@@ -611,7 +611,8 @@ export const CATALOGS = {
     fields: [
       { name: 'name', label: 'Name', type: 'text', required: true },
       { name: 'slug', label: 'Slug', type: 'text', required: true,
-        help: 'The portable key, as gear.slug is. Nothing references it yet.' },
+        help: 'The portable key, as gear.slug is. Its locations, weapons, owners and gear rows '
+            + 'store it, and renaming it here updates them.' },
       { name: 'system', label: 'System', type: 'select',
         options: [...GAME_SYSTEMS, 'both'] },
       { name: 'vehicle_class', label: 'Class', type: 'select', allowOther: true,
@@ -697,7 +698,8 @@ export const CATALOGS = {
   // NO `MERGE_REFS` ENTRY: nothing references a notable NPC by slug except its
   // own stat_attacks rows and the `notable:<slug>` class id of a campaign copy,
   // and a copy is deliberately a copy - renaming the catalog row must not
-  // reach into a campaign.
+  // reach into a campaign. The attacks do follow a rename: the write endpoint
+  // (functions/api/character-creator/catalogs/rows.js) repoints them.
   notableNpcs: {
     table: 'notable_npcs',
     label: 'Notable NPCs',

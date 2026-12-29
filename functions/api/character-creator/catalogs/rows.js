@@ -19,6 +19,35 @@ import { requireAdmin, readJson, json } from '../_lib/auth.js';
 import { getCatalog, fieldNames, coerceField, decodeRow } from '../../../../apps/character-creator/js/catalog-fields.js';
 import { redirectTarget, redirectStatements } from '../_lib/catalog-redirects.js';
 
+// Every column that stores another catalog row's SLUG, by the catalog it names.
+// A rename has to carry them along: the foreign keys have no ON UPDATE, so
+// leaving one behind fails the write, and the columns without a key
+// (gear.vehicle_slug, stat_attacks.owner_slug) are left pointing at nothing
+// with no error at all. A new table that stores one of these slugs goes here.
+//
+// Not here: slugs inside an npc_library snapshot, and the class_id of a
+// campaign copy (`notable:<slug>`, `creature:<slug>`), which is deliberately a
+// copy.
+const SLUG_REFS = {
+  gear: [
+    { table: 'character_items', column: 'gear_slug' },
+    { table: 'campaign_items', column: 'gear_slug' },
+  ],
+  vehicles: [
+    { table: 'vehicle_locations', column: 'vehicle_slug' },
+    { table: 'vehicle_weapons', column: 'vehicle_slug' },
+    { table: 'character_vehicles', column: 'vehicle_slug' },
+    { table: 'gear', column: 'vehicle_slug' },
+  ],
+  creatures: [
+    { table: 'creature_locations', column: 'creature_slug' },
+    { table: 'stat_attacks', column: 'owner_slug', kind: 'creature' },
+  ],
+  notableNpcs: [
+    { table: 'stat_attacks', column: 'owner_slug', kind: 'notable_npc' },
+  ],
+};
+
 // A key that redirects belongs to a row that was merged away or renamed, and
 // class markdown may still cite it. Letting a new row claim it would shadow the
 // forwarding address — the citation would silently start resolving somewhere
@@ -152,6 +181,19 @@ export async function onRequestPatch({ request, env }) {
   const sql = `UPDATE ${cat.table} SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`;
   const statements = [env.DB.prepare(sql).bind(...cols.map((c) => values[c]), id)];
 
+  // The rows that store this slug follow it, in the same batch. Whichever side
+  // is written first breaks a foreign key until the other is, so the check is
+  // deferred to the end of the batch, where it still runs.
+  const newKey = values[cat.uniqueField];
+  const refs = newKey !== undefined && newKey !== before[cat.uniqueField] ? SLUG_REFS[key] ?? [] : [];
+  if (refs.length) statements.unshift(env.DB.prepare('PRAGMA defer_foreign_keys = on'));
+  const refsAt = statements.length;
+  for (const { table, column, kind } of refs) {
+    statements.push(env.DB.prepare(
+      `UPDATE ${table} SET ${column} = ? WHERE ${column} = ?${kind ? ' AND owner_kind = ?' : ''}`
+    ).bind(newKey, before[cat.uniqueField], ...(kind ? [kind] : [])));
+  }
+
   // Renaming a key by hand breaks the same class citations a merge does — the
   // field help has always warned that changing a slug breaks the link. It no
   // longer does: the old key keeps resolving to this row.
@@ -163,8 +205,11 @@ export async function onRequestPatch({ request, env }) {
     [values[cat.uniqueField] ?? before[cat.uniqueField], values[cat.displayField] ?? before[cat.displayField]]));
 
   try {
-    await env.DB.batch(statements);
-    return json({ ok: true, id, redirected: renamed });
+    const done = await env.DB.batch(statements);
+    const repointed = refs
+      .map(({ table }, i) => ({ table, rows: done[refsAt + i].meta?.changes ?? 0 }))
+      .filter((r) => r.rows);
+    return json({ ok: true, id, redirected: renamed, repointed });
   } catch (e) {
     if (/UNIQUE/i.test(e.message || '')) {
       return json({ error: `A row with that ${cat.uniqueField} already exists` }, 409);
