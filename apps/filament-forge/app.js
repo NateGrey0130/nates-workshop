@@ -495,6 +495,69 @@ function saveConfig() {
 });
 
 // ─── GENERATE SETTINGS ───
+// The shape of the answer, sent as output_config.format, so the reply is this
+// JSON and nothing around it. The API wants every object closed. Every key is
+// required, because an optional one can be left out of the answer, and every
+// value is text, because that is what history and presets hold.
+const closedObject = (properties) => ({
+  type: 'object', properties, required: Object.keys(properties), additionalProperties: false,
+});
+const textFields = (hints) => closedObject(Object.fromEntries(
+  Object.entries(hints).map(([key, description]) => [key, { type: 'string', description }])));
+const textList = (description) => ({ type: 'array', description, items: { type: 'string' } });
+
+const SETTINGS_SCHEMA = closedObject({
+  temperature: textFields({
+    nozzle: 'NUMBER°C',
+    nozzle_first_layer: 'NUMBER°C',
+    bed: 'NUMBER°C',
+    bed_first_layer: 'NUMBER°C',
+  }),
+  speed: textFields({
+    outer_wall: 'NUMBERmm/s',
+    inner_wall: 'NUMBERmm/s',
+    infill: 'NUMBERmm/s',
+    top_surface: 'NUMBERmm/s',
+    travel: 'NUMBERmm/s',
+    first_layer: 'NUMBERmm/s',
+  }),
+  layers: textFields({
+    layer_height: 'NUMBERmm',
+    first_layer_height: 'NUMBERmm',
+    walls: 'NUMBER',
+    top_layers: 'NUMBER',
+    bottom_layers: 'NUMBER',
+  }),
+  infill: textFields({
+    density: 'NUMBER%',
+    pattern: 'PATTERN_NAME',
+  }),
+  cooling: textFields({
+    fan_speed: 'NUMBER%',
+    fan_first_layers: 'NUMBER layers off',
+    min_layer_time: 'NUMBERs',
+    aux_fan: 'on/off',
+  }),
+  support: textFields({
+    enabled: 'yes/no/depends on model',
+    type: 'TYPE or N/A',
+    threshold: 'NUMBER° or N/A',
+  }),
+  adhesion: textFields({
+    brim: 'yes/no/recommended',
+    brim_width: 'NUMBERmm or N/A',
+  }),
+  advanced: textFields({
+    pressure_advance: 'NUMBER',
+    retraction_length: 'NUMBERmm',
+    retraction_speed: 'NUMBERmm/s',
+    z_hop: 'NUMBERmm or off',
+  }),
+  bambu_studio_profile: { type: 'string', description: 'PROFILE_NAME to start from' },
+  notes: textList('Important tips and warnings'),
+  model_specific_notes: textList('Notes about the uploaded model; empty when there is none'),
+});
+
 async function generateSettings() {
   if (!selectedFilament) {
     alert('Please select a filament first.');
@@ -533,61 +596,6 @@ Bounding box volume: ~${modelData.volumeEst?.toFixed(1) || 'unknown'} cm³`;
 
   const systemPrompt = `You are an expert 3D printing settings engine. You provide optimized slicer settings for Bambu Studio.
 
-RESPOND ONLY WITH A JSON OBJECT. No markdown, no backticks, no explanation outside the JSON.
-
-The JSON must have this exact structure:
-{
-  "temperature": {
-    "nozzle": "NUMBER°C",
-    "nozzle_first_layer": "NUMBER°C",
-    "bed": "NUMBER°C",
-    "bed_first_layer": "NUMBER°C"
-  },
-  "speed": {
-    "outer_wall": "NUMBERmm/s",
-    "inner_wall": "NUMBERmm/s",
-    "infill": "NUMBERmm/s",
-    "top_surface": "NUMBERmm/s",
-    "travel": "NUMBERmm/s",
-    "first_layer": "NUMBERmm/s"
-  },
-  "layers": {
-    "layer_height": "NUMBERmm",
-    "first_layer_height": "NUMBERmm",
-    "walls": "NUMBER",
-    "top_layers": "NUMBER",
-    "bottom_layers": "NUMBER"
-  },
-  "infill": {
-    "density": "NUMBER%",
-    "pattern": "PATTERN_NAME"
-  },
-  "cooling": {
-    "fan_speed": "NUMBER%",
-    "fan_first_layers": "NUMBER layers off",
-    "min_layer_time": "NUMBERs",
-    "aux_fan": "on/off"
-  },
-  "support": {
-    "enabled": "yes/no/depends on model",
-    "type": "TYPE or N/A",
-    "threshold": "NUMBER° or N/A"
-  },
-  "adhesion": {
-    "brim": "yes/no/recommended",
-    "brim_width": "NUMBERmm or N/A"
-  },
-  "advanced": {
-    "pressure_advance": "NUMBER",
-    "retraction_length": "NUMBERmm",
-    "retraction_speed": "NUMBERmm/s",
-    "z_hop": "NUMBERmm or off"
-  },
-  "bambu_studio_profile": "PROFILE_NAME to start from",
-  "notes": ["array", "of", "important", "tips", "and", "warnings"],
-  "model_specific_notes": ["array", "of", "notes", "about", "the", "uploaded", "model"]
-}
-
 Important rules:
 - All values should be specific numbers, not ranges
 - Optimize for the stated print intent
@@ -620,19 +628,19 @@ ${modelCtx}`;
       max_tokens: 2000,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }],
+      output_config: { format: { type: 'json_schema', schema: SETTINGS_SCHEMA } },
     });
 
     const text = data.content.map(c => c.text || '').join('');
-    const cleaned = text.replace(/```json|```/g, '').trim();
 
-    document.getElementById('rawResponse').textContent = cleaned;
+    document.getElementById('rawResponse').textContent = text;
 
-    const settings = JSON.parse(cleaned);
+    const settings = JSON.parse(text);
     renderSettings(settings);
 
     // Save to history and track for preset saving
     const printerSpec = PRINTER_SPECS[printer];
-    const histEntry = addToHistory(selectedFilament, printerSpec.name, nozzle, currentIntent, settings, cleaned);
+    const histEntry = addToHistory(selectedFilament, printerSpec.name, nozzle, currentIntent, settings, text);
     lastGeneratedResult = histEntry;
 
   } catch (err) {
