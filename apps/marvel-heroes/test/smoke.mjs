@@ -10,13 +10,13 @@
 // check at all unless this file provides them. It does, below.
 //
 // The harness is shared/test/harness.mjs, as every app suite's is:
-// section/check/summary are app-agnostic.
+// section/check/skip/summary are app-agnostic.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { section, check, summary } from '../../../shared/test/harness.mjs';
+import { section, check, skip, skipTotals, filtered, summary } from '../../../shared/test/harness.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(appDir, '..', '..');
@@ -1146,7 +1146,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
   const sqlA = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'ma4', 'book-text.sql');
   const sqlAX = join(dirname(sqlA), 'extras-text.sql');
   if (!existsSync(sqlA) || !existsSync(sqlAX)) {
-    check(`MA4: skipped the text checks: no ${rel(sqlA) || sqlA} or no extras-text.sql beside it`, true);
+    skip(`MA4: skipped the text checks: no ${rel(sqlA) || sqlA} or no extras-text.sql beside it`, 5);
   } else {
     const rowsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/VALUES \('([^']+)', 'ma4', '[^']+', '[^']+', (?:NULL|'(?:[^']|'')*'), (?:NULL|(\d+)), '((?:[^']|'')*)'\);/g)]
       .map(([, key, page, body]) => ({ key, page: Number(page), body: body.replace(/''/g, '\'') }));
@@ -1242,7 +1242,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovP.map((o) => [o.verdict, o.match])));
     const sqlP = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mhsp1', 'book-text.sql');
     if (!existsSync(sqlP)) {
-      check(`MHSP1: skipped the text checks: no ${rel(sqlP) || sqlP}`, true);
+      skip(`MHSP1: skipped the text checks: no ${rel(sqlP) || sqlP}`, 2);
     } else {
       const rowsP = [...readFileSync(sqlP, 'utf8').matchAll(/VALUES \('([^']+)', 'mhsp1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1303,7 +1303,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovE.map((o) => o.verdict)));
     const sqlE = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'me1', 'book-text.sql');
     if (!existsSync(sqlE)) {
-      check(`ME1: skipped the text checks: no ${rel(sqlE) || sqlE}`, true);
+      skip(`ME1: skipped the text checks: no ${rel(sqlE) || sqlE}`, 2);
     } else {
       const rowsE = [...readFileSync(sqlE, 'utf8').matchAll(/VALUES \('([^']+)', 'me1', '[^']+', '[^']+', (?:NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1367,7 +1367,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovS2.map((o) => [o.verdict, o.match])));
     const sqlS2 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mhsp2', 'book-text.sql');
     if (!existsSync(sqlS2)) {
-      check(`MHSP2: skipped the text checks: no ${rel(sqlS2) || sqlS2}`, true);
+      skip(`MHSP2: skipped the text checks: no ${rel(sqlS2) || sqlS2}`, 3);
     } else {
       const rowsS2 = [...readFileSync(sqlS2, 'utf8').matchAll(/VALUES \('([^']+)', 'mhsp2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1469,7 +1469,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql2 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh2', 'book-text.sql');
     if (!existsSync(sql2)) {
-      check(`MH2: skipped the text checks: no ${rel(sql2) || sql2}`, true);
+      skip(`MH2: skipped the text checks: no ${rel(sql2) || sql2}`, 2);
     } else {
       const rows2 = [...readFileSync(sql2, 'utf8').matchAll(/VALUES \('([^']+)', 'mh2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1622,7 +1622,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql5 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh5', 'book-text.sql');
     if (!existsSync(sql5)) {
-      check(`MH5: skipped the text checks: no ${rel(sql5) || sql5}`, true);
+      skip(`MH5: skipped the text checks: no ${rel(sql5) || sql5}`, 2);
     } else {
       const rows5 = [...readFileSync(sql5, 'utf8').matchAll(/VALUES \('([^']+)', 'mh5', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1666,7 +1666,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql6 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh6', 'book-text.sql');
     if (!existsSync(sql6)) {
-      check(`MH6: skipped the text checks: no ${rel(sql6) || sql6}`, true);
+      skip(`MH6: skipped the text checks: no ${rel(sql6) || sql6}`, 2);
     } else {
       const rows6 = [...readFileSync(sql6, 'utf8').matchAll(/VALUES \('([^']+)', 'mh6', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1775,7 +1775,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // and marks, never a word of it.
     const sql7 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh7', 'book-text.sql');
     if (!existsSync(sql7)) {
-      check(`MH7: skipped the text checks: no ${rel(sql7) || sql7}`, true);
+      skip(`MH7: skipped the text checks: no ${rel(sql7) || sql7}`, 5);
     } else {
       const rows7 = [...readFileSync(sql7, 'utf8').matchAll(/VALUES \('([^']+)', 'mh7', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -1878,7 +1878,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // own fragments, never a word of the book in this file.
     const sql8 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh8', 'book-text.sql');
     if (!existsSync(sql8)) {
-      check(`MH8: skipped the text checks: no ${rel(sql8) || sql8}`, true);
+      skip(`MH8: skipped the text checks: no ${rel(sql8) || sql8}`, 3);
     } else {
       const rows8 = [...readFileSync(sql8, 'utf8').matchAll(/VALUES \('([^']+)', 'mh8', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2002,7 +2002,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // own fragments, never a word of the book in this file.
     const sql9 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh9', 'book-text.sql');
     if (!existsSync(sql9)) {
-      check(`MH9: skipped the text checks: no ${rel(sql9) || sql9}`, true);
+      skip(`MH9: skipped the text checks: no ${rel(sql9) || sql9}`, 4);
     } else {
       const rows9 = [...readFileSync(sql9, 'utf8').matchAll(/VALUES \('([^']+)', 'mh9', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2106,7 +2106,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // the overrides' own fragments, never a sentence of the book in this file.
     const sqlX = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx1', 'book-text.sql');
     if (!existsSync(sqlX)) {
-      check(`MX1: skipped the text checks: no ${rel(sqlX) || sqlX}`, true);
+      skip(`MX1: skipped the text checks: no ${rel(sqlX) || sqlX}`, 3);
     } else {
       const rowsX = [...readFileSync(sqlX, 'utf8').matchAll(/VALUES \('([^']+)', 'mx1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2227,7 +2227,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // the overrides' own fragments, never a sentence of the book in this file.
     const sqlT = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mt2', 'book-text.sql');
     if (!existsSync(sqlT)) {
-      check(`MT2: skipped the text checks: no ${rel(sqlT) || sqlT}`, true);
+      skip(`MT2: skipped the text checks: no ${rel(sqlT) || sqlT}`, 4);
     } else {
       const rowsT = [...readFileSync(sqlT, 'utf8').matchAll(/VALUES \('([^']+)', 'mt2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2368,7 +2368,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sqlK = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mt3', 'book-text.sql');
     if (!existsSync(sqlK)) {
-      check(`MT3: skipped the text checks: no ${rel(sqlK) || sqlK}`, true);
+      skip(`MT3: skipped the text checks: no ${rel(sqlK) || sqlK}`, 5);
     } else {
       const rowsK = [...readFileSync(sqlK, 'utf8').matchAll(/VALUES \('([^']+)', 'mt3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2522,7 +2522,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // the overrides' own fragments, never a sentence of the book in this file.
     const sqlZ = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx2', 'book-text.sql');
     if (!existsSync(sqlZ)) {
-      check(`MX2: skipped the text checks: no ${rel(sqlZ) || sqlZ}`, true);
+      skip(`MX2: skipped the text checks: no ${rel(sqlZ) || sqlZ}`, 6);
     } else {
       const rowsZ = [...readFileSync(sqlZ, 'utf8').matchAll(/VALUES \('([^']+)', 'mx2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2657,7 +2657,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // sentence of the book in this file.
     const sqlW = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx3', 'book-text.sql');
     if (!existsSync(sqlW)) {
-      check(`MX3: skipped the text checks: no ${rel(sqlW) || sqlW}`, true);
+      skip(`MX3: skipped the text checks: no ${rel(sqlW) || sqlW}`, 5);
     } else {
       const rowsW = [...readFileSync(sqlW, 'utf8').matchAll(/VALUES \('([^']+)', 'mx3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2795,7 +2795,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // cache, by keys and counts, never a sentence of the book in this file.
     const sqlQ = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx4', 'book-text.sql');
     if (!existsSync(sqlQ)) {
-      check(`MX4: skipped the text checks: no ${rel(sqlQ) || sqlQ}`, true);
+      skip(`MX4: skipped the text checks: no ${rel(sqlQ) || sqlQ}`, 5);
     } else {
       const rowsQ = [...readFileSync(sqlQ, 'utf8').matchAll(/VALUES \('([^']+)', 'mx4', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2964,7 +2964,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // cache, by keys and counts, never a sentence of the book in this file.
     const sqlL = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mla1', 'book-text.sql');
     if (!existsSync(sqlL)) {
-      check(`MLA1: skipped the text checks: no ${rel(sqlL) || sqlL}`, true);
+      skip(`MLA1: skipped the text checks: no ${rel(sqlL) || sqlL}`, 7);
     } else {
       const rowsL = [...readFileSync(sqlL, 'utf8').matchAll(/VALUES \('([^']+)', 'mla1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3139,7 +3139,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // sentence of the book in this file.
     const sqlB = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mlba1', 'book-text.sql');
     if (!existsSync(sqlB)) {
-      check(`MLBA1: skipped the text checks: no ${rel(sqlB) || sqlB}`, true);
+      skip(`MLBA1: skipped the text checks: no ${rel(sqlB) || sqlB}`, 6);
     } else {
       const rowsB = [...readFileSync(sqlB, 'utf8').matchAll(/VALUES \('([^']+)', 'mlba1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3290,7 +3290,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // in this file.
     const sqlN = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mla2', 'book-text.sql');
     if (!existsSync(sqlN)) {
-      check(`MLA2: skipped the text checks: no ${rel(sqlN) || sqlN}`, true);
+      skip(`MLA2: skipped the text checks: no ${rel(sqlN) || sqlN}`, 6);
     } else {
       const rowsN = [...readFileSync(sqlN, 'utf8').matchAll(/VALUES \('([^']+)', 'mla2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3433,7 +3433,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // in this file.
     const sqlL = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mla3', 'book-text.sql');
     if (!existsSync(sqlL)) {
-      check(`MLA3: skipped the text checks: no ${rel(sqlL) || sqlL}`, true);
+      skip(`MLA3: skipped the text checks: no ${rel(sqlL) || sqlL}`, 7);
     } else {
       const rowsL = [...readFileSync(sqlL, 'utf8').matchAll(/VALUES \('([^']+)', 'mla3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3579,7 +3579,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // few words, never a sentence of the book in this file.
     const sqlS = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl1', 'book-text.sql');
     if (!existsSync(sqlS)) {
-      check(`MSL1: skipped the text checks: no ${rel(sqlS) || sqlS}`, true);
+      skip(`MSL1: skipped the text checks: no ${rel(sqlS) || sqlS}`, 6);
     } else {
       const rowsS = [...readFileSync(sqlS, 'utf8').matchAll(/VALUES \('([^']+)', 'msl1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3716,7 +3716,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // few words, never a sentence of the book in this file.
     const sqlW = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl2', 'book-text.sql');
     if (!existsSync(sqlW)) {
-      check(`MSL2: skipped the text checks: no ${rel(sqlW) || sqlW}`, true);
+      skip(`MSL2: skipped the text checks: no ${rel(sqlW) || sqlW}`, 5);
     } else {
       const rowsW = [...readFileSync(sqlW, 'utf8').matchAll(/VALUES \('([^']+)', 'msl2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3825,7 +3825,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // a sentence of the book in this file.
     const sqlA = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl3', 'book-text.sql');
     if (!existsSync(sqlA)) {
-      check(`MSL3: skipped the text checks: no ${rel(sqlA) || sqlA}`, true);
+      skip(`MSL3: skipped the text checks: no ${rel(sqlA) || sqlA}`, 4);
     } else {
       const rowsA = [...readFileSync(sqlA, 'utf8').matchAll(/VALUES \('([^']+)', 'msl3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3935,7 +3935,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // a sentence of the book in this file.
     const sqlB = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl4', 'book-text.sql');
     if (!existsSync(sqlB)) {
-      check(`MSL4: skipped the text checks: no ${rel(sqlB) || sqlB}`, true);
+      skip(`MSL4: skipped the text checks: no ${rel(sqlB) || sqlB}`, 6);
     } else {
       const rowsB = [...readFileSync(sqlB, 'utf8').matchAll(/VALUES \('([^']+)', 'msl4', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -4025,7 +4025,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovM.map((o) => o.verdict)));
     const sqlM = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'me2', 'book-text.sql');
     if (!existsSync(sqlM)) {
-      check(`ME2: skipped the text checks: no ${rel(sqlM) || sqlM}`, true);
+      skip(`ME2: skipped the text checks: no ${rel(sqlM) || sqlM}`, 2);
     } else {
       const rowsM = [...readFileSync(sqlM, 'utf8').matchAll(/VALUES \('([^']+)', 'me2', '[^']+', '[^']+', (?:NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -4152,7 +4152,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql3 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'me3', 'book-text.sql');
     if (!existsSync(sql3)) {
-      check(`ME3: skipped the text checks: no ${rel(sql3) || sql3}`, true);
+      skip(`ME3: skipped the text checks: no ${rel(sql3) || sql3}`, 3);
     } else {
       const rows3 = [...readFileSync(sql3, 'utf8').matchAll(/VALUES \('([^']+)', 'me3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -4592,7 +4592,7 @@ section('No book text is in any tracked file (local only: needs the extraction)'
   const cacheDir = process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh');
   const full = join(cacheDir, 'powers-full.json');
   if (!existsSync(full)) {
-    check(`skipped: no extraction at ${rel(full) || full}`, true);
+    skip(`skipped: no extraction at ${rel(full) || full}`, 6);
   } else {
     const N = 10;
     const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) || [];
@@ -5792,6 +5792,38 @@ section('Sourcebooks: the Marvel list is the data\'s own');
   const tile = JSON.parse(readFileSync(join(repoRoot, 'apps', 'manifest.json'), 'utf8')).apps.find((a) => a.slug === 'sourcebooks/marvel');
   check('the hub has a live Sourcebooks tile in the Marvel section',
     tile?.status === 'live' && tile.group === 'marvel' && /^<svg /.test(tile.icon || ''), JSON.stringify(tile?.group));
+}
+
+section('The checks that need the local extraction are counted as skips');
+
+{
+  // The gates above read .cache/msh/, which only the machine with the PDFs has,
+  // so CI skips every one of them (Nate, 2026-12-28: they stay local-only and
+  // are reported as skips). Each skip() carries the number of checks in its
+  // else block; a gate or a check added to one moves these two figures.
+  const GATES = 27;
+  const CHECKS = 116;
+  const cacheDir = process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh');
+  const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  const needed = [
+    ...[...own.matchAll(/'books', '(\w+)', 'book-text\.sql'\)/g)].map(([, slug]) => join('books', slug, 'book-text.sql')),
+    join('books', 'ma4', 'extras-text.sql'),
+    'powers-full.json',
+  ];
+  const missing = needed.filter((f) => !existsSync(join(cacheDir, f)));
+  const { gates, checks } = skipTotals();
+  // A --section run reaches only some of the gates, so only the flagless run,
+  // which is the merge gate, can hold the totals.
+  if (!filtered) {
+    if (missing.length === 0) {
+      check('with the whole extraction here, nothing is skipped', gates === 0 && checks === 0,
+        `${gates} gates and ${checks} checks skipped`);
+    } else {
+      check(`without the extraction, ${GATES} gates skip ${CHECKS} checks`, gates === GATES && checks === CHECKS,
+        `${gates} gates and ${checks} checks skipped${missing.length < needed.length
+          ? `; the extraction is only partly there, missing ${missing.join(', ')}` : ''}`);
+    }
+  }
 }
 
 process.exit(summary() === 0 ? 0 : 1);
