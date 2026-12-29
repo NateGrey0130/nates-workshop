@@ -5274,8 +5274,20 @@ check('and none of them with ?mine=1',
     'SECRET-PUBLIC-TEXT-ON-AN-NPC', 'GM-FLESH-ON-A-REVEALED-PLACE', 'GM-FLESH-ON-AN-NPC',
     pack.prompt, pack.title, ...(city.overview.extras || []).map((x) => x.text),
   ].filter((t) => typeof t === 'string' && t.length > 3 && !allowed.includes(t));
-  const body = JSON.stringify(asPlayer.body);
-  const leaked = gmOnly.filter((t) => body.includes(t));
+  // Searched as parsed values, keys included, never as JSON.stringify's text:
+  // that writes a double quote as \", so a string holding one was never found.
+  const valuesIn = (x) => (x && typeof x === 'object'
+    ? Object.entries(x).flatMap(([k, inner]) => [k, ...valuesIn(inner)]) : [String(x)]);
+  const leakedFrom = (body, strings) => {
+    const values = valuesIn(body);
+    return strings.filter((t) => values.some((held) => held.includes(t)));
+  };
+  const escapedSamples = ['say "hi" now', 'a back\\slash here', 'line one\nline two'];
+  const missed = escapedSamples.filter((t) => leakedFrom({ a: [{ b: `before ${t} after` }] }, [t]).length !== 1
+    || leakedFrom({ a: [{ [t]: 1 }] }, [t]).length !== 1);
+  check('the leak search finds a string holding a double quote, a backslash or a newline',
+    missed.length === 0 && leakedFrom({ a: [{ b: 'nothing here' }] }, escapedSamples).length === 0, `missed: ${JSON.stringify(missed)}`);
+  const leaked = leakedFrom(asPlayer.body, gmOnly);
   check('NOTHING the city holds for the G.M. reaches a player - no NPC, secret, rumour, encounter, stock, hidden pin or theme',
     gmOnly.length > 100 && leaked.length === 0, `${gmOnly.length} G.M.-only strings; leaked: ${leaked.slice(0, 5).join(' | ')}`);
   check('the view carries only its own fields',
