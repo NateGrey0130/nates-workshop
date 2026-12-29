@@ -2683,7 +2683,11 @@ check('picker.js escapes with the shared escHtml, not a copy of its own',
 const skill = { name: 'Wilderness Survival', category: 'Wilderness', source_book: 'rifts-main' };
 
 check('matches on a name fragment', Picker.match(skill, 'wilder'));
-check('matches on category', Picker.match(skill, 'wilderness'));
+// Its own row: `skill` has its category's word in its name, so a name match
+// would satisfy the check with `category` no longer searched.
+const tracking = { name: 'Tracking', category: 'Wilderness', source_book: 'rifts-main' };
+check('matches on category', Picker.match(tracking, 'wilderness'));
+check('a word found in no field does not match', !Picker.match(tracking, 'espionage'));
 check('matches on source book', Picker.match(skill, 'rifts'));
 check('is case-insensitive', Picker.match(skill, 'WILDERNESS SURVIVAL'));
 check('an empty query matches everything', Picker.match(skill, '') && Picker.match(skill, '   '));
@@ -8131,13 +8135,17 @@ section('Background tables');
         && R.rollBackground('age', { double: true }).text === '48 years old';
     } finally { Math.random = real; }
   })());
-  // Doubling a text table would be meaningless, so it must not apply.
+  // Doubling a text table would be meaningless, so it must not apply. Compared
+  // with the table's own row too: arithmetic on text gives 'NaN' both times,
+  // and two NaN strings are equal.
   check('the multiplier does nothing to a text table', (() => {
     const real = Math.random;
-    Math.random = () => 0.495;
+    Math.random = () => 0.495;            // -> roll 50
     try {
-      return R.rollBackground('disposition', { double: true }).text
-        === R.rollBackground('disposition').text;
+      const printed = R.BACKGROUND_TABLES.disposition.rows.find(([max]) => 50 <= max)[1];
+      const doubled = R.rollBackground('disposition', { double: true }).text;
+      return doubled === R.rollBackground('disposition').text
+        && doubled !== 'NaN' && doubled === printed;
     } finally { Math.random = real; }
   })());
 
