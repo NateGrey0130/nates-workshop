@@ -425,9 +425,11 @@ name typed two ways.
   columns, so every character holding the losing name is rewritten. A character
   holding **both** names has them collapsed into one, or the validator would
   then flag it as a duplicate skill.
-- **Gear** is referenced *by slug* through `character_items.gear_slug` - it was
-  by id until migration 046 - so that
-  foreign key is repointed instead.
+- **Gear** is referenced *by slug* through `character_items.gear_slug` (by id
+  until migration 046) and the party stash's `campaign_items.gear_slug`, so
+  those foreign keys are repointed instead. An NPC library entry holds the slug
+  inside its `sheet` JSON, where no foreign key guards it, so the merge rewrites
+  it there too. Skipped, every later pull of that entry would fail.
 - A **skill's or psionic power's per-game numbers** (`skill_system_bases`,
   `psionic_system_costs`) move to the keeper. Where both rows have numbers for
   one game the keeper's stay and the loser's are dropped. The answer lists both,

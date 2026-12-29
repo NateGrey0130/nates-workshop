@@ -41,12 +41,17 @@ const MERGE_REFS = {
   // character_items, one stash row on the losing slug - held or soft-removed,
   // since a removed row still holds the reference - made the DELETE below fail
   // and the whole merge come back as a 500 with nothing moved.
+  //
+  // `snapshots` is the reference no foreign key guards: an NPC library entry's
+  // sheet is JSON, and its `items` carry gear slugs. A merge that skipped it
+  // succeeded and left an entry that could never be pulled or transferred again.
   gear: {
     kind: 'fk', key: 'slug',
     tables: [
       { table: 'character_items', column: 'gear_slug' },
       { table: 'campaign_items', column: 'gear_slug' },
     ],
+    snapshots: { table: 'npc_library', column: 'sheet', list: 'items', field: 'gear_slug' },
   },
 };
 
@@ -433,6 +438,17 @@ function rewriteJson(raw, { column, type }, fromName, toName) {
   return changed ? JSON.stringify(deduped) : null;
 }
 
+// Rewrite one key to another in one list of a library snapshot. Null when the
+// snapshot does not hold it, or cannot be read - pull.js reports that one.
+function rewriteSnapshot(raw, { list, field }, fromKey, toKey) {
+  const snap = safeParse(raw, null);
+  if (!Array.isArray(snap?.[list]) || !snap[list].some((r) => r?.[field] === fromKey)) return null;
+  return JSON.stringify({
+    ...snap,
+    [list]: snap[list].map((r) => (r?.[field] === fromKey ? { ...r, [field]: toKey } : r)),
+  });
+}
+
 // Which class definitions mention the losing name. Reported, never rewritten:
 // class markdown is frontmatter plus prose, and a blind replace would hit lore
 // text as readily as a skill list.
@@ -501,6 +517,21 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
       ).bind(keepKey, removeKey));
       repointed.push({ table, rows: results.length });
     }
+
+    // The NPC library, every owner's. Entry ids only in the answer: an entry is
+    // its owner's alone, and whoever runs the merge need not be that G.M.
+    const { table, column } = ref.snapshots;
+    const { results: kept } = await env.DB.prepare(`SELECT id, ${column} AS payload FROM ${table}`).all();
+    const entries = [];
+    for (const row of kept) {
+      const next = rewriteSnapshot(row.payload, ref.snapshots, removeKey, keepKey);
+      if (!next) continue;
+      statements.push(env.DB.prepare(
+        `UPDATE ${table} SET ${column} = ?, updated_at = datetime('now') WHERE id = ?`
+      ).bind(next, row.id));
+      entries.push(row.id);
+    }
+    if (entries.length) repointed.push({ table, rows: entries.length, entries });
   } else {
     // Skills, spells, psionics: referenced by name inside a JSON column.
     // EVERY row, a deleted character's included (migration 091): a delete is
