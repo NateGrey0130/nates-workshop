@@ -40,7 +40,8 @@ function finishedClaudeReply(data) {
 }
 
 // Calls the server-side Claude proxy (functions/api/claude.js).
-// payload: { model, max_tokens, system, messages, output_config } only; any other key is a 400.
+// payload: { model, max_tokens, system, messages, output_config } only; any other key is a 400,
+// and so is a model other than CLAUDE_DEFAULT_MODEL or a message that is not text.
 // Throws an Error whose message can be shown to a person: on an HTTP error, and
 // on a reply that was cut off or refused, when `stopReason` says which.
 async function claudeRequest(payload) {

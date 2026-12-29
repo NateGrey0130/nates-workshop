@@ -737,7 +737,7 @@ writes are gated (see [Permissions](#permissions)).
 | `import/skills/extract` | POST | Admin. PDF → many skills, each classified against the catalog |
 | `import/skills/confirm` | POST | Admin. Apply per-skill insert/update/ignore decisions |
 
-Also at the site level: `/api/claude` (Anthropic proxy, allowlisted models),
+Also at the site level: `/api/claude` (Anthropic proxy, default model and text only),
 `/api/media-vault/*` (MediaVault), and `/api/table/lookup` (which game a
 table code belongs to; Marvel's own `table/*` routes are under
 `/api/marvel-heroes/`, over the same shared handlers in
