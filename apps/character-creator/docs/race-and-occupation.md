@@ -197,7 +197,7 @@ pool bases as before — none of them knows a character can have two classes.
 | psionics | **both** - merged, the stronger tier winning the tier (see below) |
 | magic | **both** - merged, the occupation setting the KIND (see below) |
 | equipment, abilities, level progression | **both** |
-| tracked resources | **both**, joined by name, the race's row winning a shared one |
+| tracked resources | **both**, joined by `key`, the race's row winning a shared one |
 | side effects | **both** - one side keeps its own shape, two become a list |
 
 **The rule for every key is stated once**, in `CLASS_MERGE` in

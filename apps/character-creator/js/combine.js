@@ -1172,12 +1172,12 @@ export function combineClasses(rcc, occ) {
   // occupation's own, whatever body it is taken in. Neither key was named
   // anywhere above, so `{ ...rcc }` answered for both and an occupation's were
   // dropped the moment a race was chosen - silently, and even when the race
-  // stated none. A resource the race already names is the race's, as its pools
-  // are.
+  // stated none. A resource the race already holds is the race's, as its pools
+  // are. Matched on `key`, which every stored row carries; none has a `name`.
   {
     const mine = rcc.trackable_resources || [];
-    const held = new Set(mine.map((r) => r?.name));
-    const theirs = (occ.trackable_resources || []).filter((r) => !held.has(r?.name));
+    const held = new Set(mine.map((r) => r?.key));
+    const theirs = (occ.trackable_resources || []).filter((r) => !held.has(r?.key));
     if (theirs.length) out.trackable_resources = [...mine, ...theirs];
   }
   // `side_effects` is free text or a list, and both readers take either. One
