@@ -461,7 +461,7 @@ section('The browser Claude proxy forwards only the fields it checked');
     const answer = (text, status = 200) => async () => new Response(text, { status });
     const viaServer = async (text, status) => {
       globalThis.fetch = answer(text, status);
-      return callAnthropic(base, env);
+      return callAnthropic(base, env, { sleep: async () => {} });
     };
     const browserSrc = readFileSync(join(repoRoot, 'shared', 'js', 'api.js'), 'utf8');
     const viaBrowser = async (text) => {
@@ -502,6 +502,88 @@ section('The browser Claude proxy forwards only the fields it checked');
     const throughText = await through.text();
     check('the proxy still answers a `max_tokens` reply 200 with the upstream body byte for byte',
       through.status === 200 && throughText === reply('max_tokens'), `status ${through.status}, ${throughText}`);
+
+    // One retry, and a limit on the whole call. `steps` is what the stub does on
+    // each fetch, the last one repeating; the waits asked for are recorded and
+    // not slept, and the clock is the test's own, so none of this takes time.
+    const run = async (steps, options = {}) => {
+      let fetches = 0;
+      let clock = 0;
+      const waits = [];
+      globalThis.fetch = async (_url, init) => {
+        const step = steps[Math.min(fetches, steps.length - 1)];
+        fetches++;
+        clock += step.took || 0;
+        if (step.throws) throw new TypeError('fetch failed');
+        if (step.hangs) {
+          return new Promise((_, reject) => {
+            init.signal?.addEventListener('abort', () => reject(init.signal.reason));
+          });
+        }
+        return new Response(step.text ?? '{"type":"error","error":{"message":"upstream said no"}}',
+          { status: step.status, headers: step.headers });
+      };
+      // The guard: a call nothing ends is reported by the check, not hung on.
+      let guard;
+      const hung = new Promise((resolve) => { guard = setTimeout(() => resolve({ status: 'hung' }), 1000); });
+      const call = callAnthropic(base, env, {
+        sleep: async (ms) => { waits.push(ms); }, now: () => clock, ...options,
+      }).catch((err) => ({ status: 'threw', text: String(err) }));
+      const r = await Promise.race([call, hung]);
+      clearTimeout(guard);
+      let message = null;
+      try { message = JSON.parse(r.text).error.message; } catch { /* reported below */ }
+      return { status: r.status, failure: r.failure, message, fetches, waits };
+    };
+    const ok200 = { status: 200, text: reply('end_turn') };
+    const retried = async (label, steps, want) => {
+      const r = await run(steps);
+      check(label, Object.entries(want).every(([k, v]) => JSON.stringify(r[k]) === JSON.stringify(v)),
+        JSON.stringify(r));
+    };
+
+    await retried('a 529 and then a 200 is a 200 after two fetches',
+      [{ status: 529 }, ok200], { status: 200, fetches: 2 });
+    for (const status of [408, 409, 429, 500, 503, 504]) {
+      await retried(`a ${status} is retried once`, [{ status }, ok200], { status: 200, fetches: 2 });
+    }
+    await retried('a second 529 is returned as the 529 it is, after exactly two fetches',
+      [{ status: 529 }], { status: 529, fetches: 2, failure: null, message: 'upstream said no' });
+    for (const status of [400, 401, 403, 404, 413]) {
+      await retried(`a ${status} is not retried`, [{ status }, ok200], { status, fetches: 1 });
+    }
+    await retried('a `retry-after` within the allowed wait is waited for, in seconds',
+      [{ status: 429, headers: { 'retry-after': '3' } }, ok200], { status: 200, fetches: 2, waits: [3000] });
+    await retried('a `retry-after` longer than the allowed wait means no retry',
+      [{ status: 429, headers: { 'retry-after': '6' } }, ok200], { status: 429, fetches: 1, waits: [] });
+    await retried('and so does one that is not a number of seconds',
+      [{ status: 429, headers: { 'retry-after': 'soon' } }, ok200], { status: 429, fetches: 1, waits: [] });
+    await retried('`x-should-retry: false` stops the retry of a 500',
+      [{ status: 500, headers: { 'x-should-retry': 'false' } }, ok200], { status: 500, fetches: 1 });
+    await retried('and `x-should-retry: true` allows one the status alone would not',
+      [{ status: 400, headers: { 'x-should-retry': 'true' } }, ok200], { status: 200, fetches: 2 });
+    await retried('a 429 for the monthly spend cap is not retried',
+      [{ status: 429, text: JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'cap',
+        details: { error_code: 'enforced_spend_limit_reached' } } }) }, ok200], { status: 429, fetches: 1 });
+    await retried('a first attempt of more than 10 seconds is not retried',
+      [{ status: 529, took: 10001 }, ok200], { status: 529, fetches: 1 });
+    await retried('and one of 10 seconds still is',
+      [{ status: 529, took: 10000 }, ok200], { status: 200, fetches: 2 });
+    await retried('a connection that fails is retried once',
+      [{ throws: true }, ok200], { status: 200, fetches: 2 });
+    {
+      const r = await run([{ throws: true }]);
+      check('and one that fails twice is a 502 with a message, not a throw',
+        r.status === 502 && r.fetches === 2 && r.failure === null && / .*\.$/.test(r.message || ''), JSON.stringify(r));
+    }
+    for (const [label, steps, fetches] of [
+      ['a call that never answers', [{ hangs: true }], 1],
+      ['a retry that never answers', [{ status: 529 }, { hangs: true }], 2]]) {
+      const r = await run(steps, { timeoutMs: 20 });
+      check(`${label} is ended by the timer as a 504 with a message, and not tried again`,
+        r.status === 504 && r.fetches === fetches && r.failure === null && /too long/.test(r.message || ''),
+        JSON.stringify(r));
+    }
   } finally {
     globalThis.fetch = realFetch;
   }
