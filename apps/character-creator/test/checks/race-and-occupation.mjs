@@ -133,17 +133,18 @@ x
   // dropped whenever a race was chosen. Built as objects because the merge is
   // what is under test, not the parser.
   {
-    const chi = { name: 'Chi', max: 10 };
-    const rage = { name: 'Rage', max: 3 };
-    const tracker = { id: 'monk', name: 'Monk', category: 'occ', trackable_resources: [chi], side_effects: 'Hunted.' };
+    const chi = { key: 'chi', label: 'Chi', max: 10 };
+    const focus = { key: 'focus', label: 'Focus', max: 2 };
+    const rage = { key: 'rage', label: 'Rage', max: 3 };
+    const tracker = { id: 'monk', name: 'Monk', category: 'occ', trackable_resources: [chi, focus], side_effects: 'Hunted.' };
     const bare = { id: 'elf', name: 'Elf', category: 'rcc' };
     const empty = { ...bare, trackable_resources: [], side_effects: '' };
-    const own = { ...bare, trackable_resources: [rage, { name: 'Chi', max: 99 }], side_effects: 'Long-lived.' };
-    const names = (c) => (c.trackable_resources || []).map((r) => `${r.name}:${r.max}`).join();
+    const own = { ...bare, trackable_resources: [rage, { key: 'chi', label: 'Chi', max: 99 }], side_effects: 'Long-lived.' };
+    const rows = (c) => (c.trackable_resources || []).map((r) => `${r.key}:${r.max}`).join();
     check('an occupation\'s tracked resources survive a race that states none',
-      names(combineClasses(bare, tracker)) === 'Chi:10' && names(combineClasses(empty, tracker)) === 'Chi:10');
-    check('a race\'s own resources come first, and its row wins on a shared name',
-      names(combineClasses(own, tracker)) === 'Rage:3,Chi:99');
+      rows(combineClasses(bare, tracker)) === 'chi:10,focus:2' && rows(combineClasses(empty, tracker)) === 'chi:10,focus:2');
+    check('a race\'s own resources come first, its row wins on a shared key, and a row it lacks is kept',
+      rows(combineClasses(own, tracker)) === 'rage:3,chi:99,focus:2');
     check('an occupation\'s side effects survive a race that states none',
       combineClasses(bare, tracker).side_effects === 'Hunted.' && combineClasses(empty, tracker).side_effects === 'Hunted.');
     check('both sides\' side effects are kept, the race\'s first',
@@ -200,7 +201,7 @@ x
     }
 
     check('an occupation with neither leaves the race\'s as written',
-      names(combineClasses(own, { id: 'x', name: 'X', category: 'occ' })) === 'Rage:3,Chi:99'
+      rows(combineClasses(own, { id: 'x', name: 'X', category: 'occ' })) === 'rage:3,chi:99'
       && combineClasses(own, { id: 'x', name: 'X', category: 'occ' }).side_effects === 'Long-lived.');
   }
 

@@ -24,7 +24,7 @@ import { loadPublished } from './_lib/class-store.js';
 // any depth: the code that turns a row into the body. Do not work it out by
 // hand. When one of those files changes, smoke fails and prints the line to
 // paste here (test/checks/server-plumbing.mjs, "The class list tag moves ...").
-export const CLASS_LIST_CODE = '20ae44cbcb1c93cb';
+export const CLASS_LIST_CODE = '7898fef94992de96';
 
 export async function onRequestGet({ request, env }) {
   if (!getUserEmail(request)) return unauthorized();
