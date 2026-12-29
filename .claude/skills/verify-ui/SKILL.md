@@ -168,9 +168,30 @@ attributed to whoever is signed in, and there is no DELETE route.
 
 The incident is in `reference/why.md`.
 
-**The controls that write:** roll buttons, the `+`/`−` pool steppers, Damage,
-End session, the weapon Strike/damage/fire buttons, and the psionics use
-buttons.
+**Press nothing on production that is not on this read-only list.** That covers
+keys as well as clicks (in play mode a single letter fires a control), typing in
+any field but the two filters, and a control you believe is harmless. Most
+controls on these pages write, and most of those never pass through
+`postEvent`. If what you were asked to confirm is not on the list, confirm it
+locally and say that production was read, not pressed.
+
+**The read-only list.** The backticks hold each control's handler, and
+`apps/character-creator/test/checks/read-only-controls.mjs` fails if one of them
+can reach a write in its page's script.
+
+- Sheet: the section tabs, `pickTab`
+- Sheet: the *Filter skills* box, `filterSkills`
+- Sheet: a power's name, which opens its description, `togglePowerDesc`
+- Sheet: an item's name, which opens its stats, `toggleItemDesc`
+- Sheet: a vehicle's name, which opens its panel, `toggleVessel`
+- Sheet: the *Session log* expander, `loadLog`
+- Sheet: the Weapons and Rest expanders in play mode, `rememberPlaySec`
+- Sheet: the Play / Sheet switch in the header, `togglePlay`
+- Campaign: the section tabs, `setTab`
+- Campaign: the filter over the gear catalog, `filterStashGear`
+
+To add one, read its handler and everything that handler calls in other files,
+which the check does not follow.
 
 So exercise anything stateful on the **local** server against a **local**
 character. On production: fetch the JS and assert the shipped shape, read
@@ -187,7 +208,7 @@ Production also sits behind Access, so `curl` and the in-app pane get a 302;
 - screenshotted at tablet and desktop, judged above the fold
 - any new control measured against its own cell, not the page
 - print checked with a render if the change could reach paper
-- nothing on production clicked that writes
+- nothing on production pressed that is not on section 5's read-only list
 
 **If you could not do one of these, say which and say the finding is
 unverified.** A DOM-based assessment reported as confirmation is how the tab bar
