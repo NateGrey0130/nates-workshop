@@ -33,10 +33,13 @@ import { buildProposal, spellTraditionAllowed, spellTraditionsAllowed } from '..
 // worse: a rule that happens to match in the wrong block reads as a pass. The
 // slice also swept up the ordinary screen CSS sitting between two print blocks,
 // so a screen rule could satisfy a print assertion.
-function printCss(css) {
+const printCss = (css) => mediaCss(css, '@media print').join('\n');
+
+// The body of every block that opens with `query`, in file order.
+function mediaCss(css, query) {
   const out = [];
   let i = 0;
-  while ((i = css.indexOf('@media print', i)) !== -1) {
+  while ((i = css.indexOf(query, i)) !== -1) {
     const open = css.indexOf('{', i);
     if (open === -1) break;
     let depth = 0;
@@ -48,7 +51,7 @@ function printCss(css) {
     out.push(css.slice(open + 1, j));
     i = j + 1;
   }
-  return out.join('\n');
+  return out;
 }
 
 // Cut one function's body out of a source file, on either line ending.
@@ -581,7 +584,7 @@ export async function run() {
       'the name box has no stable hook again - data-box is derived from the title');
     check('and the name is a name rather than a label',
       /^\.box\.identity > \.box-title > h2 \{[\s\S]*?text-transform: none;/m.test(css)
-      && /^\.box\.identity > \.box-title > h2 \{[\s\S]*?font-size: 26px;/m.test(css),
+      && /^\.box\.identity > \.box-title > h2 \{[^}]*font-size: 26px;/m.test(css),
       'the character name is uppercase and 10px again');
 
     // PAPER IS NOT A SCREEN. Both of the above have to stop at the print block:
@@ -923,8 +926,8 @@ export async function run() {
     // versions assert is the same thing, which is that paper does not inherit
     // the three-column screen body.
     check('paper does not inherit the three-column body',
-      /\.sheet-grid\.sheet-3 \{[\s\S]*?display: block;/.test(printBlock)
-      && !/\.sheet-grid\.sheet-3 \{[\s\S]*?grid-template-columns: 296px/.test(printBlock),
+      /\.sheet-grid\.sheet-3 \{[^}]*display: block;/.test(printBlock)
+      && !/\.sheet-grid\.sheet-3 \{[^}]*grid-template-columns: 296px/.test(printBlock),
       'print inherits the three-column screen grid');
     // The print layout it has instead (two columns, column assignments and
     // the prose cap released, the pool value at a paper size) is pinned in
@@ -1237,7 +1240,7 @@ export async function run() {
       `STEPS is ${stepCount} and the grid is ${cols}; the brief said 7`);
 
     check('the step number is its own element, not text in the label',
-      /const stepNum = \(i\) =>[\s\S]*?class="n"/.test(app), 'stepNum is gone');
+      /const stepNum = \(i\) =>[^;]*class="n"/.test(app), 'stepNum does not write class="n"');
     check('and it is padded, so step ten does not shift its column',
       /padStart\(2, "0"\)/.test(app), 'the number is not two digits');
 
@@ -1276,8 +1279,9 @@ export async function run() {
 
     // The strip carries what used to be two paragraphs under the stepper.
     check('the greyed-step sentence lives in the summary strip',
-      /class="ws-note"/.test(app) && !/class="attr-note"[^`]*does not apply/.test(app),
-      'the N/A sentence is still its own paragraph');
+      /<p class="ws-note">[^<]*not apply to this character\.<\/p>/.test(app)
+      && !/class="attr-note"[^`]*does not apply/.test(app),
+      'the strip has no N/A sentence, or it is still its own paragraph');
     check('and so does the autosave warning',
       /ws-note warn err/.test(app), 'the draft-conflict notice is outside the strip');
 
@@ -1313,10 +1317,14 @@ export async function run() {
 
     // On a phone the labels go and the bars remain. font-size: 0 rather than
     // display: none, so the button keeps its accessible name.
-    const phone = css.slice(css.indexOf('@media (max-width: 900px)'));
+    // Only that block, and only the label's own rule in it: a slice to the end of
+    // the file let any later `font-size: 0.9em` answer for the zero. The
+    // display: none half reads the whole file, because no width may hide a step.
+    const phone = mediaCss(css, '@media (max-width: 900px)')[0] || '';
     check('the labels are hidden without removing them from the accessibility tree',
-      /font-size: 0/.test(phone) && !/\.st \{[^}]*display: none/.test(phone),
-      'the phone rail hides the steps outright');
+      /\.stepper \.step-rail \.st \{[^}]*font-size: 0;/.test(phone)
+      && !/\.st \{[^}]*display: none/.test(css),
+      'the phone rail shows its labels, or hides the steps outright');
     check('and every step still has a visible track',
       /border-bottom-color: var\(--border\)/.test(phone),
       'unreached steps are transparent, so the phone shows gaps rather than ten bars');
@@ -3391,7 +3399,7 @@ export async function run() {
       /function conflictMarkup/.test(layout) && /cf-half/.test(css),
       'there is no conflict UI');
     check('each side is a finger-sized target',
-      /\.vital \.cf-half \{[\s\S]*?min-height: 44px;/.test(css), 'the halves are mouse-sized');
+      /\.vital \.cf-half \{[^}]*min-height: 44px;/.test(css), 'the halves are mouse-sized');
     // Both selectors in the one rule, and the rule says display: none; until
     // 2026-10-22 this pinned the play-mode selector line alone.
     check('and the stale number is hidden in BOTH modes',
