@@ -44,9 +44,11 @@ export function appPath(name) {
   return moved ? join(appDir, '..', ...moved) : join(appDir, name);
 }
 
-// The other four apps' own directories. A check that sweeps "every page
+// The other palladium apps' own directories. A check that sweeps "every page
 // script" used to be a readdir of appDir and silently covered four fewer
 // files the moment they moved - the parse check stopped opening sheet.js, and
 // said nothing, which is precisely the hole that check exists to close.
-export const siblingAppDirs = [...new Set(Object.values(MOVED).map(([slug]) => slug))]
+// The City Creator is named by hand: it was never part of this app, so MOVED
+// has no page of it, and no sweep opened city.js until 2026-12-28.
+export const siblingAppDirs = [...new Set(Object.values(MOVED).map(([slug]) => slug)), 'city-creator']
   .map((slug) => join(appDir, '..', slug));
