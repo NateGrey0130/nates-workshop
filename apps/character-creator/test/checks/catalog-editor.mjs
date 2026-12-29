@@ -277,6 +277,29 @@ for (const [key, c] of Object.entries(CATALOGS)) {
 }
 check('blank NOT NULL fields coerce to their default', notNullBlanks.length === 0, notNullBlanks.join('; '));
 
+// The loop above reads only fields that HAVE a `blankAs`, so a field that needs
+// one and lacks it was never looked at: `vehicles.is_mega_damage` answered a
+// blank box with a 500 that way. So ask the schema which columns are NOT NULL.
+{
+  const mem = new DatabaseSync(':memory:');
+  mem.exec(readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8'));
+  const nulls = [];
+  let walked = 0;
+  for (const [key, c] of Object.entries(CATALOGS)) {
+    const notNull = new Set(mem.prepare('SELECT name FROM pragma_table_info(?) WHERE "notnull" = 1')
+      .all(c.table).map((r) => r.name));
+    for (const f of c.fields.filter((x) => notNull.has(x.name))) {
+      walked++;
+      // A required field refuses a blank instead, which is checked below.
+      if (!f.required && (coerceField(f, '').value ?? null) === null) nulls.push(`${key}.${f.name}`);
+    }
+  }
+  mem.close();
+  check('schema.sql has NOT NULL columns that a catalog field writes', walked > 0);
+  check('no optional field sends NULL to a NOT NULL column when left blank', nulls.length === 0,
+    'no blankAs for: ' + nulls.join(', '));
+}
+
 // Required fields must be rejected when empty rather than silently nulled.
 const req = CATALOGS.skills.fields.find((f) => f.name === 'name');
 check('required field rejects blank', !!coerceField(req, '').error);
