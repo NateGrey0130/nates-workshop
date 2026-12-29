@@ -584,6 +584,202 @@ section('The browser Claude proxy forwards only the fields it checked');
         r.status === 504 && r.fetches === fetches && r.failure === null && /too long/.test(r.message || ''),
         JSON.stringify(r));
     }
+
+    // A STREAMED call: `stream: true` through the route, and through the reader
+    // in shared/js/api.js. The events are the docs' own example (read
+    // 2026-12-29), with a character of more than one byte put in the text:
+    // https://platform.claude.com/docs/en/build-with-claude/streaming
+    const event = (data) => `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`;
+    const opening = event({ type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant',
+      content: [], model: 'claude-opus-5-6', stop_reason: null, stop_sequence: null,
+      usage: { input_tokens: 25, output_tokens: 1 } } })
+      + event({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })
+      + event({ type: 'ping' })
+      + event({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Hello' } });
+    const ending = (stop) => event({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: ' – ok!' } })
+      + event({ type: 'content_block_stop', index: 0 })
+      + event({ type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 15 } })
+      + event({ type: 'message_stop' });
+    const whole = opening + ending('end_turn');
+    const overloaded = event({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } });
+
+    // A body that hands over one step per read: text, a wait in ms, 'break' (the
+    // connection fails) or 'hang' (nothing more until the call is aborted).
+    const bodyOf = (steps, signal) => {
+      const left = [...steps];
+      return new ReadableStream({
+        async pull(c) {
+          while (typeof left[0] === 'number') await new Promise((r) => { setTimeout(r, left.shift()); });
+          const step = left.shift();
+          if (step === undefined) return c.close();
+          if (step === 'break') throw new TypeError('terminated');
+          if (step === 'hang') {
+            return new Promise((_, reject) => {
+              if (signal?.aborted) reject(signal.reason);
+              signal?.addEventListener('abort', () => reject(signal.reason));
+            });
+          }
+          c.enqueue(typeof step === 'string' ? new TextEncoder().encode(step) : step);
+        },
+      }, { highWaterMark: 0 });
+    };
+    const { DatabaseSync } = await import('node:sqlite');
+    const usageTable = readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8')
+      .match(/CREATE TABLE IF NOT EXISTS claude_usage \([\s\S]*?\n\);/)?.[0];
+    // One streamed press. `replies` is what the stub answers fetch by fetch, the
+    // last one repeating; `rows()` waits for what the route handed to waitUntil.
+    const press = async (replies, body = { ...base, stream: true }) => {
+      const sqlite = new DatabaseSync(':memory:');
+      sqlite.exec(usageTable || '');
+      const DB = { prepare: (sql) => {
+        const st = sqlite.prepare(sql);
+        return { bind: (...args) => ({ first: async () => st.get(...args) ?? null, run: async () => st.run(...args) }) };
+      } };
+      const later = [];
+      const p = { fetches: 0, signal: null };
+      sent = undefined;
+      globalThis.fetch = async (_url, init) => {
+        const r = replies[Math.min(p.fetches, replies.length - 1)];
+        p.fetches++;
+        p.signal = init.signal;
+        sent = JSON.parse(init.body);
+        return new Response(r.steps ? bodyOf(r.steps, init.signal) : r.text,
+          { status: r.status ?? 200, headers: { 'Content-Type': 'text/event-stream', ...r.headers } });
+      };
+      p.res = await onRequestPost({ env: { ...env, DB }, waitUntil: (x) => { later.push(x); },
+        request: new Request('http://local/api/claude', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Cf-Access-Authenticated-User-Email': 'friend@example.com' },
+          body: JSON.stringify(body) }) });
+      p.now = () => sqlite.prepare('SELECT * FROM claude_usage').all();
+      p.rows = async () => { await Promise.all(later); return p.now(); };
+      return p;
+    };
+    const rowIs = (rows, want) => rows.length === 1
+      && Object.entries({ endpoint: 'proxy', email: 'friend@example.com', ...want }).every(([k, v]) => rows[0][k] === v);
+
+    {
+      const p = await press([{ steps: [opening, ending('end_turn')] }]);
+      const before = p.now().length;
+      const text = await p.res.text();
+      const rows = await p.rows();
+      check('a `stream: true` body is forwarded as one, and its events come through byte for byte',
+        p.res.status === 200 && sent?.stream === true && text === whole
+          && /^text\/event-stream/.test(p.res.headers.get('Content-Type') || ''),
+        `status ${p.res.status}, sent.stream ${sent?.stream}, ${p.res.headers.get('Content-Type')}, ${text.slice(0, 200)}`);
+      check('and it writes one `claude_usage` row, when the stream ends, with the tokens its own events gave',
+        before === 0 && rowIs(rows, { status: 200, model: 'claude-opus-5-6', input_tokens: 25, output_tokens: 15 }),
+        `${before} before the end, then ${JSON.stringify(rows)}`);
+    }
+    {
+      // Seven bytes at a time: every event, and the dash, arrives split.
+      const bytes = new TextEncoder().encode(whole);
+      const p = await press([{ steps: Array.from({ length: Math.ceil(bytes.length / 7) }, (_, i) => bytes.slice(i * 7, i * 7 + 7)) }]);
+      const text = await p.res.text();
+      const rows = await p.rows();
+      check('events split across chunks are passed on and metered the same',
+        text === whole && rowIs(rows, { status: 200, input_tokens: 25, output_tokens: 15 }), JSON.stringify(rows));
+    }
+    for (const value of ['yes', 1, null]) {
+      const p = await press([{ steps: [whole] }], { ...base, stream: value });
+      const error = (await p.res.json()).error;
+      check(`\`stream: ${JSON.stringify(value)}\` is refused 400 by name, and nothing is sent`,
+        p.res.status === 400 && p.fetches === 0 && /^stream must be/.test(error), `status ${p.res.status}, ${error}`);
+    }
+    {
+      const p = await press([{ text: reply('end_turn') }], { ...base, stream: false });
+      const text = await p.res.text();
+      check('`stream: false` is a buffered call',
+        p.res.status === 200 && text === reply('end_turn') && p.res.headers.get('Content-Type') === 'application/json'
+          && p.now().length === 1, text);
+    }
+    {
+      const p = await press([{ status: 529, text: '{}', headers: { 'retry-after': '0' } }, { steps: [whole] }]);
+      check('a streamed call refused with a 529 before it began is tried once more',
+        p.res.status === 200 && p.fetches === 2 && (await p.res.text()) === whole, `status ${p.res.status}, ${p.fetches} fetches`);
+    }
+    {
+      const body = '{"type":"error","error":{"message":"no such model"}}';
+      const p = await press([{ status: 404, text: body }]);
+      const text = await p.res.text();
+      const rows = await p.rows();
+      check('one that never begins is the upstream status and its JSON, and a row',
+        p.res.status === 404 && text === body && p.res.headers.get('Content-Type') === 'application/json'
+          && rowIs(rows, { status: 404, input_tokens: null }), `status ${p.res.status}, ${text}, ${JSON.stringify(rows)}`);
+    }
+    {
+      const p = await press([{ steps: [opening, 'break'] }]);
+      const text = await p.res.text().catch((err) => String(err));
+      const rows = await p.rows();
+      check('a stream that breaks off is not tried again: it ends in an `error` event, and the row is a 502 with what it had read',
+        p.fetches === 1 && text.startsWith(opening) && /\nevent: error\ndata: \{"type":"error".*\}\n\n$/.test(text)
+          && rowIs(rows, { status: 502, input_tokens: 25 }), `${p.fetches} fetches, ${text.slice(-200)}, ${JSON.stringify(rows)}`);
+    }
+    {
+      const p = await press([{ steps: [opening, 'hang'] }]);
+      const reader = p.res.body?.getReader();
+      await reader?.read();
+      await reader?.cancel();
+      const rows = await p.rows();
+      check('a page that stops reading ends the upstream call, and what it had spent is still a row',
+        p.signal?.aborted === true && rowIs(rows, { input_tokens: 25 }), `aborted ${p.signal?.aborted}, ${JSON.stringify(rows)}`);
+    }
+    {
+      // Each wait is under the idle limit and the whole is far over the call's.
+      const timed = async (steps) => {
+        globalThis.fetch = async (_url, init) => new Response(bodyOf(steps, init.signal), { status: 200 });
+        const r = await callAnthropic({ ...base, stream: true }, env, { timeoutMs: 40, idleMs: 400 });
+        const text = r.stream ? await new Response(r.stream).text() : '';
+        return { text, status: r.stream ? (await r.finished).status : r.status };
+      };
+      const slow = await timed([opening, 60, event({ type: 'ping' }), 60, ending('end_turn')]);
+      check('the buffered call\'s time limit does not cut a stream that is still arriving',
+        slow.status === 200 && slow.text.endsWith(ending('end_turn')), JSON.stringify(slow).slice(-200));
+      const stalled = await timed([opening, 'hang']);
+      check('one that goes quiet is ended by the idle limit, as a 504 with a message',
+        stalled.status === 504 && /too long/.test(stalled.text), JSON.stringify(stalled).slice(-200));
+    }
+
+    // The browser's reader, run rather than read.
+    const stream = async (steps, status = 200) => {
+      let asked;
+      let ask;
+      try {
+        ask = runInNewContext(`${browserSrc}\n;claudeRequestStream`, { TextDecoder, fetch: async (url, init) => {
+          asked = { url, body: JSON.parse(init.body) };
+          return new Response(bodyOf(steps), { status });
+        } });
+        return { value: await ask(base), asked };
+      } catch (err) { return { err, asked }; }
+    };
+    {
+      const bytes = new TextEncoder().encode(whole);
+      for (const [label, steps] of [['whole', [whole]], ['one byte at a time', [...bytes].map((b) => Uint8Array.of(b))],
+        ['with CRLF line ends', [whole.replaceAll('\n', '\r\n')]]]) {
+        const { value, err, asked } = await stream(steps);
+        check(`claudeRequestStream resolves to the message claudeRequest would return (events ${label})`,
+          !err && asked.url === '/api/claude' && asked.body.stream === true
+            && value.content.length === 1 && value.content[0].type === 'text' && value.content[0].text === 'Hello – ok!'
+            && value.type === 'message' && value.model === 'claude-opus-5-6' && value.stop_reason === 'end_turn'
+            && value.usage.input_tokens === 25 && value.usage.output_tokens === 15,
+          String(err || JSON.stringify(value)));
+      }
+    }
+    {
+      const { err } = await stream(['{"error":"You have made 100 Claude calls"}'], 429);
+      check('it throws the proxy\'s { error } sentence on a non-200', err?.message === 'You have made 100 Claude calls', String(err));
+    }
+    for (const kind of ['max_tokens', 'refusal']) {
+      const { err, value } = await stream([opening + ending(kind)]);
+      check(`and on a \`${kind}\` reply throws as claudeRequest does`,
+        err?.stopReason === kind && err.message === (await viaBrowser(reply(kind))).err.message, String(err || JSON.stringify(value)));
+    }
+    for (const [label, steps, want] of [
+      ['an `error` event', [opening, overloaded], /^Overloaded$/],
+      ['a stream that ends before `message_stop`', [opening], /before a whole reply arrived/],
+      ['a connection that fails part-way', [opening, 'break'], /before a whole reply arrived/]]) {
+      const { err, value } = await stream(steps);
+      check(`${label} is a throw, never half an answer`, want.test(err?.message || ''), String(err || JSON.stringify(value)));
+    }
   } finally {
     globalThis.fetch = realFetch;
   }
