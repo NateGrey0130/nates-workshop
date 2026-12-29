@@ -1965,6 +1965,8 @@ if (itemId) {
   check('and it lists the library entry it rewrote',
     shelfNote?.rows === 1 && JSON.stringify(shelfNote.entries) === JSON.stringify([entryId]),
     JSON.stringify(merged.body.repointed));
+  check('and skipped nothing: the library text it read matched the stored text',
+    JSON.stringify(merged.body.skipped) === '[]', JSON.stringify(merged.body.skipped));
   const shelfAfter = await sheetOf();
   check('the library copy names the keeper, and nothing else in it changed',
     !!shelfBefore && JSON.stringify(shelfAfter) === JSON.stringify({ ...shelfBefore,
@@ -1996,6 +1998,11 @@ if (itemId) {
 // with it and the answer said nothing. The loser here holds a row for one game
 // the keeper has none for, which must move, and both hold a row for a second,
 // where the keeper's stays and the loser's is named as dropped.
+//
+// A character holds the loser too. The merge writes a sheet back only where the
+// stored text still equals the text it read, so this is the proof that a text
+// read through the Worker and bound back matches on a real database. The note
+// carries quotes and characters outside ASCII for that reason.
 {
   const q = (sql) => {
     const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--command', `"${sql}"`]);
@@ -2006,16 +2013,19 @@ if (itemId) {
     }
     return [];
   };
-  for (const [catalog, table, rows, nameCol, number] of [
-    ['skills', 'skills', 'skill_system_bases', 'skill_name', 'base'],
-    ['psionics', 'psionic_powers', 'psionic_system_costs', 'power_name', 'isp'],
+  for (const [catalog, table, rows, nameCol, number, column, type] of [
+    ['skills', 'skills', 'skill_system_bases', 'skill_name', 'base', 'skills', 'occ'],
+    ['psionics', 'psionic_powers', 'psionic_system_costs', 'power_name', 'isp', 'powers', 'psionic'],
   ]) {
+    const holder = `Regression ${catalog} Holder`;
+    const held0 = (name) => JSON.stringify([{ type, name, note: 'caf\u00e9 \u2014 "quoted" \u{1F409}' }]);
     const KEEP = `Regression ${catalog} Keep`, LOSE = `Regression ${catalog} Lose`;
     const both = `('${KEEP}', '${LOSE}')`;
     const fixture = join(state, `${catalog}-merge-fixture.sql`);
     writeFileSync(fixture, [
       `INSERT INTO ${table} (name, source_book) VALUES ('${KEEP}', 'fixture'), ('${LOSE}', 'fixture')`,
       `INSERT INTO ${rows} (${nameCol}, system, ${number}, source_book) VALUES ('${LOSE}', 'rifts', 11, 'fixture'), ('${LOSE}', 'nightbane', 22, 'fixture'), ('${KEEP}', 'nightbane', 33, 'fixture')`,
+      `INSERT INTO characters (campaign_id, player_email, name, class_id, ${column}) VALUES (${Number(campaignId)}, 'regression@localhost', '${holder}', '${cls.id}', '${held0(LOSE)}')`,
     ].join(';\n') + ';\n', 'utf8');
     const seeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', fixture]);
     check(`the ${catalog} merge fixture is seeded`, seeded.status === 0, cleanErr(seeded.stderr || seeded.stdout || ''));
@@ -2024,6 +2034,13 @@ if (itemId) {
     const merged = await api('POST', `/catalogs/duplicates?catalog=${catalog}`, { keep_id: ids[KEEP], remove_id: ids[LOSE] });
     check(`a ${catalog} merge succeeds with per-game rows on both sides`,
       merged.status === 200 && merged.body.ok === true, JSON.stringify(merged.body).slice(0, 300));
+
+    const sheet = q(`SELECT id, ${column} AS payload FROM characters WHERE name = '${holder}'`);
+    check(`the ${catalog} merge rewrites the sheet holding the loser, lists it, and skips none`,
+      sheet.length === 1 && sheet[0].payload === held0(KEEP)
+        && JSON.stringify(merged.body.repointed) === JSON.stringify([{ character_id: sheet[0].id, character: holder }])
+        && JSON.stringify(merged.body.skipped) === '[]',
+      JSON.stringify({ sheet, repointed: merged.body.repointed, skipped: merged.body.skipped }));
 
     const held = q(`SELECT ${nameCol} AS name, system, ${number} AS n FROM ${rows} WHERE ${nameCol} IN ${both} ORDER BY system`);
     check(`the ${catalog} keeper takes the loser's row for the game it had none for, and keeps its own for the other`,
@@ -2037,6 +2054,7 @@ if (itemId) {
 
     const cleanup = join(state, `${catalog}-merge-cleanup.sql`);
     writeFileSync(cleanup, [
+      `DELETE FROM characters WHERE name = '${holder}'`,
       `DELETE FROM ${rows} WHERE ${nameCol} IN ${both}`,
       `DELETE FROM catalog_redirects WHERE catalog = '${catalog}' AND from_key = '${LOSE}'`,
       `DELETE FROM ${table} WHERE name IN ${both}`,

@@ -17,7 +17,7 @@
 // one line in the console and no test that opened it.
 import { CATALOGS, CATALOG_KEYS } from '/apps/character-creator/js/catalog-fields.js';
 // Beside this file, and DOM-free, so the smoke suite reads the sentence it builds.
-import { repointedText } from './merge-message.js';
+import { repointedText, skippedText } from './merge-message.js';
 
 const S = {
   isAdmin: false,
@@ -778,6 +778,8 @@ async function mergePair(keepId, removeId) {
     // Rows per table for gear, characters for the name-based catalogs.
     const moved = repointedText(res.repointed);
     if (moved) bits.push(moved);
+    const missed = skippedText(res.skipped, res.removed.name);
+    if (missed) bits.push(missed);
     if (res.redirected?.length) bits.push(`${res.redirected.map((k) => `"${k}"`).join(' and ')} now redirects here.`);
     // Class markdown is prose plus frontmatter, so it is still never rewritten
     // — but it no longer breaks, because the redirect resolves it. Worth

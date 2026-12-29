@@ -436,6 +436,12 @@ name typed two ways.
   as `per_game_moved` and `per_game_dropped`.
 - The losing row is then deleted, all in one batch.
 
+A character's JSON and a library entry's `sheet` are rewritten only while they
+still hold the text the merge read. One saved in between keeps that save: the
+merge reads it again and tries once more. If it was saved again by then, the
+answer names it in `skipped` and the codex says so. Mend that one by hand,
+because the row it cites is gone.
+
 **Class definitions are reported, never rewritten.** Class markdown is
 frontmatter plus prose, and a blind string replace would hit lore text as
 readily as a skill list — so a merge tells you which classes still mention the

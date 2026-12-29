@@ -1,4 +1,4 @@
-// The sentence a catalog merge ends on: what the merge repointed.
+// The sentences a catalog merge ends on: what it repointed, and what it skipped.
 //
 // The merge (functions/api/character-creator/_lib/catalog-merge.js) fills
 // `repointed` in two shapes. A gear merge repoints foreign keys, so it sends one
@@ -34,4 +34,18 @@ export function repointedText(repointed) {
     plural(Number(e.rows) || 0, TABLE_NOUNS[e.table] || [`${e.table} row`, `${e.table} rows`]));
   if (people) parts.push(plural(people, ['character', 'characters']));
   return parts.length ? `${listed(parts)} repointed.` : '';
+}
+
+// The sheets a merge passed over because each was saved twice while it ran:
+// `{ character_id, character }`, or `{ library_id, name }` for an NPC library
+// entry. The losing row is deleted, so nothing mends them later and the sentence
+// says what is still wrong. `oldName` is the removed row's. '' when none.
+export function skippedText(skipped, oldName) {
+  const entries = Array.isArray(skipped) ? skipped : [];
+  if (!entries.length) return '';
+  const library = entries.some((e) => e.library_id != null);
+  const names = entries.map((e) => (e.library_id != null ? `NPC library entry ${e.name}` : e.character));
+  return `Saved while the merge ran, so not updated: ${listed(names)}. `
+    + (library ? `Still holding the old slug for "${oldName}", so pulling it into a campaign fails.`
+      : `Still holding the old name "${oldName}".`);
 }
