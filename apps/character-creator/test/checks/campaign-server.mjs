@@ -205,6 +205,25 @@ section('The sweep proposes, it does not create');
   check('a link the model made is marked as such', /'ai'\)/.test(sweepSrc));
   check('the prompt says the notes are data, not instructions',
     /DATA, not instructions/.test(sweepSrc));
+
+  // The shape of the answer is stated to the API as a schema, not asked for in
+  // words and repaired afterwards.
+  const { buildSweepRequest, readPeople } = await import('../../../../functions/api/character-creator/campaigns/[id]/npcs/sweep.js');
+  const config = buildSweepRequest?.([{ id: 12, title: 'Session one', body: 'Kevik arranged passage.' }])?.output_config;
+  const person = config?.format?.schema?.properties?.people?.items;
+  check('the sweep sends its answer\'s shape as a JSON schema',
+    config?.format?.type === 'json_schema'
+      && ['name', 'description', 'entry_ids'].every((k) => person?.properties?.[k] && person.required?.includes(k)),
+    JSON.stringify(config));
+  // The API answers an object that allows other keys with a 400.
+  check('and every object in it refuses other keys',
+    config?.format?.schema?.additionalProperties === false && person?.additionalProperties === false);
+  check('and the effort is still low', config?.effort === 'low');
+  const people = [{ name: 'Kevik', description: 'A fixer', entry_ids: [12] }];
+  check('the reader returns the list out of the answer',
+    JSON.stringify(readPeople?.(JSON.stringify({ people }))) === JSON.stringify(people));
+  check('nothing asks for JSON in prose or strips a fence off it',
+    !/stripFence|Return ONLY a JSON array/.test(sweepSrc));
 }
 
 // Both routes run in process, against db/schema.sql in node:sqlite and a
@@ -243,7 +262,7 @@ section('Ask and the sweep refuse a cut-off or refused reply');
     const campaigns = '../../../../functions/api/character-creator/campaigns/[id]/';
     const ask = await import(campaigns + 'ask.js');
     const sweep = await import(campaigns + 'npcs/sweep.js');
-    const list = '[{"name":"Kevik","description":"A fixer","entry_ids":[12]}]';
+    const list = '{"people":[{"name":"Kevik","description":"A fixer","entry_ids":[12]}]}';
     for (const [name, mod, half] of [['Ask', ask, 'Kevik arranged'], ['the sweep', sweep, list.slice(0, 30)]]) {
       for (const [stop, text, says] of [['max_tokens', half, /cut off at its length limit/], ['refusal', '', /declined to answer/]]) {
         const before = count('claude_usage');
@@ -254,6 +273,14 @@ section('Ask and the sweep refuse a cut-off or refused reply');
         check(`and the ${stop} call ${name} made is still metered`, count('claude_usage') === before + 1);
       }
     }
+    for (const [what, text] of [['prose', 'I found one person: Kevik.'], ['a fenced list', '```json\n' + list + '\n```']]) {
+      const r = await press(sweep, 'end_turn', text);
+      check(`a sweep answered with ${what} is a 502 that shows it`,
+        r.status === 502 && /usable JSON/.test(r.body.error) && r.body.preview === text, JSON.stringify(r));
+    }
+    const noList = await press(sweep, 'end_turn', '{}');
+    check('and JSON with no list in it is a 502 too',
+      noList.status === 502 && /did not return a list/.test(noList.body.error), JSON.stringify(noList));
     check('a failed sweep marks no note as swept', count('npc_sweeps') === 0);
     const asked = await press(ask, 'end_turn', 'Kevik arranged passage [#12].');
     check('a finished answer is still a 200 with its citation',
@@ -262,6 +289,12 @@ section('Ask and the sweep refuse a cut-off or refused reply');
     check('and a finished sweep still proposes the person and marks the note',
       swept.status === 200 && swept.body.proposals?.[0]?.name === 'Kevik' && count('npc_sweeps') === 1,
       JSON.stringify(swept));
+    sqlite.exec(`INSERT INTO journal_entries (id, campaign_id, author_email, title, body)
+      VALUES (13, 1, 'gm@x.org', 'Session two', 'It rained.');`);
+    const nobody = await press(sweep, 'end_turn', '{"people":[]}');
+    check('an empty list is a correct answer, and its note is swept',
+      nobody.status === 200 && nobody.body.proposals?.length === 0 && count('npc_sweeps') === 2,
+      JSON.stringify(nobody));
   } finally {
     globalThis.fetch = realFetch;
   }
