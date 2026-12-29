@@ -317,15 +317,17 @@ check('missing frontmatter rejected', !noFm.ok);
 // syntax error in one was invisible to the entire suite.
 section('Browser scripts parse');
 {
-  const scripts = [
-    ...readdirSync(appDir).filter((f) => f.endsWith('.js')).map((f) => join(appDir, f)),
-    ...readdirSync(join(appDir, 'js')).filter((f) => f.endsWith('.js')).map((f) => join(appDir, 'js', f)),
-    // The four apps the pages moved to. Without these this check quietly
-    // stopped opening sheet.js, codex.js, campaign.js and dashboard.js - four
-    // page scripts whose syntax errors nothing else in the suite would catch.
-    ...siblingAppDirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => join(d, f))),
-  ];
+  // Each app's own folder and its js/, where it has one. Without the sibling
+  // apps this check quietly stopped opening sheet.js, codex.js, campaign.js and
+  // dashboard.js when they moved, and it never opened city.js - page scripts
+  // whose syntax errors nothing else in the suite would catch.
+  const scripts = [appDir, ...siblingAppDirs].flatMap((d) => [d, join(d, 'js')]).filter((d) => existsSync(d))
+    .flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => join(d, f)));
   check('found the page scripts', scripts.length >= 10, `only ${scripts.length}`);
+  // By name, because a count does not notice one app's folder going missing.
+  const unswept = ['city.js', join('js', 'city-engine.js')]
+    .filter((f) => !scripts.includes(join(appDir, '..', 'city-creator', f)));
+  check('and the City Creator\'s are among them', unswept.length === 0, `missing ${unswept.join(', ')}`);
   // `node --check` on a .js file that holds an ES module exits 0 WHATEVER is
   // in it: `const = ;` appended to js/creature-roll.js left its check green
   // (measured 2026-10-12, node 24.18.0). About half of these files are
