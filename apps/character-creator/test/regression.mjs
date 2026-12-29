@@ -1953,6 +1953,63 @@ if (itemId) {
   check('the gear merge fixture is removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
 
+// ── a skill or psionics merge keeps the loser's per-game numbers ─────────────
+// skill_system_bases and psionic_system_costs are keyed on the catalog NAME with
+// ON DELETE CASCADE, so the merge's DELETE took the losing row's per-game rows
+// with it and the answer said nothing. The loser here holds a row for one game
+// the keeper has none for, which must move, and both hold a row for a second,
+// where the keeper's stays and the loser's is named as dropped.
+{
+  const q = (sql) => {
+    const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--command', `"${sql}"`]);
+    const out = r.stdout || '';
+    for (let at = out.indexOf('['); at >= 0; at = out.indexOf('[', at + 1)) {
+      try { const v = JSON.parse(out.slice(at)); if (Array.isArray(v)) return v.flatMap((x) => x.results || []); }
+      catch { /* wrangler's own log line opens with a bracket too */ }
+    }
+    return [];
+  };
+  for (const [catalog, table, rows, nameCol, number] of [
+    ['skills', 'skills', 'skill_system_bases', 'skill_name', 'base'],
+    ['psionics', 'psionic_powers', 'psionic_system_costs', 'power_name', 'isp'],
+  ]) {
+    const KEEP = `Regression ${catalog} Keep`, LOSE = `Regression ${catalog} Lose`;
+    const both = `('${KEEP}', '${LOSE}')`;
+    const fixture = join(state, `${catalog}-merge-fixture.sql`);
+    writeFileSync(fixture, [
+      `INSERT INTO ${table} (name, source_book) VALUES ('${KEEP}', 'fixture'), ('${LOSE}', 'fixture')`,
+      `INSERT INTO ${rows} (${nameCol}, system, ${number}, source_book) VALUES ('${LOSE}', 'rifts', 11, 'fixture'), ('${LOSE}', 'nightbane', 22, 'fixture'), ('${KEEP}', 'nightbane', 33, 'fixture')`,
+    ].join(';\n') + ';\n', 'utf8');
+    const seeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', fixture]);
+    check(`the ${catalog} merge fixture is seeded`, seeded.status === 0, cleanErr(seeded.stderr || seeded.stdout || ''));
+
+    const ids = Object.fromEntries(q(`SELECT name, id FROM ${table} WHERE name IN ${both}`).map((r) => [r.name, r.id]));
+    const merged = await api('POST', `/catalogs/duplicates?catalog=${catalog}`, { keep_id: ids[KEEP], remove_id: ids[LOSE] });
+    check(`a ${catalog} merge succeeds with per-game rows on both sides`,
+      merged.status === 200 && merged.body.ok === true, JSON.stringify(merged.body).slice(0, 300));
+
+    const held = q(`SELECT ${nameCol} AS name, system, ${number} AS n FROM ${rows} WHERE ${nameCol} IN ${both} ORDER BY system`);
+    check(`the ${catalog} keeper takes the loser's row for the game it had none for, and keeps its own for the other`,
+      JSON.stringify(held.map((r) => [r.name, r.system, r.n]))
+        === JSON.stringify([[KEEP, 'nightbane', 33], [KEEP, 'rifts', 11]]),
+      JSON.stringify(held));
+    const named = (list) => JSON.stringify((list || []).map((r) => [r.system, r[number]]));
+    check(`and the ${catalog} answer names the row it moved and the row it dropped, with their numbers`,
+      named(merged.body.per_game_moved) === '[["rifts",11]]' && named(merged.body.per_game_dropped) === '[["nightbane",22]]',
+      JSON.stringify({ moved: merged.body.per_game_moved, dropped: merged.body.per_game_dropped }) + ' in keys ' + Object.keys(merged.body).join());
+
+    const cleanup = join(state, `${catalog}-merge-cleanup.sql`);
+    writeFileSync(cleanup, [
+      `DELETE FROM ${rows} WHERE ${nameCol} IN ${both}`,
+      `DELETE FROM catalog_redirects WHERE catalog = '${catalog}' AND from_key = '${LOSE}'`,
+      `DELETE FROM ${table} WHERE name IN ${both}`,
+    ].join(';\n') + ';\n', 'utf8');
+    const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cleanup]);
+    check(`the ${catalog} merge fixture is removed again`, cleaned.status === 0
+      && q(`SELECT name FROM ${table} WHERE name IN ${both}`).length === 0, cleanErr(cleaned.stderr || ''));
+  }
+}
+
 // ── owning a vessel ─────────────────────────────────────────────────────────
 // Migration 052. Vessels have been a catalog since 048 and readable since the
 // codex learned the section, but nothing could OWN one: character_items.gear_slug

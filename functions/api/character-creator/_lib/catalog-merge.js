@@ -50,6 +50,15 @@ const MERGE_REFS = {
   },
 };
 
+// The tables holding one GAME's own numbers for a catalog row, keyed on the
+// row's name and the game (db/schema.sql). Both reference the catalog name with
+// ON DELETE CASCADE, so a merge that does not name them deletes the losing
+// row's numbers without a word. Spells and gear have no such table.
+const PER_GAME = {
+  skills: { table: 'skill_system_bases', column: 'skill_name' },
+  psionics: { table: 'psionic_system_costs', column: 'power_name' },
+};
+
 // ─── name normalisation ───
 
 // Everything that differs between two spellings of the same skill and carries
@@ -519,6 +528,22 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
   const forwarded = keysOf(cat, remove);
   statements.push(...redirectStatements(env, catalogKey, forwarded, keepId, 'merge', keysOf(cat, keep)));
 
+  // The losing row's per-game numbers go to the keeper. Where both have a row
+  // for one game the keeper's stays (OR IGNORE leaves the loser's where it is)
+  // and the loser's is dropped. Deleted here by name rather than left to the
+  // cascade so that RETURNING can say what went: both lists are read back from
+  // the batch itself, so they cannot differ from what it did.
+  const perGame = PER_GAME[catalogKey];
+  const perGameAt = statements.length;
+  if (perGame) {
+    const { table, column } = perGame;
+    statements.push(
+      env.DB.prepare(`UPDATE OR IGNORE ${table} SET ${column} = ? WHERE ${column} = ? RETURNING *`)
+        .bind(keep.name, remove.name),
+      env.DB.prepare(`DELETE FROM ${table} WHERE ${column} = ? RETURNING *`).bind(remove.name),
+    );
+  }
+
   statements.push(env.DB.prepare(`DELETE FROM ${cat.table} WHERE id = ?`).bind(removeId));
 
   // One batch: a repoint that landed without the delete would leave both rows
@@ -526,7 +551,9 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
   // state than either doing both or doing neither. The redirects belong in it
   // for the same reason — a forwarding address to a row that still exists, or a
   // deleted row with no forwarding address, are both worse than doing nothing.
-  await env.DB.batch(statements);
+  const done = await env.DB.batch(statements);
+  const perGameRows = (offset) => (perGame ? done[perGameAt + offset].results : [])
+    .map(({ [perGame?.column]: _name, ...row }) => row);
 
   return {
     ok: true,
@@ -534,6 +561,10 @@ export async function mergeRows(env, catalogKey, keepId, removeId) {
     removed: { id: remove.id, name: remove[cat.displayField] },
     repointed,
     redirected: forwarded,
+    // One entry per game, the whole override row less its name. A dropped one is
+    // gone after this, so its numbers are here and nowhere else.
+    per_game_moved: perGameRows(0),
+    per_game_dropped: perGameRows(1),
     // Advisory: these still reference the removed row and need a human edit in
     // the class importer. Checked for EVERY catalog, by both the display name
     // and the unique key, since classes cite skills by name and gear by slug.

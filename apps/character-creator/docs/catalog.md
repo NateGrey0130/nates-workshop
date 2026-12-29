@@ -428,6 +428,10 @@ name typed two ways.
 - **Gear** is referenced *by slug* through `character_items.gear_slug` - it was
   by id until migration 046 - so that
   foreign key is repointed instead.
+- A **skill's or psionic power's per-game numbers** (`skill_system_bases`,
+  `psionic_system_costs`) move to the keeper. Where both rows have numbers for
+  one game the keeper's stay and the loser's are dropped. The answer lists both,
+  as `per_game_moved` and `per_game_dropped`.
 - The losing row is then deleted, all in one batch.
 
 **Class definitions are reported, never rewritten.** Class markdown is
