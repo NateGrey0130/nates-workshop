@@ -19,6 +19,8 @@ export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..'
 
 let failures = 0;
 let checks = 0;
+let skippedGates = 0;
+let skippedChecks = 0;
 let current = null;
 const sections = [];
 
@@ -88,6 +90,23 @@ export function check(label, cond, detail) {
 }
 const failed = [];
 
+// A gate that could not run: `count` is how many checks stood behind it. Always
+// printed, because a check that did not run is not a pass and used to be
+// recorded as one. It is never a failure: a cache that lives on one machine is
+// missing everywhere else by design (Nate, 2026-12-28).
+export function skip(label, count = 1) {
+  if (current && !current.active) return;
+  skippedGates++;
+  skippedChecks += count;
+  console.log('  skip ' + label + ' (' + plural(count, 'check') + ')');
+}
+
+export function skipTotals() {
+  return { gates: skippedGates, checks: skippedChecks };
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 // Named so a failure can say WHICH group it was in, which a flat list of 768
 // results cannot.
 export function summary() {
@@ -109,8 +128,12 @@ export function summary() {
   const note = filtered
     ? ` \u2014 --section ${filters.join(', ')}; the merge gate is the flagless run`
     : '';
+  // Nothing at all when nothing was skipped, so such a suite's line never moved.
+  const skips = skippedGates
+    ? `, ${plural(skippedChecks, 'check')} skipped behind ${plural(skippedGates, 'gate')}`
+    : '';
   console.log(failures === 0
-    ? `\n${filtered ? 'PARTIAL SMOKE PASSED' : 'SMOKE TEST PASSED'} (${checks} checks in ${sections.length} sections)${note}`
-    : `\n${filtered ? 'PARTIAL SMOKE FAILED' : 'SMOKE TEST FAILED'} (${failures} of ${checks} checks)${note}`);
+    ? `\n${filtered ? 'PARTIAL SMOKE PASSED' : 'SMOKE TEST PASSED'} (${checks} checks in ${sections.length} sections)${skips}${note}`
+    : `\n${filtered ? 'PARTIAL SMOKE FAILED' : 'SMOKE TEST FAILED'} (${failures} of ${checks} checks)${skips}${note}`);
   return failures;
 }

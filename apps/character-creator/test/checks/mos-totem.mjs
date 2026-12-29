@@ -139,10 +139,18 @@ section('MOS');
     // because the corpus is at zero and an invariant that is already true is
     // the cheap kind to keep.
     const CATALOG = 'spells|skills|psionic_powers|gear|enchantments';
+    // Asked of one STATEMENT at a time, with its string literals emptied. The
+    // pattern used to run over the whole file with at most 400 characters
+    // between the table and its WHERE, which stopped it pairing one statement's
+    // table with the next one's WHERE - and also hid every UPDATE with a longer
+    // SET, 432 of 2,234 catalog writes on 2026-12-29. The split does that job
+    // without a limit, and a description that reads "where id = 3" is prose.
     const LITERAL_ID = new RegExp(
-      `(?:UPDATE|DELETE\\s+FROM)\\s+(?:${CATALOG})\\b[\\s\\S]{0,400}?`
-      + `WHERE[\\s\\S]{0,120}?\\bid\\s*(?:=|IN\\s*\\()\\s*\\d`, 'i');
-    const idKeyed = files.filter((f) => LITERAL_ID.test(read(f)));
+      `\\b(?:UPDATE|DELETE\\s+FROM)\\s+(?:${CATALOG})\\b[\\s\\S]*?`
+      + `\\bWHERE\\b[\\s\\S]*?\\bid\\s*(?:=|IN\\s*\\()\\s*\\d`, 'i');
+    const keysOnLiteralId = (sql) => statements(sql)
+      .some((s) => LITERAL_ID.test(s.replace(/'(?:[^']|'')*'/g, "''")));
+    const idKeyed = files.filter((f) => keysOnLiteralId(read(f)));
     check('no data script keys a catalog write on a literal id',
       idKeyed.length === 0,
       `${idKeyed.join(', ')} - ids are insertion order and differ per environment; `
@@ -152,11 +160,23 @@ section('MOS');
     // the shape it forbids. Without this, a regex that never matched anything
     // would pass forever and prove nothing - the failure R16 was filed for.
     check('and the guard matches the shape it forbids',
-      LITERAL_ID.test("UPDATE spells SET description = 'x' WHERE id = 283;")
-      && LITERAL_ID.test('DELETE FROM gear WHERE id IN (1, 2);'));
+      keysOnLiteralId("UPDATE spells SET description = 'x' WHERE id = 283;")
+      && keysOnLiteralId('DELETE FROM gear WHERE id IN (1, 2);'));
+    check('however long the SET before its WHERE is',
+      keysOnLiteralId(`UPDATE spells SET description = '${'x'.repeat(420)}' WHERE id = 283;`)
+      && keysOnLiteralId(`UPDATE spells SET ${'range = range, '.repeat(40)}ppe = 1 WHERE id = 283;`));
+    check('and however long the condition before the id is',
+      keysOnLiteralId(`DELETE FROM gear WHERE ${"name <> 'x' AND ".repeat(20)}id = 283;`));
+    check('without joining one statement to the WHERE of the next',
+      !keysOnLiteralId("UPDATE spells SET ppe = 1; DELETE FROM campaigns WHERE id = 3;")
+      && !keysOnLiteralId("UPDATE spells SET ppe = 1 WHERE name = 'x'; UPDATE campaigns SET open = 1 WHERE id = 3;"));
+    check('and without reading a string literal as SQL',
+      !keysOnLiteralId("UPDATE spells SET description = 'it''s the row where id = 3' WHERE name = 'x';"));
+    // The table written here must be one the rule covers, or the case passes
+    // whatever the id half of the pattern says.
     check('while leaving an id JOIN alone',
-      !LITERAL_ID.test('UPDATE character_items SET custom_name = '
-        + '(SELECT name FROM gear WHERE gear.id = character_items.item_id);'));
+      !keysOnLiteralId('UPDATE gear SET name = '
+        + '(SELECT c.custom_name FROM character_items c WHERE gear.id = c.item_id);'));
 
     // D1 refuses an expression tree deeper than 100, and only when a statement
     // reaches it. BOOK-INGEST-AUDIT F59's first script wrote a 70-line block as

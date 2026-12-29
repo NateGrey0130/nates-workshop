@@ -129,12 +129,26 @@ section('A Horror Factor the character PROJECTS (F75)');
     combineClasses(cls('rcc', 'horror_factor: 14'), cls('occ', 'horror_factor: 9'))
       .horror_factor === 14);
 
-  // THE SUPERSEDING CASE HAD A LIVE INSTANCE: cosmo-knight is the only carrier
-  // of supersedes_race and its own prose already states a projected factor.
+  // The superseding case is live: demon-knight carries supersedes_race and
+  // states a horror_factor of its own.
   check('but a superseding occupation replaces it',
     combineClasses(cls('rcc', 'horror_factor: 14'),
                    cls('occ', 'supersedes_race: true\nhorror_factor: 9'))
       .horror_factor === 9);
+
+  // THE SAME FLAG ON MAGIC, AND IT IS A CHOICE (Nate, 2026-12-28): a superseding
+  // occupation that states `magic` casts from its own block alone. The race's
+  // spells and count do not merge in. The fixture is demon-knight's shape.
+  // The race states a larger count and a list, so any merge would show here.
+  check('a superseding occupation\'s magic is its own block alone, by ruling', (() => {
+    const race = cls('rcc', 'magic:\n  type: "spell"\n  spells_starting: 14\n'
+      + '  spells: ["Globe of Daylight", "See Aura"]');
+    const occ = cls('occ', 'supersedes_race: true\nmagic:\n  type: "spell"\n  spells_starting: 10');
+    // The fixture has to hold what it is supposed to lose.
+    return race.magic.spells.length === 2 && race.magic.spells_starting === 14
+      && occ.magic.spells_starting === 10
+      && JSON.stringify(combineClasses(race, occ).magic) === JSON.stringify(occ.magic);
+  })());
 
   // A VARIANT MAY SET IT. The finding argued this from the Nightbane's two
   // forms, which are `second_form` now (F74); the variant override stays for

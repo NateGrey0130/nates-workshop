@@ -18,6 +18,42 @@ import { VARIANT_OVERRIDES, parseClassMarkdown } from '../../js/parser.js';
 // Declared so a --section run can skip the module without reading it.
 const SECTIONS = ['Documented counts'];
 
+// Lines of a doc that tell the reader to apply SQL with a hand-typed
+// `wrangler d1 execute` instead of scripts/d1-apply.mjs. Two shapes:
+//   file   - the command itself carries --file, continuation lines joined
+//   manual - a sentence calls applying a migration or the schema a manual
+//            `wrangler d1 execute`. Read per sentence, because prose wraps. A
+//            sentence that forbids the command ("never with ...") is not one.
+// A `--command` query is neither. Returns [{ line, shape }], line 1-based.
+function rawD1Applies(text) {
+  const lines = text.split(/\r?\n/);
+  const hits = [];
+  for (let i = 0; i < lines.length; i++) {
+    const at = i;
+    let command = lines[i];
+    while (/\\\s*$/.test(command) && i + 1 < lines.length) command = command.replace(/\\\s*$/, ' ') + lines[++i];
+    if (/wrangler d1 execute\b.*\s--file\b/.test(command)) hits.push({ line: at + 1, shape: 'file' });
+  }
+  const FORBIDS = /\b(?:never|not|rather than|instead of)\b[^,;:]*?wrangler d1 execute/gi;
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const start = i;
+    while (i + 1 < lines.length && lines[i + 1].trim()) i++;
+    const para = lines.slice(start, i + 1).join('\n');
+    let offset = 0;
+    for (const sentence of para.split(/(?<=[.!?][*`)]*\s)/)) {
+      const said = sentence.replace(FORBIDS, '');
+      const at = sentence.search(/wrangler\s+d1\s+execute/);
+      if (at >= 0 && /wrangler\s+d1\s+execute/.test(said)
+          && /\b(?:manual(?:ly)?|by\s+hand|hand-typed)\b/i.test(said) && /\b(?:migrations?|schema)\b/i.test(said)) {
+        hits.push({ line: start + 1 + para.slice(0, offset + at).split('\n').length - 1, shape: 'manual' });
+      }
+      offset += sentence.length;
+    }
+  }
+  return hits;
+}
+
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
 
@@ -78,6 +114,32 @@ export function run() {
     check('every migration has a row in the docs/operations.md table',
       undocumented.length === 0, undocumented.join(', '));
 
+    // The migration table sent a reader to a Marvel migration by a number that
+    // belongs to another database's file: the three databases share one sequence,
+    // so a wrong number usually exists somewhere. "migration NNN in
+    // `db/migrations/<group>/`" is held to that directory, and the file has to
+    // hold the `<group>_` table the same sentence names, when it names one.
+    {
+      const wrongNumbers = (text) => [...text.matchAll(/(?:`([a-z_]+)`, )?migration (\d{3})\s+in\s+`db\/migrations\/([a-z]+)\/`/g)]
+        .filter(([, table, number, group]) => {
+          const dir = join(migDir, group);
+          const file = readdirSync(dir).find((f) => f.startsWith(`${number}-`) && f.endsWith('.sql'));
+          return !file || (table && !new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`).test(readFileSync(join(dir, file), 'utf8')));
+        }).map((m) => m[0]);
+      const pages = readdirSync(join(appDir, 'docs')).filter((f) => f.endsWith('.md'));
+      const cases = [
+        ['a number the directory lacks', '`msh_heroes`, migration 090 in `db/migrations/marvel/`', 1],
+        ['a number that is another table\'s file', '`msh_heroes`, migration 089 in `db/migrations/marvel/`', 1],
+        ['the right number', '`msh_heroes`, migration 082 in `db/migrations/marvel/`', 0],
+      ];
+      const misread = cases.filter(([, text, want]) => wrongNumbers(text).length !== want).map(([name]) => name);
+      check('the group-migration rule catches a missing number and another table\'s number',
+        misread.length === 0, misread.join('; '));
+      const wrong = pages.flatMap((f) => wrongNumbers(doc(f)).map((w) => `docs/${f}: ${w}`));
+      check('every migration a doc places in a group\'s directory is there, under that number',
+        pages.length > 0 && wrong.length === 0, wrong.join('; '));
+    }
+
     // What the docs say about a SECOND run. operations.md and the schema-change
     // skill both called one safe, and it is not: a migration that rebuilds a
     // table by naming its columns drops every later column without an error, and
@@ -119,6 +181,66 @@ export function run() {
         'the note is missing from Writing the migration');
     }
 
+    // CLAUDE.md -> D1 and Cloudflare: SQL is applied with scripts/d1-apply.mjs,
+    // never with a hand-typed `wrangler d1 execute`. Two pages here taught the
+    // command the rule forbids. Top level only: docs/plans/ is history.
+    {
+      const shapes = (text) => rawD1Applies(text).map((h) => `${h.line}:${h.shape}`).join(' ');
+      const cases = [
+        ['a fenced --file', 'Run:\n\nnpx wrangler d1 execute nates-workshop-media --remote --file db/schema.sql', '3:file'],
+        ['a --file on a continuation line', 'npx wrangler d1 execute DB --remote \\\n  --file db/schema.sql', '1:file'],
+        ['a wrapped "manual" sentence', 'It is checked, but applying a migration is still a\nmanual `wrangler d1 execute` per environment.', '2:manual'],
+        ['a --command query', 'npx wrangler d1 execute DB --remote --command "SELECT filename FROM schema_migrations"', ''],
+        ['a --command query on a continuation line', 'npx wrangler d1 execute DB --remote --command \\\n  "SELECT count(*) FROM schema_migrations;"', ''],
+        ['a sentence that forbids it', 'Apply a migration with d1-apply, never with a hand-typed `wrangler d1 execute`.', ''],
+      ];
+      const misread = cases.filter(([, text, want]) => shapes(text) !== want)
+        .map(([name, text, want]) => `${name}: got "${shapes(text)}", want "${want}"`);
+      check('the hand-typed D1 apply rule reads both shapes, and passes a --command query',
+        misread.length === 0, misread.join('; '));
+
+      const pages = readdirSync(join(appDir, 'docs')).filter((f) => f.endsWith('.md'));
+      const raw = pages.flatMap((f) => rawD1Applies(doc(f)).map((h) => `docs/${f}:${h.line} (${h.shape})`));
+      check('no doc tells the reader to apply SQL with a hand-typed wrangler d1 execute',
+        pages.length > 0 && raw.length === 0,
+        `${raw.join(', ')} - name node scripts/d1-apply.mjs instead (${pages.length} pages read)`);
+    }
+
+    // Two statements about the whole repo that outlived what they described: one
+    // D1 for every app (there are three, one per group), and a merge that nothing
+    // gates. The recipe is held to the schema files on disk, so a fourth
+    // database's schema fails here until a new environment is told to build it.
+    {
+      const paras = operations.split(/\r?\n\s*\r?\n/).map((p) => p.replace(/\s+/g, ' '));
+      const oneD1 = paras.filter((p) => /shares one D1/i.test(p));
+      check('operations.md does not say every app shares one D1',
+        oneD1.length === 0, oneD1.map((p) => p.slice(0, 90)).join(' | '));
+
+      const from = operations.split(/^### Standing up a new environment\r?$/m)[1] ?? '';
+      const recipe = from.split(/^#{1,6} /m)[0].match(/```bash\r?\n([\s\S]*?)```/)?.[1] ?? '';
+      const commands = recipe.split(/\r?\n/).map((l) => l.trim().split(/\s+/).join(' '));
+      // db/schema.sql is the default database; schema-<group>.sql needs --db <group>.
+      const wanted = readdirSync(join(repoRoot, 'db'))
+        .filter((f) => /^schema(?:-[a-z]+)?\.sql$/.test(f))
+        .map((f) => {
+          const group = f.match(/^schema-([a-z]+)\.sql$/)?.[1];
+          return `node scripts/d1-apply.mjs --remote ${group ? `--db ${group} ` : ''}db/${f}`;
+        });
+      const absent = wanted.filter((w) => !commands.includes(w));
+      check('the new-environment recipe applies every db/schema*.sql to its own database',
+        wanted.length > 0 && absent.length === 0,
+        `not in the fenced recipe: ${absent.join('; ')} (${wanted.length} schema files on disk)`);
+
+      const ungated = paras.filter((p) => /nothing gates the merge/i.test(p));
+      check('operations.md does not say nothing gates the merge',
+        ungated.length === 0, ungated.map((p) => p.slice(0, 90)).join(' | '));
+      // The names ruleset 22209348 requires. CI has no credentials to ask it.
+      const deploys = paras.find((p) => /^Merging to `main` is the deploy/.test(p)) ?? '';
+      const unsaid = ['smoke', 'menus', 'regression'].filter((c) => !deploys.includes('`' + c + '`'));
+      check('and the paragraph on merging names the three required checks',
+        unsaid.length === 0, deploys ? `not named: ${unsaid.join(', ')}` : 'no paragraph opens "Merging to `main` is the deploy"');
+    }
+
     // Every endpoint must appear in the API surface table, or it is undiscoverable
     // to anyone reading the docs rather than the routing tree.
     const walkFns = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -131,6 +253,99 @@ export function run() {
       .filter((r) => !surfaceTable.includes('`' + r + '`'));
     check('every endpoint appears in the API surface table',
       unlistedRoutes.length === 0, unlistedRoutes.join(', '));
+
+    // A migration's row is written when it lands, so "nothing reads it yet" is
+    // true that day and nobody goes back when the reader is built: eight rows
+    // said so over tables and columns in daily use. A row that says it is held
+    // to what the endpoints name: the table its cell names first in backticks,
+    // and the column too when that name is `table.column`.
+    //
+    // It reads names, not meaning: a table catalogs.js serves with no rows in it
+    // is named too. A row whose words are still true goes in the list below by
+    // file name, with the reason.
+    {
+      const NOT_YET = /\bnothing (?:reads|writes|rolls|shows|banks|spends)\b[^.]*\byet\b|\bno filter reads it yet\b|\bno rows yet\b|\bno (?:picker|builder)\b/i;
+      const STILL_TRUE = {
+        '057-super-abilities.sql': 'speaks of a `bonuses` column the table does not have, not of the table',
+        '068-morphus-characteristics.sql': 'marked in the cell as true when it landed, with its correction beside it',
+      };
+      const endpoints = readdirSync(fnRoot, { recursive: true }).filter((f) => f.endsWith('.js'))
+        .map((f) => [f.replace(/\\/g, '/'), readFileSync(join(fnRoot, f), 'utf8')]);
+      const saysNotYet = operations.split(/\r?\n/)
+        .map((l) => l.match(/^\| `(\d{3}-[a-z0-9-]+\.sql)` \| (.*)$/))
+        .filter((m) => m && NOT_YET.test(m[2]));
+      const inUse = [];
+      for (const [, file, cell] of saysNotYet) {
+        if (STILL_TRUE[file]) continue;
+        const name = cell.match(/`([a-z_]+(?:\.[a-z_]+)?)\b[^`]*`/)?.[1];
+        if (!name) { inUse.push(`${file}: names no table in backticks`); continue; }
+        const words = name.split('.').map((w) => new RegExp(`\\b${w}\\b`));
+        const by = endpoints.filter(([, src]) => words.every((w) => w.test(src))).map(([f]) => f);
+        if (by.length) inUse.push(`${file}: ${name} is named by ${by.slice(0, 3).join(', ')}${by.length > 3 ? ` and ${by.length - 3} more` : ''}`);
+      }
+      check('no migration row says "not yet" of a table or column an endpoint names',
+        endpoints.length > 0 && inUse.length === 0, inUse.join('; '));
+      const spent = Object.keys(STILL_TRUE).filter((f) => !saysNotYet.some((m) => m[1] === f));
+      check('and every row excused from that still says it',
+        spent.length === 0, `${spent.join(', ')} - take it out of STILL_TRUE`);
+    }
+
+    // operations.md kept a table of columns nothing rendered, dated 2026-09-04,
+    // and the codex came to show every one of them. A table row whose last cell
+    // opens "**nothing.**" is held to what the page scripts and endpoints name.
+    {
+      const readByNothing = (text) => text.split(/\r?\n/)
+        .map((l) => l.match(/^\| ([^|]+) \|.*\| \*\*nothing\.\*\*[^|]*\|\s*$/))
+        .filter(Boolean)
+        .flatMap((m) => [...m[1].matchAll(/`([a-z_]+)\.([a-z_]+)`/g)].map((c) => `${c[1]}.${c[2]}`));
+      const sample = '| `a.one`, `b.two` | `033` | 20 | **nothing.** Not in any `x.js` |\n| `c.three` | `034` | 4 | the catalog editor only |';
+      check('the read-by-nothing rule reads every column of such a row, and passes a row with a reader',
+        readByNothing(sample).join(' ') === 'a.one b.two', readByNothing(sample).join(' '));
+
+      const scripts = [fnRoot, join(repoRoot, 'apps')].flatMap((root) =>
+        readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js'))
+          .map((f) => [join(root, f).slice(repoRoot.length + 1).replace(/\\/g, '/'), readFileSync(join(root, f), 'utf8')]));
+      const read = readByNothing(operations).flatMap((name) => {
+        const word = new RegExp(`\\b${name.split('.')[1]}\\b`);
+        const by = scripts.filter(([, src]) => word.test(src)).map(([f]) => f);
+        return by.length ? [`${name} is named by ${by.join(', ')}`] : [];
+      });
+      check('no operations.md table says nothing reads a column a .js file names',
+        scripts.length > 0 && read.length === 0, read.join('; '));
+
+      // The sentences that replaced the table: each column they name is selected
+      // from its own table by the codex endpoint, and read by the codex page.
+      const rendered = (operations.split(/^### The columns that were once stored but not rendered\r?$/m)[1] ?? '')
+        .split(/^#{1,6} /m)[0];
+      const listed = [...rendered.matchAll(/`([a-z_]+)\.([a-z_]+)`/g)].filter((m) => m[2] !== 'js');
+      const selects = [...readFileSync(join(fnRoot, 'codex.js'), 'utf8').matchAll(/SELECT([^`]*?)\sFROM ([a-z_]+)/g)];
+      const codexPage = readFileSync(appPath('codex.js'), 'utf8');
+      const unshown = listed.filter(([, table, col]) =>
+        !selects.some((s) => s[2] === table && new RegExp(`\\b${col}\\b`).test(s[1]))
+        || !new RegExp(`\\.${col}\\b`).test(codexPage)).map((m) => `${m[1]}.${m[2]}`);
+      check('and every column operations.md says is rendered now is one the codex selects and shows',
+        listed.length > 0 && unshown.length === 0,
+        listed.length ? unshown.join(', ') : 'the section names no column, or its heading changed');
+    }
+
+    // catalog.md went on describing the in-app importer in the present tense after
+    // its routes were deleted. While no endpoint has "import" in its path, the
+    // page may not speak of importers or of starting an import. Matched over
+    // the whole text, because prose wraps.
+    {
+      const speaksOfImporters = (text) => [...text.matchAll(/\bimporters\b|\bStarting\s+an\s+import\b/gi)]
+        .map((m) => text.slice(0, m.index).split('\n').length);
+      const sample = 'A row.\nThe PDF importers read it.\nStarting\nan import asks.\nIts import plans tag it.';
+      check('the importer rule reads both phrases, a wrapped one too, and passes an import plan',
+        speaksOfImporters(sample).join(' ') === '2 3', speaksOfImporters(sample).join(' '));
+
+      const endpoints = readdirSync(fnRoot, { recursive: true }).filter((f) => f.endsWith('.js'));
+      const importRoutes = endpoints.filter((f) => /import/i.test(f));
+      const said = speaksOfImporters(doc('catalog.md'));
+      check('docs/catalog.md describes no in-app importer while no endpoint is one',
+        endpoints.length > 0 && (importRoutes.length > 0 || said.length === 0),
+        `${said.map((n) => `catalog.md:${n}`).join(', ')} (${endpoints.length} endpoint files read, none named import)`);
+    }
 
     // Documented and routed is not the same as reachable. `admin/audit` shipped
     // complete and had no caller in any page script for as long as it existed —

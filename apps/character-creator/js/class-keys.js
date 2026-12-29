@@ -460,7 +460,7 @@ export const CLASS_MERGE = {
   natural_abilities: 'concat', restrictions: 'concat',
   // Each through its own merge function; bonuses sum.
   psionics: 'custom', magic: 'custom', super_abilities: 'custom', talents: 'custom', bonuses: 'custom',
-  // Joined by name, the race's row winning a shared one.
+  // Joined by `key`, the race's row winning a shared one.
   trackable_resources: 'custom',
   // One side keeps its own shape; two become a list.
   side_effects: 'custom',

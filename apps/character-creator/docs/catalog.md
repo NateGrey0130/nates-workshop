@@ -33,8 +33,8 @@ names Dwarven or Gobblely, and tagging them by the rule shut Palladium Fantasy
 out of its own languages. The NPC sweep refused 80 more class builds before
 they were left alone. 311 skills were tagged and 79 left NULL. `regression.mjs`
 pins the 79, so a new skill that arrives untagged fails the run instead of
-reopening the leak. The class importer's stubs are tagged with the importing
-class's game.
+reopening the leak. The skill stubs `scripts/class-check.mjs` writes are tagged
+with the game of the class that names them.
 
 **Still, do not tag from `source_book` alone.** Of the rule's four signals,
 it is the only one that never takes a game away. 118 skills cite RUE p.302-303,
@@ -53,8 +53,8 @@ six. The psionics chapters stay untagged apart from the game-specific powers
 **Gear is the exception and stays tagged.** A laser rifle turning up in a
 medieval realm is an event in play, not something every character picks off the
 starting-equipment list.
-Every catalog row can now say which game system it is for, and an import session
-says it once for the whole book rather than per page.
+Every catalog row can now say which game system it is for, and the data script
+that inserts the row is what says it.
 
 **A mundane row that both worlds have is `both`, and the classes are what find
 them.** Clothing, gloves, a uniform, field rations, a riding horse, a hatchet
@@ -126,14 +126,16 @@ card for each. A game with no classes yet says so on the Race step. Every untagg
 skill, and every NULL row, now reads as offered to these four too;
 their import plans tag what they print.
 
-Starting an import asks which system the book is for. Every row confirmed out of
-that session inherits it, with two deliberate limits:
+A book's rows arrive by data script; there is
+[no in-app importer](importing-from-pdfs.md#the-route-a-book-takes-now). The
+script that inserts a row writes its system in the same statement, `system` or a
+skill's `systems`, or leaves it NULL on purpose by the rules above. Nothing asks
+for it and nothing fills it in, so a script that omits it ships an untagged row.
 
-- **Stamped on INSERT only.** An update is a correction to a row's numbers from
-  a book; silently reclassifying which system an existing row belongs to is a
-  much larger claim, and not one you asked for.
-- **The book wins over the session.** If extraction produced the column itself,
-  what the page actually said is kept.
+**Stamped on INSERT only.** An `INSERT OR IGNORE` leaves a row that already
+exists as it was, system included. A correction to a row's numbers from a book
+is one claim; reclassifying which system the row belongs to is a much larger
+one, and it takes a statement that says so.
 
 The wizard filters spells and psionic powers by the build's system, the same way
 it already filtered skills. Rows already sitting at NULL can be classified with
@@ -179,7 +181,10 @@ knows what a row looks like:
 - `catalogs/rows` validates and coerces against `fields`, and **builds its SQL
   from the config rather than from anything a caller sent** — a caller names a
   catalog key, never a table or a column
-- the PDF importers build their extraction prompts and review tables from it
+- the duplicate finder reads each catalog's table, key and columns from it
+
+A data script does not read it: the script names its own columns, and only the
+schema checks them.
 
 Adding a column means adding it in one place. Two details that are easy to miss:
 
@@ -198,8 +203,10 @@ Adding a column means adding it in one place. Two details that are easy to miss:
 `source` column. Both facts live in the config.
 
 Editing or hand-creating a row sets `source = 'manual'` where the table has that
-column, so a later import can tell curated data from extracted data — the
-importers default a curated row to *ignore*.
+column, so curated data can be told from scripted data: a book's data script sets
+`source` itself, normally to `import`. The mark protects nothing by itself. A
+data script that updates rows has to leave the `manual` ones out in its own
+`WHERE`.
 
 ### What a list row shows
 
@@ -376,7 +383,8 @@ stored roll, because no stored roll in production held one (checked 2026-09-11).
 
 ## Merging duplicate catalog rows
 
-The importers dedupe on an **exact** name. That is the right default and it
+A data script's `INSERT OR IGNORE` dedupes on an **exact** name (gear on its
+`slug`). That is the right default and it
 misses a whole class of real duplicate — importing the Rifts skill chapter
 (pp. 26–34) produced **ten** pairs it could not see, because the book and the
 hand-seeded catalog name the same skill differently:
@@ -425,15 +433,27 @@ name typed two ways.
   columns, so every character holding the losing name is rewritten. A character
   holding **both** names has them collapsed into one, or the validator would
   then flag it as a duplicate skill.
-- **Gear** is referenced *by slug* through `character_items.gear_slug` - it was
-  by id until migration 046 - so that
-  foreign key is repointed instead.
+- **Gear** is referenced *by slug* through `character_items.gear_slug` (by id
+  until migration 046) and the party stash's `campaign_items.gear_slug`, so
+  those foreign keys are repointed instead. An NPC library entry holds the slug
+  inside its `sheet` JSON, where no foreign key guards it, so the merge rewrites
+  it there too. Skipped, every later pull of that entry would fail.
+- A **skill's or psionic power's per-game numbers** (`skill_system_bases`,
+  `psionic_system_costs`) move to the keeper. Where both rows have numbers for
+  one game the keeper's stay and the loser's are dropped. The answer lists both,
+  as `per_game_moved` and `per_game_dropped`.
 - The losing row is then deleted, all in one batch.
+
+A character's JSON and a library entry's `sheet` are rewritten only while they
+still hold the text the merge read. One saved in between keeps that save: the
+merge reads it again and tries once more. If it was saved again by then, the
+answer names it in `skipped` and the codex says so. Mend that one by hand,
+because the row it cites is gone.
 
 **Class definitions are reported, never rewritten.** Class markdown is
 frontmatter plus prose, and a blind string replace would hit lore text as
 readily as a skill list — so a merge tells you which classes still mention the
-old name and leaves the edit to you in the importer.
+old name and leaves the edit to you, in a data script.
 
 ### Retired keys keep resolving
 

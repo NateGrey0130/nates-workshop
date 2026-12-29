@@ -317,15 +317,17 @@ check('missing frontmatter rejected', !noFm.ok);
 // syntax error in one was invisible to the entire suite.
 section('Browser scripts parse');
 {
-  const scripts = [
-    ...readdirSync(appDir).filter((f) => f.endsWith('.js')).map((f) => join(appDir, f)),
-    ...readdirSync(join(appDir, 'js')).filter((f) => f.endsWith('.js')).map((f) => join(appDir, 'js', f)),
-    // The four apps the pages moved to. Without these this check quietly
-    // stopped opening sheet.js, codex.js, campaign.js and dashboard.js - four
-    // page scripts whose syntax errors nothing else in the suite would catch.
-    ...siblingAppDirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => join(d, f))),
-  ];
+  // Each app's own folder and its js/, where it has one. Without the sibling
+  // apps this check quietly stopped opening sheet.js, codex.js, campaign.js and
+  // dashboard.js when they moved, and it never opened city.js - page scripts
+  // whose syntax errors nothing else in the suite would catch.
+  const scripts = [appDir, ...siblingAppDirs].flatMap((d) => [d, join(d, 'js')]).filter((d) => existsSync(d))
+    .flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => join(d, f)));
   check('found the page scripts', scripts.length >= 10, `only ${scripts.length}`);
+  // By name, because a count does not notice one app's folder going missing.
+  const unswept = ['city.js', join('js', 'city-engine.js')]
+    .filter((f) => !scripts.includes(join(appDir, '..', 'city-creator', f)));
+  check('and the City Creator\'s are among them', unswept.length === 0, `missing ${unswept.join(', ')}`);
   // `node --check` on a .js file that holds an ES module exits 0 WHATEVER is
   // in it: `const = ;` appended to js/creature-roll.js left its check green
   // (measured 2026-10-12, node 24.18.0). About half of these files are
@@ -611,7 +613,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'no
 import { availableParallelism } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { basename, join } from 'node:path';
-import { appDir, repoRoot, check, section, summary, appPath, siblingAppDirs } from './harness.mjs';
+import { appDir, repoRoot, check, classScripts, section, summary, appPath, siblingAppDirs } from './harness.mjs';
 import { run as environmentChecks } from './checks/environment.mjs';
 import { run as catalogDataChecks } from './checks/catalog-data.mjs';
 import { run as documentedCountsChecks } from './checks/documented-counts.mjs';
@@ -630,17 +632,20 @@ import { run as sequenceNumberChecks } from './checks/sequence-numbers.mjs';
 import { run as d1ApplyGateChecks } from './checks/d1-apply-gate.mjs';
 import { run as undoneTagChecks } from './checks/undone-tags.mjs';
 import { run as readOnlyControlChecks } from './checks/read-only-controls.mjs';
+import { run as dataScriptOrderChecks } from './checks/data-script-order.mjs';
 import { run as groundTruthChecks } from './checks/ground-truth-report.mjs';
 import { run as deploySweepChecks } from './checks/deploy-sweep-verdicts.mjs';
 import { run as planBoardChecks } from './checks/plan-board-status.mjs';
 import { run as planTickChecks } from './checks/plan-tick-verdict.mjs';
 import { run as opsDisplayChecks } from './checks/ops-display.mjs';
 import { run as prLandedChecks } from './checks/pr-landed-verdict.mjs';
+import { run as harnessSkipChecks } from './checks/harness-skips.mjs';
 import { run as sourcebookChecks } from './checks/sourcebooks-list.mjs';
 import { run as catalogEditorChecks } from './checks/catalog-editor.mjs';
 import { run as catalogDuplicateChecks } from './checks/catalog-duplicates.mjs';
 import { run as serverPlumbingChecks } from './checks/server-plumbing.mjs';
 import { run as campaignServerChecks } from './checks/campaign-server.mjs';
+import { run as stashRaceChecks } from './checks/stash-races.mjs';
 import { run as characterValidationChecks } from './checks/character-validation.mjs';
 import { run as talentChecks } from './checks/talents.mjs';
 import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs';
@@ -2310,7 +2315,7 @@ section('Class prompt covers the schema');
   check('the sheet\'s combat and save fields are found', hasField.combat.length > 10 && hasField.saves.length > 10);
   const used = { combat: new Set(), saves: new Set() };
   const dbDir = join(appDir, 'db');
-  for (const f of readdirSync(dbDir).filter((n) => /^add-.*-class[.]sql$/.test(n))) {
+  for (const f of classScripts()) {
     const md = extractClassMarkdown(readFileSync(join(dbDir, f), 'utf8'));
     const b = md ? parseClassMarkdown(md).data?.bonuses : null;
     for (const group of ['combat', 'saves']) {
@@ -4262,9 +4267,10 @@ section('Super abilities');
   // pinned: when the superseding occ STATES a block, magic and super_abilities
   // take it OUTRIGHT, while psionics merges - promoting the tier and taking the
   // max of the counts (F10). All three agree about an occ that states nothing;
-  // two of three differ about one that states something. No class reaches this
-  // case, so it is pinned rather than reconciled - and a future change to any
-  // of the three fails here by name instead of silently.
+  // two of three differ about one that states something. For magic that is the
+  // chosen outcome (Nate, 2026-12-28) and it is live: demon-knight, one of the
+  // three classes carrying the flag on 2026-12-29, states magic. A future
+  // change to any of the three blocks fails here by name instead of silently.
   check('but a superseding occ that STATES a block is where they differ (F81)', (() => {
     const race = { id: 'r', name: 'R', skills: { occ_skills: [] },
                    magic: { type: 'spell', spells_starting: 4 },
@@ -7518,9 +7524,10 @@ section('Magic composition');
     return combineClasses(race, withLists).magic.spell_lists[0] === 'Ley Line';
   })());
 
-  // A superseding class does not inherit the race's magic either - the same
-  // exception it makes everywhere else (F11). Unexercised today, because the
-  // only class carrying the flag states no magic, and coherent for when one does.
+  // A superseding class that states magic does not merge in the race's - the
+  // same exception it makes everywhere else (F11), and the chosen outcome (Nate,
+  // 2026-12-28). demon-knight is the live case: it carries the flag and states
+  // magic; cosmo-knight and ojahee-borg carry it and state none.
   check('a superseding class takes its own magic outright', (() => {
     const reborn = parseClassMarkdown(
       '---\nid: t\nname: T\nsystem: rifts\nsource_book: B\ncategory: occ\nsupersedes_race: true\nmagic:\n  type: "druid"\n  spells_starting: 2\n---\n\n## Lore\n\nx\n').data;
@@ -8264,6 +8271,7 @@ variants:
 // missed `attribute_bonuses` from migration 016, and a set of page-script line
 // counts was out by 20%. Pin the ones that are cheap to pin.
 await campaignServerChecks();
+await stashRaceChecks();
 
 // ---------- The live level-up grants powers ----------
 // buildProposal reported spell and psionic grants and only the wizard acted on
@@ -8978,12 +8986,14 @@ sequenceNumberChecks();
 d1ApplyGateChecks();
 undoneTagChecks();
 readOnlyControlChecks();
+dataScriptOrderChecks();
 groundTruthChecks();
 deploySweepChecks();
 planBoardChecks();
 planTickChecks();
 await opsDisplayChecks();
 prLandedChecks();
+harnessSkipChecks();
 sourcebookChecks();
 
 // slow one - it shells out to wrangler.

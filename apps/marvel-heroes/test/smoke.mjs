@@ -10,13 +10,14 @@
 // check at all unless this file provides them. It does, below.
 //
 // The harness is shared/test/harness.mjs, as every app suite's is:
-// section/check/summary are app-agnostic.
+// section/check/skip/summary are app-agnostic.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { section, check, summary } from '../../../shared/test/harness.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { section, check, skip, skipTotals, filtered, summary } from '../../../shared/test/harness.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(appDir, '..', '..');
@@ -665,7 +666,12 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
     && (await call('GET', { who: 'full@x.org', query: `?id=${id}` })).status === 404);
 
   // The sheet itself.
-  check('a snapshot is plain JSON: it survives the round trip unchanged', JSON.stringify(JSON.parse(JSON.stringify(snap))) === JSON.stringify(snap));
+  // Compared as values: stringifying both sides hides exactly what JSON drops.
+  const survivesJson = (v) => isDeepStrictEqual(JSON.parse(JSON.stringify(v)), v);
+  const lossy = { NaN: { a: NaN }, 'a Map': { a: new Map([[1, 2]]) }, undefined: { a: undefined } };
+  const passed = Object.keys(lossy).filter((k) => survivesJson(lossy[k]));
+  check('the round-trip comparison refuses NaN, a Map and undefined', passed.length === 0, `accepted ${passed.join(', ')}`);
+  check('a snapshot is plain JSON: it survives the round trip unchanged', survivesJson(snap));
   const html = sheetMod.renderSheet({ name: '<img src=x onerror=alert(1)>', snapshot: snap, sheet: { identity: '"><script>x</script>' } });
   check('the sheet escapes the hero\'s name and everything written on it',
     !/<img|<script/.test(html) && html.includes('&lt;img') && html.includes('&quot;&gt;&lt;script'));
@@ -1068,6 +1074,24 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
     && JSON.parse(heroRow(newId).build).mode === 'book' && JSON.parse(heroRow(newId).sheet).notes === 'mine now', JSON.stringify(saved));
 }
 
+section('The misread rules the MSL text checks share catch what they name');
+
+// The per-book text checks below read the local extraction, which CI does not
+// have, so the rules they share are proved here on rows typed by hand.
+const L_FOR_I = /\b(Il|Ills?|IIl|lf|ln|lt)\b/;
+const booyRows = (rows) => rows.filter((r) => /Booy/.test(r.name) || /Booy/.test(r.body));
+{
+  const misread = ['Il', 'Ill', 'IIl', 'Ills'];
+  check('the l-for-I rule matches Il, Ill, IIl and Ills',
+    misread.every((w) => L_FOR_I.test(w)), misread.filter((w) => !L_FOR_I.test(w)).join());
+  check('the l-for-I rule leaves I, II, III, If, In, It and Illusion alone',
+    !['I', 'II', 'III', 'If', 'In', 'It', 'Illusion'].some((w) => L_FOR_I.test(w)));
+  check('the Booy rule flags a row by its power\'s name',
+    booyRows([{ key: 'x', name: 'Booy Armor', body: '' }]).length === 1);
+  check('the Booy rule flags a row by its body, and leaves Body Armor alone',
+    booyRows([{ key: 'x', name: '', body: 'Booy Armor' }, { key: 'y', name: 'Body Armor', body: 'Body Armor' }]).map((r) => r.key).join() === 'x');
+}
+
 section('An NPC from the book: the printed numbers, misprints corrected, as a hidden sheet the GM adds');
 
 {
@@ -1146,7 +1170,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
   const sqlA = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'ma4', 'book-text.sql');
   const sqlAX = join(dirname(sqlA), 'extras-text.sql');
   if (!existsSync(sqlA) || !existsSync(sqlAX)) {
-    check(`MA4: skipped the text checks: no ${rel(sqlA) || sqlA} or no extras-text.sql beside it`, true);
+    skip(`MA4: skipped the text checks: no ${rel(sqlA) || sqlA} or no extras-text.sql beside it`, 5);
   } else {
     const rowsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/VALUES \('([^']+)', 'ma4', '[^']+', '[^']+', (?:NULL|'(?:[^']|'')*'), (?:NULL|(\d+)), '((?:[^']|'')*)'\);/g)]
       .map(([, key, page, body]) => ({ key, page: Number(page), body: body.replace(/''/g, '\'') }));
@@ -1242,7 +1266,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovP.map((o) => [o.verdict, o.match])));
     const sqlP = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mhsp1', 'book-text.sql');
     if (!existsSync(sqlP)) {
-      check(`MHSP1: skipped the text checks: no ${rel(sqlP) || sqlP}`, true);
+      skip(`MHSP1: skipped the text checks: no ${rel(sqlP) || sqlP}`, 2);
     } else {
       const rowsP = [...readFileSync(sqlP, 'utf8').matchAll(/VALUES \('([^']+)', 'mhsp1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1303,7 +1327,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovE.map((o) => o.verdict)));
     const sqlE = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'me1', 'book-text.sql');
     if (!existsSync(sqlE)) {
-      check(`ME1: skipped the text checks: no ${rel(sqlE) || sqlE}`, true);
+      skip(`ME1: skipped the text checks: no ${rel(sqlE) || sqlE}`, 2);
     } else {
       const rowsE = [...readFileSync(sqlE, 'utf8').matchAll(/VALUES \('([^']+)', 'me1', '[^']+', '[^']+', (?:NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1367,7 +1391,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovS2.map((o) => [o.verdict, o.match])));
     const sqlS2 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mhsp2', 'book-text.sql');
     if (!existsSync(sqlS2)) {
-      check(`MHSP2: skipped the text checks: no ${rel(sqlS2) || sqlS2}`, true);
+      skip(`MHSP2: skipped the text checks: no ${rel(sqlS2) || sqlS2}`, 3);
     } else {
       const rowsS2 = [...readFileSync(sqlS2, 'utf8').matchAll(/VALUES \('([^']+)', 'mhsp2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1469,7 +1493,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql2 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh2', 'book-text.sql');
     if (!existsSync(sql2)) {
-      check(`MH2: skipped the text checks: no ${rel(sql2) || sql2}`, true);
+      skip(`MH2: skipped the text checks: no ${rel(sql2) || sql2}`, 2);
     } else {
       const rows2 = [...readFileSync(sql2, 'utf8').matchAll(/VALUES \('([^']+)', 'mh2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1622,7 +1646,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql5 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh5', 'book-text.sql');
     if (!existsSync(sql5)) {
-      check(`MH5: skipped the text checks: no ${rel(sql5) || sql5}`, true);
+      skip(`MH5: skipped the text checks: no ${rel(sql5) || sql5}`, 2);
     } else {
       const rows5 = [...readFileSync(sql5, 'utf8').matchAll(/VALUES \('([^']+)', 'mh5', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1666,7 +1690,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql6 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh6', 'book-text.sql');
     if (!existsSync(sql6)) {
-      check(`MH6: skipped the text checks: no ${rel(sql6) || sql6}`, true);
+      skip(`MH6: skipped the text checks: no ${rel(sql6) || sql6}`, 2);
     } else {
       const rows6 = [...readFileSync(sql6, 'utf8').matchAll(/VALUES \('([^']+)', 'mh6', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, , body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -1775,7 +1799,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // and marks, never a word of it.
     const sql7 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh7', 'book-text.sql');
     if (!existsSync(sql7)) {
-      check(`MH7: skipped the text checks: no ${rel(sql7) || sql7}`, true);
+      skip(`MH7: skipped the text checks: no ${rel(sql7) || sql7}`, 5);
     } else {
       const rows7 = [...readFileSync(sql7, 'utf8').matchAll(/VALUES \('([^']+)', 'mh7', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -1878,7 +1902,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // own fragments, never a word of the book in this file.
     const sql8 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh8', 'book-text.sql');
     if (!existsSync(sql8)) {
-      check(`MH8: skipped the text checks: no ${rel(sql8) || sql8}`, true);
+      skip(`MH8: skipped the text checks: no ${rel(sql8) || sql8}`, 3);
     } else {
       const rows8 = [...readFileSync(sql8, 'utf8').matchAll(/VALUES \('([^']+)', 'mh8', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2002,7 +2026,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // own fragments, never a word of the book in this file.
     const sql9 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mh9', 'book-text.sql');
     if (!existsSync(sql9)) {
-      check(`MH9: skipped the text checks: no ${rel(sql9) || sql9}`, true);
+      skip(`MH9: skipped the text checks: no ${rel(sql9) || sql9}`, 4);
     } else {
       const rows9 = [...readFileSync(sql9, 'utf8').matchAll(/VALUES \('([^']+)', 'mh9', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2106,7 +2130,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // the overrides' own fragments, never a sentence of the book in this file.
     const sqlX = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx1', 'book-text.sql');
     if (!existsSync(sqlX)) {
-      check(`MX1: skipped the text checks: no ${rel(sqlX) || sqlX}`, true);
+      skip(`MX1: skipped the text checks: no ${rel(sqlX) || sqlX}`, 3);
     } else {
       const rowsX = [...readFileSync(sqlX, 'utf8').matchAll(/VALUES \('([^']+)', 'mx1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2227,7 +2251,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // the overrides' own fragments, never a sentence of the book in this file.
     const sqlT = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mt2', 'book-text.sql');
     if (!existsSync(sqlT)) {
-      check(`MT2: skipped the text checks: no ${rel(sqlT) || sqlT}`, true);
+      skip(`MT2: skipped the text checks: no ${rel(sqlT) || sqlT}`, 4);
     } else {
       const rowsT = [...readFileSync(sqlT, 'utf8').matchAll(/VALUES \('([^']+)', 'mt2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2368,7 +2392,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sqlK = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mt3', 'book-text.sql');
     if (!existsSync(sqlK)) {
-      check(`MT3: skipped the text checks: no ${rel(sqlK) || sqlK}`, true);
+      skip(`MT3: skipped the text checks: no ${rel(sqlK) || sqlK}`, 5);
     } else {
       const rowsK = [...readFileSync(sqlK, 'utf8').matchAll(/VALUES \('([^']+)', 'mt3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2522,7 +2546,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // the overrides' own fragments, never a sentence of the book in this file.
     const sqlZ = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx2', 'book-text.sql');
     if (!existsSync(sqlZ)) {
-      check(`MX2: skipped the text checks: no ${rel(sqlZ) || sqlZ}`, true);
+      skip(`MX2: skipped the text checks: no ${rel(sqlZ) || sqlZ}`, 6);
     } else {
       const rowsZ = [...readFileSync(sqlZ, 'utf8').matchAll(/VALUES \('([^']+)', 'mx2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2657,7 +2681,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // sentence of the book in this file.
     const sqlW = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx3', 'book-text.sql');
     if (!existsSync(sqlW)) {
-      check(`MX3: skipped the text checks: no ${rel(sqlW) || sqlW}`, true);
+      skip(`MX3: skipped the text checks: no ${rel(sqlW) || sqlW}`, 5);
     } else {
       const rowsW = [...readFileSync(sqlW, 'utf8').matchAll(/VALUES \('([^']+)', 'mx3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2795,7 +2819,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // cache, by keys and counts, never a sentence of the book in this file.
     const sqlQ = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mx4', 'book-text.sql');
     if (!existsSync(sqlQ)) {
-      check(`MX4: skipped the text checks: no ${rel(sqlQ) || sqlQ}`, true);
+      skip(`MX4: skipped the text checks: no ${rel(sqlQ) || sqlQ}`, 5);
     } else {
       const rowsQ = [...readFileSync(sqlQ, 'utf8').matchAll(/VALUES \('([^']+)', 'mx4', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -2964,7 +2988,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // cache, by keys and counts, never a sentence of the book in this file.
     const sqlL = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mla1', 'book-text.sql');
     if (!existsSync(sqlL)) {
-      check(`MLA1: skipped the text checks: no ${rel(sqlL) || sqlL}`, true);
+      skip(`MLA1: skipped the text checks: no ${rel(sqlL) || sqlL}`, 7);
     } else {
       const rowsL = [...readFileSync(sqlL, 'utf8').matchAll(/VALUES \('([^']+)', 'mla1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3139,7 +3163,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // sentence of the book in this file.
     const sqlB = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mlba1', 'book-text.sql');
     if (!existsSync(sqlB)) {
-      check(`MLBA1: skipped the text checks: no ${rel(sqlB) || sqlB}`, true);
+      skip(`MLBA1: skipped the text checks: no ${rel(sqlB) || sqlB}`, 6);
     } else {
       const rowsB = [...readFileSync(sqlB, 'utf8').matchAll(/VALUES \('([^']+)', 'mlba1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3290,7 +3314,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // in this file.
     const sqlN = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mla2', 'book-text.sql');
     if (!existsSync(sqlN)) {
-      check(`MLA2: skipped the text checks: no ${rel(sqlN) || sqlN}`, true);
+      skip(`MLA2: skipped the text checks: no ${rel(sqlN) || sqlN}`, 6);
     } else {
       const rowsN = [...readFileSync(sqlN, 'utf8').matchAll(/VALUES \('([^']+)', 'mla2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3433,7 +3457,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // in this file.
     const sqlL = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'mla3', 'book-text.sql');
     if (!existsSync(sqlL)) {
-      check(`MLA3: skipped the text checks: no ${rel(sqlL) || sqlL}`, true);
+      skip(`MLA3: skipped the text checks: no ${rel(sqlL) || sqlL}`, 7);
     } else {
       const rowsL = [...readFileSync(sqlL, 'utf8').matchAll(/VALUES \('([^']+)', 'mla3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3579,7 +3603,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // few words, never a sentence of the book in this file.
     const sqlS = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl1', 'book-text.sql');
     if (!existsSync(sqlS)) {
-      check(`MSL1: skipped the text checks: no ${rel(sqlS) || sqlS}`, true);
+      skip(`MSL1: skipped the text checks: no ${rel(sqlS) || sqlS}`, 6);
     } else {
       const rowsS = [...readFileSync(sqlS, 'utf8').matchAll(/VALUES \('([^']+)', 'msl1', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3611,7 +3635,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
         && countS('msl1:cyclops-msl1:notes', 'X-Factor') === 1 && countS('msl1:dominus-msl1:notes', 'Robots, X-Terminator') === 1
         && countS('msl1:x-terminator-robots-msl1:power:3', 'the X-Terminator') === 1 && countS('msl1:dominus-msl1:talents', 'Induced Nutation') === 1,
         `${proofS.join(' | ')} ${countS('msl1:cyclops-msl1:notes', 'X-Factor')} ${countS('msl1:dominus-msl1:notes', 'Robots, X-Terminator')} ${countS('msl1:x-terminator-robots-msl1:power:3', 'the X-Terminator')} ${countS('msl1:dominus-msl1:talents', 'Induced Nutation')}`);
-      const noiseS = rowsS.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl1:/, ''));
+      const noiseS = rowsS.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl1:/, ''));
       check('MSL1 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I',
         noiseS.length === 0, noiseS.join());
       check('MSL1 text: every card\'s power rows match its powers, and the four chapter opponents carry no background',
@@ -3716,7 +3740,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // few words, never a sentence of the book in this file.
     const sqlW = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl2', 'book-text.sql');
     if (!existsSync(sqlW)) {
-      check(`MSL2: skipped the text checks: no ${rel(sqlW) || sqlW}`, true);
+      skip(`MSL2: skipped the text checks: no ${rel(sqlW) || sqlW}`, 5);
     } else {
       const rowsW = [...readFileSync(sqlW, 'utf8').matchAll(/VALUES \('([^']+)', 'msl2', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3735,7 +3759,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       check('MSL2 text: each text verdict is applied, its printed fragment in its row and the misread gone',
         textW.length === 7 && textW.every((o) => countW(o.match.row, o.printed) === 1 && countW(o.match.row, o.read) === 0),
         textW.map((o) => `${o.match.row} ${countW(o.match.row, o.printed)}/${countW(o.match.row, o.read)}`).join(' | '));
-      const noiseW = rowsW.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl2:/, ''));
+      const noiseW = rowsW.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl2:/, ''));
       check('MSL2 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I',
         noiseW.length === 0, noiseW.join());
       check('MSL2 text: every card\'s power rows match its powers, and only the Debris Creature carries no notes',
@@ -3749,8 +3773,8 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       // (speck_lines).
       check('MSL2 text: Tentacles ends before An Alien\'s Wrath, no Resources or Popularity line is left in the text, and no row reads Booy',
         bodyW('msl2:debris-creature-msl2:power:2').length > 0 && !/Alien|Wrath/.test(bodyW('msl2:debris-creature-msl2:power:2'))
-        && !rowsW.some((r) => /Popularity|Resources\s*:/i.test(r.body)) && !rowsW.some((r) => /Booy/.test(r.body)),
-        `Tentacles ${bodyW('msl2:debris-creature-msl2:power:2').length} ${rowsW.filter((r) => /Popularity|Resources\s*:|Booy/i.test(r.body)).map((r) => r.key)}`);
+        && !rowsW.some((r) => /Popularity|Resources\s*:/i.test(r.body)) && booyRows(rowsW).length === 0,
+        `Tentacles ${bodyW('msl2:debris-creature-msl2:power:2').length} ${[...rowsW.filter((r) => /Popularity|Resources\s*:/i.test(r.body)), ...booyRows(rowsW)].map((r) => r.key)}`);
     }
   }
 
@@ -3825,7 +3849,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // a sentence of the book in this file.
     const sqlA = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl3', 'book-text.sql');
     if (!existsSync(sqlA)) {
-      check(`MSL3: skipped the text checks: no ${rel(sqlA) || sqlA}`, true);
+      skip(`MSL3: skipped the text checks: no ${rel(sqlA) || sqlA}`, 4);
     } else {
       const rowsA = [...readFileSync(sqlA, 'utf8').matchAll(/VALUES \('([^']+)', 'msl3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3843,7 +3867,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       check('MSL3 text: each text verdict is applied, its printed fragment in its row and the misread gone',
         textA.length === 4 && textA.every((o) => countA(o.match.row, o.printed) === 1 && countA(o.match.row, o.read) === 0),
         textA.map((o) => `${o.match.row} ${countA(o.match.row, o.printed)}/${countA(o.match.row, o.read)}`).join(' | '));
-      const noiseA = rowsA.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl3:/, ''));
+      const noiseA = rowsA.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl3:/, ''));
       check('MSL3 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I',
         noiseA.length === 0, noiseA.join());
       check('MSL3 text: every card\'s power rows match its powers, each card carries one prose row, and none a notes row',
@@ -3935,7 +3959,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // a sentence of the book in this file.
     const sqlB = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'msl4', 'book-text.sql');
     if (!existsSync(sqlB)) {
-      check(`MSL4: skipped the text checks: no ${rel(sqlB) || sqlB}`, true);
+      skip(`MSL4: skipped the text checks: no ${rel(sqlB) || sqlB}`, 6);
     } else {
       const rowsB = [...readFileSync(sqlB, 'utf8').matchAll(/VALUES \('([^']+)', 'msl4', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -3954,7 +3978,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       check('MSL4 text: the eleven text verdicts are applied, each printed fragment in its row and the misread gone',
         textB.length === 11 &&textB.every((o) => countB(o.match.row, o.printed) === 1 && countB(o.match.row, o.read) === 0),
         textB.map((o) => `${o.match.row} ${countB(o.match.row, o.printed)}/${countB(o.match.row, o.read)}`).join(' | '));
-      const noiseB = rowsB.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|IIl|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl4:/, ''));
+      const noiseB = rowsB.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl4:/, ''));
       check('MSL4 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I (speck_lines mends the seven Marks)',
         noiseB.length === 0, noiseB.join());
       // a word the page breaks at a line end after its hyphen, kept by the
@@ -4025,7 +4049,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       JSON.stringify(ovM.map((o) => o.verdict)));
     const sqlM = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'me2', 'book-text.sql');
     if (!existsSync(sqlM)) {
-      check(`ME2: skipped the text checks: no ${rel(sqlM) || sqlM}`, true);
+      skip(`ME2: skipped the text checks: no ${rel(sqlM) || sqlM}`, 2);
     } else {
       const rowsM = [...readFileSync(sqlM, 'utf8').matchAll(/VALUES \('([^']+)', 'me2', '[^']+', '[^']+', (?:NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, body]) => ({ key, body: body.replace(/''/g, '\'') }));
@@ -4152,7 +4176,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     // fragments, never a sentence of the book in this file.
     const sql3 = join(process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh'), 'books', 'me3', 'book-text.sql');
     if (!existsSync(sql3)) {
-      check(`ME3: skipped the text checks: no ${rel(sql3) || sql3}`, true);
+      skip(`ME3: skipped the text checks: no ${rel(sql3) || sql3}`, 3);
     } else {
       const rows3 = [...readFileSync(sql3, 'utf8').matchAll(/VALUES \('([^']+)', 'me3', '[^']+', '[^']+', (NULL|'(?:[^']|'')*'), (?:NULL|\d+), '((?:[^']|'')*)'\);/g)]
         .map(([, key, name, body]) => ({ key, name: name === 'NULL' ? '' : name.slice(1, -1).replace(/''/g, '\''), body: body.replace(/''/g, '\'') }));
@@ -4592,7 +4616,7 @@ section('No book text is in any tracked file (local only: needs the extraction)'
   const cacheDir = process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh');
   const full = join(cacheDir, 'powers-full.json');
   if (!existsSync(full)) {
-    check(`skipped: no extraction at ${rel(full) || full}`, true);
+    skip(`skipped: no extraction at ${rel(full) || full}`, 7);
   } else {
     const N = 10;
     const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) || [];
@@ -4725,20 +4749,33 @@ section('No book text is in any tracked file (local only: needs the extraction)'
       }
     }
     check(`and every page no parser covers, from its OCR (${unparsed.length} pages)`, unparsed.length > 0);
-    const tracked = spawnSync('git', ['ls-files', '-z', '--', 'apps/marvel-heroes', 'functions/api/marvel-heroes',
-      'scripts/msh-extract.py', 'scripts/msh', 'db/migrations/marvel'], { cwd: repoRoot, encoding: 'utf8' })
-      .stdout.split('\0').filter(Boolean);
+    // The five roots, and every other file whose path names the app: a skill, a
+    // rule, a doc, the hub's book list, the schema, The Table's Marvel module.
+    // Derived, so the next such file is read without an edit here.
+    const ROOTS = ['apps/marvel-heroes/', 'functions/api/marvel-heroes/', 'scripts/msh-extract.py', 'scripts/msh/',
+      'db/migrations/marvel/'];
+    const inRoots = (f) => ROOTS.some((r) => f.startsWith(r));
+    const lsFiles = (...flags) => spawnSync('git', ['ls-files', '-z', ...flags],
+      { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter(Boolean);
+    const ours = (f) => inRoots(f) || /marvel|msh/i.test(f);
+    const tracked = lsFiles().filter(ours);
     // Files not yet committed count too: the check has to fire before the commit.
-    const untracked = spawnSync('git', ['ls-files', '-z', '--others', '--exclude-standard', '--', 'apps/marvel-heroes',
-      'functions/api/marvel-heroes', 'scripts'], { cwd: repoRoot, encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
+    // Any new script counts, whatever its name.
+    const untracked = lsFiles('--others', '--exclude-standard').filter((f) => ours(f) || f.startsWith('scripts/'));
     const leaks = [];
+    const outside = [];
     for (const f of new Set([...tracked, ...untracked])) {
       if (!TEXT.has(extname(f)) && extname(f) !== '.py' && extname(f) !== '.sql') continue;
+      if (!inRoots(f) && tracked.includes(f)) outside.push(f);
       const w = words(readFileSync(join(repoRoot, f), 'utf8'));
       for (let i = 0; i + N <= w.length; i++) {
         if (shingles.has(w.slice(i, i + N).join(' '))) { leaks.push(`${f}: "${w.slice(i, i + N).join(' ')}"`); break; }
       }
     }
+    // Seven on 2026-12-29. A floor, so an eighth needs no edit; fewer means a
+    // file was moved or the list stopped reaching it.
+    check(`the tracked Marvel files outside the app's own directories were read too (${outside.length})`,
+      outside.length >= 7, outside.join(' '));
     check(`no file shares ${N} words in a row with the books' text (${shingles.size} runs checked)`,
       leaks.length === 0, leaks.join('; '));
   }
@@ -4754,9 +4791,13 @@ section('Gear: the Players\' Book tables are whole, and every rank cell is a ran
   const gear = makeGear(eq, ranks);
   // Row counts as printed, read off the two blind transcriptions (which agreed).
   const PRINTED = { shooting: 37, melee: 11, ammunition: 35, missiles: 3, other: 34, vehicles: 81 };
-  for (const t of gear.tables) {
-    check(`${t.name}: ${PRINTED[t.id]} rows, as printed`, t.rows.length === PRINTED[t.id], String(t.rows.length));
-    check(`${t.name}: every row has a name`, t.rows.every((r) => typeof r[t.columns[0]] === 'string' && r[t.columns[0]].trim()));
+  // Walked from PRINTED, not from what makeGear returned, so a lost table fails.
+  check('the Gear tables are the printed six, and no other',
+    gear.tables.map((t) => t.id).sort().join() === Object.keys(PRINTED).sort().join(), gear.tables.map((t) => t.id).join());
+  for (const [id, count] of Object.entries(PRINTED)) {
+    const t = gear.tables.find((x) => x.id === id);
+    check(`${t?.name ?? id}: ${count} rows, as printed`, t?.rows.length === count, t ? String(t.rows.length) : 'no such table');
+    check(`${t?.name ?? id}: every row has a name`, !!t && t.rows.every((r) => typeof r[t.columns[0]] === 'string' && r[t.columns[0]].trim()));
   }
   check('the vehicle damage list has its 11 lines', eq.vehicle_damage.rows.length === 11);
   // Which columns hold ranks: a cell there is a ladder abbreviation, a
@@ -4961,7 +5002,8 @@ section('The power browser finds Powers by code, name, word and class');
   const flight = codes(b.search({ query: 'flight' }));
   check('a word finds Powers whose name has it before those whose summary has it',
     flight[0] === 'T21' && flight.length > 1, flight.slice(0, 5).join());
-  check('every word must match', b.search({ query: 'force field vampirism' }).every((p) => /force field/i.test(p.name + p.summary)));
+  const bothWords = b.search({ query: 'force field vampirism' });
+  check('every word must match', bothWords.length > 0 && bothWords.every((p) => /force field/i.test(p.name + p.summary)), String(bothWords.length));
   check('a class narrows to that class', b.search({ cls: 'D' }).length === 17 && b.search({ cls: 'D' }).every((p) => p.class === 'D'));
   check('and a code outside the chosen class finds nothing', b.search({ query: 'MG10', cls: 'D' }).every((p) => p.class === 'D'));
   check('the two-slot filter keeps only doubles', b.search({ doubleOnly: true }).length > 0
@@ -4999,6 +5041,14 @@ section('The codex: every section loads, searches, filters and keeps its address
     npcs: data.npcs.characters.length,
     items: data.items.items.length,
   };
+  // The sections with no stat lines, by name, so a section that loses its
+  // stats() is a failure and not a skipped check. A Contact in
+  // data/contacts.json is an id, a name, a group and a summary, all of them on
+  // the card already, so there is no figure left for a stat line.
+  const NO_STATS = ['contacts'];
+  const noStats = (codex?.sections || []).filter((s) => !s.stats).map((s) => s.id);
+  check('every codex section either has stat lines or is named as having none',
+    !!codex && noStats.join() === NO_STATS.join(), `without stats: ${noStats.join() || 'none'}; named: ${NO_STATS.join() || 'none'}`);
   for (const s of codex?.sections || []) {
     const all = codex.search(s.id);
     check(`${s.id}: every row is listed (${expected[s.id]})`, s.rows.length === expected[s.id] && all.length === s.rows.length,
@@ -5008,8 +5058,10 @@ section('The codex: every section loads, searches, filters and keeps its address
     const bad = s.rows.filter((r) => !s.title(r) || !s.meta(r) || !s.summary(r) || !s.groups.some((g) => g.id === r.group));
     check(`${s.id}: every row has a title, a meta line, a summary and a group its filter offers`, bad.length === 0,
       bad.slice(0, 3).map((r) => JSON.stringify(r).slice(0, 80)).join(' | '));
-    const statsOk = s.rows.every((r) => !s.stats || s.stats(r).every((x) => !x || (Array.isArray(x) && typeof x[0] === 'string')));
-    check(`${s.id}: every stat line is a [label, value] pair`, statsOk);
+    if (s.stats) {
+      const statsOk = s.rows.every((r) => s.stats(r).every((x) => !x || (Array.isArray(x) && typeof x[0] === 'string')));
+      check(`${s.id}: every stat line is a [label, value] pair`, statsOk);
+    }
     const g = s.groups[0].id;
     const inG = codex.search(s.id, { group: g });
     check(`${s.id}: a group narrows to that group`, inG.length > 0 && inG.length < s.rows.length && inG.every((r) => r.group === g),
@@ -5061,7 +5113,7 @@ section('The codex: every section loads, searches, filters and keeps its address
       links.filter((x) => !codex.byId.powers.byKey.has(x.code)).map((x) => x.code).join());
     const cards = linked.filter((x) => x.section !== 'powers');
     check(`Notable NPCs: every other link (${cards.length}, team to member and back) opens a Notable NPCs card`,
-      cards.every((x) => x.section === 'npcs' && npcs.byKey.has(x.code)), cards.filter((x) => !npcs.byKey.has(x.code)).map((x) => x.code).join());
+      cards.length > 0 && cards.every((x) => x.section === 'npcs' && npcs.byKey.has(x.code)), cards.filter((x) => !npcs.byKey.has(x.code)).map((x) => x.code).join());
     // a version with no text rows (a chart-only hero) asks for none
     check('Notable NPCs: every card asks for its own entries\' text, one per version that has any and per cross-reference',
       npcs.rows.every((r) => npcs.bookText(r).length === r.versions.filter((v) => v.text.length).length + r.appearances.length
@@ -5583,8 +5635,9 @@ section('The generator builds a legal hero, and the same seeds always build the 
     !indRes.chosen.includes('resources') && PRIMARY.includes(indRes.chosen[0]));
   const bought = as('normal-human', { bought: { powers: 1 } });
   const room = nh.counts.powers.max - nh.counts.powers.initial;
+  check('a Normal Human has room to buy a Power', room >= 1, String(room));
   check('buying a Power adds a slot and costs -2CS Resources',
-    room < 1 || (bought.slots.powers === nh.slots.powers + 1 && R[bought.abilities.resources.rank] === Math.max(R.feeble, R[nh.abilities.resources.rank] - 2)));
+    bought.slots.powers === nh.slots.powers + 1 && R[bought.abilities.resources.rank] === Math.max(R.feeble, R[nh.abilities.resources.rank] - 2));
   const greedy = as('normal-human', { bought: { powers: 99 } });
   check('and buying stops at the table\'s maximum', greedy.slots.powers === nh.counts.powers.max);
   const picked = as('normal-human', { powers: ['T21'] });
@@ -5792,6 +5845,38 @@ section('Sourcebooks: the Marvel list is the data\'s own');
   const tile = JSON.parse(readFileSync(join(repoRoot, 'apps', 'manifest.json'), 'utf8')).apps.find((a) => a.slug === 'sourcebooks/marvel');
   check('the hub has a live Sourcebooks tile in the Marvel section',
     tile?.status === 'live' && tile.group === 'marvel' && /^<svg /.test(tile.icon || ''), JSON.stringify(tile?.group));
+}
+
+section('The checks that need the local extraction are counted as skips');
+
+{
+  // The gates above read .cache/msh/, which only the machine with the PDFs has,
+  // so CI skips every one of them (Nate, 2026-12-28: they stay local-only and
+  // are reported as skips). Each skip() carries the number of checks in its
+  // else block; a gate or a check added to one moves these two figures.
+  const GATES = 27;
+  const CHECKS = 117;
+  const cacheDir = process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh');
+  const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  const needed = [
+    ...[...own.matchAll(/'books', '(\w+)', 'book-text\.sql'\)/g)].map(([, slug]) => join('books', slug, 'book-text.sql')),
+    join('books', 'ma4', 'extras-text.sql'),
+    'powers-full.json',
+  ];
+  const missing = needed.filter((f) => !existsSync(join(cacheDir, f)));
+  const { gates, checks } = skipTotals();
+  // A --section run reaches only some of the gates, so only the flagless run,
+  // which is the merge gate, can hold the totals.
+  if (!filtered) {
+    if (missing.length === 0) {
+      check('with the whole extraction here, nothing is skipped', gates === 0 && checks === 0,
+        `${gates} gates and ${checks} checks skipped`);
+    } else {
+      check(`without the extraction, ${GATES} gates skip ${CHECKS} checks`, gates === GATES && checks === CHECKS,
+        `${gates} gates and ${checks} checks skipped${missing.length < needed.length
+          ? `; the extraction is only partly there, missing ${missing.join(', ')}` : ''}`);
+    }
+  }
 }
 
 process.exit(summary() === 0 ? 0 : 1);

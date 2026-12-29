@@ -1,16 +1,17 @@
 // The character creator's half of the test harness: where the app is, and
 // where its moved pages live.
 //
-// Everything a check records a result with - section, check, summary,
-// wantSection, filtered, repoRoot - lives in shared/test/harness.mjs since the
-// codebase split into groups (groups.json), and is re-exported here so no
-// module under test/checks/ had to change when it moved. Import it from here
+// Everything a check records a result with - section, check, skip, skipTotals,
+// summary, wantSection, filtered, repoRoot - lives in shared/test/harness.mjs
+// since the codebase split into groups (groups.json), and is re-exported here so
+// no module under test/checks/ had to change when it moved. Import it from here
 // in this app's suites; every other app imports the shared file directly.
 
+import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export { repoRoot, filtered, wantSection, section, check, summary } from '../../../shared/test/harness.mjs';
+export { repoRoot, filtered, wantSection, section, check, skip, skipTotals, summary } from '../../../shared/test/harness.mjs';
 
 export const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -44,9 +45,21 @@ export function appPath(name) {
   return moved ? join(appDir, '..', ...moved) : join(appDir, name);
 }
 
-// The other four apps' own directories. A check that sweeps "every page
+// The other palladium apps' own directories. A check that sweeps "every page
 // script" used to be a readdir of appDir and silently covered four fewer
 // files the moment they moved - the parse check stopped opening sheet.js, and
 // said nothing, which is precisely the hole that check exists to close.
-export const siblingAppDirs = [...new Set(Object.values(MOVED).map(([slug]) => slug))]
+// The City Creator is named by hand: it was never part of this app, so MOVED
+// has no page of it, and no sweep opened city.js until 2026-12-28.
+export const siblingAppDirs = [...new Set(Object.values(MOVED).map(([slug]) => slug)), 'city-creator']
   .map((slug) => join(appDir, '..', slug));
+
+/**
+ * The data scripts that each hold one whole class, in the order a rebuild
+ * applies them. Matched by how the name ENDS: four sweeps asked for a name
+ * starting `add-` as well, and so never read
+ * `~120-coalition-military-specialist-class.sql` until 2026-12-28.
+ */
+export function classScripts() {
+  return readdirSync(join(appDir, 'db')).filter((f) => f.endsWith('-class.sql')).sort();
+}

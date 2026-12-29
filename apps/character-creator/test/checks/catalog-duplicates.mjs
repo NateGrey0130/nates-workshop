@@ -12,11 +12,14 @@
 //
 // A third section, added 2026-10-19, reads the sentence the codex shows after a
 // merge (apps/codex/merge-message.js), over both shapes the merge returns.
+//
+// A fourth, added 2026-12-29, runs `mergeRows` itself against a fake database in
+// which a sheet is saved between the merge's read and its batch.
 
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { classesMentioning, findDuplicates, normaliseName, pairKey, qualifiersDisagree, similarity }
+import { classesMentioning, findDuplicates, mergeRows, normaliseName, pairKey, qualifiersDisagree, similarity }
   from '../../../../functions/api/character-creator/_lib/catalog-merge.js';
 import { collapseStatement, gearJoin, keysOf, redirectStatements, resolveKeys }
   from '../../../../functions/api/character-creator/_lib/catalog-redirects.js';
@@ -24,7 +27,7 @@ import { normalise } from '../../../../scripts/catalog-match-lib.mjs';
 import { CATALOGS } from '../../js/catalog-fields.js';
 import { repoRoot, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['Duplicate detection', 'Catalog redirects', 'Catalog merge message'];
+const SECTIONS = ['Duplicate detection', 'Catalog redirects', 'Catalog merge write-back', 'Catalog merge message'];
 
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -509,6 +512,102 @@ check('resolving an empty list never touches the database', await (async () => {
   return map.size === 0 && !called;
 })());
 
+// ---------- A sheet saved while the merge ran ----------
+// The merge reads every sheet, renames in JS and writes the whole text back, so
+// a save landing between the read and the batch used to be replaced by the
+// merge's older copy. That gap cannot be hit over HTTP, so the fake below plays
+// it: `changes` says how many rows each guarded UPDATE of a row answers, first
+// in the batch and then on the retry, and `later` is what the row holds when it
+// is read again (null = the row is gone).
+section('Catalog merge write-back');
+{
+  const mergeDb = ({ rows, sheets, column, later, changes }) => {
+    const ran = [];
+    const tries = {};
+    const answer = (st) => {
+      ran.push(st);
+      if (!/^UPDATE (characters|npc_library) SET/.test(st.sql)) return { results: [], meta: { changes: 1 } };
+      const id = st.args[1];
+      tries[id] = (tries[id] || 0) + 1;
+      return { results: [], meta: { changes: (changes[id] || [1])[tries[id] - 1] ?? 1 } };
+    };
+    const reread = [];
+    const make = (sql, args = []) => ({
+      sql, args,
+      bind: (...a) => make(sql, a),
+      first: async () => {
+        if (/FROM (characters|npc_library)/.test(sql)) {
+          reread.push(args[0]);
+          return later[args[0]] == null ? null : { payload: later[args[0]] };
+        }
+        return rows.find((r) => r.id === args[0]) ?? null;
+      },
+      all: async () => ({ results: /FROM (characters|npc_library)/.test(sql)
+        ? sheets.map((s) => ({ id: s.id, name: s.name, payload: s[column] })) : [] }),
+      run: async () => answer(make(sql, args)),
+    });
+    return { env: { DB: { prepare: (sql) => make(sql), batch: async (list) => list.map(answer) } }, ran, reread };
+  };
+  const squash = (sql) => sql.replace(/\s+/g, ' ').trim();
+
+  const ROWS = [{ id: 1, slug: 'keep', name: 'Keep' }, { id: 2, slug: 'lose', name: 'Lose' }];
+  // One shape per place the merge writes a whole JSON text back.
+  const cases = [
+    { catalog: 'skills', table: 'characters', column: 'skills',
+      text: (key, n) => JSON.stringify([{ name: key, pct: n }]), from: 'Lose', to: 'Keep' },
+    { catalog: 'spells', table: 'characters', column: 'powers',
+      text: (key, n) => JSON.stringify([{ type: 'spell', name: key, cost: n }]), from: 'Lose', to: 'Keep' },
+    { catalog: 'gear', table: 'npc_library', column: 'sheet',
+      text: (key, n) => JSON.stringify({ version: 1, items: [{ gear_slug: key, qty: n }] }), from: 'lose', to: 'keep' },
+  ];
+  for (const c of cases) {
+    const sheets = [11, 12, 13, 14, 15].map((id) => ({ id, name: `Sheet ${id}`, [c.column]: c.text(c.from, id) }));
+    const db = mergeDb({
+      rows: ROWS, sheets, column: c.column,
+      // 12 lands on the retry, 13 is saved again, 14 is deleted, 15 dropped the row itself.
+      later: { 12: c.text(c.from, 120), 13: c.text(c.from, 130), 14: null, 15: c.text('other', 150) },
+      changes: { 12: [0, 1], 13: [0, 0], 14: [0], 15: [0] },
+    });
+    const out = await mergeRows(db.env, c.catalog, 1, 2);
+    const writes = db.ran.filter((s) => s.sql.startsWith(`UPDATE ${c.table} `));
+    const of = (id) => writes.filter((w) => w.args[1] === id);
+    const shown = JSON.stringify(writes.map((w) => [squash(w.sql), w.args]));
+
+    check(`a ${c.catalog} merge writes ${c.table} back only over the text it read`,
+      writes.length >= 5 && writes.every((w) => squash(w.sql).endsWith(`WHERE id = ? AND ${c.column} = ?`))
+        && sheets.every((s) => of(s.id)[0]?.args[2] === s[c.column]), shown);
+    check(`and the ${c.catalog} guard is not on updated_at, which the write still sets`,
+      writes.length > 0 && writes.every((w) => !/updated_at/.test(squash(w.sql).split(' WHERE ')[1])
+        && /updated_at = datetime\('now'\)/.test(w.sql)), shown);
+    check(`a sheet saved during a ${c.catalog} merge is read again and rewritten from the saved text`,
+      of(12).length === 2 && of(12)[1].args[0] === c.text(c.to, 120) && of(12)[1].args[2] === c.text(c.from, 120),
+      JSON.stringify(of(12).map((w) => w.args)));
+    check(`and one saved twice during a ${c.catalog} merge is tried twice, never three times`,
+      of(13).length === 2 && of(11).length === 1, JSON.stringify(of(13).map((w) => w.args)));
+    check(`a sheet gone or no longer holding the row is not written again by a ${c.catalog} merge`,
+      JSON.stringify(db.reread) === '[12,13,14,15]' && of(14).length === 1 && of(15).length === 1,
+      JSON.stringify({ reread: db.reread }));
+
+    const library = c.table === 'npc_library';
+    const held = library ? (out.repointed.find((r) => r.table === c.table)?.entries || [])
+      : out.repointed.map((r) => r.character_id);
+    check(`the ${c.catalog} answer repoints only the sheets it wrote`,
+      JSON.stringify(held) === '[11,12]'
+        && (!library || out.repointed.find((r) => r.table === c.table).rows === 2), JSON.stringify(out.repointed));
+    check(`and the ${c.catalog} answer names the one it skipped`,
+      JSON.stringify(out.skipped) === JSON.stringify([library
+        ? { library_id: 13, name: 'Sheet 13' } : { character_id: 13, character: 'Sheet 13' }]), JSON.stringify(out.skipped));
+  }
+
+  // Nothing saved in between: no second read, no second write, nothing skipped.
+  const calm = mergeDb({ rows: ROWS, column: 'skills', later: {}, changes: {},
+    sheets: [{ id: 11, name: 'Ana', skills: '[{"name":"Lose"}]' }, { id: 12, name: 'Bo', skills: '[{"name":"Other"}]' }] });
+  const quiet = await mergeRows(calm.env, 'skills', 1, 2);
+  check('a merge nobody saved over reads no sheet twice and skips nothing',
+    calm.reread.length === 0 && JSON.stringify(quiet.skipped) === '[]'
+      && JSON.stringify(quiet.repointed) === '[{"character_id":11,"character":"Ana"}]', JSON.stringify(quiet));
+}
+
 // ---------- What a merge says it repointed ----------
 // `mergeRows` fills `repointed` in two shapes: one `{ table, rows }` per table a
 // gear merge repointed, one `{ character_id, character }` per character a
@@ -518,7 +617,7 @@ check('resolving an empty list never touches the database', await (async () => {
 // and read here as text, over both shapes.
 section('Catalog merge message');
 {
-  const { repointedText } = await import('../../../codex/merge-message.js');
+  const { repointedText, skippedText } = await import('../../../codex/merge-message.js');
   const gear = [{ table: 'character_items', rows: 2 }, { table: 'campaign_items', rows: 1 }];
   check('a gear merge counts rows per table, not entries as characters',
     repointedText(gear) === '2 inventory rows and 1 stash row repointed.', repointedText(gear));
@@ -535,14 +634,26 @@ section('Catalog merge message');
   check('nothing repointed says nothing',
     repointedText([]) === '' && repointedText(undefined) === '');
 
+  // A skipped sheet has no later repair - the losing row is deleted - so the
+  // sentence names it and says what is still wrong with it.
+  const missed = skippedText([{ character_id: 4, character: 'Ana' }, { character_id: 9, character: 'Bo' }], 'Old Skill');
+  check('a skipped character is named, with the old name it still holds',
+    missed === 'Saved while the merge ran, so not updated: Ana and Bo. Still holding the old name "Old Skill".', missed);
+  const shelf = skippedText([{ library_id: 3, name: 'Shelved' }], 'Old Gun');
+  check('a skipped library entry is named, and the sentence says pulling it fails',
+    shelf === 'Saved while the merge ran, so not updated: NPC library entry Shelved. Still holding the old slug for "Old Gun", so pulling it into a campaign fails.', shelf);
+  check('nothing skipped says nothing', skippedText([], 'X') === '' && skippedText(undefined, 'X') === '');
+
   // The page has to use it, and the sentence has to outlive the reloads that
   // follow a merge: loadDuplicates() clears the message when it lands, which is
   // how the merge's sentence used to vanish unread.
   const page = readFileSync(join(repoRoot, 'apps', 'codex', 'catalog.js'), 'utf8');
   const merge = page.slice(page.indexOf('async function mergePair('), page.indexOf('async function dismissPair('));
   check('the codex builds its merge sentence with repointedText',
-    /import \{ repointedText \} from '\.\/merge-message\.js'/.test(page)
+    /import \{ repointedText, skippedText \} from '\.\/merge-message\.js'/.test(page)
       && /repointedText\(res\.repointed\)/.test(merge) && !/repointed\.length\}/.test(merge));
+  check('and names the sheets the merge skipped',
+    /skippedText\(res\.skipped, res\.removed\.name\)/.test(merge) && /if \(missed\) bits\.push\(missed\)/.test(merge));
   const lastReload = merge.lastIndexOf('await loadDuplicates()');
   const lastSet = merge.lastIndexOf('S.msg = { text: bits.join');
   check('and sets it again after the reloads clear the message',

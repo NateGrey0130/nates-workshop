@@ -16,18 +16,19 @@ Set in the Cloudflare Pages dashboard, not in the repo:
   environment or `.dev.vars`; it runs on a workstation, not in a Worker.
 - `ADMIN_EMAIL` — the single email allowed to reach the admin routes. Fails closed.
 
-**Schema changes are applied by hand, before the deploy that needs them.**
+**Schema changes are applied with `scripts/d1-apply.mjs`, once the pull request
+is green and before the merge**, because the merge is the deploy that needs them.
 `db/schema.sql` is safe on a fresh database and on one that is up to date with
 its migrations. On an older one it can error: `idx_spells_same_spell_as` indexes
 a column that a `spells` table older than migration 049 does not have.
 
 ```bash
-npx wrangler d1 execute nates-workshop-media --remote --file db/schema.sql
+node scripts/d1-apply.mjs --remote db/schema.sql
 ```
 
-Content written this way is **not** safe for non-ASCII on Windows — see the
-em-dash note in [Known limitations](known-limitations.md#known-limitations-and-refactor-candidates).
-Schema files are pure ASCII, so this applies to data loads, not migrations.
+Non-ASCII in executable SQL is **not** safe through wrangler on Windows, so the
+script refuses a file that holds any outside a comment — see the em-dash note in
+[Known limitations](known-limitations.md#known-limitations-and-refactor-candidates).
 
 `db/migrations/*.sql` are **one-shot** and cannot be made idempotent, because
 SQLite has no `ADD COLUMN IF NOT EXISTS`. Run each once per environment, in
@@ -137,21 +138,21 @@ npx wrangler d1 execute nates-workshop-media --remote --command "SELECT filename
 | `083-character-item-ammo.sql` | `character_items.ammo_current` - rounds left in a carried weapon, as a number (NULL = full; the magazine size is the gear row's payload). Replaces the `ammo N/M` marker play mode kept in the row's notes, which a replayed offline shot rewrote wholesale. No backfill: production held no such marker when it shipped (2026-09-24, 0 of 44 rows). Seed line after 035's, which is after the `character_items` CREATE its guard reads. |
 | `084-city-themes.sql` | `city_themes` - a G.M.'s saved City Creator themes, for reuse (2026-09-24). A theme costs five AI calls to write; this keeps a good one. `pack` is the whole theme, name pool included, **checked by the engine's own `validateSavedTheme` on every write** - the same rules a freshly written theme meets. OWNER ONLY by `owner_email`, a 404 to anyone else, as `npc_library` is. A city made from one keeps its own copy of the pack, so editing or deleting a saved theme never changes a kept city. One game per pack (`system`); `adapted_from` points at the theme it was adapted from for another game, `ON DELETE SET NULL`. Seed line directly after the table. |
 | `085-drop-moved-group-tables.sql` | Drops the ten tables that moved out of this database (2026-09-25): the six `ff_` and two `media_` tables, now in the tools' `DB_TOOLS`, and the two `msh_` tables, now in Marvel's `DB_MARVEL`. They had stayed here unread as a rollback; every row was compared against its new copy and all three databases backed up before this was applied. 039, 040, 051, 081 and 082 keep their rows in this database's `schema_migrations` as history. Seed line at the end of `schema.sql`, guarded on none of the ten existing. |
-| `088-table-sessions.sql` | `table_sessions` - The Table's live game sessions, one row per table a G.M. opened for a campaign (2026-09-29). Open while `closed_at` is NULL, under `code`; at most one open per campaign, by a partial unique index. On close the room's whole feed is written to `feed` as JSON, GM-only rolls included, and read back filtered per reader by the room's own rule. The room itself is a Durable Object (`workers/table-room/`) that never touches D1. Marvel's copy is `msh_table_sessions`, migration 090 in `db/migrations/marvel/`. Seed line directly after the table, guarded on its unique index. |
+| `088-table-sessions.sql` | `table_sessions` - The Table's live game sessions, one row per table a G.M. opened for a campaign (2026-09-29). Open while `closed_at` is NULL, under `code`; at most one open per campaign, by a partial unique index. On close the room's whole feed is written to `feed` as JSON, GM-only rolls included, and read back filtered per reader by the room's own rule. The room itself is a Durable Object (`workers/table-room/`) that never touches D1. Marvel's copy is `msh_table_sessions`, migration 089 in `db/migrations/marvel/`. Seed line directly after the table, guarded on its unique index. |
 | `090-pending-power-picks-ability.sql` | `pending_power_picks.kind` admits `ability`. `BOOK-INGEST-AUDIT.md` F116. A class may pick one ability from a named list at set levels (`at_levels` on a `special_abilities` choice group - Rifts Japan's Mystic Ninja takes an art of invisibility at 3, 6, 9, 12 and 15), and each level above creation banks a grant the sheet's banked-picks panel spends. **No new column**: the option list rides in `from_names` (migration 030), which the finding thought was missing. **A kind of its own** because it is spent into `characters.abilities` and not `powers`, with its dice and pool bonuses rolled into the stored character as it is spent. The same single-table rebuild as `064` and `066`: nothing references the table, one index, 0 rows in production (`--remote`, 2026-10-04). |
 | `091-characters-soft-delete.sql` | `characters.deleted_at`, NULL = live. `DELETE /characters/:id` sets it instead of removing the row, so a mistaken delete is undone by setting it back to NULL by SQL; there is no restore button and nothing purges (Nate, 2026-10-12). Every read of `characters` under `functions/` skips a set row by hand, as `imported_classes.deleted_at` is read, and smoke's *A deleted character is read by nothing* holds them to it. A deleted character is no campaign member, is not in `character_count`, does not block the G.M.'s campaign delete, and keeps its journal entries attached. No index: 6 characters in production (2026-10-15). Seed line directly after the table. |
 | `092-campaigns-soft-delete.sql` | `campaigns.deleted_at`, NULL = live. `DELETE /campaigns/:id` sets it instead of removing the row, and **no longer deletes the campaign's pictures from R2** (Nate, 2026-10-12: a deleted campaign keeps them). Its characters, pages, notes, stash, dossiers and pictures stay attached; a character in it keeps `deleted_at` NULL and is hidden with it, because the character lists, the sheet and `characterAccess` require the campaign to be live. Restore is setting the column back to NULL by SQL, which brings the whole campaign back; there is no restore button and nothing purges. Every read of `campaigns` under `functions/` skips a set row by hand, and smoke's *A deleted campaign is read by nothing* holds them to it. No index: 4 campaigns in production (2026-10-15). Seed line directly after the table. |
 | `093-gear-slug-check.sql` | `gear.slug` gains `CHECK (slug <> '')`, the half `047` named and left: an empty string satisfies `NOT NULL` and `UNIQUE` and joins to nothing, and a slug is what `character_items` and `campaign_items` store. Production held no empty slug (4,404 gear rows, 2026-10-15), and the app has never written one (`catalog-fields.js` marks the slug required; the class importer's stub insert is `INSERT OR IGNORE`, which skips a refused row). **The same three-table rebuild as `047`, in its order** (D1 ignores `PRAGMA foreign_keys = OFF`), with every column taken from `db/schema.sql` rather than from `047`: `gear.vehicle_slug` (053) and `character_items.ammo_current` (083) came after it. Ids are copied explicitly, and **each table's `AUTOINCREMENT` counter is carried**, which `047` did not do: production's `character_items` counter stood at 243 over a highest id of 139 (2026-10-19), and a reset counter would reissue ids that `play_events` payloads name. **No code change**: the columns are the same, so the deployed code does not notice the window between the apply and the merge. Seed line after `047`'s, guarded on the CHECK's text in `sqlite_master`. |
 | `094-system-check-four-new-games.sql` | Every `system` CHECK admits `dead-reign`, `splicers`, `beyond-the-supernatural` and `ninjas-and-superspies`, appended after `heroes-unlimited` (rulings of 2026-12-20: all four in one widening, and `creatures` with the rest). Ten tables carry the CHECK: `campaigns`, `npc_library`, `cities`, `city_themes`, `skill_system_bases` and `psionic_system_costs` (the games only), `gear`, `vehicles`, `notable_npcs` and `creatures` (the games and `both`). **It rebuilds THIRTY tables**: the ten and every table referencing one of them, transitively, read from production's `sqlite_master` on 2026-12-20 and equal to `schema.sql`'s. **058's order**, with neither pragma (D1 ignores both), and **093's carried `AUTOINCREMENT` counters**. Every table is `schema.sql`'s CREATE, comments stripped: production had the same columns, constraints and keys on all thirty, differing only in column order on five, so a migrated database comes out as a fresh build does. **Step 6 asserts every row count inside the apply**: a snapshot table whose `CHECK (after = before)` fails the file if any table lost a row. Tested against a populated local graph (one row or more in each of the thirty): counts, row ids, counters, the 31 indexes and triggers and the FTS index identical before and after; the cascade from `campaigns` still reaches all nineteen descendants; a row of each new game writes to all ten tables and `'dead-rein'` is refused by all ten. **The file number was a placeholder when written**, claimed at merge. Seed line at the foot of `schema.sql`, after the last of the ten CREATEs, guarded on all four values in all ten tables. |
-| `095-creature-locations.sql` | `creature_locations` - a creature's S.D.C. and M.D.C. **by location**, one row per named part (`creature_slug`, `location`, `sdc`, `mdc`, `note`, `ordinal`, `UNIQUE (creature_slug, location)`). `creatures` holds one whole-body `sdc` and `mdc`; Dead Reign's zombies and Splicers' War Mounts print hands, arms, legs, head and main body separately. Modelled on `vehicle_locations` (048), taken on the recommendation 2026-12-20 (the option not taken: per-location columns on `creatures`), with one difference: `sdc` and `mdc` are formula TEXT, because a species prints dice. `REFERENCES creatures(slug) ON DELETE CASCADE`; the slug is `NOT NULL UNIQUE`, which 094's rebuild kept. A plain `CREATE TABLE`, so the deployed code does not notice it; nothing reads or writes it yet. **The file number was a placeholder when written**, claimed at merge. Seed line at the foot of `schema.sql`, after 094's, guarded on the table's existence. |
-| `096-gear-metal.sql` | `gear.metal INTEGER NOT NULL DEFAULT 0`, 1 = made of metal. Splicers (pp.9-12) forbids metal gear to every O.C.C. but the Technojacker, because the Nanobot Plague attacks it, and `gear` had no material column for a picker to read. A flag, not a free-text material, and other systems' gear is not back-filled (taken on the recommendation 2026-12-20; both options not taken). A plain `ADD COLUMN` with a default, so the deployed code does not notice it; the Splicers data plan sets it on the robot weapons, and no filter reads it yet. **The file number was a placeholder when written**, claimed at merge. Seed line after 093's, guarded on the column. |
-| `097-martial-art-powers.sql` | `martial_art_powers` - a catalog for Ninjas & Superspies' Martial Art Powers and Mystic China's (`name` UNIQUE, `category`, `polarity`, `chi_cost`, `chi_note`, `form`, `alignment`, `min_level`, then `talents`' provenance and stat-block fields). 17 of N&S's 49 survived only as Rifts Japan wordings in class `special_abilities`. Taken on the recommendation 2026-12-20 (the options not taken: `special_abilities` copies on every class, or rows in `super_abilities`, whose `tier` is minor/major). `category` and `polarity` are free text with no `CHECK`, as `talents.tier` is. Declared in `catalog-fields.js` (key `martialArtPowers`), so the catalog editor and its write endpoints reach it, and boots with the wizard from `catalogs.js` without `description`. No rows yet and no picker. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
-| `098-martial-art-forms.sql` | `martial_art_forms` - a catalog for Ninjas & Superspies' martial art forms and Mystic China's: `name` and `system` (`UNIQUE (name, system)`), `exclusive` (0/1), `years` and `secondary_years` (NULL = not offered as secondary; Mystic China prints neither), and five JSON columns, each `CHECK`ed `json_valid`: `level_bonuses` (the `skills.level_bonuses` shape, `attacks_base` the TOTAL at level 1), `bonuses` (the class `bonuses` shape with `pools.chi`, `pools.sdc` and a `chi_multiplier`), `power_categories` (`martial_art_powers.category` values), `power_picks` (`{ "<level>": count }`) and `requirements` (on unmodified attributes); then `skills_included`, provenance, `description` and `variant_note`. Taken on the recommendation 2026-12-20 (the option not taken: `skills` rows named `Hand to Hand: <Form>`, whose names collide with ten Rifts-only skills under `skills.name` UNIQUE, and which have no place for power picks). Declared in `catalog-fields.js` (key `martialArtForms`), and boots with the wizard from `catalogs.js` without the prose columns. No rows yet and no picker. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
-| `099-character-chi-and-forms.sql` | Four `characters` columns for Ninjas & Superspies: `chi_max` and `chi_current` (Chi, a third pool that converts to neither P.P.E. nor I.S.P., N&S p16 and p166), `chi_polarity` (`CHECK` `positive`/`negative`, NULL = none or unknown) and `martial_arts` (JSON, `NOT NULL DEFAULT '[]'`, `[{ name, role: "primary"\|"secondary", form_level: null\|int }]`, the forms studied, p47; decoded to `[]` by `_lib/character-json.js`). Taken on the recommendation 2026-12-20 (the option not taken: Chi inside the `bio` or `combat` JSON, since the sheet's pool cards read columns). The create endpoint stores `pools.chi` as both max and current, `chi_polarity` and `martial_arts`, refusing a malformed one with a 400; the PATCH route lets the sheet move `chi_current`, clamped to `chi_max`. Nothing rolls or shows Chi yet. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the `characters` CREATE, guarded on `martial_arts`. |
-| `100-pending-power-picks-martial-art-power.sql` | `pending_power_picks.kind` admits `martial_art_power` (plan sys-04 row 12). A Ninjas & Superspies form grants more Martial Art Power picks at set levels (printed 82-113; the Worldly martial artist's extras at 6 and 10), and each banks here like a Talent or a class ability. **No new column**: an option list rides in `from_names`, as an ability grant's does. **A kind of its own** rather than `ability` with `from_names` (taken on the recommendation 2026-12-20), because it is spent into `characters.powers` (type `martial_art`), not `abilities`. The same single-table rebuild as `064`, `066` and `090`, columns copied by name: nothing references the table, one index, 10 rows in production before the apply (8 `spell`, 2 `talent`, `--remote` 2026-12-21). Nothing banks or spends the kind yet (row 13). **The file number was a placeholder when written**, claimed at merge. Seed line after `090`'s, beside the CREATE, guarded on the CHECK's text in `sqlite_master`. |
-| `101-bio-e-items.sql` | `bio_e_items` - a catalog for Splicers' Bio-E enhancements (printed 77-107: 135 enhancements in 11 groups), a points-buy no table could hold: `talents` prices in P.P.E. and `gear` in credits. `slug` (`NOT NULL UNIQUE`, `CHECK (slug <> '')`), `name`, `grp` (`CHECK`ed to sensory, defense, anatomical, limb, legs, flight, tail, melee, ranged, light-cell, ranged-upgrade), `cost` (`NOT NULL`), `step_cost` and `cap` (NULL = bought once, no cap), `unit`, then four JSON columns, each `CHECK`ed `json_valid`: `constructs` (who may buy it: host-armor, living-body-armor, wing-pack, war-mount, gorehound, biotic-body, proto-host-armor), `metabolisms` (`{"only":[...]}` or `{"except":[...]}`), `requires` (slugs bought first) and `effects` (the class `bonuses` shape plus `mdc_by_location`); `replaces` (one slug it grows out of), `damage`, `description`, `source_book`, `page`. Names as the ruling of 2026-12-20 gave them, taken on the recommendation (the option not taken: rows in `gear` or `talents`). No `source` column, so the editor treats it as the slug-keyed catalogs do. Declared in `catalog-fields.js` (key `bioEItems`), and boots with the wizard from `catalogs.js` without `description`. No rows yet and no builder. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
+| `095-creature-locations.sql` | `creature_locations` - a creature's S.D.C. and M.D.C. **by location**, one row per named part (`creature_slug`, `location`, `sdc`, `mdc`, `note`, `ordinal`, `UNIQUE (creature_slug, location)`). `creatures` holds one whole-body `sdc` and `mdc`; Dead Reign's zombies and Splicers' War Mounts print hands, arms, legs, head and main body separately. Modelled on `vehicle_locations` (048), taken on the recommendation 2026-12-20 (the option not taken: per-location columns on `creatures`), with one difference: `sdc` and `mdc` are formula TEXT, because a species prints dice. `REFERENCES creatures(slug) ON DELETE CASCADE`; the slug is `NOT NULL UNIQUE`, which 094's rebuild kept. A plain `CREATE TABLE`, so the deployed code does not notice it. Data scripts fill it, `codex.js` returns it with each creature, and `campaigns/[id]/npcs/from-creature.js` rolls it into an NPC. **The file number was a placeholder when written**, claimed at merge. Seed line at the foot of `schema.sql`, after 094's, guarded on the table's existence. |
+| `096-gear-metal.sql` | `gear.metal INTEGER NOT NULL DEFAULT 0`, 1 = made of metal. Splicers (pp.9-12) forbids metal gear to every O.C.C. but the Technojacker, because the Nanobot Plague attacks it, and `gear` had no material column for a picker to read. A flag, not a free-text material, and other systems' gear is not back-filled (taken on the recommendation 2026-12-20; both options not taken). A plain `ADD COLUMN` with a default, so the deployed code does not notice it; data scripts set it, and `gearOffered` (`js/class-keys.js`) reads it, so the wizard's Equipment step and the create endpoint both hold metal back from a Splicers class that is not `nanobot_immune`. **The file number was a placeholder when written**, claimed at merge. Seed line after 093's, guarded on the column. |
+| `097-martial-art-powers.sql` | `martial_art_powers` - a catalog for Ninjas & Superspies' Martial Art Powers and Mystic China's (`name` UNIQUE, `category`, `polarity`, `chi_cost`, `chi_note`, `form`, `alignment`, `min_level`, then `talents`' provenance and stat-block fields). 17 of N&S's 49 survived only as Rifts Japan wordings in class `special_abilities`. Taken on the recommendation 2026-12-20 (the options not taken: `special_abilities` copies on every class, or rows in `super_abilities`, whose `tier` is minor/major). `category` and `polarity` are free text with no `CHECK`, as `talents.tier` is. Declared in `catalog-fields.js` (key `martialArtPowers`), so the catalog editor and its write endpoints reach it, and boots with the wizard from `catalogs.js` without `description`. Data scripts fill it; the wizard's Martial Arts step and the sheet's banked-pick selects offer its rows, and `_lib/power-picks.js` and `characters.js` judge the picks by them. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
+| `098-martial-art-forms.sql` | `martial_art_forms` - a catalog for Ninjas & Superspies' martial art forms and Mystic China's: `name` and `system` (`UNIQUE (name, system)`), `exclusive` (0/1), `years` and `secondary_years` (NULL = not offered as secondary; Mystic China prints neither), and five JSON columns, each `CHECK`ed `json_valid`: `level_bonuses` (the `skills.level_bonuses` shape, `attacks_base` the TOTAL at level 1), `bonuses` (the class `bonuses` shape with `pools.chi`, `pools.sdc` and a `chi_multiplier`), `power_categories` (`martial_art_powers.category` values), `power_picks` (`{ "<level>": count }`) and `requirements` (on unmodified attributes); then `skills_included`, provenance, `description` and `variant_note`. Taken on the recommendation 2026-12-20 (the option not taken: `skills` rows named `Hand to Hand: <Form>`, whose names collide with ten Rifts-only skills under `skills.name` UNIQUE, and which have no place for power picks). Declared in `catalog-fields.js` (key `martialArtForms`), and boots with the wizard from `catalogs.js` without the prose columns. Data scripts fill it; the wizard's Martial Arts step picks from it, and `characters.js`, `characters/[id]/xp.js` and `_lib/power-picks.js` read the forms a character holds. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
+| `099-character-chi-and-forms.sql` | Four `characters` columns for Ninjas & Superspies: `chi_max` and `chi_current` (Chi, a third pool that converts to neither P.P.E. nor I.S.P., N&S p16 and p166), `chi_polarity` (`CHECK` `positive`/`negative`, NULL = none or unknown) and `martial_arts` (JSON, `NOT NULL DEFAULT '[]'`, `[{ name, role: "primary"\|"secondary", form_level: null\|int }]`, the forms studied, p47; decoded to `[]` by `_lib/character-json.js`). Taken on the recommendation 2026-12-20 (the option not taken: Chi inside the `bio` or `combat` JSON, since the sheet's pool cards read columns). The create endpoint stores `pools.chi` as both max and current, `chi_polarity` and `martial_arts`, refusing a malformed one with a 400; the PATCH route lets the sheet move `chi_current`, clamped to `chi_max`. The wizard rolls Chi (`js/leveling.js` `rollStartingChi`), a level-up raises `chi_max` with P.E., and the sheet draws a Chi card. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the `characters` CREATE, guarded on `martial_arts`. |
+| `100-pending-power-picks-martial-art-power.sql` | `pending_power_picks.kind` admits `martial_art_power` (plan sys-04 row 12). A Ninjas & Superspies form grants more Martial Art Power picks at set levels (printed 82-113; the Worldly martial artist's extras at 6 and 10), and each banks here like a Talent or a class ability. **No new column**: an option list rides in `from_names`, as an ability grant's does. **A kind of its own** rather than `ability` with `from_names` (taken on the recommendation 2026-12-20), because it is spent into `characters.powers` (type `martial_art`), not `abilities`. The same single-table rebuild as `064`, `066` and `090`, columns copied by name: nothing references the table, one index, 10 rows in production before the apply (8 `spell`, 2 `talent`, `--remote` 2026-12-21). `_lib/power-picks.js` banks the kind, and the sheet spends it through `characters/[id]/power-picks.js`. **The file number was a placeholder when written**, claimed at merge. Seed line after `090`'s, beside the CREATE, guarded on the CHECK's text in `sqlite_master`. |
+| `101-bio-e-items.sql` | `bio_e_items` - a catalog for Splicers' Bio-E enhancements (printed 77-107: 135 enhancements in 11 groups), a points-buy no table could hold: `talents` prices in P.P.E. and `gear` in credits. `slug` (`NOT NULL UNIQUE`, `CHECK (slug <> '')`), `name`, `grp` (`CHECK`ed to sensory, defense, anatomical, limb, legs, flight, tail, melee, ranged, light-cell, ranged-upgrade), `cost` (`NOT NULL`), `step_cost` and `cap` (NULL = bought once, no cap), `unit`, then four JSON columns, each `CHECK`ed `json_valid`: `constructs` (who may buy it: host-armor, living-body-armor, wing-pack, war-mount, gorehound, biotic-body, proto-host-armor), `metabolisms` (`{"only":[...]}` or `{"except":[...]}`), `requires` (slugs bought first) and `effects` (the class `bonuses` shape plus `mdc_by_location`); `replaces` (one slug it grows out of), `damage`, `description`, `source_book`, `page`. Names as the ruling of 2026-12-20 gave them, taken on the recommendation (the option not taken: rows in `gear` or `talents`). No `source` column, so the editor treats it as the slug-keyed catalogs do. Declared in `catalog-fields.js` (key `bioEItems`), and boots with the wizard from `catalogs.js` without `description`. Data scripts fill it; the wizard's Bio-E step buys from it, `_lib/validate-character.js` judges what was bought, and the sheet and `codex.js` show it. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
 | `102-character-bio-e.sql` | `characters.bio_e` (JSON, `NOT NULL DEFAULT '[]'`): a Splicer's constructs - Host Armor, Living Body Armor, Wing Pack, War Mount, Gorehounds, a Biotic's body - each as `{ construct, metabolism, ledger: [{ level, rolled, spent, banked }], items: [{ slug, count, level }] }`; `construct` a `bio_e_items.constructs` value, `items[].slug` a `bio_e_items.slug`; decoded to `[]` by `_lib/character-json.js`. Taken on the recommendation 2026-12-20 (the option not taken: a child table). The create endpoint stores it, refusing a malformed one with a 400, and the sheet's load returns it. The wizard rolls it from the class's `bio_e_pools` (plan sys-03 row 11, `js/leveling.js` `rollBioE`); later rows of the plan price it and the sheet shows it (`js/bio-e.js` `deriveConstruct`, row 16). **The file number was a placeholder when written**, claimed at merge. Seed line directly after the `characters` CREATE, guarded on `bio_e`. |
-| `103-named-skill-programs.sql` | `named_skill_programs` - one shared catalog for the named skill programs of Ninjas & Superspies (38 programs in five kinds, printed 26-35), Splicers and Beyond the Supernatural: `name` and `system` (`UNIQUE (name, system)`), `kind` (free text; N&S prints gizmoteer, medical, espionage, military, basic), `skills` (JSON, `NOT NULL DEFAULT '[]'`, `[{ "name", "bonus": int\|null, "choose_group": int\|null }]`) and `choose` (JSON `[{ "group", "count" }]` for the select-N parts, NULL = none), each `CHECK`ed `json_valid`; then `note`, provenance and `description`. Neither `skills.skill_programs` (a whole category at a fixed base) nor `skills.mos` (options written inside each class, so 38 programs would be copied into up to 16 classes) holds one. Taken on the recommendation 2026-12-20 (the option not taken: `skills.mos` copies per class). Declared in `catalog-fields.js` (key `namedSkillPrograms`), and boots with the wizard from `catalogs.js` without `note` and `description`. No rows yet and no picker (plan sys-04 row 16). **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
+| `103-named-skill-programs.sql` | `named_skill_programs` - one shared catalog for the named skill programs of Ninjas & Superspies (38 programs in five kinds, printed 26-35), Splicers and Beyond the Supernatural: `name` and `system` (`UNIQUE (name, system)`), `kind` (free text; N&S prints gizmoteer, medical, espionage, military, basic), `skills` (JSON, `NOT NULL DEFAULT '[]'`, `[{ "name", "bonus": int\|null, "choose_group": int\|null }]`) and `choose` (JSON `[{ "group", "count" }]` for the select-N parts, NULL = none), each `CHECK`ed `json_valid`; then `note`, provenance and `description`. Neither `skills.skill_programs` (a whole category at a fixed base) nor `skills.mos` (options written inside each class, so 38 programs would be copied into up to 16 classes) holds one. Taken on the recommendation 2026-12-20 (the option not taken: `skills.mos` copies per class). Declared in `catalog-fields.js` (key `namedSkillPrograms`), and boots with the wizard from `catalogs.js` without `note` and `description`. Data scripts fill it; the wizard's skills step offers its programs by kind, and `_lib/validate-character.js` judges the picks. **The file number was a placeholder when written**, claimed at merge. Seed line directly after the table, guarded on its existence. |
 | `104-msh-heroes-version.sql` | **In `db/migrations/marvel/`**, applied with `--db marvel`: Marvel's own database (`DB_MARVEL`). `msh_heroes.version` (`INTEGER NOT NULL DEFAULT 0`), a counter for telling a stale save of a hero from a fresh one: a player's sheet save replaces the whole `sheet`. Nate, 2026-12-28 (the option not taken: no schema change). A counter rather than a comparison of `updated_at`, which is one second fine and which the GM's change to a hero's play numbers does not set. ANOTHER APP'S TABLE; `apps/marvel-heroes/README.md` documents it. This migration adds the column only: no code reads or raises it yet. Seed line after `082`'s in `db/schema-marvel.sql`, guarded on the column. |
 | `056-totems.sql` | `totems` - one row per totem animal, Spirit West printed 96-105 - and `characters.totem`, the slug a character took. `BOOK-INGEST-AUDIT.md` F56: nine of the book's O.C.C.s pick one, and a totem grants SKILLS, which no choice a class could offer was able to carry (a chosen ability grants only `bonuses`, `psionics` and `magic`). **A shared table rather than forty entries written into nine classes**, which would have been 360 definitions that must stay identical. A class opts in with `totem: { from: "animal" }`, plus `powers: true` on the Totem Warrior; `composeClass` folds the chosen row in, appending its skills - or printed 96's +10% where the O.C.C. already has one - and summing its bonuses. **No foreign key**, as `051` and `053` argue: a removed totem leaves the character loadable and the validator reports `totem_unknown`. A class without the key is unchanged. |
 | `043-character-grants.sql` | `character_grants` — things a table hands out that no class schedule granted: a patron teaches a skill, an artefact confers a power, an implant adds S.D.C. The G.M. usually says so out loud mid-session, so the PLAYER types it in on their own sheet; that is why it is not a G.M.-only table and why `reason` is NOT NULL with no default — the person entering a grant is usually its beneficiary. All eight kinds are in the `CHECK` though only `skill` is implemented, because SQLite cannot alter one. See `docs/plans/19-gm-grants.md` |
@@ -168,107 +169,39 @@ npx wrangler d1 execute nates-workshop-media --remote --command "SELECT filename
 | `026-campaign-notes.sql` | `journal_fts` and its three triggers, plus `campaign_items` and `campaign_currency`. The FTS table is external-content, so the triggers are not optional — without them the index silently stops matching anything written after the migration ran |
 | `025-skill-level-bonuses.sql` | `skills.level_bonuses` — what a skill grants **at each level**, summed up to the character's. The Hand to Hand tables are level-by-level and accumulative, which the flat `bonuses` column cannot express; entries may carry `applies_when` for a W.P. bonus that needs that weapon in hand |
 
-### Some of those columns are stored but not rendered
+### The columns that were once stored but not rendered
 
-**A column in the table above is not a promise that anything shows it.** Several
-are written by data scripts, hold real values, and reach **no runtime surface** —
-no API projection selects them, so nothing a player opens can display them. That
-is not a defect list; it is a fact worth writing down once, because a retro
-audit rediscovered it as one (`RETRO-AUDIT` `R7`, 2026-09-04) after asking *who
-reads this* rather than *who sets this* — a question none of that audit's four
-detectors asked.
+Read on **2026-12-29**, every column this section used to list as reaching no
+page is rendered: `functions/api/character-creator/codex.js` selects
+`spells.variant_note`, `psionic_powers.variant_note`, `gear.sdc`,
+`gear.cost_note`, `gear.ar`, `gear.mdc`, `gear.range` and
+`gear.rate_of_fire`, and `apps/codex/codex.js` shows each one on its entry. The
+six `gear` columns also ride on a character's own items, joined in
+`functions/api/character-creator/characters/[id].js` and shown by
+`itemStatsHtml` in `apps/character-sheet/sheet.js`.
 
-Measured against production on **2026-09-04** with
-`grep -rn "variant_note" --include=*.js apps/ functions/ scripts/` and by reading
-each endpoint's projection:
+### Three databases, one per group of apps
 
-| column | migration | rows set | read by |
-|---|---|---|---|
-| `spells.variant_note`, `psionic_powers.variant_note` | `033` | 18 + 2 | **nothing.** Not in any API projection, and not in `apps/character-creator/js/catalog-fields.js` either, so it is not even editable in the catalog admin UI |
-| `gear.sdc` | `034` | 34 | the catalog editor only |
-| `gear.cost_note` | `032` | 243 | the catalog editor only |
-| `gear.ar`, `gear.mdc`, `gear.range`, `gear.rate_of_fire` | `008` | — | the catalog editor only |
+`wrangler.jsonc` binds three D1 databases, and `groups.json` says which group
+owns which table:
 
-**What IS served from the gear stat block is three columns**, and only on a
-character's own items: `functions/api/character-creator/characters/[id].js`
-joins `gear.category`, `gear.damage` and `gear.payload` for play mode's weapon
-cards. `functions/api/character-creator/items.js` — the picker — projects eight
-columns and **not one of them is a stat**.
+| binding | database | whose tables | schema | migrations |
+|---|---|---|---|---|
+| `DB` | `nates-workshop-media` | Palladium's: this app and the apps split from it | `db/schema.sql` | `db/migrations/` |
+| `DB_MARVEL` | `nates-workshop-marvel` | the Marvel app's | `db/schema-marvel.sql` | `db/migrations/marvel/` |
+| `DB_TOOLS` | `nates-workshop-tools` | FilamentForge's and MediaVault's | `db/schema-tools.sql` | `db/migrations/tools/` |
 
-**`034-gear-sdc.sql` justified itself on the grounds that S.D.C. in free text is
-somewhere "no sheet and no arithmetic can reach".** That is still true of the
-column: no sheet reaches it either. The migration was not wrong to move the data
-out of prose — a column can be queried, corrected and counted where a sentence
-cannot — but the payoff it named has not arrived.
-
-**Nothing here is proposed as a fix.** Wiring a field to a surface is real UI
-work for data nobody has asked to see, and `RETRO-AUDIT` `R7` recommends
-declining that until someone does. This section exists so the next audit finds
-the answer instead of the question.
-
-### One database, and the case for keeping it that way
-
-Every app in the monorepo shares one D1, `nates-workshop-media`, bound as `DB`.
-That reads like a thing to fix, so here are the numbers it should be judged
-against — read off production on **26 August 2026**, not estimated.
-
-They are a dated snapshot, and no test pins them: a count read off production
-cannot be checked by a suite that builds its database from nothing, which is
-exactly why the previous set went stale — `media_items` had drifted by more
-than 1,400 rows before anyone noticed, and the figure sat in this table
-looking authoritative the whole time. Re-read them rather than trusting them,
-and date whatever you write down. The counts cover the 34 real tables; they
-exclude `sqlite_sequence` and `_cf_KV`, and the five `journal_fts*` tables,
-whose rows are `journal_entries` counted a second time. Read them in batches
-of five tables — D1 caps a compound SELECT at five terms and answers
-`SQLITE_ERROR 7500` above that.
-
-| | |
-|---|---|
-| database size | **4.3 MB** of D1's 10 GB — 0.04% |
-| tables | 41 (incl. FTS internals) |
-| rows, everything | **8,322** |
-| of which `media_items` (MediaVault) | 3,544 |
-| the OFD snapshot (FilamentForge) | 2,208 |
-| the five catalogs together | 1,968 |
-| characters, live | **10** |
-| the largest table this app owns | `gear`, 902 rows |
-
-**The apps already have zero overlap.** `functions/api/media-vault/` and
-`functions/api/filament-forge/` are the only D1 consumers outside
-`functions/api/character-creator/`; each touches only its own tables —
-`media_items`, and the six `ff_` ones — and nothing under `character-creator/`
-reads any of them. There is no join to break. Of 39 migrations, **one** mentions
-`media_items` — `004-items-to-gear.sql`, and only because renaming `items` to
-`gear` had to stay clear of it — and one, `039-filament-forge.sql`, is
-FilamentForge's entirely and touches nothing of anyone else's.
-
-**So a split is possible and is not worth it.** The single risk it removes is one
-app's migration disturbing another, which has never happened and has one file of
-surface area. What it costs is concrete and recurring: a second binding, a second
-entry in `wrangler.jsonc`, and a second target for every one of `d1-apply.mjs`,
-`drift-check.mjs`, `repo-vs-live.mjs`, `q.mjs` and the regression harness — five
-tools that each take one database name today. `schema_migrations` and
-`data_script_runs` would have to be split or duplicated, and the smoke test's
-migration-state checks with them.
-
-**What would change the answer**, so this is a decision rather than a habit:
-
-- a second app growing real tables — which FilamentForge now has: six `ff_`
-  tables, migration `039`. The answer held, because the prefix keeps the
-  namespace disjoint and the new rows are a catalog snapshot plus one user's
-  saved settings. A third app, or any table another app would need to join,
-  should run these numbers again;
-- any app approaching a size where the 10 GB limit or a row-scan matters,
-  which is still orders of magnitude away;
-- any need to give one app a different retention, backup or access posture from
-  the others.
+A group's code reaches only its own binding. `d1-apply.mjs`, `q.mjs` and
+`d1-backup.mjs` go to `DB` unless given `--db marvel` or `--db tools`. Every
+app was in `DB` until 2026-09-25, when the other two groups' tables moved out
+and `085-drop-moved-group-tables.sql` dropped the old copies. The rest of this
+section is about `DB`.
 
 **Nothing is unindexed that matters, and adding indexes would be cargo cult.**
 The five catalogs are read *whole* by `/catalogs` and `/items` — that is
 deliberate, see [Catalog lists are deliberately
 unbounded](known-limitations.md#known-limitations-and-refactor-candidates) — so a full scan is the
-query plan, and 902 rows is the largest scan in the app. Every hot filter that
+query plan. The largest was 902 rows on 26 August 2026. Every hot filter that
 is not a full read is already covered: `characters` by campaign and by player,
 `character_items` by character, `journal_entries` by campaign and by character,
 `play_events` and both pending-pick tables by character, `npcs` by campaign,
@@ -340,13 +273,21 @@ because the class definitions live in D1 rather than in the repo.
 
 ### Standing up a new environment
 
-Verified end to end. What a clean run produces is counted **per book**, below.
+The first three lines build `DB` and are verified end to end. What a clean run
+of them produces is counted **per book**, below. The last two build the Marvel
+and tools databases.
 
 ```bash
 node scripts/d1-apply.mjs --remote db/schema.sql
 node scripts/d1-apply.mjs --remote db/seed-catalogs.sql
 node scripts/d1-apply.mjs --remote apps/character-creator/db/*.sql
+node scripts/d1-apply.mjs --remote --db marvel db/schema-marvel.sql
+node scripts/d1-apply.mjs --remote --db tools db/schema-tools.sql
 ```
+
+Neither of those two has a seed file, so their catalogs start empty:
+`msh_power_text` and `msh_book_text` hold book text that is never in this repo,
+and `scripts/ofd-refresh.mjs` fills `ff_brands` and `ff_filaments`.
 
 The glob is expanded by `d1-apply.mjs` itself, sorted — PowerShell does not
 expand globs for native commands, so the same line works in either shell. It
@@ -572,7 +513,7 @@ wrong and is not: `db/schema.sql` already contains every column the migrations
 add, so on a fresh database **the ALTER-based majority of them fail** —
 `duplicate column name: bio`, `no such table: items`, and so on; only the pure
 `CREATE TABLE IF NOT EXISTS` migrations run clean. They exist to bring an EXISTING
-database forward, and `schema.sql` records all 24 as applied the moment it runs,
+database forward, and `schema.sql` records every one as applied the moment it runs,
 guarded on the schema feature each one adds. A fresh database is current
 immediately and says so.
 
@@ -874,15 +815,20 @@ a rebuilt environment silently comes up with the pre-fix class.
 So: **a data script is as permanent as a migration once applied.** The only
 difference is that it changes rows rather than schema. If one truly becomes
 redundant — because a later script overwrites the same text unconditionally —
-the honest move is a header comment saying so, not a deletion. Nothing in 171
-scripts has met that bar.
+the honest move is a header comment saying so, not a deletion.
+`untag-cross-system.sql` opens with one, for the half of it that a later script
+overwrote.
 
 The audit that produced most of them is [`docs/rules-audit.md`](rules-audit.md).
 
-Merging to `main` is the deploy — Pages auto-deploys, no build command, and
-nothing gates the merge. The five smoke suites run on every pull request
-(`.github/workflows/tests.yml`, `REPO-AUDIT.md` G8) and report only: they are
-not a required status check and cannot block a deploy.
+Merging to `main` is the deploy — Pages auto-deploys, with no build command.
+`main` refuses direct pushes, and a merge needs three checks green: `smoke` and
+`menus` (`.github/workflows/tests.yml`) and `regression`
+(`.github/workflows/regression.yml`). The ruleset is the source of truth:
+`gh api repos/NateGrey0130/nates-workshop/rulesets/22209348`. Green does not
+always mean a suite ran: a job skips the suites of a group the change does not
+touch, and its log says so.
+
 Cloudflare Access fronts the whole site with the path left blank, so every route
 including `/api/*` is covered; there is no Access policy-as-code in the repo.
 

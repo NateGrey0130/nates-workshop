@@ -41,8 +41,8 @@ in class markdown like `xp_table`, neither needing a migration:
 
 | key | on | what |
 |---|---|---|
-| `occ_group` | all 59 O.C.C.s — 25 Palladium, 34 Rifts | one of `clergy`, `men-of-arms`, `optional`, `magic`, `psychic` |
-| `occ_restrictions` | 10 races — the 8 Palladium ones, plus the Norse Giant and the Warriors of Valhalla | `only: [...]` **or** `except: [...]`, never both |
+| `occ_group` | O.C.C.s of all eight games: 667 live classes on 2026-12-29 | one of `clergy`, `men-of-arms`, `optional`, `magic`, `psychic` |
+| `occ_restrictions` | the classes whose book limits the pairing: 148 live classes on 2026-12-29 | `only: [...]` **or** `except: [...]`, never both |
 
 Entries are class ids or `group:<name>`. **Groups are the point.** *"A dwarf may
 take any O.C.C. except magic"* is a rule about a group; written as a list of the
@@ -226,26 +226,14 @@ resolves its referenced gear — choice lists included — against the gear tabl
 so a retire or a rename can no longer fail open this way.
 
 The count went 123 — 78 by fixing the ones that were the wrong SHAPE and
-pricing the ones a web reference could settle. **What is left is left for a
-reason**, and the reasons differ:
+pricing the ones a web reference could settle. **On 2026-12-29 production held
+24**, of 6,843 gear rows, and a live class names every one:
 
-- **About a dozen pieces of named hardware** — the Juicer's bio-comp, drug
-  harness and flex plate armor, the Techno-Wizard converted weapons, the
-  archaic M.D.C. armor of the pantheon, the optic helmet. Their stats appear
-  to exist only in books. What the open web returns for them is forum
-  argument with contradictory numbers and no citable page.
-- **Four rows that name a CATEGORY, not an item** — `submachine-gun`,
-  `musical-instrument`, `basic-provisions`, `lesser-rune-weapon`. These are the
-  same defect [Starting gear the class leaves open](wizard-and-sheet.md#starting-gear-the-class-leaves-open)
-  describes, and they cannot be fixed the same way yet: a choice is only an
-  improvement if its options exist, and the catalog holds no sub-machine gun,
-  no rune weapon and no instrument to offer. Import the equipment chapter
-  first, then convert them.
-- **A long tail of ordinary objects** — clothing, traveling clothes, food
-  rations, mirrors, gloves, sleeping bags. No reachable source prices them,
-  and for food there is a reason: pricing for food and drink is absent from
-  most of the books outright. A class grants "a week's food rations" as a line
-  of text and no page says what a week costs.
+- **Nineteen are Nightbane rows**, nearly all ordinary objects: books, a mirror,
+  a saddle, a wristwatch, a television, travelling clothes. The Darkblade
+  Scimitar is the one weapon among them.
+- **Five are Rifts rows**: the plasma hand cannon, the meditation chip, the
+  medical bag, the hand-held blood pressure machine and the unbreakable vial.
 
 None of it blocks play. A stub is a real row with a real name that a
 character can hold; it simply has no weight or price yet. Inventing either
@@ -255,11 +243,15 @@ A handful are neither: categories the importer emitted as ids before choice
 groups existed. `energy-pistol` and `vibro-blade` were fixed by
 [`retire-gear-placeholders.sql`](../db/retire-gear-placeholders.sql) and
 `energy-rifle` by [`fix-shifter-energy-rifle.sql`](../db/fix-shifter-energy-rifle.sql).
-Still outstanding, each needing the book rather than a guess: `submachine-gun`
-(shifter), `musical-instrument` (mystic), `lesser-rune-weapon` and
-`basic-provisions` (godling). Each is a character starting play holding
-something that does not exist, so they are worth clearing - but a `from:` list
-invented rather than read is the failure the import rules exist to prevent.
+Four are still a category cited as an item: `submachine-gun` (shifter),
+`musical-instrument` (mystic), `lesser-rune-weapon` and `basic-provisions`
+(godling). Their rows are no longer stubs. The rune weapon is priced and
+described from its book, and the other three carry the estimate marker. What is
+missing is the choice, as
+[Starting gear the class leaves open](wizard-and-sheet.md#starting-gear-the-class-leaves-open)
+describes it: each class grants the one generic row where the player should
+pick. They are worth converting, but a `from:` list invented rather than
+read is the failure the import rules exist to prevent.
 
 This list named **seven** until the three that could be settled were:
 `mdc-body-armor`, `robe-or-cape` and `pen-or-pencil` are gone, and their classes
@@ -311,10 +303,11 @@ wizard issues no vessel directly** — a class whose book issues one lists a
 `gear` pointer row in `equipment_starting`, as `~018-class-vessels.sql` did in
 #1450.
 
-**Migrations are still applied by hand.** `schema_migrations` records what has
-run where and the smoke test checks it, but applying a migration is still a
-manual `wrangler d1 execute` per environment. That is a deliberate stopping
-point, not an oversight — see [`docs/plans/01-migration-tracking.md`](plans/01-migration-tracking.md).
+**Nothing applies a migration by itself.** `schema_migrations` records what has
+run where and the smoke test checks it, but someone still runs
+`node scripts/d1-apply.mjs --remote <files>` for production, once the pull
+request is green and before the merge, and again with `--local` for a local
+database. That is a deliberate stopping point, not an oversight — see [`docs/plans/01-migration-tracking.md`](plans/01-migration-tracking.md).
 
 ### What the importers cannot read, and cannot express
 
@@ -367,15 +360,18 @@ The multiplier is read only where it sits directly against the attribute, so an
 the ×10 multiplies the die, and mistaking it for the attribute's would put the
 pool an order of magnitude out.
 
-**A flat constant on top of dice AND an attribute is not expressible.** The
-grammar is *dice plus an attribute* — there is no third term, and a constant
-written into the formula string is silently dropped rather than rejected. The
-Stone Master prints two P.P.E. formulas, and the non-Atlantean one is
+**A flat constant on top of dice AND an attribute is read in one place only:
+directly after the dice.** `P.E. x2 + 2d6 + 30` carries its thirty, because
+`DICE_RE` in `js/dice.js` takes a trailing constant as part of the dice, the way
+`2D4x100+200` is written. Anywhere else there is no third term, and the constant
+is silently dropped rather than rejected. The Stone Master prints two P.P.E.
+formulas, and the non-Atlantean one is
 *"the P.E. attribute times two plus 30 points"*: written as
 `P.E. x2 + 30 + 2d6 per level` it rolled `36 + 2d6` at P.E. 18, thirty points
 short and perfectly plausible.
 
-Flat terms are **pool bonuses**, which are added to whatever the formula rolls:
+So write a flat term as a **pool bonus**, which is added to whatever the formula
+rolls and does not depend on where it sits:
 
 ```yaml
 ppe_base: "P.E. x2 + 2d6 per level"

@@ -72,12 +72,16 @@ the sheet: the player and the GM settle it by hand. The Karma a prompt shows
 is the hero's as it stood when they sat down.
 
 **Hidden values.** The GM can hide the opposing ability, rank and roll. The
-phones and the TV are then sent the opponent's name and nothing else, in the
-prompt and in the result, and the GM alone gets a second, GM-only line in
-full. An NPC hidden in the initiative order is hidden here without asking, and
-its name is `???`. The seated player's own Karma line stays public, and its
-cost does bound the hidden colour. Nothing about a call reaches the feed until
-both sides have rolled.
+player's prompt then gives the opponent's name and nothing else about them, and
+the result line on the phones and the TV leaves out that side's ability, rank,
+d100 and colour. The GM alone gets a second, GM-only line in full. **What a
+hidden attacker wins with is public**, by Nate's choice: the line everyone gets
+still ends in the result, as in `??? wins: Slam`, and since each colour has its
+own result for most actions, that word can give the winning colour away. A
+hidden defender's win says only that it won. An NPC hidden in the initiative
+order is hidden here without asking, and its name is `???`. The seated player's
+own Karma line stays public, and its cost does bound the hidden colour. Nothing
+about a call reaches the feed until both sides have rolled.
 
 On **every** FEAT at the table, called or not, a natural 13 is an automatic
 White and a natural 69 an automatic Red (ruling R26, in the Marvel app's own
@@ -100,8 +104,10 @@ The GM can also show one **from the table page**, without leaving it: its
 **Show a picture** panel lists every Setting page's pictures as thumbnails,
 and on Palladium the campaign's city maps. A click shows it and **Clear the
 table** takes it down, through the same `table/show` and `table/clear` routes
-Present mode calls. The lists come from the GM-only routes the Setting pages
-already use, and only the GM's page draws the panel.
+Present mode calls. The pictures come from the GM-only routes the Setting pages
+already use. The city list is the City Creator's own route, which also answers
+the campaign's players, but only with the cities whose map the GM has shown.
+Only the GM's page draws the panel.
 
 **Show is not Reveal.** Showing is for the moment: it writes nothing to the
 campaign, is not saved with the feed, and ends at Clear or when the table

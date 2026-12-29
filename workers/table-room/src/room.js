@@ -531,7 +531,7 @@ export class TableRoom {
         break;
       }
       case 'init.move':    r = gm ? moveEntry(init, String(msg.id), msg.to) : { error: 'Only the GM moves the order' }; break;
-      case 'init.set':     r = gm ? setEntry(init, String(msg.id), msg) : { error: 'Only the GM changes a row' }; break;
+      case 'init.set':     r = gm ? setEntry(init, String(msg.id), msg, meta.game) : { error: 'Only the GM changes a row' }; break;
       case 'init.next':    r = gm ? nextTurn(init, rules) : { error: 'Only the GM moves the turn on' }; break;
       case 'init.back':    r = gm ? back(init) : { error: 'Only the GM moves the turn back' }; break;
       case 'init.newRound': r = gm ? newRound(init, rules, { reroll: msg.reroll === true }) : { error: 'Only the GM starts a round' }; break;
