@@ -866,9 +866,9 @@ export function combineClasses(rcc, occ) {
   // `horror_factor` rides this loop rather than the bare spread above, and both
   // halves of the loop matter for it (F75). Without it: an OCCUPATION that
   // projects one is silently dropped when the race states none, and a
-  // SUPERSEDING class keeps the race's - which is wrong and had a live
-  // instance, since `cosmo-knight` is the only carrier of `supersedes_race` and
-  // its own prose already states a projected Horror Factor.
+  // SUPERSEDING class keeps the race's - which is wrong and has a live
+  // instance: `demon-knight` carries `supersedes_race` and states a
+  // `horror_factor` of its own.
   //
   // WHEN BOTH STATE ONE AND NEITHER SUPERSEDES, THE RACE'S WINS, and that is
   // deliberate rather than inherited: a Horror Factor is a property of the
@@ -1111,9 +1111,9 @@ export function combineClasses(rcc, occ) {
   //
   // THE SUPERSEDE BRANCH DOES NOT ERASE, and neither does magic's. `out` is
   // seeded `{ ...rcc }` and the branch hands back `occ.X || rcc.X`, so a
-  // superseding occupation that states no block of its own - every one of them,
-  // since supersedes_race marks a transformation rather than a caster - leaves
-  // the race's standing. Measured on both existing blocks;
+  // superseding occupation that states no block of its own leaves the race's
+  // standing. One that states a block takes it alone, as `demon-knight` does
+  // for magic (below). Measured on both existing blocks;
   // BOOK-INGEST-AUDIT.md F81, TAKEN 2026-09-15 as a correction to the comment
   // above magic, which claimed the opposite. This sentence used to say that
   // comment was still wrong; it is not, and the full reasoning now lives there.
@@ -1137,8 +1137,7 @@ export function combineClasses(rcc, occ) {
   // does not, and BOOK-INGEST-AUDIT.md F81 is the record of the contradiction:
   // `out` is seeded `{ ...rcc }` and this branch hands back
   // `occ.magic || rcc.magic`, so a superseding occupation stating no magic of
-  // its own - every one of them, since supersedes_race marks a transformation
-  // rather than a caster - leaves the race's block standing.
+  // its own (`cosmo-knight`, `ojahee-borg`) leaves the race's block standing.
   //
   // THE CODE IS THE SIDE THAT WAS RIGHT, which is why the sentence went rather
   // than the behaviour. Two user-facing statements of the rule already agreed
@@ -1156,9 +1155,14 @@ export function combineClasses(rcc, occ) {
   // named powers (F10's reason: 89 of 165 pairs carry the LOWER count on the occ
   // side). So all three agree about a superseding occ that states NOTHING, and
   // two of the three differ from the third about one that states something.
-  // Nothing in the catalog reaches that case - `cosmo-knight` is the only
-  // carrier of the flag and states none of the three blocks (--remote,
-  // 2026-09-15) - which is why this is written down rather than changed.
+  //
+  // FOR MAGIC THAT IS THE CHOSEN OUTCOME, not an accident left standing (Nate,
+  // 2026-12-28): the occupation's block alone, never merged with the race's.
+  // It is live. Three published classes carried the flag on 2026-12-29
+  // (--remote) - `cosmo-knight`, `ojahee-borg` and `demon-knight` - and
+  // `demon-knight` states `magic`, so a race that casts loses its own spells
+  // and count to that block. None of the three stated `psionics` or
+  // `super_abilities`. test/checks/second-body.mjs pins the ruling.
   if (occ.magic || rcc.magic) {
     out.magic = superseded ? (occ.magic || rcc.magic) : mergeMagic(rcc.magic, occ.magic);
   }
