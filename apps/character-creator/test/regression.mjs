@@ -1887,6 +1887,62 @@ if (itemId) {
     JSON.stringify(events.map((e) => e.kind)));
 }
 
+// ── a part-used weapon stays on the sheet ───────────────────────────────────
+// campaign_items has no ammo_current, so a weapon with 3 of 20 rounds used to
+// come back out of the stash with 20. Refused, as an enchanted item is (that
+// refusal is checked in the enchantments block). A weapon never fired, and one
+// fired and then reloaded, have nothing to lose and still move.
+{
+  const GUN = 'bg-20-blue-green-laser-rifle';
+  const CAP = 20;
+  const onSheet = async (id) => ((await api('GET', `/characters/${charId}`)).body.items || [])
+    .find((i) => i.id === id && !i.removed_at);
+  const inStash = async (what) => ((await api('GET', `/campaigns/${campaignId}/items?include_removed=1`)).body.items || [])
+    .filter((i) => i.gear_slug === what || i.custom_name === what).length;
+  const ammo = (id, from, to) => api('POST', `/characters/${charId}/events`,
+    { kind: 'ammo', note: 'regression', changes: { item: { id, ammo_current: { from, to, cap: CAP } } } });
+  const give = (id) => api('POST', `/characters/${charId}/items/${id}/stash`, {});
+  const carry = async (item) => {
+    const r = await api('POST', `/characters/${charId}/items`, { ...item, qty: 1 });
+    return r.body.id ?? r.body.item?.id;
+  };
+
+  const used = await carry({ slug: GUN });
+  check('the fixture weapon holds twenty', parseInt((await onSheet(used))?.item_payload, 10) === CAP,
+    (await onSheet(used))?.item_payload);
+  const shot = await ammo(used, 20, 3);
+  check('it is fired down to three', shot.status < 300 && (await onSheet(used))?.ammo_current === 3, shot.body);
+  const refused = await give(used);
+  check('a weapon with 3 of 20 rounds is refused by the stash, saying why and what to do',
+    refused.status === 409 && /3 of 20/.test(refused.body?.error || '') && /[Rr]eload/.test(refused.body?.error || ''),
+    refused.body);
+  check('and it is still on the sheet with three', (await onSheet(used))?.ammo_current === 3);
+  check('and no stash row was written', (await inStash(GUN)) === 0, await inStash(GUN));
+
+  const topped = await carry({ slug: GUN });
+  await ammo(topped, 20, 3);
+  await ammo(topped, 3, 20);
+  check('a weapon fired and then reloaded stores the full count, not NULL', (await onSheet(topped))?.ammo_current === 20);
+  const reloaded = await give(topped);
+  check('and it still moves', reloaded.status === 200, reloaded.body);
+
+  const fresh = await carry({ slug: GUN });
+  const unfired = await give(fresh);
+  check('and one never fired moves', unfired.status === 200, unfired.body);
+
+  // No catalog row, so no magazine size to compare with: the count would be
+  // lost whatever it is.
+  const HOMEMADE = 'Regression zip gun';
+  const odd = await carry({ custom_name: HOMEMADE });
+  await ammo(odd, 6, 6);
+  const unknown = await give(odd);
+  check('a stored count with no magazine size to read is refused too', unknown.status === 409, unknown.body);
+  check('and that one stays on the sheet as well',
+    (await onSheet(odd))?.ammo_current === 6 && (await inStash(HOMEMADE)) === 0);
+
+  for (const id of [used, odd]) if (await onSheet(id)) await api('DELETE', `/characters/${charId}/items/${id}`);
+}
+
 // ── a gear merge repoints the party stash as well as the sheet ──────────────
 // Two tables reference gear(slug): character_items and campaign_items. The
 // merge used to repoint only the first, and campaign_items' reference has no
@@ -4237,6 +4293,36 @@ check('someone else reads the log without it',
 check('and a private flag that is not true marks nothing',
   ownerLog.some((e) => noteOf(e).includes('(table-loose)') && e.payload.private === undefined)
     && strangerLog?.some((e) => noteOf(e).includes('(table-loose)')));
+
+// A LIMIT IS A CAP. `?limit=-1` reached SQLite as LIMIT -1, which is no limit
+// at all, so the play log and the campaign ledger returned every row they had.
+// Anything that is not a whole number above zero now reads as the default of
+// 100. Each list is seeded past its own maximum first: with fewer rows than the
+// cap, a list with no cap at all would pass.
+{
+  const seed = async (n, post) => {
+    const bad = [];
+    for (let i = 0; i < n; i += 20) {
+      const made = await Promise.all(Array.from({ length: Math.min(20, n - i) }, (_, k) => post(i + k)));
+      bad.push(...made.filter((r) => r.status !== 200 && r.status !== 201));
+    }
+    return bad;
+  };
+  for (const { what, path, key, max, post } of [
+    { what: 'the play log', path: `/characters/${charId}/events`, key: 'events', max: 300,
+      post: (i) => ({ kind: 'roll', note: `limit fixture ${i}` }) },
+    { what: 'the campaign ledger', path: `/campaigns/${campaignId}/currency`, key: 'ledger', max: 500,
+      post: () => ({ currency: 'limit-fixture', delta: 1 }) },
+  ]) {
+    const bad = await seed(max + 1, (i) => api('POST', path, post(i)));
+    check(`${what} holds more rows than its cap of ${max}`, bad.length === 0, bad[0]?.body);
+    for (const [asked, want] of [['-1', 100], ['0', 100], ['2.5', 100], ['', 100], ['7', 7], ['9999', max]]) {
+      const got = await api('GET', `${path}?limit=${asked}`);
+      check(`${what} at ?limit=${asked} returns ${want} rows`,
+        got.status === 200 && got.body[key]?.length === want, `HTTP ${got.status}, ${got.body[key]?.length} rows`);
+    }
+  }
+}
 
 // ── journal, draft, lists, admin ────────────────────────────────────────────
 console.log('\n[6/7] Journal, drafts, lists, admin');
@@ -8623,6 +8709,10 @@ const POOL_TWINS_READ = {
     Array.isArray(armAfter?.enchantments)
       && armAfter.enchantments.join(',') === 'noiseless-armor,magic-sdc',
     JSON.stringify(armAfter?.enchantments));
+
+  const enchantedGift = await api('POST', `/characters/${charId}/items/${armId}/stash`, {});
+  check('an enchanted item is refused by the party stash',
+    enchantedGift.status === 409 && /enchant/.test(enchantedGift.body?.error || ''), enchantedGift.body);
 
   // The instance, not the catalog: the weapon beside it is untouched.
   const wepAfter = (readBack.body.items || []).find((i) => i.id === wepId);

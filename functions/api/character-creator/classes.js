@@ -13,8 +13,8 @@
 // character on a retired class must keep its label. The GM dashboard is the
 // caller; it used to download every parsed class to label a five-row roster.
 //
-// Classes live in D1 (imported_classes) and are edited through the import tool,
-// so adding or fixing one needs no commit and no redeploy. The markdown format
+// Classes live in D1 (imported_classes) and arrive by data script
+// (apps/character-creator/db/*.sql); no endpoint writes them. The markdown format
 // is unchanged — it is the same file content, just stored rather than shipped.
 
 import { getUserEmail, unauthorized, json } from './_lib/auth.js';
@@ -24,7 +24,7 @@ import { loadPublished } from './_lib/class-store.js';
 // any depth: the code that turns a row into the body. Do not work it out by
 // hand. When one of those files changes, smoke fails and prints the line to
 // paste here (test/checks/server-plumbing.mjs, "The class list tag moves ...").
-export const CLASS_LIST_CODE = 'bcb5b8193db26696';
+export const CLASS_LIST_CODE = '6f8691fda1584099';
 
 export async function onRequestGet({ request, env }) {
   if (!getUserEmail(request)) return unauthorized();

@@ -198,6 +198,10 @@ section('A sheet item given to the stash is neither copied nor lost');
   refused('a split of 3 from a 5 that dropped to 3', await give(5, { qty: 3 }, setQty(3)), 3);
   refused('a whole move of a 3 that rose to 5', await give(3, {}, setQty(5)), 5);
   refused('a whole move of a 3 that dropped to 2', await give(3, {}, setQty(2)), 2);
+  // The stash cannot hold a round count, so a shot landing after the read must
+  // stop the move as one landing before it does.
+  refused('a whole move of a weapon fired after the read',
+    await give(1, {}, (db) => db.exec('UPDATE character_items SET ammo_current = 3 WHERE id = 1')), 1);
 
   // A split needs only that something is left over, so a change that still
   // leaves some is not a reason to refuse it.
