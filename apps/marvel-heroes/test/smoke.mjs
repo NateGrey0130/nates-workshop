@@ -1074,6 +1074,24 @@ section('Transfer to a player: only the owner or the GM, only to someone who can
     && JSON.parse(heroRow(newId).build).mode === 'book' && JSON.parse(heroRow(newId).sheet).notes === 'mine now', JSON.stringify(saved));
 }
 
+section('The misread rules the MSL text checks share catch what they name');
+
+// The per-book text checks below read the local extraction, which CI does not
+// have, so the rules they share are proved here on rows typed by hand.
+const L_FOR_I = /\b(Il|Ills?|IIl|lf|ln|lt)\b/;
+const booyRows = (rows) => rows.filter((r) => /Booy/.test(r.name) || /Booy/.test(r.body));
+{
+  const misread = ['Il', 'Ill', 'IIl', 'Ills'];
+  check('the l-for-I rule matches Il, Ill, IIl and Ills',
+    misread.every((w) => L_FOR_I.test(w)), misread.filter((w) => !L_FOR_I.test(w)).join());
+  check('the l-for-I rule leaves I, II, III, If, In, It and Illusion alone',
+    !['I', 'II', 'III', 'If', 'In', 'It', 'Illusion'].some((w) => L_FOR_I.test(w)));
+  check('the Booy rule flags a row by its power\'s name',
+    booyRows([{ key: 'x', name: 'Booy Armor', body: '' }]).length === 1);
+  check('the Booy rule flags a row by its body, and leaves Body Armor alone',
+    booyRows([{ key: 'x', name: '', body: 'Booy Armor' }, { key: 'y', name: 'Body Armor', body: 'Body Armor' }]).map((r) => r.key).join() === 'x');
+}
+
 section('An NPC from the book: the printed numbers, misprints corrected, as a hidden sheet the GM adds');
 
 {
@@ -3617,7 +3635,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
         && countS('msl1:cyclops-msl1:notes', 'X-Factor') === 1 && countS('msl1:dominus-msl1:notes', 'Robots, X-Terminator') === 1
         && countS('msl1:x-terminator-robots-msl1:power:3', 'the X-Terminator') === 1 && countS('msl1:dominus-msl1:talents', 'Induced Nutation') === 1,
         `${proofS.join(' | ')} ${countS('msl1:cyclops-msl1:notes', 'X-Factor')} ${countS('msl1:dominus-msl1:notes', 'Robots, X-Terminator')} ${countS('msl1:x-terminator-robots-msl1:power:3', 'the X-Terminator')} ${countS('msl1:dominus-msl1:talents', 'Induced Nutation')}`);
-      const noiseS = rowsS.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl1:/, ''));
+      const noiseS = rowsS.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl1:/, ''));
       check('MSL1 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I',
         noiseS.length === 0, noiseS.join());
       check('MSL1 text: every card\'s power rows match its powers, and the four chapter opponents carry no background',
@@ -3741,7 +3759,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       check('MSL2 text: each text verdict is applied, its printed fragment in its row and the misread gone',
         textW.length === 7 && textW.every((o) => countW(o.match.row, o.printed) === 1 && countW(o.match.row, o.read) === 0),
         textW.map((o) => `${o.match.row} ${countW(o.match.row, o.printed)}/${countW(o.match.row, o.read)}`).join(' | '));
-      const noiseW = rowsW.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl2:/, ''));
+      const noiseW = rowsW.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl2:/, ''));
       check('MSL2 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I',
         noiseW.length === 0, noiseW.join());
       check('MSL2 text: every card\'s power rows match its powers, and only the Debris Creature carries no notes',
@@ -3755,8 +3773,8 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       // (speck_lines).
       check('MSL2 text: Tentacles ends before An Alien\'s Wrath, no Resources or Popularity line is left in the text, and no row reads Booy',
         bodyW('msl2:debris-creature-msl2:power:2').length > 0 && !/Alien|Wrath/.test(bodyW('msl2:debris-creature-msl2:power:2'))
-        && !rowsW.some((r) => /Popularity|Resources\s*:/i.test(r.body)) && !rowsW.some((r) => /Booy/.test(r.body)),
-        `Tentacles ${bodyW('msl2:debris-creature-msl2:power:2').length} ${rowsW.filter((r) => /Popularity|Resources\s*:|Booy/i.test(r.body)).map((r) => r.key)}`);
+        && !rowsW.some((r) => /Popularity|Resources\s*:/i.test(r.body)) && booyRows(rowsW).length === 0,
+        `Tentacles ${bodyW('msl2:debris-creature-msl2:power:2').length} ${[...rowsW.filter((r) => /Popularity|Resources\s*:/i.test(r.body)), ...booyRows(rowsW)].map((r) => r.key)}`);
     }
   }
 
@@ -3849,7 +3867,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       check('MSL3 text: each text verdict is applied, its printed fragment in its row and the misread gone',
         textA.length === 4 && textA.every((o) => countA(o.match.row, o.printed) === 1 && countA(o.match.row, o.read) === 0),
         textA.map((o) => `${o.match.row} ${countA(o.match.row, o.printed)}/${countA(o.match.row, o.read)}`).join(' | '));
-      const noiseA = rowsA.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl3:/, ''));
+      const noiseA = rowsA.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl3:/, ''));
       check('MSL3 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I',
         noiseA.length === 0, noiseA.join());
       check('MSL3 text: every card\'s power rows match its powers, each card carries one prose row, and none a notes row',
@@ -3960,7 +3978,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
       check('MSL4 text: the eleven text verdicts are applied, each printed fragment in its row and the misread gone',
         textB.length === 11 &&textB.every((o) => countB(o.match.row, o.printed) === 1 && countB(o.match.row, o.read) === 0),
         textB.map((o) => `${o.match.row} ${countB(o.match.row, o.printed)}/${countB(o.match.row, o.read)}`).join(' | '));
-      const noiseB = rowsB.filter((r) => /[|\\~_\u2019]/.test(r.body) || /\b(Il|Ill|IIl|lf|ln|lt)\b/.test(r.body)).map((r) => r.key.replace(/^msl4:/, ''));
+      const noiseB = rowsB.filter((r) => /[|\\~_\u2019]/.test(r.body) || L_FOR_I.test(r.body)).map((r) => r.key.replace(/^msl4:/, ''));
       check('MSL4 text: no row carries a bar, a backslash, a tilde, an underscore, a curly mark or an l for a capital I (speck_lines mends the seven Marks)',
         noiseB.length === 0, noiseB.join());
       // a word the page breaks at a line end after its hyphen, kept by the
