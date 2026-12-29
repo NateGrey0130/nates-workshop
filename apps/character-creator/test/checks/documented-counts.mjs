@@ -228,6 +228,42 @@ export function run() {
     check('every endpoint appears in the API surface table',
       unlistedRoutes.length === 0, unlistedRoutes.join(', '));
 
+    // A migration's row is written when it lands, so "nothing reads it yet" is
+    // true that day and nobody goes back when the reader is built: eight rows
+    // said so over tables and columns in daily use. A row that says it is held
+    // to what the endpoints name: the table its cell names first in backticks,
+    // and the column too when that name is `table.column`.
+    //
+    // It reads names, not meaning: a table catalogs.js serves with no rows in it
+    // is named too. A row whose words are still true goes in the list below by
+    // file name, with the reason.
+    {
+      const NOT_YET = /\bnothing (?:reads|writes|rolls|shows|banks|spends)\b[^.]*\byet\b|\bno filter reads it yet\b|\bno rows yet\b|\bno (?:picker|builder)\b/i;
+      const STILL_TRUE = {
+        '057-super-abilities.sql': 'speaks of a `bonuses` column the table does not have, not of the table',
+        '068-morphus-characteristics.sql': 'marked in the cell as true when it landed, with its correction beside it',
+      };
+      const endpoints = readdirSync(fnRoot, { recursive: true }).filter((f) => f.endsWith('.js'))
+        .map((f) => [f.replace(/\\/g, '/'), readFileSync(join(fnRoot, f), 'utf8')]);
+      const saysNotYet = operations.split(/\r?\n/)
+        .map((l) => l.match(/^\| `(\d{3}-[a-z0-9-]+\.sql)` \| (.*)$/))
+        .filter((m) => m && NOT_YET.test(m[2]));
+      const inUse = [];
+      for (const [, file, cell] of saysNotYet) {
+        if (STILL_TRUE[file]) continue;
+        const name = cell.match(/`([a-z_]+(?:\.[a-z_]+)?)\b[^`]*`/)?.[1];
+        if (!name) { inUse.push(`${file}: names no table in backticks`); continue; }
+        const words = name.split('.').map((w) => new RegExp(`\\b${w}\\b`));
+        const by = endpoints.filter(([, src]) => words.every((w) => w.test(src))).map(([f]) => f);
+        if (by.length) inUse.push(`${file}: ${name} is named by ${by.slice(0, 3).join(', ')}${by.length > 3 ? ` and ${by.length - 3} more` : ''}`);
+      }
+      check('no migration row says "not yet" of a table or column an endpoint names',
+        endpoints.length > 0 && inUse.length === 0, inUse.join('; '));
+      const spent = Object.keys(STILL_TRUE).filter((f) => !saysNotYet.some((m) => m[1] === f));
+      check('and every row excused from that still says it',
+        spent.length === 0, `${spent.join(', ')} - take it out of STILL_TRUE`);
+    }
+
     // Documented and routed is not the same as reachable. `admin/audit` shipped
     // complete and had no caller in any page script for as long as it existed —
     // curl-only by accident rather than by decision, and so exercised by nothing.
