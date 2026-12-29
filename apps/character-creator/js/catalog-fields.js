@@ -638,7 +638,7 @@ export const CATALOGS = {
             + 'this is comes from "Mega-damage" below, not from the column name: a Heroes '
             + 'Unlimited vehicle stores S.D.C. here, and one M.D.C. point absorbs a '
             + 'hundred S.D.C.' },
-      { name: 'is_mega_damage', label: 'Mega-damage', type: 'int',
+      { name: 'is_mega_damage', label: 'Mega-damage', type: 'int', blankAs: 1,
         help: '1 = the main body and this vehicle\'s location rows are M.D.C.; 0 = they are '
             + 'S.D.C. Defaults to 1, which is what every Rifts vessel is. Migration 062.' },
       { name: 'ar', label: 'A.R. (Armour Rating)', type: 'int',
