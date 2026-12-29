@@ -27,7 +27,6 @@ const SECTIONS = ['Data scripts correct their rows on a rebuild'];
 const BASELINE = {
   'add-juicer-uprising-skills.sql': 1,
   'backfill-blank-skills.sql': 1,
-  'backfill-skill-provenance.sql': 1,
   'fix-rue-gear-prices.sql': 1,
   'untag-cross-system.sql': 1,
   'zz-canonicalise-class-skill-names.sql': 6,
