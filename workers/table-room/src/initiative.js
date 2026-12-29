@@ -247,8 +247,15 @@ export function moveEntry(init, id, to) {
 // within what a sheet can hold; a total that changes does NOT move the row -
 // the order is the GM's to move, and re-sorting under them mid-melee would be
 // a second surprise on top of the correction.
-const NUMERIC = { total: [-99, 999], bonus: [-99, 99], attacks: [0, 20], spent: [0, 20] };
-export function setEntry(init, id, fields = {}) {
+//
+// Attacks go to 30, the most a row can be ADDED with (initStats in room.js):
+// the page's edit always sends attacks and spent beside the total, so a lower
+// bound here refuses every edit of a row that was let in.
+//
+// In Marvel the roll IS the total, and `roll` is what the page draws, so an
+// edited total is written to both. In Palladium `roll` is the d20 as it fell.
+const NUMERIC = { total: [-99, 999], bonus: [-99, 99], attacks: [0, 30], spent: [0, 30] };
+export function setEntry(init, id, fields = {}, game) {
   const { hidden, applies } = fields;
   const e = byId(init, id);
   if (!e) return { error: 'Nobody by that name is in the order' };
@@ -259,6 +266,7 @@ export function setEntry(init, id, fields = {}) {
     if (k === 'total' && !e.rolled) return { error: `${e.name} has not rolled yet` };
   }
   for (const k of Object.keys(NUMERIC)) if (fields[k] !== undefined) e[k] = Number(fields[k]);
+  if (game === 'marvel' && fields.total !== undefined) e.roll = e.total;
   // Never more spent than there are: the row would read "-1 left".
   if (e.attacks !== undefined && (Number(e.spent) || 0) > Number(e.attacks)) e.spent = Number(e.attacks);
   if (typeof hidden === 'boolean') {

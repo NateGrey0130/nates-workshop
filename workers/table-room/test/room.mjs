@@ -970,7 +970,22 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
       && lastInit(t.gm).entries.findIndex((e) => e.id === upNow.id) === stepped.entries.findIndex((e) => e.id === upNow.id),
     JSON.stringify(edited));
   await say(t.room, t.gm, { type: 'init.set', id: upNow.id, attacks: 2.5 });
-  check('a number that is not a whole one is refused', errorsOn(t.gm).at(-1) === 'attacks must be a whole number from 0 to 20');
+  check('a number that is not a whole one is refused', errorsOn(t.gm).at(-1) === 'attacks must be a whole number from 0 to 30');
+  // The add form takes up to 30 attacks, and the page's edit always sends all
+  // three numbers, so a row that could be added has to be a row that can be
+  // edited. The d20 in `roll` is what was rolled: an edited total leaves it.
+  await say(t.room, t.gm, { type: 'init.add', kind: 'name', name: 'Titan', bonus: 0, attacks: 25 });
+  const titanId = lastInit(t.gm).entries.find((e) => e.name === 'Titan').id;
+  t.dice(0.5); await say(t.room, t.gm, { type: 'init.roll', id: titanId });
+  const titan = () => lastInit(t.gm).entries.find((e) => e.id === titanId);
+  const titanD20 = titan().roll;
+  const errorsBefore = errorsOn(t.gm).length;
+  await say(t.room, t.gm, { type: 'init.set', id: titanId, total: 27, attacks: 25, spent: 0 });
+  check('a row added with 25 attacks can be edited, as the page sends it',
+    errorsOn(t.gm).length === errorsBefore && titan().attacks === 25 && titan().total === 27,
+    `${errorsOn(t.gm).at(-1)} ${JSON.stringify(titan())}`);
+  check('and a Palladium edit leaves the d20 it rolled alone', titan().roll === titanD20 && titanD20 === 11, JSON.stringify(titan()));
+  await say(t.room, t.gm, { type: 'init.remove', id: titanId });
   await say(t.room, t.gm, { type: 'init.set', id: upNow.id, attacks: 0 });
   check('spent never exceeds attacks', lastInit(t.gm).entries.find((e) => e.id === upNow.id).spent === 0);
   await say(t.room, P.Vex, { type: 'init.set', id: upNow.id, attacks: 9 });
@@ -1064,6 +1079,15 @@ section('initiative: a Marvel round is R25, from the Marvel app\'s own module');
     if (inRoom() !== want) { same = false; last = `seed ${seed}: room ${inRoom()} / R25 ${want}`; }
   }
   check('Roll the round orders exactly as initiative.js does on the same seed, four seeds', same, last);
+
+  // EDIT. A Marvel row's roll IS its total, and `roll` is the one the page
+  // draws, so the GM's corrected total has to reach both.
+  const wrong = lastInit(t.gm).entries[1];
+  const right = wrong.roll === 77 ? 78 : 77;
+  await say(t.room, t.gm, { type: 'init.set', id: wrong.id, total: right });
+  const fixed = lastInit(t.gm).entries[1];
+  check('the GM\'s edit of a Marvel roll changes the roll the page draws, and the row does not move',
+    fixed.id === wrong.id && fixed.roll === right && fixed.total === right, JSON.stringify(fixed));
 
   // Everyone rolls 51: the tie is R25's to break.
   t.dice(0.5, 0.5, 0.5, 0.5);
