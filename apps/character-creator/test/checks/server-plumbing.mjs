@@ -448,6 +448,60 @@ section('The browser Claude proxy forwards only the fields it checked');
     await callAnthropic({ ...base, thinking: { type: 'disabled' } }, env);
     check('a server-side callAnthropic call still sends its `thinking`',
       sent?.thinking?.type === 'disabled', JSON.stringify(sent?.thinking));
+
+    // How a reply ENDED. A cut-off or refused reply is a 200, so `status` alone
+    // reads half an answer as a whole one. The same canned bodies go through
+    // the server client and through shared/js/api.js, which cannot import it and
+    // carries its own copy of the sentences: a kind either side misses, or a
+    // sentence that differs, is red here.
+    const { runInNewContext } = await import('node:vm');
+    const reply = (stop) => JSON.stringify({ type: 'message', model: 'm',
+      content: stop === 'refusal' ? [] : [{ type: 'text', text: '{"items": ["one", "tw' }],
+      stop_reason: stop, usage: { input_tokens: 1, output_tokens: 2 } });
+    const answer = (text, status = 200) => async () => new Response(text, { status });
+    const viaServer = async (text, status) => {
+      globalThis.fetch = answer(text, status);
+      return callAnthropic(base, env);
+    };
+    const browserSrc = readFileSync(join(repoRoot, 'shared', 'js', 'api.js'), 'utf8');
+    const viaBrowser = async (text) => {
+      const ask = runInNewContext(`${browserSrc}\n;claudeRequest`, { fetch: answer(text) });
+      try { return { value: await ask(base) }; } catch (err) { return { err }; }
+    };
+
+    for (const kind of ['max_tokens', 'refusal', 'model_context_window_exceeded', 'server_timeout',
+      'schema_enforcement_failed', 'pause_turn', 'tool_use']) {
+      const { status, text, failure } = await viaServer(reply(kind));
+      check(`callAnthropic reports a \`${kind}\` reply as a failure, status and text unchanged`,
+        failure?.kind === kind && typeof failure.message === 'string' && / .*\.$/.test(failure.message)
+          && status === 200 && text === reply(kind),
+        `status ${status}, failure ${JSON.stringify(failure)}`);
+      const { err, value } = await viaBrowser(reply(kind));
+      check(`claudeRequest throws on a \`${kind}\` reply, with the server's sentence`,
+        !!err && err.stopReason === kind && err.message === failure?.message,
+        err ? `${err.stopReason}: ${err.message}` : `resolved with ${JSON.stringify(value)}`);
+    }
+    for (const kind of ['end_turn', 'stop_sequence']) {
+      const { failure } = await viaServer(reply(kind));
+      check(`callAnthropic reports no failure on \`${kind}\``, failure === null, JSON.stringify(failure));
+      const { err, value } = await viaBrowser(reply(kind));
+      check(`claudeRequest returns a \`${kind}\` reply whole`,
+        !err && JSON.stringify(value) === reply(kind), String(err));
+    }
+    // An upstream error is `status`'s to report, and its body may not be JSON.
+    for (const [label, text] of [['a JSON', '{"type":"error","error":{"message":"overloaded"}}'],
+      ['an HTML', '<html>bad gateway</html>']]) {
+      const r = await viaServer(text, 529);
+      check(`${label} error body leaves \`failure\` null beside its status`,
+        r.failure === null && r.status === 529 && r.text === text, JSON.stringify(r));
+    }
+    // The proxy passes the reply through: the browser helper is what throws.
+    globalThis.fetch = answer(reply('max_tokens'));
+    const through = await onRequestPost({ env, request: new Request('http://local/api/claude', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(base) }) });
+    const throughText = await through.text();
+    check('the proxy still answers a `max_tokens` reply 200 with the upstream body byte for byte',
+      through.status === 200 && throughText === reply('max_tokens'), `status ${through.status}, ${throughText}`);
   } finally {
     globalThis.fetch = realFetch;
   }
