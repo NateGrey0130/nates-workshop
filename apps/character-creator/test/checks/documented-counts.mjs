@@ -18,6 +18,42 @@ import { VARIANT_OVERRIDES, parseClassMarkdown } from '../../js/parser.js';
 // Declared so a --section run can skip the module without reading it.
 const SECTIONS = ['Documented counts'];
 
+// Lines of a doc that tell the reader to apply SQL with a hand-typed
+// `wrangler d1 execute` instead of scripts/d1-apply.mjs. Two shapes:
+//   file   - the command itself carries --file, continuation lines joined
+//   manual - a sentence calls applying a migration or the schema a manual
+//            `wrangler d1 execute`. Read per sentence, because prose wraps. A
+//            sentence that forbids the command ("never with ...") is not one.
+// A `--command` query is neither. Returns [{ line, shape }], line 1-based.
+function rawD1Applies(text) {
+  const lines = text.split(/\r?\n/);
+  const hits = [];
+  for (let i = 0; i < lines.length; i++) {
+    const at = i;
+    let command = lines[i];
+    while (/\\\s*$/.test(command) && i + 1 < lines.length) command = command.replace(/\\\s*$/, ' ') + lines[++i];
+    if (/wrangler d1 execute\b.*\s--file\b/.test(command)) hits.push({ line: at + 1, shape: 'file' });
+  }
+  const FORBIDS = /\b(?:never|not|rather than|instead of)\b[^,;:]*?wrangler d1 execute/gi;
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const start = i;
+    while (i + 1 < lines.length && lines[i + 1].trim()) i++;
+    const para = lines.slice(start, i + 1).join('\n');
+    let offset = 0;
+    for (const sentence of para.split(/(?<=[.!?][*`)]*\s)/)) {
+      const said = sentence.replace(FORBIDS, '');
+      const at = sentence.search(/wrangler\s+d1\s+execute/);
+      if (at >= 0 && /wrangler\s+d1\s+execute/.test(said)
+          && /\b(?:manual(?:ly)?|by\s+hand|hand-typed)\b/i.test(said) && /\b(?:migrations?|schema)\b/i.test(said)) {
+        hits.push({ line: start + 1 + para.slice(0, offset + at).split('\n').length - 1, shape: 'manual' });
+      }
+      offset += sentence.length;
+    }
+  }
+  return hits;
+}
+
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
 
@@ -117,6 +153,31 @@ export function run() {
       check('d1-schema.md says a by-name rebuild run again drops a later column',
         /drops every column added since/i.test(flat(writing)),
         'the note is missing from Writing the migration');
+    }
+
+    // CLAUDE.md -> D1 and Cloudflare: SQL is applied with scripts/d1-apply.mjs,
+    // never with a hand-typed `wrangler d1 execute`. Two pages here taught the
+    // command the rule forbids. Top level only: docs/plans/ is history.
+    {
+      const shapes = (text) => rawD1Applies(text).map((h) => `${h.line}:${h.shape}`).join(' ');
+      const cases = [
+        ['a fenced --file', 'Run:\n\nnpx wrangler d1 execute nates-workshop-media --remote --file db/schema.sql', '3:file'],
+        ['a --file on a continuation line', 'npx wrangler d1 execute DB --remote \\\n  --file db/schema.sql', '1:file'],
+        ['a wrapped "manual" sentence', 'It is checked, but applying a migration is still a\nmanual `wrangler d1 execute` per environment.', '2:manual'],
+        ['a --command query', 'npx wrangler d1 execute DB --remote --command "SELECT filename FROM schema_migrations"', ''],
+        ['a --command query on a continuation line', 'npx wrangler d1 execute DB --remote --command \\\n  "SELECT count(*) FROM schema_migrations;"', ''],
+        ['a sentence that forbids it', 'Apply a migration with d1-apply, never with a hand-typed `wrangler d1 execute`.', ''],
+      ];
+      const misread = cases.filter(([, text, want]) => shapes(text) !== want)
+        .map(([name, text, want]) => `${name}: got "${shapes(text)}", want "${want}"`);
+      check('the hand-typed D1 apply rule reads both shapes, and passes a --command query',
+        misread.length === 0, misread.join('; '));
+
+      const pages = readdirSync(join(appDir, 'docs')).filter((f) => f.endsWith('.md'));
+      const raw = pages.flatMap((f) => rawD1Applies(doc(f)).map((h) => `docs/${f}:${h.line} (${h.shape})`));
+      check('no doc tells the reader to apply SQL with a hand-typed wrangler d1 execute',
+        pages.length > 0 && raw.length === 0,
+        `${raw.join(', ')} - name node scripts/d1-apply.mjs instead (${pages.length} pages read)`);
     }
 
     // Every endpoint must appear in the API surface table, or it is undiscoverable
