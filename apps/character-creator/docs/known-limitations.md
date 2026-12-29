@@ -311,10 +311,11 @@ wizard issues no vessel directly** — a class whose book issues one lists a
 `gear` pointer row in `equipment_starting`, as `~018-class-vessels.sql` did in
 #1450.
 
-**Migrations are still applied by hand.** `schema_migrations` records what has
-run where and the smoke test checks it, but applying a migration is still a
-manual `wrangler d1 execute` per environment. That is a deliberate stopping
-point, not an oversight — see [`docs/plans/01-migration-tracking.md`](plans/01-migration-tracking.md).
+**Nothing applies a migration by itself.** `schema_migrations` records what has
+run where and the smoke test checks it, but someone still runs
+`node scripts/d1-apply.mjs --remote <files>` for production, once the pull
+request is green and before the merge, and again with `--local` for a local
+database. That is a deliberate stopping point, not an oversight — see [`docs/plans/01-migration-tracking.md`](plans/01-migration-tracking.md).
 
 ### What the importers cannot read, and cannot express
 

@@ -16,18 +16,19 @@ Set in the Cloudflare Pages dashboard, not in the repo:
   environment or `.dev.vars`; it runs on a workstation, not in a Worker.
 - `ADMIN_EMAIL` — the single email allowed to reach the admin routes. Fails closed.
 
-**Schema changes are applied by hand, before the deploy that needs them.**
+**Schema changes are applied with `scripts/d1-apply.mjs`, once the pull request
+is green and before the merge**, because the merge is the deploy that needs them.
 `db/schema.sql` is safe on a fresh database and on one that is up to date with
 its migrations. On an older one it can error: `idx_spells_same_spell_as` indexes
 a column that a `spells` table older than migration 049 does not have.
 
 ```bash
-npx wrangler d1 execute nates-workshop-media --remote --file db/schema.sql
+node scripts/d1-apply.mjs --remote db/schema.sql
 ```
 
-Content written this way is **not** safe for non-ASCII on Windows — see the
-em-dash note in [Known limitations](known-limitations.md#known-limitations-and-refactor-candidates).
-Schema files are pure ASCII, so this applies to data loads, not migrations.
+Non-ASCII in executable SQL is **not** safe through wrangler on Windows, so the
+script refuses a file that holds any outside a comment — see the em-dash note in
+[Known limitations](known-limitations.md#known-limitations-and-refactor-candidates).
 
 `db/migrations/*.sql` are **one-shot** and cannot be made idempotent, because
 SQLite has no `ADD COLUMN IF NOT EXISTS`. Run each once per environment, in
