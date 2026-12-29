@@ -155,6 +155,43 @@ function stopFailure(text) {
   return Object.hasOwn(STOP_FAILURES, kind) ? { kind, message: STOP_FAILURES[kind] } : null;
 }
 
+// ONE retry, not a series, and a limit on the whole call (2026-12-28): a person is waiting on a page. A first attempt that was already
+// slow is not tried again, nor one Anthropic asks us to hold off for longer
+// than a person would sit through.
+const CALL_TIMEOUT_MS = 90 * 1000;      // both attempts and the wait between them
+const RETRY_AFTER_SLOW_MS = 10 * 1000;  // a first attempt longer than this is final
+const MAX_RETRY_WAIT_MS = 5 * 1000;
+const DEFAULT_RETRY_WAIT_MS = 1000;     // when the reply names no wait
+
+/**
+ * How long to wait before trying a failed reply again, in ms, or null when it
+ * must not be tried again. From the API's own pages (read 2026-12-28):
+ * https://platform.claude.com/docs/en/api/errors#retries
+ * https://platform.claude.com/docs/en/api/rate-limits#reaching-your-spend-cap
+ * `x-should-retry` decides when it is there; otherwise 408, 409, 429 and 500
+ * and above may be retried. `retry-after` is a number of seconds. The monthly
+ * spend cap is a 429 too, and fails until access resumes.
+ */
+function retryWait(res, text) {
+  if (res.ok) return null;
+  const should = res.headers.get('x-should-retry');
+  if (should === 'false') return null;
+  if (should !== 'true' && ![408, 409, 429].includes(res.status) && res.status < 500) return null;
+  try {
+    if (JSON.parse(text)?.error?.details?.error_code === 'enforced_spend_limit_reached') return null;
+  } catch { /* an error body need not be JSON */ }
+  const after = res.headers.get('retry-after');
+  if (after === null) return DEFAULT_RETRY_WAIT_MS;
+  // A wait we cannot read is one we cannot honour, so it is not guessed at.
+  const ms = /^\d+(\.\d+)?$/.test(after.trim()) ? Number(after) * 1000 : Infinity;
+  return ms <= MAX_RETRY_WAIT_MS ? ms : null;
+}
+
+// A call that got no whole reply, in the shape of an upstream error.
+const noReply = (status, type, message) => ({
+  status, text: JSON.stringify({ type: 'error', error: { type, message } }), failure: null,
+});
+
 /**
  * Calls the Anthropic Messages API. Assumes the body already passed
  * validateClaudeRequest(). Returns { status, text, failure }.
@@ -165,10 +202,23 @@ function stopFailure(text) {
  * the upstream `stop_reason` and `message` a sentence to show a person. Such a
  * reply is a 200, so a caller checks both: `failure` is null on an upstream
  * error, which `status` reports.
+ *
+ * A failure that may be temporary is tried once more (see retryWait), and what
+ * comes back is the last attempt's. A network failure does not throw: a call
+ * with no whole reply is a 502, and one the timer ended is a 504, each with an
+ * error body like Anthropic's.
+ *
+ * `options` is for tests: the limit on the whole call, the wait and the clock.
  */
-export async function callAnthropic(body, env) {
+export async function callAnthropic(body, env, options = {}) {
+  const {
+    timeoutMs = CALL_TIMEOUT_MS,
+    sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
+    now = Date.now,
+  } = options;
   const payload = { ...body, max_tokens: Math.min(body.max_tokens || 2000, MAX_TOKENS_CEILING) };
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const abort = new AbortController();
+  const init = {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -176,14 +226,43 @@ export async function callAnthropic(body, env) {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify(payload),
-  });
-  const text = await res.text();
-  return { status: res.status, text, failure: stopFailure(text) };
+    signal: abort.signal,
+  };
+  const attempt = async () => {
+    let res;
+    try {
+      res = await fetch('https://api.anthropic.com/v1/messages', init);
+      const text = await res.text();
+      return { result: { status: res.status, text, failure: stopFailure(text) }, wait: retryWait(res, text) };
+    } catch {
+      if (abort.signal.aborted) {
+        return { result: noReply(504, 'timeout_error', 'Claude took too long to answer. Try again.'), wait: null };
+      }
+      // Tried again only when nothing had arrived: a reply that broke off
+      // part-way was already being written, and paid for.
+      return {
+        result: noReply(502, 'api_error', 'The connection to Claude failed before a whole reply arrived. Try again.'),
+        wait: res ? null : DEFAULT_RETRY_WAIT_MS,
+      };
+    }
+  };
+
+  const timer = setTimeout(() => abort.abort(), timeoutMs);
+  try {
+    const started = now();
+    const first = await attempt();
+    if (first.wait === null || now() - started > RETRY_AFTER_SLOW_MS) return first.result;
+    await sleep(first.wait);
+    return (await attempt()).result;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // How many model calls one person may make in any rolling 24 hours (Nate,
 // 2026-10-12). Calls, not tokens; every status counts, because a refused or
-// failed upstream call was still an attempt someone made.
+// failed upstream call was still an attempt someone made. A call callAnthropic
+// tried twice is one press: one `claude_usage` row, counted once.
 export const CALL_LIMIT = 100;
 const CALL_WINDOW_MS = 24 * 60 * 60 * 1000;
 
