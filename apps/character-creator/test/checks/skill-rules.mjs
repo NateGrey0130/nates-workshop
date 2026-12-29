@@ -24,6 +24,7 @@ import { skillConditionalBonuses, parseClassMarkdown, categoryAllows, categoryBo
   from '../../js/parser.js';
 import { classSkillNumbers as LV_classSkillNumbers, newPickPercent as LV_newPickPercent } from '../../js/leveling.js';
 import { skillsAtLevelOne as WR_skillsAtLevelOne } from '../../js/wizard-rules.js';
+import { catalogInserts } from '../../../../scripts/catalog-inserts-lib.mjs';
 
 // The wizard's level-one skill rows (js/wizard-rules.js) for a class whose one
 // skill entry is `group` with `picks` ticked in it. resolveSkill is the
@@ -445,11 +446,41 @@ section('Attribute-derived skill base');
   // and a local database is whatever the last session left in it.
   {
     const sdir = join(appDir, 'db');
+    // Two shapes write the column: an UPDATE's SET, and a VALUES tuple of an
+    // INSERT whose column list names it. NULL is no formula, so it is skipped.
+    const inserted = (sql) => (/base_formula/i.test(sql)
+      ? Object.values(catalogInserts([{ name: '', sql }])).flat()
+        .filter((r) => 'base_formula' in r.values).map((r) => r.values.base_formula)
+      : []);
+    const formulasIn = (sql) => [
+      ...[...sql.matchAll(/base_formula\s*=\s*'([^']*)'/g)].map((m) => m[1]),
+      ...inserted(sql).filter((v) => !/^null$/i.test(v)),
+    ];
+    const probe = formulasIn("INSERT OR IGNORE INTO skills (name, category, base_formula) VALUES ('X', 'Physical', 'PP*5'), ('Y', 'Physical', NULL);");
+    check('the formula sweep reads an INSERT as well as a SET',
+      JSON.stringify(probe) === '["PP*5"]', `read ${JSON.stringify(probe)}`);
+
     const written = [];
+    const naming = [], unread = [];
+    let cells = 0;
     for (const f of readdirSync(sdir).filter((n) => n.endsWith('.sql'))) {
       const sql = readFileSync(join(sdir, f), 'utf8');
-      for (const m of sql.matchAll(/base_formula\s*=\s*'([^']*)'/g)) written.push({ f, v: m[1] });
+      for (const v of formulasIn(sql)) written.push({ f, v });
+      if (/INSERT\s+(?:OR\s+\w+\s+)?INTO\s+skills\s*\([^)]*\bbase_formula\b/i.test(sql)) {
+        naming.push(f);
+        const n = inserted(sql).length;
+        cells += n;
+        if (!n) unread.push(f);
+      }
     }
+    // Every inserted cell was NULL on 2026-12-29, so a floor on the formulas
+    // found would be a floor of none. This one is on the cells REACHED: a
+    // script that names the column in a shape the reader cannot follow (an
+    // INSERT ... SELECT, say) fails here instead of going unread.
+    check('the formula sweep reaches every script that INSERTs the column',
+      naming.length > 0 && unread.length === 0,
+      unread.length ? `not read: ${unread.join(', ')}`
+        : `${cells} cells in ${naming.length} scripts, ${written.length} formulas in all`);
     const bad = written.filter((w) => !isBaseFormula(w.v));
     check('every base_formula a data script writes actually parses',
       bad.length === 0, bad.map((w) => `${w.f}: ${w.v}`).join(', '));
