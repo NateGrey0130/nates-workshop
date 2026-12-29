@@ -910,6 +910,45 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
       campaigns.length === 2 && !/gm_email|@x\.org/.test(JSON.stringify(campaigns))
       && c.is_gm === (who === 'gm@x.org') && c.hero_count === 1 && c.my_heroes.length === (who === 'ann@x.org' ? 1 : 0), JSON.stringify(campaigns));
   }
+  // One linked hero read whole: by the GM and by its owner, and by nobody else.
+  const readHero = async (who, id = 'hero-ann-0001') => call(R.hero, 'GET', { who, params: { id: p1.id, heroId: id } });
+  const [gmHero, annHero, bobHero, notLinked] = [await readHero('gm@x.org'), await readHero('ann@x.org'), await readHero('bob@x.org'), await readHero('gm@x.org', 'hero-bob-0002')];
+  check('the GM and the owner each read a linked hero whole: its snapshot and its sheet',
+    [gmHero, annHero].every((r) => r.status === 200 && r.body.hero.id === 'hero-ann-0001' && r.body.hero.snapshot?.health === 80
+      && r.body.hero.sheet?.karma_pool === 7 && r.body.hero.sheet.notes === 'mine'), JSON.stringify([gmHero, annHero]));
+  check('anyone else gets a 404 and no hero, and so does the GM for a hero that is not linked',
+    [bobHero, notLinked].every((r) => r.status === 404 && !('hero' in r.body)), JSON.stringify([bobHero, notLinked]));
+
+  // The statted NPC's own row: its GM renames, hides and deletes it, and the
+  // GM of another campaign, who passes the GM check on their own, cannot.
+  const npcId = npc.body.npc.id;
+  const npcRow = () => sqlite.prepare('SELECT name, hidden FROM msh_npc_sheets WHERE id = ?').get(npcId);
+  const foreignPatch = await call(R.npcs, 'PATCH', { who: 'gm2@x.org', params: p2, query: `?id=${npcId}`, body: { name: 'Stolen', hidden: true } });
+  check('another campaign\'s GM cannot change this campaign\'s NPC sheet: a 404, and the row is as it was',
+    foreignPatch.status === 404 && npcRow().name === 'Thug' && npcRow().hidden === 0, JSON.stringify([foreignPatch, npcRow()]));
+  const renamedNpc = await call(R.npcs, 'PATCH', { params: p1, query: `?id=${npcId}`, body: { name: '  Turk Barrett ', hidden: true } });
+  check('the GM renames an NPC sheet and hides it again, and the players stop getting it',
+    renamedNpc.status === 200 && npcRow().name === 'Turk Barrett' && npcRow().hidden === 1
+      && (await call(R.npcs, 'GET', { who: 'ann@x.org', params: p1 })).body.npcs.length === 0, JSON.stringify([renamedNpc, npcRow()]));
+  const foreignDelete = await call(R.npcs, 'DELETE', { who: 'gm2@x.org', params: p2, query: `?id=${npcId}` });
+  check('another campaign\'s GM cannot delete it either: a 404, and the row stays',
+    foreignDelete.status === 404 && npcRow() !== undefined, JSON.stringify(foreignDelete));
+  const npcDeleted = await call(R.npcs, 'DELETE', { params: p1, query: `?id=${npcId}` });
+  const leftDossier = sqlite.prepare('SELECT name, sheet_id FROM msh_npcs WHERE id = ?').get(npc.body.dossier_id);
+  check('its own GM deletes it: the row goes, and the dossier it stood behind stays without the link',
+    npcDeleted.status === 200 && npcRow() === undefined && leftDossier?.name === 'Thug' && leftDossier.sheet_id === null,
+    JSON.stringify([npcDeleted, leftDossier]));
+
+  // A closed campaign is listed only to its GM and to a player with a hero in it.
+  await call(R.one, 'PATCH', { who: 'gm2@x.org', params: p2, body: { open: false } });
+  const listed = async (who) => (await call(R.list, 'GET', { who })).body.campaigns;
+  const names = (list) => list.map((c) => c.name).join();
+  const [annList, bobList, gm2List] = [await listed('ann@x.org'), await listed('bob@x.org'), await listed('gm2@x.org')];
+  check('a closed campaign leaves the list of someone with no part in it', names(annList) === 'Tuesday', names(annList));
+  check('and stays, after the open ones, for its GM and for a player with a hero in it, who is told which hero',
+    names(bobList) === 'Tuesday,Friday' && names(gm2List) === 'Tuesday,Friday' && bobList[1].open === 0 && gm2List[1].is_gm === true
+      && JSON.stringify(bobList[1].my_heroes) === '[{"id":"hero-bob-0002","name":"Hero hero-bob-0002"}]' && bobList[0].my_heroes.length === 0,
+    JSON.stringify([bobList, gm2List]));
   check('deleting the campaign leaves every hero where it was',
     (await call(R.one, 'DELETE', { params: p1 })).status === 200 && sqlite.prepare('SELECT count(*) AS n FROM msh_heroes').get().n === 2
       && sqlite.prepare('SELECT count(*) AS n FROM msh_hero_events').get().n === 0);
@@ -4376,6 +4415,100 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
       R.one, p2);
     check('deleting a campaign removes its rows before its pictures, and counts them',
       d3.status === 200 && d3.body.objects_deleted === 3 && d3.seen.join() === '0,0,0', JSON.stringify(d3));
+  }
+
+  // The reads and writes nothing above calls, in a campaign of their own. The
+  // same GM runs Tuesday too, so a request through Tuesday (`p`) passes every
+  // role check and only the row's own campaign can refuse it.
+  {
+    const c3 = (await call(R.list, 'POST', { body: { name: 'Thursday' } })).body.campaign;
+    const p3 = { id: String(c3.id) };
+    const dbRow = (table, id) => sqlite.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id);
+
+    const older = (await call(R.journal, 'POST', { body: { campaign_id: c3.id, title: 'One', body: 'The pier.' } })).body.entry;
+    const newer = (await call(R.journal, 'POST', { body: { campaign_id: c3.id, title: 'Two', body: '@Vanessa paid.' } })).body.entry;
+    const notes = await call(R.journal, 'GET', { query: `?campaign_id=${c3.id}` });
+    check('the GM lists the campaign\'s notes, newest first with their text and total, and none of another campaign\'s',
+      notes.status === 200 && notes.body.total === 2 && notes.body.entries.map((e) => e.id).join() === `${newer.id},${older.id}`
+        && notes.body.entries[0].body === '@Vanessa paid.' && notes.body.entries[1].title === 'One', JSON.stringify(notes));
+
+    // The GM's pages.
+    const newPage = async (title) => (await call(R.pages, 'POST', { params: p3, body: { title, kind: 'place', body: `${title} text` } })).body.entry.id;
+    const pier = await newPage('Pier'), club = await newPage('Club');
+    const pierP = { ...p3, entryId: String(pier) };
+    const addImage = async (caption) => (await call(R.upload, 'POST', { params: pierP, query: `?caption=${caption}`, type: 'image/png', raw: png })).body.image.id;
+    const first = await addImage('First'), second = await addImage('Second');
+    await call(R.image, 'PATCH', { params: { ...p3, imageId: String(first) }, body: { sort: 9 } });
+    await call(R.image, 'PATCH', { params: { ...p3, imageId: String(second) }, body: { sort: 1, revealed: true } });
+
+    const read = await call(R.page, 'GET', { params: pierP });
+    check('the GM reads one page: its text, and its pictures in their sort order without their R2 keys',
+      read.status === 200 && read.body.entry.id === pier && read.body.entry.body === 'Pier text'
+        && read.body.images.map((i) => i.caption).join() === 'Second,First' && !JSON.stringify(read.body).includes('r2_key'), JSON.stringify(read));
+    check('and a page asked for through another campaign is a 404',
+      (await call(R.page, 'GET', { params: { ...p, entryId: String(pier) } })).status === 404);
+
+    sqlite.prepare("UPDATE msh_campaign_entries SET updated_at = '2020-01-01 00:00:00' WHERE campaign_id = ?").run(c3.id);
+    const wrongCampaign = await call(R.page, 'PATCH', { params: { ...p, entryId: String(pier) }, body: { title: 'Moved' } });
+    const badKind = await call(R.page, 'PATCH', { params: pierP, body: { title: 'Moved', kind: 'novel' } });
+    check('a change through another campaign is a 404 and an unknown kind a 400, and neither writes the page',
+      wrongCampaign.status === 404 && badKind.status === 400 && dbRow('msh_campaign_entries', pier).title === 'Pier', JSON.stringify([wrongCampaign, badKind]));
+    const edited = await call(R.page, 'PATCH', { params: pierP, body: { title: ' Pier 40 ', kind: 'lore' } });
+    const pierRow = dbRow('msh_campaign_entries', pier);
+    check('the GM changes a page\'s title and kind: the row has both, its text is untouched, and the other page is too',
+      edited.status === 200 && pierRow.title === 'Pier 40' && pierRow.kind === 'lore' && pierRow.body === 'Pier text'
+        && pierRow.updated_at > '2020-01-02' && dbRow('msh_campaign_entries', club).title === 'Club', JSON.stringify([edited, pierRow]));
+
+    // Pier is the older page, so it is first only because it changed last.
+    const pages = await call(R.pages, 'GET', { params: p3 });
+    check('the GM lists the pages, last changed first, each with how many pictures it has and how many are shown',
+      pages.status === 200 && pages.body.total === 2
+        && pages.body.entries.map((e) => `${e.title}:${e.image_count}:${e.revealed_count}`).join() === 'Pier 40:2:1,Club:0:0', JSON.stringify(pages));
+
+    const firstKey = dbRow('msh_campaign_images', first).r2_key, secondKey = dbRow('msh_campaign_images', second).r2_key;
+    const wrongImage = await call(R.image, 'DELETE', { params: { ...p, imageId: String(first) } });
+    check('a picture deleted through another campaign is a 404, and its row and object stay',
+      wrongImage.status === 404 && dbRow('msh_campaign_images', first) !== undefined && media.objects.has(firstKey), JSON.stringify(wrongImage));
+    const imageGone = await call(R.image, 'DELETE', { params: { ...p3, imageId: String(first) } });
+    check('the GM deletes one picture: its row and its R2 object go, and the page\'s other picture keeps both',
+      imageGone.status === 200 && dbRow('msh_campaign_images', first) === undefined && !media.objects.has(firstKey)
+        && dbRow('msh_campaign_images', second) !== undefined && media.objects.has(secondKey), JSON.stringify(imageGone));
+
+    // People, written up by hand.
+    const wilson = await call(R.people, 'POST', { params: p3, body: { name: ' Wilson Fisk ', aliases: ['Kingpin', ' '], faction: 'The mob', status: 'alive', description: 'Large.' } });
+    const fisk = wilson.body.npc?.id;
+    const fiskRow = dbRow('msh_npcs', fisk ?? 0);
+    check('a dossier written by hand is stored with every field it was given, trimmed',
+      wilson.status === 201 && fiskRow?.campaign_id === c3.id && fiskRow.name === 'Wilson Fisk' && fiskRow.aliases === '["Kingpin"]'
+        && fiskRow.faction === 'The mob' && fiskRow.status === 'alive' && fiskRow.description === 'Large.' && fiskRow.created_by === 'gm@x.org',
+      JSON.stringify([wilson, fiskRow]));
+    // Without the handler's own look-up the table's UNIQUE throws, which is a 500.
+    const again = await call(R.people, 'POST', { params: p3, body: { name: 'WILSON FISK' } })
+      .catch((e) => ({ status: 500, body: { error: String(e.message) } }));
+    check('the same name again, in any case, is a 409 with the first one\'s id, and no second row',
+      again.status === 409 && again.body.npc_id === fisk
+        && sqlite.prepare("SELECT count(*) AS n FROM msh_npcs WHERE name = 'Wilson Fisk' COLLATE NOCASE").get().n === 1, JSON.stringify(again));
+
+    const vanessa = sqlite.prepare("SELECT id FROM msh_npcs WHERE campaign_id = ? AND name = 'Vanessa'").get(c3.id).id;
+    const portraitOf = async (id) => {
+      await call(R.portrait, 'POST', { params: { ...p3, npcId: String(id) }, type: 'image/png', raw: png });
+      return dbRow('msh_npcs', id).portrait_key;
+    };
+    const fiskKey = await portraitOf(fisk), vanessaKey = await portraitOf(vanessa);
+    const noPicture = await call(R.portrait, 'DELETE', { params: { ...p3, npcId: String(fisk) } });
+    check('deleting a portrait clears it from the dossier and from R2, and leaves the dossier and the others\' portraits',
+      noPicture.status === 200 && dbRow('msh_npcs', fisk)?.portrait_key === null && !media.objects.has(fiskKey)
+        && dbRow('msh_npcs', vanessa).portrait_key === vanessaKey && media.objects.has(vanessaKey), JSON.stringify(noPicture));
+
+    const mentions = () => sqlite.prepare('SELECT count(*) AS n FROM msh_npc_mentions WHERE npc_id = ?').get(vanessa).n;
+    const mentionsBefore = mentions();
+    const wrongPerson = await call(R.person, 'DELETE', { params: { ...p, npcId: String(vanessa) } });
+    check('a dossier deleted through another campaign is a 404, and it stays',
+      wrongPerson.status === 404 && dbRow('msh_npcs', vanessa) !== undefined, JSON.stringify(wrongPerson));
+    const personGone = await call(R.person, 'DELETE', { params: { ...p3, npcId: String(vanessa) } });
+    check('deleting a dossier takes its mentions and its portrait with it, and leaves the note and the other dossier',
+      personGone.status === 200 && dbRow('msh_npcs', vanessa) === undefined && mentionsBefore === 1 && mentions() === 0 && !media.objects.has(vanessaKey)
+        && dbRow('msh_journal_entries', newer.id)?.body === '@Vanessa paid.' && dbRow('msh_npcs', fisk) !== undefined, JSON.stringify(personGone));
   }
 
   // Nate, 2026-09-28: Ask yes, the sweep no.
