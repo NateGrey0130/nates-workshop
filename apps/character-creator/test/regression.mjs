@@ -1992,6 +1992,93 @@ if (itemId) {
   check('the gear merge fixture is removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
 
+// ── renaming a slug takes the rows that point at it along ───────────────────
+// A catalog slug is stored in other tables. Six of those columns are foreign
+// keys with no ON UPDATE, so renaming a referenced gear, vessel or creature row
+// was a 500; three more places have no key at all, so the rename succeeded and
+// stranded them (a notable NPC lost its attacks in the Codex, silently). One
+// fixture row per catalog here, every table that points at it holding a row,
+// and the slug renamed through the editor's own route.
+//
+// The notable NPC and the creature share one slug on purpose: stat_attacks
+// holds both kinds in one column, so renaming one must leave the other's alone.
+{
+  const exec = (name, sql) => {
+    const file = join(state, name);
+    writeFileSync(file, sql.join(';\n') + ';\n', 'utf8');
+    return wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', file]);
+  };
+  const q = (sql) => {
+    const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--command', `"${sql}"`]);
+    const out = r.stdout || '';
+    for (let at = out.indexOf('['); at >= 0; at = out.indexOf('[', at + 1)) {
+      try { const v = JSON.parse(out.slice(at)); if (Array.isArray(v)) return v.flatMap((x) => x.results || []); }
+      catch { /* wrangler's own log line opens with a bracket too */ }
+    }
+    return [];
+  };
+  const OLD = 'regression-rename-old', NEW = 'regression-rename-new';
+  const both = `('${OLD}', '${NEW}')`;
+  const REFS = {
+    gear: [['character_items', 'gear_slug'], ['campaign_items', 'gear_slug']],
+    vehicles: [['vehicle_locations', 'vehicle_slug'], ['vehicle_weapons', 'vehicle_slug'],
+      ['character_vehicles', 'vehicle_slug'], ['gear', 'vehicle_slug']],
+    creatures: [['creature_locations', 'creature_slug'], ['stat_attacks', 'owner_slug', 'creature']],
+    notableNpcs: [['stat_attacks', 'owner_slug', 'notable_npc']],
+  };
+  const TABLES = { gear: 'gear', vehicles: 'vehicles', creatures: 'creatures', notableNpcs: 'notable_npcs' };
+  const seeded = exec('slug-rename-fixture.sql', [
+    ...Object.values(TABLES).map((t) => `INSERT INTO ${t} (slug, name, system, source_book) VALUES ('${OLD}', 'Regression Rename', 'rifts', 'fixture')`),
+    `UPDATE gear SET vehicle_slug = '${OLD}' WHERE slug = '${OLD}'`,
+    `INSERT INTO character_items (character_id, gear_slug, qty) VALUES (${Number(charId)}, '${OLD}', 1)`,
+    `INSERT INTO campaign_items (campaign_id, gear_slug, qty, added_by, removed_at) VALUES (${Number(campaignId)}, '${OLD}', 2, 'regression@localhost', datetime('now'))`,
+    `INSERT INTO vehicle_locations (vehicle_slug, location, mdc) VALUES ('${OLD}', 'Main Body', 100)`,
+    `INSERT INTO vehicle_weapons (vehicle_slug, ordinal, name) VALUES ('${OLD}', 1, 'Fixture Gun')`,
+    `INSERT INTO character_vehicles (character_id, vehicle_slug) VALUES (${Number(charId)}, '${OLD}')`,
+    `INSERT INTO creature_locations (creature_slug, location, sdc) VALUES ('${OLD}', 'Head', '2D6')`,
+    `INSERT INTO stat_attacks (owner_kind, owner_slug, name, damage) VALUES ('notable_npc', '${OLD}', 'Fixture Pistol', '2D6'), ('creature', '${OLD}', 'Fixture Claws', '1D6')`,
+  ]);
+  check('the slug rename fixture is seeded', seeded.status === 0, cleanErr(seeded.stderr || seeded.stdout || ''));
+
+  for (const [catalog, refs] of Object.entries(REFS)) {
+    const id = Number(q(`SELECT id FROM ${TABLES[catalog]} WHERE slug = '${OLD}'`)[0]?.id) || 0;
+    const res = await api('PATCH', `/catalogs/rows?catalog=${catalog}&id=${id}`, { slug: NEW });
+    check(`renaming a referenced ${catalog} slug succeeds`, id > 0 && res.status === 200 && res.body.ok === true,
+      JSON.stringify({ status: res.status, body: res.body }).slice(0, 300));
+    const own = q(`SELECT slug FROM ${TABLES[catalog]} WHERE slug IN ${both}`).map((r) => r.slug);
+    check(`and the ${catalog} row holds the new slug`, JSON.stringify(own) === JSON.stringify([NEW]), JSON.stringify(own));
+    for (const [table, column, kind] of refs) {
+      const held = q(`SELECT ${column} AS slug FROM ${table} WHERE ${column} IN ${both}${kind ? ` AND owner_kind = '${kind}'` : ''}`).map((r) => r.slug);
+      check(`and ${table} followed the ${catalog} rename`, JSON.stringify(held) === JSON.stringify([NEW]), JSON.stringify(held));
+    }
+    check(`and the ${catalog} answer names each table it repointed`,
+      JSON.stringify(res.body.repointed) === JSON.stringify(refs.map(([table]) => ({ table, rows: 1 }))),
+      JSON.stringify(res.body.repointed));
+    if (catalog === 'creatures') {
+      const other = q(`SELECT owner_slug FROM stat_attacks WHERE owner_kind = 'notable_npc' AND owner_slug IN ${both}`);
+      check('and the attack of a notable NPC with the same slug stayed where it was',
+        other.length === 1 && other[0].owner_slug === OLD, JSON.stringify(other));
+    }
+  }
+  const served = (await api('GET', '/codex?section=notables')).body.notables?.find((r) => r.slug === NEW);
+  check('the Codex still serves the renamed notable NPC with its attack',
+    served?.attacks?.[0]?.name === 'Fixture Pistol', JSON.stringify(served?.attacks));
+
+  // A save that does not change the slug repoints nothing and says so.
+  const gearId = Number(q(`SELECT id FROM gear WHERE slug IN ${both}`)[0]?.id) || 0;
+  const same = await api('PATCH', `/catalogs/rows?catalog=gear&id=${gearId}`, { cost: 5 });
+  check('and an edit that leaves the slug alone repoints nothing',
+    same.status === 200 && JSON.stringify(same.body.repointed) === '[]', JSON.stringify(same.body));
+
+  const cleaned = exec('slug-rename-cleanup.sql', [
+    ...Object.values(REFS).flat().filter(([table]) => table !== 'gear')
+      .map(([table, column]) => `DELETE FROM ${table} WHERE ${column} IN ${both}`),
+    `DELETE FROM catalog_redirects WHERE from_key IN ${both}`,
+    ...Object.values(TABLES).map((t) => `DELETE FROM ${t} WHERE slug IN ${both}`),
+  ]);
+  check('the slug rename fixture is removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
 // ── a skill or psionics merge keeps the loser's per-game numbers ─────────────
 // skill_system_bases and psionic_system_costs are keyed on the catalog NAME with
 // ON DELETE CASCADE, so the merge's DELETE took the losing row's per-game rows
