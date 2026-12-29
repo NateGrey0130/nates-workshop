@@ -2254,7 +2254,9 @@ section('Class prompt covers the schema');
     join(repoRoot, 'scripts', 'extraction-prompt.mjs'), 'utf8');
   for (const key of ['variants', 'bonuses', 'attribute_dice', 'equipment_starting',
                      'level_progression', 'psionics', 'magic', 'special_abilities']) {
-    check(`the prompt documents \`${key}\``, prompt.includes(key));
+    // The key's own bullet, not any mention: most of these are named again in
+    // another key's rules, which is not where the model is told what to return.
+    check(`the prompt documents \`${key}\``, new RegExp(`^- ${key}:`, 'm').test(prompt));
   }
   // The two rules a variant is easy to get wrong on.
   check('the prompt says what a variant may override', /may override ONLY/.test(prompt));
@@ -3382,7 +3384,7 @@ section('Alignments');
   // stat block went missing when `variants` shipped undocumented.
   check('the class import prompt documents starting_money', (() => {
     const src = readFileSync(join(appDir, '..', '..', 'scripts', 'extraction-prompt.mjs'), 'utf8');
-    return src.includes('starting_money');
+    return /^- starting_money:/m.test(src);   // its bullet; `variants` names it too
   })());
   check('the hand-authoring templates show starting_money', (() => {
     const src = readFileSync(join(appDir, 'js', 'class-template.js'), 'utf8');
@@ -8504,11 +8506,19 @@ section('Backend class extractor');
     artBytes !== null && artBytes > 14 && artBytes < 744, String(artBytes));
 
   // The guard has to REFUSE by default. A version that warned and carried on
-  // would read the same in a diff and catch nothing.
+  // would read the same in a diff and catch nothing. So this reads the guarded
+  // block itself, and wants the exit as its LAST statement at the block's own
+  // indent: the `if (!pages.length)` exit above it covers only an all-art range.
+  const refusal = src.match(/^if \(artPages\.length && !allowShort\) \{\r?\n([\s\S]*?)^\}/m)?.[1] ?? '';
   check('a short page stops the run rather than warning',
-    src.includes('REFUSING') && src.includes('process.exit(1)'));
+    refusal.includes('REFUSING')
+      && /^  process\.exit\(1\);\s*$(?![\s\S])/m.test(refusal)
+      && !/process\.exit\((?!1\))/.test(refusal));
+  // The flag is read, and the page loop obeys it. The messages that name
+  // --allow-short are not the hatch.
   check('and there is an explicit escape hatch for the rare real case',
-    src.includes('--allow-short'));
+    /^const allowShort = has\('allow-short'\);/m.test(src)
+      && /^\s*if \(!allowShort\) continue;/m.test(src));
 
   // execFileSync with shell:true does not quote the arguments it joins - the
   // SQL loses its spaces and wrangler reports twenty unknown arguments. This
@@ -8519,9 +8529,11 @@ section('Backend class extractor');
     src.includes('d1Query') && !/from 'node:child_process'/.test(src));
 
   // A truncated reply that parses is worse than an error, because it gets
-  // reviewed as though it were a whole class.
+  // reviewed as though it were a whole class. `die(` has to be the statement
+  // the condition guards, and `die` has to exit.
   check('a max_tokens stop is treated as a failure, not a result',
-    src.includes('max_tokens') && src.includes('only partly read'));
+    /^if \(payload\.stop_reason === 'max_tokens'\) \{\s*die\(`[^`]*only partly read/m.test(src)
+      && /^const die = .*process\.exit\(1\);/m.test(src));
 
   // F7 shipped metering so the cost of a book is a query rather than an
   // estimate. Moving extraction off the metered route would quietly undo it.
