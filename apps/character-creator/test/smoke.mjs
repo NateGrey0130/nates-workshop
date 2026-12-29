@@ -637,6 +637,7 @@ import { run as planBoardChecks } from './checks/plan-board-status.mjs';
 import { run as planTickChecks } from './checks/plan-tick-verdict.mjs';
 import { run as opsDisplayChecks } from './checks/ops-display.mjs';
 import { run as prLandedChecks } from './checks/pr-landed-verdict.mjs';
+import { run as harnessSkipChecks } from './checks/harness-skips.mjs';
 import { run as sourcebookChecks } from './checks/sourcebooks-list.mjs';
 import { run as catalogEditorChecks } from './checks/catalog-editor.mjs';
 import { run as catalogDuplicateChecks } from './checks/catalog-duplicates.mjs';
@@ -8984,6 +8985,7 @@ planBoardChecks();
 planTickChecks();
 await opsDisplayChecks();
 prLandedChecks();
+harnessSkipChecks();
 sourcebookChecks();
 
 // slow one - it shells out to wrangler.
