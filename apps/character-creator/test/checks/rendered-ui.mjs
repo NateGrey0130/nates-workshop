@@ -509,11 +509,27 @@ export async function run() {
       marked.length >= 3, `${marked.length} marked — a gear row still leaves an editing control at the table`);
     // Armour takes damage at the table, so its stats stay editable and only the
     // destructive control is upkeep. Checked because the obvious sweep would
-    // have marked the whole box.
+    // have marked the whole box. The slot is RENDERED: its template writes
+    // `data-key="${k}"`, so no search of the source can see one stat's input.
+    // Every marked tag is read, because a marked wrapper hides the stats too.
+    const slotParts = [
+      functionBody(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), 'function escHtml('),
+      functionBody(src, 'function armorSlotHtml('),
+    ];
+    const slotConsts = ['ARMOR_KEYS', 'ARMOR_LABELS']
+      .map((n) => (new RegExp(`^const ${n} = [^;]*;`, 'm').exec(src) || [null])[0]);
+    const slotReady = [...slotParts, ...slotConsts].every(Boolean);
+    check('the armour slot can be rendered', slotReady,
+      'armorSlotHtml, escHtml or an ARMOR_ constant moved - the next check has nothing to read');
+    const slotTags = slotReady
+      ? new Function([...slotConsts, ...slotParts.map((b) => b + '\n}')].join('\n') + '\nreturn armorSlotHtml;')()(
+        { name: 'Plate', ar: 14, mdc_current: 40, mdc_max: 50 }, 0, true).match(/<[a-z][^>]*>/g) || []
+      : [];
+    const slotMarked = slotTags.filter((t) => /\bclass="(?:[^"]*\s)?upkeep(?:\s[^"]*)?"/.test(t));
     check('but armour keeps the stats a hit changes',
-      /data-armor-remove="\$\{i\}"/.test(src.slice(src.indexOf('function armorSlotHtml')))
-      && !/data-key="mdc_current"[^>]*upkeep/.test(src),
-      'the armour stats went with the remove button');
+      slotTags.some((t) => t.startsWith('<input') && t.includes('data-key="mdc_current"'))
+      && slotMarked.length === 1 && /^<button\b[^>]*\bdata-armor-remove="0"/.test(slotMarked[0]),
+      `only the remove button may be marked upkeep; marked: ${slotMarked.join(' ') || 'nothing'}`);
     check('and the player is told where the editing went',
       /class="muted small play-only"/.test(src)
       && /^body\.play-mode \.play-only \{ display: block; \}/m.test(css),
@@ -614,9 +630,17 @@ export async function run() {
     check('and so does the name that opens an item',
       /^body\.play-mode \.power-toggle \{ min-height: 44px; display: inline-flex;/m.test(css),
       'the control that opens a spell is 17px tall again');
-    check('but the SHEET keeps its density',
-      !/^\.mini-in \{[^}]*min-height: 44px/m.test(css),
-      'the 44px went global and the sheet grew by a column');
+    // Read by selector, not by the text a rule opens with: the base rule is
+    // `.mini-in, .mc-mini {`, so a search for `.mini-in {` found no rule at all.
+    const sheetInputs = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/^([^\s@{}][^{}]*)\{([^{}]*)\}/gm)]
+      .map((m) => ({ on: m[1].split(',').map((s) => s.trim())
+        .filter((s) => /\.mini-in(?![\w-])/.test(s) && !s.startsWith('body.play-mode')), body: m[2] }))
+      .filter((r) => r.on.length);
+    check('the sheet input has a base rule to read', sheetInputs.some((r) => r.on.includes('.mini-in')),
+      'no top-level rule names .mini-in - the next check has nothing to read');
+    const tallInputs = sheetInputs.filter((r) => /(?:^|[;\s])min-height:\s*44px/.test(r.body));
+    check('but the SHEET keeps its density', tallInputs.length === 0,
+      `the 44px went global and the sheet grew by a column: ${tallInputs.map((r) => r.on.join(', ')).join('; ')}`);
 
     // ── UI-AUDIT F58: the pool strip on paper (2026-09-20) ──
     //
