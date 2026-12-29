@@ -16,6 +16,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { section, check, skip, skipTotals, filtered, summary } from '../../../shared/test/harness.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -665,7 +666,12 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
     && (await call('GET', { who: 'full@x.org', query: `?id=${id}` })).status === 404);
 
   // The sheet itself.
-  check('a snapshot is plain JSON: it survives the round trip unchanged', JSON.stringify(JSON.parse(JSON.stringify(snap))) === JSON.stringify(snap));
+  // Compared as values: stringifying both sides hides exactly what JSON drops.
+  const survivesJson = (v) => isDeepStrictEqual(JSON.parse(JSON.stringify(v)), v);
+  const lossy = { NaN: { a: NaN }, 'a Map': { a: new Map([[1, 2]]) }, undefined: { a: undefined } };
+  const passed = Object.keys(lossy).filter((k) => survivesJson(lossy[k]));
+  check('the round-trip comparison refuses NaN, a Map and undefined', passed.length === 0, `accepted ${passed.join(', ')}`);
+  check('a snapshot is plain JSON: it survives the round trip unchanged', survivesJson(snap));
   const html = sheetMod.renderSheet({ name: '<img src=x onerror=alert(1)>', snapshot: snap, sheet: { identity: '"><script>x</script>' } });
   check('the sheet escapes the hero\'s name and everything written on it',
     !/<img|<script/.test(html) && html.includes('&lt;img') && html.includes('&quot;&gt;&lt;script'));
@@ -4754,9 +4760,13 @@ section('Gear: the Players\' Book tables are whole, and every rank cell is a ran
   const gear = makeGear(eq, ranks);
   // Row counts as printed, read off the two blind transcriptions (which agreed).
   const PRINTED = { shooting: 37, melee: 11, ammunition: 35, missiles: 3, other: 34, vehicles: 81 };
-  for (const t of gear.tables) {
-    check(`${t.name}: ${PRINTED[t.id]} rows, as printed`, t.rows.length === PRINTED[t.id], String(t.rows.length));
-    check(`${t.name}: every row has a name`, t.rows.every((r) => typeof r[t.columns[0]] === 'string' && r[t.columns[0]].trim()));
+  // Walked from PRINTED, not from what makeGear returned, so a lost table fails.
+  check('the Gear tables are the printed six, and no other',
+    gear.tables.map((t) => t.id).sort().join() === Object.keys(PRINTED).sort().join(), gear.tables.map((t) => t.id).join());
+  for (const [id, count] of Object.entries(PRINTED)) {
+    const t = gear.tables.find((x) => x.id === id);
+    check(`${t?.name ?? id}: ${count} rows, as printed`, t?.rows.length === count, t ? String(t.rows.length) : 'no such table');
+    check(`${t?.name ?? id}: every row has a name`, !!t && t.rows.every((r) => typeof r[t.columns[0]] === 'string' && r[t.columns[0]].trim()));
   }
   check('the vehicle damage list has its 11 lines', eq.vehicle_damage.rows.length === 11);
   // Which columns hold ranks: a cell there is a ladder abbreviation, a
@@ -4961,7 +4971,8 @@ section('The power browser finds Powers by code, name, word and class');
   const flight = codes(b.search({ query: 'flight' }));
   check('a word finds Powers whose name has it before those whose summary has it',
     flight[0] === 'T21' && flight.length > 1, flight.slice(0, 5).join());
-  check('every word must match', b.search({ query: 'force field vampirism' }).every((p) => /force field/i.test(p.name + p.summary)));
+  const bothWords = b.search({ query: 'force field vampirism' });
+  check('every word must match', bothWords.length > 0 && bothWords.every((p) => /force field/i.test(p.name + p.summary)), String(bothWords.length));
   check('a class narrows to that class', b.search({ cls: 'D' }).length === 17 && b.search({ cls: 'D' }).every((p) => p.class === 'D'));
   check('and a code outside the chosen class finds nothing', b.search({ query: 'MG10', cls: 'D' }).every((p) => p.class === 'D'));
   check('the two-slot filter keeps only doubles', b.search({ doubleOnly: true }).length > 0
@@ -5061,7 +5072,7 @@ section('The codex: every section loads, searches, filters and keeps its address
       links.filter((x) => !codex.byId.powers.byKey.has(x.code)).map((x) => x.code).join());
     const cards = linked.filter((x) => x.section !== 'powers');
     check(`Notable NPCs: every other link (${cards.length}, team to member and back) opens a Notable NPCs card`,
-      cards.every((x) => x.section === 'npcs' && npcs.byKey.has(x.code)), cards.filter((x) => !npcs.byKey.has(x.code)).map((x) => x.code).join());
+      cards.length > 0 && cards.every((x) => x.section === 'npcs' && npcs.byKey.has(x.code)), cards.filter((x) => !npcs.byKey.has(x.code)).map((x) => x.code).join());
     // a version with no text rows (a chart-only hero) asks for none
     check('Notable NPCs: every card asks for its own entries\' text, one per version that has any and per cross-reference',
       npcs.rows.every((r) => npcs.bookText(r).length === r.versions.filter((v) => v.text.length).length + r.appearances.length
