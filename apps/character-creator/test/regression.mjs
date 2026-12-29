@@ -5636,12 +5636,14 @@ check('and none of them with ?mine=1',
     legit.status === 201, JSON.stringify(legit.body).slice(0, 250));
 
   // The description of a power the character HOLDS rides with the character,
-  // so the sheet can open it in place with no second request at a table. The
-  // catalog seed carries no description text, so this writes one through the
-  // admin route rather than hoping a seeded row has some — which also proves
-  // the join is live rather than a snapshot taken when the character was made.
+  // so the sheet can open it in place with no second request at a table. Data
+  // scripts write descriptions for some spells and not others, so which held
+  // spell has text is the catalog's business and changes with it. This sets
+  // both cases through the admin route instead: text on the first held spell,
+  // none on the second. Writing them after the character was made also proves
+  // the join is live rather than a snapshot taken at creation.
   if (legit.status === 201) {
-    const held = inCap.slice(0, Math.min(2, starting))[0];
+    const [held, bare] = inCap.slice(0, Math.min(2, starting));
     const before = await api('GET', `/characters/${legit.body.id}`);
     check('a character carries a power_descriptions map',
       before.status === 200 && before.body.power_descriptions
@@ -5655,6 +5657,17 @@ check('and none of them with ?mine=1',
       const wrote = await api('PATCH', `/catalogs/rows?catalog=spells&id=${row?.id}`, { description: text });
       check('a spell can be given description text', wrote.status === 200, wrote.body);
 
+      // The second held spell is left with no text on purpose: without one, no
+      // held power is certain to lack text and the absence check cannot fail.
+      const bareId = (rows.body.rows || []).find((r) => r.name === bare?.name)?.id;
+      const blanked = await api('PATCH', `/catalogs/rows?catalog=spells&id=${bareId}`, { description: '' });
+      const reread = await api('GET', '/catalogs/rows?catalog=spells');
+      const bareRow = (reread.body.rows || []).find((r) => r.id === bareId);
+      check('a second held spell is left with no description text',
+        blanked.status === 200 && !!bareRow && !bareRow.description
+        && (before.body.character?.powers || []).some((p) => p.name === bare.name),
+        `${bare?.name}: ${JSON.stringify(blanked.body)}`);
+
       const after = await api('GET', `/characters/${legit.body.id}`);
       check('and a character holding that spell is sent the text',
         after.body.power_descriptions?.[held.name.toLowerCase()] === text,
@@ -5667,6 +5680,11 @@ check('and none of them with ?mine=1',
       check('and a power with no text is absent rather than empty',
         !Object.values(after.body.power_descriptions || {}).some((v) => !v),
         JSON.stringify(after.body.power_descriptions || {}).slice(0, 200));
+      const map = after.body.power_descriptions || {};
+      check('the held spell with no text has no key, beside the one that has text',
+        !!bare && !Object.hasOwn(map, bare.name.toLowerCase())
+        && map[held.name.toLowerCase()] === text,
+        `${bare?.name}: ${JSON.stringify(map).slice(0, 200)}`);
     }
   }
 
