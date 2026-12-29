@@ -563,6 +563,11 @@ check('and the forty totems, their JSON decoded',
     const someVessel = (vessels.body.rows || [])[0];
     const gearRows = await api('GET', '/catalogs/rows?catalog=gear');
     const someGear = (gearRows.body.rows || [])[0];
+    // Its own check, because the five below sit inside the `if` and an empty
+    // list would skip them all with the suite still green.
+    check('there is a vessel and a gear row to point at', !!someVessel && !!someGear,
+      `vessels: ${vessels.status}, ${vessels.body.rows?.length} rows; `
+        + `gear: ${gearRows.status}, ${gearRows.body.rows?.length} rows`);
     if (someVessel && someGear) {
       const point = await api('PATCH', `/catalogs/rows?catalog=gear&id=${someGear.id}`,
         { vehicle_slug: someVessel.slug });
@@ -7020,9 +7025,20 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     const r = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json',
       '--command', `"${sql}"`]);
     const out = r.stdout || '';
-    const i = out.indexOf('[');
-    if (i < 0) return [];
-    try { return (JSON.parse(out.slice(i))[0] || {}).results || []; } catch { return []; }
+    let rows = null;
+    for (let at = out.indexOf('['); at >= 0 && !rows; at = out.indexOf('[', at + 1)) {
+      try {
+        const results = JSON.parse(out.slice(at))?.[0]?.results;
+        if (Array.isArray(results)) rows = results;
+      } catch { /* a bracket in wrangler's own text: try the next one */ }
+    }
+    // A QUERY THAT FAILED IS NOT A QUERY THAT FOUND NOTHING. Both checks below
+    // pass on an empty list, so a wrong table name, a locked database or a
+    // truncated answer used to read as "no offenders". The SQL is in the label
+    // because check() cuts a detail at 260 characters.
+    check(`the redirect guard's query was answered: ${sql}`, r.status === 0 && rows !== null,
+      `exit ${r.status}: ${(out.trim() || cleanErr(r.stderr)).slice(0, 200)}`);
+    return rows || [];
   };
 
   // catalog key -> [table, unique column], mirroring js/catalog-fields.js.
@@ -7066,6 +7082,10 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // skipped IN SILENCE, and a check that can stop covering something without
   // saying so is the shape regression.yml's own header refuses. Fail loudly.
   const used = q('SELECT DISTINCT catalog FROM catalog_redirects').map((r) => r.catalog);
+  // This database is built from the repo, whose data scripts file redirects, so
+  // it is never legitimately empty here.
+  check('the redirect table names at least one catalog', used.length > 0,
+    'catalog_redirects came back empty, so the two checks below compare nothing');
   const unmapped = used.filter((c) => !CATALOGS[c]);
   check('every catalog the redirect table uses is one this check knows',
     unmapped.length === 0, unmapped.join(', '));
