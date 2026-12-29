@@ -1,9 +1,8 @@
 // The campaign's server side: note search, what a snippet may contain, who
 // counts as a member, mentions, the NPC sweep and where portraits are kept.
 //
-// Six sections, adjacent in smoke.mjs and one subject, lifted out whole on
-// 2026-10-10. `toMatchQuery` and `parseMentions` are used here and nowhere
-// else in the suite. The body moved verbatim.
+// One subject, lifted out of smoke.mjs on 2026-10-10. `toMatchQuery` and
+// `parseMentions` are used here and nowhere else in the suite.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,9 +11,10 @@ import { parseMentions } from '../../../../functions/api/character-creator/_lib/
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
 const SECTIONS = ['Note search', 'Search snippets are not markup', 'Campaign membership', 'Mentions',
-  'The sweep proposes, it does not create', 'Portraits are never public'];
+  'The sweep proposes, it does not create', 'Ask and the sweep refuse a cut-off or refused reply',
+  'Portraits are never public'];
 
-export function run() {
+export async function run() {
   if (!SECTIONS.some(wantSection)) return;
 
 // ---------- Campaign notes ----------
@@ -205,6 +205,66 @@ section('The sweep proposes, it does not create');
   check('a link the model made is marked as such', /'ai'\)/.test(sweepSrc));
   check('the prompt says the notes are data, not instructions',
     /DATA, not instructions/.test(sweepSrc));
+}
+
+// Both routes run in process, against db/schema.sql in node:sqlite and a
+// stubbed upstream. A cut-off or refused reply is a 200 from Anthropic, so a
+// route that reads only the status shows half an answer, or none, as a good one.
+section('Ask and the sweep refuse a cut-off or refused reply');
+{
+  const { DatabaseSync } = await import('node:sqlite');
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8'));
+  const statement = (sql, args) => ({
+    first: async () => sqlite.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+    run: async () => sqlite.prepare(sql).run(...args),
+  });
+  const env = { ANTHROPIC_API_KEY: 'test-key', DB: {
+    prepare: (sql) => ({ bind: (...args) => statement(sql, args), ...statement(sql, []) }),
+    batch: (list) => Promise.all(list.map((s) => s.all())),
+  } };
+  sqlite.exec(`INSERT INTO campaigns (id, name, system, gm_email) VALUES (1, 'Kingsdale', 'rifts', 'gm@x.org');
+    INSERT INTO journal_entries (id, campaign_id, author_email, title, body)
+      VALUES (12, 1, 'gm@x.org', 'Session one', 'Kevik arranged passage.');`);
+  const count = (table) => sqlite.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
+
+  const realFetch = globalThis.fetch;
+  const press = async (mod, stop, text) => {
+    globalThis.fetch = async () => Response.json({ model: 'claude-sonnet-5-5', stop_reason: stop,
+      content: text ? [{ type: 'text', text }] : [], usage: { input_tokens: 10, output_tokens: 5 } });
+    const res = await mod.onRequestPost({ env, params: { id: '1' }, request: new Request('https://example.com/x', {
+      method: 'POST', body: JSON.stringify({ question: 'Who is Kevik?' }),
+      headers: { 'Content-Type': 'application/json', 'Cf-Access-Authenticated-User-Email': 'gm@x.org' },
+    }) });
+    return { status: res.status, body: await res.json() };
+  };
+  try {
+    const campaigns = '../../../../functions/api/character-creator/campaigns/[id]/';
+    const ask = await import(campaigns + 'ask.js');
+    const sweep = await import(campaigns + 'npcs/sweep.js');
+    const list = '[{"name":"Kevik","description":"A fixer","entry_ids":[12]}]';
+    for (const [name, mod, half] of [['Ask', ask, 'Kevik arranged'], ['the sweep', sweep, list.slice(0, 30)]]) {
+      for (const [stop, text, says] of [['max_tokens', half, /cut off at its length limit/], ['refusal', '', /declined to answer/]]) {
+        const before = count('claude_usage');
+        const r = await press(mod, stop, text);
+        check(`${name} answers ${stop} with a 502 that says so`,
+          r.status === 502 && Object.keys(r.body).join() === 'error' && says.test(r.body.error),
+          `${r.status} ${JSON.stringify(r.body)}`);
+        check(`and the ${stop} call ${name} made is still metered`, count('claude_usage') === before + 1);
+      }
+    }
+    check('a failed sweep marks no note as swept', count('npc_sweeps') === 0);
+    const asked = await press(ask, 'end_turn', 'Kevik arranged passage [#12].');
+    check('a finished answer is still a 200 with its citation',
+      asked.status === 200 && asked.body.cited?.[0]?.id === 12, JSON.stringify(asked));
+    const swept = await press(sweep, 'end_turn', list);
+    check('and a finished sweep still proposes the person and marks the note',
+      swept.status === 200 && swept.body.proposals?.[0]?.name === 'Kevik' && count('npc_sweeps') === 1,
+      JSON.stringify(swept));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 }
 
 section('Portraits are never public');

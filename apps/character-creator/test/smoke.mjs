@@ -8262,7 +8262,7 @@ variants:
 // stops being true. Both of these had already drifted — the JSON-column count
 // missed `attribute_bonuses` from migration 016, and a set of page-script line
 // counts was out by 20%. Pin the ones that are cheap to pin.
-campaignServerChecks();
+await campaignServerChecks();
 
 // ---------- The live level-up grants powers ----------
 // buildProposal reported spell and psionic grants and only the wizard acted on
