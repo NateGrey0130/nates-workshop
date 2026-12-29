@@ -83,7 +83,7 @@ export function validateClaudeRequest(body) {
 // checked (`tools`, `thinking`, `metadata`, ...) never reaches Anthropic on the
 // shared key. Server callers do not pass through here: they build their own
 // request and may send `thinking` deliberately.
-const PROXY_FIELDS =['model', 'max_tokens', 'system', 'messages', 'output_config'];
+const PROXY_FIELDS = ['model', 'max_tokens', 'system', 'messages', 'output_config', 'stream'];
 const OUTPUT_EFFORTS = ['low', 'medium', 'high'];
 
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -116,6 +116,7 @@ export function validateProxyRequest(body) {
   if (body.max_tokens !== undefined && (!Number.isInteger(body.max_tokens) || body.max_tokens < 1)) {
     return 'max_tokens must be a positive integer';
   }
+  if (body.stream !== undefined && typeof body.stream !== 'boolean') return 'stream must be true or false';
   if (body.output_config !== undefined) {
     const err = checkOutputConfig(body.output_config);
     if (err) return err;
@@ -162,6 +163,11 @@ const CALL_TIMEOUT_MS = 90 * 1000;      // both attempts and the wait between th
 const RETRY_AFTER_SLOW_MS = 10 * 1000;  // a first attempt longer than this is final
 const MAX_RETRY_WAIT_MS = 5 * 1000;
 const DEFAULT_RETRY_WAIT_MS = 1000;     // when the reply names no wait
+// A streamed call has no limit on the whole: CALL_TIMEOUT_MS covers only the
+// wait for it to begin, and this the silence between two reads. The API's
+// `ping` events can be 30 seconds apart (read 2026-12-29):
+// https://platform.claude.com/docs/en/build-with-claude/structured-outputs#streaming-structured-outputs
+const STREAM_IDLE_MS = 90 * 1000;
 
 /**
  * How long to wait before trying a failed reply again, in ms, or null when it
@@ -191,6 +197,91 @@ function retryWait(res, text) {
 const noReply = (status, type, message) => ({
   status, text: JSON.stringify({ type: 'error', error: { type, message } }), failure: null,
 });
+const timedOut = () => noReply(504, 'timeout_error', 'Claude took too long to answer. Try again.');
+const brokenOff = () => noReply(502, 'api_error', 'The connection to Claude failed before a whole reply arrived. Try again.');
+
+/**
+ * Reads `model` and `usage` out of an event stream as its bytes go past, for
+ * the usage row. `message_start` carries both; the counts in a `message_delta`
+ * are cumulative, so a later one replaces an earlier (read 2026-12-29):
+ * https://platform.claude.com/docs/en/build-with-claude/streaming#event-types
+ * A line it cannot read is skipped: metering must not break the stream.
+ */
+function streamMeter() {
+  const decoder = new TextDecoder();
+  const seen = {};
+  let rest = '';
+  return {
+    seen,
+    feed(chunk) {
+      const lines = (rest + decoder.decode(chunk, { stream: true })).split('\n');
+      rest = lines.pop();
+      for (const line of lines) {
+        // Only the two events that count are parsed; the text deltas are most
+        // of the stream, and CPU time is what a Function is short of.
+        if (!line.startsWith('data:') || !line.includes('"message_')) continue;
+        try {
+          const event = JSON.parse(line.slice(5));
+          if (event.type === 'message_start') {
+            seen.model = event.message?.model;
+            seen.usage = { ...event.message?.usage };
+          } else if (event.type === 'message_delta') {
+            seen.usage = { ...seen.usage, ...event.usage };
+          }
+        } catch { /* see above */ }
+      }
+    },
+  };
+}
+
+/**
+ * Passes a reply that has begun on, byte for byte. Returns { stream, finished }.
+ * `finished` resolves once, never rejects, and is what recordUsage takes: the
+ * tokens the events gave, with 200, or 502 or 504 when the stream broke off or
+ * went quiet. Those two end in an `error` event like Anthropic's own, because
+ * the 200 has already been sent. A reader that goes away ends the upstream call.
+ */
+function passStream(body, abort, idleMs) {
+  const reader = body.getReader();
+  const meter = streamMeter();
+  let over = false;
+  let settle;
+  const finished = new Promise((resolve) => { settle = resolve; });
+  const end = (status) => {
+    over = true;
+    settle({ status, text: JSON.stringify(meter.seen) });
+  };
+  const stream = new ReadableStream({
+    async pull(controller) {
+      const timer = setTimeout(() => abort.abort(), idleMs);
+      try {
+        const { done, value } = await reader.read();
+        if (over) return;
+        if (done) {
+          end(200);
+          controller.close();
+          return;
+        }
+        meter.feed(value);
+        controller.enqueue(value);
+      } catch {
+        if (over) return;
+        const failed = abort.signal.aborted ? timedOut() : brokenOff();
+        end(failed.status);
+        // The blank line first ends an event the break cut in half.
+        controller.enqueue(new TextEncoder().encode(`\n\nevent: error\ndata: ${failed.text}\n\n`));
+        controller.close();
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    cancel() {
+      end(200);
+      abort.abort();
+    },
+  });
+  return { stream, finished };
+}
 
 /**
  * Calls the Anthropic Messages API. Assumes the body already passed
@@ -208,11 +299,17 @@ const noReply = (status, type, message) => ({
  * with no whole reply is a 502, and one the timer ended is a 504, each with an
  * error body like Anthropic's.
  *
- * `options` is for tests: the limit on the whole call, the wait and the clock.
+ * With `stream: true` in the body, a call that begins returns
+ * { status, stream, finished, failure: null } instead, as soon as it begins and
+ * with no `text`: see passStream. It is past being retried, and how it ended is
+ * for whoever reads the events. One that does not begin is returned as above.
+ *
+ * `options` is for tests: the limits, the wait and the clock.
  */
 export async function callAnthropic(body, env, options = {}) {
   const {
     timeoutMs = CALL_TIMEOUT_MS,
+    idleMs = STREAM_IDLE_MS,
     sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
     now = Date.now,
   } = options;
@@ -232,16 +329,19 @@ export async function callAnthropic(body, env, options = {}) {
     let res;
     try {
       res = await fetch('https://api.anthropic.com/v1/messages', init);
+      if (payload.stream === true && res.ok) {
+        return { result: { status: res.status, failure: null, ...passStream(res.body, abort, idleMs) }, wait: null };
+      }
       const text = await res.text();
       return { result: { status: res.status, text, failure: stopFailure(text) }, wait: retryWait(res, text) };
     } catch {
       if (abort.signal.aborted) {
-        return { result: noReply(504, 'timeout_error', 'Claude took too long to answer. Try again.'), wait: null };
+        return { result: timedOut(), wait: null };
       }
       // Tried again only when nothing had arrived: a reply that broke off
       // part-way was already being written, and paid for.
       return {
-        result: noReply(502, 'api_error', 'The connection to Claude failed before a whole reply arrived. Try again.'),
+        result: brokenOff(),
         wait: res ? null : DEFAULT_RETRY_WAIT_MS,
       };
     }
@@ -340,7 +440,8 @@ export async function refuseOverCallLimit(env, email) {
  *
  * `upstream` is callAnthropic's { status, text }; usage and model are read
  * from the response body when it parses (an error body has neither, and the
- * row still records the attempt).
+ * row still records the attempt). For a streamed call it is what `finished`
+ * resolves to, so the row lands when the stream ends.
  */
 export async function recordUsage(env, { email, endpoint, model, upstream }) {
   try {

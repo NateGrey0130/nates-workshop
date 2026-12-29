@@ -235,7 +235,8 @@ GET /accounts/{account_id}/pages/projects/nates-workshop
 endpoint, model, tokens, upstream status), fail-open. The endpoints are `proxy`,
 `campaign-ask`, `msh-campaign-ask`, `cc-npc-sweep` and `cc-extract-class`. The
 last is written by `scripts/extract-class.mjs` from a workstation. A failed extraction
-is recorded too, because the tokens were spent. The check pins the sentence
+is recorded too, because the tokens were spent. A streamed `proxy` call
+(`stream: true`) writes its row when the stream ends. The check pins the sentence
 and two names, not the list: `grep -rho "endpoint: '[a-z0-9-]*'" functions workers`
 is the list.
 
