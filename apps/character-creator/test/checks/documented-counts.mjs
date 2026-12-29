@@ -180,6 +180,41 @@ export function run() {
         `${raw.join(', ')} - name node scripts/d1-apply.mjs instead (${pages.length} pages read)`);
     }
 
+    // Two statements about the whole repo that outlived what they described: one
+    // D1 for every app (there are three, one per group), and a merge that nothing
+    // gates. The recipe is held to the schema files on disk, so a fourth
+    // database's schema fails here until a new environment is told to build it.
+    {
+      const paras = operations.split(/\r?\n\s*\r?\n/).map((p) => p.replace(/\s+/g, ' '));
+      const oneD1 = paras.filter((p) => /shares one D1/i.test(p));
+      check('operations.md does not say every app shares one D1',
+        oneD1.length === 0, oneD1.map((p) => p.slice(0, 90)).join(' | '));
+
+      const from = operations.split(/^### Standing up a new environment\r?$/m)[1] ?? '';
+      const recipe = from.split(/^#{1,6} /m)[0].match(/```bash\r?\n([\s\S]*?)```/)?.[1] ?? '';
+      const commands = recipe.split(/\r?\n/).map((l) => l.trim().split(/\s+/).join(' '));
+      // db/schema.sql is the default database; schema-<group>.sql needs --db <group>.
+      const wanted = readdirSync(join(repoRoot, 'db'))
+        .filter((f) => /^schema(?:-[a-z]+)?\.sql$/.test(f))
+        .map((f) => {
+          const group = f.match(/^schema-([a-z]+)\.sql$/)?.[1];
+          return `node scripts/d1-apply.mjs --remote ${group ? `--db ${group} ` : ''}db/${f}`;
+        });
+      const absent = wanted.filter((w) => !commands.includes(w));
+      check('the new-environment recipe applies every db/schema*.sql to its own database',
+        wanted.length > 0 && absent.length === 0,
+        `not in the fenced recipe: ${absent.join('; ')} (${wanted.length} schema files on disk)`);
+
+      const ungated = paras.filter((p) => /nothing gates the merge/i.test(p));
+      check('operations.md does not say nothing gates the merge',
+        ungated.length === 0, ungated.map((p) => p.slice(0, 90)).join(' | '));
+      // The names ruleset 22209348 requires. CI has no credentials to ask it.
+      const deploys = paras.find((p) => /^Merging to `main` is the deploy/.test(p)) ?? '';
+      const unsaid = ['smoke', 'menus', 'regression'].filter((c) => !deploys.includes('`' + c + '`'));
+      check('and the paragraph on merging names the three required checks',
+        unsaid.length === 0, deploys ? `not named: ${unsaid.join(', ')}` : 'no paragraph opens "Merging to `main` is the deploy"');
+    }
+
     // Every endpoint must appear in the API surface table, or it is undiscoverable
     // to anyone reading the docs rather than the routing tree.
     const walkFns = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

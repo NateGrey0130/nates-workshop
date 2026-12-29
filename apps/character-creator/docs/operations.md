@@ -207,69 +207,28 @@ work for data nobody has asked to see, and `RETRO-AUDIT` `R7` recommends
 declining that until someone does. This section exists so the next audit finds
 the answer instead of the question.
 
-### One database, and the case for keeping it that way
+### Three databases, one per group of apps
 
-Every app in the monorepo shares one D1, `nates-workshop-media`, bound as `DB`.
-That reads like a thing to fix, so here are the numbers it should be judged
-against — read off production on **26 August 2026**, not estimated.
+`wrangler.jsonc` binds three D1 databases, and `groups.json` says which group
+owns which table:
 
-They are a dated snapshot, and no test pins them: a count read off production
-cannot be checked by a suite that builds its database from nothing, which is
-exactly why the previous set went stale — `media_items` had drifted by more
-than 1,400 rows before anyone noticed, and the figure sat in this table
-looking authoritative the whole time. Re-read them rather than trusting them,
-and date whatever you write down. The counts cover the 34 real tables; they
-exclude `sqlite_sequence` and `_cf_KV`, and the five `journal_fts*` tables,
-whose rows are `journal_entries` counted a second time. Read them in batches
-of five tables — D1 caps a compound SELECT at five terms and answers
-`SQLITE_ERROR 7500` above that.
+| binding | database | whose tables | schema | migrations |
+|---|---|---|---|---|
+| `DB` | `nates-workshop-media` | Palladium's: this app and the apps split from it | `db/schema.sql` | `db/migrations/` |
+| `DB_MARVEL` | `nates-workshop-marvel` | the Marvel app's | `db/schema-marvel.sql` | `db/migrations/marvel/` |
+| `DB_TOOLS` | `nates-workshop-tools` | FilamentForge's and MediaVault's | `db/schema-tools.sql` | `db/migrations/tools/` |
 
-| | |
-|---|---|
-| database size | **4.3 MB** of D1's 10 GB — 0.04% |
-| tables | 41 (incl. FTS internals) |
-| rows, everything | **8,322** |
-| of which `media_items` (MediaVault) | 3,544 |
-| the OFD snapshot (FilamentForge) | 2,208 |
-| the five catalogs together | 1,968 |
-| characters, live | **10** |
-| the largest table this app owns | `gear`, 902 rows |
-
-**The apps already have zero overlap.** `functions/api/media-vault/` and
-`functions/api/filament-forge/` are the only D1 consumers outside
-`functions/api/character-creator/`; each touches only its own tables —
-`media_items`, and the six `ff_` ones — and nothing under `character-creator/`
-reads any of them. There is no join to break. Of 39 migrations, **one** mentions
-`media_items` — `004-items-to-gear.sql`, and only because renaming `items` to
-`gear` had to stay clear of it — and one, `039-filament-forge.sql`, is
-FilamentForge's entirely and touches nothing of anyone else's.
-
-**So a split is possible and is not worth it.** The single risk it removes is one
-app's migration disturbing another, which has never happened and has one file of
-surface area. What it costs is concrete and recurring: a second binding, a second
-entry in `wrangler.jsonc`, and a second target for every one of `d1-apply.mjs`,
-`drift-check.mjs`, `repo-vs-live.mjs`, `q.mjs` and the regression harness — five
-tools that each take one database name today. `schema_migrations` and
-`data_script_runs` would have to be split or duplicated, and the smoke test's
-migration-state checks with them.
-
-**What would change the answer**, so this is a decision rather than a habit:
-
-- a second app growing real tables — which FilamentForge now has: six `ff_`
-  tables, migration `039`. The answer held, because the prefix keeps the
-  namespace disjoint and the new rows are a catalog snapshot plus one user's
-  saved settings. A third app, or any table another app would need to join,
-  should run these numbers again;
-- any app approaching a size where the 10 GB limit or a row-scan matters,
-  which is still orders of magnitude away;
-- any need to give one app a different retention, backup or access posture from
-  the others.
+A group's code reaches only its own binding. `d1-apply.mjs`, `q.mjs` and
+`d1-backup.mjs` go to `DB` unless given `--db marvel` or `--db tools`. Every
+app was in `DB` until 2026-09-25, when the other two groups' tables moved out
+and `085-drop-moved-group-tables.sql` dropped the old copies. The rest of this
+section is about `DB`.
 
 **Nothing is unindexed that matters, and adding indexes would be cargo cult.**
 The five catalogs are read *whole* by `/catalogs` and `/items` — that is
 deliberate, see [Catalog lists are deliberately
 unbounded](known-limitations.md#known-limitations-and-refactor-candidates) — so a full scan is the
-query plan, and 902 rows is the largest scan in the app. Every hot filter that
+query plan. The largest was 902 rows on 26 August 2026. Every hot filter that
 is not a full read is already covered: `characters` by campaign and by player,
 `character_items` by character, `journal_entries` by campaign and by character,
 `play_events` and both pending-pick tables by character, `npcs` by campaign,
@@ -341,13 +300,21 @@ because the class definitions live in D1 rather than in the repo.
 
 ### Standing up a new environment
 
-Verified end to end. What a clean run produces is counted **per book**, below.
+The first three lines build `DB` and are verified end to end. What a clean run
+of them produces is counted **per book**, below. The last two build the Marvel
+and tools databases.
 
 ```bash
 node scripts/d1-apply.mjs --remote db/schema.sql
 node scripts/d1-apply.mjs --remote db/seed-catalogs.sql
 node scripts/d1-apply.mjs --remote apps/character-creator/db/*.sql
+node scripts/d1-apply.mjs --remote --db marvel db/schema-marvel.sql
+node scripts/d1-apply.mjs --remote --db tools db/schema-tools.sql
 ```
+
+Neither of those two has a seed file, so their catalogs start empty:
+`msh_power_text` and `msh_book_text` hold book text that is never in this repo,
+and `scripts/ofd-refresh.mjs` fills `ff_brands` and `ff_filaments`.
 
 The glob is expanded by `d1-apply.mjs` itself, sorted — PowerShell does not
 expand globs for native commands, so the same line works in either shell. It
@@ -880,10 +847,14 @@ scripts has met that bar.
 
 The audit that produced most of them is [`docs/rules-audit.md`](rules-audit.md).
 
-Merging to `main` is the deploy — Pages auto-deploys, no build command, and
-nothing gates the merge. The five smoke suites run on every pull request
-(`.github/workflows/tests.yml`, `REPO-AUDIT.md` G8) and report only: they are
-not a required status check and cannot block a deploy.
+Merging to `main` is the deploy — Pages auto-deploys, with no build command.
+`main` refuses direct pushes, and a merge needs three checks green: `smoke` and
+`menus` (`.github/workflows/tests.yml`) and `regression`
+(`.github/workflows/regression.yml`). The ruleset is the source of truth:
+`gh api repos/NateGrey0130/nates-workshop/rulesets/22209348`. Green does not
+always mean a suite ran: a job skips the suites of a group the change does not
+touch, and its log says so.
+
 Cloudflare Access fronts the whole site with the path left blank, so every route
 including `/api/*` is covered; there is no Access policy-as-code in the repo.
 
