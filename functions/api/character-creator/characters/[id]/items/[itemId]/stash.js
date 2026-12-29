@@ -11,9 +11,15 @@
 //
 // ONE BATCH, for the reason the claim gives: an item that left the sheet
 // without arriving in the stash is destroyed, and one that arrived without
-// leaving is duplicated. Both statements carry the same guard - the row still
-// held, still holding at least `qty` - so two presses at once cannot move the
-// same item twice: the second finds nothing to copy and nothing to change.
+// leaving is duplicated. Both statements carry the same guard, one string, so
+// they move the item together or not at all, and two presses at once cannot
+// move it twice. Which quantity the guard asks for depends on the move:
+//   a split  `qty > ?`  the row must still hold more than is leaving, or there
+//                       is nothing to stay behind. Any larger number will do.
+//   a whole  `qty = ?`  the row must still hold exactly what was read. If it
+//                       rose since, `>=` would send the old number and remove
+//                       the new one, destroying the difference.
+// A row that fails the guard is a 409 and nothing is written.
 //
 // Who may: whoever may write this character (its owner or the G.M.). Owning a
 // character in a campaign is what membership IS (docs/campaign-and-play.md),
@@ -64,25 +70,23 @@ export async function onRequestPost({ request, env, params }) {
   const whole = want === row.qty;
   const name = row.item_name || row.custom_name || 'an item';
 
+  // Bound as (row.id, params.id, want) by both statements.
+  const guard = `id = ? AND character_id = ? AND removed_at IS NULL AND qty ${whole ? '=' : '>'} ?`;
   const results = await env.DB.batch([
     // Copied from the row as it stands at the moment of the write, not from
-    // the read above, under the same guard the second statement uses.
+    // the read above. It comes first: the second statement changes the row.
     env.DB.prepare(
       `INSERT INTO campaign_items (campaign_id, gear_slug, custom_name, qty, notes, journal_entry_id, added_by)
        SELECT ?, gear_slug, custom_name, ?, notes, journal_entry_id, ?
-         FROM character_items WHERE id = ? AND character_id = ? AND removed_at IS NULL AND qty >= ?`
+         FROM character_items WHERE ${guard}`
     ).bind(character.campaign_id, want, email, row.id, params.id, want),
     whole
-      ? env.DB.prepare(
-          `UPDATE character_items SET removed_at = datetime('now')
-            WHERE id = ? AND character_id = ? AND removed_at IS NULL AND qty >= ?`
-        ).bind(row.id, params.id, want)
-      : env.DB.prepare(
-          `UPDATE character_items SET qty = qty - ?
-            WHERE id = ? AND character_id = ? AND removed_at IS NULL AND qty > ?`
-        ).bind(want, row.id, params.id, want),
+      ? env.DB.prepare(`UPDATE character_items SET removed_at = datetime('now') WHERE ${guard}`)
+        .bind(row.id, params.id, want)
+      : env.DB.prepare(`UPDATE character_items SET qty = qty - ? WHERE ${guard}`)
+        .bind(want, row.id, params.id, want),
   ]);
-  if (!results[0].meta?.changes) {
+  if (!results.every((r) => r.meta?.changes)) {
     return json({ error: 'That item changed while you were moving it; nothing was moved' }, 409);
   }
 
