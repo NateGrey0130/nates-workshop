@@ -4598,7 +4598,7 @@ section('No book text is in any tracked file (local only: needs the extraction)'
   const cacheDir = process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh');
   const full = join(cacheDir, 'powers-full.json');
   if (!existsSync(full)) {
-    skip(`skipped: no extraction at ${rel(full) || full}`, 6);
+    skip(`skipped: no extraction at ${rel(full) || full}`, 7);
   } else {
     const N = 10;
     const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) || [];
@@ -4731,20 +4731,33 @@ section('No book text is in any tracked file (local only: needs the extraction)'
       }
     }
     check(`and every page no parser covers, from its OCR (${unparsed.length} pages)`, unparsed.length > 0);
-    const tracked = spawnSync('git', ['ls-files', '-z', '--', 'apps/marvel-heroes', 'functions/api/marvel-heroes',
-      'scripts/msh-extract.py', 'scripts/msh', 'db/migrations/marvel'], { cwd: repoRoot, encoding: 'utf8' })
-      .stdout.split('\0').filter(Boolean);
+    // The five roots, and every other file whose path names the app: a skill, a
+    // rule, a doc, the hub's book list, the schema, The Table's Marvel module.
+    // Derived, so the next such file is read without an edit here.
+    const ROOTS = ['apps/marvel-heroes/', 'functions/api/marvel-heroes/', 'scripts/msh-extract.py', 'scripts/msh/',
+      'db/migrations/marvel/'];
+    const inRoots = (f) => ROOTS.some((r) => f.startsWith(r));
+    const lsFiles = (...flags) => spawnSync('git', ['ls-files', '-z', ...flags],
+      { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter(Boolean);
+    const ours = (f) => inRoots(f) || /marvel|msh/i.test(f);
+    const tracked = lsFiles().filter(ours);
     // Files not yet committed count too: the check has to fire before the commit.
-    const untracked = spawnSync('git', ['ls-files', '-z', '--others', '--exclude-standard', '--', 'apps/marvel-heroes',
-      'functions/api/marvel-heroes', 'scripts'], { cwd: repoRoot, encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
+    // Any new script counts, whatever its name.
+    const untracked = lsFiles('--others', '--exclude-standard').filter((f) => ours(f) || f.startsWith('scripts/'));
     const leaks = [];
+    const outside = [];
     for (const f of new Set([...tracked, ...untracked])) {
       if (!TEXT.has(extname(f)) && extname(f) !== '.py' && extname(f) !== '.sql') continue;
+      if (!inRoots(f) && tracked.includes(f)) outside.push(f);
       const w = words(readFileSync(join(repoRoot, f), 'utf8'));
       for (let i = 0; i + N <= w.length; i++) {
         if (shingles.has(w.slice(i, i + N).join(' '))) { leaks.push(`${f}: "${w.slice(i, i + N).join(' ')}"`); break; }
       }
     }
+    // Seven on 2026-12-29. A floor, so an eighth needs no edit; fewer means a
+    // file was moved or the list stopped reaching it.
+    check(`the tracked Marvel files outside the app's own directories were read too (${outside.length})`,
+      outside.length >= 7, outside.join(' '));
     check(`no file shares ${N} words in a row with the books' text (${shingles.size} runs checked)`,
       leaks.length === 0, leaks.join('; '));
   }
@@ -5824,7 +5837,7 @@ section('The checks that need the local extraction are counted as skips');
   // are reported as skips). Each skip() carries the number of checks in its
   // else block; a gate or a check added to one moves these two figures.
   const GATES = 27;
-  const CHECKS = 116;
+  const CHECKS = 117;
   const cacheDir = process.env.WORKSHOP_MSH_CACHE || join(repoRoot, '.cache', 'msh');
   const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
   const needed = [
