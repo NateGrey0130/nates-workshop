@@ -11,7 +11,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { batchStatements, trailingSelects, collapseWhitespace, statements, stripComments } from '../../../../scripts/sql-statements.mjs';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 import { globalWranglerJs, groupDatabases, localD1Args, runWrangler } from '../../../../scripts/d1-query-lib.mjs';
@@ -276,11 +276,25 @@ for (const g of groupDatabases(repoRoot)) {
   // mark an un-migrated database as migrated. That is the lie the table exists to
   // prevent, and it is invisible until someone trusts the record. A migration
   // that DROPS something is guarded by its absence, WHERE NOT EXISTS (085).
-  const unguarded = migrationFiles.filter((f) => {
-    const at = schemaSql.indexOf(`'${f}'`);
-    if (at < 0) return false;
-    return !/^[\s\S]{0,400}?WHERE (?:NOT )?EXISTS/.test(schemaSql.slice(at));
-  });
+  //
+  // The guard is looked for in the seed's OWN statement, from its filename to
+  // its `;`. This read the next 400 characters until 2026-12-29, which run on
+  // into the following seed, so 60 of the 95 seeds in db/schema.sql could lose
+  // their guard and pass on a neighbour's.
+  const seedStatements = statements(schemaSql).filter((st) => /\bINTO schema_migrations\b/i.test(st));
+  const unguarded = [];
+  let judged = 0;
+  for (const f of migrationFiles) {
+    const own = seedStatements.filter((st) => st.includes(`'${f}'`));
+    if (!own.length) continue;
+    judged++;
+    if (!own.every((st) => /\bWHERE (?:NOT )?EXISTS\b/.test(st.slice(st.indexOf(`'${f}'`))))) unguarded.push(f);
+  }
+  // A seed the filter above does not recognise would be skipped, not failed, so
+  // the number judged is held to the number of migrations, and to at least one.
+  check(label + `every seed line was judged (${judged})`,
+    judged > 0 && judged === migrationFiles.length,
+    `${judged} seed statements found for ${migrationFiles.length} migrations`);
   check(label + 'every seed line is guarded by a schema feature', unguarded.length === 0,
     'unguarded seed line for: ' + unguarded.join(', '));
 
@@ -371,21 +385,29 @@ check('no data script carries an eighteenth z', overDeep.length === 0,
 // Comments are exempt on purpose. Checking whole files made d1-apply refuse 11
 // of this repo's own migrations over em-dashes in prose, and a guard that
 // rejects the files it is documented to apply does not survive contact.
+//
+// db/ is walked to the bottom: each group's migrations have a folder of their
+// own under db/migrations/, and a flat list of folders never read them.
 {
-  const roots = [join(repoRoot, 'db'), join(repoRoot, 'db', 'migrations'), join(appDir, 'db')];
+  const sqlUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? sqlUnder(join(dir, e.name)) : e.name.endsWith('.sql') ? [join(dir, e.name)] : []);
+  const files = [...sqlUnder(join(repoRoot, 'db')), ...sqlUnder(join(appDir, 'db'))];
   const badAscii = [];
   const badCr = [];
-  let seen = 0;
-  for (const dir of roots) {
-    for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql'))) {
-      seen++;
-      const buf = readFileSync(join(dir, f));
-      if (buf.includes(0x0d)) badCr.push(f);
-      const code = stripComments(buf.toString('utf8'));
-      if ([...code].some((ch) => ch.codePointAt(0) > 0x7f)) badAscii.push(f);
-    }
+  for (const path of files) {
+    const f = relative(repoRoot, path).replaceAll('\\', '/');
+    const buf = readFileSync(path);
+    if (buf.includes(0x0d)) badCr.push(f);
+    const code = stripComments(buf.toString('utf8'));
+    if ([...code].some((ch) => ch.codePointAt(0) > 0x7f)) badAscii.push(f);
   }
-  check('every .sql file was inspected', seen > 80, 'only ' + seen + ' seen');
+  check('every .sql file was inspected', files.length > 80, 'only ' + files.length + ' seen');
+  // The floor above is met by the data scripts alone, so it cannot notice a
+  // group's folder going unread. This can.
+  const unreadGroups = groupDatabases(repoRoot).map((g) => g.migrations)
+    .filter((m) => !files.some((path) => dirname(path) === join(repoRoot, m)));
+  check('every group\'s migrations folder was inspected', unreadGroups.length === 0,
+    'no .sql read from: ' + unreadGroups.join(', '));
   check('no .sql has non-ASCII in executable SQL', badAscii.length === 0,
     badAscii.join(', ') + ' — splice it: \'a \' || char(8212) || \' b\'');
   check('no .sql carries a CR', badCr.length === 0, badCr.join(', '));
