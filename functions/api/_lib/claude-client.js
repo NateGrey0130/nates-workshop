@@ -107,8 +107,11 @@ function checkOutputConfig(oc) {
 }
 
 // validateClaudeRequest plus the browser route's own limits: every top-level
-// key must be one of PROXY_FIELDS, and output_config must have the one shape
-// the city creator sends. Returns an error string naming the field, or null.
+// key must be one of PROXY_FIELDS, output_config must have the one shape the
+// city creator sends, the model must be DEFAULT_MODEL and the messages text
+// (Nate, 2026-12-28: the route is open to every signed-in friend, so it takes
+// what its callers send). The other models and PDF blocks are for server
+// callers. Returns an error string naming the field, or null.
 export function validateProxyRequest(body) {
   if (!isPlainObject(body)) return 'Body must be a JSON object';
   const extra = Object.keys(body).filter((k) => !PROXY_FIELDS.includes(k));
@@ -121,7 +124,13 @@ export function validateProxyRequest(body) {
     const err = checkOutputConfig(body.output_config);
     if (err) return err;
   }
-  return validateClaudeRequest(body);
+  if (body.model !== DEFAULT_MODEL) return `model must be ${DEFAULT_MODEL}`;
+  const invalid = validateClaudeRequest(body);
+  if (invalid) return invalid;
+  if (body.messages.some((m) => Array.isArray(m.content) && m.content.some((b) => b.type !== 'text'))) {
+    return 'messages may hold text only';
+  }
+  return null;
 }
 
 // The payload the HTTP route forwards: the allowed fields that are present.

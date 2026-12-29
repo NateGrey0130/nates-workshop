@@ -397,7 +397,8 @@ section('Access JWT verification');
 section('The browser Claude proxy forwards only the fields it checked');
 {
   const { onRequestPost } = await import('../../../../functions/api/claude.js');
-  const { callAnthropic } = await import('../../../../functions/api/_lib/claude-client.js');
+  const { callAnthropic, validateClaudeRequest, DEFAULT_MODEL, ALLOWED_MODELS } =
+    await import('../../../../functions/api/_lib/claude-client.js');
   const realFetch = globalThis.fetch;
   let sent;
   globalThis.fetch = async (_url, init) => {
@@ -411,7 +412,7 @@ section('The browser Claude proxy forwards only the fields it checked');
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
     return { status: res.status, error: res.status === 400 ? (await res.json()).error : null };
   };
-  const base = { model: 'claude-sonnet-5', max_tokens: 100, system: 's',
+  const base = { model: DEFAULT_MODEL, max_tokens: 100, system: 's',
     messages: [{ role: 'user', content: 'hi' }] };
   try {
     // The shape apps/city-creator/city.js sends.
@@ -442,6 +443,42 @@ section('The browser Claude proxy forwards only the fields it checked');
       check(`output_config with ${label} is refused 400`,
         r.status === 400 && sent === undefined && /output_config/.test(String(r.error)),
         `status ${r.status}, error ${r.error}`);
+    }
+
+    // The route is open to every signed-in friend, so it takes what its callers
+    // send and no more: the default model, and text (Nate, 2026-12-28). The
+    // other ids and PDF blocks stay valid for server callers, which is why
+    // these go through the route and not through validateClaudeRequest.
+    const others = ALLOWED_MODELS.filter((m) => m !== DEFAULT_MODEL);
+    check('there are other allowed models for the proxy to refuse', others.length > 0, ALLOWED_MODELS.join(', '));
+    for (const model of others) {
+      const r = await post({ ...base, model });
+      check(`the proxy refuses ${model} 400 by field, and nothing is sent`,
+        r.status === 400 && sent === undefined && /\bmodel\b/.test(String(r.error)),
+        `status ${r.status}, error ${r.error}, sent ${sent ? 'yes' : 'no'}`);
+    }
+    const text = { type: 'text', text: 'hi' };
+    const pdf = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: 'JVBERi0=' } };
+    for (const [label, messages] of [
+      ['a `document` block', [{ role: 'user', content: [pdf] }]],
+      ['a `document` block after text, in a later message',
+        [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'yes' }, { role: 'user', content: [text, pdf] }]]]) {
+      const r = await post({ ...base, messages });
+      check(`the proxy refuses ${label} 400 by field, and nothing is sent`,
+        r.status === 400 && sent === undefined && /\bmessages\b/.test(String(r.error)),
+        `status ${r.status}, error ${r.error}, sent ${sent ? 'yes' : 'no'}`);
+    }
+    const capped = await post({ ...base, max_tokens: 20000 });
+    check('a proxy body asking for 20000 tokens is sent on as 16000',
+      capped.status === 200 && sent?.max_tokens === 16000, `status ${capped.status}, sent ${sent?.max_tokens}`);
+    for (const [label, body] of [
+      ['a city-creator-shaped body', city],
+      ['a filament-forge-shaped body', { ...base, max_tokens: 2000 }],
+      ['a body whose content is text blocks', { ...base, messages: [{ role: 'user', content: [text] }] }]]) {
+      const r = await post(body);
+      check(`${label} on the default model is answered 200`,
+        r.status === 200 && sent?.model === DEFAULT_MODEL
+          && JSON.stringify(sent.messages) === JSON.stringify(body.messages), `status ${r.status}, error ${r.error}`);
     }
 
     sent = undefined;
@@ -787,8 +824,6 @@ section('The browser Claude proxy forwards only the fields it checked');
   // The 5.5 models are allowed beside the older ids, and the one default
   // the server exports is the same string the browser reads from
   // shared/js/api.js, which cannot import the server module.
-  const { validateClaudeRequest, DEFAULT_MODEL, ALLOWED_MODELS } =
-    await import('../../../../functions/api/_lib/claude-client.js');
   for (const model of ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5',
     'claude-haiku-4-5-20251001', 'claude-sonnet-5', 'claude-opus-5']) {
     const err = validateClaudeRequest({ ...base, model });

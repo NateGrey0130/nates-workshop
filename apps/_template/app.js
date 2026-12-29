@@ -6,7 +6,7 @@
 //
 // Example Claude call through the server-side proxy:
 //   const data = await claudeRequest({
-//     model: 'claude-haiku-4-5-20251001',
+//     model: CLAUDE_DEFAULT_MODEL,
 //     max_tokens: 1000,
 //     messages: [{ role: 'user', content: 'Hello!' }],
 //   });
