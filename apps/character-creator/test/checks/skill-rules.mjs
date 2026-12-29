@@ -1178,8 +1178,8 @@ section('A choice-group option with its own bonus');
     const src = readFileSync(join(appDir, 'app.js'), 'utf8');
     const at = src.indexOf('const optionPct = (name) => {');
     const fn = at < 0 ? '' : src.slice(at, src.indexOf('};', at));
-    check('a choice group\'s option row prints the percentage that option resolves to',
-      /data-act="group"[\s\S]{0,300}?<span class="pct">\$\{optionPct\(name\)\}<\/span><\/label>/.test(src));
+    check('a choice group\'s option row prints the percentage that option resolves to, escaped',
+      /data-act="group"[\s\S]{0,300}?<span class="pct">\$\{esc\(optionPct\(name\)\)\}<\/span><\/label>/.test(src));
     check('and that percentage goes through skillGroupForPick and resolveSkill, as the saved pick does',
       /const entry = skillGroupForPick\(s, name\);\s*const r = resolveSkill\(name, entry\);/.test(fn));
     // Since 2026-10-13 (Nate's ruling) a list of plain names with one group-wide

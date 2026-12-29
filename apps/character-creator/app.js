@@ -1526,7 +1526,7 @@ function raceBriefing() {
     <p class="small"><b>Psionics</b> <span class="muted">${esc(psi)}</span>
       ${c.magic?.type ? ` &middot; <b>Magic</b> <span class="muted">${esc(c.magic.type)}</span>` : ''}</p>
     ${fixed.length ? `<p class="small"><b>Skills it already knows</b>
-      <span class="muted">${fixed.map((e) => esc(e.name) + (e.base != null ? ` ${e.base}%` : '')).join(' &middot; ')}</span>
+      <span class="muted">${fixed.map((e) => esc(e.name) + (e.base != null ? ` ${esc(e.base)}%` : '')).join(' &middot; ')}</span>
       ${groups > 0 ? `<span class="muted"> &middot; and ${groups} to choose on the Skills step</span>` : ''}</p>` : ''}
     ${startingLevelPicker()}
     ${c.category === 'rcc' ? `<p class="small muted">${c.takes_occ === false
@@ -3924,7 +3924,7 @@ function skillsOccPartFor(ctx) {
             <span class="pct">—</span></div>${withHtml}${noteHtml}` };
       }
       return { fixed: true, noted: !!(s.note || withHtml), html: `<div class="chkrow">✔ <span>${esc(s.name)}${times > 1 ? ` ×${times}` : ''}</span>
-        <span class="pct">${r.base ? r.base + '%' + (r.per_level ? ' +' + r.per_level + '/lvl' : '') : '—'}</span></div>${withHtml}${noteHtml}` };
+        <span class="pct">${r.base ? esc(r.base + '%' + (r.per_level ? ' +' + r.per_level + '/lvl' : '')) : '—'}</span></div>${withHtml}${noteHtml}` };
     }
     const picked = S.groupPicks[gi] || [];
     // Either an enumerated `from` list, or `categories` — "two piloting skills
@@ -4010,7 +4010,7 @@ function skillsOccPartFor(ctx) {
         <input type="checkbox" ${on ? 'checked' : ''} ${blocked ? 'disabled' : ''}
           data-act="group" data-group="${gi}" data-limit="${s.choose}" data-name="${esc(name)}">
         <span>${esc(hthLabel(name))}${hint}</span>
-        <span class="pct">${optionPct(name)}</span></label>`;
+        <span class="pct">${esc(optionPct(name))}</span></label>`;
     }).join('');
     const filterBox = available.length > GROUP_SHORT
       ? Picker.inputHtml({ id: `grp-filter-${gi}`, value: ui.filter, shown: visible.length, total: available.length,

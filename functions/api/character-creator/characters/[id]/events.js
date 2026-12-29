@@ -51,7 +51,9 @@ export async function onRequestGet({ request, env, params }) {
 
   const url = new URL(request.url);
   const since = parseInt(url.searchParams.get('since') || '0', 10) || 0;
-  const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10) || 100, 300);
+  // Not a whole number above zero: the default. SQLite reads LIMIT -1 as none.
+  const asked = Number(url.searchParams.get('limit'));
+  const limit = Number.isInteger(asked) && asked > 0 ? Math.min(asked, 300) : 100;
   // A roll made To the GM at The Table is private (see POST): its owner and
   // the G.M. read it, and to anyone else it is not in the log at all. In the
   // SQL, not after it, so the LIMIT still counts rows the reader can see.

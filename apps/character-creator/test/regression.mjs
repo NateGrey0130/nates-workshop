@@ -4238,6 +4238,36 @@ check('and a private flag that is not true marks nothing',
   ownerLog.some((e) => noteOf(e).includes('(table-loose)') && e.payload.private === undefined)
     && strangerLog?.some((e) => noteOf(e).includes('(table-loose)')));
 
+// A LIMIT IS A CAP. `?limit=-1` reached SQLite as LIMIT -1, which is no limit
+// at all, so the play log and the campaign ledger returned every row they had.
+// Anything that is not a whole number above zero now reads as the default of
+// 100. Each list is seeded past its own maximum first: with fewer rows than the
+// cap, a list with no cap at all would pass.
+{
+  const seed = async (n, post) => {
+    const bad = [];
+    for (let i = 0; i < n; i += 20) {
+      const made = await Promise.all(Array.from({ length: Math.min(20, n - i) }, (_, k) => post(i + k)));
+      bad.push(...made.filter((r) => r.status !== 200 && r.status !== 201));
+    }
+    return bad;
+  };
+  for (const { what, path, key, max, post } of [
+    { what: 'the play log', path: `/characters/${charId}/events`, key: 'events', max: 300,
+      post: (i) => ({ kind: 'roll', note: `limit fixture ${i}` }) },
+    { what: 'the campaign ledger', path: `/campaigns/${campaignId}/currency`, key: 'ledger', max: 500,
+      post: () => ({ currency: 'limit-fixture', delta: 1 }) },
+  ]) {
+    const bad = await seed(max + 1, (i) => api('POST', path, post(i)));
+    check(`${what} holds more rows than its cap of ${max}`, bad.length === 0, bad[0]?.body);
+    for (const [asked, want] of [['-1', 100], ['0', 100], ['2.5', 100], ['', 100], ['7', 7], ['9999', max]]) {
+      const got = await api('GET', `${path}?limit=${asked}`);
+      check(`${what} at ?limit=${asked} returns ${want} rows`,
+        got.status === 200 && got.body[key]?.length === want, `HTTP ${got.status}, ${got.body[key]?.length} rows`);
+    }
+  }
+}
+
 // ── journal, draft, lists, admin ────────────────────────────────────────────
 console.log('\n[6/7] Journal, drafts, lists, admin');
 const entry = await api('POST', '/journal', { character_id: charId, title: 'Session 1', body: 'It happened.' });
