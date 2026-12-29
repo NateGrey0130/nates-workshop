@@ -16,7 +16,9 @@ export async function onRequestGet({ request, env, params }) {
   const guard = await requireMember(request, env, params.id);
   if (guard.res) return guard.res;
 
-  const limit = Math.min(Number(new URL(request.url).searchParams.get('limit')) || 100, 500);
+  // Not a whole number above zero: the default. SQLite reads LIMIT -1 as none.
+  const asked = Number(new URL(request.url).searchParams.get('limit'));
+  const limit = Number.isInteger(asked) && asked > 0 ? Math.min(asked, 500) : 100;
   const [balances, ledger] = await env.DB.batch([
     env.DB.prepare(
       `SELECT currency, SUM(delta) AS balance, count(*) AS entries

@@ -107,6 +107,7 @@ const SECTIONS = [
   'Every wizard select and input has a name',
   'A quiz answer says it is pressed, and a class card holds phrasing content',
   'The race briefing prints labelled saves',
+  'A fixed skill\'s percentage is drawn as text',
   'A game names its own class slots, and a class may take no occupation',
   'Undo instead of confirm for one-row deletes',
   'The GM dashboard',
@@ -1803,6 +1804,50 @@ export async function run() {
       check('each labelled save is its own tag with its signed bonus',
         tags.includes('vs possession +3') && tags.includes('vs disease -1d6'), got);
       check('a keyed save still prints beside them', tags.includes('save vs magic +2'), got);
+    }
+  }
+
+  // js/parser.js only WARNS on a base that is not a number, so whatever a class
+  // file wrote there reached the page as markup: the race briefing's "Skills it
+  // already knows" and the Skills step's fixed-skill row escaped the skill's
+  // name and printed its `base` and `per_level` raw. Run, not read: both
+  // functions are cut out of app.js and given a base that is a tag. The option
+  // rows of a "pick N" group are held in skill-rules.mjs, beside optionPct().
+  section('A fixed skill\'s percentage is drawn as text');
+  {
+    const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+    const escFn = functionBody(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), 'function escHtml(');
+    const briefing = functionBody(app, 'function raceBriefing() {');
+    const rows = functionBody(app, 'function skillsOccPartFor(ctx) {');
+    check('escHtml(), raceBriefing() and skillsOccPartFor() are found', !!escFn && !!briefing && !!rows,
+      'a signature moved - nothing below would run');
+    if (escFn && briefing && rows) {
+      const esc = new Function(`${escFn}\n}\nreturn escHtml;`)();
+      const brief = (skill) => {
+        try {
+          return new Function('S', 'applyVariant', 'esc', 'ATTRS', 'ispFormulaText', 'systemAllows',
+            'abilityOffersPsionics', 'startingLevelPicker', 'classSlotLabel', 'needsOccupation',
+            `${briefing}\n}\nreturn raceBriefing();`)(
+            { rcc: { name: 'Fixture', system: 'rifts', category: 'rcc', skills: { occ_skills: [skill] } }, variant: null },
+            (c) => c, esc, [], () => null, () => true, () => false, () => '', () => 'O.C.C.', () => false);
+        } catch (e) { return `threw: ${e.message}`; }
+      };
+      const row = (skill) => {
+        try {
+          return new Function('esc', 'isGroup', 'resolveSkill', 'pairedWith',
+            `${rows}\n}\nreturn skillsOccPartFor({ hthReplaced: new Map(), hthLabel: String });`)(
+            esc, () => false, (name, e) => ({ base: e.base, per_level: e.per_level }), String)(skill, 0).html;
+        } catch (e) { return `threw: ${e.message}`; }
+      };
+      const bad = { name: 'Climbing', base: '<i>45</i>', per_level: '<u>5</u>' };
+      const good = { name: 'Climbing', base: 45, per_level: 5 };
+      const at = (html) => html.slice(Math.max(0, html.indexOf('Climbing') - 20), html.indexOf('Climbing') + 120);
+      check('a class whose skill base is a tag does not put that tag on the race briefing',
+        brief(bad).includes('Climbing &lt;i&gt;45&lt;/i&gt;%'), at(brief(bad)));
+      check('nor its base or its per-level step on the Skills step',
+        row(bad).includes('<span class="pct">&lt;i&gt;45&lt;/i&gt;% +&lt;u&gt;5&lt;/u&gt;/lvl</span>'), at(row(bad)));
+      check('a numeric base still prints as 45% on the briefing', brief(good).includes('Climbing 45%<'), at(brief(good)));
+      check('and as 45% +5/lvl on the Skills step', row(good).includes('<span class="pct">45% +5/lvl</span>'), at(row(good)));
     }
   }
 
