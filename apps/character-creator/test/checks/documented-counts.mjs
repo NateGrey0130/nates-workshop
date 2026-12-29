@@ -328,6 +328,25 @@ export function run() {
         listed.length ? unshown.join(', ') : 'the section names no column, or its heading changed');
     }
 
+    // catalog.md went on describing the in-app importer in the present tense after
+    // its routes were deleted. While no endpoint has "import" in its path, the
+    // page may not speak of importers or of starting an import. Matched over
+    // the whole text, because prose wraps.
+    {
+      const speaksOfImporters = (text) => [...text.matchAll(/\bimporters\b|\bStarting\s+an\s+import\b/gi)]
+        .map((m) => text.slice(0, m.index).split('\n').length);
+      const sample = 'A row.\nThe PDF importers read it.\nStarting\nan import asks.\nIts import plans tag it.';
+      check('the importer rule reads both phrases, a wrapped one too, and passes an import plan',
+        speaksOfImporters(sample).join(' ') === '2 3', speaksOfImporters(sample).join(' '));
+
+      const endpoints = readdirSync(fnRoot, { recursive: true }).filter((f) => f.endsWith('.js'));
+      const importRoutes = endpoints.filter((f) => /import/i.test(f));
+      const said = speaksOfImporters(doc('catalog.md'));
+      check('docs/catalog.md describes no in-app importer while no endpoint is one',
+        endpoints.length > 0 && (importRoutes.length > 0 || said.length === 0),
+        `${said.map((n) => `catalog.md:${n}`).join(', ')} (${endpoints.length} endpoint files read, none named import)`);
+    }
+
     // Documented and routed is not the same as reachable. `admin/audit` shipped
     // complete and had no caller in any page script for as long as it existed —
     // curl-only by accident rather than by decision, and so exercised by nothing.
