@@ -5010,6 +5010,14 @@ section('The codex: every section loads, searches, filters and keeps its address
     npcs: data.npcs.characters.length,
     items: data.items.items.length,
   };
+  // The sections with no stat lines, by name, so a section that loses its
+  // stats() is a failure and not a skipped check. A Contact in
+  // data/contacts.json is an id, a name, a group and a summary, all of them on
+  // the card already, so there is no figure left for a stat line.
+  const NO_STATS = ['contacts'];
+  const noStats = (codex?.sections || []).filter((s) => !s.stats).map((s) => s.id);
+  check('every codex section either has stat lines or is named as having none',
+    !!codex && noStats.join() === NO_STATS.join(), `without stats: ${noStats.join() || 'none'}; named: ${NO_STATS.join() || 'none'}`);
   for (const s of codex?.sections || []) {
     const all = codex.search(s.id);
     check(`${s.id}: every row is listed (${expected[s.id]})`, s.rows.length === expected[s.id] && all.length === s.rows.length,
@@ -5019,8 +5027,10 @@ section('The codex: every section loads, searches, filters and keeps its address
     const bad = s.rows.filter((r) => !s.title(r) || !s.meta(r) || !s.summary(r) || !s.groups.some((g) => g.id === r.group));
     check(`${s.id}: every row has a title, a meta line, a summary and a group its filter offers`, bad.length === 0,
       bad.slice(0, 3).map((r) => JSON.stringify(r).slice(0, 80)).join(' | '));
-    const statsOk = s.rows.every((r) => !s.stats || s.stats(r).every((x) => !x || (Array.isArray(x) && typeof x[0] === 'string')));
-    check(`${s.id}: every stat line is a [label, value] pair`, statsOk);
+    if (s.stats) {
+      const statsOk = s.rows.every((r) => s.stats(r).every((x) => !x || (Array.isArray(x) && typeof x[0] === 'string')));
+      check(`${s.id}: every stat line is a [label, value] pair`, statsOk);
+    }
     const g = s.groups[0].id;
     const inG = codex.search(s.id, { group: g });
     check(`${s.id}: a group narrows to that group`, inG.length > 0 && inG.length < s.rows.length && inG.every((r) => r.group === g),
@@ -5594,8 +5604,9 @@ section('The generator builds a legal hero, and the same seeds always build the 
     !indRes.chosen.includes('resources') && PRIMARY.includes(indRes.chosen[0]));
   const bought = as('normal-human', { bought: { powers: 1 } });
   const room = nh.counts.powers.max - nh.counts.powers.initial;
+  check('a Normal Human has room to buy a Power', room >= 1, String(room));
   check('buying a Power adds a slot and costs -2CS Resources',
-    room < 1 || (bought.slots.powers === nh.slots.powers + 1 && R[bought.abilities.resources.rank] === Math.max(R.feeble, R[nh.abilities.resources.rank] - 2)));
+    bought.slots.powers === nh.slots.powers + 1 && R[bought.abilities.resources.rank] === Math.max(R.feeble, R[nh.abilities.resources.rank] - 2));
   const greedy = as('normal-human', { bought: { powers: 99 } });
   check('and buying stops at the table\'s maximum', greedy.slots.powers === nh.counts.powers.max);
   const picked = as('normal-human', { powers: ['T21'] });
