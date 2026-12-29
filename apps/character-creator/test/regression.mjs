@@ -1743,6 +1743,139 @@ SELECT '${who}', 'proxy', 200, datetime('now', '-' || i || ' minutes') FROM n;
   check('and its object is gone from the bucket', objectAfter === 'gone', objectAfter);
 }
 
+// ── growing a stage, and what a table hands out ─────────────────────────────
+// characters/:id/variant and characters/:id/grants, each driven once through and
+// refused at least once, and every write read back from a fresh GET rather than
+// from its own answer. On a campaign and a character of their own, removed at
+// the end, so no later stage counts either.
+{
+  const stranger = (method, path, body) => apiAs('stranger@example.com', method, path, body);
+  const camp = await api('POST', '/campaigns', { name: 'Regression Stages', system: 'palladium-fantasy' });
+  const stageCampaign = Number(camp.body.id ?? camp.body.campaign?.id) || 0;
+  const made = await api('POST', '/characters', {
+    campaign_id: stageCampaign, name: 'Regression Hatchling',
+    class_id: 'chiang-ku-dragon', class_variant: 'hatchling',
+    attributes: attrs, skills: [], abilities: [],
+    pools: { hp: 200, sdc: 80, ppe: 60, isp: 40 }, bio: { alignment: 'Principled' },
+  });
+  const id = Number(made.body.id) || 0;
+  const read = async () => (await api('GET', `/characters/${id}`)).body.character || {};
+  const start = await read();
+  check('a character at the first of its class\'s stages is created',
+    made.status === 201 && start.class_variant === 'hatchling', JSON.stringify(made.body).slice(0, 250));
+
+  const variant = `/characters/${id}/variant`;
+  const noStage = await api('POST', variant, { to_variant: 'no-such-stage', confirm: true });
+  check('a stage the class does not have is refused, and the answer lists the ones it has',
+    noStage.status === 400 && JSON.stringify(noStage.body.stages) === '["hatchling","adult"]', noStage);
+  const already = await api('POST', variant, { to_variant: 'hatchling', confirm: true });
+  check('and so is the stage the character is already at', already.status === 409, already);
+  const notTheirs = await stranger('POST', variant, { to_variant: 'adult', confirm: true });
+  check('and a stranger cannot change the stage', notTheirs.status === 403, notTheirs);
+
+  const proposed = await api('POST', variant, { to_variant: 'adult' });
+  check('asking without a confirm proposes the new stage\'s rolls',
+    proposed.status === 200 && proposed.body.proposal?.to_variant === 'adult'
+      && proposed.body.proposal.attributes?.IQ?.dice === '3d6+12' && proposed.body.proposal.pools?.ppe?.from_max === 60,
+    proposed);
+  check('and neither a refusal nor a proposal moved the character', (await read()).class_variant === 'hatchling');
+
+  const grown = await api('POST', variant, { to_variant: 'adult', confirm: true, attributes: { IQ: 25 }, pools: { ppe: 400 } });
+  const adult = await read();
+  check('confirming moves it to the new stage with the rolls that were accepted, and only those',
+    grown.status === 200 && adult.class_variant === 'adult' && adult.attributes?.IQ === 25
+      && adult.attributes?.ME === 16 && adult.ppe_max === 400 && adult.hp_max === start.hp_max,
+    JSON.stringify({ status: grown.status, body: grown.body, stage: adult.class_variant, iq: adult.attributes?.IQ, ppe: adult.ppe_max }));
+
+  const grants = `/characters/${id}/grants`;
+  const listed = async () => (await api('GET', grants)).body.grants;
+  const swims = async () => ((await read()).skills || []).filter((k) => k.name === 'Swimming' && k.type === 'gm').length;
+  const noReason = await api('POST', grants, { kind: 'skill', name: 'Swimming' });
+  check('a grant with no reason is refused', noReason.status === 400 && /reason is required/.test(noReason.body.error || ''), noReason);
+  const notGiven = await stranger('POST', grants, { kind: 'skill', name: 'Swimming', reason: 'I say so' });
+  check('and so is one from somebody who can only read the sheet', notGiven.status === 403, notGiven);
+  check('and neither left a grant behind', JSON.stringify(await listed()) === '[]');
+
+  const given = await api('POST', grants, { kind: 'skill', name: 'Swimming', reason: 'Taught by the river folk' });
+  const grantId = Number(given.body.grant?.id) || 0;
+  const afterGrant = await listed();
+  check('a skill grant lands: the list has it with its reason, and the sheet has the skill',
+    given.status === 200 && afterGrant?.length === 1 && afterGrant[0].id === grantId && afterGrant[0].name === 'Swimming'
+      && afterGrant[0].reason === 'Taught by the river folk' && await swims() === 1,
+    JSON.stringify({ given, afterGrant }));
+
+  const unknown = await api('DELETE', `${grants}/999999999`);
+  check('taking back a grant that does not exist is a 404', unknown.status === 404 && unknown.body.error === 'Grant not found', unknown);
+  const notTaken = await stranger('DELETE', `${grants}/${grantId}`);
+  check('and a stranger cannot take back a real one', notTaken.status === 403 && (await listed())?.length === 1, notTaken);
+  const taken = await api('DELETE', `${grants}/${grantId}`);
+  check('taking it back removes the grant from the list and the skill from the sheet',
+    taken.status === 200 && JSON.stringify(await listed()) === '[]' && await swims() === 0, taken);
+
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--command',
+    `"DELETE FROM characters WHERE id = ${id}; DELETE FROM campaigns WHERE id = ${stageCampaign}"`]);
+  check('the stage fixture is removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
+// ── the two answers to a suggested duplicate, and the redirect a merge leaves ─
+// Two psionic rows whose names differ by a hyphen: suggested, dismissed,
+// restored, then merged, and the redirect that merge filed is listed and
+// removed. Psionics are keyed by name, so the merge files exactly one.
+{
+  const player = (method, path, body) => apiAs('player2@example.com', method, path, body);
+  const A = 'Regression Twin Lantern', B = 'Regression Twin-Lantern';
+  const DUPES = '/catalogs/duplicates?catalog=psionics', REDIRECTS = '/catalogs/redirects?catalog=psionics';
+  const keep = await api('POST', '/catalogs/rows?catalog=psionics', { name: A, category: 'Sensitive', isp: 4 });
+  const lose = await api('POST', '/catalogs/rows?catalog=psionics', { name: B, category: 'Sensitive', isp: 4 });
+  check('two rows with nearly one name are added', keep.status === 201 && lose.status === 201, { keep, lose });
+  const suggested = async () => {
+    const res = await api('GET', DUPES);
+    return res.status === 200 ? (res.body.pairs || []).filter((p) => JSON.stringify(p).includes(B)).length : `HTTP ${res.status}`;
+  };
+  const first = await suggested();
+  check('and are suggested as a pair', first === 1, first);
+
+  const pair = { key_a: A, key_b: B, note: 'regression' };
+  const self = await api('POST', DUPES + '&dismiss=1', { key_a: A, key_b: A });
+  check('a row dismissed against itself is refused', self.status === 400 && /not a pair with itself/.test(self.body.error || ''), self);
+  const playerNo = await player('POST', DUPES + '&dismiss=1', pair);
+  const stillThere = await suggested();
+  check('and a player cannot dismiss a pair', playerNo.status === 403 && stillThere === 1, { playerNo, stillThere });
+  const dismissed = await api('POST', DUPES + '&dismiss=1', pair);
+  const afterDismiss = await suggested();
+  check('a dismissed pair is no longer suggested', dismissed.status === 200 && afterDismiss === 0, { dismissed, afterDismiss });
+  const playerBack = await player('POST', DUPES + '&restore=1', pair);
+  const stillGone = await suggested();
+  check('a player cannot restore it', playerBack.status === 403 && stillGone === 0, { playerBack, stillGone });
+  const restored = await api('POST', DUPES + '&restore=1', pair);
+  const afterRestore = await suggested();
+  check('and restoring it brings the suggestion back',
+    restored.status === 200 && restored.body.removed === 1 && afterRestore === 1, { restored, afterRestore });
+
+  const merged = await api('POST', DUPES, { keep_id: keep.body.id, remove_id: lose.body.id });
+  const filed = async () => ((await api('GET', REDIRECTS)).body.redirects || []).filter((r) => r.from_key === B);
+  const found = await filed();
+  check('the redirect list has the one the merge filed, naming the row it leads to',
+    merged.status === 200 && found.length === 1 && found[0].reason === 'merge'
+      && found[0].to_id === keep.body.id && found[0].target_name === A, { merged: merged.status, found });
+  const playerList = await player('GET', REDIRECTS);
+  check('a player cannot read the redirects', playerList.status === 403 && !playerList.body.redirects, playerList.status);
+  const one = REDIRECTS + '&id=' + found[0]?.id;
+  const playerDrop = await player('DELETE', one);
+  check('nor remove one', playerDrop.status === 403 && (await filed()).length === 1, playerDrop);
+  const notNumber = await api('DELETE', REDIRECTS + '&id=lantern');
+  check('an id that is not a number is refused', notNumber.status === 400 && /numeric id/.test(notNumber.body.error || ''), notNumber);
+  const dropped = await api('DELETE', one);
+  const afterDrop = await filed();
+  check('removing a redirect takes it off the list', dropped.status === 200 && afterDrop.length === 0, { dropped, afterDrop });
+  const again = await api('DELETE', one);
+  check('and removing it a second time is a 404', again.status === 404 && again.body.error === 'No redirect with that id', again);
+
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--command',
+    `"DELETE FROM catalog_redirects WHERE from_key = '${B}'; DELETE FROM catalog_pair_dismissals WHERE key_a IN ('${A}', '${B}'); DELETE FROM psionic_powers WHERE name IN ('${A}', '${B}')"`]);
+  check('the twin rows are removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
 // ── inventory ───────────────────────────────────────────────────────────────
 // THE BODY OF THIS BLOCK IS NOT RE-INDENTED, on purpose. Indenting steps [5/7]
 // and [6/7] to match the brace would have turned a two-line change into a
