@@ -51,6 +51,13 @@ export async function onRequestDelete({ request, env, params }) {
 // arrived without leaving has been duplicated. Neither is recoverable by
 // looking at the result, which is what makes this worth a batch rather than
 // two awaits.
+//
+// The batch alone does not stop two claims both taking the item: `held` reads
+// the row before the batch runs, and the row can be claimed, removed or edited
+// in between. What stops it is that every statement below asks again whether
+// the row is still held (`removed_at IS NULL`) and copies the row as it stands
+// at the write, not as it was read. The loser writes nothing and gets a 409.
+// test/checks/stash-races.mjs runs the race.
 export async function onRequestPost({ request, env, params }) {
   const guard = await requireCampaign(request, env, params.id);
   if (guard.res) return guard.res;
@@ -115,20 +122,26 @@ export async function onRequestPost({ request, env, params }) {
     return json({ ok: true, claimed_by: character.name, claimed: want, left: row.qty - want });
   }
 
-  await env.DB.batch([
-    env.DB.prepare(
-      `UPDATE campaign_items SET removed_at = datetime('now'), removed_by = ?,
-              claimed_by_character_id = ? WHERE id = ?`
-    ).bind(guard.email, characterId, row.id),
+  // The INSERT goes first: it copies the row only while it is still held, and
+  // the UPDATE after it is what ends that.
+  const results = await env.DB.batch([
     // The stash row's own slug, carried straight across. Until migration 046
     // this derived the slug from the id, because a row written before 044 had
     // an id and no slug; 045 backfilled every such row and dropped the column,
     // so the slug is now the only thing there is to copy. RETRO-AUDIT R21.
     env.DB.prepare(
       `INSERT INTO character_items (character_id, gear_slug, custom_name, qty, notes, journal_entry_id)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    ).bind(characterId, row.gear_slug, row.custom_name, row.qty, row.notes, row.journal_entry_id),
+       SELECT ?, gear_slug, custom_name, qty, notes, journal_entry_id
+       FROM campaign_items WHERE id = ? AND campaign_id = ? AND removed_at IS NULL`
+    ).bind(characterId, row.id, params.id),
+    env.DB.prepare(
+      `UPDATE campaign_items SET removed_at = datetime('now'), removed_by = ?,
+              claimed_by_character_id = ? WHERE id = ? AND campaign_id = ? AND removed_at IS NULL`
+    ).bind(guard.email, characterId, row.id, params.id),
   ]);
+  if (!results[0].meta?.changes) {
+    return json({ error: 'The stash changed while you were claiming; nothing was taken' }, 409);
+  }
 
   return json({ ok: true, claimed_by: character.name });
 }
