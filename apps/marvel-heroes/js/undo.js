@@ -15,11 +15,11 @@
 //     restore()          put it back - on Undo, and when the request fails
 //     commit(keepalive)  send the request
 
+import { esc } from './sheet.js';
+
 const WINDOW_MS = 6000;
 let pending = null;
 let box = null;
-
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function toast(html) {
   if (!box || !document.body.contains(box)) {

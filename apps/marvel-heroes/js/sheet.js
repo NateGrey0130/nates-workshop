@@ -85,7 +85,11 @@ export function tagline(snap) {
 
 const ordinal = (n) => ({ 1: '1st', 2: '2nd', 3: '3rd' }[n] || `${n}th`);   // a Changeling has at most a handful of forms
 
-export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// The app's one HTML escaper, for element content and double-quoted attributes:
+// shared/js/ui.js's escHtml (a classic script each page that calls this loads
+// first), with a missing value printing nothing. It leaves an apostrophe alone, so never put
+// its result in a single-quoted attribute; the smoke suite looks for one.
+export const esc = (s) => escHtml(s ?? '');
 
 // The sheet as HTML. `sheet` is the saved written fields; every one is an
 // editable input carrying data-field, which the page reads back to save.

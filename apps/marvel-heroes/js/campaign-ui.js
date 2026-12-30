@@ -5,10 +5,9 @@
 //   esc(v)     for element content and attributes (js/sheet.js's)
 //   escJs(v)   for a JS string inside an inline handler: HTML-escaped WITHOUT
 //              the apostrophe, then backslash-escaped, so a dossier called
-//              O'Brien survives the attribute decode and still parses. The
-//              same two layers as the Palladium pages' escJs (shared/js/ui.js);
-//              js/sheet.js's esc turns ' into &#39;, which the attribute
-//              decodes straight back into the string literal - the O'Brien bug.
+//              O'Brien survives the attribute decode and still parses. It is
+//              shared/js/ui.js's escJs, with a missing value printing nothing;
+//              esc alone would leave the ' to end the string literal.
 //   modal      a yes/no question, as a promise
 //   toast      where a failure is said: the page's own status line
 //   undoable   js/undo.js
@@ -16,10 +15,9 @@
 import { esc } from './sheet.js';
 import { undoable } from './undo.js';
 
+// By globalThis, because this export shadows the global of the same name.
 export function escJs(v) {
-  return String(v ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-    .replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, '\\n');
+  return globalThis.escJs(v ?? '');
 }
 
 export function campaignUi(say) {

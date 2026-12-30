@@ -42,6 +42,14 @@ const scripts = textFiles.filter((f) => ['.js', '.mjs'].includes(extname(f)));
 const jsons = textFiles.filter((f) => extname(f) === '.json');
 const pages = textFiles.filter((f) => extname(f) === '.html');
 
+// A page loads shared/js/ui.js as a classic script, which makes its two escapers
+// globals; js/sheet.js and js/campaign-ui.js call them so. Node has no such
+// global, so they are built from the file itself before any section imports one.
+{
+  const ui = readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8');
+  Object.assign(globalThis, new Function(`${ui}\nreturn { escHtml, escJs };`)());
+}
+
 // ---------------------------------------------------------------------------
 section('Every file in the app is ASCII, LF, and parses');
 
@@ -92,6 +100,34 @@ for (const f of pages) {
   check(`${rel(f)} makes no third-party request`, external.length === 0, external.join(' '));
   check(`${rel(f)} does not load the RPG app switcher`,
     !/appnav\.js/.test(html) && !/data-appnav/.test(html));
+}
+
+// ---------------------------------------------------------------------------
+section('One HTML escaper: the shared one, loaded by every page that draws with it');
+
+{
+  // The app carried six escapers and an escJs of its own, three spellings of
+  // one rule. shared/js/ui.js owns both; js/sheet.js's esc is the one alias.
+  const own = scripts.filter((f) => f.startsWith(appDir) && !f.startsWith(join(appDir, 'test')));
+  const holding = (re) => own.filter((f) => re.test(readFileSync(f, 'utf8'))).map(rel);
+  check('the sweep reads the app\'s scripts', own.length > 15, String(own.length));
+  const bodies = holding(/\.replace\([^;]*&amp;/);
+  check('no script here carries an escaper body of its own', bodies.length === 0, bodies.join(', '));
+  // The shared escHtml leaves an apostrophe alone, so a single-quoted
+  // attribute is the one place its result could end early.
+  const single = holding(/='[^'\n]*\$\{\s*(?:esc|escHtml)\(/);
+  check('no script here writes an escaped value into a single-quoted attribute', single.length === 0, single.join(', '));
+  const late = ['index.html', 'codex/index.html', 'gm/index.html', 'campaign/index.html'].filter((p) => {
+    const html = readFileSync(join(appDir, p), 'utf8');
+    const ui = html.indexOf('<script src="/shared/js/ui.js"></script>');
+    return ui < 0 || ui > html.indexOf('<script type="module"');
+  });
+  check('every page that draws with it loads /shared/js/ui.js before its module', late.length === 0, late.join(', '));
+
+  const { esc } = await import(new URL('../js/sheet.js', import.meta.url));
+  check('esc is the shared escHtml, and a missing value prints nothing',
+    esc('<a b="c">&\'') === '&lt;a b=&quot;c&quot;&gt;&amp;\'' && esc(null) === '' && esc(undefined) === '' && esc(0) === '0',
+    [esc('<a b="c">&\''), esc(null), esc(undefined), esc(0)].join(' | '));
 }
 
 // ---------------------------------------------------------------------------
@@ -4641,9 +4677,9 @@ section('The shared campaign views are loaded in order, reach only this app\'s A
     check(`${page} loads core.js, then ${mods.join(', ')}, before its own module`,
       at('core') >= 0 && mods.every((m) => at(m) > at('core')) && srcs.findIndex((s) => !s.startsWith('/shared/')) > Math.max(...mods.map(at)),
       srcs.join(' '));
-    // The one other shared script allowed is the site-wide error reporter.
+    // The other shared scripts allowed are the site-wide error reporter and the escapers.
     check(`${page} loads no other app's script`, srcs.every((s) => s.startsWith('/shared/js/campaign/')
-      || s === '/shared/js/client-errors.js' || !s.startsWith('/')), srcs.join(' '));
+      || s === '/shared/js/client-errors.js' || s === '/shared/js/ui.js' || !s.startsWith('/')), srcs.join(' '));
   }
   const pageScripts = ['campaign/campaign.js', 'gm/gm.js', 'gm/present.js'].map((f) => readFileSync(join(appDir, f), 'utf8'));
   // GM tools is where a Marvel GM runs a session, so The Table's panel is drawn
