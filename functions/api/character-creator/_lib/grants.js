@@ -107,10 +107,32 @@ export function skillEntryFor(row, { level, attributes }) {
 // about `character_grants`. An event with changes would let undo restore a
 // number while leaving the row that justifies it in place. A roll is recorded
 // the same way and for the same reason: a pure record.
-export function grantEventStatement(env, characterId, actorEmail, note) {
+//
+// `guard` is unchangedSheet() below: an event is written only for a change that
+// was.
+export function grantEventStatement(env, characterId, actorEmail, note, guard) {
   return env.DB.prepare(
-    'INSERT INTO play_events (character_id, actor_email, kind, payload) VALUES (?, ?, ?, ?)'
-  ).bind(characterId, actorEmail, 'grant', JSON.stringify({ note }));
+    `INSERT INTO play_events (character_id, actor_email, kind, payload)
+     SELECT ?, ?, ?, ? WHERE ${guard.sql}`
+  ).bind(characterId, actorEmail, 'grant', JSON.stringify({ note }), ...guard.binds);
+}
+
+// The condition every statement of a grant's batch carries: the sheet's skills
+// are still the text the handler read. Two requests at once would otherwise
+// each write their own list, and the second would drop the first's skill.
+//
+// The statement that rewrites `skills` goes LAST in the batch, because the
+// guard is false once it has run. The text is compared and not `updated_at`,
+// which counts whole seconds and also moves when a pool does.
+export function unchangedSheet(characterId, skillsRead) {
+  return {
+    sql: 'EXISTS (SELECT 1 FROM characters WHERE id = ? AND deleted_at IS NULL AND skills IS ?)',
+    binds: [characterId, skillsRead],
+  };
+}
+
+export function sheetChanged() {
+  return grantError('The skills on this sheet changed while you were doing that; nothing was saved. Reload and try again', 409);
 }
 
 // Shape checks shared by every kind, so a new kind cannot skip them.

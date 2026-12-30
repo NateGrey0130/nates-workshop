@@ -15,7 +15,7 @@
 
 import { json, requireCharacter } from '../../../_lib/auth.js';
 import { loadCharacter } from '../../../_lib/character-json.js';
-import { grantEventStatement } from '../../../_lib/grants.js';
+import { grantEventStatement, unchangedSheet, sheetChanged } from '../../../_lib/grants.js';
 
 export async function onRequestDelete({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);
@@ -33,7 +33,8 @@ export async function onRequestDelete({ request, env, params }) {
     return json({ error: `${grant.kind} grants are not implemented yet` }, 400);
   }
 
-  const character = await loadCharacter(env, params.id, ['id', 'skills']);
+  // `skills_read` is the same column under a name loadCharacter does not decode.
+  const character = await loadCharacter(env, params.id, ['id', 'skills', 'skills AS skills_read']);
   const skills = Array.isArray(character.skills) ? character.skills : [];
 
   // Exactly one entry, matched on the grant's own name among the gm-typed
@@ -49,12 +50,22 @@ export async function onRequestDelete({ request, env, params }) {
     return true;
   });
 
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM character_grants WHERE id = ?').bind(grant.id),
-    env.DB.prepare("UPDATE characters SET skills = ?, updated_at = datetime('now') WHERE id = ?")
-      .bind(JSON.stringify(kept), params.id),
-    grantEventStatement(env, params.id, email, `removed granted skill: ${grant.name}`),
+  // All three or none, as the grant itself landed. The event also asks for the
+  // grant row, so it goes before the DELETE: when the skill had already left the
+  // sheet the text does not change, and the row is all that tells a second
+  // removal it is late.
+  const unchanged = unchangedSheet(params.id, character.skills_read);
+  const results = await env.DB.batch([
+    grantEventStatement(env, params.id, email, `removed granted skill: ${grant.name}`, {
+      sql: `${unchanged.sql} AND EXISTS (SELECT 1 FROM character_grants WHERE id = ?)`,
+      binds: [...unchanged.binds, grant.id],
+    }),
+    env.DB.prepare(`DELETE FROM character_grants WHERE id = ? AND ${unchanged.sql}`)
+      .bind(grant.id, ...unchanged.binds),
+    env.DB.prepare(`UPDATE characters SET skills = ?, updated_at = datetime('now') WHERE id = ? AND ${unchanged.sql}`)
+      .bind(JSON.stringify(kept), params.id, ...unchanged.binds),
   ]);
+  if (!results.every((r) => r.meta?.changes)) return sheetChanged();
 
   // Reported rather than assumed. A grant row whose skill was already gone from
   // the sheet is not an error, but it is a fact worth returning: it means the

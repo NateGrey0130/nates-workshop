@@ -721,6 +721,7 @@ import { run as catalogDuplicateChecks } from './checks/catalog-duplicates.mjs';
 import { run as serverPlumbingChecks } from './checks/server-plumbing.mjs';
 import { run as campaignServerChecks } from './checks/campaign-server.mjs';
 import { run as stashRaceChecks } from './checks/stash-races.mjs';
+import { run as grantRaceChecks } from './checks/grant-races.mjs';
 import { run as characterValidationChecks } from './checks/character-validation.mjs';
 import { run as talentChecks } from './checks/talents.mjs';
 import { run as raceAndOccupationChecks } from './checks/race-and-occupation.mjs';
@@ -8362,6 +8363,7 @@ variants:
 // counts was out by 20%. Pin the ones that are cheap to pin.
 await campaignServerChecks();
 await stashRaceChecks();
+await grantRaceChecks();
 
 // ---------- The live level-up grants powers ----------
 // buildProposal reported spell and psionic grants and only the wizard acted on
