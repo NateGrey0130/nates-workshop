@@ -32,6 +32,7 @@ import { onRequestGet as duplicatesGet } from '../../../functions/api/media-vaul
 import {
   onRequestGet as sharesGet, onRequestPost as sharesPost, onRequestDelete as sharesDelete,
 } from '../../../functions/api/media-vault/shares.js';
+import { shareCandidates } from '../../../functions/api/_lib/people.js';
 import { onRequestGet as vaultGet } from '../../../functions/api/media-vault/vault.js';
 import { onRequestGet as lookupGet } from '../../../functions/api/media-vault/lookup.js';
 import { fakeD1 } from '../../filament-forge/test/fake-d1.mjs';
@@ -668,7 +669,10 @@ check('the TMDB key is read from the environment, not the source',
     gate !== -1 && insert !== -1 && gate < insert,
     'a picker the server does not enforce is decorative');
   check('and an unset list means nobody, rather than everybody',
-    /MV_SHARE_CANDIDATES\s*\)\s*\|\|\s*''/.test(people) || people.includes("|| '')"),
+    [{}, undefined].every((env) => {
+      const list = shareCandidates(env);
+      return Array.isArray(list) && list.length === 0;
+    }),
     'shareCandidates must default to an empty list');
 
   // SHARE-AUDIT V8. The mirror is secret_text and cannot be read back, so the
@@ -1102,10 +1106,8 @@ check('and it survives a missing value rather than throwing',
     && declOf('agreesWithServer').includes('library = data.items;')
     && !declOf('agreesWithServer').includes('alert('));
   check('and the library it re-reads is the one on screen, not always your own',
-    /currentVault\s*$/m.test(declOf('currentLibraryUrl').split('?')[0])
-    || (declOf('currentLibraryUrl').includes('currentVault')
-      && declOf('currentLibraryUrl').includes('/api/media-vault/vault?owner=')
-      && declOf('currentLibraryUrl').includes("'/api/media-vault/items'")),
+    /currentVault\s*\?\s*'\/api\/media-vault\/vault\?owner=' \+ encodeURIComponent\(currentVault\)\s*:\s*'\/api\/media-vault\/items'/
+      .test(declOf('currentLibraryUrl')),
     'currentLibraryUrl must follow currentVault');
   check('and the failed-write recovery re-reads the same one',
     declOf('apiWrite').includes('apiFetch(currentLibraryUrl())'));
@@ -1137,14 +1139,25 @@ check('and it survives a missing value rather than throwing',
 check('the proxy rejects a malformed ISBN by saying what it wanted',
   /10- or 13-digit ISBN/.test(endpointSrc['lookup.js'])
   && !endpointSrc['lookup.js'].includes("'Invalid ISBN'"));
-check('but the proxy does NOT check the digit — that answer belongs to the client',
-  !endpointSrc['lookup.js'].includes('isbnCheckDigitValid')
-  && appSrc.includes('isbnCheckDigitValid('));
 {
+  const declOf = (name) => {
+    const at = appSrc.indexOf('function ' + name + '(');
+    if (at < 0) return '';
+    const m = /\r?\n\}/.exec(appSrc.slice(at));
+    return m ? appSrc.slice(at, at + m.index + m[0].length) : appSrc.slice(at);
+  };
+  // Read in the function that must do it: the definition of the digit check,
+  // and other features' lookups and bulk writes, all match a whole-file search.
+  const resolve = declOf('resolveIsbn');
+  check('but the proxy does NOT check the digit — that answer belongs to the client',
+    !endpointSrc['lookup.js'].includes('isbnCheckDigitValid')
+    && /if \(!isbnCheckDigitValid\(isbn\)\) return [^\n]*'checkdigit'/.test(resolve));
   // The pasted-list feature reuses what exists. If it ever grows an endpoint
   // of its own, the two checks in section 5 fail as well — this one names why.
   check('paste-add calls the lookup mode and the bulk endpoint that already exist',
-    appSrc.includes("mode=isbn") && appSrc.includes("'/api/media-vault/items/bulk'"));
+    declOf('runIsbnPaste').includes('await resolveIsbn(')
+    && resolve.includes('apiFetch(`/api/media-vault/lookup?mode=isbn&')
+    && declOf('commitIsbnPaste').includes("apiFetch('/api/media-vault/items/bulk'"));
   const cap = appSrc.match(/const ISBN_PASTE_MAX = (\d+);/);
   check('a single paste-add run is capped, and the cap is a number the README states',
     !!cap && readme.includes(`up to **${cap[1]}**`), cap ? `code ${cap[1]}` : 'no cap found');
@@ -1355,8 +1368,11 @@ section('The duplicate scanner');
     readme.includes('Candyman'));
   check('the README names the two fields a merge treats as noise',
     /`genre` and `cover`/.test(readme));
+  // The Fill-blanks section says "never overwrites" too, so read the merge's
+  // own paragraph.
+  const mergePara = readme.split(/\r?\n\r?\n/).find((p) => /^Empty-versus-filled/m.test(p)) || '';
   check('and states that the merge never overwrites a value that is already there',
-    readme.includes('never overwrites'));
+    mergePara.includes('never overwrites'));
 }
 
 // ---------- 8. The handlers, called in-process ----------
