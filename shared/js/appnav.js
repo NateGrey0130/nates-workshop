@@ -7,15 +7,15 @@
 // offered "codex" and "your characters", the dashboard offered neither, and
 // nothing anywhere said the five existed. This is one header for all of them.
 //
-// P1 OF THE SPLIT, AND DELIBERATELY NO URLS MOVE. The five entries point at
-// today's pages. When each app gets its own folder, the hrefs below change and
-// nothing else does - which is the point of doing navigation first: the
-// boundaries get judged before anything is paid for.
+// P1 OF THE SPLIT DELIBERATELY MOVED NO URLS. The entries first pointed at the
+// pages as they stood; each app has its own folder since P3, and the APP map
+// below holds the URLs. That was the point of doing navigation first: the
+// boundaries got judged before anything was paid for.
 //
-// A CLASSIC SCRIPT, not a module, because `app.js` and `codex.js` are modules
-// and the other four pages are not. `js/campaign-list.js` is shared the same
-// way and for the same reason. escHtml() comes from /shared/js/ui.js, which
-// every page already loads first.
+// A CLASSIC SCRIPT, not a module, because some of the pages that load it run a
+// module and some a classic script (each page's own script tags say which).
+// The creator's `js/campaign-list.js` is a classic script too. escHtml() comes
+// from /shared/js/ui.js, which every page already loads first.
 'use strict';
 
 (function () {
