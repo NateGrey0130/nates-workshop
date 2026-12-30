@@ -10,8 +10,10 @@ Part of the [character creator](../README.md) documentation.
 ## The sheet is tabbed on screen and whole on paper
 
 The sheet ran 4105px on desktop and 6316px on a tablet - about six screens -
-with 104 inputs in one column of scroll. It is now six tabs: **Core, Skills,
-Powers, Gear, Bio, Notes**, each 1.1-2.2 tablet screens.
+with 104 inputs in one column of scroll. On a touch screen, or at 820px and
+under, it is now six tabs: **Core, Skills, Powers, Gear, Bio, Notes**, each
+1.1-2.2 tablet screens. With a mouse on a wider screen every panel shows at once
+and the same strip scrolls to one.
 
 **The first tab's id is `vitals` and its label is Core**, and the two are not
 going to be reconciled. It was called Vitals when it held the five pools; the
@@ -376,8 +378,9 @@ Level 0"*. General spells come first, then each tradition by its label.
 - **`ward` is a tradition**, labelled *Ward Symbols*: Palladium Fantasy's
   Diabolist holds symbols, not spells. Its rows are named `Kind: Name` so the
   codex splits them into the book's kinds; one unprefixed row collapses the
-  split. The wizard's Powers and Review steps still say "Spells" over a class's
-  granted list, whatever its tradition.
+  split. The wizard's Powers step heads a class's granted list the same way when
+  every spell in it shares one tradition, and the Review step gives each
+  tradition its own list.
 
 ## A table the book rolls on gets the dice
 
@@ -466,10 +469,17 @@ for (`options_available_of_8`). Re-run it after that import and it completes.
 
 ## A blocked step says why
 
-Four wizard steps gate their primary button: **Race** (a variant or a power
-still to choose), **Attributes** (a value missing, a class minimum unmet, or
-point-buy overspent), **Occupation** (an ability that names practitioners with
-none chosen) and **Equipment** (an unresolved gear choice).
+These wizard steps gate their primary button: **Race** (a variant or a
+power still to choose, or an occupation that needs its race picked first),
+**Attributes** (a value missing, a class minimum unmet, or point-buy
+overspent), **Occupation** (an ability that names practitioners with none
+chosen, a power of the occupation's own still to choose, or a class minimum
+unmet), **Morphus** (a table still to resolve), **Skills** (which O.C.C. skills
+keep their full value, or a named program, still to settle), **Martial Arts** (a
+form or a power still to choose), **Bio-E** (a metabolism still to choose, or a
+purchase the rules refuse), **Equipment** (an unresolved gear choice, or a
+cybernetics account that does not add up) and **Purchases** (a P.P.E. purchase
+the rules refuse).
 
 Each renders the reason as a `.nav-why` span **between Back and the primary
 button**, and the race step also scrolls the outstanding picker into view. The
@@ -485,11 +495,10 @@ step still offers the re-roll beside the block; see
 or a reason beside a live button, are each worse than either alone - which is
 why the block and the re-roll ship together.
 
-**Not gated is not the same as allowed, and the two paths surface it at
-different steps.** Where the class is already known by the Attributes step — the
-O.C.C.-first path — that step *does* gate on it, which is the "class minimum
-unmet" reason listed above. Where the race came first and the occupation is
-chosen at step 4, only the warning fires. **Either way the save refuses the
+**The two paths surface it at different steps.** Where the class is already
+known by the Attributes step — the O.C.C.-first path — that step gates on it.
+Where the race came first and the occupation is chosen at step 4, the Occupation
+step gates on it (`occBlocker()`). **Either way the save refuses the
 character**: `_lib/validate-character.js` returns `attribute_minimum` as a
 blocking violation and the create endpoint answers 422. There is no GM
 exemption — `enforcePools` is the only rule that yields to a GM's ruling, and it
@@ -501,7 +510,7 @@ This exists because a disabled button was the entire explanation. Picking a Ley
 Line Walker greyed the primary action with no visible cause, and the requirement
 (choose a power) rendered below the fold. Reported as "nothing happens".
 
-**Adding a fourth gated step means adding its reason too.** The pattern is one
+**Adding a gated step means adding its reason too.** The pattern is one
 function returning the sentence, the button deriving `disabled` from it, and
 `.nav-why` in the nav row — which is also the only ordering that wraps onto its
 own line under 620px.
