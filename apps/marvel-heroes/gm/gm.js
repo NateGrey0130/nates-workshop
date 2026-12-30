@@ -1,6 +1,6 @@
 // Marvel Heroes - GM tools.
 //
-// Four panels for the GM of one campaign:
+// Panels for the GM of one campaign:
 //   - the ROSTER: each linked hero's Health, Karma and Karma pool, with - and +.
 //     Every press is a PATCH that writes the hero's own row and logs the change
 //     (migration 086); Recent changes lists the log and undoes one;
@@ -330,8 +330,9 @@ function initNpcForm(data) {
 }
 
 // An NPC from the book: the codex's Notable NPCs (data/npcs.json), one choice
-// per character, version and tier (js/npc-book.js). The file is a few hundred
-// KB, so it loads the first time the field is used rather than with the page.
+// per character, version and tier (js/npc-book.js). The file is large
+// (about 1.5 MB on 2026-12-30), so it loads the first time the field is used
+// rather than with the page.
 function initBookForm() {
   let choices = null;
   const pick = $('#book-pick');
