@@ -945,6 +945,7 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   const seen = [];
   let upRight = true;
   let deckRight = true;
+  const decked = [];
   for (let press = 0; press < 11; press++) {
     for (const s of t.all) s.clear();
     await say(t.room, t.gm, { type: 'init.next' });
@@ -954,6 +955,7 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
     const upOn = Object.entries(P).filter(([, s]) => s.messages.some((m) => m.type === 'up')).map(([n]) => n);
     if (JSON.stringify(upOn) !== JSON.stringify(now ? [now] : [])) upRight = false;
     const deckOn = Object.entries(P).filter(([, s]) => s.messages.some((m) => m.type === 'deck')).map(([n]) => n);
+    decked.push(deckOn.join('+') || 'nobody');
     const deckName = nameOf(init, init.onDeck);
     if (JSON.stringify(deckOn) !== JSON.stringify(deckName && deckName !== now ? [deckName] : [])) deckRight = false;
     if (t.gm.messages.some((m) => m.type === 'up') || t.tv.messages.some((m) => m.type === 'up')) upRight = false;
@@ -964,6 +966,14 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   check('and every attack is spent, none twice', spent === 'Vex 4/4, Rusty 2/2, Mox 3/3, Lark 1/1', spent);
   check('"You\'re up" reached the phone of whoever was lit, and no other screen, every turn', upRight);
   check('"On deck" reached the next one\'s phone only', deckRight);
+  // The check above compares the message with the state's own `onDeck`, and both
+  // come from one function: were it always null, they would still agree. So who
+  // was due is read here from the turns that then happened, never from the state.
+  const dueNext = seen.map((_, i) => (seen[i + 1] ?? 'over').split('@')[0]).map((n) => (n === 'over' ? 'nobody' : n));
+  check('"On deck" named whoever the next press then lit, and nobody when none was left',
+    decked.join(' ') === dueNext.join(' ')
+      && decked.join(' ') === 'Rusty Mox Lark Vex Rusty Mox Vex Mox Vex nobody nobody',
+    `got ${decked.join(' ')}; due ${dueNext.join(' ')}`);
   check('the TV shows the melee is over', lastInit(t.tv).over === true && lastInit(t.tv).turn === null);
   await say(t.room, t.gm, { type: 'init.next' });
   check('a Next after the end says so', errorsOn(t.gm).at(-1) === 'The melee is over. Start a new one.');
