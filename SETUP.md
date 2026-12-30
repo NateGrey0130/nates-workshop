@@ -201,9 +201,10 @@ GET /accounts/{account_id}/pages/projects/nates-workshop
   → deployment_configs.production.env_vars
 ```
 
-- `ANTHROPIC_API_KEY`: the `/api/claude` proxy and the PDF importers. It takes
-  effect on the **next deployment**.
-- `ADMIN_EMAIL`: the one email allowed the importers and catalog editor.
+- `ANTHROPIC_API_KEY`: the `/api/claude` proxy, both campaign Ask routes and the
+  NPC sweep. It takes effect on the **next deployment**.
+- `ADMIN_EMAIL`: the one email allowed the catalog editor
+  (`apps/codex/catalog.html`) and the admin routes behind it.
   **Fails closed** when unset.
 - `TMDB_API_KEY`: MediaVault's `video-*` lookups, proxied by
   `functions/api/media-vault/lookup.js`. It must be the 32-character **v3** key;
@@ -534,7 +535,7 @@ and change the Access application domain to match.
 | Cloudflare R2 | Free | `nates-workshop-media`; free storage allowance, no egress |
 | Cloudflare Access | Free | up to 50 users |
 | GitHub | Free | |
-| Anthropic API | usage | pennies; PDF imports are the costly calls (see *Who is spending*) |
+| Anthropic API | usage | spent by the proxy, the campaign Ask routes, the NPC sweep and `scripts/extract-class.mjs` (see *Who is spending*) |
 
 ## Troubleshooting
 
@@ -545,7 +546,7 @@ So a quiet week means only that nobody hit anything.
 | symptom | cause |
 |---|---|
 | "API key not configured on server" | `ANTHROPIC_API_KEY` unset, or set and not yet redeployed |
-| importer buttons missing, 403 on import | `ADMIN_EMAIL` unset (fails closed) or not the logged-in email |
+| *Edit catalogs* link missing, catalog editor says "Admin only", 403 on an admin route | `ADMIN_EMAIL` unset (fails closed) or not the logged-in email |
 | an API call does nothing; `/api/...` returns HTML | Access intercepted it, usually an expired session. Reload and log in |
 | merged, production did not change | the deploy failed to compile. See *When the merge does not deploy* |
 | every API call 503s naming signing keys | `ACCESS_TEAM_DOMAIN` wrong. Fix it in `wrangler.jsonc`, or remove the pair to fall back to header trust |
