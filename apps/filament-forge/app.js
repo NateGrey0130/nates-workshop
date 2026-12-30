@@ -390,13 +390,14 @@ let saveErrorShown = false;
 let userDataLoaded = false;
 let notLoadedShown = false;
 
+// Resolves to whether the server stored it.
 async function saveData(partial) {
   if (!userDataLoaded) {
     if (!notLoadedShown) {
       notLoadedShown = true;
       alert('Your saved data has not loaded, so this change was not saved, and nothing will be until it loads. Reload the page to try again.');
     }
-    return;
+    return false;
   }
   try {
     const res = await fetch('/api/filament-forge/data', {
@@ -408,12 +409,14 @@ async function saveData(partial) {
       const body = await res.json().catch(() => ({}));
       throw new Error(body.error || `HTTP ${res.status}`);
     }
+    return true;
   } catch (err) {
     console.error('Save failed:', err);
     if (!saveErrorShown) {
       saveErrorShown = true;
       alert(`Saving to the server failed (${err.message}). Changes made this session may not survive a reload.`);
     }
+    return false;
   }
 }
 
@@ -761,9 +764,11 @@ let presets = [];
 let customFilaments = [];
 let lastGeneratedResult = null;
 
+const newEntryId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
 function addToHistory(filament, printer, nozzle, intent, settings, rawJSON) {
   const entry = {
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    id: newEntryId(),
     timestamp: new Date().toISOString(),
     filament: { brand: filament.brand, name: filament.name, material: filament.material },
     printer,
@@ -780,18 +785,27 @@ function addToHistory(filament, printer, nozzle, intent, settings, rawJSON) {
   return entry;
 }
 
-function savePreset() {
+async function savePreset() {
   if (!lastGeneratedResult) return;
   const name = prompt('Name this preset:', `${lastGeneratedResult.filament.brand} ${lastGeneratedResult.filament.name} — ${lastGeneratedResult.intent}`);
   if (!name) return;
 
-  const preset = { ...lastGeneratedResult, presetName: name, savedAt: new Date().toISOString() };
+  // An id of its own: the result shown may be a history entry or a preset
+  // already saved, and two presets with one id fail every later save.
+  const preset = { ...lastGeneratedResult, id: newEntryId(), presetName: name, savedAt: new Date().toISOString() };
   presets.unshift(preset);
-  saveData({ presets });
   renderPresets();
 
+  // One save at a time, so a refused preset is never in a second PUT.
   const btn = document.getElementById('btnSavePreset');
-  btn.textContent = '✅ Saved!';
+  btn.disabled = true;
+  const saved = await saveData({ presets });
+  btn.disabled = false;
+  if (!saved) {
+    presets = presets.filter((p) => p !== preset);
+    renderPresets();
+  }
+  btn.textContent = saved ? '✅ Saved!' : '❌ Not saved';
   setTimeout(() => { btn.textContent = '⭐ Save'; }, 1500);
 }
 
