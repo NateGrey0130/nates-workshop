@@ -8,6 +8,8 @@
 // never a throw, and the committed summary is already on screen either way.
 // fetchImpl is a parameter so the smoke suite can hand it a stub.
 
+import { esc } from './sheet.js';
+
 export async function fetchPowerText(code, fetchImpl = globalThis.fetch) {
   try {
     const res = await fetchImpl(`/api/marvel-heroes/power-text?code=${encodeURIComponent(code)}`, { credentials: 'same-origin' });
@@ -35,9 +37,7 @@ export function missingNote(r) {
     : 'The full text could not be fetched just now.';
 }
 
-const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
 // Book prose arrives as one run of text; break it into paragraphs at the
 // sentence boundaries the listings use for their own sub-heads.
-export const paragraphs = (s) => escHtml(s).split(/(?<=\.)\s+(?=(?:Power Stunts?|Optional Powers?|Bonus Powers?|The Nemesis|Nemesis|Example|Note)\b)/)
+export const paragraphs = (s) => esc(s).split(/(?<=\.)\s+(?=(?:Power Stunts?|Optional Powers?|Bonus Powers?|The Nemesis|Nemesis|Example|Note)\b)/)
   .map((p) => `<p>${p}</p>`).join('');

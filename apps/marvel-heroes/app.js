@@ -8,7 +8,7 @@ import { rng, newSeed, d100 } from './js/dice.js';
 import { makeFeat } from './js/feat.js';
 import { makeBrowser } from './js/browser.js';
 import { makeGenerator, newSeeds, STEPS, PRIMARY } from './js/generator.js';
-import { snapshot, renderSheet, tagline } from './js/sheet.js';
+import { snapshot, renderSheet, tagline, esc } from './js/sheet.js';
 import { makeGear } from './js/gear.js';
 import { makePowerText, missingNote, paragraphs } from './js/power-text.js';
 import { makePointBuy, emptyBuild as emptyPb, normalise as normalisePb } from './js/pointbuy.js';
@@ -18,7 +18,6 @@ import { transferDialog } from './js/transfer.js';
 export const APP = 'marvel-heroes';
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function loadData(...names) {
   const out = {};

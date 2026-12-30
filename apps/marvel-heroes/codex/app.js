@@ -9,9 +9,9 @@
 import { makeCodex, dataFiles, readState, writeState } from '../js/codex.js';
 import { makePowerText, missingNote, paragraphs } from '../js/power-text.js';
 import { makeBookText, bookMissingNote, renderParts } from '../js/book-text.js';
+import { esc } from '../js/sheet.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function loadData(names) {
   const out = {};
