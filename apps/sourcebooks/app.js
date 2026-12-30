@@ -4,7 +4,9 @@
 // books.json beside the page, which scripts/sourcebooks.mjs builds from the
 // surveys and registries. Nothing on the page is typed by hand.
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// escHtml() is from /shared/js/ui.js, which each page loads first. It leaves an
+// apostrophe alone, so an escaped value never goes in a single-quoted attribute.
+const esc = (s) => escHtml(s ?? '');
 const n = (x) => Number(x).toLocaleString('en-US');
 const STATUS = {
   imported: 'Imported',

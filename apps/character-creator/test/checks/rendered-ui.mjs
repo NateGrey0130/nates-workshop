@@ -2833,10 +2833,11 @@ export async function run() {
 
     // WORKSHOP-UI-AUDIT W2. The cards are drawn icons now, and that rests on
     // ONE deliberate inconsistency: `icon` is the only manifest field the
-    // renderer does not pass through esc(). Escaping it would print the markup
-    // as text on every card, and nothing else would look wrong — so the
-    // omission is asserted here rather than left to a comment. index.html
-    // points at this check by name; if it moves, fix that comment too.
+    // renderer does not pass through esc(); `href` is escaped like the rest.
+    // Escaping `icon` would print the markup as text on every card, and
+    // nothing else would look wrong — so the omission is asserted here rather
+    // than left to a comment. index.html points at this check by name; if it
+    // moves, fix that comment too.
     const manifest = JSON.parse(readFileSync(join(repoRoot, 'apps', 'manifest.json'), 'utf8'));
     check('every card icon is drawn markup rather than an emoji glyph',
       manifest.apps.length > 0 && manifest.apps.every((a) => /^<svg\b/.test(a.icon || '')),
@@ -2847,6 +2848,41 @@ export async function run() {
     check('while the fields a person types stay escaped',
       /\$\{esc\(app\.name\)\}/.test(landing) && /\$\{esc\(app\.description\)\}/.test(landing),
       'name or description lost its esc()');
+
+    // The hub and the Sourcebooks pages escape with shared/js/ui.js's escHtml,
+    // each under the local name `esc`. Until 2026-12-30 each carried an escaper
+    // of its own, the hub's left a double quote alone, and `href` went into its
+    // attribute raw.
+    const cardLinks = landing.match(/<a class="card" href="[^"]*"/g) || [];
+    check('both card links put href through the escaper',
+      cardLinks.length === 2 && cardLinks.every((l) => l.endsWith('href="${esc(href)}"')),
+      cardLinks.join(' ') || 'no <a class="card" template found');
+    // escHtml leaves an apostrophe alone, so an escaped value in a
+    // single-quoted attribute would not be safe. Neither file has one.
+    const sbApp = readFileSync(join(repoRoot, 'apps', 'sourcebooks', 'app.js'), 'utf8');
+    const ownEscaper = (src) => [
+      /\.replace\([^\n]*&amp;/.test(src) && 'a .replace() that writes &amp;',
+      /\.textContent\s*=[^\n]*\s+return \w+\.innerHTML/.test(src) && 'a textContent to innerHTML round trip',
+      !/const esc = \(s\) => escHtml\(s \?\? ''\);/.test(src) && 'esc is not escHtml',
+      /='\$\{esc\(/.test(src) && 'an escaped value in a single-quoted attribute',
+    ].filter(Boolean);
+    const escaperFaults = [['index.html', landing], ['apps/sourcebooks/app.js', sbApp]]
+      .flatMap(([file, src]) => ownEscaper(src).map((f) => `${file}: ${f}`));
+    check('neither the hub nor Sourcebooks carries an escaper of its own',
+      escaperFaults.length === 0, escaperFaults.join('; '));
+    // A page that loads its script first finds no escHtml, and draws nothing.
+    const uiTag = '<script src="/shared/js/ui.js"></script>';
+    const loadsLate = [
+      ['index.html', landing, '<script>'],
+      ...['palladium', 'marvel'].map((s) => [`apps/sourcebooks/${s}/index.html`,
+        readFileSync(join(repoRoot, 'apps', 'sourcebooks', s, 'index.html'), 'utf8'),
+        '<script type="module" src="../app.js"></script>']),
+    ].filter(([, src, own]) => {
+      const at = src.indexOf(uiTag);
+      return at < 0 || src.indexOf(own) < at;
+    }).map(([file]) => file);
+    check('and all three pages load shared/js/ui.js before their own script',
+      loadsLate.length === 0, loadsLate.join(' '));
 
     // The hub is sectioned by manifest group since 2026-09-23. An app whose
     // group is misspelt still renders - in the last, catch-all section - so a
@@ -2864,8 +2900,8 @@ export async function run() {
     // A tile with `href` in place of a slug is a site outside this repo
     // (Surf the Stream, 2026-10-21). It names no directory, so groups.mjs
     // has nothing to own and skips it; this is the check that reads it.
-    // Unescaped like `icon`, so it must be a plain https URL, and the hub
-    // must open it in a new tab without handing that tab window.opener.
+    // Escaping does not judge a scheme, so it must be a plain https URL, and
+    // the hub must open it in a new tab without handing that tab window.opener.
     const outside = manifest.apps.filter((a) => 'href' in a);
     check('the manifest holds at least one tile that leaves the site', outside.length > 0,
       'no app has an href, so the next check judges nothing; if the last outside tile was removed on purpose, remove this check with it');
@@ -2873,7 +2909,7 @@ export async function run() {
       outside.every((a) => !a.slug && /^https:\/\/[a-z0-9.-]+\/[^"'<>\s]*$/.test(a.href)),
       outside.map((a) => `${a.name}=${a.slug}|${a.href}`).join(' '));
     check('and the hub opens it in a new tab, saying so on the tag',
-      /href="\$\{href\}" target="_blank" rel="noopener"/.test(landing)
+      /href="\$\{esc\(href\)\}" target="_blank" rel="noopener"/.test(landing)
       && /\$\{out \? ' ↗' : ''\}<\/span>/.test(landing),
       'the external branch of card() lost target, rel or its arrow');
   }
