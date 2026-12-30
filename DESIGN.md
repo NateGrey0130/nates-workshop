@@ -5,14 +5,17 @@ anything. Product truth is in `PRODUCT.md`.
 
 **THERE ARE THREE VISUAL SYSTEMS NOW, and which one you get is decided by which
 stylesheet your page links.** Board & Tissue retoned the five RPG apps and the
-hub on 2026-09-20; FilamentForge and MediaVault stay on Ley Verdigris. Marvel Heroes (2026-09-23) is the third, Newsprint, and it is the
+hub on 2026-09-20, and City Creator, The Table and the Palladium Sourcebooks
+page link it too; FilamentForge and MediaVault stay on Ley Verdigris. Marvel
+Heroes (2026-09-23) is the third, Newsprint, and it is the
 odd one out in mechanism as well as look: it links **no** shared stylesheet at
-all - see *Newsprint* at the end. Every other section below is about the first
-two and says which it describes when they differ, and most of them do.
+all - see *Newsprint* at the end. The Button is in none of the three: a
+standalone page with its own few tokens and no shared stylesheet. Every other
+section below is about the first two and says which it describes when they differ, and most of them do.
 
 **Where the truth actually lives:** `shared/styles.css` holds the Ley Verdigris
-tokens and is loaded by every app except Marvel Heroes; `apps/character-creator/styles.css` holds
-everything the RPG suite's five apps draw **and overrides every token in a
+tokens and is loaded by every page on the first two systems; `apps/character-creator/styles.css` holds
+what the RPG suite's apps share **and overrides every token in a
 `:root` of its own**. This file is a reader's map of those two. When they
 disagree with this file, **they are right** — and several claims below are
 pinned by named checks in `apps/character-creator/test/checks/rendered-ui.mjs`
@@ -23,15 +26,18 @@ cannot rot quietly.
 
 | | ground | accent | faces |
 |---|---|---|---|
-| Character Creator, Character Sheet, Codex, Campaign, GM Tools | `#EFE9E2` | `#A8401A` | Archivo + Martian Mono |
+| Character Creator, Character Sheet, Codex, Campaign, GM Tools, City Creator, The Table, Sourcebooks (Palladium) | `#E7EAE6` | `#A8401A` | Archivo + Martian Mono |
 | FilamentForge, MediaVault | `#0A0F0E` | `#35A0AE` | Saira + IBM Plex Sans |
-| Marvel Heroes (Newsprint) | `#F7F0E1`, dark `#15120F` | `#B81D24` | Saira (condensed) + IBM Plex Sans |
+| Marvel Heroes, Sourcebooks (Marvel) (Newsprint) | `#F7F0E1`, dark `#15120F` | `#B81D24` | Saira (condensed) + IBM Plex Sans |
 
-The mechanism is nothing but load order. The five RPG pages link
+The mechanism is nothing but load order. The pages in the first row link
 `/shared/styles.css` first and `/apps/character-creator/styles.css` second, so
-that file's `:root` wins. The other three link their own stylesheet, which
-declares no palette, so shared's survives. **Retoning `shared/styles.css` would
-retone all eight that load it** — that is the trap this arrangement exists to avoid, and the
+that file's `:root` wins. City Creator, The Table and Sourcebooks add a small
+stylesheet of their own after it, and The Table's holds a dark `--tv-*` set for
+its TV screen. FilamentForge and MediaVault link shared's and
+then their own, whose `:root` declares only tag colours, so shared's palette
+survives. **Retoning `shared/styles.css` retones every page that does not
+override it** — that is the trap this arrangement exists to avoid, and the
 first draft of Board & Tissue fell into it.
 
 `index.html` is the third case: it links **neither** and carries its own copy of
@@ -53,9 +59,13 @@ state ever becomes a colour swap there, the number stops being affordable.
 
 ## Depth
 
-**No `box-shadow` anywhere, in either system.** `--shadow` is `none`, and the
-smoke suite asserts `index.html` contains none at all. A shadow added to one
-card would be the only shadow in the product and would read as a mistake.
+**Depth is not a `box-shadow` in either system.** `--shadow` is `none` in both
+palettes, and the smoke suite asserts `index.html` contains no `box-shadow` at
+all. The app stylesheets do declare the property, for other jobs: in the
+creator's it is an inset accent bar marking the Codex row a link named, in
+Sourcebooks' an inset rule under an open series, and in FilamentForge's and
+MediaVault's a glow on hover or a ring round what is selected. Newsprint is the system that does use a shadow for depth, and The
+Button draws its one button with them.
 
 **Ley Verdigris: depth is a lit edge.** `border-top-color: var(--border-strong)`
 over `var(--border)` on the other three sides, so a surface reads as catching
@@ -104,7 +114,7 @@ Section labels are 10px, uppercase, `letter-spacing: 0.18em`, weight 800 —
 small, wide and quiet, so the numbers beside them are what the eye lands on.
 
 **Figures are a third face in Board & Tissue.** `--font-mono` was a device
-stack under Ley Verdigris and still is for the other three apps; in the RPG
+stack under Ley Verdigris and still is for FilamentForge and MediaVault; in the RPG
 suite it is Martian Mono, and every rule that declares tabular figures takes
 it. `font-stretch: 75%` is kept on those rules too, because Martian Mono's
 width axis starts at 75% and its narrowest instance is what keeps a 44px pool
@@ -112,10 +122,11 @@ value inside its card.
 
 **That face has a size bill.** The `.vitals` grid minimum went from 84px to
 92px: at 84 a three-digit pool value ran 5px past the input that clips it in
-Martian Mono, and 0px in the condensed face. Four digits still clip and did
-before — 32px now, 17px then, needing a 120px card — which a P.P.E. pool passes
-on a high-level caster standing on a ley line. Recorded rather than fixed; the
-fix is the value shrinking on length.
+Martian Mono, and 0px in the condensed face. Four digits, which a P.P.E. pool
+reaches on a high-level caster standing on a ley line, do not fit at 44px in
+either face, so **a long value shrinks on its digit count**:
+`js/sheet-layout.js` sets `data-digits` on the card, and `.vital` drops
+`--val-size` to 32px for four digits and 26px for five. A smoke check pins both.
 
 **Since P5a the box title is a real `<h2>`**, styled with `font: inherit` so
 nothing moved on screen. Before that the whole character sheet rendered three

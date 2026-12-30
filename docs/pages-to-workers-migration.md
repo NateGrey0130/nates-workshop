@@ -50,16 +50,17 @@ nothing new lands.
 
 ### 1. The build step (the real one)
 
-`functions/api/**` is roughly fifty files that route themselves by filename.
-Workers has no file-based routing. Two ways out:
+`functions/api/**` was 171 files on 2026-12-30, 127 of them outside `_lib/`,
+and those route themselves by filename. Workers has no file-based routing. Two
+ways out:
 
 - `npx wrangler pages functions build --outdir=./dist/worker/` compiles the
   existing tree into a single Worker. It works, and it means this repo acquires
   a **build step** — against a `CLAUDE.md` that opens with "Plain HTML/JS/CSS,
   zero dependencies, no build step. There is no `package.json`."
-- Hand-write a router. No build step, but fifty routes to wire and a new class
-  of bug (a route that silently stops matching) in a codebase that currently
-  cannot have one.
+- Hand-write a router. No build step, but over a hundred route files to wire and a
+  new class of bug (a route that silently stops matching) in a codebase that
+  currently cannot have one.
 
 This is a cultural cost more than a technical one, and it is the biggest single
 reason not to do this casually.
