@@ -25,8 +25,9 @@ const ITEMS_PER_PAGE = 20;
 // SHARE-AUDIT V3. currentVault is null for your own library and an owner's
 // email when you are looking at one shared with you. canWrite is NOT derived
 // from that: it is what the SERVER said in its can_write field, the same
-// contract apps/character-creator/sheet.js:96 uses. The client renders what it
-// is told rather than deciding from which URL it happened to call.
+// contract apps/character-sheet/sheet.js uses (grep `res.can_write` there). The
+// client renders what it is told rather than deciding from which URL it
+// happened to call.
 let currentVault = null;
 let canWrite = true;
 let shares = { sharedByMe: [], sharedWithMe: [], candidates: [] };

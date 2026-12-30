@@ -61,7 +61,7 @@ export async function onRequestGet(context) {
       .all();
     // can_write is the SERVER's answer to a question the client would otherwise
     // guess from which URL it happened to call. SHARE-AUDIT V3, copying
-    // apps/character-creator/sheet.js:96, where the sheet reads `res.can_write`
+    // apps/character-sheet/sheet.js, where the sheet reads `res.can_write`
     // rather than deciding for itself. It is always false here - this endpoint
     // has no writing counterpart - and saying so explicitly means the client
     // has one flag to gate on for every library it displays, rather than a
