@@ -761,8 +761,18 @@ section('the table routes: the schema files agree with the migrations');
     cols(createOf(pal, 'table_sessions')) === cols(createOf(mig, 'table_sessions')));
   check('schema-marvel.sql creates msh_table_sessions as migration 089 does',
     cols(createOf(msh, 'msh_table_sessions')) === cols(createOf(mmig, 'msh_table_sessions')));
-  check('each schema file creates the one-open-table index',
-    pal.includes('idx_table_sessions_one_open') && msh.includes('idx_msh_table_sessions_one_open'));
+  // The statement, not the name: each schema file names its index again in the
+  // guard on the migration's seed row, so the name alone outlives the CREATE.
+  const oneOpen = (sql, name) =>
+    cols(sql).match(new RegExp(`CREATE UNIQUE INDEX IF NOT EXISTS ${name} [^;]*;`))?.[0] ?? `no CREATE for ${name}`;
+  for (const [file, schema, migration, name] of [
+    ['schema.sql', pal, mig, 'idx_table_sessions_one_open'],
+    ['schema-marvel.sql', msh, mmig, 'idx_msh_table_sessions_one_open'],
+  ]) {
+    const got = oneOpen(schema, name);
+    check(`${file} creates the one-open-table index as its migration does`,
+      got.startsWith('CREATE') && got === oneOpen(migration, name), got);
+  }
 }
 
 // ── The two clients: the character sheet and the campaign page ───────────────
@@ -856,7 +866,7 @@ section('the table clients: the campaign page panel');
   check('the table page links the RPG suite\'s two stylesheets in order',
     html.indexOf('/shared/styles.css') > -1 && html.indexOf('/shared/styles.css') < html.indexOf('/apps/character-creator/styles.css'));
   const client = readFileSync(join(repoRoot, 'apps', 'table', 'table.js'), 'utf8');
-  check('the table page asks for a role and never filters rolls itself',
+  check('the table page asks for a role and never decides who may see a secret roll',
     /table\/join\?code=/.test(client) && !/canSee|visibility === 'secret'/.test(client));
   check('a phone\'s Roll initiative sends no number: the room adds the bonus from D1',
     /case 'mine-roll': return send\(\{ type: 'init\.roll' \}\);/.test(client));
