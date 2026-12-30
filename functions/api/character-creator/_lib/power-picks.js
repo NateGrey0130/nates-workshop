@@ -379,8 +379,8 @@ export async function resolvePowerPicks(env, { picks, grants, existingPowers, ex
       const cats = catFor.get(k);
       // categoryAllows rather than a plain includes: since F16 an entry may
       // narrow itself with `only` / `except`, and the server has to refuse what
-      // the picker would not offer. One function, three call sites - the wizard
-      // twice and here - so they cannot disagree about what is legal.
+      // the picker would not offer. One function, asked by the wizard, the sheet
+      // and the server - so they cannot disagree about what is legal.
       if (cats && cats.length && !categoryAllows(cats, row)) {
         errors.push(
           `${name} is a ${row.category || 'uncategorised'} power; the level ${level} grant allows `

@@ -322,9 +322,11 @@ const titleize = (slug) => String(slug).split('-')
   .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
 
 /**
- * Inserts stub rows for everything missing. Returns what was created, grouped
- * by catalog, so the UI can report it. INSERT OR IGNORE keeps this safe against
- * a concurrent import creating the same name.
+ * Builds, and does not run, the INSERTs that would stub everything missing.
+ * Returns `{ created, statements }`: what each statement would create, grouped
+ * by catalog, and the prepared statements. `scripts/class-check.mjs` prints them
+ * as SQL to paste. INSERT OR IGNORE keeps them safe against a row of the same
+ * name that got there first.
  */
 export function buildStubStatements(env, missing, { system, sourceBook }) {
   const created = { items: [], skills: [], spells: [], psionics: [] };

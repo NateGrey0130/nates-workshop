@@ -2321,18 +2321,19 @@ export function parseClassMarkdown(text) {
     }
     // AND THE TWO KEYS THAT WIN OVER IT. BOOK-INGEST-AUDIT.md F91, the same
     // hole F88 closed one key over. `categories_allowed` is the FALLBACK:
-    // `psionicCategoriesForGrant` (js/leveling.js:617-627) returns a schedule
+    // `psionicCategoriesForGrant` (js/leveling.js) returns a schedule
     // entry's own `categories` in preference to it, and `startingGroups`
-    // (js/leveling.js:487-488) does the same for a starting group - so the
+    // (the same file) does the same for a starting group - so the
     // branch that WINS was the branch nothing checked.
     //
-    // Both reach `categoryAllows`, and the schedule key reaches it in three
-    // places rather than one: the wizard's level-up picker (app.js:2047 into
-    // :2092), the sheet's own re-implementation (sheet.js:2558 into :2486,
-    // which cannot import the reader), and the SERVER, which ENFORCES it -
-    // functions/api/character-creator/_lib/power-picks.js:191 rejects a pick
-    // outside the grant's categories. A starting group's key reaches one
-    // picker, app.js:3698. All four read 2026-09-15.
+    // Both reach `categoryAllows`. The schedule key reaches it through the
+    // wizard's level-up picker (`psiGrantBlock` into `advPsiPool`, app.js),
+    // the sheet's own re-implementation (`psiCategoryCap` into `psiAdmits`,
+    // sheet.js, which cannot import the reader), and the SERVER, which
+    // ENFORCES it - `resolvePowerPicks` in
+    // functions/api/character-creator/_lib/power-picks.js rejects a pick
+    // outside the grant's categories. A starting group's key reaches the
+    // wizard's `startingPsiHtml`, and `validateCharacter` on the server.
     //
     // ERRORS rather than warnings, matching the four existing callers - the
     // posture F91 asks for in those words. Safe because its pre-run was
