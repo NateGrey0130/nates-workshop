@@ -148,8 +148,9 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 │                             the Workers runtime needs it too)
 ├── js/compose.js             The ONE place a character's classes become the
 │                             thing it is played as (ES module)
-├── js/api.js                 The one HTTP helper for all six pages, and
-│                             errorDetails() (classic script)
+├── js/api.js                 api(), the shared fetch helper bound to this
+│                             app's base path, and errorDetails() (classic
+│                             script; /shared/js/fetch-json.js loads before it)
 │   (also loaded by every page: /shared/js/ui.js, for escHtml — see below)
 ├── js/picker.js              Catalog picker filtering — matching, the filter
 │                             input, and caret restore (classic script, same
@@ -277,9 +278,10 @@ exposure (see the `Object.assign(window, …)` block at the bottom of `app.js`).
 
 `js/derive.js`, `js/picker.js`, `js/traditions.js` and `js/api.js` are deliberately *classic*
 scripts rather than modules, so the plain-script pages can use them without
-converting the whole file. `js/api.js` is loaded by all six pages and defines
-`api()` and `errorDetails()`; there used to be five copies of `api()` in three
-variants, which is a nuisance while they agree and a bug when they do not — the
+converting the whole file. `js/api.js` is loaded by every page that calls
+this app's API, after `/shared/js/fetch-json.js`. It defines `api()`, which is
+that helper with the base path in front, and `errorDetails()`. There used to be
+five copies of `api()` in three variants, which is a nuisance while they agree and a bug when they do not — the
 wizard and the sheet learned to carry a failed response's `violations` through
 to the reader while the catalog editor and importer kept throwing that half
 away, so the same 422 explained itself on one page and said
