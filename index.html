@@ -321,12 +321,10 @@ footer {
 
 <footer>powered by vibes & claude</footer>
 
+<script src="/shared/js/ui.js"></script>
 <script>
-function esc(str) {
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
+// escHtml() is from /shared/js/ui.js. A missing field prints nothing.
+const esc = (s) => escHtml(s ?? '');
 
 fetch('/apps/manifest.json')
   .then(res => res.json())
@@ -335,17 +333,17 @@ fetch('/apps/manifest.json')
       // `icon` is the ONE field not passed through esc(), and that is
       // deliberate: since WORKSHOP-UI-AUDIT W2 it holds inline SVG rather
       // than an emoji, so escaping it would print the markup as text on all
-      // five cards. name, description and status stay escaped — they are the
-      // fields a person types. The manifest is served from this origin and
-      // is not user input; if that ever changes, this line changes with it.
+      // five cards. name, description, status and href are escaped. The
+      // manifest is served from this origin and is not user input; if that
+      // ever changes, this line changes with it.
       // A check in apps/character-creator/test/checks/rendered-ui.mjs asserts
       // both halves, so a well-meant "fix" here fails rather than shipping.
       //
       // `href` in place of a slug is a site that lives outside this repo
       // (Surf the Stream). It opens in a new tab, because it is another
       // origin and the hub should still be there to come back to, and its
-      // tag carries an arrow so that is said before the click. It is not
-      // escaped, for the same reason `icon` is not.
+      // tag carries an arrow so that is said before the click. It is escaped
+      // like the other fields, because it lands in an attribute.
       const out = Boolean(app.href);
       const inner = `
         <div class="card-icon">${app.icon}</div>
@@ -358,8 +356,8 @@ fetch('/apps/manifest.json')
         : app.slug && `/apps/${app.slug.split('/').map(encodeURIComponent).join('/')}/`;
       if (app.status !== 'live' || !href) return `<div class="card card-soon">${inner}</div>`;
       return out
-        ? `<a class="card" href="${href}" target="_blank" rel="noopener">${inner}</a>`
-        : `<a class="card" href="${href}">${inner}</a>`;
+        ? `<a class="card" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>`
+        : `<a class="card" href="${esc(href)}">${inner}</a>`;
     };
     // The LAST group is the catch-all. An app whose `group` is missing or
     // names no group lands there, so a new manifest entry that forgets the
