@@ -288,10 +288,12 @@ function tablesNamed(src, tableOwner) {
 // merges into; a person on a branch passes `origin/main...HEAD`.
 //
 // A group is affected when a file it owns changed, and EVERY group is affected
-// when a shared file changed - shared/, the middleware, the schema, the
-// workflows - because that is how one group's change reaches another's. A
-// process file turns nothing on (groups.json says why). A diff of nothing but
-// process files runs only what every pull request runs regardless.
+// when a shared file changed - shared/, functions/api/_middleware.js,
+// .github/workflows/ - because that is how one group's change reaches
+// another's. The schema is not shared: each db/schema*.sql belongs to its own
+// group and turns on that group alone. A process file turns nothing on
+// (groups.json says why). A diff of nothing but process files runs only what
+// every pull request runs regardless.
 // Anything that stops the diff being read turns every group on: a filter that
 // fails closed skips the suite that would have said what broke.
 function affected(revs, root = repoRoot) {
