@@ -106,25 +106,27 @@ export function summary(entry) {
 
 /**
  * Save a campaign's statted NPC into its G.M.'s library. The caller has
- * already established that `email` is that campaign's G.M.
+ * already established that `email` is that campaign's G.M. `extraWrites` are
+ * statements that must land with the entry or not at all - the move's delete of
+ * the row - run in the same batch, after it.
  */
-export async function saveToLibrary(env, characterId, email, source) {
+export async function saveToLibrary(env, characterId, email, source, extraWrites = []) {
   const snap = await snapshotCharacter(env, characterId);
   if (!snap) return null;
   const camp = await env.DB.prepare(
     'SELECT campaigns.system FROM characters JOIN campaigns ON campaigns.id = characters.campaign_id WHERE characters.id = ? AND characters.deleted_at IS NULL'
   ).bind(characterId).first();
-  const row = await env.DB.prepare(
+  const [saved] = await env.DB.batch([env.DB.prepare(
     `INSERT INTO npc_library (owner_email, name, system, sheet, source) VALUES (?, ?, ?, ?, ?)
      RETURNING id, name, system, source, created_at`
-  ).bind(email, snap.character.name, camp?.system ?? null, JSON.stringify(snap), source).first();
-  return row;
+  ).bind(email, snap.character.name, camp?.system ?? null, JSON.stringify(snap), source), ...extraWrites]);
+  return saved.results[0];
 }
 
 // "Roll straight into the library": the roller made a campaign row by the same
-// path it always takes; keep a copy in the library and take the row back out.
+// path it always takes; keep a copy in the library and take the row back out,
+// in one batch, so the NPC is never in both places or neither.
 export async function moveToLibrary(env, characterId, email, source) {
-  const saved = await saveToLibrary(env, characterId, email, source);
-  if (saved) await env.DB.prepare('DELETE FROM characters WHERE id = ?').bind(characterId).run();
-  return saved;
+  return saveToLibrary(env, characterId, email, source,
+    [env.DB.prepare('DELETE FROM characters WHERE id = ?').bind(characterId)]);
 }
