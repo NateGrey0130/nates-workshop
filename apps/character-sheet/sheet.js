@@ -2452,9 +2452,8 @@ function restPanelHtml() {
 // The label is the part a player reads; the id is the part they saved.
 const TAB_IDS = ['vitals', 'skills', 'powers', 'gear', 'bio', 'notes'];
 
-// One label per id, because two places read it now: the strip, and the heading
-// at the top of each panel (P5a). They named the same section in two string
-// literals for about ten minutes and that is long enough.
+// One label per id, read by the tab strip. The panels carry no heading of their
+// own; the note below says why.
 const TAB_LABEL = { vitals: 'Core', skills: 'Skills', powers: 'Powers',
                     gear: 'Gear', bio: 'Bio', notes: 'Notes' };
 
@@ -2739,8 +2738,8 @@ function render() {
   // A Horror Factor the character PROJECTS - BOOK-INGEST-AUDIT F75. It rides
   // BESIDE the vitals strip and is deliberately NOT a member of POOLS: it has
   // no current/max pair, no stepper and no rest-recovery rate, and POOLS is
-  // read by five other sites (the rest preview, the rest panel, the two roll-key
-  // maps and POOL_LABELS) that would each have to special-case it.
+  // read by the rest preview, the rest panel and SHEET_POOLS (the pool cards and
+  // autosave), which would each have to special-case it.
   //
   // It borrows the `vital` shell so it sits in the strip, and carries no bar
   // and no `--tone`: there is no fraction to paint. `poolCard` is not reused
@@ -2773,11 +2772,12 @@ function render() {
   // end of their half. Each entry keeps its original index because usePower()
   // indexes C.data.powers, which stays in stored order — sorting the stored
   // array would make the use button deduct the wrong power.
-  // THREE KINDS, NOT TWO. What this replaces asked `type === 'spell'` and
+  // EVERY KIND BY NAME (KIND_ORDER). What this replaces asked `type === 'spell'` and
   // treated everything else as psionic, so a Heroes Unlimited super ability
   // sorted among the psionics and printed under a Psionics heading with an
   // I.S.P. column it has no cost for. Ordered rather than tested: spells first
-  // by level, then psionics by category, then super abilities by tier.
+  // by level, then psionics by category, then super abilities by tier, then
+  // the rest in KIND_ORDER.
   const KIND_ORDER = { spell: 0, psionic: 1, super: 2, talent: 3, martial_art: 4 };
   // NAMED, not left to the trailing 'psionic'. That fallback is what would
   // have filed a Talent among the psionics under an I.S.P. column it does not
@@ -3483,7 +3483,7 @@ function render() {
   </section>
   </div>
 
-  ${/* The bar has two children now, and the split is what lets the controls
+  ${/* The bar is split into children, and the split is what lets the controls
         live here at all: a roll rewrites #roll-line, never the whole bar, so
         pressing Damage does not rebuild the button that was pressed. */''}
   <div id="play-roll-bar" class="noprint ${C.lastRoll ? '' : 'empty'}">
@@ -3511,8 +3511,9 @@ function render() {
   filterSkills(C.skillFilter);
 }
 
-// Filter the sheet's three skill tables in place. Class, Related and Secondary
-// are separate tables, so this walks all three and keeps one count across them.
+// Filter the sheet's skill tables in place. Class, Related, Secondary and the
+// others are separate tables, so this walks every `.skill-table` and keeps one
+// count across them.
 //
 // Rows are hidden with a class rather than re-rendered, for the reason pickTab
 // gives: a re-render rebuilds every input on the sheet, and this is used

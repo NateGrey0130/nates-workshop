@@ -109,7 +109,7 @@ export function parseReview(text) {
  * The data script. Each class gets its `tags:` line after its `category:`
  * line, GUARDED on having no `tags:` line yet: in production a second run, or
  * a run after someone tagged a class by hand, changes nothing. The filename
- * must be a tilde script, which sorts after every `fix-` - seven of those
+ * must be a tilde script, which sorts after every `fix-` - some of those
  * rewrite a class's whole markdown and would erase the line on a rebuild.
  */
 export function emitSql(rows, { filename, system }) {

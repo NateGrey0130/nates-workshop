@@ -14,7 +14,8 @@
 //   COVERAGE  every published class and every catalog row carrying a
 //             `source_book`, resolved through scripts/books.json, its page
 //             range parsed, its window tested against the cache on this
-//             machine. Six buckets, counts per book, and the offenders named.
+//             machine. A count per bucket (`BUCKETS`) and per book, and the
+//             offenders named.
 //
 //   BACKLOG   the rows the importers create by design and nobody has finished.
 //             Small numbers today, which is the point of counting them now
@@ -460,8 +461,8 @@ if (process.argv.includes('--vs-build')) {
         // the noise that hides the next 148.
         //
         // Kept in step with the list above BY HAND, which is the thing F85
-        // declined to fix and named as its own recurring cost. If a ninth
-        // catalog lands, both lists need it.
+        // declined to fix and named as its own recurring cost. When a
+        // catalog is added, both lists need it.
         ...['gear', 'skills', 'spells', 'psionic_powers', 'vehicles',
             'super_abilities', 'enchantments', 'totems', 'talents', 'martial_art_powers', 'martial_art_forms',
             'bio_e_items', 'named_skill_programs', 'morphus_characteristics', 'notable_npcs', 'creatures'].map((t) => ({

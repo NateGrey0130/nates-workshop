@@ -7,9 +7,9 @@
 // class-check-lib.mjs, which stays free of file I/O so the smoke test can
 // drive it against a fixture; this module is the I/O half.
 //
-// A registry entry does NOT imply a cache. `triax` and `new-west` have no PDF
-// on hand at all, and resolveBookSlug still returns null for them - being
-// known vocabulary and being readable are different questions.
+// A registry entry does NOT imply a cache. For a registered book this machine
+// has not cached, resolveBookSlug still returns null - being known vocabulary
+// and being readable are different questions.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

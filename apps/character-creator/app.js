@@ -405,7 +405,8 @@ const STEPS_VERSION = 7;
 // an occupation in any way the new step could trust.
 //
 // Only the steps AFTER an inserted one move, and each version is one insertion,
-// so the migrations CHAIN: a version-1 draft runs through both.
+// so the migrations CHAIN: a version-1 draft runs through every one of
+// STEP_MIGRATIONS.
 //
 //   1→2  Occupation inserted at 3; System, Race and Attributes keep 0, 1, 2
 //        and Skills onward shift by one.
@@ -813,7 +814,7 @@ function renderStepper() {
     if (i > S.step && i <= (S.maxStep ?? 0) && forwardStop(i) === i) {
       return `<button type="button" class="st seen" onclick="goStep(${i})">${stepNum(i)}${name}</button>`;
     }
-    // Which step you are on is otherwise carried in colour alone — ten pills
+    // Which step you are on is otherwise carried in colour alone — a row of pills
     // that read identically to anything not looking at them.
     const cur = i === S.step ? ' aria-current="step"' : '';
     return `<span class="${cls}"${cur}>${stepNum(i)}${name}</span>`;
@@ -4317,9 +4318,10 @@ function renderSkills() {
   const effective = psiClass();
   const sk = effective.skills || {};
 
-  // The step is five parts, each its own function above: the MOS, the totem,
-  // the class's own skills, the related and secondary pick lists, and the
-  // skill programs. This one gathers what they share and lays them out.
+  // The step is built from parts, each its own function above: the MOS, the
+  // totem, the class's own skills, the related and secondary pick lists, the
+  // skill penalty, the skill programs and the named programs. This one gathers
+  // what they share and lays them out.
   const mosHtml = skillsMosHtml(sk.mos);
   const totemHtml = skillsTotemHtml(effective.totem);
   const relatedCfg = sk.occ_related_skills || { count: 0, categories: [] };

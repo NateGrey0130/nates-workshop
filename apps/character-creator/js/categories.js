@@ -12,8 +12,9 @@
 // ─── related-skill categories ───
 //
 // A category is either a plain string ("Wilderness: Any") or an object saying
-// what the book allows inside it. Every entry the books print is one of three
-// shapes, so those are the three supported:
+// what the book allows inside it. validateCategories() below has every key an
+// object may carry; `only_prefix` and `except_prefix` name a family of skills
+// where `only` and `except` name each one (see entryAdmits). For example:
 //
 //   { name: "Espionage", only: ["Escape Artist"] }
 //   { name: "Physical", except: ["Acrobatics", "Gymnastics", "Wrestling"] }
