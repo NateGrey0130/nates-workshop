@@ -37,7 +37,8 @@ const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list',
   'A deleted character is read by nothing', 'A deleted campaign is read by nothing',
   'A transfer is refused before the database is read', 'Client error reporting',
   'Undo restores only a play pool', 'Two writes that must land together share one batch',
-  'The NPC library list is paged', 'Four routes answer writes only'];
+  'The NPC library list is paged', 'Four routes answer writes only',
+  'One browser fetch helper'];
 
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -1839,6 +1840,106 @@ section('Four routes answer writes only');
     check(`and ${file} still answers its writes`, writes.every((w) => typeof mod[w] === 'function'),
       writes.map((w) => `${w}: ${typeof mod[w]}`).join(', '));
   }
+}
+
+// ---------- The one browser fetch helper keeps its contract ----------
+// shared/js/fetch-json.js is run in a vm context against a stubbed fetch and a
+// stubbed clock, so each promise in its header is proved by what it does. No
+// wait here is real: the 30 second timer is fired by hand.
+section('One browser fetch helper');
+{
+  const { runInNewContext } = await import('node:vm');
+  let helperSrc = '';
+  try { helperSrc = readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8'); } catch { /* the next check says so */ }
+  check('shared/js/fetch-json.js exists', helperSrc !== '');
+
+  // A fresh page. `answers` are functions of (url, opts), one per fetch call.
+  // The stubs go on AFTER the file has run: it must read them at call time.
+  const load = (...answers) => {
+    const calls = [];
+    const timers = [];
+    const ctx = {};
+    runInNewContext(helperSrc, ctx);
+    ctx.AbortController = AbortController;
+    ctx.setTimeout = (fn, ms) => timers.push({ fn, ms, live: true });
+    ctx.clearTimeout = (id) => { if (timers[id - 1]) timers[id - 1].live = false; };
+    ctx.fetch = async (url, opts) => {
+      calls.push({ url, opts });
+      return answers[calls.length - 1](url, opts);
+    };
+    const go = async (...args) => {
+      try { return { value: await ctx.fetchJson(...args) }; } catch (err) { return { err }; }
+    };
+    return { go, calls, timers };
+  };
+  const answer = (status, body, type = 'application/json') => () =>
+    new Response(body, { status, headers: type ? { 'content-type': type } : {} });
+  const drop = () => { throw new TypeError('Failed to fetch'); };
+  // Never answers, and rejects when its signal aborts, as a real fetch does.
+  const hang = (url, opts) => new Promise((resolve, reject) => {
+    opts?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+  });
+
+  const good = load(answer(200, '{"a":1}'));
+  const goodR = await good.go('/api/x/y?z=1');
+  check('a JSON answer is returned parsed, from the whole URL it was given',
+    goodR.value?.a === 1 && good.calls.length === 1 && good.calls[0].url === '/api/x/y?z=1',
+    goodR.err?.message);
+  check('and its timer is cleared', good.timers.length === 1 && !good.timers[0].live);
+
+  const page = await load(answer(200, '<!doctype html>', 'text/html')).go('/api/x');
+  check('a 200 page rejects with notData and no status',
+    page.err?.notData === true && page.err.status === undefined && /page instead of data/.test(page.err.message),
+    page.err ? page.err.message : 'it resolved');
+
+  const empty = await load(answer(204, null, null)).go('/api/x', { method: 'DELETE' });
+  check('a 204 resolves to an empty object', !empty.err && JSON.stringify(empty.value) === '{}', empty.err?.message);
+  const broken = await load(answer(200, '{oops')).go('/api/x');
+  check('a JSON answer that does not parse resolves to an empty object',
+    !broken.err && JSON.stringify(broken.value) === '{}', broken.err?.message);
+
+  const refused = await load(answer(409, '{"error":"x","code":"y"}')).go('/api/x', { method: 'PUT' });
+  check('a 409 rejects with the message, the status and the whole body as detail',
+    refused.err?.message === 'x' && refused.err.status === 409 && refused.err.detail?.code === 'y', refused.err?.message);
+  const bare = await load(answer(502, '<h1>Bad gateway</h1>', 'text/html')).go('/api/x');
+  check('a failed answer with no JSON rejects as API and its status',
+    bare.err?.message === 'API 502' && bare.err.status === 502 && bare.err.notData === undefined, bare.err?.message);
+
+  const retried = load(drop, answer(200, '{"a":2}'));
+  const retriedR = await retried.go('/api/x');
+  check('a GET whose fetch rejects is tried once more',
+    retriedR.value?.a === 2 && retried.calls.length === 2, `${retried.calls.length} calls`);
+  const down = load(drop, drop, answer(200, '{}'));
+  const downR = await down.go('/api/x');
+  check('and only once more', downR.err?.message === 'Failed to fetch' && down.calls.length === 2, `${down.calls.length} calls`);
+  const failed = load(answer(500, '{}'), answer(200, '{}'));
+  await failed.go('/api/x');
+  check('a GET that was answered, however badly, is not', failed.calls.length === 1, `${failed.calls.length} calls`);
+
+  const post = load(drop, answer(200, '{}'));
+  const postR = await post.go('/api/x', { method: 'POST' });
+  check('a POST whose fetch rejects is called once and rejects',
+    postR.err?.message === 'Failed to fetch' && post.calls.length === 1, `${post.calls.length} calls`);
+  check('and a write is given no timer and no signal',
+    post.calls.length === 1 && post.timers.length === 0 && post.calls[0].opts.signal === undefined);
+
+  const slow = load(hang, hang);
+  const slowP = slow.go('/api/x', { headers: { a: 'b' } });
+  const settled = slowP.then(() => 'settled');
+  const turn = () => new Promise((r) => setTimeout(r, 0));
+  for (let i = 0; i < 2; i++) { slow.timers[i]?.fn(); await turn(); }
+  const ended = await Promise.race([settled, turn().then(() => 'still waiting')]);
+  check('a GET that never answers is aborted after 30 seconds, on both tries',
+    ended === 'settled' && (await slowP).err?.message === 'aborted' && slow.calls.length === 2
+      && slow.timers.every((t) => t.ms === 30000),
+    `${ended}, ${slow.calls.length} calls, timers ${slow.timers.map((t) => t.ms)}`);
+  check('and its other options still reach fetch', slow.calls[0]?.opts?.headers?.a === 'b');
+
+  const own = new AbortController();
+  const mine = load(answer(200, '{}'));
+  await mine.go('/api/x', { signal: own.signal });
+  check('a GET with a signal of its own keeps it and gets no timer',
+    mine.calls[0]?.opts?.signal === own.signal && mine.timers.length === 0);
 }
 
 // ---------- A page's own errors reach the server, and not too many ----------
