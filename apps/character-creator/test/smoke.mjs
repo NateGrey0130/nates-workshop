@@ -352,14 +352,19 @@ section('Browser scripts parse');
   // states an export and is loaded without type="module" parses here and
   // fails in the browser.
   const mismatched = [];
+  let tagsRead = 0;
   for (const dir of [appDir, ...siblingAppDirs]) {
     for (const page of readdirSync(dir).filter((f) => f.endsWith('.html'))) {
       for (const m of readFileSync(join(dir, page), 'utf8').matchAll(/<script\b[^>]*\bsrc=["']([^"'?#]+)[^>]*>/g)) {
         const i = scripts.indexOf(m[1].startsWith('/') ? join(appDir, '..', '..', m[1]) : join(dir, m[1]));
-        if (i !== -1 && /\btype=["']module["']/.test(m[0]) !== isModule[i]) mismatched.push(`${page} loads ${m[1]}`);
+        if (i === -1) continue;
+        tagsRead++;
+        if (/\btype=["']module["']/.test(m[0]) !== isModule[i]) mismatched.push(`${page} loads ${m[1]}`);
       }
     }
   }
+  // A floor, not a count: with no tag matched, the check below passes on nothing.
+  check('the pages\' script tags are found', tagsRead >= 20, `only ${tagsRead}`);
   check('and every page loads each one as the kind it states', mismatched.length === 0, mismatched.join(' | '));
   scripts.forEach((path, i) => {
     const name = path.slice(join(appDir, '..').length + 1).replace(/\\/g, '/');
@@ -2255,7 +2260,9 @@ section('Class prompt covers the schema');
     join(repoRoot, 'scripts', 'extraction-prompt.mjs'), 'utf8');
   for (const key of ['variants', 'bonuses', 'attribute_dice', 'equipment_starting',
                      'level_progression', 'psionics', 'magic', 'special_abilities']) {
-    check(`the prompt documents \`${key}\``, prompt.includes(key));
+    // The key's own bullet, not any mention: most of these are named again in
+    // another key's rules, which is not where the model is told what to return.
+    check(`the prompt documents \`${key}\``, new RegExp(`^- ${key}:`, 'm').test(prompt));
   }
   // The two rules a variant is easy to get wrong on.
   check('the prompt says what a variant may override', /may override ONLY/.test(prompt));
@@ -2323,6 +2330,8 @@ section('Class prompt covers the schema');
     }
   }
   for (const group of ['combat', 'saves']) {
+    // A floor, not a count: with no class read, the check below passes on nothing.
+    check(`the shipped classes' ${group} keys are found`, used[group].size > 5, `only ${used[group].size}`);
     const missing = [...used[group]].filter((k) => hasField[group].includes(k) && !offered[group].includes(k));
     check(`the prompt offers every ${group} key a shipped class states and the sheet shows`,
       missing.length === 0, missing.join(', '));
@@ -2682,7 +2691,11 @@ check('picker.js escapes with the shared escHtml, not a copy of its own',
 const skill = { name: 'Wilderness Survival', category: 'Wilderness', source_book: 'rifts-main' };
 
 check('matches on a name fragment', Picker.match(skill, 'wilder'));
-check('matches on category', Picker.match(skill, 'wilderness'));
+// Its own row: `skill` has its category's word in its name, so a name match
+// would satisfy the check with `category` no longer searched.
+const tracking = { name: 'Tracking', category: 'Wilderness', source_book: 'rifts-main' };
+check('matches on category', Picker.match(tracking, 'wilderness'));
+check('a word found in no field does not match', !Picker.match(tracking, 'espionage'));
 check('matches on source book', Picker.match(skill, 'rifts'));
 check('is case-insensitive', Picker.match(skill, 'WILDERNESS SURVIVAL'));
 check('an empty query matches everything', Picker.match(skill, '') && Picker.match(skill, '   '));
@@ -3383,7 +3396,7 @@ section('Alignments');
   // stat block went missing when `variants` shipped undocumented.
   check('the class import prompt documents starting_money', (() => {
     const src = readFileSync(join(appDir, '..', '..', 'scripts', 'extraction-prompt.mjs'), 'utf8');
-    return src.includes('starting_money');
+    return /^- starting_money:/m.test(src);   // its bullet; `variants` names it too
   })());
   check('the hand-authoring templates show starting_money', (() => {
     const src = readFileSync(join(appDir, 'js', 'class-template.js'), 'utf8');
@@ -8130,13 +8143,17 @@ section('Background tables');
         && R.rollBackground('age', { double: true }).text === '48 years old';
     } finally { Math.random = real; }
   })());
-  // Doubling a text table would be meaningless, so it must not apply.
+  // Doubling a text table would be meaningless, so it must not apply. Compared
+  // with the table's own row too: arithmetic on text gives 'NaN' both times,
+  // and two NaN strings are equal.
   check('the multiplier does nothing to a text table', (() => {
     const real = Math.random;
-    Math.random = () => 0.495;
+    Math.random = () => 0.495;            // -> roll 50
     try {
-      return R.rollBackground('disposition', { double: true }).text
-        === R.rollBackground('disposition').text;
+      const printed = R.BACKGROUND_TABLES.disposition.rows.find(([max]) => 50 <= max)[1];
+      const doubled = R.rollBackground('disposition', { double: true }).text;
+      return doubled === R.rollBackground('disposition').text
+        && doubled !== 'NaN' && doubled === printed;
     } finally { Math.random = real; }
   })());
 
@@ -8505,11 +8522,19 @@ section('Backend class extractor');
     artBytes !== null && artBytes > 14 && artBytes < 744, String(artBytes));
 
   // The guard has to REFUSE by default. A version that warned and carried on
-  // would read the same in a diff and catch nothing.
+  // would read the same in a diff and catch nothing. So this reads the guarded
+  // block itself, and wants the exit as its LAST statement at the block's own
+  // indent: the `if (!pages.length)` exit above it covers only an all-art range.
+  const refusal = src.match(/^if \(artPages\.length && !allowShort\) \{\r?\n([\s\S]*?)^\}/m)?.[1] ?? '';
   check('a short page stops the run rather than warning',
-    src.includes('REFUSING') && src.includes('process.exit(1)'));
+    refusal.includes('REFUSING')
+      && /^  process\.exit\(1\);\s*$(?![\s\S])/m.test(refusal)
+      && !/process\.exit\((?!1\))/.test(refusal));
+  // The flag is read, and the page loop obeys it. The messages that name
+  // --allow-short are not the hatch.
   check('and there is an explicit escape hatch for the rare real case',
-    src.includes('--allow-short'));
+    /^const allowShort = has\('allow-short'\);/m.test(src)
+      && /^\s*if \(!allowShort\) continue;/m.test(src));
 
   // execFileSync with shell:true does not quote the arguments it joins - the
   // SQL loses its spaces and wrangler reports twenty unknown arguments. This
@@ -8520,9 +8545,11 @@ section('Backend class extractor');
     src.includes('d1Query') && !/from 'node:child_process'/.test(src));
 
   // A truncated reply that parses is worse than an error, because it gets
-  // reviewed as though it were a whole class.
+  // reviewed as though it were a whole class. `die(` has to be the statement
+  // the condition guards, and `die` has to exit.
   check('a max_tokens stop is treated as a failure, not a result',
-    src.includes('max_tokens') && src.includes('only partly read'));
+    /^if \(payload\.stop_reason === 'max_tokens'\) \{\s*die\(`[^`]*only partly read/m.test(src)
+      && /^const die = .*process\.exit\(1\);/m.test(src));
 
   // F7 shipped metering so the cost of a book is a query rather than an
   // estimate. Moving extraction off the metered route would quietly undo it.

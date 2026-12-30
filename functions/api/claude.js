@@ -43,9 +43,18 @@ export async function onRequestPost(context) {
     const upstream = await callAnthropic(proxyPayload(body), env);
     // Who spent the key, recorded fail-open — the response below is what the
     // caller gets whether or not the row lands. See recordUsage.
-    await recordUsage(env, {
-      email, endpoint: 'proxy', model: body.model, upstream,
+    const record = (reply) => recordUsage(env, {
+      email, endpoint: 'proxy', model: body.model, upstream: reply,
     });
+    if (upstream.stream) {
+      // The tokens are known only when the stream ends, after this returns.
+      context.waitUntil(upstream.finished.then(record));
+      return new Response(upstream.stream, {
+        status: upstream.status,
+        headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform' },
+      });
+    }
+    await record(upstream);
     return new Response(upstream.text, { status: upstream.status, headers: { 'Content-Type': 'application/json' } });
   } catch (err) {
     return json({ error: 'Proxy error: ' + err.message }, 500);

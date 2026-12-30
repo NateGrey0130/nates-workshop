@@ -33,10 +33,13 @@ import { buildProposal, spellTraditionAllowed, spellTraditionsAllowed } from '..
 // worse: a rule that happens to match in the wrong block reads as a pass. The
 // slice also swept up the ordinary screen CSS sitting between two print blocks,
 // so a screen rule could satisfy a print assertion.
-function printCss(css) {
+const printCss = (css) => mediaCss(css, '@media print').join('\n');
+
+// The body of every block that opens with `query`, in file order.
+function mediaCss(css, query) {
   const out = [];
   let i = 0;
-  while ((i = css.indexOf('@media print', i)) !== -1) {
+  while ((i = css.indexOf(query, i)) !== -1) {
     const open = css.indexOf('{', i);
     if (open === -1) break;
     let depth = 0;
@@ -48,7 +51,7 @@ function printCss(css) {
     out.push(css.slice(open + 1, j));
     i = j + 1;
   }
-  return out.join('\n');
+  return out;
 }
 
 // Cut one function's body out of a source file, on either line ending.
@@ -339,6 +342,10 @@ export async function run() {
     const tones = src.slice(src.indexOf('const POOL_TONES'), src.indexOf('};', src.indexOf('const POOL_TONES')));
     const pools = src.slice(src.indexOf('const POOLS ='), src.indexOf('];', src.indexOf('const POOLS =')));
     const poolKeys = [...pools.matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
+    // An empty list has no pool without a tone, so the read is pinned by name.
+    const unread = ['hp', 'sdc', 'mdc', 'ppe', 'isp'].filter((k) => !poolKeys.includes(k));
+    check('the five pools the sheet declares are read out of POOLS', unread.length === 0,
+      `not found in sheet.js's POOLS: ${unread.join(', ')}`);
     const missingTone = poolKeys.filter((k) => !new RegExp(`\\b${k}:`).test(tones));
     check('every pool in POOLS has a tone', missingTone.length === 0,
       `no --tone for: ${missingTone.join(', ')}`);
@@ -509,11 +516,27 @@ export async function run() {
       marked.length >= 3, `${marked.length} marked — a gear row still leaves an editing control at the table`);
     // Armour takes damage at the table, so its stats stay editable and only the
     // destructive control is upkeep. Checked because the obvious sweep would
-    // have marked the whole box.
+    // have marked the whole box. The slot is RENDERED: its template writes
+    // `data-key="${k}"`, so no search of the source can see one stat's input.
+    // Every marked tag is read, because a marked wrapper hides the stats too.
+    const slotParts = [
+      functionBody(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), 'function escHtml('),
+      functionBody(src, 'function armorSlotHtml('),
+    ];
+    const slotConsts = ['ARMOR_KEYS', 'ARMOR_LABELS']
+      .map((n) => (new RegExp(`^const ${n} = [^;]*;`, 'm').exec(src) || [null])[0]);
+    const slotReady = [...slotParts, ...slotConsts].every(Boolean);
+    check('the armour slot can be rendered', slotReady,
+      'armorSlotHtml, escHtml or an ARMOR_ constant moved - the next check has nothing to read');
+    const slotTags = slotReady
+      ? new Function([...slotConsts, ...slotParts.map((b) => b + '\n}')].join('\n') + '\nreturn armorSlotHtml;')()(
+        { name: 'Plate', ar: 14, mdc_current: 40, mdc_max: 50 }, 0, true).match(/<[a-z][^>]*>/g) || []
+      : [];
+    const slotMarked = slotTags.filter((t) => /\bclass="(?:[^"]*\s)?upkeep(?:\s[^"]*)?"/.test(t));
     check('but armour keeps the stats a hit changes',
-      /data-armor-remove="\$\{i\}"/.test(src.slice(src.indexOf('function armorSlotHtml')))
-      && !/data-key="mdc_current"[^>]*upkeep/.test(src),
-      'the armour stats went with the remove button');
+      slotTags.some((t) => t.startsWith('<input') && t.includes('data-key="mdc_current"'))
+      && slotMarked.length === 1 && /^<button\b[^>]*\bdata-armor-remove="0"/.test(slotMarked[0]),
+      `only the remove button may be marked upkeep; marked: ${slotMarked.join(' ') || 'nothing'}`);
     check('and the player is told where the editing went',
       /class="muted small play-only"/.test(src)
       && /^body\.play-mode \.play-only \{ display: block; \}/m.test(css),
@@ -565,7 +588,7 @@ export async function run() {
       'the name box has no stable hook again - data-box is derived from the title');
     check('and the name is a name rather than a label',
       /^\.box\.identity > \.box-title > h2 \{[\s\S]*?text-transform: none;/m.test(css)
-      && /^\.box\.identity > \.box-title > h2 \{[\s\S]*?font-size: 26px;/m.test(css),
+      && /^\.box\.identity > \.box-title > h2 \{[^}]*font-size: 26px;/m.test(css),
       'the character name is uppercase and 10px again');
 
     // PAPER IS NOT A SCREEN. Both of the above have to stop at the print block:
@@ -614,9 +637,17 @@ export async function run() {
     check('and so does the name that opens an item',
       /^body\.play-mode \.power-toggle \{ min-height: 44px; display: inline-flex;/m.test(css),
       'the control that opens a spell is 17px tall again');
-    check('but the SHEET keeps its density',
-      !/^\.mini-in \{[^}]*min-height: 44px/m.test(css),
-      'the 44px went global and the sheet grew by a column');
+    // Read by selector, not by the text a rule opens with: the base rule is
+    // `.mini-in, .mc-mini {`, so a search for `.mini-in {` found no rule at all.
+    const sheetInputs = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/^([^\s@{}][^{}]*)\{([^{}]*)\}/gm)]
+      .map((m) => ({ on: m[1].split(',').map((s) => s.trim())
+        .filter((s) => /\.mini-in(?![\w-])/.test(s) && !s.startsWith('body.play-mode')), body: m[2] }))
+      .filter((r) => r.on.length);
+    check('the sheet input has a base rule to read', sheetInputs.some((r) => r.on.includes('.mini-in')),
+      'no top-level rule names .mini-in - the next check has nothing to read');
+    const tallInputs = sheetInputs.filter((r) => /(?:^|[;\s])min-height:\s*44px/.test(r.body));
+    check('but the SHEET keeps its density', tallInputs.length === 0,
+      `the 44px went global and the sheet grew by a column: ${tallInputs.map((r) => r.on.join(', ')).join('; ')}`);
 
     // ── UI-AUDIT F58: the pool strip on paper (2026-09-20) ──
     //
@@ -899,8 +930,8 @@ export async function run() {
     // versions assert is the same thing, which is that paper does not inherit
     // the three-column screen body.
     check('paper does not inherit the three-column body',
-      /\.sheet-grid\.sheet-3 \{[\s\S]*?display: block;/.test(printBlock)
-      && !/\.sheet-grid\.sheet-3 \{[\s\S]*?grid-template-columns: 296px/.test(printBlock),
+      /\.sheet-grid\.sheet-3 \{[^}]*display: block;/.test(printBlock)
+      && !/\.sheet-grid\.sheet-3 \{[^}]*grid-template-columns: 296px/.test(printBlock),
       'print inherits the three-column screen grid');
     // The print layout it has instead (two columns, column assignments and
     // the prose cap released, the pool value at a paper size) is pinned in
@@ -1213,7 +1244,7 @@ export async function run() {
       `STEPS is ${stepCount} and the grid is ${cols}; the brief said 7`);
 
     check('the step number is its own element, not text in the label',
-      /const stepNum = \(i\) =>[\s\S]*?class="n"/.test(app), 'stepNum is gone');
+      /const stepNum = \(i\) =>[^;]*class="n"/.test(app), 'stepNum does not write class="n"');
     check('and it is padded, so step ten does not shift its column',
       /padStart\(2, "0"\)/.test(app), 'the number is not two digits');
 
@@ -1252,8 +1283,9 @@ export async function run() {
 
     // The strip carries what used to be two paragraphs under the stepper.
     check('the greyed-step sentence lives in the summary strip',
-      /class="ws-note"/.test(app) && !/class="attr-note"[^`]*does not apply/.test(app),
-      'the N/A sentence is still its own paragraph');
+      /<p class="ws-note">[^<]*not apply to this character\.<\/p>/.test(app)
+      && !/class="attr-note"[^`]*does not apply/.test(app),
+      'the strip has no N/A sentence, or it is still its own paragraph');
     check('and so does the autosave warning',
       /ws-note warn err/.test(app), 'the draft-conflict notice is outside the strip');
 
@@ -1289,10 +1321,14 @@ export async function run() {
 
     // On a phone the labels go and the bars remain. font-size: 0 rather than
     // display: none, so the button keeps its accessible name.
-    const phone = css.slice(css.indexOf('@media (max-width: 900px)'));
+    // Only that block, and only the label's own rule in it: a slice to the end of
+    // the file let any later `font-size: 0.9em` answer for the zero. The
+    // display: none half reads the whole file, because no width may hide a step.
+    const phone = mediaCss(css, '@media (max-width: 900px)')[0] || '';
     check('the labels are hidden without removing them from the accessibility tree',
-      /font-size: 0/.test(phone) && !/\.st \{[^}]*display: none/.test(phone),
-      'the phone rail hides the steps outright');
+      /\.stepper \.step-rail \.st \{[^}]*font-size: 0;/.test(phone)
+      && !/\.st \{[^}]*display: none/.test(css),
+      'the phone rail shows its labels, or hides the steps outright');
     check('and every step still has a visible track',
       /border-bottom-color: var\(--border\)/.test(phone),
       'unreached steps are transparent, so the phone shows gaps rather than ten bars');
@@ -2230,12 +2266,20 @@ export async function run() {
     // A fourth column for the control moved the printed sheet - the +%/Lvl
     // column shifted 4.5pt left on every skill table. Measured, and the reason
     // the control lives INSIDE the % cell instead.
+    // The sheet draws this table in more than one place, so EVERY header is
+    // counted against the whole three-column row, closing tag included: one
+    // match anywhere let a single table gain a column unseen.
+    const countIn = (re) => (sheet.match(re) || []).length;
+    const skillHeads = countIn(/<th>Skill<\/th>/g);
+    const threeWide = countIn(/<tr class="skill-head">\s*<th>Skill<\/th><th class="num">\+%\/Lvl<\/th><th class="num">%<\/th>\s*<\/tr>/g);
     check('the skill table gained no column for the control',
-      !/roll-col/.test(sheet) && /<th>Skill<\/th><th class="num">\+%\/Lvl<\/th><th class="num">%<\/th>/.test(sheet),
-      'the roll control took a table column again and will move the printout');
+      !/roll-col/.test(sheet) && skillHeads >= 2 && threeWide === skillHeads,
+      `the roll control took a table column again and will move the printout: ${threeWide} of ${skillHeads} skill headers have the three columns`);
+    const skillNotes = countIn(/<tr class="skill-note/g);
+    const spanThree = countIn(/<tr class="skill-note"><td colspan="3">/g);
     check('so the skill note still spans exactly three',
-      /<tr class="skill-note"><td colspan="3">/.test(sheet),
-      'the note colspan no longer matches the table');
+      skillNotes >= 2 && spanThree === skillNotes,
+      `the note colspan no longer matches the table: ${spanThree} of ${skillNotes} note rows span three`);
 
     check('the mode is what reveals the play blocks',
       /body:not\(\.play-mode\) #play-controls,[\s\S]{0,80}?#play-roll-bar \{ display: none; \}/.test(css),
@@ -2823,6 +2867,8 @@ export async function run() {
     // Unescaped like `icon`, so it must be a plain https URL, and the hub
     // must open it in a new tab without handing that tab window.opener.
     const outside = manifest.apps.filter((a) => 'href' in a);
+    check('the manifest holds at least one tile that leaves the site', outside.length > 0,
+      'no app has an href, so the next check judges nothing; if the last outside tile was removed on purpose, remove this check with it');
     check('a tile that leaves the site is an https URL and names no directory',
       outside.every((a) => !a.slug && /^https:\/\/[a-z0-9.-]+\/[^"'<>\s]*$/.test(a.href)),
       outside.map((a) => `${a.name}=${a.slug}|${a.href}`).join(' '));
@@ -3359,7 +3405,7 @@ export async function run() {
       /function conflictMarkup/.test(layout) && /cf-half/.test(css),
       'there is no conflict UI');
     check('each side is a finger-sized target',
-      /\.vital \.cf-half \{[\s\S]*?min-height: 44px;/.test(css), 'the halves are mouse-sized');
+      /\.vital \.cf-half \{[^}]*min-height: 44px;/.test(css), 'the halves are mouse-sized');
     // Both selectors in the one rule, and the rule says display: none; until
     // 2026-10-22 this pinned the play-mode selector line alone.
     check('and the stale number is hidden in BOTH modes',
@@ -5900,9 +5946,15 @@ export async function run() {
 
     // The URL is the truth. A link sent to a player must open on THAT
     // character, so storage may only fill what the URL leaves unsaid.
+    // Anchored on the USE of the store, not on `readStore()`: the declaration
+    // above it satisfied that on its own, with both assignments deleted.
+    const storeRead = navSrc.indexOf('const ctx = readStore();');
+    const charWins = navSrc.indexOf('if (urlChar) { ctx.characterId = urlChar;');
+    const campWins = navSrc.indexOf('if (urlCamp) { ctx.campaignId = urlCamp;');
     check('the URL wins over the remembered context',
-      /params\.get\('id'\)/.test(navSrc) && /params\.get\('campaign_id'\)/.test(navSrc)
-      && navSrc.indexOf('readStore()') < navSrc.indexOf("params.get('id')"));
+      /const urlChar = params\.get\('id'\)/.test(navSrc) && /const urlCamp = params\.get\('campaign_id'\)/.test(navSrc)
+      && storeRead > 0 && charWins > storeRead && campWins > storeRead,
+      `offsets in appnav.js: store read ${storeRead}, character from the URL ${charWins}, campaign from the URL ${campWins}`);
   }
 
   // ---------- the screen turned round at the table ----------

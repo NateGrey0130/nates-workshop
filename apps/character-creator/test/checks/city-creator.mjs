@@ -59,6 +59,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { repoRoot, check, section, wantSection } from '../harness.mjs';
 import { generateCity, rerollCity, rerollEntry, toggleLock, settingsProblems, restAreHuman, sizeFor,
   parsePool, tablesFor, exportJson, rollRequest, linkSheet, stockShop, restockShop, fleshPrompt, parseFlesh, withFlesh,
@@ -257,7 +258,10 @@ export function run() {
   // five parts), Adapt on a saved theme, and, since Phase 4d, Flesh out on one
   // entry. A theme's parts go through askForPart, which only writeTheme (only
   // Generate calls it) and adaptTheme call. Nothing on load, never from ?seed=.
-  const aiAt = [...page.matchAll(/await claudeRequest\(/g)].map((m) => m.index);
+  // A theme's part streams, because it can outlast one buffered call. The name
+  // pool and Flesh out are short and do not.
+  const calls = [...page.matchAll(/\b(claudeRequest\w*)\(\{/g)];
+  const aiAt = calls.map((m) => m.index);
   const inFn = (at, start, end) => at > page.indexOf(start) && at < page.indexOf(end, page.indexOf(start));
   const callsOf = (name) => [...page.matchAll(new RegExp(`\\b${name}\\(`, 'g'))].map((m) => m.index)
     .filter((at) => at !== page.indexOf(`async function ${name}(`) + 'async function '.length);
@@ -270,6 +274,33 @@ export function run() {
       && inFn(partCalls[1], 'async adaptTheme(', 'applyEdit() {')
       && inFn(aiAt[1], 'async function generate()', 'function hashSeed(')
       && inFn(aiAt[2], 'async flesh(id, opts)', 'async fleshForm(id)'));
+  check('the theme part streams; the name pool and Flesh out do not',
+    calls.map((m) => m[1]).join() === 'claudeRequestStream,claudeRequest,claudeRequest', calls.map((m) => m[1]).join());
+
+  // askForPart run rather than read. This module's run() is synchronous, so its
+  // one await is taken out and the helper answers at once. That the helper reads
+  // a stream, and throws on a cut-off or a refusal, is server-plumbing.mjs's.
+  const askSrc = page.slice(page.indexOf('async function askForPart('), page.indexOf('async function writeTheme('))
+    .replace('async function', 'function').replace('await ', '');
+  const askPart = (reply) => {
+    let sent;
+    try {
+      const ask = runInNewContext(`${askSrc}\n;askForPart`, { CLAUDE_DEFAULT_MODEL: 'a-model',
+        claudeRequest: () => { throw new Error('asked with claudeRequest'); },
+        claudeRequestStream: (payload) => { sent = payload; return reply(); } });
+      return { value: ask({ system: 'rules', prompt: 'write', schema: { type: 'object' } }), sent };
+    } catch (err) { return { err, sent }; }
+  };
+  const part = askPart(() => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"a":' }, { type: 'text', text: '1}' }] }));
+  check('a theme part is streamed with its schema, and comes back as the joined text',
+    part.value === '{"a":1}' && part.sent.max_tokens === 16000 && part.sent.output_config.format.schema.type === 'object',
+    String(part.err || part.value));
+  const cut = askPart(() => ({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"a":' }] }));
+  check('a streamed part that was cut off is refused, never half a table',
+    cut.err?.message === 'it was cut off before it finished', String(cut.err || cut.value));
+  const declined = askPart(() => { throw Object.assign(new Error('declined'), { stopReason: 'refusal' }); });
+  check('and what the helper throws, such as a refusal, reaches the caller as it was thrown',
+    declined.err?.stopReason === 'refusal', String(declined.err || declined.value));
 
   // ── the map (Phase 2) ──
   // Geometry the eye cannot audit across two hundred cities: every district

@@ -12,6 +12,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { section, check, summary } from '../../../shared/test/harness.mjs';
 import {
   MIN_BRANDS, MIN_FILAMENTS, ROWS_PER_INSERT, FILAMENT_COLUMNS,
@@ -22,13 +23,27 @@ import {
   onRequestGet as dataGet, onRequestPut as dataPut,
 } from '../../../functions/api/filament-forge/data.js';
 import { onRequestGet as catalogGet } from '../../../functions/api/filament-forge/catalog.js';
+import { DEFAULT_MODEL, validateProxyRequest } from '../../../functions/api/_lib/claude-client.js';
 import { fakeD1 } from './fake-d1.mjs';
 
 const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(appDir, '..', '..');
 const readme = readFileSync(join(appDir, 'README.md'), 'utf8');
 const appSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
+const indexSrc = readFileSync(join(appDir, 'index.html'), 'utf8');
 const schema = readFileSync(join(repoRoot, 'db', 'schema-tools.sql'), 'utf8');
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// The column names a CREATE TABLE declares, in order, or null without one.
+const tableBody = (src, name) => {
+  const m = src.match(new RegExp('CREATE TABLE IF NOT EXISTS ' + name + ' \\(([\\s\\S]*?)\\n\\);'));
+  if (!m) return null;
+  // Column names only: first word of each line that starts one.
+  return m[1].split('\n')
+    .map((l) => (l.trim().match(/^([a-z_]+)/) || [])[1])
+    .filter((w) => w && w !== 'PRIMARY');
+};
 
 const ascii = (s) => [...s].every((ch) => {
   const c = ch.codePointAt(0);
@@ -104,8 +119,16 @@ check('null and undefined are empty strings, not the word',
     sql.indexOf('DELETE FROM ff_filaments;') < sql.indexOf('DELETE FROM ff_brands;'));
   check('and both come before any insert',
     sql.indexOf('DELETE FROM ff_brands;') < sql.indexOf('INSERT INTO'));
-  check('every filament column the table has is in the insert',
-    FILAMENT_COLUMNS.every((c) => sql.includes(c)));
+  // The table is read from schema-tools.sql and the insert from its own column
+  // list. FILAMENT_COLUMNS builds the insert, so it cannot vouch for it.
+  const inTable = (tableBody(schema, 'ff_filaments') ?? []).sort();
+  const inInsert = (sql.match(/INSERT INTO ff_filaments \(([^)]*)\)/)?.[1] ?? '').split(', ').sort();
+  check('FILAMENT_COLUMNS is every column ff_filaments has but fetched_at',
+    same([...FILAMENT_COLUMNS].sort(), inTable.filter((c) => c !== 'fetched_at')),
+    `table: ${inTable.join(',')}`);
+  check('every filament column the table has is in the insert, and no other',
+    inTable.length > 0 && same(inInsert, inTable),
+    `table: ${inTable.join(',')} insert: ${inInsert.join(',')}`);
   check('the fetched_at stamp rides on both tables',
     (sql.match(/2026-01-01T00:00:00\.000Z/g) || []).length === 2);
   check('the header says the file is generated and uncommittable',
@@ -174,7 +197,6 @@ const caller = (db) => async (handler, { who = 'ann@x.org', host = 'example.com'
     return { status: 'threw', body: { error: String(err) } };
   }
 };
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 section('The D1 stand-in');
 
@@ -340,8 +362,34 @@ check('openfilamentdatabase.org appears nowhere in the app',
   !appSrc.includes('openfilamentdatabase'));
 {
   const external = [...new Set([...appSrc.matchAll(/https?:\/\/([^/'"`]+)/g)].map((m) => m[1]))];
-  check('no external origin appears in the app at all',
+  check('no external origin appears in app.js at all',
     external.length === 0, external.join(', '));
+
+  // index.html credits two sites. A link is followed by a person, so an
+  // <a href> to either is allowed; the same address anywhere else is a load.
+  const credited = ['github.com', 'anthropic.com'];
+  const strayUrls = (html) => {
+    const rest = html.replace(/<a\s[^>]*>/gi, (tag) =>
+      tag.replace(/(\shref=")(https:\/\/[^"]*)(?=")/i, (whole, attr, url) =>
+        (URL.canParse(url) && credited.includes(new URL(url).host) ? attr : whole)));
+    // With a scheme, or without one: src="//host" loads from outside too.
+    return rest.match(/(?:https?:)?\/\/[a-z0-9][^\s"'`<>)]*/gi) ?? [];
+  };
+  check('index.html was read', indexSrc.length > 0);
+  const stray = strayUrls(indexSrc);
+  check('index.html names no external origin but its two credit links',
+    stray.length === 0, stray.join(', '));
+  const missed = [
+    '<script src="https://cdn.example.com/x.js"></script>',
+    '<script src="//cdn.example.com/x.js"></script>',
+    '<a href="https://example.com">x</a>',
+    '<a href="https://github.com.example.com">x</a>',
+    '<script src="https://github.com/x.js"></script>',
+    '<link rel="stylesheet" href="https://anthropic.com/x.css">',
+    "<script>fetch('https://github.com/x')</script>",
+  ].filter((html) => strayUrls(html).length !== 1);
+  check('and a credited site in a src, a <link> or a fetch would be named, as any other site would',
+    missed.length === 0, missed.join(' '));
 }
 {
   // JSZip is vendored, not fetched: the file must exist, the app must load
@@ -380,11 +428,86 @@ check('openfilamentdatabase.org appears nowhere in the app',
   const literal = appSrc.match(/'claude-(?:haiku|sonnet|opus)-[0-9a-z-]+'/)?.[0];
   check('app.js names no model of its own', !literal, literal);
   check('app.js sends CLAUDE_DEFAULT_MODEL', /model: CLAUDE_DEFAULT_MODEL\b/.test(appSrc));
-  const page = readFileSync(join(appDir, 'index.html'), 'utf8');
-  const apiAt = page.indexOf('<script src="/shared/js/api.js">');
-  const appAt = page.indexOf('<script src="app.js">');
+  const apiAt = indexSrc.indexOf('<script src="/shared/js/api.js">');
+  const appAt = indexSrc.indexOf('<script src="app.js">');
   check('index.html loads shared/js/api.js before app.js',
     apiAt !== -1 && appAt !== -1 && apiAt < appAt, `api.js at ${apiAt}, app.js at ${appAt}`);
+}
+
+section('The settings request');
+
+{
+  // generateSettings and renderSettings, run as they are against a page made of
+  // blank elements. The model's reply is a stand-in, so nothing is spent.
+  const from = appSrc.indexOf('// ─── GENERATE SETTINGS ───');
+  const to = appSrc.indexOf('// ─── COPY SETTINGS ───');
+  check('the generate and render code is where this check looks', from !== -1 && to > from);
+  const elements = {};
+  const blank = () => ({ style: {}, classList: { add() {}, remove() {} }, appendChild() {}, value: 'p1s' });
+  const out = { sent: null, history: null, alerts: [] };
+  // A fence inside a value is the answer's own text, and has to survive.
+  const reply = JSON.stringify({ temperature: { nozzle: '215°C' }, notes: ['Paste ```json``` as it is'] });
+  const page = vm.createContext({
+    document: {
+      getElementById: (id) => (elements[id] ??= blank()),
+      createElement: blank,
+      querySelector: blank,
+    },
+    console: { error() {} },
+    alert: (m) => out.alerts.push(m),
+    selectedFilament: { brand: 'Polymaker', name: 'PolyLite PLA', material: 'PLA' },
+    modelData: null, currentIntent: 'quality', lastGeneratedResult: null,
+    PRINTER_SPECS: { p1s: { name: 'Bambu Lab P1S', maxVolFlow: 32, chamber: 'enclosed', bedType: 'PEI' } },
+    CLAUDE_DEFAULT_MODEL: DEFAULT_MODEL,
+    claudeRequest: async (payload) => {
+      out.sent = JSON.parse(JSON.stringify(payload));
+      return { content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: reply }], stop_reason: 'end_turn' };
+    },
+    addToHistory: (...args) => (out.history = { settings: args[4], rawJSON: args[5] }),
+  });
+  vm.runInContext(appSrc.slice(from, to), page);
+  await page.generateSettings();
+
+  const format = out.sent?.output_config?.format;
+  check('the request states its answer as a JSON schema',
+    format?.type === 'json_schema' && format.schema?.type === 'object', JSON.stringify(out.sent?.output_config));
+
+  // The keys renderSettings reads are the ones it is seen to read.
+  const read = new Set();
+  page.renderSettings(new Proxy({}, { get: (_, key) => { read.add(key); return undefined; } }));
+  const missing = [...read].filter((k) => !Object.hasOwn(format?.schema?.properties ?? {}, k));
+  check('the schema names every key renderSettings reads',
+    read.size > 0 && missing.length === 0, `read ${read.size}, missing: ${missing.join(', ')}`);
+  // Four of the values are read by name inside their section as well.
+  const inner = [['temperature', 'nozzle'], ['temperature', 'bed'], ['layers', 'layer_height'], ['infill', 'density']]
+    .filter(([a, b]) => !format?.schema?.properties?.[a]?.properties?.[b]);
+  check('and the four values the bar above the cards shows', inner.length === 0, inner.join(' '));
+
+  // The API's rules: every object closed, and here every key required and every
+  // value text, because history and presets hold text.
+  const faults = [];
+  const walk = (node, path) => {
+    if (node?.type === 'object') {
+      const keys = Object.keys(node.properties ?? {});
+      if (!keys.length) faults.push(`${path} lists no keys`);
+      if (node.additionalProperties !== false) faults.push(`${path} is open`);
+      if (!same([...keys].sort(), [...(node.required ?? [])].sort())) faults.push(`${path} has optional keys`);
+      for (const k of keys) walk(node.properties[k], `${path}.${k}`);
+    } else if (node?.type === 'array') walk(node.items, `${path}[]`);
+    else if (node?.type !== 'string') faults.push(`${path} is ${node?.type}`);
+  };
+  walk(format?.schema, 'schema');
+  check('every object in it is closed and complete, and every value is text', faults.length === 0, faults.join('; '));
+
+  check('the prompt no longer asks for JSON in words',
+    out.sent && !/RESPOND ONLY WITH A JSON OBJECT|backticks/i.test(out.sent.system));
+  check('and still carries its rules', !!out.sent?.system.includes('- All values should be specific numbers, not ranges'));
+  check('the answer reaches the raw view and the history exactly as it was sent',
+    out.alerts.length === 0 && elements.rawResponse?.textContent === reply
+    && out.history?.rawJSON === reply && same(out.history.settings, JSON.parse(reply)),
+    out.alerts.join('; ') || out.history?.rawJSON);
+  const refusal = validateProxyRequest(out.sent);
+  check('and the proxy accepts the request', refusal === null, refusal);
 }
 
 // ---------- 6. The README's claims ----------
@@ -446,14 +569,6 @@ section('Schema copies agree');
 
 {
   const migration = readFileSync(join(repoRoot, 'db', 'migrations', 'tools', '039-filament-forge.sql'), 'utf8');
-  const tableBody = (src, name) => {
-    const m = src.match(new RegExp('CREATE TABLE IF NOT EXISTS ' + name + ' \\(([\\s\\S]*?)\\n\\);'));
-    if (!m) return null;
-    // Column names only: first word of each line that starts one.
-    return m[1].split('\n')
-      .map((l) => (l.trim().match(/^([a-z_]+)/) || [])[1])
-      .filter((w) => w && w !== 'PRIMARY');
-  };
   for (const t of schemaTables) {
     const a = tableBody(schema, t);
     const b = tableBody(migration, t);

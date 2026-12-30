@@ -1541,6 +1541,298 @@ SELECT '${who}', 'proxy', 200, datetime('now', '-' || i || ' minutes') FROM n;
     String(rows ?? (counted.stdout || counted.stderr || '').slice(-200)));
 }
 
+// ── the ledger, search, the sweep's accept and dismiss, and the journal edit ─
+// Two campaigns under one G.M., with a player in the first who wrote the note
+// and another who did not. The G.M. has already made 100 Claude calls today, so
+// a sweep accept or dismiss that met the call limit would answer 429 here.
+{
+  const gm = 'ledger-gm@example.com';
+  const author = 'ledger-author@example.com';
+  const other = 'ledger-other@example.com';
+  const outsider = 'ledger-outsider@example.com';
+  const made = await apiAs(gm, 'POST', '/campaigns', { name: 'Ledger Table', system: cls.system, open: true });
+  const made2 = await apiAs(gm, 'POST', '/campaigns', { name: 'Ledger Table Next Door', system: cls.system });
+  const cid = Number(made.body.campaign?.id);
+  const nextDoor = Number(made2.body.campaign?.id);
+  const at = `/campaigns/${cid}`;
+  const join1 = (who, name) => apiAs(who, 'POST', '/characters', {
+    campaign_id: cid, name, class_id: cls.id,
+    attributes: attrs, skills: [], abilities: [], bio: { alignment: 'Principled' },
+  });
+  const pcs = [await join1(author, 'Ledger Author'), await join1(other, 'Ledger Other')];
+  const note = await apiAs(author, 'POST', '/journal',
+    { campaign_id: cid, title: 'The mill', body: 'A quibblewort grew by the mill.' });
+  const elsewhere = await apiAs(gm, 'POST', '/journal',
+    { campaign_id: nextDoor, title: 'Next door', body: 'A quibblewort grew there too.' });
+  const noteId = note.body.entry?.id;
+  const elsewhereId = elsewhere.body.entry?.id;
+  const seed = join(state, 'ledger-seed.sql');
+  writeFileSync(seed, `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100)
+INSERT INTO claude_usage (email, endpoint, status, created_at)
+SELECT '${gm}', 'proxy', 200, datetime('now', '-' || i || ' minutes') FROM n;
+`, 'utf8');
+  const seeded = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', seed]);
+  check('two campaigns, two players and a note in each, for the ledger, search, sweep and journal checks',
+    [made, made2, ...pcs, note, elsewhere].every((r) => r.status === 201) && !!noteId && !!elsewhereId
+      && seeded.status === 0,
+    JSON.stringify([made, made2, ...pcs, note, elsewhere].map((r) => r.status)) + cleanErr(seeded.stderr || ''));
+
+  // The ledger. Two spellings of one currency are one pile of money.
+  const pay = (body, who = gm) => apiAs(who, 'POST', `${at}/currency`, body);
+  const paid = [await pay({ currency: 'gold', delta: 50 }), await pay({ currency: 'gold', delta: -20 }),
+    await pay({ currency: 'silver', delta: 7 }),
+    await pay({ currency: 'Credits ', delta: 100 }), await pay({ currency: 'credits', delta: 11 })];
+  const purse = await apiAs(author, 'GET', `${at}/currency`);
+  const pile = (re) => (purse.body.balances || []).filter((b) => re.test(b.currency))
+    .map((b) => `${b.currency}:${b.balance}/${b.entries}`).join(' ');
+  check('the ledger adds each currency up by itself, with its count of entries',
+    paid.every((r) => r.status === 201) && purse.status === 200
+      && pile(/gold|silver/) === 'gold:30/2 silver:7/1', JSON.stringify(purse.body.balances));
+  check('and "Credits " and "credits" land in one balance', pile(/credits/i) === 'credits:111/2',
+    JSON.stringify(purse.body.balances));
+  const unnamed = await pay({ delta: 5 });
+  check('a ledger entry with no currency is refused',
+    unnamed.status === 400 && /currency is required/.test(unnamed.body.error || ''), unnamed);
+  const longName = await pay({ currency: 'c'.repeat(41), delta: 5 });
+  check('and one whose currency is over 40 characters',
+    longName.status === 400 && /too long/.test(longName.body.error || ''), longName);
+  const peek = await apiAs(outsider, 'GET', `${at}/currency`);
+  check('someone outside the campaign cannot read its ledger', peek.status === 403 && !peek.body.balances, peek);
+  const slip = await pay({ currency: 'gold', delta: 1000 }, outsider);
+  check('or write to it', slip.status === 403, slip);
+
+  // Search.
+  const hit = await apiAs(other, 'GET', `${at}/search?q=quibblewort`);
+  check('search finds the note holding the word, and not another campaign\'s',
+    hit.status === 200 && hit.body.total === 1 && hit.body.entries?.length === 1 && hit.body.entries[0].id === noteId,
+    hit);
+  const blank = await apiAs(other, 'GET', `${at}/search?q=`);
+  check('an empty search answers an empty page without running one',
+    blank.status === 200 && blank.body.entries?.length === 0 && blank.body.total === 0
+      && blank.body.limit === 0 && blank.body.query === null, blank);
+  const pry = await apiAs(outsider, 'GET', `${at}/search?q=quibblewort`);
+  check('someone outside the campaign cannot search it', pry.status === 403 && !pry.body.entries, pry);
+
+  // The sweep's second step: accept a proposed name, or dismiss it.
+  const sweep = (mode, body, who = gm) => apiAs(who, 'POST', `${at}/npcs/sweep?${mode}=1`, body);
+  const accepted = await sweep('accept',
+    { name: 'Miller Oswin', description: 'Keeps the mill.', entry_ids: [noteId, elsewhereId] });
+  const dossier = await apiAs(gm, 'GET', `${at}/npcs/${accepted.body.npc_id}`);
+  check('accepting a proposed name creates its dossier',
+    accepted.status === 201 && accepted.body.created === true && dossier.body.npc?.name === 'Miller Oswin'
+      && dossier.body.npc?.description === 'Keeps the mill.', [accepted, dossier.body.npc]);
+  check('linked to this campaign\'s note and not to the other campaign\'s',
+    JSON.stringify((dossier.body.mentions || []).map((m) => [m.id, m.source])) === JSON.stringify([[noteId, 'ai']]),
+    dossier.body.mentions);
+  const again = await sweep('accept', { name: 'miller oswin' });
+  const oswins = ((await apiAs(gm, 'GET', `${at}/npcs`)).body.npcs || []).filter((n) => /oswin/i.test(n.name));
+  check('accepting the same name again answers the same dossier and adds no second one',
+    again.status === 200 && again.body.created === false && again.body.npc_id === accepted.body.npc_id
+      && oswins.length === 1, [again, oswins.map((n) => n.name)]);
+  const nobody = await sweep('accept', { description: 'No name.' });
+  check('accepting with no name is refused',
+    nobody.status === 400 && /name is required/.test(nobody.body.error || ''), nobody);
+  const dismissed = [await sweep('dismiss', { name: 'The Guard' }), await sweep('dismiss', { name: 'The Guard' })];
+  const nothing = await sweep('dismiss', {});
+  check('dismissing with no name is refused',
+    nothing.status === 400 && /name is required/.test(nothing.body.error || ''), nothing);
+  const pushy = [await sweep('accept', { name: 'Gate Crasher' }, outsider),
+    await sweep('dismiss', { name: 'Gate Crasher' }, outsider)];
+  check('someone outside the campaign can neither accept nor dismiss',
+    pushy.every((r) => r.status === 403), pushy);
+  // No route lists the dismissed names, so the table is asked.
+  const countFile = join(state, 'ledger-count.sql');
+  writeFileSync(countFile, `SELECT (SELECT count(*) FROM npc_proposals_dismissed WHERE campaign_id = ${cid}) AS rows_kept,
+  (SELECT group_concat(name) FROM npc_proposals_dismissed WHERE campaign_id = ${cid}) AS names,
+  (SELECT count(*) FROM claude_usage WHERE email = '${gm}') AS calls;`, 'utf8');
+  const counted = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--file', countFile]);
+  let kept = null;
+  try { kept = JSON.parse(counted.stdout)[0].results[0]; } catch { /* reported below */ }
+  const why = JSON.stringify(kept) + (kept ? '' : cleanErr(counted.stderr || counted.stdout));
+  check('dismissing a name twice keeps it once',
+    dismissed.every((r) => r.status === 200 && r.body.ok === true)
+      && kept?.rows_kept === 1 && kept?.names === 'The Guard', JSON.stringify(dismissed) + why);
+  check('and neither accept nor dismiss meets the Claude call limit or records a call',
+    [accepted, again, ...dismissed].every((r) => r.status === 200 || r.status === 201) && kept?.calls === 100,
+    JSON.stringify([accepted, again, ...dismissed].map((r) => r.status)) + why);
+
+  // The journal edit.
+  const edit = (body, who = author) => apiAs(who, 'PATCH', `/journal/${noteId}`, body);
+  const read = async () => ((await apiAs(gm, 'GET', `/journal?campaign_id=${cid}`)).body.entries || [])
+    .find((e) => e.id === noteId);
+  const edited = await edit({ title: 'The old mill', body: 'It had burned down.' });
+  const after = await read();
+  check('a note\'s author changes its title and body',
+    edited.status === 200 && after?.title === 'The old mill' && after?.body === 'It had burned down.',
+    [edited, after]);
+  const emptied = await edit({ body: '' });
+  check('a note cannot be emptied by an edit',
+    emptied.status === 400 && /body cannot be emptied/.test(emptied.body.error || ''), emptied);
+  const idle = await edit({});
+  check('an edit that names nothing is refused',
+    idle.status === 400 && /Nothing to update/.test(idle.body.error || ''), idle);
+  const meddled = await edit({ title: 'Mine now' }, other);
+  check('and another player who is not the G.M. cannot edit it', meddled.status === 403, meddled);
+  const last = await read();
+  check('and none of those refusals changed the note',
+    !!last && last.title === after?.title && last.body === after?.body, [after, last]);
+
+  // Nothing here is read again. The rows go, and their children by cascade.
+  const cleanup = join(state, 'ledger-cleanup.sql');
+  writeFileSync(cleanup, `DELETE FROM campaigns WHERE id IN (${cid}, ${nextDoor});
+DELETE FROM claude_usage WHERE email = '${gm}';`, 'utf8');
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cleanup]);
+  const left = await apiAs(gm, 'GET', '/campaigns');
+  const pcsLeft = await apiAs(author, 'GET', '/characters?mine=1');
+  check('the ledger and journal fixture is cleaned up',
+    cleaned.status === 0 && !(left.body.campaigns || []).some((c) => [cid, nextDoor].includes(c.id))
+      && pcsLeft.body.total === 0, cleanErr(cleaned.stderr || ''));
+}
+
+// ── an NPC's portrait, and deleting one picture ─────────────────────────────
+// The two routes that keep bytes in R2 one object at a time. Every success is
+// read back twice: the row through a route, and the object from the bucket
+// itself, because each route swallows a failed bucket delete and answers ok.
+{
+  const gm = 'portrait-gm@example.com';
+  const player = 'portrait-player@example.com';
+  const outsider = 'portrait-outsider@example.com';
+  const made = await apiAs(gm, 'POST', '/campaigns', { name: 'Portrait Table', system: cls.system, open: true });
+  const made2 = await apiAs(gm, 'POST', '/campaigns', { name: 'Portrait Table Next Door', system: cls.system });
+  const cid = Number(made.body.campaign?.id);
+  const nextDoor = Number(made2.body.campaign?.id);
+  const at = `/campaigns/${cid}`;
+  const pc = await apiAs(player, 'POST', '/characters', {
+    campaign_id: cid, name: 'Portrait Player', class_id: cls.id,
+    attributes: attrs, skills: [], abilities: [], bio: { alignment: 'Principled' },
+  });
+  const npc = await apiAs(gm, 'POST', `${at}/npcs`, { name: 'Lockkeeper Brannic' });
+  const theirs = await apiAs(gm, 'POST', `/campaigns/${nextDoor}/npcs`, { name: 'Next Door Brannic' });
+  const page = await apiAs(gm, 'POST', `${at}/entries`, { title: 'The Lock' });
+  const npcId = npc.body.npc?.id;
+  const theirsId = theirs.body.npc?.id;
+  check('a campaign with a player, a dossier and a page, and a dossier in another campaign, for the picture checks',
+    made.status === 201 && made2.status === 201 && pc.status === 201 && page.status === 201 && !!npcId && !!theirsId,
+    JSON.stringify([made.status, made2.status, pc.status, npc.status, theirs.status, page.status]));
+
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64');
+  // Raw bodies: apiAs() sends JSON.
+  const send = async (who, path, type, body) => {
+    const r = await fetch(BASE + path,
+      { method: 'POST', headers: { 'Content-Type': type, 'Cf-Access-Authenticated-User-Email': who }, body });
+    return { status: r.status, body: await r.json().catch(() => ({})) };
+  };
+  const portrait = `${at}/npcs/${npcId}/portrait`;
+  const recorded = async () => (await apiAs(gm, 'GET', `${at}/npcs/${npcId}`)).body.npc?.portrait_key;
+  const inBucket = (key) => {
+    if (!key) return 'no key';
+    const r = wrangler(['r2', 'object', 'get', `nates-workshop-media/${key}`, '--local', '--persist-to', state,
+      '--file', join(state, 'portrait-read-back.png')]);
+    if (r.status === 0) return 'there';
+    return /key does not exist/i.test((r.stderr || '') + (r.stdout || '')) ? 'gone' : cleanErr(r.stderr || r.stdout);
+  };
+  const said = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 160)}`;
+
+  const none = await apiAs(player, 'GET', portrait);
+  check('an NPC with no portrait answers 404 "No portrait"',
+    none.status === 404 && none.body.error === 'No portrait', said(none));
+
+  // A dossier belongs to the table: any member may write one, its portrait too.
+  const first = await send(player, portrait, 'image/png', png);
+  const firstKey = first.body.portrait_key;
+  const firstRow = await recorded();
+  check('a member uploads a portrait, and the dossier records its key',
+    first.status === 200 && !!firstKey && firstRow === firstKey, `${said(first)}, recorded ${firstRow}`);
+  const firstThere = inBucket(firstKey);
+  check('and it is an object in the bucket', firstThere === 'there', firstThere);
+
+  // One byte more than the first, so the read-back below can only be this one.
+  const second = Buffer.concat([png, Buffer.from([0])]);
+  const again = await send(gm, portrait, 'image/png', second);
+  const key = again.body.portrait_key;
+  const secondRow = await recorded();
+  check('a second upload replaces the key',
+    again.status === 200 && !!key && key !== firstKey && secondRow === key, `${said(again)}, recorded ${secondRow}`);
+  const firstAfter = inBucket(firstKey);
+  check('and the first object is gone from the bucket', firstAfter === 'gone', firstAfter);
+
+  const text = await send(gm, portrait, 'text/plain', 'not a picture');
+  check('a portrait that is not an image is refused with 415', text.status === 415, said(text));
+  const empty = await send(gm, portrait, 'image/png', Buffer.alloc(0));
+  check('an empty portrait is refused with 400',
+    empty.status === 400 && empty.body.error === 'Empty upload', said(empty));
+  const big = await send(gm, portrait, 'image/png', Buffer.alloc(5 * 1024 * 1024 + 1));
+  check('a portrait one byte over 5MB is refused with 413', big.status === 413, said(big));
+  const crossed = await send(gm, `${at}/npcs/${theirsId}/portrait`, 'image/png', png);
+  check('an NPC of another campaign is not found, even by the G.M. of both',
+    crossed.status === 404 && crossed.body.error === 'NPC not found', said(crossed));
+  const barred = await send(outsider, portrait, 'image/png', png);
+  check('and someone outside the campaign cannot upload one', barred.status === 403, said(barred));
+  const barredDelete = await apiAs(outsider, 'DELETE', portrait);
+  check('nor delete it', barredDelete.status === 403, said(barredDelete));
+  const kept = await recorded();
+  check('and none of those refusals changed the portrait', !!key && kept === key, `${kept} vs ${key}`);
+
+  const seen = await fetch(BASE + portrait, { headers: { 'Cf-Access-Authenticated-User-Email': player } });
+  const bytes = Buffer.from(await seen.arrayBuffer());
+  check('a member reads back the same bytes and content type',
+    seen.status === 200 && seen.headers.get('content-type') === 'image/png' && bytes.equals(second),
+    `${seen.status} ${seen.headers.get('content-type')} ${bytes.length} bytes of ${second.length}`);
+  const unseen = await apiAs(outsider, 'GET', portrait);
+  check('someone outside the campaign cannot read it', unseen.status === 403, said(unseen));
+
+  const removed = await apiAs(player, 'DELETE', portrait);
+  const afterRemoval = await apiAs(player, 'GET', portrait);
+  check('a member deletes the portrait, and it then answers 404 "No portrait"',
+    removed.status === 200 && removed.body.ok === true
+      && afterRemoval.status === 404 && afterRemoval.body.error === 'No portrait',
+    `${said(removed)}, then ${said(afterRemoval)}`);
+  const secondAfter = inBucket(key);
+  check('and its object is gone from the bucket', secondAfter === 'gone', secondAfter);
+  const twice = await apiAs(player, 'DELETE', portrait);
+  check('deleting it a second time is still ok', twice.status === 200 && twice.body.ok === true, said(twice));
+
+  // One picture, deleted by itself. The other way a picture goes is with its
+  // page, which the setting-page checks below cover.
+  const up = await send(gm, `${at}/entries/${page.body.entry?.id}/images`, 'image/png', png);
+  const picId = up.body.image?.id;
+  const pic = `${at}/images/${picId}`;
+  const keyed = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--json', '--command',
+    `"SELECT r2_key FROM campaign_images WHERE id = ${Number(picId)}"`]);
+  const picKey = (keyed.stdout || '').match(/"r2_key":\s*"([^"]+)"/)?.[1];
+  const picBefore = inBucket(picKey);
+  check('a picture on a page, in the bucket, to delete by itself', up.status === 201 && !!picId && picBefore === 'there',
+    `${said(up)}, ${picBefore}`);
+  const notTheirs = await apiAs(player, 'DELETE', pic);
+  const stillThere = await fetch(BASE + pic, { headers: { 'Cf-Access-Authenticated-User-Email': gm } });
+  check('a player cannot delete it, and it is still served to the G.M.',
+    notTheirs.status === 403 && stillThere.status === 200, `${said(notTheirs)}, then ${stillThere.status}`);
+  const unknown = await apiAs(gm, 'DELETE', `${at}/images/999999999`);
+  check('deleting a picture that does not exist answers 404 "Image not found"',
+    unknown.status === 404 && unknown.body.error === 'Image not found', said(unknown));
+  const dropped = await apiAs(gm, 'DELETE', pic);
+  const picGone = await apiAs(gm, 'GET', pic);
+  check('the G.M. deletes it, and it then answers 404 "Image not found"',
+    dropped.status === 200 && dropped.body.ok === true
+      && picGone.status === 404 && picGone.body.error === 'Image not found',
+    `${said(dropped)}, then ${said(picGone)}`);
+  const picAfter = inBucket(picKey);
+  check('and that picture\'s object is gone from the bucket', picAfter === 'gone', picAfter);
+
+  // Nothing here is read again. The rows go, and their children by cascade.
+  const cleanup = join(state, 'portrait-cleanup.sql');
+  writeFileSync(cleanup, `DELETE FROM campaigns WHERE id IN (${cid}, ${nextDoor});`, 'utf8');
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--file', cleanup]);
+  const left = await apiAs(gm, 'GET', '/campaigns');
+  const pcsLeft = await apiAs(player, 'GET', '/characters?mine=1');
+  check('the picture fixture is cleaned up',
+    cleaned.status === 0 && left.status === 200
+      && !(left.body.campaigns || []).some((c) => [cid, nextDoor].includes(c.id)) && pcsLeft.body.total === 0,
+    cleanErr(cleaned.stderr || ''));
+}
+
 // ── the join gate ───────────────────────────────────────────────────────────
 // Joining a campaign IS creating a character in it — membership is "owns a
 // character here" — so campaigns.open is the door onto its notes, stash and
@@ -1741,6 +2033,139 @@ SELECT '${who}', 'proxy', 200, datetime('now', '-' || i || ' minutes') FROM n;
   check('after which the picture answers as missing, to the GM too', !!imageId && picGone.status === 404, picGone.status);
   const objectAfter = inBucket();
   check('and its object is gone from the bucket', objectAfter === 'gone', objectAfter);
+}
+
+// ── growing a stage, and what a table hands out ─────────────────────────────
+// characters/:id/variant and characters/:id/grants, each driven once through and
+// refused at least once, and every write read back from a fresh GET rather than
+// from its own answer. On a campaign and a character of their own, removed at
+// the end, so no later stage counts either.
+{
+  const stranger = (method, path, body) => apiAs('stranger@example.com', method, path, body);
+  const camp = await api('POST', '/campaigns', { name: 'Regression Stages', system: 'palladium-fantasy' });
+  const stageCampaign = Number(camp.body.id ?? camp.body.campaign?.id) || 0;
+  const made = await api('POST', '/characters', {
+    campaign_id: stageCampaign, name: 'Regression Hatchling',
+    class_id: 'chiang-ku-dragon', class_variant: 'hatchling',
+    attributes: attrs, skills: [], abilities: [],
+    pools: { hp: 200, sdc: 80, ppe: 60, isp: 40 }, bio: { alignment: 'Principled' },
+  });
+  const id = Number(made.body.id) || 0;
+  const read = async () => (await api('GET', `/characters/${id}`)).body.character || {};
+  const start = await read();
+  check('a character at the first of its class\'s stages is created',
+    made.status === 201 && start.class_variant === 'hatchling', JSON.stringify(made.body).slice(0, 250));
+
+  const variant = `/characters/${id}/variant`;
+  const noStage = await api('POST', variant, { to_variant: 'no-such-stage', confirm: true });
+  check('a stage the class does not have is refused, and the answer lists the ones it has',
+    noStage.status === 400 && JSON.stringify(noStage.body.stages) === '["hatchling","adult"]', noStage);
+  const already = await api('POST', variant, { to_variant: 'hatchling', confirm: true });
+  check('and so is the stage the character is already at', already.status === 409, already);
+  const notTheirs = await stranger('POST', variant, { to_variant: 'adult', confirm: true });
+  check('and a stranger cannot change the stage', notTheirs.status === 403, notTheirs);
+
+  const proposed = await api('POST', variant, { to_variant: 'adult' });
+  check('asking without a confirm proposes the new stage\'s rolls',
+    proposed.status === 200 && proposed.body.proposal?.to_variant === 'adult'
+      && proposed.body.proposal.attributes?.IQ?.dice === '3d6+12' && proposed.body.proposal.pools?.ppe?.from_max === 60,
+    proposed);
+  check('and neither a refusal nor a proposal moved the character', (await read()).class_variant === 'hatchling');
+
+  const grown = await api('POST', variant, { to_variant: 'adult', confirm: true, attributes: { IQ: 25 }, pools: { ppe: 400 } });
+  const adult = await read();
+  check('confirming moves it to the new stage with the rolls that were accepted, and only those',
+    grown.status === 200 && adult.class_variant === 'adult' && adult.attributes?.IQ === 25
+      && adult.attributes?.ME === 16 && adult.ppe_max === 400 && adult.hp_max === start.hp_max,
+    JSON.stringify({ status: grown.status, body: grown.body, stage: adult.class_variant, iq: adult.attributes?.IQ, ppe: adult.ppe_max }));
+
+  const grants = `/characters/${id}/grants`;
+  const listed = async () => (await api('GET', grants)).body.grants;
+  const swims = async () => ((await read()).skills || []).filter((k) => k.name === 'Swimming' && k.type === 'gm').length;
+  const noReason = await api('POST', grants, { kind: 'skill', name: 'Swimming' });
+  check('a grant with no reason is refused', noReason.status === 400 && /reason is required/.test(noReason.body.error || ''), noReason);
+  const notGiven = await stranger('POST', grants, { kind: 'skill', name: 'Swimming', reason: 'I say so' });
+  check('and so is one from somebody who can only read the sheet', notGiven.status === 403, notGiven);
+  check('and neither left a grant behind', JSON.stringify(await listed()) === '[]');
+
+  const given = await api('POST', grants, { kind: 'skill', name: 'Swimming', reason: 'Taught by the river folk' });
+  const grantId = Number(given.body.grant?.id) || 0;
+  const afterGrant = await listed();
+  check('a skill grant lands: the list has it with its reason, and the sheet has the skill',
+    given.status === 200 && afterGrant?.length === 1 && afterGrant[0].id === grantId && afterGrant[0].name === 'Swimming'
+      && afterGrant[0].reason === 'Taught by the river folk' && await swims() === 1,
+    JSON.stringify({ given, afterGrant }));
+
+  const unknown = await api('DELETE', `${grants}/999999999`);
+  check('taking back a grant that does not exist is a 404', unknown.status === 404 && unknown.body.error === 'Grant not found', unknown);
+  const notTaken = await stranger('DELETE', `${grants}/${grantId}`);
+  check('and a stranger cannot take back a real one', notTaken.status === 403 && (await listed())?.length === 1, notTaken);
+  const taken = await api('DELETE', `${grants}/${grantId}`);
+  check('taking it back removes the grant from the list and the skill from the sheet',
+    taken.status === 200 && JSON.stringify(await listed()) === '[]' && await swims() === 0, taken);
+
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--command',
+    `"DELETE FROM characters WHERE id = ${id}; DELETE FROM campaigns WHERE id = ${stageCampaign}"`]);
+  check('the stage fixture is removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
+}
+
+// ── the two answers to a suggested duplicate, and the redirect a merge leaves ─
+// Two psionic rows whose names differ by a hyphen: suggested, dismissed,
+// restored, then merged, and the redirect that merge filed is listed and
+// removed. Psionics are keyed by name, so the merge files exactly one.
+{
+  const player = (method, path, body) => apiAs('player2@example.com', method, path, body);
+  const A = 'Regression Twin Lantern', B = 'Regression Twin-Lantern';
+  const DUPES = '/catalogs/duplicates?catalog=psionics', REDIRECTS = '/catalogs/redirects?catalog=psionics';
+  const keep = await api('POST', '/catalogs/rows?catalog=psionics', { name: A, category: 'Sensitive', isp: 4 });
+  const lose = await api('POST', '/catalogs/rows?catalog=psionics', { name: B, category: 'Sensitive', isp: 4 });
+  check('two rows with nearly one name are added', keep.status === 201 && lose.status === 201, { keep, lose });
+  const suggested = async () => {
+    const res = await api('GET', DUPES);
+    return res.status === 200 ? (res.body.pairs || []).filter((p) => JSON.stringify(p).includes(B)).length : `HTTP ${res.status}`;
+  };
+  const first = await suggested();
+  check('and are suggested as a pair', first === 1, first);
+
+  const pair = { key_a: A, key_b: B, note: 'regression' };
+  const self = await api('POST', DUPES + '&dismiss=1', { key_a: A, key_b: A });
+  check('a row dismissed against itself is refused', self.status === 400 && /not a pair with itself/.test(self.body.error || ''), self);
+  const playerNo = await player('POST', DUPES + '&dismiss=1', pair);
+  const stillThere = await suggested();
+  check('and a player cannot dismiss a pair', playerNo.status === 403 && stillThere === 1, { playerNo, stillThere });
+  const dismissed = await api('POST', DUPES + '&dismiss=1', pair);
+  const afterDismiss = await suggested();
+  check('a dismissed pair is no longer suggested', dismissed.status === 200 && afterDismiss === 0, { dismissed, afterDismiss });
+  const playerBack = await player('POST', DUPES + '&restore=1', pair);
+  const stillGone = await suggested();
+  check('a player cannot restore it', playerBack.status === 403 && stillGone === 0, { playerBack, stillGone });
+  const restored = await api('POST', DUPES + '&restore=1', pair);
+  const afterRestore = await suggested();
+  check('and restoring it brings the suggestion back',
+    restored.status === 200 && restored.body.removed === 1 && afterRestore === 1, { restored, afterRestore });
+
+  const merged = await api('POST', DUPES, { keep_id: keep.body.id, remove_id: lose.body.id });
+  const filed = async () => ((await api('GET', REDIRECTS)).body.redirects || []).filter((r) => r.from_key === B);
+  const found = await filed();
+  check('the redirect list has the one the merge filed, naming the row it leads to',
+    merged.status === 200 && found.length === 1 && found[0].reason === 'merge'
+      && found[0].to_id === keep.body.id && found[0].target_name === A, { merged: merged.status, found });
+  const playerList = await player('GET', REDIRECTS);
+  check('a player cannot read the redirects', playerList.status === 403 && !playerList.body.redirects, playerList.status);
+  const one = REDIRECTS + '&id=' + found[0]?.id;
+  const playerDrop = await player('DELETE', one);
+  check('nor remove one', playerDrop.status === 403 && (await filed()).length === 1, playerDrop);
+  const notNumber = await api('DELETE', REDIRECTS + '&id=lantern');
+  check('an id that is not a number is refused', notNumber.status === 400 && /numeric id/.test(notNumber.body.error || ''), notNumber);
+  const dropped = await api('DELETE', one);
+  const afterDrop = await filed();
+  check('removing a redirect takes it off the list', dropped.status === 200 && afterDrop.length === 0, { dropped, afterDrop });
+  const again = await api('DELETE', one);
+  check('and removing it a second time is a 404', again.status === 404 && again.body.error === 'No redirect with that id', again);
+
+  const cleaned = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', state, '--command',
+    `"DELETE FROM catalog_redirects WHERE from_key = '${B}'; DELETE FROM catalog_pair_dismissals WHERE key_a IN ('${A}', '${B}'); DELETE FROM psionic_powers WHERE name IN ('${A}', '${B}')"`]);
+  check('the twin rows are removed again', cleaned.status === 0, cleanErr(cleaned.stderr || ''));
 }
 
 // ── inventory ───────────────────────────────────────────────────────────────
@@ -4335,7 +4760,13 @@ check('a note past the limit is refused with 413 and its size',
   huge.status === 413 && /50,001/.test(huge.body?.error || ''), JSON.stringify(huge.body).slice(0, 160));
 const atLimit = await api('POST', '/journal', { character_id: charId, body: 'x'.repeat(50000) });
 check('and one at the limit is kept', atLimit.status === 201 || atLimit.status === 200, atLimit.status);
-if (atLimit.body?.entry?.id) await api('DELETE', `/journal/${atLimit.body.entry.id}`);
+const unsent = await api('DELETE', `/journal/${atLimit.body?.entry?.id}`);
+const notesLeft = await api('GET', `/journal?campaign_id=${campaignId}&limit=500`);
+check('and its author can delete it, which removes that note and no other',
+  unsent.status === 200 && unsent.body.ok === true && notesLeft.status === 200
+    && !notesLeft.body.entries.some((e) => e.id === atLimit.body?.entry?.id)
+    && notesLeft.body.entries.some((e) => e.id === entry.body.entry?.id),
+  JSON.stringify({ status: unsent.status, left: notesLeft.body.entries?.map((e) => e.id) }));
 const bigSection = await api('PATCH', `/characters/${charId}`, { bio: { story: 'x'.repeat(200001) } });
 check('a character section past its limit is refused the same way', bigSection.status === 413, bigSection.status);
 // The campaign's own PATCHes are bounded too: a dossier's description, a
@@ -6257,6 +6688,11 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     check('every survey MOS line parses', unparsed.length === 0,
       unparsed.join(', ') + ' - expected <class-id> <packages>[ choose <n>], comma-separated');
     check('and the surveys pin some MOS classes', Object.keys(MOS_PACKAGES).length > 0);
+    // The loop below makes one check per class in MOS_CHOOSE, so an empty map
+    // would make none and stay green. The line above reads the other map. A
+    // floor and not a pin: 47 classes on 2026-12-29.
+    const chosen = Object.keys(MOS_CHOOSE).length;
+    check('and at least 30 of them say how many programs they grant', chosen >= 30, `found ${chosen}`);
   }
   for (const [id, want] of Object.entries(MOS_CHOOSE)) {
     const cls = classes.find((c) => c.id === id);
@@ -7916,6 +8352,7 @@ const POOL_TWINS_READ = {
   const orphans = [];
   const deadNames = [];
   let entries = 0;
+  let narrowed = 0;
   for (const c of classes) {
     const blocks = [c.psionics, ...((c.special_abilities || [])
       .filter((d) => d && typeof d === 'object' && d.psionics).map((d) => d.psionics))];
@@ -7932,6 +8369,7 @@ const POOL_TWINS_READ = {
         // "Object Read (Psychometry)".
         for (const key of ['only', 'except']) {
           for (const n of (entry && typeof entry === 'object' && entry[key]) || []) {
+            narrowed++;
             if (!powerNames.has(String(n).trim().toLowerCase())) {
               deadNames.push(`${c.id}: ${key} "${n}"`);
             }
@@ -7944,6 +8382,8 @@ const POOL_TWINS_READ = {
   check('every categories_allowed entry names a category the catalog has',
     entries > 0 && orphans.length === 0,
     `${orphans.length} of ${entries} resolve to nothing: ${orphans.slice(0, 6).join('; ')}`);
+  // The check after this one passes on an empty list, so count what it judged.
+  check('at least 50 only/except names were reached', narrowed >= 50, `found ${narrowed}`);
   check('and every only/except inside one names a power it has',
     deadNames.length === 0,
     `${deadNames.length} exclude or admit nothing: ${deadNames.slice(0, 6).join('; ')}`);

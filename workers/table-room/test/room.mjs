@@ -583,16 +583,41 @@ section('the table routes: the role at the table comes from D1');
   S.sqlite.exec(`INSERT INTO msh_heroes (id, owner_email, name, build, snapshot) VALUES ('h1', '${BEN}', 'Nightfox', '{}', '{}')`);
   S.sqlite.exec(`INSERT INTO msh_campaign_heroes (campaign_id, hero_id, campaign_open, added_by) VALUES (5, 'h1', 1, '${BEN}')`);
   const M = {};
-  for (const a of ['open', 'access', 'close', 'sessions']) M[a] = await S.route(`marvel-heroes/table/${a}.js`);
+  for (const a of ['open', 'access', 'join', 'close', 'status', 'sessions']) M[a] = await S.route(`marvel-heroes/table/${a}.js`);
   const mcode = (await S.call(M.open, 'POST', { who: GM, body: { campaign_id: 5 } })).body?.code;
   check('a Marvel GM opens a Marvel table', validCode(mcode));
   check('Palladium\'s routes do not answer for a Marvel code', (await S.call(T.access, 'GET', { who: BEN, query: `?code=${mcode}` })).status === 404);
   check('the lookup sends the page to Marvel', (await S.call(lookup, 'GET', { who: BEN, query: `?code=${mcode}` })).body?.game === 'marvel');
   const mAccess = await S.call(M.access, 'GET', { who: BEN, query: `?code=${mcode}` });
   check('a hero\'s owner sits at the Marvel table with that hero', mAccess.body?.characters?.[0]?.name === 'Nightfox', JSON.stringify(mAccess.body));
+
+  // Marvel's own status and sessions routes: which table, who is the GM, who is a member.
+  const mStatus = (who) => S.call(M.status, 'GET', { who, query: '?campaign_id=5' });
+  const mSessions = (who) => S.call(M.sessions, 'GET', { who, query: '?campaign_id=5' });
+  const mOpen = (await mStatus(GM)).body;
+  check('the GM\'s Marvel status says the table is open, with its code',
+    mOpen?.open === true && mOpen.code === mcode && mOpen.is_gm === true && 'shown' in mOpen, JSON.stringify(mOpen));
+  const mPlayer = (await mStatus(BEN)).body;
+  check('a hero\'s owner reads the Marvel status, without what is shown',
+    mPlayer?.open === true && mPlayer.code === mcode && mPlayer.is_gm === false && !('shown' in mPlayer), JSON.stringify(mPlayer));
+  check('someone outside the Marvel campaign is refused its status', (await mStatus(CARL)).status === 403);
+  await S.call(M.join, 'GET', { who: GM, query: `?code=${mcode}&as=gm`, headers: up });
+  const mgm = S.socketOf(mcode);
+  await say(S.rooms.get(mcode).room, mgm, { type: 'roll', kind: 'dice', expr: 'd100', label: 'Doom plots', visibility: 'secret' });
+  await say(S.rooms.get(mcode).room, mgm, { type: 'roll', kind: 'dice', expr: 'd100', label: 'Bridge falls', visibility: 'all' });
+
   check('Marvel\'s close saves to its own table',
     (await S.call(M.close, 'POST', { who: GM, body: { campaign_id: 5 } })).body?.saved === true
     && S.sqlite.prepare('SELECT count(*) AS n FROM msh_table_sessions WHERE closed_at IS NOT NULL').get().n === 1);
+  const mShut = (await mStatus(GM)).body;
+  check('after Close the Marvel status says no table is open', mShut?.open === false && !('code' in mShut), JSON.stringify(mShut));
+  const mRead = async (who) => (await mSessions(who)).body?.sessions ?? [];
+  const forGm = await mRead(GM);
+  check('the GM reads the saved Marvel session whole', forGm.length === 1 && forGm[0].code === mcode && forGm[0].feed.length === 2, JSON.stringify(forGm));
+  const forBen = await mRead(BEN);
+  check('a hero\'s owner reads it too, without the GM-only roll',
+    forBen.length === 1 && forBen[0].code === mcode && forBen[0].feed.length === 1 && !JSON.stringify(forBen).includes('Doom plots'), JSON.stringify(forBen));
+  check('someone outside the Marvel campaign is refused its sessions', (await mSessions(CARL)).status === 403);
 }
 
 // ── Pictures through the routes: the design's "done when" ────────────────────
@@ -736,8 +761,18 @@ section('the table routes: the schema files agree with the migrations');
     cols(createOf(pal, 'table_sessions')) === cols(createOf(mig, 'table_sessions')));
   check('schema-marvel.sql creates msh_table_sessions as migration 089 does',
     cols(createOf(msh, 'msh_table_sessions')) === cols(createOf(mmig, 'msh_table_sessions')));
-  check('each schema file creates the one-open-table index',
-    pal.includes('idx_table_sessions_one_open') && msh.includes('idx_msh_table_sessions_one_open'));
+  // The statement, not the name: each schema file names its index again in the
+  // guard on the migration's seed row, so the name alone outlives the CREATE.
+  const oneOpen = (sql, name) =>
+    cols(sql).match(new RegExp(`CREATE UNIQUE INDEX IF NOT EXISTS ${name} [^;]*;`))?.[0] ?? `no CREATE for ${name}`;
+  for (const [file, schema, migration, name] of [
+    ['schema.sql', pal, mig, 'idx_table_sessions_one_open'],
+    ['schema-marvel.sql', msh, mmig, 'idx_msh_table_sessions_one_open'],
+  ]) {
+    const got = oneOpen(schema, name);
+    check(`${file} creates the one-open-table index as its migration does`,
+      got.startsWith('CREATE') && got === oneOpen(migration, name), got);
+  }
 }
 
 // ── The two clients: the character sheet and the campaign page ───────────────
@@ -831,7 +866,7 @@ section('the table clients: the campaign page panel');
   check('the table page links the RPG suite\'s two stylesheets in order',
     html.indexOf('/shared/styles.css') > -1 && html.indexOf('/shared/styles.css') < html.indexOf('/apps/character-creator/styles.css'));
   const client = readFileSync(join(repoRoot, 'apps', 'table', 'table.js'), 'utf8');
-  check('the table page asks for a role and never filters rolls itself',
+  check('the table page asks for a role and never decides who may see a secret roll',
     /table\/join\?code=/.test(client) && !/canSee|visibility === 'secret'/.test(client));
   check('a phone\'s Roll initiative sends no number: the room adds the bonus from D1',
     /case 'mine-roll': return send\(\{ type: 'init\.roll' \}\);/.test(client));
@@ -920,6 +955,7 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   const seen = [];
   let upRight = true;
   let deckRight = true;
+  const decked = [];
   for (let press = 0; press < 11; press++) {
     for (const s of t.all) s.clear();
     await say(t.room, t.gm, { type: 'init.next' });
@@ -929,6 +965,7 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
     const upOn = Object.entries(P).filter(([, s]) => s.messages.some((m) => m.type === 'up')).map(([n]) => n);
     if (JSON.stringify(upOn) !== JSON.stringify(now ? [now] : [])) upRight = false;
     const deckOn = Object.entries(P).filter(([, s]) => s.messages.some((m) => m.type === 'deck')).map(([n]) => n);
+    decked.push(deckOn.join('+') || 'nobody');
     const deckName = nameOf(init, init.onDeck);
     if (JSON.stringify(deckOn) !== JSON.stringify(deckName && deckName !== now ? [deckName] : [])) deckRight = false;
     if (t.gm.messages.some((m) => m.type === 'up') || t.tv.messages.some((m) => m.type === 'up')) upRight = false;
@@ -939,6 +976,14 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   check('and every attack is spent, none twice', spent === 'Vex 4/4, Rusty 2/2, Mox 3/3, Lark 1/1', spent);
   check('"You\'re up" reached the phone of whoever was lit, and no other screen, every turn', upRight);
   check('"On deck" reached the next one\'s phone only', deckRight);
+  // The check above compares the message with the state's own `onDeck`, and both
+  // come from one function: were it always null, they would still agree. So who
+  // was due is read here from the turns that then happened, never from the state.
+  const dueNext = seen.map((_, i) => (seen[i + 1] ?? 'over').split('@')[0]).map((n) => (n === 'over' ? 'nobody' : n));
+  check('"On deck" named whoever the next press then lit, and nobody when none was left',
+    decked.join(' ') === dueNext.join(' ')
+      && decked.join(' ') === 'Rusty Mox Lark Vex Rusty Mox Vex Mox Vex nobody nobody',
+    `got ${decked.join(' ')}; due ${dueNext.join(' ')}`);
   check('the TV shows the melee is over', lastInit(t.tv).over === true && lastInit(t.tv).turn === null);
   await say(t.room, t.gm, { type: 'init.next' });
   check('a Next after the end says so', errorsOn(t.gm).at(-1) === 'The melee is over. Start a new one.');
@@ -965,7 +1010,7 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   const upNow = stepped.entries.find((e) => e.id === stepped.turn);
   await say(t.room, t.gm, { type: 'init.set', id: upNow.id, attacks: upNow.attacks + 2, total: 30 });
   const edited = lastInit(t.gm).entries.find((e) => e.id === upNow.id);
-  check('the GM corrects a row\'s attacks and total in place, and the row does not move',
+  check('the GM corrects the top row\'s attacks and total in place, and it stays on top',
     edited.attacks === upNow.attacks + 2 && edited.total === 30
       && lastInit(t.gm).entries.findIndex((e) => e.id === upNow.id) === stepped.entries.findIndex((e) => e.id === upNow.id),
     JSON.stringify(edited));
@@ -990,11 +1035,27 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   check('spent never exceeds attacks', lastInit(t.gm).entries.find((e) => e.id === upNow.id).spent === 0);
   await say(t.room, P.Vex, { type: 'init.set', id: upNow.id, attacks: 9 });
   check('a player cannot edit a row', errorsOn(P.Vex).at(-1) === 'Only the GM changes a row');
-  check('an edit is a change, so Back no longer applies', lastInit(t.gm).canBack === false);
+  check('with no Next since the Back, the edits leave nothing to step back to', lastInit(t.gm).canBack === false);
   // Put the melee back to over, as the checks below expect it.
   await say(t.room, t.gm, { type: 'init.set', id: upNow.id, attacks: upNow.attacks, total: upNow.total, spent: upNow.attacks });
   for (let i = 0; i < 3 && !lastInit(t.gm).over; i++) await say(t.room, t.gm, { type: 'init.next' });
   check('the melee is over again after the corrections', lastInit(t.gm).over === true);
+
+  // The Next that ended it can be undone, until an edit. The same edit gives a
+  // row BELOW the top the highest total: only there would a re-sort show.
+  const beforeEdit = lastInit(t.gm);
+  const mox = beforeEdit.entries.find((e) => e.name === 'Mox');
+  const placeOf = (init) => init.entries.findIndex((e) => e.id === mox.id);
+  await say(t.room, t.gm, { type: 'init.set', id: mox.id, total: 40 });
+  const afterEdit = lastInit(t.gm);
+  check('an edit straight after a Next takes Back away',
+    beforeEdit.canBack === true && afterEdit.canBack === false,
+    JSON.stringify({ before: beforeEdit.canBack, after: afterEdit.canBack }));
+  check('a lower row given the highest total stays where it is',
+    placeOf(beforeEdit) === 2 && placeOf(afterEdit) === 2
+      && afterEdit.entries[2].total === 40 && afterEdit.entries.every((e) => e.total <= 40),
+    afterEdit.entries.map((e) => `${e.name} ${e.total}`).join(', '));
+  await say(t.room, t.gm, { type: 'init.set', id: mox.id, total: mox.total });
 
   // A new melee keeps the order; a latecomer is slotted in by the roll.
   await say(t.room, t.gm, { type: 'init.newRound' });

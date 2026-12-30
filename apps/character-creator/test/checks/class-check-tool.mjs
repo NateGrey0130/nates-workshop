@@ -117,13 +117,15 @@ export function run() {
   check('nor does a skills block that is not an object',
     unmodelledSkillKeys({ skills: ['occ_skills'] }).length === 0);
 
-  // THE FIVE, NAMED ONE AT A TIME rather than counted. `mos` and
-  // `skill_programs` are the two that get dropped: js/class-template.js and the
-  // class-import skill's frontmatter.md both list only the other three, and a
-  // list copied from either newly warns on eighteen CORRECT published classes.
-  // A count here would still pass with one swapped for a wrong name.
+  // EVERY KEY, NAMED ONE AT A TIME rather than counted: a count would still
+  // pass with one swapped for a wrong name, and the comparison with the
+  // registry above passes when a key is deleted from the registry itself.
+  // `mos` and `skill_programs` are the two easiest to drop: neither
+  // js/class-template.js nor the class-import skill's frontmatter.md shows how
+  // to write them, and published classes use both. A key added to SKILLS_KEYS
+  // is added here too.
   for (const k of ['occ_skills', 'occ_related_skills', 'secondary_skills',
-                   'skill_programs', 'mos']) {
+                   'skill_programs', 'mos', 'hand_to_hand', 'program_picks']) {
     check(`skills.${k} is known`, KNOWN_SKILL_KEYS.has(k));
   }
 

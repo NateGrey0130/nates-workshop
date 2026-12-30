@@ -234,7 +234,7 @@ db/
                               schema_migrations; see Production configuration
 ```
 
-Twenty-four modules are imported by both the browser and the Workers runtime, or
+Twenty-eight modules are imported by both the browser and the Workers runtime, or
 written to be: `js/parser.js`, `js/class-keys.js` (through the parser: the
 class keys and how a race and an occupation merge each), `js/abilities.js`,
 `js/class-tags.js`, `js/combine.js` and `js/categories.js` (through the parser
@@ -244,9 +244,14 @@ combine rules and the related-skill category rules),
 `js/psionic-costs.js`, `js/catalog-fields.js`, `js/compose.js`, `js/psionics.js`
 (through compose), `js/language-skills.js`, `js/hand-to-hand.js`,
 `js/leveling.js`, `js/bio-e.js` (through leveling: a level-up banks each
-construct's new Bio-E by its rules), `js/named-programs.js` (the named skill
-programs a class picks by kind: the wizard offers by it and the create endpoint
-refuses by it), `js/cyber-account.js` (the cybernetics expense account, shared
+construct's new Bio-E by its rules), `js/bio-e-builder.js` (the wizard's Bio-E
+step: the wizard offers and spends by it, and the create endpoint takes from it
+a construct's name and whether it takes a metabolism), `js/martial-forms.js`
+(which martial art forms and Martial Art Powers a character may take: the wizard
+offers by it, and the create and level-up endpoints refuse by it),
+`js/named-programs.js` (the named skill programs a class picks by kind: the
+wizard offers by it and the create endpoint refuses by it),
+`js/cyber-account.js` (the cybernetics expense account, shared
 the same way), `js/ppe-purchases.js` (what a class sells for P.P.E. at creation:
 the parser validates by it and the create endpoint prices and applies by it),
 `js/starting-invocations.js` (starting invocations a class rolls per spell level:
@@ -737,7 +742,7 @@ writes are gated (see [Permissions](#permissions)).
 | `import/skills/extract` | POST | Admin. PDF → many skills, each classified against the catalog |
 | `import/skills/confirm` | POST | Admin. Apply per-skill insert/update/ignore decisions |
 
-Also at the site level: `/api/claude` (Anthropic proxy, allowlisted models),
+Also at the site level: `/api/claude` (Anthropic proxy, default model and text only),
 `/api/media-vault/*` (MediaVault), and `/api/table/lookup` (which game a
 table code belongs to; Marvel's own `table/*` routes are under
 `/api/marvel-heroes/`, over the same shared handlers in

@@ -227,13 +227,14 @@ function themeStatusHtml() {
 // The five parts, in parallel: each is written unless it is already kept for
 // these inputs, and each is checked as it arrives. A part that fails leaves
 // the others kept, and Generate asks again for that part alone.
-// One part of a theme from the AI: the answer's text. Low effort and a
-// schema: measured 2026-09-24, the longest part took 68s (the proxy gives up
-// near 100s); without them it thought for 150s and spent all 12,000 tokens
-// before the answer ended. Called by writeTheme and adaptTheme, each behind a
-// button, and nothing else.
+// One part of a theme from the AI: the answer's text. Streamed, so a slow part
+// does not meet the proxy's time limit on a buffered call; the text is handed
+// over only once it is whole. Low effort and a schema: measured 2026-09-24,
+// buffered, the longest part took 68s; without them it thought for 150s and
+// spent all 12,000 tokens before the answer ended. Called by writeTheme and
+// adaptTheme, each behind a button, and nothing else.
 async function askForPart({ system, prompt, schema }) {
-  const res = await claudeRequest({ model: CLAUDE_DEFAULT_MODEL, max_tokens: 16000, system,
+  const res = await claudeRequestStream({ model: CLAUDE_DEFAULT_MODEL, max_tokens: 16000, system,
     output_config: { effort: 'low', format: { type: 'json_schema', schema } },
     messages: [{ role: 'user', content: prompt }] });
   if (res.stop_reason === 'max_tokens') throw new Error('it was cut off before it finished');

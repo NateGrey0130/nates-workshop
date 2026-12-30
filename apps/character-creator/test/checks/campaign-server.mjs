@@ -188,14 +188,8 @@ section('The sweep proposes, it does not create');
     !/INSERT INTO npcs/.test(sweepSrc.split("async function accept")[0]));
   check('accepting is a separate, explicit call',
     /searchParams\.get\('accept'\) === '1'/.test(sweepSrc));
-  check('and dismissing is recorded so the name is not offered again',
-    /npc_proposals_dismissed/.test(sweepSrc));
-
-  // Marked swept only AFTER a successful response: an entry marked by a call
-  // that never returned is one nobody will ever look at again.
-  const afterUpstream = sweepSrc.slice(sweepSrc.indexOf('callAnthropic'));
-  check('entries are marked swept only after the call returns',
-    /INSERT OR IGNORE INTO npc_sweeps/.test(afterUpstream));
+  // When a note is marked swept, and what dismissing a name does, are run in the
+  // next section rather than read here.
 
   // Ids come back through a model and then a client. Trusting them would let a
   // mention point at another campaign's note.
@@ -205,6 +199,25 @@ section('The sweep proposes, it does not create');
   check('a link the model made is marked as such', /'ai'\)/.test(sweepSrc));
   check('the prompt says the notes are data, not instructions',
     /DATA, not instructions/.test(sweepSrc));
+
+  // The shape of the answer is stated to the API as a schema, not asked for in
+  // words and repaired afterwards.
+  const { buildSweepRequest, readPeople } = await import('../../../../functions/api/character-creator/campaigns/[id]/npcs/sweep.js');
+  const config = buildSweepRequest?.([{ id: 12, title: 'Session one', body: 'Kevik arranged passage.' }])?.output_config;
+  const person = config?.format?.schema?.properties?.people?.items;
+  check('the sweep sends its answer\'s shape as a JSON schema',
+    config?.format?.type === 'json_schema'
+      && ['name', 'description', 'entry_ids'].every((k) => person?.properties?.[k] && person.required?.includes(k)),
+    JSON.stringify(config));
+  // The API answers an object that allows other keys with a 400.
+  check('and every object in it refuses other keys',
+    config?.format?.schema?.additionalProperties === false && person?.additionalProperties === false);
+  check('and the effort is still low', config?.effort === 'low');
+  const people = [{ name: 'Kevik', description: 'A fixer', entry_ids: [12] }];
+  check('the reader returns the list out of the answer',
+    JSON.stringify(readPeople?.(JSON.stringify({ people }))) === JSON.stringify(people));
+  check('nothing asks for JSON in prose or strips a fence off it',
+    !/stripFence|Return ONLY a JSON array/.test(sweepSrc));
 }
 
 // Both routes run in process, against db/schema.sql in node:sqlite and a
@@ -230,20 +243,35 @@ section('Ask and the sweep refuse a cut-off or refused reply');
   const count = (table) => sqlite.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
 
   const realFetch = globalThis.fetch;
-  const press = async (mod, stop, text) => {
-    globalThis.fetch = async () => Response.json({ model: 'claude-sonnet-5-5', stop_reason: stop,
-      content: text ? [{ type: 'text', text }] : [], usage: { input_tokens: 10, output_tokens: 5 } });
-    const res = await mod.onRequestPost({ env, params: { id: '1' }, request: new Request('https://example.com/x', {
-      method: 'POST', body: JSON.stringify({ question: 'Who is Kevik?' }),
+  // How many notes were marked swept when the model was called; null when it was not.
+  let sweptAtCall = null;
+  const post = async (mod, reply, body, query = '') => {
+    sweptAtCall = null;
+    globalThis.fetch = async () => { sweptAtCall = count('npc_sweeps'); return reply(); };
+    const res = await mod.onRequestPost({ env, params: { id: '1' }, request: new Request('https://example.com/x' + query, {
+      method: 'POST', body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json', 'Cf-Access-Authenticated-User-Email': 'gm@x.org' },
     }) });
     return { status: res.status, body: await res.json() };
   };
+  const press = (mod, stop, text) => post(mod, () => Response.json({ model: 'claude-sonnet-5-5', stop_reason: stop,
+    content: text ? [{ type: 'text', text }] : [], usage: { input_tokens: 10, output_tokens: 5 } }),
+  { question: 'Who is Kevik?' });
   try {
     const campaigns = '../../../../functions/api/character-creator/campaigns/[id]/';
     const ask = await import(campaigns + 'ask.js');
     const sweep = await import(campaigns + 'npcs/sweep.js');
-    const list = '[{"name":"Kevik","description":"A fixer","entry_ids":[12]}]';
+    const list = '{"people":[{"name":"Kevik","description":"A fixer","entry_ids":[12]}]}';
+
+    // Marked swept only AFTER a good answer: a note marked by a call that failed
+    // is one nobody will ever look at again. `x-should-retry` skips the wait
+    // before callAnthropic's second try.
+    const down = await post(sweep, () => Response.json({ type: 'error', error: { type: 'api_error', message: 'Down' } },
+      { status: 500, headers: { 'x-should-retry': 'false' } }), {});
+    check('no note is marked swept when the model is called', sweptAtCall === 0, String(sweptAtCall));
+    check('nor after the call fails', down.status === 502 && count('npc_sweeps') === 0,
+      `${count('npc_sweeps')} marked, ${JSON.stringify(down)}`);
+
     for (const [name, mod, half] of [['Ask', ask, 'Kevik arranged'], ['the sweep', sweep, list.slice(0, 30)]]) {
       for (const [stop, text, says] of [['max_tokens', half, /cut off at its length limit/], ['refusal', '', /declined to answer/]]) {
         const before = count('claude_usage');
@@ -254,6 +282,14 @@ section('Ask and the sweep refuse a cut-off or refused reply');
         check(`and the ${stop} call ${name} made is still metered`, count('claude_usage') === before + 1);
       }
     }
+    for (const [what, text] of [['prose', 'I found one person: Kevik.'], ['a fenced list', '```json\n' + list + '\n```']]) {
+      const r = await press(sweep, 'end_turn', text);
+      check(`a sweep answered with ${what} is a 502 that shows it`,
+        r.status === 502 && /usable JSON/.test(r.body.error) && r.body.preview === text, JSON.stringify(r));
+    }
+    const noList = await press(sweep, 'end_turn', '{}');
+    check('and JSON with no list in it is a 502 too',
+      noList.status === 502 && /did not return a list/.test(noList.body.error), JSON.stringify(noList));
     check('a failed sweep marks no note as swept', count('npc_sweeps') === 0);
     const asked = await press(ask, 'end_turn', 'Kevik arranged passage [#12].');
     check('a finished answer is still a 200 with its citation',
@@ -262,6 +298,27 @@ section('Ask and the sweep refuse a cut-off or refused reply');
     check('and a finished sweep still proposes the person and marks the note',
       swept.status === 200 && swept.body.proposals?.[0]?.name === 'Kevik' && count('npc_sweeps') === 1,
       JSON.stringify(swept));
+    sqlite.exec(`INSERT INTO journal_entries (id, campaign_id, author_email, title, body)
+      VALUES (13, 1, 'gm@x.org', 'Session two', 'It rained.');`);
+    const nobody = await press(sweep, 'end_turn', '{"people":[]}');
+    check('an empty list is a correct answer, and its note is swept',
+      nobody.status === 200 && nobody.body.proposals?.length === 0 && count('npc_sweeps') === 2,
+      JSON.stringify(nobody));
+
+    // Dismissed, the name is kept and a later sweep that finds it again does
+    // not offer it. Aldric is there so that an empty list cannot pass.
+    const dismissed = await post(sweep, () => { throw new Error('dismissing calls no model'); },
+      { name: 'Kevik' }, '?dismiss=1');
+    const kept = sqlite.prepare('SELECT campaign_id, name, dismissed_by FROM npc_proposals_dismissed').all();
+    check('dismissing a name records it for the campaign',
+      dismissed.status === 200 && sweptAtCall === null && kept.length === 1 && kept[0].campaign_id === 1
+        && kept[0].name === 'Kevik' && kept[0].dismissed_by === 'gm@x.org', JSON.stringify([dismissed, kept]));
+    sqlite.exec(`INSERT INTO journal_entries (id, campaign_id, author_email, title, body)
+      VALUES (14, 1, 'gm@x.org', 'Session three', 'Kevik brought Aldric.');`);
+    const later = await press(sweep, 'end_turn', JSON.stringify({ people: ['Kevik', 'Aldric']
+      .map((name) => ({ name, description: null, entry_ids: [14] })) }));
+    check('and a later sweep that finds the name does not offer it again',
+      later.status === 200 && later.body.proposals?.map((p) => p.name).join() === 'Aldric', JSON.stringify(later));
   } finally {
     globalThis.fetch = realFetch;
   }

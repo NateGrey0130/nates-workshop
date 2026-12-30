@@ -41,12 +41,16 @@ export function unmodelledKeys(data) {
  *   occ_related_skills  parser.js, _lib/grants.js, app.js
  *   secondary_skills    app.js `sk.secondary_skills || { count: 0 }`, parser.js
  *   skill_programs      parser.js, leveling.js
- *   mos                 parser.js, app.js - the NEWEST, added by F82
+ *   mos                 parser.js, app.js - added by F82
+ *   hand_to_hand        hand-to-hand.js, parser.js, app.js, sheet.js,
+ *                       _lib/skill-picks.js
+ *   program_picks       named-programs.js, parser.js, app.js,
+ *                       _lib/validate-character.js
  *
- * THE TWO EASY TO MISS ARE `mos` AND `skill_programs`. Both hand-written sources
- * a taker would naturally copy from - `apps/character-creator/js/class-template.js`
- * and the class-import skill's `reference/frontmatter.md` - list only the first
- * three, and a list built from either would newly warn on EIGHTEEN correct
+ * THE TWO EASY TO MISS ARE `mos` AND `skill_programs`. Neither hand-written
+ * source a taker would naturally copy from - `apps/character-creator/js/class-template.js`
+ * and the class-import skill's `reference/frontmatter.md` - shows how to write
+ * them, and a list built from either would newly warn on EIGHTEEN correct
  * published classes: seventeen using `mos`, one using `skill_programs`.
  * Measured against production 2026-09-15, before this shipped.
  */
