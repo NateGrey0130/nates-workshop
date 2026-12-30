@@ -34,8 +34,9 @@ code for.
 
 The cost is real and accepted: **a spectator, or a player between characters,
 cannot post.** When that bites, an invite list can be added inside
-`campaignAccess()` and nothing else has to learn about it — that function is the
-only thing that knows the rule, which is what makes the decision reversible.
+`campaignAccess()`, which decides it for every route under a campaign, and that
+is what makes the decision reversible. The campaign list has to learn it too:
+`campaigns.js` works out which campaigns a caller may join with its own query.
 
 **Joining is creating a character, and the GM holds the door.** Because
 membership is "owns a character here", an ungated `POST /characters` was an
@@ -85,12 +86,13 @@ different question than it used to be.
 where any authenticated friend may read a character sheet. A sheet being
 readable and a table's session notes being readable are different things.
 
-**There are no G.M.-only notes and no hidden fields**, decided explicitly rather
-than by omission: a G.M. keeping secrets keeps them outside the app. That is
-load-bearing — it means the search index and the ask endpoint need no visibility
-filtering at all beyond "is this person in this campaign". Adding secrets later
-means auditing every one of those paths, so it is worth re-opening deliberately
-rather than drifting into.
+**A note filed under an NPC is the G.M.'s alone.** Every read that lists notes
+or hands them to a model — the journal, search, Ask, a dossier's backlinks, the
+NPC sweep — adds `hiddenNotes()` (`_lib/auth.js`) to its query, and a new one
+has to as well. A note that only names somebody by @Name is not filed under them
+and stays shared. The stash tells a player that an item was claimed, not that an
+NPC claimed it. **An unrevealed image is hidden too:** a player who asks for one
+gets a 404, as for an id that does not exist.
 
 ### Search is free, asking costs a call
 
@@ -131,11 +133,12 @@ Three things this got wrong first:
   happened last time?"* matches on no keyword and is exactly what people ask, so
   a question that yields no terms falls back to the most recent entries.
 
-**What Ask may read:** the campaign's notes, the party stash and the currency
-ledger — *"do we still have the rune sword"* and *"how much have we spent"* are
-the same kind of question living in different tables. **Not** the party's
-character sheets, decided explicitly: sheet questions are answered by looking at
-the sheet, and five full characters would dominate the prompt.
+**What Ask may read:** the campaign's notes, the NPC dossiers, the party stash
+and the currency ledger — *"do we still have the rune sword"* and *"how much
+have we spent"* are the same kind of question living in different tables.
+**Not** the party's character sheets, decided explicitly: sheet questions are
+answered by looking at the sheet, and five full characters would dominate the
+prompt.
 
 Retrieval is the same FTS5 index the search box uses. A campaign's notes are a
 small corpus and ranked keyword matching is adequate context for it; embeddings
@@ -341,10 +344,11 @@ create validator: each either builds an NPC the validator accepts or refuses by
 name, and a Palladium Fantasy NPC's random picks stay inside that game.
 
 **Linking a dossier.** A dossier's `character_id` (migration 071) points at the
-sheet behind it - G.M. only, only to an NPC sheet in the same campaign, and
-`ON DELETE SET NULL`, so deleting the sheet never takes the dossier or its
-backlinks. Both halves are optional: most dossiers have no stats, and six rolled
-bandits need no dossiers.
+sheet behind it - G.M. only, only to an NPC sheet in the same campaign. Deleting
+the sheet never takes the dossier or its backlinks: the delete only sets the
+character's `deleted_at`, and the dossier then reads as having no sheet. Both
+halves are optional: most dossiers have no stats, and six rolled bandits need no
+dossiers.
 
 **From the books.** The People tab also offers *Place a notable NPC from the books*: the named people
 the books stat - a mayor, a cult leader, a Lord Magus - held in `notable_npcs` (migration 072) and
@@ -538,10 +542,11 @@ What it offers (phase 1 of four):
   `play_events` row was then built to take. The bar opens the last ten
   (UI-AUDIT F44).
 
-Writes are **optimistic**: the DOM moves first and rolls back with an alert if
-the server refuses. Phase 3 moved play mode's writes off the sheet's PATCH and
-onto the events endpoint below, and the optimism did not change. Read-only
-visitors can still roll — their rolls stay local and write nothing.
+Writes are **optimistic**: the DOM moves first and rolls back, with a message on
+the page, if the server refuses. Phase 3 moved play mode's writes off the
+sheet's PATCH and onto the events endpoint below, and the optimism did not
+change. Read-only visitors can still roll — their rolls stay local and write
+nothing.
 
 **The event log (phase 3).** Every state-changing play action goes through
 `characters/[id]/events`, which applies the change and records it in one
@@ -555,9 +560,10 @@ how a log inherits every consistency bug forever. What the log buys:
   undoing an older event under newer ones is ambiguous arithmetic. The
   undone row stays, marked, as part of what happened.
 - **✎ End session** summarises events since the last recap marker — damage
-  taken, powers by name, shots, rolls with pass/fail counts — and posts it
-  to the journal as a plain-text entry a human can edit, then drops the
-  next marker.
+  taken, powers by name, shots, rolls with pass/fail counts — drops the next
+  marker, then posts the summary to the journal as a plain-text entry a human
+  can edit. The marker goes first so that a retry never posts the same recap
+  twice.
 - A **who-did-what trail** (`actor_email`) for the sheet a G.M. and a
   player share mid-session.
 
@@ -592,13 +598,17 @@ is what happens when the send *fails*:
 
 | the write | on a refusal | on a drop |
 |---|---|---|
-| pool +/− | reverts | **queues** |
-| **Damage** | reverts | **queues** — one entry, both pools |
+| pool +/− | reverts; a 409 is retried once first | **queues** |
+| **Damage** | reverts; a 409 is retried once first | **queues** — one entry, both pools |
 | **a hit on armour or a vessel location** | reverts | **queues** — replayed unguarded (UI-AUDIT F40) |
-| **rest** | reverts | **queues** — every pool it recovered, in one entry |
-| **a power spend** | reverts | **queues** |
+| **rest** | reverts; a 409 is retried once first | **queues** — every pool it recovered, in one entry |
+| **a power spend** | reverts; a 409 is retried once first | **queues** |
 | **ammo** | reverts | **queues** as an item change carrying no pools, and **composes** on replay |
 | a roll | — | stands on screen, and **says** it was not logged |
+
+That is the first send. **On replay**, a 5xx, a 429 or a 408 says nothing about
+the change, so the entry stays queued; any other refusal drops it, except a
+conflict the player can settle (below).
 
 Two of those rows are less obvious than they look. **A power spend had to
 become optimistic first:** it used to await the write before deducting, which
@@ -634,8 +644,8 @@ off telling them apart:
 
 | the error | what it means | what happens |
 |---|---|---|
-| `err.status` is set | the server answered and said no | rolls back and alerts, exactly as before there was a queue |
-| `err.status` is `undefined` | the request never arrived | the change **stands on screen** and joins the queue |
+| `err.status` is set | the server answered and said no | rolls back and says so on the page, after one retry if it was a pool conflict |
+| `err.status` is `undefined` | the request never arrived, or a page came back instead of data | the change **stands on screen** and joins the queue |
 
 A browser that refuses IndexedDB — a private window, site data blocked —
 falls back to rolling back. `playQueue.available()` answers false, and the
@@ -660,9 +670,9 @@ replaying onto a pool somebody else has moved, and applying its `to` blindly
 would silently discard their change — which is the failure the queue exists
 not to make worse. So the replay sets `guard: true` on the events POST, and
 the endpoint puts `field IS ?` for each pool's `from` into the `UPDATE`'s
-`WHERE`. `from` had always been sent, validated and never used; `guard` is
-what finally reads it, opt-in so every existing caller keeps the behaviour it
-has.
+`WHERE`. `from` had always been sent and validated, and only undo read it;
+`guard` is what checks it before a write. It is opt-in: a request without it
+still writes `to` as given.
 
 **The live press is guarded too.** A pool +/−, a Damage, a Rest and a power
 spend each send `guard: true` the first time, on either form's pools, because a
@@ -698,11 +708,11 @@ already sits is dropped, which is what makes "theirs" free — choosing it
 writes nothing.
 
 **The trap this repo keeps rediscovering: Access answers with HTML.** A replay
-that lands on the login page comes back as a page, `api()` answers `{}` for a
-body it cannot parse, and the replay looks exactly like success — which would
-eat the queue silently. The response's `event_id` is the proof that our API
-answered and not the wall; without one, the flush stops and says to sign in
-again.
+that lands on the login page comes back as a page with a 200, which must not be
+read as success, because that would eat the queue silently. `api()` throws for
+it with `err.notData` set and no `status`, so the entry stays queued. The
+response's `event_id` is the proof that our API answered and not something else;
+without one, the flush stops too. Either way the sheet says to sign in again.
 
 **A roll that could not be logged says so.** This was a bare `console.warn`,
 which is not a place a player looks — so a whole fight's rolls could be missing
