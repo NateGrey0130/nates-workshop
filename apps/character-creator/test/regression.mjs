@@ -7156,7 +7156,7 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   // NOT `=== 0`, and that is the whole design. A fixed `Language: Other` is
   // legitimate when the book NAMES the tongue and the catalog has no row for
   // it: the demon-hound-rider's Br'talb, the four Promethean classes'
-  // Promethean. Asserting zero would go red on those six forever, and the
+  // Promethean. Asserting zero would go red on those forever, and the
   // standing temptation would then be to weaken it to a warning.
   //
   // So the rule is the SHAPE, not a list of class ids. A named tongue is a
@@ -7176,12 +7176,14 @@ console.log('\n' + '[7/7] Checks that only a database can make');
   check('a fixed Language: Other is a NAMED tongue, not a missing selection',
     languageFixed.length === 0, languageFixed.join('; '));
 
-  // And the other half of the shape: the six that stay fixed must still BE
+  // And the other half of the shape: the ones that stay fixed must still BE
   // there. A check that only forbids can be satisfied by deleting the thing it
-  // was protecting, which would lose six languages the books name.
+  // was protecting, which would lose languages the books name. The floor is the
+  // count on the day it was set, 2026-12-29. A class corrected on purpose lowers
+  // it in the same PR; a book that adds a named tongue need not raise it.
   const namedTongues = classes.flatMap((c) => (c.skills?.occ_skills || [])
     .filter((e) => e && e.name === 'Language: Other' && e.per_level === 0).map(() => c.id));
-  check('and the named tongues survive as fixed skills', namedTongues.length >= 6,
+  check('and the named tongues survive as fixed skills', namedTongues.length >= 41,
     `found ${namedTongues.length}: ${namedTongues.join(', ')}`);
 
   // -- every fixed skill a class names must exist -----------------------------

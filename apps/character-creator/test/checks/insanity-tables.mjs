@@ -60,6 +60,10 @@ section('Insanity tables');
     check(`${system}: a table the list leaves out is reached from another`,
       all.filter((k) => set.tables[k].part).every((k) => all.some((from) => next(from).includes(k))));
   }
+  // The check above passes on an empty list, so a renamed `part` key would hide
+  // it. Only this system is known to print tables reached from another.
+  const parts = Object.keys(tables).filter((k) => tables[k].part);
+  check(`${BTS}: at least one table is left out of the list`, parts.length >= 1, `found ${parts.length} with part set`);
   for (const [k, want] of Object.entries(PRINTED)) {
     const maxes = (tables[k]?.rows || []).map((r) => r[0]);
     check(`${k} has the printed ranges`, JSON.stringify(maxes) === JSON.stringify(want), maxes.join(','));
