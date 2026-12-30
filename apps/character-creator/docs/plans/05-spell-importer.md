@@ -55,6 +55,7 @@ New `functions/api/character-creator/_lib/import-engine.js`, generalising what
   `catalog-fields.js`) plus a per-catalog prompt fragment.
 - Send the PDF as a **document attachment** via `_lib/claude-client.js` directly.
   Never a text pre-pass. Never a self-fetch of `/api/claude`.
+  *(The attachment rule was reversed on 2026-08-27; the current one is in [the plans README](README.md#standing-constraints).)*
 - Parse and validate the response against the field config.
 - Cross-reference names against the live catalog to classify each row as new or
   duplicate, reusing the batched `IN` lookups in `_lib/catalog.js`.
