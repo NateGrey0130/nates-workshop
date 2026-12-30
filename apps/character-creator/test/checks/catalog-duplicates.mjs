@@ -3,9 +3,9 @@
 // that keep a retired key resolving (`_lib/catalog-redirects.js`).
 //
 // Two sections, adjacent in smoke.mjs and one subject, lifted out whole on
-// 2026-10-10. Twelve bindings are used here and nowhere else in the suite -
-// all of both modules above, and `normalise` from the match library - which
-// is the test `second-body.mjs` passed when it was cut.
+// 2026-10-10. Eleven bindings are used here and nowhere else in the suite -
+// all of both modules above - which is the test `second-body.mjs` passed when
+// it was cut.
 //
 // The body moved verbatim. `run()` is async because the sections await the
 // functions they test, and smoke.mjs awaits it.
@@ -23,7 +23,6 @@ import { classesMentioning, findDuplicates, mergeRows, normaliseName, pairKey, q
   from '../../../../functions/api/character-creator/_lib/catalog-merge.js';
 import { collapseStatement, gearJoin, keysOf, redirectStatements, resolveKeys }
   from '../../../../functions/api/character-creator/_lib/catalog-redirects.js';
-import { normalise } from '../../../../scripts/catalog-match-lib.mjs';
 import { CATALOGS } from '../../js/catalog-fields.js';
 import { repoRoot, check, section, wantSection } from '../harness.mjs';
 

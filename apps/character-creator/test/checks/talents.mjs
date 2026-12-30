@@ -15,7 +15,7 @@ import { powerGrantsFor, remainingPowerGrants, resolvePowerPicks, loadPowerDescr
   from '../../../../functions/api/character-creator/_lib/power-picks.js';
 import { validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
 import { CATALOGS } from '../../js/catalog-fields.js';
-import { evalDice, diceBounds } from '../../js/dice.js';
+import { diceBounds } from '../../js/dice.js';
 import { combineClasses, parseClassMarkdown } from '../../js/parser.js';
 import { appDir, repoRoot, check, section, appPath, wantSection } from '../harness.mjs';
 

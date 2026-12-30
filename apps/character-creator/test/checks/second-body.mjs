@@ -27,9 +27,7 @@ import { buildProposal, secondFormHitPointDice, rollSecondFormHitPoints }
   from '../../../../functions/api/character-creator/_lib/leveling.js';
 import { CHARACTER_JSON_COLUMNS } from '../../../../functions/api/character-creator/_lib/character-json.js';
 import { validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
-import { variants } from '../../../../scripts/catalog-match-lib.mjs';
-import { dice } from '../../../../scripts/ocr-fields-lib.mjs';
-import { applyVariant, combineClasses, parseClassMarkdown, validateBonuses } from '../../js/parser.js';
+import { applyVariant, combineClasses, parseClassMarkdown } from '../../js/parser.js';
 import { composeClass } from '../../js/compose.js';
 import { secondFormView, secondFormViolations, rollSecondForm, rollTraitResult, bonusPaths }
   from '../../js/second-form.js';

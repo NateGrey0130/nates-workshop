@@ -17,7 +17,7 @@
 // is a separate command rather than another section of the smoke test.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync, existsSync,
+import { readFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync,
   openSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -6469,9 +6469,6 @@ if (runs('data')) {
 console.log('\n' + '[7/7] Checks that only a database can make');
 {
   const readme = readFileSync(join(appDir, 'README.md'), 'utf8');
-
-  const { parseClassMarkdown } = await import(
-    pathToFileURL(join(appDir, 'js', 'parser.js')).href);
 
   const listed = await api('GET', '/classes');
   const classes = (listed.body.classes || []);

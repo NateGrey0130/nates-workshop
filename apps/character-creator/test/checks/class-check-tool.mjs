@@ -15,8 +15,6 @@ import { bestMatchingPages, detectPageOffset, extractClassMarkdown, fieldSourceS
   fieldTokens, freeTextFields, parseSourcePages, resolveBookSlug, unclosedFlowLines,
   unmodelledKeys, unmodelledSkillKeys, KNOWN_KEYS, KNOWN_SKILL_KEYS, LITERACY_PLACEHOLDER,
   grantsLiteracyPlaceholder, menOfArmsBesideOwnSdc, noteOnlyCategoryBonuses } from '../../../../scripts/class-check-lib.mjs';
-import { SYSTEM_PROMPT_CACHE, buildUserPrompt } from '../../../../scripts/extraction-prompt.mjs';
-import { money } from '../../../../scripts/ocr-fields-lib.mjs';
 import { parseClassMarkdown, locateMessage } from '../../js/parser.js';
 import { buildStubStatements } from '../../../../functions/api/character-creator/_lib/catalog.js';
 import { CLASS_KEYS, PRODUCED_KEYS, SKILLS_KEYS } from '../../js/class-keys.js';
