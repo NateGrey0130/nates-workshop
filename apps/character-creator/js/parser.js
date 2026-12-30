@@ -1,7 +1,6 @@
-import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, sumFormulaBounds, ATTRIBUTES,
+import { isAttributeExpr, poolFormulaBounds, sumFormulaBounds, ATTRIBUTES,
          POOL_KEYS } from './dice.js';
-import { isHandToHand } from './hand-to-hand.js';
-import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
+import { GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
          BIO_E_GROUPS, classSlotLabel } from './class-keys.js';
 // A game's names for its two class slots (BTS: P.C.C. and Educational Level) and
 // the S.D.C. backgrounds it asks about, re-exported for the sheet, whose bridge
@@ -23,7 +22,7 @@ export {
   CLASS_TAGS, MAX_AUTHORED_TAGS, classTagInfo, classTags, suggestClassTags
 } from './class-tags.js';
 import { isAbilityChoice, ABILITY_GRANTS, isAbilityDefinition, abilityOptions,
-         abilityRollLimit, applyAbilities, bandsOf, ABILITY_POOL_BASES,
+         abilityRollLimit, bandsOf, ABILITY_POOL_BASES,
          isHorrorFactor } from './abilities.js';
 import { validateTags } from './class-tags.js';
 import { programPickErrors } from './named-programs.js';
@@ -66,9 +65,10 @@ import {
 // its survey is apps/character-creator/docs/surveys/heroes-unlimited-core.md.
 // Nightbane is a THIRD Palladium game on the same engine, not a Rifts world
 // book, so its classes need a system of their own. Added with the catalog half
-// of BOOK-INGEST-AUDIT F73. `campaigns.system` is a SQLite CHECK and is
-// deliberately NOT widened in the same change, which is why the wizard's own
-// system picker in app.js still offers two: S.system feeds the campaign POST.
+// of BOOK-INGEST-AUDIT F73. GAME_SYSTEMS is the whole list, the later games
+// included. The CHECK on `campaigns.system` (db/schema.sql) and the wizard's
+// own system picker in app.js name the same games: S.system feeds the campaign
+// POST.
 const VALID_SYSTEMS = GAME_SYSTEMS;   // js/class-keys.js
 const VALID_CATEGORIES = ['rcc', 'occ'];
 
@@ -87,10 +87,9 @@ const BLOCK_SCALAR = /^[|>][-+]?\d*$/;
 // over-asking group, and the count check has to know that or the classes whose
 // books say "three languages of choice" cannot say it.
 //
-// The name is duplicated rather than imported from js/language-skills.js on
-// purpose: parser.js is loaded by the Workers runtime through several paths and
-// is deliberately dependency-free apart from dice.js. One string, pinned by the
-// smoke test against the module that owns it.
+// The names are a second copy, not an import: js/language-skills.js owns them as
+// REPEATABLE_ROWS. A family added there has to be added here too, or a group
+// that asks for its row several times is refused as over-asking.
 const REPEATABLE_SKILLS = ['language: other', 'literacy: other'];
 const hasRepeatable = (from) =>
   (from || []).some((n) => REPEATABLE_SKILLS.includes(String(n?.name ?? n).trim().toLowerCase()));
@@ -1704,7 +1703,7 @@ export function raceAllowedForOcc(occ, race) {
 // class - or a group outside the five - silently allows whatever it meant to
 // forbid, which is the same failure an `only` naming a skill with no catalog row
 // causes and is why that one is a hard error too.
-function validateOccRestrictions(block, errors, warnings) {
+function validateOccRestrictions(block, errors) {
   if (block === undefined || block === null) return;
   if (typeof block !== 'object' || Array.isArray(block)) {
     errors.push('occ_restrictions must be a map with `only` or `except`');
@@ -2282,7 +2281,7 @@ export function parseClassMarkdown(text) {
   if (data.occ_restrictions !== undefined && data.category !== 'rcc') {
     warnings.push('occ_restrictions is set on something that is not a race and will do nothing');
   }
-  validateOccRestrictions(data.occ_restrictions, errors, warnings);
+  validateOccRestrictions(data.occ_restrictions, errors);
 
   // `psionics.categories_allowed` is a category list, and since F16 it takes
   // the SAME grammar as a skill category: a plain string, or an object with
@@ -2321,18 +2320,19 @@ export function parseClassMarkdown(text) {
     }
     // AND THE TWO KEYS THAT WIN OVER IT. BOOK-INGEST-AUDIT.md F91, the same
     // hole F88 closed one key over. `categories_allowed` is the FALLBACK:
-    // `psionicCategoriesForGrant` (js/leveling.js:617-627) returns a schedule
+    // `psionicCategoriesForGrant` (js/leveling.js) returns a schedule
     // entry's own `categories` in preference to it, and `startingGroups`
-    // (js/leveling.js:487-488) does the same for a starting group - so the
+    // (the same file) does the same for a starting group - so the
     // branch that WINS was the branch nothing checked.
     //
-    // Both reach `categoryAllows`, and the schedule key reaches it in three
-    // places rather than one: the wizard's level-up picker (app.js:2047 into
-    // :2092), the sheet's own re-implementation (sheet.js:2558 into :2486,
-    // which cannot import the reader), and the SERVER, which ENFORCES it -
-    // functions/api/character-creator/_lib/power-picks.js:191 rejects a pick
-    // outside the grant's categories. A starting group's key reaches one
-    // picker, app.js:3698. All four read 2026-09-15.
+    // Both reach `categoryAllows`. The schedule key reaches it through the
+    // wizard's level-up picker (`psiGrantBlock` into `advPsiPool`, app.js),
+    // the sheet's own re-implementation (`psiCategoryCap` into `psiAdmits`,
+    // sheet.js, which cannot import the reader), and the SERVER, which
+    // ENFORCES it - `resolvePowerPicks` in
+    // functions/api/character-creator/_lib/power-picks.js rejects a pick
+    // outside the grant's categories. A starting group's key reaches the
+    // wizard's `startingPsiHtml`, and `validateCharacter` on the server.
     //
     // ERRORS rather than warnings, matching the four existing callers - the
     // posture F91 asks for in those words. Safe because its pre-run was

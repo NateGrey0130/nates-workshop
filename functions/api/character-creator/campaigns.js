@@ -71,7 +71,7 @@ export async function onRequestPost({ request, env }) {
   // schema alone would have shipped a database that accepts a Heroes Unlimited
   // campaign and an API that still refuses to create one.
   //
-  // The same four values the parser accepts for a class. It was a literal here
+  // The same values the parser accepts for a class. The list was a literal here
   // because importing the list meant importing the parser into every request;
   // it is `GAME_SYSTEMS` in js/class-keys.js now, a module with no imports.
   const name = typeof body.name === 'string' ? body.name.trim() : '';

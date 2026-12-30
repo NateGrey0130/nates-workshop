@@ -11,16 +11,16 @@
 // because it takes the larger rather than adding. One live character was
 // carrying the pair when this was written.
 //
-// So the rule is stated once and consumed FOUR ways, the same arrangement
-// js/language-skills.js has and for the same reason - they must not disagree:
-// the wizard's Skills step, the wizard's Advancement step and the two server
-// endpoints that spend a level-up pick all import it as a module, and the
+// So the rule is stated once, the same arrangement js/language-skills.js has
+// and for the same reason - its consumers must not disagree. Every importer of
+// this module is one (grep for `hand-to-hand.js'`): the wizard, the NPC
+// generator, js/combine.js and the server's validators among them. The
 // sheet - a plain-script page - reads the globalThis mirror below.
 //
 // WHAT COUNTS is decided by name. Every Hand to Hand row in the catalog is
 // named `Hand to Hand: <style>`, and a saved character skill carries its name
 // and nothing else about the catalog row it came from - so the name is the one
-// test all four consumers can run. It is PINNED from the other side: the
+// test every consumer can run. It is PINNED from the other side: the
 // regression suite fails any catalog row that states `attacks_base` - which
 // is what makes a row a fighting style - under a name this test does not
 // recognise. So a style imported as "H2H: Ninjitsu" fails a required check

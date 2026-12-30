@@ -5,19 +5,20 @@
 // exposing one global: `sheetLayout`. sheet.js destructures it once so its own
 // call sites read the same as they always did.
 //
-// WHY THIS IS A SEPARATE FILE. sheet.js is 2300 lines of data logic - fetching
-// a character, deriving its numbers, saving edits, reconciling play events -
-// and these functions are none of that. They take values and return markup.
+// WHY THIS IS A SEPARATE FILE. sheet.js is thousands of lines of data logic -
+// fetching a character, deriving its numbers, saving edits, reconciling play
+// events - and these functions are none of that. They take values and return markup.
 // Splitting them out means a change to how a pool looks cannot touch how a
 // pool is saved, and the diff for a visual change stops arriving mixed in with
 // the diff for a behavioural one.
 //
-// NOTHING HERE READS APPLICATION STATE. paintPool takes the character data as
-// an argument rather than reaching for C, which is what keeps this file
-// presentation rather than a second place that knows what a character is. The
-// one exception is deliberate and visible: the stepper buttons emit
-// `C.playAmt` into an onclick attribute, which the page evaluates at click
-// time. That is an HTML string, not a dependency of this module.
+// NOTHING HERE READS THE CHARACTER FROM APPLICATION STATE. paintPool takes the
+// character data as an argument rather than reaching for C, which is what keeps
+// this file presentation rather than a second place that knows what a character
+// is. The one thing taken from C is `C.playAmt`, the amount a stepper press
+// applies: poolCard reads it, guarded, to print the amount on the buttons, and
+// the buttons emit it into an onclick attribute, which the page evaluates at
+// click time.
 (function (global) {
   'use strict';
 
@@ -40,8 +41,9 @@
 
   // ONE pool widget, used by the sheet and by play mode. The block comment
   // over .vital in styles.css says why the value is two nodes rather than one;
-  // the short version is that seven mutation paths write to the <b> by id with
-  // .textContent, and an input would have swallowed every one of them.
+  // the short version is that every mutation path writes to the <b> by id with
+  // .textContent, through paintPool below, and an input would have swallowed
+  // every one of those writes.
   //
   //   w        can this viewer write
   //   stepper  offer the +/- pair. CSS still gates it on body.play-mode, so a
@@ -67,7 +69,7 @@
     const low = max > 0 && cur != null && pct <= POOL_LOW;
     const digits = digitsOf(cur);
     // The amount a press applies, read where the sheet keeps it; 1 anywhere
-    // that has no play state (the dashboard draws these cards too).
+    // that has no play state.
     const amt = (typeof C !== 'undefined' && C && C.playAmt) || 1;
     return `<div class="vital vital-${key}${low ? ' low' : ''}"${digits >= 4 ? ` data-digits="${Math.min(digits, 5)}"` : ''}${extra.title ? ` title="${extra.title}"` : ''} style="--tone: var(${POOL_TONES[key]})">
     <div class="lbl">${label}</div>

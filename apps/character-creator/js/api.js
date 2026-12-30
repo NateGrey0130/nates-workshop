@@ -1,7 +1,7 @@
-// One HTTP helper for all six pages.
+// One HTTP helper for every page that loads this file.
 //
 // A classic script, like derive.js and picker.js, so the module pages (the
-// wizard, the catalog editor) and the plain ones (sheet, dashboard, import) can
+// wizard, the catalog editor) and the plain ones (the sheet, the dashboard) can
 // share it. Exposes `api` and `errorDetails`.
 //
 // There were five copies of this, in three variants. That is a nuisance while

@@ -9,8 +9,9 @@ ones worth keeping become named presets.
 
 Part of Nate's Workshop: Cloudflare Pages + D1, behind the site-wide Access
 gate. No build step, no framework, no dependencies. The settings themselves
-come from Claude through the site's `/api/claude` proxy — the model and prompt
-live in `app.js`, the key lives on the server.
+come from Claude through the site's `/api/claude` proxy — the prompt lives in
+`app.js`, the model is `CLAUDE_DEFAULT_MODEL` in `shared/js/api.js`, and the
+key lives on the server.
 
 ---
 
@@ -67,7 +68,7 @@ reaches any binding but `DB_TOOLS`.
 | `ff_filaments` | The snapshot's filaments, keeping OFD's CSV column names (`brand_id`, `min_print_temperature`, …) so the client's field handling never changed when the fetch moved server-side. `fetched_at` is the same instant on every row of a snapshot; the catalog endpoint reports `MAX(fetched_at)` as the snapshot's age. |
 | `ff_config` | The three sidebar dropdowns — printer, nozzle, AMS — one row per user, upserted on every change. |
 | `ff_history` | One row per generated result, **capped at fifty per user** by the endpoint (the client has always kept fifty). `settings` and `raw_json` are the parsed and unparsed halves of the same Claude response; both are stored because both are displayed. |
-| `ff_presets` | A history entry the user named and chose to keep — same shape plus `preset_name` and `saved_at`, and no cap, because saving is deliberate where history is automatic. |
+| `ff_presets` | A history entry the user named and chose to keep — same shape plus `preset_name` and `saved_at`. The endpoint refuses a save of more than 200 presets with a 400 instead of dropping the extra ones, because saving is deliberate where history is automatic. |
 | `ff_custom_filaments` | A filament the user typed in because OFD does not list it: brand, name, material, and the four temperature bounds. |
 
 The user tables key on the Cloudflare Access email, the way `media_items`
@@ -112,9 +113,10 @@ same fallback the character creator uses):
   customFilaments }`, everything the caller has, one round trip at boot.
 - `PUT /api/filament-forge/data` with any subset of `{ config, history,
   presets, customFilaments }` — replaces exactly the collections the body
-  carries and leaves the rest alone. MediaVault's whole-library-replace
-  pattern, per collection: the client's in-memory arrays are the source of
-  truth and every save sends the whole collection it changed.
+  carries and leaves the rest alone. The client's in-memory arrays are the
+  source of truth and every save sends the whole collection it changed.
+  MediaVault does not work this way: its endpoints write only the items a
+  request names.
 
 There is no per-row endpoint. Deleting one history entry re-sends the other
 forty-nine; at these sizes that is simpler than a CRUD surface, and it is what

@@ -39,11 +39,12 @@ export async function systemForCharacter(env, characterId) {
  *
  * An empty map for a null system and for a system with no rows, which are the
  * same thing to every caller: `applySystemBases` returns its input untouched.
- * Heroes Unlimited, Nightbane (F102) and Palladium Fantasy (F103) have rows;
  * RIFTS HAS NONE, and that is the design rather than a gap - the catalog rows
  * themselves are Rifts', so a Rifts request has nothing to override and takes
- * the empty path. This said "only Heroes Unlimited has any" until F103, by
- * which time two other games did.
+ * the empty path. Which other games have rows changes with the books, and a
+ * list kept here went stale twice, so ask production:
+ *   node scripts/q.mjs --remote "SELECT DISTINCT system FROM skill_system_bases"
+ * On 2026-12-30 every game but Rifts had some.
  */
 export async function loadSystemBases(env, system) {
   if (!system) return new Map();

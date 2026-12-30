@@ -131,8 +131,8 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 │                             buy, what it costs, the per-level ledger (ES
 │                             module - pure; nothing calls it yet but the tests)
 ├── js/catalog-fields.js      What every catalog row looks like (ES module — the
-│                             editor, the write endpoints and the importers all
-│                             build themselves from it). SIX catalogs: skills,
+│                             editor and the write endpoints both build
+│                             themselves from it). SIX catalogs: skills,
 │                             spells, psionics, enchantments, gear, vessels. A
 │                             catalog gets duplicate review only if it also has
 │                             a MERGE_REFS entry — enchantments and vessels do
@@ -171,7 +171,7 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 │                             sheet reads its globalThis mirror the same way)
 ├── js/abilities.js           Chosen and granted special abilities, and folding
 │                             the held ones into a class (ES module; re-exported
-│                             by js/parser.js, so importers use the parser)
+│                             by js/parser.js, which is where to import it from)
 ├── js/class-tags.js          The class-tag vocabulary, derived and suggested
 │                             tags (ES module; re-exported by js/parser.js)
 ├── js/combine.js             An R.C.C. and an O.C.C. folded into one class
@@ -285,8 +285,8 @@ to the reader while the catalog editor and importer kept throwing that half
 away, so the same 422 explained itself on one page and said
 *"Request failed (422)"* on another.
 
-`jsonReq` is deliberately **not** shared: the sheet's takes `(method, body)` and
-the importer's takes `(body)` and always posts.
+`jsonReq` is deliberately **not** shared: the sheet's takes `(method, body)`, and
+the retired importer's took `(body)` and always posted. Only the sheet's is left.
 
 **Every page also loads `/shared/js/ui.js` first**, and this app uses exactly one
 thing from it: `escHtml`, which is the escaper behind almost every template
@@ -380,23 +380,24 @@ neither P.P.E. nor I.S.P.; `chi_polarity` is `positive`, `negative` or NULL.
 | `psionic_system_costs` | A psionic power's I.S.P. price where one GAME prints a different one (`BOOK-INGEST-AUDIT` F102, migration 076) - the sibling of `skill_system_bases`. Keyed `(power_name, system)` on the NAME, `ON UPDATE CASCADE`. `isp` and `isp_note` mean what they mean on `psionic_powers`, and NULL in either is the catalog's own, so a book printing two prices for one power stores the lower as `isp` and the other in the note. Applied to the ROW (`js/psionic-costs.js`), so every path that turns a power into a character's stored cost reads this game's price without knowing the table exists. A row also OFFERS the power to its game, whatever single game the power itself is tagged for (`priced_in`, `BOOK-INGEST-AUDIT` F203), so a row at the held price is not redundant there. |
 | `spells` | `system` NULL means unrestricted. name, level, ppe, plus a stat block (range, duration, damage, saving throw, area of effect, casting time, description). The stat block is TEXT — books write "100 feet per level" as often as a number. `tradition` (migration 055) names the family - warlock, ocean, dolphin, spellsong, cloud, shaman - and NULL is a general invocation; a level-gated pick reaches a tradition only if the class's `magic.spell_traditions_allowed` names it. `ppe_permanent` (migration 067) is P.P.E. the spell burns out of the CASTER'S base, as a dice expression; the sheet rolls it into `characters.ppe_base_spent` when the player says the spell's condition was met, and the condition itself stays in the description. `BOOK-INGEST-AUDIT.md` F101. |
 | `psionic_powers` | name, category (Healing/Physical/Sensitive/Super), isp, plus range, duration, saving throw and description — the same field names spells use. `min_tier` is the psychic tier a book states is required; NULL means no restriction beyond the category. `variant_note` carries what an older book states instead — the later book is authoritative (RUE over the Book of Magic, either over Palladium Fantasy) and the losing number is kept rather than discarded. |
-| `super_abilities` | name, tier (minor/major), plus range, duration, damage, saving throw and description - the same field names spells and psionic powers use. **Neither a cost nor a level**, which is what separates these from both: a Heroes Unlimited super ability is a permanent trait, and the stat block describes it in use rather than pricing it. `variant_note` carries what an earlier book states instead, as in `psionic_powers`. Added by migration 057 for decision D3 of the Heroes Unlimited batch, and declared in `js/catalog-fields.js`, so the editor, the write endpoints and the importers all read it from there. |
-| `talents` | name, tier (common/elite), plus range, duration, saving throw and description - the same field names spells, psionic powers and super abilities use. **Two costs, which is what separates these from all three**: a Nightbane Talent is bought once with a permanent P.P.E. expenditure (`acquire_ppe`) and paid for again on every activation (`ppe`), so a Talent stored in `spells` or `psionic_powers` silently loses a number. `ppe` is the activation MINIMUM and `ppe_note` carries the schedule, exactly as on `spells` - only three of the 25 Talents are a clean acquire/activate pair and the other 22 state a third term, so the note is the common case here rather than the exception. `form_required` (morphus/facade/both) is free text because the book gives four answers across 25 rows, one of them silence; `min_character_level` is an integer because the ten level-gated Talents spell the level six different ways; `prerequisite` is another Talent or a Morphus characteristic. Added by migration 063 for `BOOK-INGEST-AUDIT.md` F76, and declared in `js/catalog-fields.js`, so the editor, the write endpoints and the importers all read it from there - the ninth catalog to do so. |
-| `martial_art_powers` | Ninjas & Superspies' Martial Art Powers and Mystic China's: name, `category` (invisibility, atemi, body_hardening, chi_mastery, techniques, special_kata, zenjoriki, and Mystic China's advanced_atemi, advanced_chi_mastery, demon_hunter_body_hardening, chi_kata), `polarity` (automatic/positive/negative/either, NULL when not stated), `chi_cost` with `chi_note` for a cost that is not one number, `form` (NULL = any martial art form; a kata printed inside one form names it), `alignment` and `min_level`, plus range, duration, damage, saving throw, description and `variant_note` - the field names `talents` and `super_abilities` use. `category` and `polarity` are free text, as `talents.tier` is. A table of its own rather than `special_abilities` copies on every class, where 17 of N&S's 49 survive as Rifts Japan wordings, or rows in `super_abilities`, whose tier is minor/major (ruling of 2026-12-20). Added by migration 097 and declared in `js/catalog-fields.js`; no rows yet and no picker. |
-| `martial_art_forms` | Ninjas & Superspies' martial art forms and Mystic China's, **keyed on (name, system)**: `exclusive` (0/1), `years` and `secondary_years` (NULL = not offered as a secondary form), `level_bonuses` (the `skills.level_bonuses` shape, `attacks_base` the total at level 1), `bonuses` (the class `bonuses` shape, applied once, with `pools.chi`, `pools.sdc` and a `chi_multiplier`), `power_categories` (`martial_art_powers.category` values), `power_picks` (`{ "<level>": count }`), `requirements` (on unmodified attributes), `skills_included`, then description and `variant_note`. The five JSON columns are `CHECK`ed `json_valid`. A table of its own rather than `skills` rows named `Hand to Hand: <Form>`: ten such names are Rifts-only skills already and `skills.name` is UNIQUE (ruling of 2026-12-20). Added by migration 098 and declared in `js/catalog-fields.js`; no rows yet and no picker. |
+| `super_abilities` | name, tier (minor/major), plus range, duration, damage, saving throw and description - the same field names spells and psionic powers use. **Neither a cost nor a level**, which is what separates these from both: a Heroes Unlimited super ability is a permanent trait, and the stat block describes it in use rather than pricing it. `variant_note` carries what an earlier book states instead, as in `psionic_powers`. Added by migration 057 for decision D3 of the Heroes Unlimited batch, and declared in `js/catalog-fields.js`, so the editor and the write endpoints both read it from there. |
+| `talents` | name, tier (common/elite), plus range, duration, saving throw and description - the same field names spells, psionic powers and super abilities use. **Two costs, which is what separates these from all three**: a Nightbane Talent is bought once with a permanent P.P.E. expenditure (`acquire_ppe`) and paid for again on every activation (`ppe`), so a Talent stored in `spells` or `psionic_powers` silently loses a number. `ppe` is the activation MINIMUM and `ppe_note` carries the schedule, exactly as on `spells` - only three of the 25 Talents are a clean acquire/activate pair and the other 22 state a third term, so the note is the common case here rather than the exception. `form_required` (morphus/facade/both) is free text because the book gives four answers across 25 rows, one of them silence; `min_character_level` is an integer because the ten level-gated Talents spell the level six different ways; `prerequisite` is another Talent or a Morphus characteristic. Added by migration 063 for `BOOK-INGEST-AUDIT.md` F76, and declared in `js/catalog-fields.js`, so the editor and the write endpoints both read it from there - the ninth catalog to do so. |
+| `martial_art_powers` | Ninjas & Superspies' Martial Art Powers and Mystic China's: name, `category` (invisibility, atemi, body_hardening, chi_mastery, techniques, special_kata, zenjoriki, and Mystic China's advanced_atemi, advanced_chi_mastery, demon_hunter_body_hardening, chi_kata), `polarity` (automatic/positive/negative/either, NULL when not stated), `chi_cost` with `chi_note` for a cost that is not one number, `form` (NULL = any martial art form; a kata printed inside one form names it), `alignment` and `min_level`, plus range, duration, damage, saving throw, description and `variant_note` - the field names `talents` and `super_abilities` use. `category` and `polarity` are free text, as `talents.tier` is. A table of its own rather than `special_abilities` copies on every class, where 17 of N&S's 49 survive as Rifts Japan wordings, or rows in `super_abilities`, whose tier is minor/major (ruling of 2026-12-20). Added by migration 097 and declared in `js/catalog-fields.js`; the wizard's Martial Arts step picks from it (`js/martial-forms.js`). |
+| `martial_art_forms` | Ninjas & Superspies' martial art forms and Mystic China's, **keyed on (name, system)**: `exclusive` (0/1), `years` and `secondary_years` (NULL = not offered as a secondary form), `level_bonuses` (the `skills.level_bonuses` shape, `attacks_base` the total at level 1), `bonuses` (the class `bonuses` shape, applied once, with `pools.chi`, `pools.sdc` and a `chi_multiplier`), `power_categories` (`martial_art_powers.category` values), `power_picks` (`{ "<level>": count }`), `requirements` (on unmodified attributes), `skills_included`, then description and `variant_note`. The five JSON columns are `CHECK`ed `json_valid`. A table of its own rather than `skills` rows named `Hand to Hand: <Form>`: ten such names are Rifts-only skills already and `skills.name` is UNIQUE (ruling of 2026-12-20). Added by migration 098 and declared in `js/catalog-fields.js`; the wizard's Martial Arts step picks from it (`js/martial-forms.js`). |
 | `bio_e_items` | Splicers' Bio-E enhancements, the points-buy a construct is built from, **keyed on `slug`**: `name`, `grp` (one of eleven groups, `CHECK`ed: sensory, defense, anatomical, limb, legs, flight, tail, melee, ranged, light-cell, ranged-upgrade), `cost` in Bio-E, `step_cost` and `cap` (NULL = bought once, no cap), `unit` (what one purchase buys), `constructs` (JSON list of host-armor, living-body-armor, wing-pack, war-mount, gorehound, biotic-body, proto-host-armor), `metabolisms` (JSON `{"only":[...]}` or `{"except":[...]}`), `requires` (JSON list of slugs) and `replaces` (one slug, a growth chain), `damage`, `effects` (JSON, shaped as a class's bonuses block plus `mdc_by_location`), description, `source_book` and `page`. The four JSON columns are `CHECK`ed `json_valid`. A table of its own because `talents` prices in P.P.E. and `gear` in credits (ruling of 2026-12-20). Added by migration 101 and declared in `js/catalog-fields.js`; the wizard's Bio-E step sells from it (`js/bio-e-builder.js`). |
-| `named_skill_programs` | The named skill programs of Ninjas & Superspies, Splicers and Beyond the Supernatural, one shared catalog **keyed on (name, system)**: `kind` (the book's division of programs - N&S prints gizmoteer, medical, espionage, military and basic - free text, as `talents.tier` is), `skills` (JSON `[{ name, bonus, choose_group }]`: a `skills.name`, the program's +% for it or NULL, and NULL for a skill granted outright or the group of a select-N part), `choose` (JSON `[{ group, count }]`, NULL = nothing to choose), `note`, `source_book` and description. Both JSON columns are `CHECK`ed `json_valid`. A shared catalog rather than `skills.mos` copies written into every class that offers a program (ruling of 2026-12-20). Distinct from `skills.skill_programs`, which grants a whole category at a fixed base. Added by migration 103 and declared in `js/catalog-fields.js`; no rows yet and no picker. |
-| `morphus_characteristics` | The Nightbane Morphus tables (migration 068, survey D5): one row per **entry** of the 19 percentile tables on printed 91-106, plus an `intro` row per table for its preamble, with `roll_low`/`roll_high` as the band (0/0 on an intro row). `kind` is effect, route, combination or intro. `bonuses` is a class `bonuses` block through the same `validateBonuses`; `horror_factor` is added and `horror_factor_set` replaces, because a few entries set it; `horror_factor` is TEXT, a whole number or a dice expression (`1d4+1`) rolled once when the Morphus is made. `routes` is a JSON list of `{table, count}` - a table the book never prints (Bear, Amphibian) is still named, and the generator rerolls it - and `sub_choices` a JSON list of strings. **Keyed on `key`**, `<table_name>: <name>`, because an entry's name repeats across tables and the catalog editor keys on one column; a CHECK keeps it equal to its parts. Nothing reads the table yet - the second body and the generator are later PRs. |
+| `named_skill_programs` | The named skill programs of Ninjas & Superspies, Splicers and Beyond the Supernatural, one shared catalog **keyed on (name, system)**: `kind` (the book's division of programs - N&S prints gizmoteer, medical, espionage, military and basic - free text, as `talents.tier` is), `skills` (JSON `[{ name, bonus, choose_group }]`: a `skills.name`, the program's +% for it or NULL, and NULL for a skill granted outright or the group of a select-N part), `choose` (JSON `[{ group, count }]`, NULL = nothing to choose), `note`, `source_book` and description. Both JSON columns are `CHECK`ed `json_valid`. A shared catalog rather than `skills.mos` copies written into every class that offers a program (ruling of 2026-12-20). Distinct from `skills.skill_programs`, which grants a whole category at a fixed base. Added by migration 103 and declared in `js/catalog-fields.js`; the wizard's Skills step offers its rows by kind (`js/named-programs.js`). |
+| `morphus_characteristics` | The Nightbane Morphus tables (migration 068, survey D5): one row per **entry** of the 19 percentile tables on printed 91-106, plus an `intro` row per table for its preamble, with `roll_low`/`roll_high` as the band (0/0 on an intro row). `kind` is effect, route, combination or intro. `bonuses` is a class `bonuses` block through the same `validateBonuses`; `horror_factor` is added and `horror_factor_set` replaces, because a few entries set it; `horror_factor` is TEXT, a whole number or a dice expression (`1d4+1`) rolled once when the Morphus is made. `routes` is a JSON list of `{table, count}` - a table the book never prints (Bear, Amphibian) is still named, and the generator rerolls it - and `sub_choices` a JSON list of strings. **Keyed on `key`**, `<table_name>: <name>`, because an entry's name repeats across tables and the catalog editor keys on one column; a CHECK keeps it equal to its parts. The wizard's Morphus step fetches the rows from `catalogs/traits` and generates from them (`js/morphus.js`), and the second body adds up the ones a character holds (`js/second-form.js`). |
 | `notable_npcs` | The named people the books stat, one row each (migration 072) - the mayor, the cult leader, the Lord Magus. The book's FIXED numbers for one person: `attributes`, `combat` and `skills` (`[{ name, pct }]`) are JSON a sheet reads, the pools are columns, and magic, psionics, super powers and gear are prose. `campaigns/[id]/npcs/from-notable` copies one into a campaign as a `kind = 'npc'` character with class_id `notable:<slug>`, one-way and with no class rules applied. Read in the codex's `notables` section. |
 | `stat_attacks` | A stat block's attacks, one row each (migration 073), for any owner: `(owner_kind, owner_slug)` is `notable_npc` now and `creature` when the bestiary lands. No foreign key; `UNIQUE (owner_kind, owner_slug, name)`. |
 | `creatures` | The species the books stat, one row each (migration 074) - the Feathered Death, the Grimbor. The book's DICE for a kind of creature, where `notable_npcs` holds one person's numbers: `attributes` is JSON of the sheet's keys to formulas (`"2D6"`, `"4D6 min 17"` for a floor the book prints, or `"N/A"` for an attribute the species lacks), and hp / sdc / mdc / ppe / isp are formulas that may name an attribute (`"PE+20"`, `"PEx10"`), in the one strict grammar of `js/creature-roll.js`. `combat`, `ar` and `horror_factor` are fixed numbers; `playable` marks a species the book offers as a player race. Attacks are `stat_attacks` rows with `owner_kind = 'creature'`. `campaigns/[id]/npcs/from-creature` rolls individuals from it. |
-| `creature_locations` | A creature's S.D.C. and M.D.C. **by location** (migration 095) - one row per named part, as `vehicle_locations` is for a vessel, because Dead Reign's zombies and Splicers' War Mounts print hands, arms, legs, head and main body separately. `sdc` and `mdc` are TEXT, a formula or a number as printed, where `vehicle_locations.mdc` is an integer; `creatures.sdc` / `.mdc` stay the whole-body figure. `note` holds printed wording a formula cannot; `ordinal` is the printed order. `UNIQUE (creature_slug, location)`, and the rows go with their creature (`ON DELETE CASCADE`). Nothing reads it yet. |
+| `creature_locations` | A creature's S.D.C. and M.D.C. **by location** (migration 095) - one row per named part, as `vehicle_locations` is for a vessel, because Dead Reign's zombies and Splicers' War Mounts print hands, arms, legs, head and main body separately. `sdc` and `mdc` are TEXT, a formula or a number as printed, where `vehicle_locations.mdc` is an integer; `creatures.sdc` / `.mdc` stay the whole-body figure. `note` holds printed wording a formula cannot; `ordinal` is the printed order. `UNIQUE (creature_slug, location)`, and the rows go with their creature (`ON DELETE CASCADE`). The codex shows them on the creature, and `campaigns/[id]/npcs/from-creature` rolls them with the individual (`js/creature-roll.js`). |
 
 Every catalog carries `source_book`, so an entry's provenance is visible and
 the same skill from two books can coexist under distinguished names. The
-session importers compose it **per row** — the session's book label resolved
-through `scripts/books.json`, plus that row's own page range normalised to
-`p.N-M` — because one session covers many ranges, and a book with no pages on
+retired session importers composed it **per row** — the session's book label
+resolved through `scripts/books.json`, plus that row's own page range
+normalised to `p.N-M` — because one session covered many ranges. A data script
+writes the same shape by hand now, for the same reason: a book with no pages on
 it is a row neither `class-check --field-sources` nor
 `scripts/source-coverage.mjs` can trace back to a printed page.
 
@@ -701,7 +702,7 @@ writes are gated (see [Permissions](#permissions)).
 | `draft` | GET / PUT / DELETE | The caller's own unfinished wizard build. No id in the route — a draft belongs to a person, not a collection. One each. **PUT states the version it is replacing** in `expect_updated_at` and is refused 409 otherwise; see [Two tabs cannot overwrite each other](docs/wizard-and-sheet.md#two-tabs-cannot-overwrite-each-other) |
 | `transfer-candidates` | GET | `{ candidates }` - who the caller can transfer a character to: `MV_SHARE_CANDIDATES` minus the caller, lowercased. **Empty when the list is unset** |
 | `characters` | GET / POST | List (`?campaign_id=`, `?mine=1` for the caller's own, `?limit=`, `?offset=`); create at the starting level — **validated against the class rules, creation-time powers included, pool maxima capped to the class formulas for non-GM creators** — and refused 403 in a closed campaign unless the caller is its GM or already a member |
-| `characters/[id]` | GET / PATCH / DELETE | Sheet + inventory, with `can_write` / `is_gm`; edit pools, notes, and the bio/combat/saves/armor sections. Also returns `skill_level_notes` and `weapon_bonuses` — what a skill grants that is not a summable number; see [A fighting style is a level schedule](docs/leveling.md#a-fighting-style-is-a-level-schedule) — and `power_descriptions`, what each HELD power does, keyed by the lowercased name the character holds it under and resolved through `catalog_redirects`. Only this character's powers: the two catalogs' whole description corpus is sixteen times bigger and deliberately stays out of `catalogs`. See [plan 20](docs/plans/20-power-descriptions.md). DELETE removes the character — owner or GM — and **keeps their journal entries**, detaching them to campaign-level first rather than letting the foreign key cascade a player's posts out of a log everyone reads |
+| `characters/[id]` | GET / PATCH / DELETE | Sheet + inventory, with `can_write` / `is_gm`; edit pools, notes, and the bio/combat/saves/armor sections. Also returns `skill_level_notes` and `weapon_bonuses` — what a skill grants that is not a summable number; see [A fighting style is a level schedule](docs/leveling.md#a-fighting-style-is-a-level-schedule) — and `power_descriptions`, what each HELD power does, keyed by the lowercased name the character holds it under and resolved through `catalog_redirects`. Only this character's powers: the two catalogs' whole description corpus is sixteen times bigger and deliberately stays out of `catalogs`. See [plan 20](docs/plans/20-power-descriptions.md). DELETE is **soft** — owner or GM — and only stamps `deleted_at`: every read then skips the character, while its journal entries, inventory, history and play log stay attached as they were |
 | `characters/[id]/transfer` | POST | `{ to_email }` - **the campaign's G.M., on a character they own**, MOVES it to a player on `MV_SHARE_CANDIDATES` (a **403 `not_a_candidate`** otherwise, checked first): `player_email` becomes theirs, `kind` `pc`, `notes` one line saying where it came from, and the play log is cleared - and an NPC's gear and vehicle notes. Instant, no accept step; a closed campaign is no bar; a linked dossier stays the G.M.'s. A player's character is a **403**, to its G.M. too |
 | `characters/[id]/items` | POST | Add inventory row (catalog slug or freeform) |
 | `characters/[id]/items/[itemId]` | PATCH / DELETE | qty/equipped/notes; soft remove |
@@ -732,15 +733,6 @@ writes are gated (see [Permissions](#permissions)).
 | `table/image` | GET | `?code=&kind=&id=` - the picture on the table, `no-store`, to someone connected there as the G.M., the display or a seated player (`workers/table-room/src/showing.js`). **Every refusal is a 404**: before Show, after Clear, another picture, anyone not at the table. A city is an SVG drawn from the players' view only |
 | `admin/audit` | GET | Admin, read-only. Which existing characters break their class rules |
 | `journal` | GET / POST | By campaign; `?character_id=`, `?include_campaign=1`, `?limit=`, `?offset=` |
-| `import/extract` | POST | Admin. PDF → class markdown; autosaves a draft |
-| `import/recheck` | POST | Admin. Re-parse edited markdown, no API spend. Returns the parsed frontmatter as `data` for the structured editors |
-| `import/confirm` | POST | Admin. Publish class + create catalog stubs |
-| `import/sessions` | GET / POST | Admin. Resumable catalog imports: list (`?catalog=`), fetch one with its staged rows (`?id=`), create, close. `system` on create is stamped on every row the session imports |
-| `import/spells/extract` `import/psionics/extract` `import/gear/extract` | POST | Admin. One page range into a session; stages, writes no catalog rows |
-| `import/spells/confirm` `import/psionics/confirm` `import/gear/confirm` | POST | Admin. Applies a session's pending rows as one batch |
-| `import/stored` | GET / PUT / DELETE / POST | Admin. List (`?retired=1`), fetch, PUT saves `{markdown}` as a draft, retire-or-delete, and POST to restore |
-| `import/skills/extract` | POST | Admin. PDF → many skills, each classified against the catalog |
-| `import/skills/confirm` | POST | Admin. Apply per-skill insert/update/ignore decisions |
 
 Also at the site level: `/api/claude` (Anthropic proxy, default model and text only),
 `/api/media-vault/*` (MediaVault), and `/api/table/lookup` (which game a
@@ -793,8 +785,11 @@ Four layers, all built on one identity read.
    is open to anyone authenticated, but strips `gm_notes` unless the caller is
    the GM.
 4. **Admin** — `isAdminEmail()` compares the identity against the `ADMIN_EMAIL`
-   environment variable and **fails closed** when unset. Admin gates both
-   importers, which touch global catalogs rather than one campaign.
+   environment variable and **fails closed** when unset. Admin gates
+   the catalog editor's endpoints (`catalogs/rows`, `catalogs/duplicates` and
+   `catalogs/redirects`), which touch global catalogs rather than one campaign,
+   and the read-only `admin/audit`. It gated both in-app importers until they
+   were retired.
 
 Clients hide controls they cannot use, but the server enforces independently —
 the UI check is a convenience, never the boundary.
@@ -803,13 +798,19 @@ the UI check is a convenience, never the boundary.
 
 ## One place composes a class
 
-Turning a character's classes into the thing it is played as takes four steps,
+Turning a character's classes into the thing it is played as takes ten steps,
 and the order matters:
 
 1. **apply each class's variant** — a Dragon hatchling is not an adult
-2. **compose race with occupation** — into one class-shaped object
-3. **fold in chosen abilities** — powers the player picked from a class's list
-4. **fold in rolled psionics** — a tier the character rolled, not one the class declared
+2. **land an ability's pool base** — on the half, race or occupation, whose option states it
+3. **compose race with occupation** — into one class-shaped object
+4. **fill in the core pools** — the hit points and S.D.C. a class leaves out
+5. **keep the O.C.C. skill penalty** — the occupation's, which step 3 drops
+6. **fold in the chosen MOS** — its skills join the O.C.C. skills
+7. **fold in the chosen totem** — after the MOS, so its +10% sees an MOS skill
+8. **fold in chosen abilities** — powers the player picked from a class's list
+9. **fold in rolled psionics** — a tier the character rolled, not one the class declared
+10. **add the skills' bonuses** — last, and only when the caller supplies the catalog rows
 
 Six places did this by hand: the class loader, the sheet's endpoint, the
 stage-change endpoint, the admin audit, and the wizard twice. They agreed only
@@ -1376,19 +1377,20 @@ request works. The fresh-database bug — two columns missing from `schema.sql`,
 so `/catalogs` 500'd — passed every one of its 768 checks and would have failed
 here on the first run.
 
-Copy `.dev.vars.example` to `.dev.vars` and set `ANTHROPIC_API_KEY` and
-`ADMIN_EMAIL=dev@localhost` to exercise the importers locally. `.dev.vars` is
-gitignored. To test owner/GM rules, send an explicit
+Copy `.dev.vars.example` to `.dev.vars`. Set `ANTHROPIC_API_KEY` to exercise
+the campaign Ask and the NPC sweep locally, and `ADMIN_EMAIL=dev@localhost` for
+the catalog editor. `.dev.vars` is gitignored. To test owner/GM rules, send an explicit
 `Cf-Access-Authenticated-User-Email` header.
 
 ### Checking a class before it lands
 
-Most classes are not extracted through `import.html` at all — they are
-transcribed by hand from page scans into a `db/add-*-class.sql` data script,
-because the scans have no text layer and a class with several stages is quicker
-to write than to extract and correct.
+No class is extracted in the app: `import.html`, the page that did it, was
+retired unused. A class is transcribed by hand from its book's cached pages, or
+drafted from them by `scripts/extract-class.mjs` and corrected, and ships as a
+`db/*.sql` data script. [`docs/importing-from-pdfs.md`](docs/importing-from-pdfs.md)
+has the route.
 
-That path had no validator. The frontmatter contract lived in `js/parser.js` and
+That path once had no validator. The frontmatter contract lived in `js/parser.js` and
 the catalog cross-reference lived on the server, so writing a class by hand
 meant applying the script to find out whether it was right:
 
@@ -1398,10 +1400,11 @@ node scripts/class-check.mjs apps/character-creator/db/add-mystic-class.sql
 ```
 
 It parses through `parseClassMarkdown` and cross-references through
-`crossReference` — the same two functions `import/recheck` and Confirm use, not
+`crossReference` — the parser the app itself loads a class with, and the
+catalog lookup the retired importer's `import/recheck` and Confirm used, not
 reimplementations. A checker that agreed with the app *most* of the time would
 be worse than none: you would iterate against it, get a clean run, and still
-fail on Confirm.
+ship a class the app reads differently.
 
 Given a `.sql` file it reads the markdown back out of the `imported_classes`
 INSERT, so the artifact that actually ships is the one checked, and it repeats

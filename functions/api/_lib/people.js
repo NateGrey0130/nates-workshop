@@ -23,8 +23,9 @@ export const normalizeEmail = (s) => String(s || '').trim().toLowerCase();
 // serve a list short enough to read at a glance and edited by hand. An
 // earlier version of
 // this comment said no Function could read it and cited CLAUDE.md, which says
-// no such thing; CLAUDE.md's `Three credentials` table is about what an agent
-// on Nate's machine should reach for. Corrected rather than repeated.
+// no such thing; CLAUDE.md's `D1 and Cloudflare` section, and the
+// docs/cloudflare-credentials.md it points at, are about what an agent on
+// Nate's machine should reach for. Corrected rather than repeated.
 //
 // SO IT CAN GO STALE, AND THE DIRECTION MATTERS. A stale list fails CLOSED: the
 // person just added to Access is not offered, the owner asks Nate, the variable

@@ -40,7 +40,9 @@ composition: `combineClasses` carries a named list of keys forward from the
 occupation, and `xp_table` was not on it, so since #210 a Knight's chart was
 dropped on **every Palladium character** while the race's absence won.
 
-**When both halves state a ladder, the occupation's wins.** A race carries one
+**When both halves state a ladder, the occupation's wins**, unless the race
+states `keeps_xp_table: true` and the occupation does not supersede it
+([the rule](race-and-occupation.md)). A race carries one
 only when its book prints a ladder for the race itself — Nightbane printed 233
 prints nine, from *Hound & Hunter* to *Nightprince & Vampire* — and it applies
 when that race is played alone, or beside an occupation that states none. Nate's
@@ -351,8 +353,8 @@ player races: goblins and hob-goblins are +1 to save vs faerie magic, gnomes +1
 and troglodytes +2 to save vs poison and disease.
 
 `sheet.js` declares the labels for all of them **once**, in `SAVE_FIELDS`, and
-play mode's roll buttons are `SAVE_FIELDS` minus the one percentile row rather
-than a second list. There were two lists, and they had drifted: the sheet printed
+play mode's roll buttons are drawn from the same rows rather than a second list:
+a d20 for each, and a d100 for the one percentile row. There were two lists, and they had drifted: the sheet printed
 thirteen saves and play mode offered eight buttons, so a Juicer's +6 vs mind
 control was on the sheet and unrollable at the table. A smoke check now fails if
 `derive.saves()` produces a key nothing prints, if a label names a key derive
@@ -363,9 +365,11 @@ creation — see **The I.Q. bonus** below for what that means and what it skips.
 
 Every derived value shows on the sheet as a placeholder on a dashed input;
 typing overrides it and the field stops being marked derived. **Blank means "use
-the table."** Attacks per melee beyond the base 2, and knockout/critical
-thresholds, are deliberately *not* derived — they come from Hand to Hand tables
-this app does not model, so they are plain editable fields.
+the table."** Attacks per melee start at a base of 2, which a Hand to Hand
+skill's `attacks_base` replaces and its later levels add to
+([Leveling](leveling.md)). Knockout and critical thresholds are deliberately
+*not* derived — the Hand to Hand schedules carry them as notes, so they are
+plain editable fields.
 
 Skills omitting `base` fall back to the catalog value — sourcebook class pages
 state the *bonus*, with the base living in the skill table.

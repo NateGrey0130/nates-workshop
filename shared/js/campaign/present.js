@@ -5,9 +5,10 @@
 // pictures of ONE setting page (setting.js), Escape leaves.
 //
 // SHOW IS NOT REVEAL, and this file is where that holds or does not.
-// `toggleReveal` is the ONLY function here that sends a write, and it runs
-// from one button press and nothing else - not from opening the page, not from
-// `go()`, not from a key. A GM shows a map to the room a dozen times before
+// `toggleReveal` is the ONLY function here that writes to the campaign (the
+// other sender, `tableWrite`, posts to the table: SHOW TO TABLE below), and it
+// runs from one button press and nothing else - not from opening the page, not
+// from `go()`, not from a key. A GM shows a map to the room a dozen times before
 // deciding the party keeps a copy of it, and those are different decisions:
 // the second one lands in the players' Handouts forever and the first one ends
 // when the laptop turns back round.
@@ -146,7 +147,7 @@
 
   const go = (by) => goTo(P.at + by);
 
-  // THE ONE WRITE ON THIS PAGE.
+  // THE ONE WRITE TO THE CAMPAIGN. tableWrite, below, posts to the table.
   async function toggleReveal() {
     const image = P.images[P.at];
     const on = !image.revealed_at;

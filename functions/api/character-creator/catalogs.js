@@ -38,7 +38,7 @@ export async function onRequestGet({ request, env }) {
     // in app.js. Leaving it out of the projection did not fail loudly: the
     // sheet was right, because its endpoint selects the column itself, and
     // only the wizard silently showed a fighting style granting nothing.
-    // Roughly 28KB across the 36 rows that have one.
+    // Most rows have none.
     env.DB.prepare(`SELECT ${SKILL_BASE_COLUMNS}, systems, source_book, bonuses, level_bonuses FROM skills ORDER BY category, name`).all(),
     // `system` likewise: the wizard filters spells and powers by the campaign's
     // system client-side, the same way it already does skills. `tradition` for
@@ -85,17 +85,16 @@ export async function onRequestGet({ request, env }) {
     ).all(),
     // Martial Art Powers (migration 097): Ninjas & Superspies' and Mystic
     // China's. NO `description`, for the reason the catalogs above give. The
-    // table is empty until the data plans fill it, and nothing picks from it
-    // yet; it boots with the other powers so the picker that comes later needs
-    // no change here. `category`, `polarity`, `form` and `min_level` are what
-    // such a picker would gate on, and the Chi cost what it would show.
+    // wizard's Martial Arts step picks from it (`martialPowerOptions` in app.js,
+    // js/martial-forms.js). `category`, `polarity`, `form`, `alignment` and
+    // `min_level` are what that picker gates on, and the Chi cost what it shows.
     env.DB.prepare(
       `SELECT name, category, polarity, chi_cost, chi_note, form, alignment, min_level,
               system, source_book, range, duration, damage
          FROM martial_art_powers ORDER BY category, name`
     ).all(),
     // Martial art forms (migration 098), the forms those powers hang from.
-    // Empty until the data plans fill it and picked from by nothing yet. The
+    // The wizard's Martial Arts step picks from it (js/martial-forms.js). The
     // JSON columns travel as stored strings, as `skills.level_bonuses` does, and
     // the prose (`description`, `skills_included`, `variant_note`) stays home
     // for the reason the catalogs above give.
@@ -105,21 +104,21 @@ export async function onRequestGet({ request, env }) {
          FROM martial_art_forms ORDER BY system, name`
     ).all(),
     // Splicers' Bio-E enhancements (migration 101), the points-buy a Splicers
-    // construct is built from. Empty until the data plan fills it; the
-    // wizard's Bio-E step offers it (js/bio-e-builder.js). Costs, gates and the growth chain are what a builder prices and
-    // filters on; the JSON columns travel as stored strings, as
-    // martial_art_forms' do, and `description` stays home for the reason the
+    // construct is built from. The wizard's Bio-E step offers it
+    // (js/bio-e-builder.js). Costs, gates and the growth chain are what a
+    // builder prices and filters on; the JSON columns travel as stored strings,
+    // as martial_art_forms' do, and `description` stays home for the reason the
     // catalogs above give.
     env.DB.prepare(
       `SELECT slug, name, grp, cost, step_cost, cap, unit, constructs, metabolisms,
               requires, replaces, damage, effects, source_book, page
          FROM bio_e_items ORDER BY grp, name`
     ).all(),
-    // Named skill programs (migration 103): N&S's, Splicers' and BTS's. Empty
-    // until the data plans fill it; the picker is a later row (plan sys-04 row
-    // 16). `skills` and `choose` are what it grants and offers and travel as
-    // stored strings, as martial_art_forms' JSON does; `note` and
-    // `description` stay home for the reason the catalogs above give.
+    // Named skill programs (migration 103), which the wizard's Skills step
+    // offers by kind (js/named-programs.js). `skills` and `choose` are what a
+    // program grants and offers and travel as stored strings, as
+    // martial_art_forms' JSON does; `note` and `description` stay home for the
+    // reason the catalogs above give.
     env.DB.prepare(
       `SELECT name, system, kind, skills, choose, source_book
          FROM named_skill_programs ORDER BY system, kind, name`
@@ -158,7 +157,8 @@ export async function onRequestGet({ request, env }) {
   ]);
 
   const body = JSON.stringify({
-    // `systems` is stored as a JSON array; NULL means the skill applies to both.
+    // `systems` is stored as a JSON array; NULL means the skill applies to
+    // every game.
     skills: applySystemBases(skills.results, systemBaseMap(
       system ? systemBases.results.filter((b) => b.system === system) : [],
     )).map((s) => ({
@@ -211,7 +211,7 @@ export async function onRequestGet({ request, env }) {
   // all - every `d1-apply.mjs` data script goes straight to D1, and no
   // app-level version counter would ever hear about them.
   //
-  // What it does NOT save is database work: the six SELECTs above have
+  // What it does NOT save is database work: the SELECTs above have all
   // already run by the time there is a body to hash. This trades a little CPU
   // for ~30KB of transfer per warm load, which is the right way round on a
   // phone at a table and the wrong way round if this ever gets expensive to

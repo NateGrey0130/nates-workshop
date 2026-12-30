@@ -57,8 +57,8 @@ export async function listGrants(env, characterId) {
 // catalog by that name.
 //
 // `systemBases` is the override map for the character's own GAME
-// (BOOK-INGEST-AUDIT.md F83), and defaults to none - which is exactly what a
-// Rifts or Palladium Fantasy character wants, since no other system has a row.
+// (BOOK-INGEST-AUDIT.md F83), and defaults to none - which is right for a Rifts
+// character alone, so a caller passes loadSystemBases()'s map for its game.
 // It is applied to the ROWS before anything reads them, so `per_level` is right
 // too; no caller takes that through `skillBase()`, and that asymmetry is what
 // made F18 possible.

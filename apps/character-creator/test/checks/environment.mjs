@@ -613,8 +613,8 @@ section('Documentation claims');
 //
 // The remedy is the one this repo keeps arriving at: stop enumerating. The
 // machine's own CLAUDE.md names no skill and no agent, and the repo CLAUDE.md
-// says `ls .claude/agents/` "is the list, and it is the ONLY list". This is
-// that rule for the checks directory, which had grown the fastest of the three.
+// points at `.claude/agents/` without listing the agents in it. This is that
+// rule for the checks directory, which had grown the fastest of the three.
 //
 // Deliberately NOT a count check. "The README states how many modules there
 // are" would be a number to keep in step, which is the failure one line up.
@@ -797,10 +797,9 @@ section('Agents stay true');
 // session that needed the agent.
 //
 // DERIVED FROM THE DIRECTORY, AND NO COUNT IS ASSERTED. The same rule the
-// documentation-claims block states for the checks modules, and the one the
-// repo CLAUDE.md states for this directory: ls .claude/agents/ is the list and
-// it is the only list. A check that knows how many there are is one more thing
-// to keep in step.
+// documentation-claims block states for the checks modules: the directory is
+// the list, and the repo CLAUDE.md points at it without listing what is in it. A
+// check that knows how many there are is one more thing to keep in step.
 //
 // The tools: check is SHAPE ONLY, and deliberately. There is no roster of
 // valid tool names anywhere in this repo to validate against - the only tool

@@ -147,9 +147,9 @@ export function buildIndex(rows, nameOf = (r) => r.name) {
  * worth surfacing: a run with many 'variant' matches is a naming drift worth
  * looking at, not just a successful import.
  *
- * `bookStemCount` is how many entries on the BOOK side share this stem. Pass it
- * and a relaxed match needs to be unambiguous on both sides; omit it and only
- * the catalog side is checked, which is weaker.
+ * `bookAliasCount` is the Map `aliasCounts` builds: how many entries on the BOOK
+ * side claim each alias key. Pass it and a relaxed match needs to be unambiguous
+ * on both sides; omit it and only the catalog side is checked, which is weaker.
  */
 export function match(name, index, bookAliasCount) {
   const hit = index.exact.get(normalise(name));

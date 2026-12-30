@@ -1,13 +1,13 @@
 // The signed-in person's campaigns: the ones they run, and the ones a character
 // of theirs is in (UI-AUDIT F39).
 //
-// Shared by the home view and by the dashboard and campaign pages opened with
-// no campaign_id, which used to end on an error. Before this a player was never
+// Shared by the dashboard and campaign pages when they are opened with no
+// campaign_id, which used to end on an error. Before this a player was never
 // shown their campaigns anywhere - the wizard listed only the ones a G.M. ran -
 // so the dashboard, the stash, the ledger and Ask were reachable only by URL.
 //
-// A classic script so all three pages can load it: app.js is a module, the
-// other two are not. escHtml() comes from /shared/js/ui.js, api() from js/api.js.
+// A classic script, like the page scripts that use it (dashboard.js and
+// campaign.js). escHtml() comes from /shared/js/ui.js, api() from js/api.js.
 'use strict';
 
 window.campaignList = {
@@ -33,7 +33,7 @@ window.campaignList = {
 
   // A line per campaign, for the reason UI-AUDIT F9 gave the old list: run
   // together, two campaigns of the same name are one string. shortDate is
-  // optional - the home view passes the wizard's, the other pages have none.
+  // optional - neither page that shows this list passes one.
   html(list, shortDate) {
     if (!list.length) {
       return '<p class="muted small">No campaigns yet. Create one below to run it, or create a character to join one.</p>'

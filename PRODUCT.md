@@ -10,8 +10,8 @@ on the day it was written. Where a claim is checkable, the check is named.
 ## What it is
 
 Small apps behind one Cloudflare Access wall and one deploy.
-`apps/manifest.json` is the list, and the only count worth trusting; the hub at
-`/` is the tile grid. The visual systems are in `DESIGN.md`.
+`apps/manifest.json` is the list of the hub's tiles, and the only count of them
+worth trusting; the hub at `/` is the tile grid. The visual systems are in `DESIGN.md`.
 
 Five of them are one product in five jobs — the RPG suite, split on 2026-09-19:
 
@@ -23,10 +23,16 @@ Five of them are one product in five jobs — the RPG suite, split on 2026-09-19
 | Campaign | what happened, what the party carries |
 | GM Tools | run the table |
 
-The others are unrelated: FilamentForge (3D print settings), MediaVault
-(a media library), and Marvel Heroes (a hero generator for a different RPG, TSR's MARVEL SUPER HEROES,
+City Creator joined them later: a whole city from a seed, to lock and reroll.
+
+Marvel Heroes is a hero generator for a different RPG, TSR's MARVEL SUPER HEROES,
 built from the *Ultimate Powers Book* and kept apart from the Palladium apps on
-purpose).
+purpose. Two apps serve both games: The Table (one live room per game session)
+and Sourcebooks (which books' data is in the app, one page per game).
+
+The others are unrelated: FilamentForge (3D print settings), MediaVault
+(a media library), and The Button (one big red button, which has no tile on the
+hub).
 
 ## Who uses it
 

@@ -27,7 +27,7 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
-import { systemAllows, gearOffered, classSlotLabel, classSlotNote, SDC_BACKGROUND_KEY,
+import { GAME_SYSTEMS, systemAllows, gearOffered, classSlotLabel, classSlotNote, SDC_BACKGROUND_KEY,
          sdcBackgroundsFor, sdcForBackground } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
@@ -405,7 +405,8 @@ const STEPS_VERSION = 7;
 // an occupation in any way the new step could trust.
 //
 // Only the steps AFTER an inserted one move, and each version is one insertion,
-// so the migrations CHAIN: a version-1 draft runs through both.
+// so the migrations CHAIN: a version-1 draft runs through every one of
+// STEP_MIGRATIONS.
 //
 //   1→2  Occupation inserted at 3; System, Race and Attributes keep 0, 1, 2
 //        and Skills onward shift by one.
@@ -740,13 +741,13 @@ function goHome() {
 // so the tenth step does not shift its column.
 const stepNum = (i) => `<span class="n">${String(i + 1).padStart(2, "0")}</span>`;
 
-// Nightbane is here so a saved draft or a class carrying it renders with a
-// name rather than blank. It is deliberately ABSENT from renderSystem()'s
-// picker below: S.system feeds the campaign POST, and
-// functions/api/character-creator/campaigns.js allowlists two values against a
-// SQLite CHECK this change does not widen. Offering a third button would give
-// the player a system they cannot create a campaign in.
-// BOOK-INGEST-AUDIT F73.
+// A display name for every game in GAME_SYSTEMS (js/class-keys.js), so a saved
+// draft or a class renders with a name rather than blank. renderSystem()'s
+// picker below offers the same games: S.system feeds the campaign POST, and
+// functions/api/character-creator/campaigns.js accepts GAME_SYSTEMS, which the
+// CHECK on `campaigns.system` (db/schema.sql) admits. A button for a game that
+// endpoint refuses would give the player a system they cannot create a
+// campaign in. BOOK-INGEST-AUDIT F73.
 const SYSTEM_LABEL = { 'palladium-fantasy': 'Palladium Fantasy', rifts: 'Rifts', nightbane: 'Nightbane', 'heroes-unlimited': 'Heroes Unlimited',
   'dead-reign': 'Dead Reign', splicers: 'Splicers', 'beyond-the-supernatural': 'Beyond the Supernatural',
   'ninjas-and-superspies': 'Ninjas & Superspies' };
@@ -813,7 +814,7 @@ function renderStepper() {
     if (i > S.step && i <= (S.maxStep ?? 0) && forwardStop(i) === i) {
       return `<button type="button" class="st seen" onclick="goStep(${i})">${stepNum(i)}${name}</button>`;
     }
-    // Which step you are on is otherwise carried in colour alone — ten pills
+    // Which step you are on is otherwise carried in colour alone — a row of pills
     // that read identically to anything not looking at them.
     const cur = i === S.step ? ' aria-current="step"' : '';
     return `<span class="${cls}"${cur}>${stepNum(i)}${name}</span>`;
@@ -1308,35 +1309,34 @@ function nextStep() { goStep(seekStep(S.step, 1)); }
 function prevStep() { goStep(seekStep(S.step, -1)); }
 
 // The System step
+// Each game's icon and one-line description, in the order the cards are shown.
+// Not the list of games: that is GAME_SYSTEMS, and a game on it with no entry
+// here still gets a card, last, with its name alone.
+const SYSTEM_CARDS = {
+  'palladium-fantasy': { icon: '⚔️', blurb: 'Swords, sorcery, and the Old Kingdom.' },
+  rifts: { icon: '☢️', blurb: 'Mega-damage, magic, and machines on post-apocalyptic Earth.' },
+  'heroes-unlimited': { icon: '⚡', blurb: 'Super abilities, hardware and magic in the modern world.' },
+  nightbane: { icon: '☾', blurb: 'The Nightlands, and what wears a human face.' },
+  'dead-reign': { icon: '🧟', blurb: 'Survivors and scavengers after the dead rose.' },
+  splicers: { icon: '🧬', blurb: 'Living armour and bio-weapons against the machines.' },
+  'beyond-the-supernatural': { icon: '👁', blurb: 'Psychics and investigators against what hides in the dark.' },
+  'ninjas-and-superspies': { icon: '🥋', blurb: 'Martial arts, gadgets and espionage.' },
+};
 function renderSystem() {
+  const card = (id) => {
+    const { icon, blurb } = SYSTEM_CARDS[id] || {};
+    const title = `${icon ? `${icon} ` : ''}${esc(SYSTEM_LABEL[id] || id)}`;
+    return `<button type="button" class="pick ${S.system === id ? 'sel' : ''}" onclick="pickSystem('${id}')">
+        <span class="pick-title">${title}</span>${blurb ? `<span class="pick-blurb muted">${esc(blurb)}</span>` : ''}
+      </button>`;
+  };
+  const ids = [...Object.keys(SYSTEM_CARDS).filter((id) => GAME_SYSTEMS.includes(id)),
+    ...GAME_SYSTEMS.filter((id) => !SYSTEM_CARDS[id])];
   $('app').innerHTML = `
   <div class="panel">
     <h2>Choose a game system</h2>
     <div class="grid">
-      <button type="button" class="pick ${S.system === 'palladium-fantasy' ? 'sel' : ''}" onclick="pickSystem('palladium-fantasy')">
-        <span class="pick-title">⚔️ Palladium Fantasy</span><span class="pick-blurb muted">Swords, sorcery, and the Old Kingdom.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'rifts' ? 'sel' : ''}" onclick="pickSystem('rifts')">
-        <span class="pick-title">☢️ Rifts</span><span class="pick-blurb muted">Mega-damage, magic, and machines on post-apocalyptic Earth.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'heroes-unlimited' ? 'sel' : ''}" onclick="pickSystem('heroes-unlimited')">
-        <span class="pick-title">⚡ Heroes Unlimited</span><span class="pick-blurb muted">Super abilities, hardware and magic in the modern world.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'nightbane' ? 'sel' : ''}" onclick="pickSystem('nightbane')">
-        <span class="pick-title">☾ Nightbane</span><span class="pick-blurb muted">The Nightlands, and what wears a human face.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'dead-reign' ? 'sel' : ''}" onclick="pickSystem('dead-reign')">
-        <span class="pick-title">🧟 Dead Reign</span><span class="pick-blurb muted">Survivors and scavengers after the dead rose.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'splicers' ? 'sel' : ''}" onclick="pickSystem('splicers')">
-        <span class="pick-title">🧬 Splicers</span><span class="pick-blurb muted">Living armour and bio-weapons against the machines.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'beyond-the-supernatural' ? 'sel' : ''}" onclick="pickSystem('beyond-the-supernatural')">
-        <span class="pick-title">👁 Beyond the Supernatural</span><span class="pick-blurb muted">Psychics and investigators against what hides in the dark.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'ninjas-and-superspies' ? 'sel' : ''}" onclick="pickSystem('ninjas-and-superspies')">
-        <span class="pick-title">🥋 Ninjas &amp; Superspies</span><span class="pick-blurb muted">Martial arts, gadgets and espionage.</span>
-      </button>
+      ${ids.map(card).join('\n      ')}
     </div>
   </div>`;
   // The character and campaign lists that sat here moved to the home view
@@ -4318,9 +4318,10 @@ function renderSkills() {
   const effective = psiClass();
   const sk = effective.skills || {};
 
-  // The step is five parts, each its own function above: the MOS, the totem,
-  // the class's own skills, the related and secondary pick lists, and the
-  // skill programs. This one gathers what they share and lays them out.
+  // The step is built from parts, each its own function above: the MOS, the
+  // totem, the class's own skills, the related and secondary pick lists, the
+  // skill penalty, the skill programs and the named programs. This one gathers
+  // what they share and lays them out.
   const mosHtml = skillsMosHtml(sk.mos);
   const totemHtml = skillsTotemHtml(effective.totem);
   const relatedCfg = sk.occ_related_skills || { count: 0, categories: [] };
@@ -6461,7 +6462,6 @@ function renderReview() {
   const p = poolsPayload();
   const buying = stepApplies(ST.PURCHASES);
   const campaigns = S.campaigns.filter((c) => c.system === S.system);
-  const stat = (label, v) => v != null ? `<span class="statline">${label}: <b>${v}</b></span>` : '';
   // The 🎲 name panel (Phase 4c): the same panel as the campaign page's Name
   // boxes, asking the campaign-free list - a new character is at no table yet.
   // Its theme starts from the chosen race and occupation.

@@ -3,15 +3,15 @@
 //
 // ?include_retired=1 also returns classes that have been retired, flagged with
 // `_retired: true`. Exclusion is the default so a caller that forgets the
-// parameter shows a clean list rather than offering a retired class; the sheet
-// and the GM dashboard opt in because they must still resolve the class of a
-// character that already exists.
+// parameter shows a clean list rather than offering a retired class. No page
+// sends it: a page that needs a retired class's name uses ?names=1 below.
 //
 // ?names=1 is the label projection — { id, name } per published class, read
 // straight off the table with no parsing. Deliberately unfiltered and retired
 // included: its one job is turning a class_id into a display name, and a
-// character on a retired class must keep its label. The GM dashboard is the
-// caller; it used to download every parsed class to label a five-row roster.
+// character on a retired class must keep its label. To find the callers, grep
+// apps/ for `classes?names=1`. Without it a page downloads every parsed class
+// to label a short roster.
 //
 // Classes live in D1 (imported_classes) and arrive by data script
 // (apps/character-creator/db/*.sql); no endpoint writes them. The markdown format
@@ -24,7 +24,7 @@ import { loadPublished } from './_lib/class-store.js';
 // any depth: the code that turns a row into the body. Do not work it out by
 // hand. When one of those files changes, smoke fails and prints the line to
 // paste here (test/checks/server-plumbing.mjs, "The class list tag moves ...").
-export const CLASS_LIST_CODE = 'b0733a1abe8f1004';
+export const CLASS_LIST_CODE = '7f8973adc417c0d6';
 
 export async function onRequestGet({ request, env }) {
   if (!getUserEmail(request)) return unauthorized();
@@ -36,7 +36,8 @@ export async function onRequestGet({ request, env }) {
   const includeRetired = url.searchParams.get('include_retired') === '1';
 
   // This is the app's heaviest response — ~750KB of parsed class markdown,
-  // fetched by three pages on load — and between imports and deploys it never
+  // fetched whole by the wizard on load (`api('classes')` in the creator's
+  // app.js) and by system elsewhere — and between imports and deploys it never
   // changes. The validator has two parts. CLASS_LIST_CODE is the code that
   // builds the body, so a deploy that changes the parser changes the tag. One
   // aggregate is the rows: publish, edit, retire and restore all stamp

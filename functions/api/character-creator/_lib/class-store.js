@@ -21,17 +21,18 @@ export async function getStored(env, classId) {
 }
 
 // Parsing is deterministic for a given markdown, so results are memoised per
-// isolate and keyed on updated_at. Three pages request the class list on load;
-// without this, each request re-parses every class in the catalog.
+// isolate and keyed on updated_at. Without this, each request for the class
+// list re-parses every class in the catalog.
 const parseCache = new Map(); // class_id -> { updated_at, parsed }
 
 // Published rows, parsed. Anything that no longer parses is skipped and
 // reported rather than breaking the class list for everyone.
 //
 // Retired classes are excluded by default so every caller is safe without
-// remembering to filter. `includeRetired` is for the two callers that need to
-// resolve a name for a character that already exists — the sheet and the GM
-// dashboard — and those rows carry `_retired: true`.
+// remembering to filter. `includeRetired` is for a caller that must resolve the
+// class of a character that already exists: admin/audit.js passes it, and
+// classes.js passes it on from ?include_retired=1. Those rows carry
+// `_retired: true`.
 //
 // Note the cache needs no invalidation on retirement: it is only consulted for
 // rows this query returned, so an excluded row can never be served from it.

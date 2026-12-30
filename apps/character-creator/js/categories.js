@@ -12,8 +12,9 @@
 // ─── related-skill categories ───
 //
 // A category is either a plain string ("Wilderness: Any") or an object saying
-// what the book allows inside it. Every entry the books print is one of three
-// shapes, so those are the three supported:
+// what the book allows inside it. validateCategories() below has every key an
+// object may carry; `only_prefix` and `except_prefix` name a family of skills
+// where `only` and `except` name each one (see entryAdmits). For example:
 //
 //   { name: "Espionage", only: ["Escape Artist"] }
 //   { name: "Physical", except: ["Acrobatics", "Gymnastics", "Wrestling"] }
@@ -371,11 +372,11 @@ export function validateCategories(where, categories, errors) {
 // THE REASON THE OLD COMMENT GAVE WAS WRONG, and the message it produced is
 // kept because the message is not. It said a bonus here "would be stored and
 // never read". It is read: `categoryLabel` (this file) renders
-// `Number.isFinite(entry.bonus)` into the picker caption, and four call sites
-// show it on a psionic category - the starting-group picker (app.js:3708), the
-// sheet (sheet.js:2531 via psiCatLabel), the server's rejection text
-// (power-picks.js:194) and validate-character.js:505. What NOTHING does is
-// APPLY it: `categoryBonus` has two call sites and both are skill-side.
+// `Number.isFinite(entry.bonus)` into the picker caption, and it is shown on a
+// psionic category by the wizard (`startingPsiHtml` and `psiGrantBlock` in
+// app.js), the sheet (`psiCatLabel`) and the server's rejection text
+// (`resolvePowerPicks`, `validateCharacter`). What NOTHING does is APPLY it:
+// `categoryBonus` is asked by `newPickPercent` (js/leveling.js), for a skill.
 //
 // So the defect is worse than the old comment claimed rather than absent. A
 // stored bonus is not inert - it prints "Super (+10%)" on a power that has no

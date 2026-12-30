@@ -64,8 +64,8 @@ Do not open a PR for the audit file until Nathan has read the findings.
 5. **The existing audit files are records.** Do not rewrite their measurements
    or `README.md:NNN` citations. If one is now misleading, add a dated banner,
    as PR #310 did.
-6. **Do not re-find closed work.** `AUDIT.md` F1–F14 are closed. `CLASS-AUDIT.md`
-   F1–F20 and S1–S9 are all taken. `EFFICIENCY-AUDIT.md` F1–F6 are taken; **F7
+6. **Do not re-find closed work.** `AUDIT.md`'s fourteen items (D1–D6, C1–C2,
+   F1–F6) are closed. `CLASS-AUDIT.md` F1–F20 and S1–S9 are all taken. `EFFICIENCY-AUDIT.md` F1–F6 are taken; **F7
    (class-check `--field-sources` page-break guard) is still open** — if it is
    still the right idea, reference it rather than restating it. Check
    `DOCS-AUDIT.md` for which of its findings were taken before writing a docs
@@ -193,19 +193,20 @@ track asks **what is expensive now**, after those landed.
 # Track E — The PDF import process  ← the priority track
 
 Nathan expects to add **many more books**. Audit the whole path from "here is a
-PDF" to "the class is live", both halves:
+PDF" to "the class is live". All of it runs offline:
 
-**Offline half** — `.claude/skills/book-survey/SKILL.md` (444 lines),
+**The route** — `.claude/skills/book-survey/SKILL.md` (444 lines),
 `scripts/ocr-book.py`, `scripts/read-columns.py`, `scripts/ocr-fields-lib.mjs`,
 `scripts/parse-pf-spell-*.mjs`, and the seven-to-eight caches under
 `.cache/books/<slug>/` (`manifest.json`, `png/`, `tsv/`, `txt/`). Note: this
 cache is **local-only by design** — book text is never committed.
 
-**In-app half** — `import.html` and `import.js` (964 lines), the five tabs, the
-shared `_lib/import-engine.js` pipeline plus `IMPORT_SPECS`, and the separate
-class-importer path. PDFs go to Claude as **document attachments, never as
-extracted text** — do not propose a text pre-pass; layout-preserving extraction
-splices columns mid-line.
+**There is no in-app importer**; it was retired
+(`apps/character-creator/docs/importing-from-pdfs.md`). A book goes to Claude as
+**cached text, never as a PDF attachment**: `scripts/extract-class.mjs` sends the
+OCR cache's text for a printed page range. `ocr-book.py` and `read-columns.py`
+resolve the columns geometrically before the cache is written, so do not propose
+sending the PDF to avoid spliced columns.
 
 Ask specifically:
 
@@ -226,8 +227,8 @@ Ask specifically:
 - **Is there a per-book `SURVEY.md` standard?** F1 boots fresh sessions from
   `.cache/books/<slug>/SURVEY.md`. Confirm it exists for every cached book and
   that its shape is consistent enough to boot from cold.
-- **Could the offline half emit a draft `add-*.sql` directly**, skipping the
-  in-app round trip for text-layer books? What would that break?
+- **Could `extract-class.mjs` emit a draft `add-*.sql` directly**, rather than
+  the markdown draft it writes now? What would that break?
 - **Batching**: extraction is the only step that costs money. Is it batched as
   well as it could be across classes/spells within one book?
 - **Reconciliation**: the phase-5 pass catches rows that look fine and are

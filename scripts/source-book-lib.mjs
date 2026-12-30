@@ -32,21 +32,21 @@
 //   the BOOK   resolved through scripts/books.json rather than taken verbatim,
 //              so a session labelled with a sixth spelling of a book the
 //              registry already knows does not mint rows in it. The session's
-//              own string is a free-text `prompt()` in import.js; the registry
-//              is the vocabulary every reader downstream shares.
+//              own string was free text the operator typed; the registry is
+//              the vocabulary every reader downstream shares.
 //
 //   the PAGES  normalised to the `p.N-M` shape `parseSourcePages` reads. The
-//              staged page range is a LABEL, not a range — import.js prompts
+//              staged page range is a LABEL, not a range — the importer asked
 //              for it with the placeholder `pp. 180-181` — so appending it raw
 //              produces `... p.pp. 180-181`, which nothing downstream can
 //              parse. A value that looks traceable and is not is worse than a
 //              bare title, because the bare title at least reports itself as
 //              missing.
 //
-// Four callers now: the three session importers, per staged row, and the skill
-// importer, once per upload. That last one had no page range to lose — it
-// never collected one, which is why 105 of 333 skills carry a book and no
-// page. Same composer either way; only the granularity differs.
+// It had four callers: the three session importers, per staged row, and the
+// skill importer, once per upload. That last one had no page range to lose — it
+// never collected one, which is why 105 of 333 skills carried a book and no
+// page. Same composer either way; only the granularity differed.
 //
 // Pure string work, no I/O: the smoke test pins it directly.
 

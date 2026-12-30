@@ -149,7 +149,7 @@ function partyFirst(list) {
 
 function rosterRowHtml(c) {
   // Who the next XP award goes to - the G.M.'s view only, and never on an NPC,
-  // which awardXp() leaves out whatever is ticked.
+  // which awardPartyXp() leaves out whatever is ticked.
   const xpBox = D.isGm && c.kind !== 'npc'
     ? `<input type="checkbox" class="gm-xp-pick noprint" ${D.xpSkip.has(c.id) ? '' : 'checked'}
         aria-label="Award XP to ${escHtml(c.name)}" title="Include in the next XP award, Damage ticked and Rest ticked"

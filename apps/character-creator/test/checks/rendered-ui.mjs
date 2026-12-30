@@ -92,6 +92,28 @@ function functionBody(src, signature) {
   return end === -1 ? null : rest.slice(0, end);
 }
 
+// What the wizard's System step writes for a given list of games, by running
+// it: renderSystem() is cut out of app.js with the tables it reads and called
+// with that list as GAME_SYSTEMS. checks/catalog-editor.mjs asks it too. Null
+// when it cannot be cut out; a string starting 'threw:' when it does not run.
+export function runSystemStep(games, system) {
+  const app = readFileSync(join(appDir, 'app.js'), 'utf8');
+  const body = functionBody(app, 'function renderSystem(');
+  const escFn = functionBody(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), 'function escHtml(');
+  const labels = /const SYSTEM_LABEL = \{[\s\S]*?\};/.exec(app)?.[0];
+  const cards = /const SYSTEM_CARDS = \{[\s\S]*?\n\};/.exec(app)?.[0] || '';
+  if (!body || !escFn || !labels) return null;
+  const el = { innerHTML: '' };
+  try {
+    new Function('S', '$', 'GAME_SYSTEMS',
+      `${escFn}\n}\nconst esc = escHtml;\n${labels}\n${cards}\n${body}\n}\nrenderSystem();`)({ system }, () => el, games);
+  } catch (e) { return `threw: ${e.message}`; }
+  return el.innerHTML;
+}
+export const systemCards = (html) =>
+  [...(html || '').matchAll(/<button\b[^>]*onclick="pickSystem\('([^']*)'\)[^]*?<\/button>/g)]
+    .map((m) => ({ id: m[1], html: m[0] }));
+
 // Declared so a --section run can skip the module without reading it.
 const SECTIONS = [
   'Perception',
@@ -1758,21 +1780,35 @@ export async function run() {
 
   // The system cards on step 1 are <button>s with the same shape the class
   // card had: an <h3> and a <p>. Same fix, same classes. One card per game in
-  // GAME_SYSTEMS, derived, so the next game moves no number here.
+  // GAME_SYSTEMS, derived, so the next game moves no number here. Run, not
+  // read: the cards are written from the list, so the source holds one.
   {
     const nGames = GAME_SYSTEMS.length;
-    const app = readFileSync(join(appDir, 'app.js'), 'utf8');
-    const code = (src) => src && src.replace(/^\s*\/\/.*$/gm, '');
-    const sys = code(functionBody(app, 'function renderSystem('));
-    check('renderSystem is found', !!sys, 'functionBody could not cut renderSystem out of app.js');
+    const sys = runSystemStep(GAME_SYSTEMS, undefined);
+    check('renderSystem is found and runs', !!sys && !sys.startsWith('threw:'),
+      sys || 'renderSystem, SYSTEM_LABEL or escHtml could not be cut out');
     const phrasing = new Set(['span', 'b', 'i', 'em', 'strong', 'small', 'abbr', 'code', 'img', 'br', 'svg', 'mark', 'sup', 'sub']);
-    const cards = sys ? [...sys.matchAll(/<button\b[^>]*onclick="pickSystem\([^]*?<\/button>/g)].map((m) => m[0]) : [];
+    const cards = systemCards(sys).map((c) => c.html);
     check('renderSystem writes one system card per game, as buttons', cards.length === nGames, `${cards.length} cards found, ${nGames} games`);
     const flow = [...new Set(cards.flatMap((c) => [...c.matchAll(/<([a-z][a-z0-9]*)\b/g)].map((m) => m[1])).filter((t) => t !== 'button' && !phrasing.has(t)))];
     check('the system cards hold phrasing content only', cards.length === nGames && !flow.length,
       flow.length ? 'a <button> may not contain: ' + flow.map((t) => '<' + t + '>').join(', ') : 'no cards read');
     check('each system card uses .pick-title and .pick-blurb', cards.length === nGames && cards.every((c) => c.includes('class="pick-title"') && c.includes('class="pick-blurb muted"')),
       'a system card lost its pick-title / pick-blurb span');
+
+    // The next game needs no edit to the picker, and a game taken off the list
+    // is not offered. 'made-up-game' has no label, icon or blurb anywhere.
+    const nine = systemCards(runSystemStep([...GAME_SYSTEMS, 'made-up-game'], undefined));
+    check('a ninth game on the list gets a ninth card, titled by its id',
+      nine.length === nGames + 1 && nine.at(-1).id === 'made-up-game'
+        && nine.at(-1).html.includes('<span class="pick-title">made-up-game</span>'),
+      `${nine.length} cards for ${nGames + 1} games, the last ${nine.at(-1)?.id}`);
+    const fewer = systemCards(runSystemStep(GAME_SYSTEMS.slice(1), undefined)).map((c) => c.id);
+    check('and a game off the list gets none',
+      fewer.length === nGames - 1 && !fewer.includes(GAME_SYSTEMS[0]), fewer.join(', '));
+    const marked = GAME_SYSTEMS.filter((g) => systemCards(runSystemStep(GAME_SYSTEMS, g))
+      .filter((c) => c.html.includes('class="pick sel"')).map((c) => c.id).join() !== g);
+    check('the chosen game is the one card marked', !marked.length, marked.join(', '));
   }
 
   // A game offered before any of its classes is imported: the Race step says
@@ -4473,7 +4509,7 @@ export async function run() {
       const from = sheet.indexOf('\n' + head), to = sheet.indexOf('\n}\n', from);
       return from < 0 || to < 0 ? null : sheet.slice(from, to + 2);
     };
-    const src = ['function isWeapon(it) {', 'function weaponCardsHtml(w, strikeBonus) {',
+    const src = ['function isWeapon(it) {', 'function weaponCardsHtml(w) {',
       'function repaintPlayWeapons() {', 'async function drawWeapon(rowId) {',
       'async function refreshInventory() {', 'async function patchItem(rowId, fields) {',
       'function removeItem(rowId) {', 'async function giveToStash(rowId) {', 'async function addItem() {'].map(fn);
