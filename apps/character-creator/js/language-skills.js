@@ -15,10 +15,10 @@
 //
 // So the rule is stated per FAMILY rather than per row.
 //
-// The rule lives in one place and is consumed FIVE ways, all of which must
-// agree: the wizard's related/secondary picker, the wizard's choice-group
-// control, the server's pick validator and the level-up pick resolver all
-// import it as a module, and the sheet — a plain-script page — reads the
+// The rule lives in one place, and everything that consumes it must agree.
+// Every importer of this module does (grep for `language-skills.js'`): the
+// wizard, the NPC generator, the server's pick validator and the level-up pick
+// resolver among them. The sheet — a plain-script page — reads the
 // globalThis mirror below. Its <script type="module"> tag installs that after
 // the sheet's own script has run and usually before the first render, which
 // is not a promise: the sheet reads it through globalThis and draws without it.

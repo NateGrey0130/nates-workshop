@@ -803,13 +803,19 @@ the UI check is a convenience, never the boundary.
 
 ## One place composes a class
 
-Turning a character's classes into the thing it is played as takes four steps,
+Turning a character's classes into the thing it is played as takes ten steps,
 and the order matters:
 
 1. **apply each class's variant** — a Dragon hatchling is not an adult
-2. **compose race with occupation** — into one class-shaped object
-3. **fold in chosen abilities** — powers the player picked from a class's list
-4. **fold in rolled psionics** — a tier the character rolled, not one the class declared
+2. **land an ability's pool base** — on the half, race or occupation, whose option states it
+3. **compose race with occupation** — into one class-shaped object
+4. **fill in the core pools** — the hit points and S.D.C. a class leaves out
+5. **keep the O.C.C. skill penalty** — the occupation's, which step 3 drops
+6. **fold in the chosen MOS** — its skills join the O.C.C. skills
+7. **fold in the chosen totem** — after the MOS, so its +10% sees an MOS skill
+8. **fold in chosen abilities** — powers the player picked from a class's list
+9. **fold in rolled psionics** — a tier the character rolled, not one the class declared
+10. **add the skills' bonuses** — last, and only when the caller supplies the catalog rows
 
 Six places did this by hand: the class loader, the sheet's endpoint, the
 stage-change endpoint, the admin audit, and the wizard twice. They agreed only

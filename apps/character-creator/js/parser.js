@@ -88,10 +88,9 @@ const BLOCK_SCALAR = /^[|>][-+]?\d*$/;
 // over-asking group, and the count check has to know that or the classes whose
 // books say "three languages of choice" cannot say it.
 //
-// The name is duplicated rather than imported from js/language-skills.js on
-// purpose: parser.js is loaded by the Workers runtime through several paths and
-// is deliberately dependency-free apart from dice.js. One string, pinned by the
-// smoke test against the module that owns it.
+// The names are a second copy, not an import: js/language-skills.js owns them as
+// REPEATABLE_ROWS. A family added there has to be added here too, or a group
+// that asks for its row several times is refused as over-asking.
 const REPEATABLE_SKILLS = ['language: other', 'literacy: other'];
 const hasRepeatable = (from) =>
   (from || []).some((n) => REPEATABLE_SKILLS.includes(String(n?.name ?? n).trim().toLowerCase()));

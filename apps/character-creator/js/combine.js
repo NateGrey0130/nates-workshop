@@ -32,9 +32,9 @@ import { OVERRIDES_RACE_KEYS } from './parser.js';
 //
 // Weakest first. Duplicated from derive.js's ordering, which answers a
 // different question (the psionic save TARGET) — keep the two in step.
-// The only thing this file imports. `dice.js` imports nothing, so the edge is
-// one-way and there is no cycle to reason about. F11 needs to compare two
-// attribute dice expressions and say which is higher.
+// F11 needs to compare two attribute dice expressions and say which is higher,
+// and reads their bounds with `diceBounds`. `dice.js` imports nothing, so that
+// edge is one-way; the cycle this file does have is described at the top.
 //
 // NOT `attributeCeiling`, which was the obvious reuse and is WRONG for this.
 // It adds the exceptional-dice chain, and that chain only applies to a plain

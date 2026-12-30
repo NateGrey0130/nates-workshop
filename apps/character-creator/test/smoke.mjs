@@ -8273,10 +8273,10 @@ sdcBackgroundChecks();
 await baseAttacksChecks();
 
 // ---------- 1c29. One place composes a class ----------
-// Three steps in a fixed order: variant, then race+occupation, then any rolled
-// psionics. Six sites used to do this by hand and agreed only by luck; adding
-// the psionics step missed one, and the sheet showed a rolled major psychic the
-// wrong save target while level-up had it right.
+// A fixed order of steps, listed in js/compose.js's header. Six sites used to do
+// this by hand and agreed only by luck; adding the psionics step missed one, and
+// the sheet showed a rolled major psychic the wrong save target while level-up
+// had it right.
 section('Class composition');
 {
   const mk = (id, cat, extra) => parseClassMarkdown(
