@@ -8,12 +8,13 @@ not a description of the current code; deleting them would remove the reasoning
 and leave only the outcome. What replaced them is `scripts/extract-class.mjs`
 and a hand-written data script. See `docs/importing-from-pdfs.md`.
 
-**Every plan here is built and merged except 19**, which is a specification
-waiting on its first slice, **and 20, which is built but for its backfill** —
-a held power's description opens under its row on the sheet, and the codex
-covers everything a character does not hold. The 177 Book of Magic spells with
-no description text are still to be filled in; the codex is where their absence
-shows. These files are kept as the record of
+**Every plan here is built and merged except 19**, whose first slice shipped on
+2026-09-01 ([#482](https://github.com/NateGrey0130/nates-workshop/pull/482)): a
+table can hand a character a skill, and the other kinds the plan names are still
+refused. **20 is finished, its backfill included**: a held power's description
+opens under its row on the sheet, the codex covers everything a character does
+not hold, and production held no Book of Magic spell without description text
+when it was asked on 2026-12-30. These files are kept as the record of
 *why* things are the way they are, not as a to-do list. (This line read "all
 twelve" long after the table had grown past eighteen plans and PR #228. A count
 in a heading is a maintenance burden nobody signed up for, so it is gone.)
@@ -91,18 +92,18 @@ and psionic gains are not in the extracted data at all, and the importer prompt
 has to name them or they never arrive. **PR 16 adds the site's first R2
 binding**, as shared infrastructure rather than a character-creator private.
 
-## Planned, not yet built
+## Planned after the roadmap
+
+**19 is a specification with one slice built.** Read the rest of it the way
+plans 13–16 were read before they were built: the rejected alternatives in it
+were rejected on purpose. The others here are built, as each row says.
 
 | # | Plan | Depends on |
 |---|---|---|
-| 19 | [G.M. grants](19-gm-grants.md) — skills, spells, psionics, abilities and stats a table hands out, entered by the player and recorded with who and why | — |
-| 20 | [Reading what a power does](20-power-descriptions.md) — descriptions for held powers ride with the character and expand inline; a read-only codex covers the rest | — · **both halves built**, Book of Magic backfill outstanding |
+| 19 | [G.M. grants](19-gm-grants.md) — skills, spells, psionics, abilities and stats a table hands out, entered by the player and recorded with who and why | — · **slice 1 built** (skills), the other kinds not |
+| 20 | [Reading what a power does](20-power-descriptions.md) — descriptions for held powers ride with the character and expand inline; a read-only codex covers the rest | — · **both halves built**, and the Book of Magic backfill done |
 | 21 | [Gear and vessels, read and owned](21-gear-and-vessels.md) — a codex section per catalog, held-item stat blocks on the sheet, and a table for the vessel a character owns | 20 · **a RECORD, not a specification** — written after the work, because decisions made from measurements need the measurements written down |
 | 22 | [Super abilities and Talents in the codex](22-codex-powers-and-talents.md) — two more tabs; Talents travel whole, super abilities as a list whose text is fetched when a row is opened, because that one catalog is 323 KB gzipped | 20 · **both halves built** |
-
-It is a specification rather than a record, so read it the way plans 13–16 were
-read before they were built: the rejected alternatives in it were rejected on
-purpose, and the section it calls open is open.
 
 ## Where the plans were wrong
 
@@ -128,10 +129,11 @@ Worth reading before trusting any plan as a specification:
 
 ## Decisions that span several PRs
 
-**One shared catalog import engine.** Skills, spells, psionic powers and gear
-all run through `_lib/import-engine.js` with a per-catalog spec; the session
-endpoints for the latter three are three lines each. Cloning the skill importer
-was considered and rejected — a bug fix would have needed applying four times.
+**One shared catalog import engine**, until it was retired with the in-app
+importer on 2026-08-27. Skills, spells, psionic powers and gear all ran through
+`_lib/import-engine.js` with a per-catalog spec; the session endpoints for the
+latter three were three lines each. Cloning the skill importer was considered
+and rejected — a bug fix would have needed applying four times.
 
 **One field vocabulary.** Spells and psionics deliberately share field names
 (`range`, `duration`, `saving_throw`, `description`) so the sheet renders both
@@ -149,9 +151,12 @@ closed.
 
 Non-negotiable, and every plan inherits them:
 
-- **PDFs go to Claude as document attachments, never as pre-extracted text.**
-  Layout-preserving extraction splices two-column sourcebook pages together
-  mid-line. Do not add a text pre-pass.
+- **A book goes to Claude as its cached text, never as a PDF attachment.**
+  `scripts/extract-class.mjs` sends two text blocks: the stable prefix, marked
+  for prompt caching, then the printed pages' text from the book's OCR cache.
+  That cache has its columns resolved before anything is written, so the text is
+  already in reading order. This reverses the rule plans 05–07 were written
+  under; [`importing-from-pdfs.md`](../importing-from-pdfs.md) has the reasons.
 - **Server-side callers use `_lib/claude-client.js` directly.** Never fetch the
   site's own `/api/claude` URL — Access intercepts the subrequest and returns
   the login page as HTML.
