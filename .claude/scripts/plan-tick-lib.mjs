@@ -213,9 +213,9 @@ export function claimLock(fs, path, { seen, text, owner }) {
   return { ok: true, why: '' };
 }
 
-// Read the lock and check the caller holds it. `owner` null is the old,
-// ownerless call, still accepted for one row of the tick-fix plan (Nate,
-// 2026-11-21) while the skill is rewritten to pass --owner.
+// Read the lock and check the caller holds it. A null `owner` (no --owner
+// given) is refused like another driver's id. A lock that does not parse is
+// held by no one: only the next --claim clears it, reading it as stale.
 function held(fs, path, owner) {
   let text;
   const code = errCode(() => { text = fs.readFileSync(path, 'utf8'); });
@@ -223,7 +223,8 @@ function held(fs, path, owner) {
   if (code) throw new Error(`reading driver.lock failed: ${code}`);
   const lock = parseLock(text);
   if (!lock) return { lock: null, why: 'driver.lock does not parse' };
-  if (owner !== null && lock.owner !== owner) return { lock: null, why: `driver.lock is held by owner ${lock.owner}, not ${owner}` };
+  if (owner === null) return { lock: null, why: `no --owner given, and driver.lock is held by owner ${lock.owner}` };
+  if (lock.owner !== owner) return { lock: null, why: `driver.lock is held by owner ${lock.owner}, not ${owner}` };
   return { lock, why: '' };
 }
 
@@ -238,7 +239,7 @@ export function beatLock(fs, path, owner, nowMs) {
 export function releaseLock(fs, path, owner) {
   const { lock, why } = held(fs, path, owner);
   if (!lock && why === 'no driver.lock') return { ok: true, why: 'no driver.lock to release' };
-  if (!lock && !(owner === null && why === 'driver.lock does not parse')) return { ok: false, why };
+  if (!lock) return { ok: false, why };
   fs.unlinkSync(path);
   return { ok: true, why: '' };
 }

@@ -15,9 +15,9 @@
 //   --transcripts <dir> where session transcripts live (default ~/.claude/projects)
 //
 // The lock names an owner, a random id the claim prints. --heartbeat and
-// --release with another owner's id exit 1 and change nothing. Without
-// --owner they still act, for one row of the tick-fix plan (Nate, 2026-11-21)
-// while the plan-rows skill learns to pass it.
+// --release with another owner's id, or with no --owner, exit 1 and change
+// nothing. A driver.lock that does not parse is refused to both: the next
+// --claim takes it over.
 //
 // A plan is armed only while a file named `armed` sits in its folder. Unarmed
 // plans are never printed, claimed or driven. The verdicts and their order are
@@ -233,7 +233,7 @@ if (action) {
     const beat = () => {
       const text = existsSync(lockPath(plan)) ? readFileSync(lockPath(plan), 'utf8') : null;
       const lock = parseLock(text);
-      if (lock && (owner === null || lock.owner === owner)) {
+      if (lock && lock.owner === owner) {
         const lost = lostLane(lock, liveLocks(plan));
         if (lost) {
           unlinkSync(lockPath(plan));
@@ -247,8 +247,7 @@ if (action) {
       console.error(`${plan}: ${r.why}; ${r.lost ? 'its driver.lock is deleted' : 'nothing changed'}`);
       process.exit(1);
     }
-    const legacy = owner === null ? ' (no --owner given: accepted for now, pass the id --claim printed)' : '';
-    console.log(`${plan}: ${action === '--release' ? (r.why || 'driver.lock released') : 'heartbeat'}${legacy}`);
+    console.log(`${plan}: ${action === '--release' ? (r.why || 'driver.lock released') : 'heartbeat'}`);
     if (r.lock) {
       const state = parseState(readFileSync(join(planDir(plan), 'state.md'), 'utf8'));
       const brief = join(planDir(plan), 'rows', `${state.nextId}.md`);

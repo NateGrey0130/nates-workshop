@@ -309,13 +309,48 @@ export function run() {
       check('a release with no lock on disk succeeds: the plan is free either way', releaseLock(fs, path, 'cccc').ok);
       check('a heartbeat with no lock on disk is refused', !beatLock(fs, path, 'cccc', t0).ok && read() === null);
 
-      // For one row the ownerless calls still act (Nate, 2026-11-21).
+      // A call with no owner id is refused like one with another's. Until
+      // 2026-12-30 it acted on any driver's lock.
       fs.writeFileSync(path, c);
-      check('an ownerless heartbeat still beats, for now', beatLock(fs, path, null, t0 + 1).ok && parseLock(read()).timeMs === t0 + 1);
-      check('an ownerless release still releases, for now', releaseLock(fs, path, null).ok && read() === null);
-      fs.writeFileSync(path, '{"time":"2026-11-21T00:00:00Z","pid":35344}\n');
-      check('an old pid-only lock is refused to an owner, and an ownerless release clears it',
-        !releaseLock(fs, path, 'cccc').ok && read() !== null && releaseLock(fs, path, null).ok && read() === null);
+      const beatNone = beatLock(fs, path, null, t0 + 1);
+      check('a heartbeat with no owner id is refused and the lock\'s time does not move', !beatNone.ok && read() === c, `${JSON.stringify(beatNone)} ${read()}`);
+      fs.writeFileSync(path, c);
+      const relNone = releaseLock(fs, path, null);
+      check('a release with no owner id is refused and the lock is still on disk', !relNone.ok && read() === c, `${JSON.stringify(relNone)} ${read()}`);
+      const corrupt = '{"time":"2026-11-21T00:00:00Z","pid":35344}\n';
+      fs.writeFileSync(path, corrupt);
+      const relCorrupt = [releaseLock(fs, path, 'cccc'), releaseLock(fs, path, null)];
+      check('a lock that does not parse is refused to a release, with an owner id or with none',
+        relCorrupt.every((r) => !r.ok) && read() === corrupt, `${JSON.stringify(relCorrupt)} ${read()}`);
+      fs.writeFileSync(path, corrupt);
+      const f = lockText(t0, 'ffff', 's3');
+      const cleared = claimLock(fs, path, { seen: corrupt, text: f, owner: 'ffff' });
+      check('a claim takes over a lock that does not parse, and its owner\'s release deletes it',
+        cleared.ok && read() === f && releaseLock(fs, path, 'ffff').ok && read() === null, JSON.stringify(cleared));
+
+      // The script itself, on a scratch plan that needs no gh reading.
+      const script = join(repoRoot, '.claude', 'scripts', 'plan-tick.mjs');
+      const lockFile = join(dir, 'p', 'driver.lock');
+      const readPlan = () => (fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8') : null);
+      const call = (...extra) => spawnSync(process.execPath, [script, '--root', dir, ...extra], { encoding: 'utf8' });
+      fs.mkdirSync(join(dir, 'p', 'rows'), { recursive: true });
+      fs.writeFileSync(join(dir, 'p', 'armed'), 'armed\n');
+      fs.writeFileSync(join(dir, 'p', 'state.md'), 'STOPPED: the cap.\nNEXT: row 4 (brief: rows/4.md).\n');
+      fs.writeFileSync(join(dir, 'p', 'rows', '4.md'), '# Row 4: x\n\nBranch `shared/feat/thing`. Next row: 5.\n');
+      const theirs = lockText(Date.now(), 'aaaa');
+      for (const flag of ['--release', '--heartbeat']) {
+        fs.writeFileSync(lockFile, theirs);
+        const r = call(flag, 'p');
+        check(`the script: ${flag} with no --owner exits 1 and leaves the lock as it was`,
+          r.status === 1 && /--owner/.test(r.stderr) && readPlan() === theirs, `${r.status} ${r.stdout}${r.stderr}`);
+      }
+      fs.writeFileSync(lockFile, corrupt);
+      const taken = call('--claim', 'p', '--session', 'scratch-2');
+      const id = parseLock(readPlan())?.owner;
+      const freed = call('--release', 'p', '--owner', id ?? 'none');
+      check('the script: --claim takes a lock that does not parse, and --release with the id it printed deletes it',
+        taken.status === 0 && taken.stdout.includes(`pass --owner ${id} `) && freed.status === 0 && readPlan() === null,
+        taken.stdout + taken.stderr + freed.stdout + freed.stderr);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
