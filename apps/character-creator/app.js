@@ -27,7 +27,7 @@ import { isHandToHand, oneHandToHand, replacePrompt, handToHandCost, handToHandC
          handToHandSurcharge, costLabel, handToHandBlock } from './js/hand-to-hand.js';
 import { rollPsionics, psionicShape, PSIONIC_CATEGORIES, PSIONIC_TIER_RULES,
          rollsForPsionics as classRollsForPsionics } from './js/psionics.js';
-import { systemAllows, gearOffered, classSlotLabel, classSlotNote, SDC_BACKGROUND_KEY,
+import { GAME_SYSTEMS, systemAllows, gearOffered, classSlotLabel, classSlotNote, SDC_BACKGROUND_KEY,
          sdcBackgroundsFor, sdcForBackground } from './js/class-keys.js';
 import { isChoiceGroup, isGearChoice, applyVariant,
          categoryAllows, namedByOnly, categoryLabel, categoryName, needsOccupation,
@@ -1308,35 +1308,34 @@ function nextStep() { goStep(seekStep(S.step, 1)); }
 function prevStep() { goStep(seekStep(S.step, -1)); }
 
 // The System step
+// Each game's icon and one-line description, in the order the cards are shown.
+// Not the list of games: that is GAME_SYSTEMS, and a game on it with no entry
+// here still gets a card, last, with its name alone.
+const SYSTEM_CARDS = {
+  'palladium-fantasy': { icon: '⚔️', blurb: 'Swords, sorcery, and the Old Kingdom.' },
+  rifts: { icon: '☢️', blurb: 'Mega-damage, magic, and machines on post-apocalyptic Earth.' },
+  'heroes-unlimited': { icon: '⚡', blurb: 'Super abilities, hardware and magic in the modern world.' },
+  nightbane: { icon: '☾', blurb: 'The Nightlands, and what wears a human face.' },
+  'dead-reign': { icon: '🧟', blurb: 'Survivors and scavengers after the dead rose.' },
+  splicers: { icon: '🧬', blurb: 'Living armour and bio-weapons against the machines.' },
+  'beyond-the-supernatural': { icon: '👁', blurb: 'Psychics and investigators against what hides in the dark.' },
+  'ninjas-and-superspies': { icon: '🥋', blurb: 'Martial arts, gadgets and espionage.' },
+};
 function renderSystem() {
+  const card = (id) => {
+    const { icon, blurb } = SYSTEM_CARDS[id] || {};
+    const title = `${icon ? `${icon} ` : ''}${esc(SYSTEM_LABEL[id] || id)}`;
+    return `<button type="button" class="pick ${S.system === id ? 'sel' : ''}" onclick="pickSystem('${id}')">
+        <span class="pick-title">${title}</span>${blurb ? `<span class="pick-blurb muted">${esc(blurb)}</span>` : ''}
+      </button>`;
+  };
+  const ids = [...Object.keys(SYSTEM_CARDS).filter((id) => GAME_SYSTEMS.includes(id)),
+    ...GAME_SYSTEMS.filter((id) => !SYSTEM_CARDS[id])];
   $('app').innerHTML = `
   <div class="panel">
     <h2>Choose a game system</h2>
     <div class="grid">
-      <button type="button" class="pick ${S.system === 'palladium-fantasy' ? 'sel' : ''}" onclick="pickSystem('palladium-fantasy')">
-        <span class="pick-title">⚔️ Palladium Fantasy</span><span class="pick-blurb muted">Swords, sorcery, and the Old Kingdom.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'rifts' ? 'sel' : ''}" onclick="pickSystem('rifts')">
-        <span class="pick-title">☢️ Rifts</span><span class="pick-blurb muted">Mega-damage, magic, and machines on post-apocalyptic Earth.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'heroes-unlimited' ? 'sel' : ''}" onclick="pickSystem('heroes-unlimited')">
-        <span class="pick-title">⚡ Heroes Unlimited</span><span class="pick-blurb muted">Super abilities, hardware and magic in the modern world.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'nightbane' ? 'sel' : ''}" onclick="pickSystem('nightbane')">
-        <span class="pick-title">☾ Nightbane</span><span class="pick-blurb muted">The Nightlands, and what wears a human face.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'dead-reign' ? 'sel' : ''}" onclick="pickSystem('dead-reign')">
-        <span class="pick-title">🧟 Dead Reign</span><span class="pick-blurb muted">Survivors and scavengers after the dead rose.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'splicers' ? 'sel' : ''}" onclick="pickSystem('splicers')">
-        <span class="pick-title">🧬 Splicers</span><span class="pick-blurb muted">Living armour and bio-weapons against the machines.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'beyond-the-supernatural' ? 'sel' : ''}" onclick="pickSystem('beyond-the-supernatural')">
-        <span class="pick-title">👁 Beyond the Supernatural</span><span class="pick-blurb muted">Psychics and investigators against what hides in the dark.</span>
-      </button>
-      <button type="button" class="pick ${S.system === 'ninjas-and-superspies' ? 'sel' : ''}" onclick="pickSystem('ninjas-and-superspies')">
-        <span class="pick-title">🥋 Ninjas &amp; Superspies</span><span class="pick-blurb muted">Martial arts, gadgets and espionage.</span>
-      </button>
+      ${ids.map(card).join('\n      ')}
     </div>
   </div>`;
   // The character and campaign lists that sat here moved to the home view

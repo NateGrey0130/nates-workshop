@@ -1113,7 +1113,8 @@ check('the persisted key list is found', DRAFT_KEYS.length > 0);
 // ---------- The eight attributes and the eight games ----------
 // Each was typed out wherever it was needed: the attributes in nine files, the
 // games in about eighteen places. The modules import one list of each now. The
-// three classic scripts that cannot import keep a copy, and the SQL CHECK
+// two classic scripts that cannot import keep a copy of the attributes, the
+// Codex answers for the games with its label map's keys, and the SQL CHECK
 // constraints cannot read JavaScript at all, so those are held to the lists
 // here instead.
 section('One list of attributes and one of games');
@@ -1137,8 +1138,8 @@ section('One list of attributes and one of games');
     attrCopies.join() === 'apps/character-creator/js/dice.js,apps/character-creator/js/npc-sheets.js,apps/character-sheet/sheet.js',
     attrCopies.join(', '));
   const gameCopies = holding(/\[\s*'rifts',\s*'palladium-fantasy',\s*'nightbane',\s*'heroes-unlimited'/);
-  check('the game list is typed out only where it is stated and in the one classic script',
-    gameCopies.join() === 'apps/character-creator/js/class-keys.js,apps/codex/codex.js', gameCopies.join(', '));
+  check('the game list is typed out only where it is stated',
+    gameCopies.join() === 'apps/character-creator/js/class-keys.js', gameCopies.join(', '));
 
   // The copies, held to the lists: a ninth attribute or a fifth game added to
   // the module and not to these fails here.
@@ -1146,8 +1147,18 @@ section('One list of attributes and one of games');
   for (const f of [appPath('sheet.js'), join(appDir, 'js', 'npc-sheets.js')]) {
     check(`${rel(f)} keeps the same eight`, listIn(f, /const ATTRS = \[([^\]]+)\]/).join() === ATTRIBUTES.join());
   }
+  // The Codex cannot import the list, so its label map's keys are its list, and
+  // the ?system= filter reads those keys rather than typing the ids again.
+  const codexSrc = readFileSync(appPath('codex.js'), 'utf8');
+  const codexMap = codexSrc.match(/const SYSTEM_LABEL = (\{[\s\S]*?\});/)?.[1];
+  const codexGames = codexMap ? Object.keys(new Function(`return ${codexMap};`)()) : [];
   check('the Codex keeps the same games',
-    listIn(join(appDir, '..', 'codex', 'codex.js'), /S\.system = \[([^\]]+)\]\.includes/).join() === GAME_SYSTEMS.join());
+    [...codexGames].sort().join() === [...GAME_SYSTEMS].sort().join(), codexGames.join(', '));
+  const urlFilter = codexSrc.match(/const sys = p\.get\('system'\)[\s\S]*?(?=const book = )/)?.[0] || '';
+  const typedOut = GAME_SYSTEMS.filter((g) => new RegExp(`['"\`]${g}['"\`]`).test(urlFilter));
+  check('and its ?system= filter reads that map, with no game id typed out',
+    /Object\.keys\(SYSTEM_LABEL\)\.includes\(sys\)/.test(urlFilter) && !typedOut.length,
+    urlFilter ? `typed out: ${typedOut.join(', ') || 'none'}` : 'the ?system= block was not found');
 
   // The database's half. A game the app offers and a CHECK refuses is a 500 on
   // the first save; `both` is a catalog value, never a class's or a campaign's.
