@@ -14,7 +14,7 @@
 // So the rule is stated once, the same arrangement js/language-skills.js has
 // and for the same reason - its consumers must not disagree. Every importer of
 // this module is one (grep for `hand-to-hand.js'`): the wizard, the NPC
-// generator, the class parser and the server's validators among them. The
+// generator, js/combine.js and the server's validators among them. The
 // sheet - a plain-script page - reads the globalThis mirror below.
 //
 // WHAT COUNTS is decided by name. Every Hand to Hand row in the catalog is

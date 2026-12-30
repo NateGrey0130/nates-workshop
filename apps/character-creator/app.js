@@ -6462,7 +6462,6 @@ function renderReview() {
   const p = poolsPayload();
   const buying = stepApplies(ST.PURCHASES);
   const campaigns = S.campaigns.filter((c) => c.system === S.system);
-  const stat = (label, v) => v != null ? `<span class="statline">${label}: <b>${v}</b></span>` : '';
   // The 🎲 name panel (Phase 4c): the same panel as the campaign page's Name
   // boxes, asking the campaign-free list - a new character is at no table yet.
   // Its theme starts from the chosen race and occupation.

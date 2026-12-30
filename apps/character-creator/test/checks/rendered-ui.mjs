@@ -4509,7 +4509,7 @@ export async function run() {
       const from = sheet.indexOf('\n' + head), to = sheet.indexOf('\n}\n', from);
       return from < 0 || to < 0 ? null : sheet.slice(from, to + 2);
     };
-    const src = ['function isWeapon(it) {', 'function weaponCardsHtml(w, strikeBonus) {',
+    const src = ['function isWeapon(it) {', 'function weaponCardsHtml(w) {',
       'function repaintPlayWeapons() {', 'async function drawWeapon(rowId) {',
       'async function refreshInventory() {', 'async function patchItem(rowId, fields) {',
       'function removeItem(rowId) {', 'async function giveToStash(rowId) {', 'async function addItem() {'].map(fn);

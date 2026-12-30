@@ -662,7 +662,6 @@ function quarterRaces(settings) {
 }
 
 function makeDistrict(ctx, r, i, quarter = null) {
-  const { T } = ctx;
   const kind = quarter ? `${quarter.name} Quarter` : draw(ctx, r, 'DISTRICT_KINDS');
   const own = quarter ? '' : ctx.names.place(r, 'district');
   return {
@@ -713,7 +712,6 @@ function drawRace(r, races) {
 }
 
 function makeNpc(ctx, r, i, race = null, role = null) {
-  const { T } = ctx;
   const x = race || drawRace(r, ctx.settings.races);
   return {
     id: `npc-${i}`, name: ctx.names.person(r, x.id), race: x.name, raceId: x.id,
@@ -746,7 +744,7 @@ function assignOwners(city, r) {
   });
 }
 
-function makeQuirks(ctx, r, city) {
+function makeQuirks(ctx, r) {
   const extra = (ctx.settings.races || []).flatMap((x) => raceLines(ctx, x.id)?.quirks || []);
   const n = between(r, [3, 5]);
   // A race's own line leads when that race is in the city, then the general ones.
@@ -838,7 +836,7 @@ export function generateCity(settings, seed, pool = null, theme = null) {
   city.npcs = npcRaces(ctx, rn).map((race, i) => makeNpc(ctx, rn, i, race));
   assignOwners(city, sectionRng(seed, 'owners'));
   withLevels(city);
-  city.quirks = makeQuirks(ctx, sectionRng(seed, 'quirks'), city);
+  city.quirks = makeQuirks(ctx, sectionRng(seed, 'quirks'));
   city.rumours = makeRumours(ctx, sectionRng(seed, 'rumours'), city);
   city.warnings = [...ctx.warnings];
   return city;

@@ -1984,7 +1984,7 @@ function reloadAmmo(invId, cap, name) {
   recordRoll('ammo', name, { note: `reloaded - ${cap}/${cap}` });
 }
 
-function weaponCardsHtml(w, strikeBonus) {
+function weaponCardsHtml(w) {
   const weapons = C.items.filter(isWeapon);
   if (!weapons.length) return '';
   const equipped = weapons.filter((it) => it.equipped);
@@ -2102,7 +2102,7 @@ function repaintPlayWeapons() {
   // Not `box`: js/sheet-layout.js exports one, and the smoke test fails a
   // sheet.js that redefines any of its names.
   const holder = $('play-weapons');
-  if (holder) holder.innerHTML = weaponCardsHtml(C.canWrite, C.playStrike);
+  if (holder) holder.innerHTML = weaponCardsHtml(C.canWrite);
 }
 
 // Which play sections are open, remembered per device (F50) - the weapon cards
@@ -2306,7 +2306,7 @@ function playControlsHtml(w, combat) {
         Number(combat.non_combat_actions) === 1 ? '' : 's'} per round.</p>` : ''}
     <p class="muted small play-keys">Keys: <kbd>D</kbd> damage · <kbd>U</kbd> undo ·
       <kbd>P</kbd> percentile · <kbd>N</kbd> next attack · <kbd>R</kbd> new round · <kbd>?</kbd> this list</p>
-    <div id="play-weapons">${weaponCardsHtml(w, combat.strike)}</div>
+    <div id="play-weapons">${weaponCardsHtml(w)}</div>
     ${w ? restPanelHtml() : ''}
   </div>`;
 }
