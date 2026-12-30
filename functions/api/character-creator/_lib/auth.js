@@ -1,16 +1,9 @@
 // Auth via the existing Zero Trust setup: Cloudflare Access sits in front of the
 // whole site and injects the verified identity as a request header. No new auth here.
 
-import { getAccessEmail, isAdminEmail } from '../../_lib/access.js';
+import { getUserEmail, isAdminEmail } from '../../_lib/access.js';
 
-export function getUserEmail(request) {
-  const email = getAccessEmail(request);
-  if (email) return email;
-  // Local dev (wrangler pages dev) has no Access in front of it.
-  const host = new URL(request.url).hostname;
-  if (host === 'localhost' || host === '127.0.0.1') return 'dev@localhost';
-  return null;
-}
+export { getUserEmail };
 
 export function unauthorized() {
   return new Response(JSON.stringify({ error: 'Not authenticated via Cloudflare Access' }), {

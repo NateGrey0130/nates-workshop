@@ -21,6 +21,7 @@
 // the data is. Static pages carry none, and a site-wide middleware would bill
 // a function invocation for every asset request.
 
+import { getAccessEmail, isLocalDev } from './_lib/access.js';
 import { verifyAccessJwt, fetchAccessKeys, NO_MATCHING_KEY } from './_lib/access-jwt.js';
 
 const refuse = (status, error) => new Response(JSON.stringify({ error }), {
@@ -61,11 +62,9 @@ async function checkAccess({ request, env, next }) {
 
   // The arming variables live in wrangler.jsonc, so `wrangler pages dev`
   // reads them too — and local dev has no Access in front of it to mint a
-  // token. The same reality auth.js's dev@localhost fallback answers, answered
-  // the same way; a production request can never arrive with this hostname,
-  // because Cloudflare routes by Host.
-  const host = new URL(request.url).hostname;
-  if (host === 'localhost' || host === '127.0.0.1') return next();
+  // token. The same reality access.js's dev@localhost fallback answers, with
+  // the same hostname test.
+  if (isLocalDev(request)) return next();
 
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token) return refuse(403, 'No Access token on the request');
@@ -94,7 +93,7 @@ async function checkAccess({ request, env, next }) {
   // The token and the header must agree about who this is: the header is what
   // every endpoint reads, so a mismatch means the identity story is broken
   // somewhere and nothing should proceed on it.
-  const header = request.headers.get('Cf-Access-Authenticated-User-Email');
+  const header = getAccessEmail(request);
   if (header && header.trim().toLowerCase() !== v.email.toLowerCase()) {
     return refuse(403, 'Access token identity does not match the identity header');
   }
