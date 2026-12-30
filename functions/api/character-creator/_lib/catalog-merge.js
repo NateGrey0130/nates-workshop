@@ -417,7 +417,7 @@ export async function findDuplicates(env, catalogKey) {
 // ─── merging ───
 
 // Rewrite one name to another inside a character's JSON column.
-function rewriteJson(raw, { column, type }, fromName, toName) {
+function rewriteJson(raw, { type }, fromName, toName) {
   const list = safeParse(raw, null);
   if (!Array.isArray(list)) return null;
 

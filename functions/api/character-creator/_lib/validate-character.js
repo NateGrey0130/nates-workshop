@@ -57,7 +57,7 @@ import { isChoiceGroup, categoryAllows, categoryLabel, categoryName, needsOccupa
          applyAbilities, mosList, mosHeading, skillOptionName,
          occSkillPenalty, occPenaltyExemptWanted, secondaryCategoriesFor } from '../../../../apps/character-creator/js/parser.js';
 
-import { skillGrantsFor, xpTableFor, thresholdFor, perLevelBounds, ispFromPpeBounds,
+import { xpTableFor, thresholdFor, perLevelBounds, ispFromPpeBounds,
          startingGroups, relatedAllowance, secondaryAllowance,
          convertsToMdc, convertedMdcBounds, chiBaseFor, bioESlots, retoldSpells } from './leveling.js';
 import { allowed as bioEAllowed, price as bioEPrice, spend as bioESpend, hasRecord as bioEHasRecord,

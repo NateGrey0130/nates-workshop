@@ -20,7 +20,7 @@
 // and 5 "missing" spells were 0.
 import { readFileSync } from 'node:fs';
 import { diffCatalog, vocabularyWarnings } from './catalog-match-lib.mjs';
-import { d1Query, targetFromArgv } from './d1-query-lib.mjs';
+import { d1Query } from './d1-query-lib.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, dflt) => {

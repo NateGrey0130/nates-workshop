@@ -28,7 +28,7 @@
 // shorter slug. Nothing here writes anything.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { loadBookRegistry, loadNotBooks } from './books-lib.mjs';
 import { bookRowsSql, citingTables, countRowsPerBook, parseRowsLine } from './book-rows-lib.mjs';

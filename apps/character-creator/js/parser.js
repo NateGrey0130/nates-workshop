@@ -1,7 +1,6 @@
-import { diceBounds, isAbsentAttribute, isAttributeExpr, poolFormulaBounds, sumFormulaBounds, ATTRIBUTES,
+import { isAttributeExpr, poolFormulaBounds, sumFormulaBounds, ATTRIBUTES,
          POOL_KEYS } from './dice.js';
-import { isHandToHand } from './hand-to-hand.js';
-import { keysMergedBy, GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
+import { GAME_SYSTEMS, STRENGTH_CATEGORIES, CLOSED_GEAR_SYSTEMS, BIO_E_CONSTRUCTS,
          BIO_E_GROUPS, classSlotLabel } from './class-keys.js';
 // A game's names for its two class slots (BTS: P.C.C. and Educational Level) and
 // the S.D.C. backgrounds it asks about, re-exported for the sheet, whose bridge
@@ -23,7 +22,7 @@ export {
   CLASS_TAGS, MAX_AUTHORED_TAGS, classTagInfo, classTags, suggestClassTags
 } from './class-tags.js';
 import { isAbilityChoice, ABILITY_GRANTS, isAbilityDefinition, abilityOptions,
-         abilityRollLimit, applyAbilities, bandsOf, ABILITY_POOL_BASES,
+         abilityRollLimit, bandsOf, ABILITY_POOL_BASES,
          isHorrorFactor } from './abilities.js';
 import { validateTags } from './class-tags.js';
 import { programPickErrors } from './named-programs.js';
@@ -1704,7 +1703,7 @@ export function raceAllowedForOcc(occ, race) {
 // class - or a group outside the five - silently allows whatever it meant to
 // forbid, which is the same failure an `only` naming a skill with no catalog row
 // causes and is why that one is a hard error too.
-function validateOccRestrictions(block, errors, warnings) {
+function validateOccRestrictions(block, errors) {
   if (block === undefined || block === null) return;
   if (typeof block !== 'object' || Array.isArray(block)) {
     errors.push('occ_restrictions must be a map with `only` or `except`');
@@ -2282,7 +2281,7 @@ export function parseClassMarkdown(text) {
   if (data.occ_restrictions !== undefined && data.category !== 'rcc') {
     warnings.push('occ_restrictions is set on something that is not a race and will do nothing');
   }
-  validateOccRestrictions(data.occ_restrictions, errors, warnings);
+  validateOccRestrictions(data.occ_restrictions, errors);
 
   // `psionics.categories_allowed` is a category list, and since F16 it takes
   // the SAME grammar as a skill category: a plain string, or an object with
