@@ -91,10 +91,10 @@ this tree.** Two shapes cost rows 3, 4 and 5 a retry each on 2026-11-05:
   `$(...)`, a pipe or `;` has been refused too (`pr-landed.mjs` exists for
   that); filter output with a node script written with `Write`.
 - **`node` with a computed program or argument.** `for a in …; do node
-  apps/$a/test/smoke.mjs`, `node $S/x.mjs`, a glob in the path: refused
-  because what it runs "cannot be shown not to be git". The exception is a
-  glob in an argument: the `db/migrations/*.sql` commands above run as written
-  (all three spellings, 2026-12-30). Each suite and each
+  apps/$a/test/smoke.mjs`, `node $S/x.mjs`: refused
+  because what it runs "cannot be shown not to be git". A glob is not refused:
+  the three `db/migrations/*.sql` checks above run as written, and so did a
+  globbed program path (2026-12-30). Each suite and each
   script is its own call with its path spelled out in full. No shell state
   survives between calls anyway, so a variable set for a later call is lost.
 
