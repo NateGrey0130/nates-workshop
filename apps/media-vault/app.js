@@ -287,7 +287,6 @@ function renderPaginationButtons(totalPages) {
   const container = document.getElementById('paginationPages');
   if (totalPages <= 1) { container.innerHTML = ''; return; }
 
-  const pages = [];
   // Always show first, last, current, and neighbors
   const show = new Set();
   show.add(1);
@@ -2396,10 +2395,7 @@ async function initApp() {
 }
 
 // ─── VIEW SWITCHING ───
-let currentMainView = 'library';
-
 function switchView(view) {
-  currentMainView = view;
   const isLibrary = view === 'library';
 
   // Leaving the library ends select mode. The bulk bar is fixed-position, so it

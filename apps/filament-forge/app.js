@@ -4,7 +4,6 @@ let ofdFilaments = [];
 let selectedFilament = null;
 let currentIntent = 'quality';
 let modelData = null;
-let apiKey = ''; // handled by server-side proxy
 
 // ─── PRINTER SPECS DATABASE ───
 const PRINTER_SPECS = {
@@ -274,8 +273,6 @@ async function parse3MF(file) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xml, 'application/xml');
 
-  // Namespace handling
-  const ns = doc.documentElement.namespaceURI || '';
   const vertices = doc.querySelectorAll('vertex') || [];
   const triangles = doc.querySelectorAll('triangle') || [];
 
