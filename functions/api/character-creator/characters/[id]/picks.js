@@ -1,9 +1,9 @@
-// GET  /api/character-creator/characters/:id/picks — unspent skill picks.
-// POST /api/character-creator/characters/:id/picks — spend some.
+// POST /api/character-creator/characters/:id/picks — spend unspent skill picks.
 //      Body: { picks: [{ name, override? }] }
 //
 // The other half of the level-up picker: a grant skipped at level-up waits here
 // until the player comes back to it. Owner/GM only, same as any character write.
+// What is waiting is `pending_picks` on GET characters/:id.
 
 import { json, readJson, requireCharacter } from '../../_lib/auth.js';
 import { listPending, resolvePicks, mergePicked, claimPlan, pickErrors, pooledSkillAllowance } from '../../_lib/skill-picks.js';
@@ -12,19 +12,6 @@ import { loadCharacterClass } from '../../_lib/class-loader.js';
 import { validateCharacter, loadSkillCategories } from '../../_lib/validate-character.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 import { pendingGuard, claimStatement, batchApplied, STALE_PICKS } from '../../_lib/pending-claim.js';
-
-export async function onRequestGet({ request, env, params }) {
-  const guard = await requireCharacter(request, env, params.id, { write: false });
-  if (guard.res) return guard.res;
-  const { access } = guard;
-
-  const pending = await listPending(env, params.id);
-  return json({
-    pending,
-    total: pending.reduce((n, g) => n + g.count, 0),
-    can_write: access.canWrite,
-  });
-}
 
 export async function onRequestPost({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);

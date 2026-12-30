@@ -1,6 +1,6 @@
-// GET  /api/character-creator/characters/:id/grants — what a table has handed
-//      this character outside its class schedule.
-// POST /api/character-creator/characters/:id/grants — add one.
+// POST /api/character-creator/characters/:id/grants — hand this character
+//      something outside its class schedule. `grants` on GET characters/:id
+//      lists what it has been handed.
 //      Body: { kind, name, reason }. Only `kind: 'skill'` is live.
 //
 // Owner OR G.M., the same guard as any character write, and deliberately so:
@@ -10,16 +10,9 @@
 
 import { json, readJson, requireCharacter } from '../../_lib/auth.js';
 import { loadCharacter } from '../../_lib/character-json.js';
-import { listGrants, findSkillRow, skillEntryFor, grantEventStatement,
+import { findSkillRow, skillEntryFor, grantEventStatement,
          readGrantBody, grantError, unchangedSheet, sheetChanged } from '../../_lib/grants.js';
 import { loadSystemBases, systemForCharacter } from '../../_lib/system-bases.js';
-
-export async function onRequestGet({ request, env, params }) {
-  const guard = await requireCharacter(request, env, params.id, { write: false });
-  if (guard.res) return guard.res;
-  const grants = await listGrants(env, params.id);
-  return json({ grants, total: grants.length, can_write: guard.access.canWrite });
-}
 
 export async function onRequestPost({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);

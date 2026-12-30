@@ -37,7 +37,7 @@ const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list',
   'A deleted character is read by nothing', 'A deleted campaign is read by nothing',
   'A transfer is refused before the database is read', 'Client error reporting',
   'Undo restores only a play pool', 'Two writes that must land together share one batch',
-  'The NPC library list is paged'];
+  'The NPC library list is paged', 'Four routes answer writes only'];
 
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -1819,6 +1819,26 @@ section('The NPC library list is paged');
   check('and the entries are still summaries, no sheet',
     ['id', 'name', 'system', 'source', 'notes', 'class_id', 'occ_class_id', 'level', 'created_at', 'updated_at']
       .every((k) => k in e) && !('sheet' in e), JSON.stringify(e));
+}
+
+// ---------- Four routes answer writes only ----------
+// Each had a GET that no page called. The sheet reads its picks and grants from
+// GET characters/:id, and the library panel reads the list. A read nobody uses
+// is a second answer to keep in step, so one that comes back needs a caller.
+section('Four routes answer writes only');
+{
+  const routes = [
+    ['characters/[id]/picks.js', ['onRequestPost']],
+    ['characters/[id]/power-picks.js', ['onRequestPost']],
+    ['characters/[id]/grants.js', ['onRequestPost']],
+    ['npc-library/[id].js', ['onRequestPatch', 'onRequestDelete']],
+  ];
+  for (const [file, writes] of routes) {
+    const mod = await import(`../../../../functions/api/character-creator/${file}`);
+    check(`${file} has no GET, which no page calls`, mod.onRequestGet === undefined, typeof mod.onRequestGet);
+    check(`and ${file} still answers its writes`, writes.every((w) => typeof mod[w] === 'function'),
+      writes.map((w) => `${w}: ${typeof mod[w]}`).join(', '));
+  }
 }
 
 // ---------- A page's own errors reach the server, and not too many ----------
