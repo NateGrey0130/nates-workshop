@@ -158,7 +158,8 @@ export async function onRequestGet({ request, env }) {
   ]);
 
   const body = JSON.stringify({
-    // `systems` is stored as a JSON array; NULL means the skill applies to both.
+    // `systems` is stored as a JSON array; NULL means the skill applies to
+    // every game.
     skills: applySystemBases(skills.results, systemBaseMap(
       system ? systemBases.results.filter((b) => b.system === system) : [],
     )).map((s) => ({
