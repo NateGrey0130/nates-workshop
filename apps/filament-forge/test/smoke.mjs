@@ -465,6 +465,81 @@ section('Nothing is saved before a load');
   }
 }
 
+section('Saving a preset');
+
+{
+  // ff_presets is keyed on (email, entry_id) and a PUT sends every preset, so
+  // two with one id fail that save and each one after it.
+  const kept = {
+    id: 'h1', timestamp: '2026-08-01T12:00:00.000Z',
+    filament: { brand: 'Polymaker', name: 'Stored', material: 'PLA' },
+    printer: 'Bambu Lab X1C', nozzle: '0.4', intent: 'quality', settings: {}, rawJSON: '{}',
+  };
+  const old = { ...kept, id: 'p1', presetName: 'Old', savedAt: '2026-08-02T12:00:00.000Z' };
+  const library = { config: null, history: [kept], presets: [old], customFilaments: [] };
+  // A page showing the stored history entry. `labels` is every text its save
+  // button is given.
+  const opened = async (server) => {
+    const p = appPage({ answer: (method) => (method === 'GET'
+      ? { status: server.get ?? 200, body: structuredClone(library) }
+      : { status: server.put, body: server.put === 200 ? { ok: true } : { error: 'DB error' } }) });
+    await p.page.loadUserData();
+    const labels = [];
+    Object.defineProperty(p.page.document.getElementById('btnSavePreset'), 'textContent',
+      { set: (text) => { labels.push(text); }, get: () => labels.at(-1) ?? '' });
+    p.page.showing = structuredClone(kept);
+    p.page.document.getElementById('printerModel').value = 'bambu-x1c'; // loading a preset reads its specs
+    p.run('lastGeneratedResult = showing');
+    return { ...p, labels, ids: () => JSON.parse(p.run('JSON.stringify(presets.map((e) => e.id))')) };
+  };
+  const SAVED = '✅ Saved!';
+
+  {
+    const p = await opened({ put: 200 });
+    await p.page.savePreset();
+    await p.page.savePreset();
+    const sent = p.puts().at(-1)?.body.presets?.map((e) => e.id) ?? [];
+    check('one result saved twice is two presets with ids of their own, neither the history entry\'s',
+      sent.length === 3 && new Set([...sent, kept.id]).size === 4, sent.join(', '));
+    check('and the button says so each time', same(p.labels, [SAVED, SAVED]), p.labels.join(', '));
+
+    p.page.loadPreset(0);
+    await p.page.savePreset();
+    const again = p.puts().at(-1)?.body.presets?.map((e) => e.id) ?? [];
+    check('a preset loaded and saved again gets a new id too',
+      again.length === 4 && new Set(again).size === 4, again.join(', '));
+  }
+
+  for (const [label, server, puts] of [
+    ['the server refuses', { put: 500 }, 1],
+    ['is not sent because the load failed', { get: 500, put: 200 }, 0],
+  ]) {
+    const p = await opened(server);
+    const before = p.ids();
+    await p.page.savePreset();
+    check(`a preset save that ${label} never reads "Saved!", and the button says it was not`,
+      p.puts().length === puts && p.labels.length > 0 && !p.labels.includes(SAVED)
+      && /not saved/i.test(p.labels.at(-1)), `${p.puts().length} PUTs, labels: ${p.labels.join(', ')}`);
+    check('and the preset is taken back out, the others left',
+      same(p.ids(), before), p.ids().join(', '));
+  }
+
+  {
+    const server = { put: 500 };
+    const p = await opened(server);
+    const saving = p.page.savePreset();
+    const during = p.elements.btnSavePreset.disabled;
+    await saving;
+    check('the button is off while a save is out, and back on after it',
+      during === true && p.elements.btnSavePreset.disabled === false);
+    server.put = 200;
+    await p.page.savePreset();
+    check('after a refused save the next one sends only itself and what was stored',
+      p.puts().at(-1)?.body.presets?.length === 2 && p.labels.at(-1) === SAVED,
+      JSON.stringify(p.puts().at(-1)?.body));
+  }
+}
+
 // ---------- 5. What the app talks to ----------
 section('What the app talks to');
 
