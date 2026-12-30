@@ -48,9 +48,10 @@ export async function run() {
 //
 // So any query building `IN (?,?,...)` from a list that grows with user data
 // has to chunk. Four files already did, privately; the ones that did not are
-// where it broke - `markConfirmed` runs AFTER the catalog write, so exceeding
-// the limit there left 108 spells inserted, none marked confirmed, and a 500
-// that read as though nothing had happened.
+// where it broke - the in-app importer, since retired, marked its rows
+// confirmed AFTER the catalog write, so exceeding the limit there left 108
+// spells inserted, none marked confirmed, and a 500 that read as though nothing
+// had happened.
 section('SQL bind chunking');
 {
   const big = Array.from({ length: 313 }, (_, i) => i);

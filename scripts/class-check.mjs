@@ -217,9 +217,9 @@ for (const [attr, expr] of Object.entries(data?.attribute_dice ?? {})) {
 // one.
 //
 // occ_skills are deliberately NOT included, though F11's alternative names them:
-// without the flag the two skill lists UNION (js/parser.js:974-975), so nothing
-// of the occupation's is discarded. The loss runs the other way, and only when
-// the flag IS set.
+// without the flag the two skill lists UNION (`combineClasses`, js/combine.js),
+// so nothing of the occupation's is discarded. The loss runs the other way, and
+// only when the flag IS set.
 {
   // combineClasses' own list: the keys CLASS_MERGE marks `race-first`. This was a
   // hand copy of the loop, with a line citation that had gone stale.

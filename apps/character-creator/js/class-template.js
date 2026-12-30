@@ -1,6 +1,7 @@
 // A starting point for writing a class by hand.
 //
-// A classic script, like derive.js and picker.js, because import.js is one.
+// A classic script, like derive.js and picker.js: `scripts/new-class.mjs` reads
+// this file as text and runs it against a sandbox global rather than importing it.
 // Exposes one global: `classTemplate(kind, { name, id, system })`.
 //
 // WHY BOTH KINDS. An RCC and an OCC are genuinely different shapes — a race

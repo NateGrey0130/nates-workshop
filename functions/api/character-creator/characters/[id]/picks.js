@@ -54,8 +54,8 @@ export async function onRequestPost({ request, env, params }) {
   const picked = await resolvePicks(env, {
     // The character's own GAME may print different percentages
     // (BOOK-INGEST-AUDIT.md F83). Loaded here because this is where the
-    // character id is known; an empty map for every system that has no
-    // rows, which today is all of them but Heroes Unlimited.
+    // character id is known; an empty map for a system that has no rows,
+    // as Rifts has none (loadSystemBases says why).
     systemBases: await loadSystemBases(env, await systemForCharacter(env, params.id)),
     picks: b.picks,
     existingSkills: skills,

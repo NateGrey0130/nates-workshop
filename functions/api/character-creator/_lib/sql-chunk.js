@@ -9,11 +9,12 @@
 // eventually. Four files already carried a private `LOOKUP_BATCH = 50` for this
 // reason; the ones that did not are where it broke.
 //
-// The failure is nastier than a plain error. `markConfirmed` runs AFTER the
-// catalog write has already succeeded, so blowing the limit there left 108
-// spells inserted, none of them marked confirmed, and a 500 that read as though
-// nothing had happened at all. The write and the bookkeeping disagreed, and the
-// bookkeeping is what the next run reads.
+// The failure is nastier than a plain error. The in-app importer, since retired,
+// marked its rows confirmed AFTER the catalog write had already succeeded, so
+// blowing the limit there left 108 spells inserted, none of them marked
+// confirmed, and a 500 that read as though nothing had happened at all. The
+// write and the bookkeeping disagreed, and the bookkeeping was what the next run
+// read.
 export const D1_MAX_BINDS = 100;
 
 // Room for a statement to bind a few values of its own alongside the list -
