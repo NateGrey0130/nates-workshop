@@ -1,23 +1,12 @@
 // /api/marvel-heroes/campaigns/:id/heroes/:heroId - one linked hero.
 //
-//   GET    -> { hero } with its snapshot and sheet: the GM of this campaign or the
-//             hero's owner. This is how a GM reads a player's sheet; heroes.js
-//             stays owner-only.
 //   PATCH  -> GM of this campaign only, while it is open. Body { field: delta } for
 //             health, karma, karma_pool and advancement, and nothing else: any
 //             other key is a 400. Writes the hero's own row (msh_heroes.sheet) and
 //             an msh_hero_events row per field, in ONE batch, each statement
 //             guarded in its own SQL. -> { hero, events }.
 
-import { requireCampaign, json, readJson, parsePlayPatch, playStatements, linkedHero, heroAndEvents, heroView, NUMBER_MAX } from '../../../_lib/campaigns.js';
-
-export async function onRequestGet({ request, env, params }) {
-  const g = await requireCampaign(request, env, params.id);
-  if (g.res) return g.res;
-  const row = await linkedHero(env.DB_MARVEL, g.campaign.id, params.heroId);
-  if (!row || !(g.isGm || row.owner_email === g.email)) return json({ error: 'no such hero in this campaign' }, 404);
-  return json({ hero: heroView(row, { full: true }) });
-}
+import { requireCampaign, json, readJson, parsePlayPatch, playStatements, linkedHero, heroAndEvents,NUMBER_MAX } from '../../../_lib/campaigns.js';
 
 export async function onRequestPatch({ request, env, params }) {
   const g = await requireCampaign(request, env, params.id, { gm: true });

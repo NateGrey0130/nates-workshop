@@ -859,6 +859,11 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
   check('the other campaign\'s GM cannot reach this campaign\'s hero', (await call(R.hero, 'PATCH', { who: 'gm2@x.org', params: { id: p2.id, heroId: 'hero-ann-0001' }, body: { health: -5 } })).status === 404);
   check('a player cannot use it, even on their own hero', (await call(R.hero, 'PATCH', { who: 'ann@x.org', params: hp, body: { health: 5 } })).status === 403);
 
+  // A sheet is read through the campaign (R.one) or by its owner (R.heroes); no
+  // page reads one here.
+  check('the one-hero route answers PATCH and has no GET',
+    R.hero.onRequestGet === undefined && typeof R.hero.onRequestPatch === 'function', Object.keys(R.hero).join());
+
   const hit = await call(R.hero, 'PATCH', { params: hp, body: { health: -10, karma_pool: 7 } });
   const after = JSON.parse(heroRow('hero-ann-0001').sheet);
   check('the GM\'s change lands on the hero\'s own row, starting from the snapshot', hit.status === 200
@@ -951,14 +956,13 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
       campaigns.length === 2 && !/gm_email|@x\.org/.test(JSON.stringify(campaigns))
       && c.is_gm === (who === 'gm@x.org') && c.hero_count === 1 && c.my_heroes.length === (who === 'ann@x.org' ? 1 : 0), JSON.stringify(campaigns));
   }
-  // One linked hero read whole: by the GM and by its owner, and by nobody else.
-  const readHero = async (who, id = 'hero-ann-0001') => call(R.hero, 'GET', { who, params: { id: p1.id, heroId: id } });
-  const [gmHero, annHero, bobHero, notLinked] = [await readHero('gm@x.org'), await readHero('ann@x.org'), await readHero('bob@x.org'), await readHero('gm@x.org', 'hero-bob-0002')];
+  // A linked hero is read whole through the campaign: by the GM and by its owner.
+  // That a non-member gets no sheet is checked above, on outView.
+  const [gmRead, annRead] = [await call(R.one, 'GET', { params: p1 }), await call(R.one, 'GET', { who: 'ann@x.org', params: p1 })];
   check('the GM and the owner each read a linked hero whole: its snapshot and its sheet',
-    [gmHero, annHero].every((r) => r.status === 200 && r.body.hero.id === 'hero-ann-0001' && r.body.hero.snapshot?.health === 80
-      && r.body.hero.sheet?.karma_pool === 7 && r.body.hero.sheet.notes === 'mine'), JSON.stringify([gmHero, annHero]));
-  check('anyone else gets a 404 and no hero, and so does the GM for a hero that is not linked',
-    [bobHero, notLinked].every((r) => r.status === 404 && !('hero' in r.body)), JSON.stringify([bobHero, notLinked]));
+    [gmRead, annRead].every((r) => r.status === 200 && r.body.heroes.length === 1 && r.body.heroes[0].id === 'hero-ann-0001'
+      && r.body.heroes[0].snapshot?.health === 80 && r.body.heroes[0].sheet?.karma_pool === 7 && r.body.heroes[0].sheet.notes === 'mine'),
+    JSON.stringify([gmRead, annRead]));
 
   // The statted NPC's own row: its GM renames, hides and deletes it, and the
   // GM of another campaign, who passes the GM check on their own, cannot.
