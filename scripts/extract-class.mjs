@@ -7,9 +7,9 @@
 //
 // This is the BACKEND half of what `import.html` used to do in the browser,
 // and it exists because the in-app importer never ran once against production:
-// `import_sessions` and `import_staged` are empty, and of 23 `claude_usage`
-// rows not one is an import. Every catalog row this repo has came from a data
-// script.
+// its two staging tables held no rows on the day migration 041 dropped them,
+// and `claude_usage` held no import call. Every catalog row this repo has came
+// from a data script.
 //
 // WHAT THIS DOES DIFFERENTLY, and why each one is deliberate:
 //

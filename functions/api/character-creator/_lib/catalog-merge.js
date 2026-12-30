@@ -336,6 +336,12 @@ export async function findDuplicates(env, catalogKey) {
       // and the query is built from those - so no query changes, and no other
       // catalog declares the field, which makes this inert everywhere else.
       // Read 2026-09-15.
+      //
+      // NOT REACHABLE THROUGH THE ENDPOINT: resolveCatalog refuses a catalog
+      // with no MERGE_REFS entry, and `enchantments` has none. Only a direct
+      // findDuplicates(env, 'enchantments') gets here, as
+      // test/checks/catalog-duplicates.mjs does. The guard is kept for the day
+      // enchantments gains an entry.
       const appliesClash = a.applies_to && b.applies_to
         && String(a.applies_to).toLowerCase() !== String(b.applies_to).toLowerCase();
 

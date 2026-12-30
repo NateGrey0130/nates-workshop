@@ -1,6 +1,6 @@
-// Dice evaluator — canonical module copy of the Phase 2 evaluator that lives
-// inline in index.html's wizard script. Used server-side by the leveling
-// endpoints. Handles "NdM", "NdMxK", "NdM+K", "NdMxK+K" (case/space tolerant).
+// Dice evaluator, shared by the wizard, the sheet and the server endpoints that
+// roll or bound dice. Handles "NdM", "NdMxK", "NdM+K", "NdMxK+K" (case/space
+// tolerant).
 
 export const d = (sides) => 1 + Math.floor(Math.random() * sides);
 

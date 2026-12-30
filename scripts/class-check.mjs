@@ -8,8 +8,8 @@
 //   node scripts/class-check.mjs draft.md --field-sources [--book <slug>] [--offset <n>]
 //   node scripts/class-check.mjs draft.md --emit-script <id> > apps/character-creator/db/add-<id>-class.sql
 //
-// This is the CLI half of what `import/recheck` already does in the browser:
-// parse the markdown through the REAL parser, cross-reference it against the
+// Checks a class draft from the command line: parse the markdown through the
+// REAL parser, cross-reference it against the
 // REAL catalogs, and say what is wrong in one pass. Transcribing a class used
 // to mean writing the whole data script, applying it, reading a SQLite error
 // and guessing — a loop that re-derived the frontmatter contract every time
@@ -196,7 +196,7 @@ for (const [attr, expr] of Object.entries(data?.attribute_dice ?? {})) {
 
 // An O.C.C. that states a pool, a money roll or attribute dice loses ALL of
 // them to any race that states its own. combineClasses is one branch - the key
-// loop in js/parser.js's combineClasses; this cited line numbers until
+// loop in js/combine.js's combineClasses; this cited line numbers until
 // 2026-09-16, which drift, and counted "seven" keys while the loop had eight -
 // so without supersedes_race the race wins every key listed below, every time
 // it has a value of its own. The smoke suite pins this list to the parser's.

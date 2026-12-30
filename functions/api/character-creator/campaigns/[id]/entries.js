@@ -9,9 +9,10 @@
 // So there is no `forViewer` shape here as npcs.js has: a non-GM gets 403 and
 // no row at all.
 //
-// Migration 078. The pictures hang off these pages (entries/:entryId/images)
-// or off nothing at all, which is the handout dropped in ten minutes before a
-// session.
+// Migration 078. The pictures hang off these pages: entries/:entryId/images is
+// the only route that adds one, and it needs the page. The table would allow a
+// picture with no page (`campaign_images.entry_id` is nullable), but no route
+// writes one.
 
 import { json, readJson, requireCampaign, tooLong, TEXT_MAX } from '../../_lib/auth.js';
 import { paging, pagedQuery, pageBody } from '../../_lib/paging.js';
