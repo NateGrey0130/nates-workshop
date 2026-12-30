@@ -9,12 +9,14 @@
 // the one file that consults media_shares to decide whose email to bind.
 //
 // A sibling app made the other choice and it is worth knowing about rather than
-// discovering: functions/api/character-creator/characters/[id].js:2 says "Reads
-// are open to any authenticated friend", and keeps that open read in the same
-// file as its owner-only writes, guarded by a helper with a write flag. That is
-// a live, documented, opposite decision. MediaVault splits instead because its
-// libraries are private by default - a character is shared with a table, a
-// media library is not shared with anyone until a row here says so.
+// discovering: the header of functions/api/character-creator/characters/[id].js
+// says "Reads are open to any authenticated friend - except an NPC, which only
+// its campaign's G.M. can read", and that file keeps the open read beside its
+// writes, which are the owner's or the G.M.'s, guarded by a helper with a write
+// flag. That is a live, documented, opposite decision. MediaVault splits
+// instead because its libraries are private by default - a character is shared
+// with a table, a media library is not shared with anyone until a row here says
+// so.
 //
 // READ-ONLY BY CONSTRUCTION. This file makes exactly one kind of statement, a
 // SELECT, and exports only onRequestGet - so a POST or DELETE to this path is
