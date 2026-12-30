@@ -352,14 +352,19 @@ section('Browser scripts parse');
   // states an export and is loaded without type="module" parses here and
   // fails in the browser.
   const mismatched = [];
+  let tagsRead = 0;
   for (const dir of [appDir, ...siblingAppDirs]) {
     for (const page of readdirSync(dir).filter((f) => f.endsWith('.html'))) {
       for (const m of readFileSync(join(dir, page), 'utf8').matchAll(/<script\b[^>]*\bsrc=["']([^"'?#]+)[^>]*>/g)) {
         const i = scripts.indexOf(m[1].startsWith('/') ? join(appDir, '..', '..', m[1]) : join(dir, m[1]));
-        if (i !== -1 && /\btype=["']module["']/.test(m[0]) !== isModule[i]) mismatched.push(`${page} loads ${m[1]}`);
+        if (i === -1) continue;
+        tagsRead++;
+        if (/\btype=["']module["']/.test(m[0]) !== isModule[i]) mismatched.push(`${page} loads ${m[1]}`);
       }
     }
   }
+  // A floor, not a count: with no tag matched, the check below passes on nothing.
+  check('the pages\' script tags are found', tagsRead >= 20, `only ${tagsRead}`);
   check('and every page loads each one as the kind it states', mismatched.length === 0, mismatched.join(' | '));
   scripts.forEach((path, i) => {
     const name = path.slice(join(appDir, '..').length + 1).replace(/\\/g, '/');
@@ -2324,6 +2329,8 @@ section('Class prompt covers the schema');
     }
   }
   for (const group of ['combat', 'saves']) {
+    // A floor, not a count: with no class read, the check below passes on nothing.
+    check(`the shipped classes' ${group} keys are found`, used[group].size > 5, `only ${used[group].size}`);
     const missing = [...used[group]].filter((k) => hasField[group].includes(k) && !offered[group].includes(k));
     check(`the prompt offers every ${group} key a shipped class states and the sheet shows`,
       missing.length === 0, missing.join(', '));
