@@ -404,8 +404,11 @@ function notableAttacksHtml(r) {
 
 const byId = (id) => SECTIONS.find((s) => s.id === id) || SECTIONS[0];
 
+// The section an address that names none opens on.
+const DEFAULT_TAB = 'spells';
+
 const S = {
-  tab: 'spells',
+  tab: DEFAULT_TAB,
   filter: '',
   system: '',
   book: '',             // a registry slug, NO_BOOK, or '' for every book
@@ -1156,6 +1159,19 @@ function listHtml(sec) {
     </div>`;
 }
 
+// What has focus inside the page, as a way to find it again once the redraw has
+// replaced it: a control by its id, a row head by its key, a fold by its name.
+// null when nothing in there has it, or nothing that can be found again.
+function heldFocus() {
+  const el = document.activeElement;
+  if (!el || !$('app').contains(el)) return null;
+  const { key, fold } = el.dataset;
+  const sel = el.id ? `#${CSS.escape(el.id)}`
+    : key != null ? `.codex-head[data-key="${CSS.escape(key)}"]`
+    : fold != null ? `.codex-fold[data-fold="${CSS.escape(fold)}"]` : null;
+  return sel && { sel, caret: el.id === 'codex-filter' ? [el.selectionStart, el.selectionEnd] : null };
+}
+
 function render() {
   const sec = byId(S.tab);
   // Asked for here, so no way of arriving at a picked book - the menu, the
@@ -1165,15 +1181,20 @@ function render() {
   // it: hand focus to the new selected tab, or an arrow key (or a click) drops
   // the keyboard user at the top of the document.
   const refocus = !!document.activeElement?.closest?.('.codex-tabs');
+  // The same for a menu, the filter, a row head and a fold, each of which goes
+  // back to itself, the filter with its caret where the reader left it. Read off
+  // the page rather than remembered, so a reader who has moved on in the 140 ms
+  // the filter waits is not pulled back to it.
+  const held = refocus ? null : heldFocus();
   $('app').innerHTML = tabsHtml() + `<div class="codex-tabpanel">${listHtml(sec)}</div>`;
   wireCodexTabs();
   if (refocus) document.querySelector('.codex-tabs [aria-selected="true"]')?.focus();
-
-  const box = $('codex-filter');
-  // Same caret restoration Picker.wire() does, and for the same reason: this
-  // page rebuilds by replacing innerHTML, so an input loses focus and drops the
-  // caret to the end mid-keystroke.
-  if (S.filterFocused && box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  if (!held) return;
+  const again = document.querySelector(held.sel);
+  // preventScroll: a redraw can also be a fetch landing, after the reader has
+  // scrolled away from what has focus.
+  again?.focus({ preventScroll: true });
+  if (again && held.caret) again.setSelectionRange(...held.caret);
 }
 
 // THE TABS PATTERN IS js/tabs.js's, not this file's: the tablist role, ids,
@@ -1196,7 +1217,6 @@ function wireCodexTabs() {
 // A tab chosen by click or by arrow key.
 function selectTab(id) {
   S.tab = id;
-  S.filterFocused = false;
   // The filter is per-section: a query that narrowed spells means nothing
   // against vessels, and carrying it across would open a tab on "nothing
   // matches that" with no visible reason.
@@ -1233,7 +1253,6 @@ document.addEventListener('click', (e) => {
   if (fold) {
     const k = fold.dataset.fold;
     if (S.folds.has(k)) S.folds.delete(k); else S.folds.add(k);
-    S.filterFocused = false;
     render();
     return;
   }
@@ -1243,7 +1262,6 @@ document.addEventListener('click', (e) => {
     const key = head.dataset.key;
     const opening = !S.open.has(key);
     if (opening) S.open.add(key); else S.open.delete(key);
-    S.filterFocused = false;
     S.focus = null;
     S.missing = null;
     S.mark = null;
@@ -1266,7 +1284,7 @@ document.addEventListener('click', (e) => {
 let filterTimer = null;
 document.addEventListener('input', (e) => {
   if (e.target.id !== 'codex-filter') return;
-  S.filter = e.target.value; S.filterFocused = true; S.missing = null;
+  S.filter = e.target.value; S.missing = null;
   // The list is rebuilt whole on a render - thousands of entries on the Gear tab - so it
   // waits for a pause in the typing rather than running on every key.
   clearTimeout(filterTimer);
@@ -1275,7 +1293,7 @@ document.addEventListener('input', (e) => {
 
 document.addEventListener('change', (e) => {
   const pick = { 'codex-system': 'system', 'codex-book': 'book', 'codex-group': 'group', 'codex-sort': 'sort' }[e.target.id];
-  if (pick) { S[pick] = e.target.value; S.filterFocused = false; syncQuery(); render(); }
+  if (pick) { S[pick] = e.target.value; syncQuery(); render(); }
 });
 
 // ─── a link to one entry ───
@@ -1344,9 +1362,13 @@ function settleFocus() {
 }
 
 function applyHash() {
-  const { tab, key } = parseHash();
-  if (!SECTIONS.some((s) => s.id === tab)) return;
-  if (tab !== S.tab) { S.filter = ''; S.filterFocused = false; }
+  const named = parseHash();
+  // An address that names no section, the empty one included, is the default
+  // section: Back to it has to show what arriving at it showed.
+  const known = SECTIONS.some((s) => s.id === named.tab);
+  const tab = known ? named.tab : DEFAULT_TAB;
+  const key = known ? named.key : null;
+  if (tab !== S.tab) S.filter = '';
   S.tab = tab;
   S.missing = null;
   S.focus = null;

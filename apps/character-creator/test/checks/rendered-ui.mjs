@@ -153,6 +153,7 @@ const SECTIONS = [
   'The name panel beside every Name box',
   'One tabs helper: roles, ids, roving tabindex and arrow keys',
   'Campaign and codex tabs: the helper, aria-controls to a drawn panel',
+  'The codex keeps focus and the caret across a redraw, and Back shows the default section',
   'The wizard asks in a dialog, not a browser box',
 ];
 
@@ -6665,6 +6666,175 @@ export async function run() {
         new RegExp(`if \\(refocus\\) document\\.querySelector\\('\\.${cls}-tabs \\[aria-selected="true"\\]'\\)\\?\\.focus\\(\\);`).test(render));
       check(`${name}: the strip writes no role or aria-selected of its own`,
         !/role="tab(list)?"|aria-selected="\$\{/.test(js));
+    }
+  }
+
+  // ---------- The codex keeps focus and the caret across a redraw (row B15, 2026-12-30) ----------
+  // render() replaces #app whole, so whatever had focus is gone after it. It
+  // handed focus back to the tab strip alone: a changed menu, an opened row or
+  // fold dropped a keyboard user at the top of the document, the filter's caret
+  // always went to the end, and Back to the address with no section left the
+  // clicked tab showing. codex.js is RUN here, whole, over a page whose
+  // innerHTML does what a browser's does: every element inside is replaced, and
+  // document.activeElement becomes the body. Without that no check here can fail.
+  section('The codex keeps focus and the caret across a redraw, and Back shows the default section');
+  {
+    const { createContext, runInContext } = await import('node:vm');
+    const from = (...p) => readFileSync(join(repoRoot, ...p), 'utf8');
+    const SOURCES = [['apps', 'character-creator', 'js', 'traditions.js'],
+      ['apps', 'character-creator', 'js', 'tabs.js'], ['apps', 'codex', 'name-groups.js'], ['apps', 'codex', 'codex.js']];
+    const escFn = from('shared', 'js', 'ui.js').match(/^function escHtml\([^]*?^}/m)[0];
+    const answers = {
+      'codex?section=spells': { spells: [
+        { name: 'Fireball', level: 4, ppe: 10, source_book: 'Book A' },
+        { name: 'Globe of Daylight', level: 1, ppe: 2, source_book: 'Book A' },
+        { name: 'Air: Cloud of Smoke', level: 1, ppe: 2, tradition: 'warlock' }] },
+      'codex?section=psionics': { psionics: [{ name: 'Mind Block', category: 'Sensitive', isp: 4 }] },
+    };
+
+    const openPage = async () => {
+      const on = { document: {}, window: {} };
+      const listen = (who) => (type, fn) => { (on[who][type] ||= []).push(fn); };
+      const timers = new Map();
+      let tick = 0;
+      const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+      // One selector step: tag, #id, .class, [attr] and [attr="value"], joined.
+      const fits = (el, step) => (step.match(/^[a-z]+|#[\w-]+|\.[\w-]+|\[[^\]]+\]/g) || []).every((p) => {
+        if (p[0] === '.') return (el.attrs.class || '').split(/\s+/).includes(p.slice(1));
+        if (p[0] === '#') return el.attrs.id === p.slice(1);
+        if (p[0] !== '[') return el.tag === p;
+        const [, name, , value] = p.match(/^\[([\w-]+)(="(.*)")?\]$/);
+        return name in el.attrs && (value === undefined || el.attrs[name] === value);
+      });
+      const steps = (sel) => sel.match(/(?:\[[^\]]*\]|[^\s\[])+/g);
+      const matches = (el, sel) => {
+        const want = steps(sel);
+        if (!fits(el, want.pop())) return false;
+        for (let up = el.parent; want.length && up; up = up.parent) if (fits(up, want[want.length - 1])) want.pop();
+        return !want.length;
+      };
+      const element = (tag, attrs, parent) => {
+        const el = {
+          tag, attrs, parent, kids: [], live: true, value: attrs.value ?? '', textContent: '',
+          get id() { return attrs.id || ''; },
+          get dataset() {
+            return Object.fromEntries(Object.entries(attrs).filter(([k]) => k.startsWith('data-')).map(([k, v]) => [k.slice(5), v]));
+          },
+          setAttribute(k, v) { attrs[k] = String(v); },
+          getAttribute: (k) => attrs[k] ?? null,
+          removeAttribute(k) { delete attrs[k]; },
+          addEventListener() {},
+          scrollIntoView() {},
+          closest(sel) { for (let e = el; e; e = e.parent) if (matches(e, sel)) return e; return null; },
+          contains(o) { for (let e = o; e; e = e.parent) if (e === el) return true; return false; },
+          querySelectorAll: (sel) => all().filter((e) => e !== el && el.contains(e) && matches(e, sel)),
+          querySelector: (sel) => el.querySelectorAll(sel)[0] || null,
+          focus() { if (el.live) doc.activeElement = el; },
+          setSelectionRange(a, b) { el.selectionStart = a; el.selectionEnd = b; },
+        };
+        el.selectionStart = el.selectionEnd = el.value.length;
+        return el;
+      };
+      const body = element('body', {}, null);
+      const app = element('div', { id: 'app' }, body);
+      let inside = [];
+      const all = () => [body, app, ...inside];
+      Object.defineProperty(app, 'innerHTML', { set(html) {
+        if (inside.includes(doc.activeElement)) doc.activeElement = body;
+        inside.forEach((e) => { e.live = false; });
+        inside = [];
+        let at = app;
+        for (const [, close, tag, rest] of html.matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*)>/g)) {
+          if (close) { while (at !== app && at.tag !== tag) at = at.parent; if (at !== app) at = at.parent; continue; }
+          const attrs = {};
+          for (const [, k, v] of rest.matchAll(/([\w-]+)(?:="([^"]*)")?/g)) attrs[k] = unesc(v || '');
+          const el = element(tag, attrs, at);
+          inside.push(el);
+          if (tag !== 'input') at = el;
+        }
+      } });
+      const doc = {
+        activeElement: body, body,
+        getElementById: (id) => all().find((e) => e.id === id) || null,
+        querySelector: (sel) => all().find((e) => matches(e, sel)) || null,
+        querySelectorAll: (sel) => all().filter((e) => matches(e, sel)),
+        addEventListener: listen('document'),
+      };
+      const location = { hash: '', search: '', pathname: '/apps/codex/', origin: 'http://x' };
+      const g = {
+        document: doc, location, URLSearchParams, console, navigator: {}, CSS: { escape: (s) => s },
+        history: { replaceState(_s, _t, url) { location.hash = url.includes('#') ? url.slice(url.indexOf('#')) : ''; } },
+        addEventListener: listen('window'),
+        setTimeout: (fn) => { timers.set(++tick, fn); return tick; },
+        clearTimeout: (id) => timers.delete(id),
+        api: async (path) => answers[path] || {},
+      };
+      g.window = g;
+      createContext(g);
+      runInContext(escFn, g);
+      for (const p of SOURCES) runInContext(from(...p), g, { filename: p.join('/') });
+      const settle = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r)); };
+      await settle();
+      return {
+        doc, settle,
+        find: (sel) => doc.querySelector(sel),
+        fire: (type, target) => on.document[type].forEach((fn) => fn({ target })),
+        go: async (hash) => { location.hash = hash; on.window.hashchange.forEach((fn) => fn()); await settle(); },
+        runTimers: () => { const due = [...timers.values()]; timers.clear(); due.forEach((fn) => fn()); },
+        get: (expr) => runInContext(expr, g),
+        held: () => { const e = doc.activeElement; return e.attrs['data-key'] || e.attrs['data-fold'] || e.id || e.tag; },
+      };
+    };
+
+    for (const id of ['codex-system', 'codex-book', 'codex-group', 'codex-sort']) {
+      const p = await openPage();
+      const menu = p.find(`#${id}`);
+      menu.focus();
+      p.fire('change', menu);
+      check(`changing ${id} leaves focus on it`, !menu.live && p.doc.activeElement.id === id, `focus is on: ${p.held()}`);
+    }
+    for (const [what, sel, attr] of [['a row head', '.codex-head[data-key="spells:fireball"]', 'data-key'],
+      ['a tradition fold', 'button.codex-fold', 'data-fold']]) {
+      const p = await openPage();
+      const el = p.find(sel);
+      el.focus();
+      p.fire('click', el);
+      const now = p.doc.activeElement;
+      check(`opening ${what} leaves focus on it, opened`,
+        !el.live && now.attrs[attr] === el.attrs[attr] && now.attrs['aria-expanded'] === 'true', `focus is on: ${p.held()}`);
+    }
+    {
+      const p = await openPage();
+      const type = () => {
+        const box = p.find('#codex-filter');
+        box.value = 'fireb';
+        box.focus();
+        box.setSelectionRange(2, 2);
+        p.fire('input', box);
+        return box;
+      };
+      const old = type();
+      p.runTimers();
+      const box = p.find('#codex-filter');
+      check('typing in the middle of the filter leaves the caret there after the redraw',
+        !old.live && p.doc.activeElement === box && box.value === 'fireb' && box.selectionStart === 2 && box.selectionEnd === 2,
+        `focus is on: ${p.held()}, caret ${box.selectionStart}-${box.selectionEnd}`);
+      type();
+      p.find('#codex-sort').focus();
+      p.runTimers();
+      check('and a reader who has left the filter before it redraws is not pulled back to it',
+        p.doc.activeElement.id === 'codex-sort', `focus is on: ${p.held()}`);
+    }
+    {
+      const p = await openPage();
+      const first = p.get('S.tab');
+      await p.go('#psionics');
+      const there = p.get('S.tab');
+      await p.go('');
+      check('Back to the address with no section shows the default one',
+        there === 'psionics' && p.get('S.tab') === first && p.find('.codex-tabs .tab.on')?.attrs['data-tab'] === first
+          && !!p.find('.codex-head[data-key="spells:fireball"]'), `${first}, then ${there}, then ${p.get('S.tab')}`);
     }
   }
 
