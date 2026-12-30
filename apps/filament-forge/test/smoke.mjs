@@ -540,6 +540,147 @@ section('Saving a preset');
   }
 }
 
+section('Values written into the page');
+
+{
+  // Every template literal in a stretch of source, those inside another's
+  // `${...}` included, as { at, text, holes }. Strings and comments are
+  // skipped; a regex literal is not known, so one holding a quote would throw
+  // the count off, which the second check below would show.
+  const templatesIn = (src) => {
+    const found = [];
+    const template = (start) => {
+      const t = { at: start, text: '', holes: [] };
+      found.push(t);
+      let i = start + 1;
+      while (i < src.length && src[i] !== '`') {
+        if (src[i] === '\\') { t.text += src.slice(i, i + 2); i += 2; }
+        else if (src.startsWith('${', i)) {
+          const end = code(i + 2, true);
+          t.holes.push(src.slice(i + 2, end).trim());
+          i = end + 1;
+        } else t.text += src[i++];
+      }
+      return i + 1;
+    };
+    const code = (from, inHole) => {
+      let depth = 0, i = from;
+      while (i < src.length) {
+        const c = src[i];
+        if (c === '`') { i = template(i); continue; }
+        if (c === "'" || c === '"') {
+          for (i++; i < src.length && src[i] !== c; i++) if (src[i] === '\\') i++;
+        } else if (src.startsWith('//', i)) {
+          while (i < src.length && src[i] !== '\n') i++;
+        } else if (src.startsWith('/*', i)) i = src.indexOf('*/', i) + 1;
+        else if (c === '{') depth++;
+        else if (c === '}' && depth-- === 0 && inHole) return i;
+        i++;
+      }
+      return i;
+    };
+    code(0, false);
+    return found;
+  };
+
+  // escHtml( ... ) around the whole of it, not around its first part.
+  const escaped = (hole) => {
+    if (!hole.startsWith('escHtml(')) return false;
+    let depth = 0;
+    for (let i = 'escHtml'.length; i < hole.length; i++) {
+      if (hole[i] === '(') depth++;
+      if (hole[i] === ')' && --depth === 0) return i === hole.length - 1;
+    }
+    return false;
+  };
+  // Written out in full: a pattern such as `.toLocaleString(` would let a
+  // string through, because a string has that method too.
+  const SAFE = {
+    'idx': 'a forEach index',
+    'customFilaments.length': 'a count',
+    '(file.size / 1024).toFixed(0)': 'a number',
+    'modelData.width.toFixed(1)': 'a number',
+    'modelData.depth.toFixed(1)': 'a number',
+    'modelData.height.toFixed(1)': 'a number',
+    'modelData.triangles.toLocaleString()': 'a number, counted by the parser',
+    "modelData.volumeEst ? modelData.volumeEst.toFixed(1) + ' cm³' : 'N/A'": 'a number or a literal',
+    'rows': 'markup from a template this check reads',
+    'sec.icon': 'a literal in renderSettings',
+    'sec.title': 'a literal in renderSettings',
+    "allNotes.map(n => `<li>${escHtml(n)}</li>`).join('')": 'markup from a template this check reads',
+  };
+  const bare = (src) => templatesIn(src)
+    .filter((t) => /<\/?[a-z]/i.test(t.text) || /innerHTML\s*\+?=\s*$/.test(src.slice(0, t.at)))
+    .flatMap((t) => t.holes)
+    .filter((h) => !escaped(h) && !Object.hasOwn(SAFE, h));
+
+  const unescaped = bare(appSrc);
+  check('every value in a template that becomes markup is escaped, or on the list with its reason',
+    unescaped.length === 0, `${unescaped.length} bare: ${unescaped.join(' | ')}`);
+  const all = templatesIn(appSrc);
+  const assigned = [...appSrc.matchAll(/innerHTML\s*\+?=\s*(?=`)/g)].map((m) => m.index + m[0].length);
+  check('and the reader found every template given to an innerHTML',
+    assigned.length > 0 && assigned.every((at) => all.some((t) => t.at === at)), `${assigned.length} assigned`);
+  const holes = new Set(all.flatMap((t) => t.holes));
+  const unused = Object.keys(SAFE).filter((k) => !holes.has(k));
+  check('and the list holds nothing app.js no longer writes', unused.length === 0, unused.join(' | '));
+  // Anything but one literal on the right would pass the first check unread.
+  const unread = (src) => [...src.matchAll(
+    /(?:innerHTML|outerHTML)\s*\+?=(?!\s*(?:`|'[^'\n]*';))[^\n]*|insertAdjacentHTML[^\n]*/g)].map((m) => m[0]);
+  const other = unread(appSrc);
+  check('and markup is only ever written as one literal', other.length === 0, other.join(' | '));
+  check('a bare variable, a joined string or insertAdjacentHTML would be named',
+    ['x.innerHTML = name;', "x.innerHTML += '<b>' + name;", "x.insertAdjacentHTML('beforeend', name);"]
+      .every((src) => unread(src).length === 1));
+  check('a value escaped only in part, or nested in another, would be named',
+    bare('x.innerHTML = `${escHtml(a) + b}`; y = `<ul>${l.map(n => `<li>${n}</li>`)}</ul>`;').length === 3);
+}
+
+{
+  // The same, by running each renderer with a tag in every value it shows.
+  const TAG = '<img src=x onerror=alert(1)>';
+  const entry = {
+    id: 'h1', timestamp: '2026-08-01T12:00:00.000Z', presetName: TAG,
+    filament: { brand: TAG, name: TAG, material: TAG }, printer: TAG, nozzle: TAG, intent: TAG,
+    settings: {}, rawJSON: '{}',
+  };
+  const custom = { id: 'c1', brand: TAG, name: TAG, material: TAG, min_print_temp: TAG, max_print_temp: TAG };
+  const settings = {
+    temperature: { nozzle: TAG, bed: TAG, [TAG]: 'x' }, layers: { layer_height: TAG }, infill: { density: TAG },
+    bambu_studio_profile: TAG, notes: [TAG], model_specific_notes: [TAG],
+  };
+  const opened = () => {
+    const p = appPage({ answer: () => ({ status: 200, body: {} }) });
+    Object.assign(p.page, { entry, custom, settings });
+    p.page.document.getElementById('printerModel').value = 'bambu-x1c'; // renderSettings reads its specs
+    return p;
+  };
+  // `count` is how many times the tag is shown; a label is title-cased, hence /i.
+  const shows = (label, p, ids, count) => {
+    const markup = ids.flatMap((id) => [p.elements[id].innerHTML, ...p.elements[id].children.map((c) => c.innerHTML)]).join('\n');
+    const asText = (markup.match(/&lt;img/gi) ?? []).length, asTag = (markup.match(/<img/gi) ?? []).length;
+    check(`${label} shows a tag as text`, asTag === 0 && asText === count, `${asTag} as a tag, ${asText} of ${count} as text`);
+  };
+
+  const p = opened();
+  p.run('presets = [entry]; renderPresets()');
+  shows('a preset', p, ['presetsList'], 6);
+  p.run('history = [entry]; renderHistory()');
+  shows('a history entry', p, ['historyList'], 5);
+  p.run('customFilaments = [custom]; renderCustomFilaments()');
+  shows('a custom filament', p, ['customFilamentSelectList', 'customFilamentsList'], 8);
+  p.run('selectedFilament = custom; renderSettings(settings)');
+  shows('a model note', p, ['notesCard'], 2);
+  shows('the bar of chips', p, ['specsBar'], 6);
+  shows('a settings card, key and value', p, ['settingsGrid'], 5);
+
+  // A binary STL of one triangle, all zeros.
+  const stl = new ArrayBuffer(134);
+  new DataView(stl).setUint32(80, 1, true);
+  await p.page.handleFileUpload({ target: { files: [{ name: `${TAG}.stl`, size: 134, arrayBuffer: async () => stl }] } });
+  shows('an uploaded file\'s name', p, ['uploadZone', 'modelInfo'], 2);
+}
+
 // ---------- 5. What the app talks to ----------
 section('What the app talks to');
 
@@ -650,6 +791,7 @@ section('The settings request');
     },
     addToHistory: (...args) => (out.history = { settings: args[4], rawJSON: args[5] }),
   });
+  vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), page); // for escHtml
   vm.runInContext(appSrc.slice(from, to), page);
   await page.generateSettings();
 

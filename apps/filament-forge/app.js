@@ -238,7 +238,7 @@ async function handleFileUpload(event) {
   const info = document.getElementById('modelInfo');
 
   zone.classList.add('has-file');
-  zone.innerHTML = `<div class="upload-icon">✅</div><div class="upload-text">${file.name}</div><div class="upload-hint">${(file.size / 1024).toFixed(0)} KB — click to change</div>`;
+  zone.innerHTML = `<div class="upload-icon">✅</div><div class="upload-text">${escHtml(file.name)}</div><div class="upload-hint">${(file.size / 1024).toFixed(0)} KB — click to change</div>`;
 
   try {
     if (file.name.toLowerCase().endsWith('.3mf')) {
@@ -250,7 +250,7 @@ async function handleFileUpload(event) {
     if (modelData) {
       info.classList.add('active');
       info.innerHTML = `
-        <strong>${modelData.filename}</strong><br>
+        <strong>${escHtml(modelData.filename)}</strong><br>
         Dimensions: ${modelData.width.toFixed(1)} × ${modelData.depth.toFixed(1)} × ${modelData.height.toFixed(1)} mm<br>
         Triangles: ${modelData.triangles.toLocaleString()}<br>
         Volume est: ~${modelData.volumeEst ? modelData.volumeEst.toFixed(1) + ' cm³' : 'N/A'}
@@ -694,7 +694,7 @@ function renderSettings(s) {
     { label: 'Profile', val: s.bambu_studio_profile || 'Generic' },
   ];
   chips.forEach(c => {
-    specsBar.innerHTML += `<div class="spec-chip"><span class="spec-label">${c.label}</span><span class="spec-val">${c.val}</span></div>`;
+    specsBar.innerHTML += `<div class="spec-chip"><span class="spec-label">${escHtml(c.label)}</span><span class="spec-val">${escHtml(c.val)}</span></div>`;
   });
 
   // Settings grid
@@ -719,7 +719,7 @@ function renderSettings(s) {
     let rows = '';
     Object.entries(sec.data).forEach(([key, val]) => {
       const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-      rows += `<div class="setting-row"><span class="setting-label">${label}</span><span class="setting-value">${val}</span></div>`;
+      rows += `<div class="setting-row"><span class="setting-label">${escHtml(label)}</span><span class="setting-value">${escHtml(val)}</span></div>`;
     });
     card.innerHTML = `<div class="setting-card-header"><span class="setting-card-icon">${sec.icon}</span>${sec.title}</div>${rows}`;
     grid.appendChild(card);
@@ -730,7 +730,7 @@ function renderSettings(s) {
   const allNotes = [...(s.notes || []), ...(s.model_specific_notes || [])];
   if (allNotes.length > 0) {
     notesCard.style.display = 'block';
-    notesCard.innerHTML = `<h3>💡 Notes & Tips</h3><ul>${allNotes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+    notesCard.innerHTML = `<h3>💡 Notes & Tips</h3><ul>${allNotes.map(n => `<li>${escHtml(n)}</li>`).join('')}</ul>`;
   } else {
     notesCard.style.display = 'none';
   }
@@ -824,8 +824,8 @@ function renderHistory() {
     const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     item.innerHTML = `
       <div class="hi-info" onclick="loadHistoryEntry(${idx})">
-        <div class="hi-title">${entry.filament.brand} ${entry.filament.name}</div>
-        <div class="hi-meta">${entry.printer} · ${entry.nozzle}mm · ${entry.intent} · ${timeStr}</div>
+        <div class="hi-title">${escHtml(entry.filament.brand)} ${escHtml(entry.filament.name)}</div>
+        <div class="hi-meta">${escHtml(entry.printer)} · ${escHtml(entry.nozzle)}mm · ${escHtml(entry.intent)} · ${escHtml(timeStr)}</div>
       </div>
       <div class="hi-actions">
         <button class="hi-action-btn" onclick="loadHistoryEntry(${idx})">Load</button>
@@ -849,8 +849,8 @@ function renderPresets() {
     item.className = 'history-item';
     item.innerHTML = `
       <div class="hi-info" onclick="loadPreset(${idx})">
-        <div class="hi-title">${entry.presetName}<span class="saved-badge">preset</span></div>
-        <div class="hi-meta">${entry.filament.brand} ${entry.filament.name} · ${entry.printer} · ${entry.nozzle}mm · ${entry.intent}</div>
+        <div class="hi-title">${escHtml(entry.presetName)}<span class="saved-badge">preset</span></div>
+        <div class="hi-meta">${escHtml(entry.filament.brand)} ${escHtml(entry.filament.name)} · ${escHtml(entry.printer)} · ${escHtml(entry.nozzle)}mm · ${escHtml(entry.intent)}</div>
       </div>
       <div class="hi-actions">
         <button class="hi-action-btn" onclick="loadPreset(${idx})">Load</button>
@@ -988,8 +988,8 @@ function renderCustomFilaments() {
     if (f.min_bed_temp && f.max_bed_temp) temps.push(`${f.min_bed_temp}–${f.max_bed_temp}°C bed`);
     item.innerHTML = `
       <div class="hi-info" onclick="useCustomFilament(${idx})">
-        <div class="hi-title">${f.brand} ${f.name} <span class="material-tag ${['PLA','PETG','ABS','TPU'].includes(f.material) ? f.material : 'other'}" style="font-size:9px;vertical-align:middle">${f.material}</span></div>
-        <div class="hi-meta">${temps.join(' · ') || 'no temp data'}</div>
+        <div class="hi-title">${escHtml(f.brand)} ${escHtml(f.name)} <span class="material-tag ${escHtml(['PLA','PETG','ABS','TPU'].includes(f.material) ? f.material : 'other')}" style="font-size:9px;vertical-align:middle">${escHtml(f.material)}</span></div>
+        <div class="hi-meta">${escHtml(temps.join(' · ') || 'no temp data')}</div>
       </div>
       <div class="hi-actions">
         <button class="hi-action-btn" onclick="useCustomFilament(${idx})">Use</button>
@@ -1008,8 +1008,8 @@ function renderCustomFilaments() {
       chip.className = 'custom-fil-item';
       chip.innerHTML = `
         <div>
-          <span class="cfi-name">${f.brand} ${f.name}</span>
-          <span class="cfi-mat">${f.material}</span>
+          <span class="cfi-name">${escHtml(f.brand)} ${escHtml(f.name)}</span>
+          <span class="cfi-mat">${escHtml(f.material)}</span>
         </div>
         <button class="custom-fil-delete" onclick="deleteCustomFilament(${idx})">✕</button>
       `;
