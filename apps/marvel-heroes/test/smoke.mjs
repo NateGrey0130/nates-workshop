@@ -4704,6 +4704,81 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
   }
 }
 
+section('api() throws like the creator\'s, over the shared fetch helper, and every caller catches it');
+
+{
+  // The helper is a classic script that sets one global, as a page loads it.
+  (0, eval)(readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8'));
+  const { api, errorOf } = await import('../js/api.js');
+  const realFetch = globalThis.fetch;
+  const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  // What a call does when the server answers so: { value } or { err }.
+  const run = async (answer, ...args) => {
+    const seen = [];
+    globalThis.fetch = async (url, init) => { seen.push({ url, init }); return answer(); };
+    try { return { value: await api(...args), seen }; } catch (err) { return { err, seen }; } finally { globalThis.fetch = realFetch; }
+  };
+  const told = (r) => (r.err ? 'threw ' + r.err.message : 'resolved ' + JSON.stringify(r.value));
+
+  const refused = await run(() => json(409, { error: 'already in an open campaign' }), 'campaigns');
+  check('a 409 rejects, with its status and the whole body as detail',
+    refused.err?.status === 409 && refused.err.detail?.error === 'already in an open campaign', told(refused));
+  const page = await run(() => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }), 'campaigns');
+  check('a page where data was expected rejects with notData', page.err?.notData === true && page.err.status === undefined, told(page));
+  const good = await run(() => json(200, { campaigns: [] }), 'campaigns');
+  check('a success resolves to the body itself', isDeepStrictEqual(good.value, { campaigns: [] }), told(good));
+  const sent = await run(() => json(200, {}), 'transfer', { method: 'POST', body: { hero_id: 'h' } });
+  check('a body is still sent as JSON to this app\'s API',
+    sent.seen.length === 1 && sent.seen[0].url === '/api/marvel-heroes/transfer' && sent.seen[0].init.method === 'POST'
+      && sent.seen[0].init.body === '{"hero_id":"h"}' && sent.seen[0].init.headers['Content-Type'] === 'application/json',
+    JSON.stringify(sent.seen));
+
+  const bare = await run(() => json(500, {}), 'campaigns');
+  const down = await run(() => { throw new TypeError('Failed to fetch'); }, 'campaigns');
+  const says = [refused, bare, down, page].map((r) => { try { return errorOf(r.err); } catch (e) { return 'errorOf threw ' + e.message; } });
+  check('errorOf says the server\'s own refusal, else the status, else that the server was not reached, else the helper\'s sentence',
+    says[0] === 'already in an open campaign' && says[1] === 'The server answered 500'
+      && says[2] === 'Could not reach the server: Failed to fetch' && /^The server sent a page instead of data\./.test(says[3]),
+    says.join(' | '));
+
+  // The callers. Comments are stripped, then every api( call must sit inside a
+  // try block or be a send: closure, whose promise js/transfer.js awaits in one.
+  const callers = ['campaign/campaign.js', 'gm/gm.js', 'js/transfer.js', 'app.js'];
+  const code = Object.fromEntries(callers.map((f) => [f, readFileSync(join(appDir, f), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
+  const inTry = (text, at) => {
+    const stack = [];
+    for (let i = 0; i < at; i++) {
+      if (text[i] === '{') stack.push(/\btry\s*$/.test(text.slice(Math.max(0, i - 8), i)));
+      else if (text[i] === '}') stack.pop();
+    }
+    return stack.includes(true);
+  };
+  const sites = callers.flatMap((f) => [...code[f].matchAll(/(?<![\w.$])api\(/g)].map((m) => ({
+    f, line: code[f].slice(m.index).split('\n')[0], send: /send: \(to\) => $/.test(code[f].slice(0, m.index)), caught: inTry(code[f], m.index) })));
+  const loose = sites.filter((x) => !x.send && !x.caught);
+  check('every api( call in the four calling files is caught: 22 in a try, 2 as a transfer\'s send',
+    sites.length === 24 && sites.filter((x) => x.send).length === 2 && loose.length === 0,
+    sites.length + ' calls; not caught: ' + loose.map((x) => x.f + ' ' + x.line).join(' | '));
+  const sendAt = code['js/transfer.js'].indexOf('await send(');
+  check('the transfer dialog awaits send in a try', sendAt > 0 && inTry(code['js/transfer.js'], sendAt));
+  // app.js still reads { ok, data } off heroesApi, so only its transfer handler is read here.
+  const oldShape = [...callers.slice(0, 3).map((f) => [f, code[f]]),
+    ['app.js', code['app.js'].split("$('#sheet-transfer')")[1]?.split('\n  });')[0] || 'r.ok']]
+    .flatMap(([f, t]) => (t.match(/\b(?:r|d|list)\.(?:ok|data)\b|\berrorOf\((?:r|d|list)\)/g) || []).map((x) => f + ' ' + x));
+  check('and none reads the old { ok, status, data } answer', oldShape.length === 0, oldShape.join(', '));
+
+  const wants = pages.map((f) => [rel(f), [...readFileSync(f, 'utf8').matchAll(/<script\b[^>]*src="([^"]+)"/g)].map((m) => m[1])])
+    .filter(([f, srcs]) => srcs.includes('/shared/js/campaign/core.js')
+      || srcs.some((x) => callers.includes(rel(join(repoRoot, dirname(f), x)).replace('apps/marvel-heroes/', ''))));
+  const late = wants.filter(([, srcs]) => {
+    const at = srcs.indexOf('/shared/js/fetch-json.js');
+    return at < 0 || srcs.some((x, i) => i < at && (x === '/shared/js/campaign/core.js' || !x.startsWith('/')));
+  });
+  check('the four pages that call the API load the helper before core.js and their own module',
+    wants.length === 4 && late.length === 0, wants.length + ' pages; without it: ' + late.map(([f]) => f).join(', '));
+}
+
 section('The shared campaign views are loaded in order, reach only this app\'s API, and are styled here');
 
 {
@@ -4716,9 +4791,9 @@ section('The shared campaign views are loaded in order, reach only this app\'s A
     check(`${page} loads core.js, then ${mods.join(', ')}, before its own module`,
       at('core') >= 0 && mods.every((m) => at(m) > at('core')) && srcs.findIndex((s) => !s.startsWith('/shared/')) > Math.max(...mods.map(at)),
       srcs.join(' '));
-    // The other shared scripts allowed are the site-wide error reporter and the escapers.
+    // The other shared scripts allowed are the site-wide error reporter, the escapers and the fetch helper.
     check(`${page} loads no other app's script`, srcs.every((s) => s.startsWith('/shared/js/campaign/')
-      || s === '/shared/js/client-errors.js' || s === '/shared/js/ui.js' || !s.startsWith('/')), srcs.join(' '));
+      || ['/shared/js/client-errors.js', '/shared/js/ui.js', '/shared/js/fetch-json.js'].includes(s) || !s.startsWith('/')), srcs.join(' '));
   }
   const pageScripts = ['campaign/campaign.js', 'gm/gm.js', 'gm/present.js'].map((f) => readFileSync(join(appDir, f), 'utf8'));
   // GM tools is where a Marvel GM runs a session, so The Table's panel is drawn

@@ -80,17 +80,18 @@ function drawRoster() {
 }
 
 async function change(heroId, field, delta) {
-  const r = await api(`campaigns/${G.id}/heroes/${encodeURIComponent(heroId)}`, { method: 'PATCH', body: { [field]: delta } });
-  if (!r.ok) { status(errorOf(r)); return; }
+  let hero;
+  try {
+    ({ hero } = await api(`campaigns/${G.id}/heroes/${encodeURIComponent(heroId)}`, { method: 'PATCH', body: { [field]: delta } }));
+  } catch (err) { status(errorOf(err)); return; }
   const i = G.detail.heroes.findIndex((h) => h.id === heroId);
-  if (i >= 0) G.detail.heroes[i] = { ...G.detail.heroes[i], ...r.data.hero };
+  if (i >= 0) G.detail.heroes[i] = { ...G.detail.heroes[i], ...hero };
   drawRoster();
   await loadLog();
 }
 
 async function loadLog() {
-  const r = await api(`campaigns/${G.id}/events`);
-  G.events = r.ok ? r.data.events : [];
+  try { G.events = (await api(`campaigns/${G.id}/events`)).events; } catch { G.events = []; }
   const label = Object.fromEntries([...FIELDS, ['advancement', 'Advancement']]);
   $('#gm-log').innerHTML = G.events.length ? G.events.map((e) => `<li class="log-row${e.undone_by ? ' undone' : ''}">
       <span><strong>${esc(e.hero_name)}</strong> ${esc(label[e.field] || e.field)} ${e.delta > 0 ? '+' : ''}${e.delta}
@@ -100,10 +101,10 @@ async function loadLog() {
 }
 
 async function undo(id) {
-  const r = await api(`campaigns/${G.id}/events`, { method: 'POST', body: { undo: id } });
-  if (!r.ok) { status(errorOf(r)); return; }
-  const i = G.detail.heroes.findIndex((h) => h.id === r.data.hero?.id);
-  if (i >= 0) G.detail.heroes[i] = { ...G.detail.heroes[i], ...r.data.hero };
+  let hero;
+  try { ({ hero } = await api(`campaigns/${G.id}/events`, { method: 'POST', body: { undo: id } })); } catch (err) { status(errorOf(err)); return; }
+  const i = G.detail.heroes.findIndex((h) => h.id === hero?.id);
+  if (i >= 0) G.detail.heroes[i] = { ...G.detail.heroes[i], ...hero };
   drawRoster();
   await loadLog();
   status('Undone.');
@@ -230,15 +231,16 @@ function wireInit() {
 // local list is set aside (not deleted) and this panel points at the table.
 // A deployment without the room answers 503 here, and the local list stays.
 async function tableInit(campaignId) {
-  const r = await api(`table/status?campaign_id=${campaignId}`);
-  const live = r.ok && r.data.open && r.data.room === 'open';
+  let table = {};
+  try { table = await api(`table/status?campaign_id=${campaignId}`); } catch { /* no table to follow */ }
+  const live = table.open && table.room === 'open';
   $('#init-local').hidden = live;
   $('#init-table').hidden = !live;
-  $('#gm-room-link').href = live ? `/apps/table/?code=${encodeURIComponent(r.data.code)}&as=display` : `room.html?c=${campaignId}`;
+  $('#gm-room-link').href = live ? `/apps/table/?code=${encodeURIComponent(table.code)}&as=display` : `room.html?c=${campaignId}`;
   if (!live) return;
-  const code = esc(r.data.code);
+  const code = esc(table.code);
   $('#init-table').innerHTML = `The table is open (code <strong>${code}</strong>), so initiative runs there, where every phone and the TV follow it.
-    <a href="/apps/table/?code=${encodeURIComponent(r.data.code)}">Run it from the table</a>.`;
+    <a href="/apps/table/?code=${encodeURIComponent(table.code)}">Run it from the table</a>.`;
 }
 
 // ---------------------------------------------------------------- NPCs
@@ -246,8 +248,7 @@ async function tableInit(campaignId) {
 // NPC sheets the GM has rolled for this campaign (msh_npc_sheets): listed under
 // the roller with show/hide, and offered to the initiative list.
 async function loadNpcs() {
-  const r = await api(`campaigns/${G.id}/npc-sheets`);
-  G.npcs = r.ok ? r.data.npcs : [];
+  try { G.npcs = (await api(`campaigns/${G.id}/npc-sheets`)).npcs; } catch { G.npcs = []; }
   $('#init-npc').hidden = !G.npcs.length;
   $('#init-npc-pick').innerHTML = G.npcs.map((n) => `<option value="${n.id}">${esc(n.name)}</option>`).join('');
   $('#npc-list').innerHTML = G.npcs.map((n) => `<li class="log-row">
@@ -288,10 +289,10 @@ function initNpcForm(data) {
     btn.disabled = true;
     try {
       $('#npc-status').textContent = 'Rolling...';
-      const r = await api(`campaigns/${G.id}/npcs/generate`, { method: 'POST', body });
-      $('#npc-status').textContent = r.ok ? `${r.data.npc.name} rolled${r.data.dossier_id ? ' and added to People' : ''}.` : errorOf(r);
-      if (!r.ok) return;
-      showNpc({ ...r.data.npc, sheet: {} });
+      let made;
+      try { made = await api(`campaigns/${G.id}/npcs/generate`, { method: 'POST', body }); } catch (err) { $('#npc-status').textContent = errorOf(err); return; }
+      $('#npc-status').textContent = `${made.npc.name} rolled${made.dossier_id ? ' and added to People' : ''}.`;
+      showNpc({ ...made.npc, sheet: {} });
       await loadNpcs();
     } finally {
       npcBusy = false;
@@ -306,13 +307,14 @@ function initNpcForm(data) {
     const give = e.target.closest('[data-npc-give]');
     if (give) {
       const n = G.npcs.find((x) => String(x.id) === give.dataset.npcGive);
-      const r = await transferDialog({ name: n.name,
+      const moved = await transferDialog({ name: n.name,
         send: (to) => api(`campaigns/${G.id}/npc-sheets/transfer`, { method: 'POST', body: { npc_id: n.id, to_email: to } }) });
-      if (!r) return;
+      if (!moved) return;
       $('#npc-sheet').hidden = true;
-      $('#npc-status').textContent = `Moved ${n.name} to ${r.data.to_email}, as a hero in this campaign.`;
-      const d = await api(`campaigns/${G.id}`);
-      if (d.ok) { G.detail = d.data; drawRoster(); }
+      $('#npc-status').textContent = `Moved ${n.name} to ${moved.to_email}, as a hero in this campaign.`;
+      let detail = null;
+      try { detail = await api(`campaigns/${G.id}`); } catch { /* the roster keeps what it shows */ }
+      if (detail) { G.detail = detail; drawRoster(); }
       await loadNpcs();
       return;
     }
@@ -321,10 +323,11 @@ function initNpcForm(data) {
     if (!hide && !drop) return;
     const id = (hide || drop).dataset.npcHide || (hide || drop).dataset.npcDrop;
     if (drop && !confirm('Delete this NPC? A People page for it stays, without the stats.')) return;
-    const r = hide
-      ? await api(`campaigns/${G.id}/npc-sheets?id=${id}`, { method: 'PATCH', body: { hidden: hide.dataset.hidden !== '1' } })
-      : await api(`campaigns/${G.id}/npc-sheets?id=${id}`, { method: 'DELETE' });
-    $('#npc-status').textContent = r.ok ? '' : errorOf(r);
+    try {
+      if (hide) await api(`campaigns/${G.id}/npc-sheets?id=${id}`, { method: 'PATCH', body: { hidden: hide.dataset.hidden !== '1' } });
+      else await api(`campaigns/${G.id}/npc-sheets?id=${id}`, { method: 'DELETE' });
+      $('#npc-status').textContent = '';
+    } catch (err) { $('#npc-status').textContent = errorOf(err); }
     await loadNpcs();
   });
 }
@@ -355,10 +358,10 @@ function initBookForm() {
     if (c.block !== null) body.block = c.block;
     if (String(f.get('name') || '').trim()) body.name = f.get('name');
     $('#book-status').textContent = 'Adding...';
-    const r = await api(`campaigns/${G.id}/npcs/from-book`, { method: 'POST', body });
-    $('#book-status').textContent = r.ok ? `${r.data.npc.name} added${r.data.dossier_id ? ' and put in People' : ''}.` : errorOf(r);
-    if (!r.ok) return;
-    showNpc({ ...r.data.npc, sheet: {} });
+    let made;
+    try { made = await api(`campaigns/${G.id}/npcs/from-book`, { method: 'POST', body }); } catch (err) { $('#book-status').textContent = errorOf(err); return; }
+    $('#book-status').textContent = `${made.npc.name} added${made.dossier_id ? ' and put in People' : ''}.`;
+    showNpc({ ...made.npc, sheet: {} });
     await loadNpcs();
   });
 }
@@ -424,12 +427,13 @@ async function open(id) {
   u.searchParams.set('c', id);
   history.replaceState(null, '', u);
   $('#gm-room-link').href = `room.html?c=${id}`;
-  const r = await api(`campaigns/${id}`);
-  if (!r.ok || !r.data.is_gm) { $('#gm-body').hidden = true; status(r.ok ? 'Only the GM of a campaign can open its GM tools.' : errorOf(r)); return; }
-  G.detail = r.data;
+  let detail;
+  try { detail = await api(`campaigns/${id}`); } catch (err) { $('#gm-body').hidden = true; status(errorOf(err)); return; }
+  if (!detail.is_gm) { $('#gm-body').hidden = true; status('Only the GM of a campaign can open its GM tools.'); return; }
+  G.detail = detail;
   $('#gm-body').hidden = false;
-  status(r.data.campaign.open ? '' : 'This campaign is closed: reopen it on the Campaigns page to change anyone.');
-  $('#gm-notes-text').value = r.data.campaign.gm_notes || '';
+  status(detail.campaign.open ? '' : 'This campaign is closed: reopen it on the Campaigns page to change anyone.');
+  $('#gm-notes-text').value = detail.campaign.gm_notes || '';
   drawRoster();
   loadInit();
   drawInit();
@@ -452,8 +456,10 @@ function wire() {
   });
   $('#gm-notes').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = await api(`campaigns/${G.id}`, { method: 'PATCH', body: { gm_notes: $('#gm-notes-text').value } });
-    $('#gm-notes-status').textContent = r.ok ? 'Saved.' : errorOf(r);
+    try {
+      await api(`campaigns/${G.id}`, { method: 'PATCH', body: { gm_notes: $('#gm-notes-text').value } });
+      $('#gm-notes-status').textContent = 'Saved.';
+    } catch (err) { $('#gm-notes-status').textContent = errorOf(err); }
   });
   wireInit();
 }
@@ -466,9 +472,7 @@ try {
   initBookForm();
 } catch (e) { fail(`The app's tables did not load: ${e.message}`); }
 wire();
-const list = await api('campaigns');
-if (!list.ok) fail(errorOf(list));
-G.campaigns = (list.data.campaigns || []).filter((c) => c.is_gm);
+try { G.campaigns = (await api('campaigns')).campaigns.filter((c) => c.is_gm); } catch (err) { fail(errorOf(err)); }
 $('#gm-none').hidden = G.campaigns.length > 0;
 $('#gm-campaign').innerHTML = G.campaigns.map((c) => `<option value="${c.id}">${esc(c.name)}${c.open ? '' : ' (closed)'}</option>`).join('');
 const want = Number(new URLSearchParams(location.search).get('c'));
