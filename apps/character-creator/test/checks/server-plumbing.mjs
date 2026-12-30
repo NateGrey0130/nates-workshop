@@ -324,10 +324,9 @@ section('Access JWT verification');
   // attached, which made "what did this book cost" unanswerable while the
   // table to answer it had existed since migration 038.
   //
-  // Pinned by counting callAnthropic against recordUsage across functions/,
-  // rather than by naming today's files: a new endpoint that calls the model
-  // and forgets to meter it is exactly the regression this is for, and a list
-  // of filenames would not see it.
+  // Two checks over one sweep of functions/. Every file the sweep finds must
+  // call recordUsage, named below or not: a new endpoint that calls the model
+  // and forgets to meter it is what a list of filenames alone would not see.
   const claudeCalls = [];
   const walkFns = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -336,19 +335,26 @@ section('Access JWT verification');
       if (!e.name.endsWith('.js')) continue;
       const src = readFileSync(full, 'utf8');
       if (/\bawait callAnthropic\(/.test(src)) {
-        claudeCalls.push({ file: full.slice(fnDir.length + 1), metered: /\brecordUsage\(/.test(src) });
+        // Forward slashes, so the names below match on Windows and on CI.
+        claudeCalls.push({ file: full.slice(fnDir.length + 1).replaceAll('\\', '/'),
+          metered: /\brecordUsage\(/.test(src) });
       }
     }
   };
   walkFns(fnDir);
-  // The floor was five while the importer contributed its own routes. Those
-  // are gone and extraction runs from scripts/ now, so functions/ holds three
-  // callers: the proxy, campaign-ask and the NPC sweep. The floor is a guard
-  // against the sweep silently matching NOTHING, not a target - if it ever
-  // reads zero the check has stopped checking.
+  // The callers the sweep must find, by name. A call reshaped so the pattern
+  // above misses it leaves the sweep, and its metering is then unchecked; a
+  // count of callers passes on that as long as enough others remain. The list
+  // is a floor: a new caller need not be added here to be swept. A caller that
+  // is deleted or moved is taken off it or renamed on purpose.
+  for (const file of ['claude.js', 'character-creator/campaigns/[id]/ask.js',
+    'character-creator/campaigns/[id]/npcs/sweep.js', 'marvel-heroes/campaigns/[id]/ask.js']) {
+    check(`the metering sweep finds the Claude call in functions/api/${file}`,
+      claudeCalls.some((c) => c.file === file), `found: ${claudeCalls.map((c) => c.file).join(', ')}`);
+  }
   check('every file in functions/ that calls the model also meters it',
-    claudeCalls.length >= 3 && claudeCalls.every((c) => c.metered),
-    claudeCalls.filter((c) => !c.metered).map((c) => c.file).join(', ') || `${claudeCalls.length} found`);
+    claudeCalls.every((c) => c.metered),
+    claudeCalls.filter((c) => !c.metered).map((c) => c.file).join(', '));
 
   // The labels are the whole point of the table - an endpoint column full of
   // `import` tells you nothing about what the tokens went to.
