@@ -15,7 +15,9 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { CATALOGS, coerceField } from '../../js/catalog-fields.js';
+import { GAME_SYSTEMS } from '../../js/class-keys.js';
 import { appDir, repoRoot, appPath, check, section, wantSection } from '../harness.mjs';
+import { runSystemStep, systemCards } from './rendered-ui.mjs';
 
 const SECTIONS = ['Catalog field config', 'The row form takes its widths from the field type'];
 
@@ -413,6 +415,10 @@ for (const cat of ['spells', 'psionics', 'enchantments', 'superAbilities']) {
   check('both SYSTEM_LABEL maps were found', !!appKeys && !!codexKeys);
   check('app.js and codex.js name the same systems',
     JSON.stringify(appKeys) === JSON.stringify(codexKeys), `${appKeys} vs ${codexKeys}`);
+  const games = JSON.stringify([...GAME_SYSTEMS].sort());
+  check('and both name exactly the games in GAME_SYSTEMS',
+    JSON.stringify(appKeys) === games && JSON.stringify(codexKeys) === games,
+    `app.js [${appKeys}], codex.js [${codexKeys}], GAME_SYSTEMS ${games}`);
   check('and nightbane is one of them', (appKeys || []).includes('nightbane'));
   check('and heroes-unlimited is too', (appKeys || []).includes('heroes-unlimited'));
 }
@@ -424,28 +430,22 @@ for (const cat of ['spells', 'psionics', 'enchantments', 'superAbilities']) {
 // half the old one-directional form could not see. Migrations 058-060 moved
 // both from two values to four, and this check is what caught the picker.
 {
-  const appSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
-  // BOUNDED BY THE NEXT FUNCTION, not by a character count. This read
-  // `+ 900` and that fitted two buttons; the fourth fell outside the window and
-  // the check reported a system the picker does offer as missing. A fixed
-  // length is the wrong bound for the one function this check expects to grow.
-  const pickerStart = appSrc.indexOf('function renderSystem()');
-  const pickerEnd = appSrc.indexOf('\nfunction ', pickerStart + 1);
-  const picker = appSrc.slice(pickerStart, pickerEnd > 0 ? pickerEnd : undefined);
+  // RUN, not read: the picker writes its cards from the list, so its source
+  // names no game in a pickSystem('...') call for a regex to find.
   // DERIVED from the endpoint rather than naming systems, so it cannot rot as
   // systems are added. It named `nightbane` when written and needed a second
   // clause one day later for `heroes-unlimited` - two systems, two edits to a
   // check whose whole job is to notice a third. Comparing the two lists needs
   // no edit at all, and it also catches the endpoint being widened without the
   // picker, which the old form could not see.
-  const offered = [...picker.matchAll(/pickSystem\('([a-z-]+)'\)/g)].map((m) => m[1]).sort();
+  const offered = systemCards(runSystemStep(GAME_SYSTEMS, undefined)).map((c) => c.id).sort();
   const campaignsApi = readFileSync(join(appDir, '..', '..', 'functions', 'api',
     'character-creator', 'campaigns.js'), 'utf8');
   // The endpoint's allowlist is GAME_SYSTEMS in js/class-keys.js since
   // 2026-10-10, so the list is read from the module and the endpoint is held to
   // asking it, where this used to read a literal out of the endpoint's source.
   const gate = /!GAME_SYSTEMS\.includes\(body\.system\)/.test(campaignsApi);
-  const allowed = gate ? [...(await import('../../js/class-keys.js')).GAME_SYSTEMS].sort() : [];
+  const allowed = gate ? [...GAME_SYSTEMS].sort() : [];
   check('the campaigns endpoint has a readable system allowlist', allowed.length > 0);
   check('renderSystem() offers exactly the systems a campaign can be created in',
     offered.length > 0 && JSON.stringify(offered) === JSON.stringify(allowed),

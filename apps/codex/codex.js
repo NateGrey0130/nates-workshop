@@ -1404,8 +1404,7 @@ window.addEventListener('hashchange', applyHash);
   const p = new URLSearchParams(location.search);
   S.filter = p.get('q') || '';
   const sys = p.get('system') || '';
-  S.system = ['rifts', 'palladium-fantasy', 'nightbane', 'heroes-unlimited',
-    'dead-reign', 'splicers', 'beyond-the-supernatural', 'ninjas-and-superspies'].includes(sys) ? sys : '';
+  S.system = Object.keys(SYSTEM_LABEL).includes(sys) ? sys : '';
   const book = p.get('book') || '';
   S.book = /^[a-z0-9-]+$/.test(book) ? book : '';
   S.group = p.get('group') || '';
