@@ -2,8 +2,8 @@
 // share. The picker is filled only from GET /api/marvel-heroes/transfer - the
 // Access allowlist's mirror, minus the caller - so there is no free-text box to
 // type an address nobody can sign in with. `send(email)` makes the move and
-// answers as api() does; the promise resolves with that answer on success and
-// null when the dialog is dismissed.
+// answers or throws as api() does; the promise resolves with that answer on
+// success and null when the dialog is dismissed. A refusal stays in the dialog.
 
 import { api, errorOf } from './api.js';
 import { esc } from './sheet.js';
@@ -47,18 +47,19 @@ export function transferDialog({ name, send }) {
       if (!pick.value) return;
       ok.disabled = true;
       say('Moving...');
-      const r = await send(pick.value);
-      if (!r.ok) { say(errorOf(r)); ok.disabled = false; return; }
-      finish(r);
+      let moved;
+      try { moved = await send(pick.value); } catch (err) { say(errorOf(err)); ok.disabled = false; return; }
+      finish(moved);
     });
     dlg.showModal();
-    api('transfer').then((r) => {
-      const list = r.ok ? r.data.candidates : [];
-      if (!r.ok) { say(errorOf(r)); pick.innerHTML = '<option value="">Nobody</option>'; return; }
+    const fillPicker = async () => {
+      let list;
+      try { list = (await api('transfer')).candidates; } catch (err) { say(errorOf(err)); pick.innerHTML = '<option value="">Nobody</option>'; return; }
       if (!list.length) { say('There is nobody to hand it to: the list of people who can sign in is empty.'); pick.innerHTML = '<option value="">Nobody</option>'; return; }
       pick.innerHTML = '<option value="">Pick a player</option>' + list.map((e) => `<option value="${esc(e)}">${esc(e)}</option>`).join('');
       pick.disabled = false;
       ok.disabled = false;
-    });
+    };
+    fillPicker();
   });
 }

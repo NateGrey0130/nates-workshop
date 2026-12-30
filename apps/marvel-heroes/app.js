@@ -1082,16 +1082,16 @@ function initHeroes(generator, pointBuy) {
     if (!open) return;
     if (dirty && !confirm('The sheet has changes that are not saved, and they will not go with it. Transfer anyway?')) return;
     const hero = open;
-    const r = await transferDialog({ name: hero.name,
+    const moved = await transferDialog({ name: hero.name,
       send: (to) => api('transfer', { method: 'POST', body: { hero_id: hero.id, to_email: to } }) });
-    if (!r) return;
+    if (!moved) return;
     generator.forget(hero.id);
     pointBuy.forget(hero.id);
     open = null;
     dirty = false;
     wrap.hidden = true;
     await load();
-    status.textContent = `Moved ${hero.name} to ${r.data.to_email}. ${status.textContent}`;
+    status.textContent = `Moved ${hero.name} to ${moved.to_email}. ${status.textContent}`;
   });
   document.addEventListener('mh-tab', (e) => { if (e.detail === 'heroes') load(); });
 }
