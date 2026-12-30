@@ -23,8 +23,6 @@
 // the TV is signed in as the GM or as the player who made a private roll,
 // because everyone in the room can read the TV.
 
-export const VISIBILITIES = ['all', 'gm', 'secret'];
-
 export function canSee(conn, roll) {
   if (!conn || !roll) return false;
   if (roll.visibility === 'all') return true;

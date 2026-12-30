@@ -29,7 +29,7 @@
 // The ratio is printed on every run so the next reader can see what the dedupe
 // actually bought rather than taking either number on trust.
 
-import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { homedir } from 'node:os';
