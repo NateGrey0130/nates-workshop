@@ -1,7 +1,8 @@
 // The single place that talks to the Anthropic API, with the request guardrails.
 //
-// Two callers share this: functions/api/claude.js exposes it over HTTP for
-// browser code, and server-side callers (the class import) invoke it directly.
+// functions/api/claude.js exposes this over HTTP for browser code, and
+// server-side callers import it directly: `git grep -l claude-client -- functions`
+// lists them all, and this file.
 // Server-side code must NOT reach the HTTP route by fetching the site's own
 // URL — in production Cloudflare Access fronts the whole site, so a Function
 // calling its own /api/claude gets redirected to the Access login page and
@@ -9,7 +10,9 @@
 
 import { isAdminEmail } from './access.js';
 
-// The older ids stay allowed until every caller has moved off them.
+// Every caller in functions/ and apps/ sends DEFAULT_MODEL, so none of them
+// needs the older ids here. `scripts/extract-class.mjs --model` accepts any id
+// on this list.
 export const ALLOWED_MODELS = [
   'claude-haiku-4-5-20251001',
   'claude-sonnet-5',
@@ -445,8 +448,7 @@ export async function refuseOverCallLimit(env, email) {
  *
  * Fail-open on purpose, and it must stay that way: metering that can break
  * the call it measures — a missing table on an unmigrated environment, a D1
- * hiccup — would be a new failure mode for FilamentForge and MediaVault, whose
- * behaviour this file must not change.
+ * hiccup — would be a new failure mode for every feature that calls Claude.
  *
  * `upstream` is callAnthropic's { status, text }; usage and model are read
  * from the response body when it parses (an error body has neither, and the
