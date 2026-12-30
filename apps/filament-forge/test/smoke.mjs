@@ -57,6 +57,55 @@ const evalLit = (expr) => expr.split('||').map((part) => {
   return m ? String.fromCodePoint(Number(m[1])) : part.slice(1, -1).replace(/''/g, "'");
 }).join('');
 
+// shared/js/ui.js and then app.js, whole, in a page made of stubs. `answer`
+// takes a request's method and gives its { status, body }, or throws for a
+// server that is not there. `stored` is what localStorage holds. DOMContentLoaded
+// never fires, so a check calls what it wants run, and `run` reads the `let`
+// state, which is not on the context object.
+const appPage = ({ answer, stored = {} }) => {
+  const calls = [], alerts = [], elements = {}, storage = { ...stored };
+  const element = () => ({
+    style: {}, dataset: {}, value: '', textContent: '', innerHTML: '', children: [],
+    classList: { add() {}, remove() {}, toggle() {} },
+    addEventListener() {},
+    appendChild(child) { this.children.push(child); },
+    querySelector: element,
+    querySelectorAll: () => [],
+  });
+  const page = vm.createContext({
+    document: {
+      addEventListener() {},
+      getElementById: (id) => (elements[id] ??= element()),
+      createElement: element,
+      querySelector: element,
+      querySelectorAll: () => [],
+    },
+    localStorage: {
+      getItem: (k) => storage[k] ?? null,
+      setItem: (k, v) => { storage[k] = String(v); },
+      removeItem: (k) => { delete storage[k]; },
+    },
+    console: { log() {}, error() {} },
+    alert: (m) => { alerts.push(m); },
+    prompt: () => 'A name',
+    confirm: () => true,
+    setTimeout() {},
+    fetch: async (url, init = {}) => {
+      const method = init.method ?? 'GET';
+      calls.push({ url, method, body: init.body ? JSON.parse(init.body) : undefined });
+      const { status, body } = await answer(method);
+      return { ok: status >= 200 && status < 300, status, json: async () => body };
+    },
+  });
+  vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), page);
+  vm.runInContext(appSrc, page);
+  return {
+    page, alerts, elements, storage,
+    puts: () => calls.filter((c) => c.method === 'PUT'),
+    run: (code) => vm.runInContext(code, page),
+  };
+};
+
 // ---------- 1. CSV parsing ----------
 section('CSV parsing');
 
@@ -353,6 +402,67 @@ section('The data handlers');
   const broken = await call(dataGet);
   check('a database error in GET data is a 500 with an error, not a throw',
     broken.status === 500 && /^DB error: /.test(broken.body.error), JSON.stringify(broken));
+}
+
+section('Nothing is saved before a load');
+
+{
+  // A PUT replaces the whole collection, so a page that never got the stored
+  // one must send none: its first save would be all that is left.
+  const kept = {
+    id: 'h1', timestamp: '2026-08-01T12:00:00.000Z',
+    filament: { brand: 'Polymaker', name: 'Stored', material: 'PLA' },
+    printer: 'Bambu Lab X1C', nozzle: '0.4', intent: 'quality', settings: {}, rawJSON: '{}',
+  };
+  const library = { config: null, history: [kept], presets: [], customFilaments: [] };
+  const generate = (p) => p.page.addToHistory(
+    { brand: 'Polymaker', name: 'New', material: 'PLA' }, 'Bambu Lab X1C', '0.4', 'quality', {}, '{}');
+  const sent = (p) => JSON.stringify(p.puts().map((c) => c.body));
+
+  for (const [label, answer] of [
+    ['answered 500', () => ({ status: 500, body: { error: 'DB error' } })],
+    ['never reached the server', () => { throw new Error('Failed to fetch'); }],
+  ]) {
+    const p = appPage({ answer });
+    await p.page.loadUserData();
+    generate(p);
+    await p.page.saveData({ presets: [] });
+    check(`after a load that ${label}, no save is sent`, p.puts().length === 0, sent(p));
+    check('and the user is told once', p.alerts.length === 1 && /not loaded/.test(p.alerts[0]),
+      JSON.stringify(p.alerts));
+    check('and the new entry is still on the page', p.run('history.length') === 1);
+  }
+
+  {
+    const stored = { ff_history: JSON.stringify([kept]) };
+    const p = appPage({ answer: () => ({ status: 500, body: {} }), stored });
+    await p.page.loadUserData();
+    const shown = p.run('history.length');
+    generate(p);
+    await p.page.saveData({ presets: [] });
+    check('a failed load on a browser with old local data shows it, sends nothing and keeps its keys',
+      shown === 1 && p.puts().length === 0 && same(p.storage, stored), sent(p));
+  }
+
+  {
+    const p = appPage({ answer: () => ({ status: 200, body: structuredClone(library) }) });
+    const loading = p.page.loadUserData();
+    await p.page.saveData({ presets: [] });
+    check('a save made while the load is still out is not sent', p.puts().length === 0, sent(p));
+    await loading;
+    generate(p);
+    check('after a load that answered 200, one generation is one PUT with the stored entry still in it',
+      p.puts().length === 1 && same(p.puts()[0].body.history?.map((h) => h.filament.name), ['New', 'Stored']),
+      sent(p));
+  }
+
+  {
+    const p = appPage({ answer: () => ({ status: 200, body: { ...library, history: [] } }) });
+    await p.page.loadUserData();
+    generate(p);
+    check('a user with nothing stored can save as well, and is told nothing',
+      p.puts().length === 1 && p.alerts.length === 0, sent(p));
+  }
 }
 
 // ---------- 5. What the app talks to ----------
