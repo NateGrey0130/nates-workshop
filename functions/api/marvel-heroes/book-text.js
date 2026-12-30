@@ -14,7 +14,7 @@
 // Signed-in users only. The site is behind Access; this is the second check,
 // because the text is TSR's and the endpoint is the only way to read it.
 
-import { getAccessEmail } from '../_lib/access.js';
+import { getUserEmail } from '../_lib/access.js';
 
 // A registry slug (scripts/msh/books.json) and an entry id as npcs.json writes
 // them: lower-case words joined by hyphens, a cross-reference ending -p<page>.
@@ -46,8 +46,7 @@ function orderRows(rows) {
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-  if (!getAccessEmail(request) && !local) return json({ error: 'not signed in' }, 401);
+  if (!getUserEmail(request)) return json({ error: 'not signed in' }, 401);
 
   const book = url.searchParams.get('book') || '';
   const entry = url.searchParams.get('entry') || '';

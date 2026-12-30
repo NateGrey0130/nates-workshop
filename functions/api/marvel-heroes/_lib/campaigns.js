@@ -12,7 +12,7 @@
 // A hero is never copied into a campaign (migration 086), so the GM's writes
 // land on msh_heroes itself - through the PATCH, and nowhere else.
 
-import { getAccessEmail } from '../../_lib/access.js';
+import { getUserEmail } from '../../_lib/access.js';
 import { normalizeEmail } from '../../_lib/people.js';
 import { SHEET_NUMBERS, ID as HERO_ID } from './heroes.js';
 
@@ -26,10 +26,7 @@ const TEXT_MAX = 8000;
 // The caller's email, trimmed and lower-cased: a transfer stores its new owner
 // that way, and every query compares the stored address with this one exactly.
 export function owner(request) {
-  const email = normalizeEmail(getAccessEmail(request));
-  if (email) return email;
-  const host = new URL(request.url).hostname;
-  return host === 'localhost' || host === '127.0.0.1' ? 'dev@localhost' : null;
+  return normalizeEmail(getUserEmail(request)) || null;
 }
 
 export function json(body, status = 200) {

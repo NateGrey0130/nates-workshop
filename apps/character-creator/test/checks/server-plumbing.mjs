@@ -27,7 +27,8 @@ import * as classesRoute from '../../../../functions/api/character-creator/class
 import { parseClassMarkdown } from '../../js/parser.js';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list', 'Access JWT verification',
+const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list',
+  'Who is signed in is read in one file', 'Access JWT verification',
   'The browser Claude proxy forwards only the fields it checked',
   'A person is limited to 100 Claude calls a day', 'Paging',
   'One revalidating answer, one member guard', 'A load made once per request',
@@ -93,6 +94,42 @@ section('No query binds an unbounded list');
     check(f + ' builds no placeholder list from an unchunked array', !unbounded,
       unbounded ? 'found names.map / ids.map building placeholders' : '');
   }
+}
+
+// The identity header and the localhost exemption each have one home. A second
+// copy of either is a rule that can be changed in one app and not the others.
+section('Who is signed in is read in one file');
+{
+  const fnRoot = join(repoRoot, 'functions');
+  const holding = { "'127.0.0.1'": [], 'Cf-Access-Authenticated-User-Email': [] };
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) { walk(full); continue; }
+      if (!e.name.endsWith('.js')) continue;
+      const src = readFileSync(full, 'utf8');
+      for (const text of Object.keys(holding)) {
+        // Forward slashes, so the name below matches on Windows and on CI.
+        if (src.includes(text)) holding[text].push(full.slice(repoRoot.length + 1).replaceAll('\\', '/'));
+      }
+    }
+  };
+  walk(fnRoot);
+  for (const [text, files] of Object.entries(holding)) {
+    check(`under functions/, only _lib/access.js holds ${text}`,
+      files.length === 1 && files[0] === 'functions/api/_lib/access.js', files.join(', ') || 'no file holds it');
+  }
+
+  const access = await import('../../../../functions/api/_lib/access.js');
+  const from = (origin, headers = {}) => access.getUserEmail?.(new Request(origin + '/api/x', { headers }));
+  const signedIn = { 'Cf-Access-Authenticated-User-Email': 'nate@example.com' };
+  check('the header is the caller, on the site and on localhost alike',
+    from('https://site.example', signedIn) === 'nate@example.com'
+    && from('http://localhost:8788', signedIn) === 'nate@example.com');
+  check('with no header, localhost is dev@localhost', from('http://localhost:8788') === 'dev@localhost');
+  check('and so is 127.0.0.1', from('http://127.0.0.1:8788') === 'dev@localhost');
+  check('with no header, any other host is nobody',
+    from('https://site.example') === null && from('https://localhost.example') === null);
 }
 
 // ---------- 1c5. Access JWT verification and Claude spend logging ----------
@@ -273,12 +310,12 @@ section('Access JWT verification');
   check('the middleware passes through when unconfigured — the original posture',
     /if \(!domain \|\| !aud\) return next\(\)/.test(mw));
   check('and requires the token identity to match the header everything reads',
-    /Cf-Access-Authenticated-User-Email/.test(mw));
+    /const header = getAccessEmail\(request\)/.test(mw));
   // The arming vars live in wrangler.jsonc, so pages dev reads them too — and
   // local dev has no Access to mint a token. Without the exemption, arming
   // production bricks every local run, including this suite's sibling.
   check('and exempts localhost, where no Access exists to mint a token',
-    /localhost/.test(mw) && /127\.0\.0\.1/.test(mw));
+    /if \(isLocalDev\(request\)\) return next\(\)/.test(mw));
   // Armed is a statement the repo makes, so pin it: both vars present in
   // wrangler.jsonc, or the middleware silently returns to header-trust and
   // nothing says so.

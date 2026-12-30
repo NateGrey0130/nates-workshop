@@ -9,6 +9,20 @@ export function getAccessEmail(request) {
   return request.headers.get('Cf-Access-Authenticated-User-Email');
 }
 
+// Local dev (wrangler pages dev) has no Access in front of it to inject the
+// header or mint a token. A production request can never arrive with either
+// hostname, because Cloudflare routes by Host.
+export function isLocalDev(request) {
+  const host = new URL(request.url).hostname;
+  return host === 'localhost' || host === '127.0.0.1';
+}
+
+// Who the caller is: the Access header, dev@localhost in local dev, else null.
+// An endpoint that must not take the local fallback calls getAccessEmail.
+export function getUserEmail(request) {
+  return getAccessEmail(request) || (isLocalDev(request) ? 'dev@localhost' : null);
+}
+
 // Site admin — a single recognized email, set as the ADMIN_EMAIL environment
 // variable (Pages dashboard in production, .dev.vars locally). Deliberately
 // distinct from the per-campaign owner/GM rules: admin-gated features touch
