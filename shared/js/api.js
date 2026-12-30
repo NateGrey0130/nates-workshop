@@ -3,7 +3,7 @@
 // The model to send when a caller has no reason to pick another. The server's
 // copy is DEFAULT_MODEL in functions/api/_lib/claude-client.js, which browser
 // code cannot import; smoke fails when the two disagree.
-const CLAUDE_DEFAULT_MODEL = 'claude-sonnet-5-5';
+const CLAUDE_DEFAULT_MODEL = 'claude-sonnet-5-6';
 
 // A reply that ended for one of these reasons is a 200 but not a finished
 // answer. The server's copy, and why each is here, is STOP_FAILURES in
