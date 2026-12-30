@@ -58,9 +58,16 @@ export async function onRequestPost({ request, env, params }) {
   const cap = character.ppe_max - nextSpent;
   const current = character.ppe_current == null ? null : Math.min(character.ppe_current, cap);
 
-  await env.DB.prepare(
-    "UPDATE characters SET ppe_base_spent = ?, ppe_current = ?, updated_at = datetime('now') WHERE id = ?"
-  ).bind(nextSpent, current, params.id).run();
+  // Only while the three numbers are still the ones this was computed from. Two
+  // burns at once would otherwise both write the total for one.
+  const res = await env.DB.prepare(
+    `UPDATE characters SET ppe_base_spent = ?, ppe_current = ?, updated_at = datetime('now')
+     WHERE id = ? AND deleted_at IS NULL AND ppe_base_spent IS ? AND ppe_current IS ? AND ppe_max IS ?`
+  ).bind(nextSpent, current, params.id,
+    character.ppe_base_spent, character.ppe_current, character.ppe_max).run();
+  if (!res.meta?.changes) {
+    return json({ error: 'The P.P.E. on this sheet changed while you were doing that; nothing was burned. Reload and try again' }, 409);
+  }
 
   return json({
     ok: true, spell: row.name, dice: row.ppe_permanent, rolled, burned,
