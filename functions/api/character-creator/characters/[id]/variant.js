@@ -43,7 +43,8 @@ export async function onRequestPost({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);
   if (guard.res) return guard.res;
 
-  const character = await loadCharacter(env, params.id);
+  // `attributes_read` is the same column under a name loadCharacter does not decode.
+  const character = await loadCharacter(env, params.id, ['*', 'attributes AS attributes_read']);
   const base = await loadBoth(env, character);
   if (!base) return json({ error: 'That character\'s class could not be resolved' }, 409);
 
@@ -140,6 +141,9 @@ export async function onRequestPost({ request, env, params }) {
   const sets = ['class_variant = ?', 'attributes = ?', "updated_at = datetime('now')"];
   const vals = [to, JSON.stringify(newAttrs)];
   const applied = { pools: {}, attributes: {} };
+  // Everything the write is computed from, as it was read: both statements below
+  // land only while it is still so.
+  const read = { class_variant: character.class_variant, level: character.level, attributes: character.attributes_read };
 
   for (const a of ATTRS) {
     if (newAttrs[a] !== attrs[a]) applied.attributes[a] = { from: attrs[a] ?? null, to: newAttrs[a] };
@@ -156,6 +160,8 @@ export async function onRequestPost({ request, env, params }) {
     const delta = Math.trunc(asked) - oldMax;
     sets.push(`${pool}_max = ?`, `${pool}_current = ?`);
     vals.push(Math.trunc(asked), Math.max(0, (character[`${pool}_current`] ?? oldMax) + delta));
+    read[`${pool}_max`] = oldMax;
+    read[`${pool}_current`] = character[`${pool}_current`];
     applied.pools[pool] = { from: oldMax, to: Math.trunc(asked) };
   }
 
@@ -166,16 +172,23 @@ export async function onRequestPost({ request, env, params }) {
     ...applied,
   };
 
-  await env.DB.batch([
-    env.DB.prepare(`UPDATE characters SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, params.id),
+  const unchanged = `id = ? AND ${Object.keys(read).map((c) => `${c} IS ?`).join(' AND ')}`;
+  const unchangedBinds = [params.id, ...Object.values(read)];
+
+  const results = await env.DB.batch([
     // Recorded in level_history because that is already the table answering
     // "what actually changed, and when". from_level equals to_level: the
-    // character did not gain a level, it became something else.
+    // character did not gain a level, it became something else. It goes before
+    // the UPDATE, because the condition is false once that has run.
     env.DB.prepare(
       `INSERT INTO level_history (character_id, from_level, to_level, xp_at_levelup, changes)
-       VALUES (?, ?, ?, ?, ?)`
-    ).bind(params.id, character.level, character.level, character.xp, JSON.stringify(changes)),
+       SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM characters WHERE deleted_at IS NULL AND ${unchanged})`
+    ).bind(params.id, character.level, character.level, character.xp, JSON.stringify(changes), ...unchangedBinds),
+    env.DB.prepare(`UPDATE characters SET ${sets.join(', ')} WHERE deleted_at IS NULL AND ${unchanged}`).bind(...vals, ...unchangedBinds),
   ]);
+  if (!results.every((r) => r.meta?.changes)) {
+    return json({ error: 'This character changed while you were doing that; nothing was saved. Reload and try again' }, 409);
+  }
 
   return json({ ok: true, class_variant: to, name: next.name, applied });
 }

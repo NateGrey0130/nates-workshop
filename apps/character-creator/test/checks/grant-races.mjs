@@ -1,5 +1,6 @@
 // A skill grant and its removal write the sheet only if its skills are still
-// what the handler read, so two requests at once cannot lose one.
+// what the handler read, so two requests at once cannot lose one. A P.P.E. burn
+// and a change of stage hold to the same rule for the columns they compute from.
 //
 // regression.mjs cannot show this, for the reason stash-races.mjs gives: its
 // requests are sequential. Here the handlers run in process against node:sqlite
@@ -11,9 +12,33 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { repoRoot, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['A skill grant racing another write is refused whole'];
+const SECTIONS = ['A skill grant racing another write is refused whole',
+  'A P.P.E. burn racing another write is refused',
+  'A change of stage racing another write is refused whole'];
 
-const TABLES = ['campaigns', 'characters', 'character_grants', 'play_events', 'skills', 'skill_system_bases'];
+const TABLES = ['campaigns', 'characters', 'character_grants', 'play_events', 'skills', 'skill_system_bases',
+  'spells', 'imported_classes', 'level_history'];
+
+// One class with two stages, of which the second rolls its own M.D.C.
+const STAGED = `---
+id: x
+name: Dragon
+system: rifts
+source_book: test-book
+category: rcc
+mdc_base: "1d4x100"
+variants:
+  - id: hatchling
+    name: "Hatchling"
+  - id: adult
+    name: "Adult"
+    mdc_base: "1d6x1000"
+---
+
+## Lore
+
+Two stages.
+`;
 
 const LOADS_CHARACTER = /FROM characters WHERE id = \? AND deleted_at IS NULL$/;
 
@@ -59,8 +84,56 @@ function shim(db, stale) {
   };
 }
 
+// A caster at the first of two stages, and one handler that acts on the sheet.
+// `columns` is what state() reads back.
+function caster(ddl, handler, columns) {
+  const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
+  db.exec(ddl);
+  db.exec(`INSERT INTO campaigns (id, name, system, gm_email) VALUES (1, 'C', 'rifts', 'gm@example.com');
+    INSERT INTO spells (name, ppe_permanent) VALUES ('Close Rift', '2');
+    INSERT INTO characters (id, campaign_id, player_email, name, class_id, class_variant, attributes, powers,
+        ppe_max, ppe_current, mdc_max, mdc_current)
+      VALUES (1, 1, 'dev@localhost', 'Alda', 'x', 'hatchling', '{"IQ":12}',
+        '[{"type":"spell","name":"Close Rift"}]', 20, 20, 300, 250);`);
+  db.prepare("INSERT INTO imported_classes (class_id, markdown, status, created_by) VALUES ('x', ?, 'published', 'gm@example.com')")
+    .run(STAGED);
+  const stale = { db: null, reads: 0 };
+  const DB = shim(db, stale);
+  return {
+    // From here on, loadCharacter sees the whole row as it is now.
+    freeze() {
+      const row = db.prepare('SELECT * FROM characters WHERE id = 1').get();
+      const cols = Object.keys(row);
+      stale.db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
+      stale.db.exec(ddl);
+      stale.db.prepare(`INSERT INTO characters (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`)
+        .run(...Object.values(row));
+    },
+    sql: (text) => db.exec(text),
+    async send(body) {
+      try {
+        const res = await handler({
+          request: new Request('http://localhost/api/character-creator/characters/1', {
+            method: 'POST', body: JSON.stringify(body),
+          }),
+          env: { DB }, params: { id: '1' },
+        });
+        return { status: res.status, body: await res.json() };
+      } catch (e) { return { status: 'threw', body: { error: e.message } }; }
+    },
+    reads: () => stale.reads,
+    state: () => JSON.stringify([
+      ...Object.values(db.prepare(`SELECT ${columns} FROM characters WHERE id = 1`).get()),
+      db.prepare('SELECT COUNT(*) AS n FROM level_history').get().n,
+    ]),
+  };
+}
+
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
+
+  const schema = readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8').replace(/\r\n/g, '\n');
+  const ddl = TABLES.map((t) => tableSql(schema, t)).join('\n');
 
 section('A skill grant racing another write is refused whole');
 {
@@ -68,8 +141,6 @@ section('A skill grant racing another write is refused whole');
     '../../../../functions/api/character-creator/characters/[id]/grants.js');
   const { onRequestDelete } = await import(
     '../../../../functions/api/character-creator/characters/[id]/grants/[grantId].js');
-  const schema = readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8').replace(/\r\n/g, '\n');
-  const ddl = TABLES.map((t) => tableSql(schema, t)).join('\n');
 
   // One sheet with no skills, and the two requests that can reach it.
   const table = () => {
@@ -175,6 +246,90 @@ section('A skill grant racing another write is refused whole');
     const after = t.state();
     check('two removals at once of a grant whose skill was already gone log one, and the other is a 409',
       both.map((r) => r.status).sort().join() === '200,409' && is(after, '', '', 2), JSON.stringify({ both, after }));
+  }
+}
+
+// The winner moves the sheet after the loser read it: the loser is a 409, and
+// the row and level_history are as the winner left them.
+const lost = async (what, t, winner, body) => {
+  t.freeze();
+  const won = await winner();
+  const before = t.state();
+  const r = await t.send(body);
+  const after = t.state();
+  const told = JSON.stringify({ won, r, before, after });
+  check(`${what} acted on the stale sheet`, t.reads() > 0, told);
+  check(`${what} is a 409`, r.status === 409, told);
+  check(`${what} writes nothing`, after === before, told);
+};
+
+section('A P.P.E. burn racing another write is refused');
+{
+  const { onRequestPost } = await import(
+    '../../../../functions/api/character-creator/characters/[id]/ppe-burn.js');
+  const table = () => caster(ddl, onRequestPost, 'ppe_base_spent, ppe_current');
+  const burn = { name: 'Close Rift' };
+  {
+    const t = table();
+    const first = await t.send(burn);
+    const second = await t.send(burn);
+    check('two burns one after the other both land',
+      first.status === 200 && second.status === 200 && t.state() === '[4,16,0]', JSON.stringify({ first, second, now: t.state() }));
+  }
+  {
+    // Both requests read before either writes.
+    const t = table();
+    const both = await Promise.all([t.send(burn), t.send(burn)]);
+    check('two burns at once leave exactly the burn that was answered 200',
+      both.map((r) => r.status).sort().join() === '200,409' && t.state() === '[2,18,0]', JSON.stringify({ both, now: t.state() }));
+  }
+  {
+    // The loser's own burn would leave the total the winner did, so the
+    // winner's here is written by hand at another number.
+    const t = table();
+    await lost('a burn that loses to a larger burn', t,
+      () => t.sql('UPDATE characters SET ppe_base_spent = 10, ppe_current = 10 WHERE id = 1'), burn);
+  }
+  {
+    const t = table();
+    await lost('a burn that loses to P.P.E. being spent', t,
+      () => t.sql('UPDATE characters SET ppe_current = 5 WHERE id = 1'), burn);
+  }
+}
+
+section('A change of stage racing another write is refused whole');
+{
+  const { onRequestPost } = await import(
+    '../../../../functions/api/character-creator/characters/[id]/variant.js');
+  const table = () => caster(ddl, onRequestPost, 'class_variant, attributes, mdc_max, mdc_current');
+  const grow = (mdc, IQ) => ({ to_variant: 'adult', confirm: true, attributes: { IQ }, pools: { mdc } });
+  {
+    const t = table();
+    const r = await t.send(grow(4000, 15));
+    check('an undisturbed change of stage lands, with one history row',
+      r.status === 200 && t.state() === '["adult","{\\"IQ\\":15}",4000,3950,1]', JSON.stringify({ r, now: t.state() }));
+  }
+  {
+    const t = table();
+    await lost('a change of stage that loses to another', t, () => t.send(grow(4000, 15)), grow(2000, 18));
+  }
+  {
+    const t = table();
+    await lost('a change of stage that loses to damage', t,
+      () => t.sql('UPDATE characters SET mdc_current = 100 WHERE id = 1'), grow(2000, 18));
+  }
+  {
+    const t = table();
+    await lost('a change of stage that loses to an attribute edit', t,
+      () => t.sql(`UPDATE characters SET attributes = '{"IQ":12,"PS":20}' WHERE id = 1`), grow(2000, 18));
+  }
+  {
+    // A pool the request leaves alone is not part of the condition.
+    const t = table();
+    t.freeze();
+    t.sql('UPDATE characters SET ppe_current = 5 WHERE id = 1');
+    const r = await t.send(grow(4000, 15));
+    check('a change of stage is not refused for a pool it does not write', r.status === 200, JSON.stringify(r));
   }
 }
 }
