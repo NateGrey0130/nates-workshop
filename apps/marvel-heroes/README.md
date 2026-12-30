@@ -103,9 +103,10 @@ untouched. What makes it different:
   printed 70).
 - **Forms** (Ursa Major's Human and Bear) are forms; a **tier** (the Brood
   Queen) is one choice among its version's blocks.
-- **It has no body type, origin or weakness, and its Powers no rank**,
-  because the book gives a Power's rank in prose. The sheet links to the
-  Codex card for that, and for its Talents and Contacts.
+- **It has no body type, origin or weakness, and a Power has no rank unless
+  the data carries one** (`rank` in `data/npcs.json`), because the book
+  usually gives a Power's rank only in prose. The sheet links to the Codex
+  card for that, and for its Talents and Contacts.
 
 ### Items and locations
 
@@ -116,6 +117,10 @@ on the same terms as the Notable NPCs: **facts committed, prose in
   its name, kind and page. A vehicle carries its printed Control, Speed and
   Body; a location carries the names of the parts it lists (the Danger Room's
   six kinds of event).
+- **MA4's**, in the same file: 21 locations (pp.76-91), those the book divides
+  carrying the names of their parts, and eight vehicles (pp.93-95), each its
+  name and page only.
+
 **Adventures are not in the app** (Nate, 2026-09-29). MA1's *Dreamchild* and
 MHSP1's *Secret Wars* were a Codex section and `data/adventures.json` until
 then; both, and their `msh_book_text` rows, were removed, and a new book
@@ -168,8 +173,11 @@ Citations are to the page number printed on the page.
 ## What this app does not touch
 
 - **No shared stylesheet.** Its palette, "Newsprint", is declared entirely in
-  `styles.css`. The only shared things it uses are the self-hosted font files
-  and the favicon.
+  `styles.css`. What it does take from `shared/` is the self-hosted font
+  files, the icons and these scripts: every page loads
+  `shared/js/client-errors.js`, the pages that draw a sheet or a card load
+  `shared/js/ui.js`, and the Campaigns page, the GM page and present mode load
+  the campaign views in `shared/js/campaign/` (below).
 - **Not in the RPG suite.** It loads no `shared/js/appnav.js` and carries no
   `data-appnav`.
 - **Not in the Palladium catalog.** No catalog table, no `scripts/books.json`
@@ -178,8 +186,9 @@ Citations are to the page number printed on the page.
   a D1 of their own, `nates-workshop-marvel`, bound as `DB_MARVEL` and built
   from `db/schema-marvel.sql`; its migrations are in `db/migrations/marvel/`.
   Its endpoints use no other binding, and `groups.mjs --check` fails if one
-  reaches another group's binding or names another group's table. The Marvel group is this app alone
-  (`groups.json`).
+  reaches another group's binding or names another group's table. The Marvel
+  group is this app with its endpoints, schema and scripts, and the hub's
+  Marvel sourcebook list, `apps/sourcebooks/marvel/` (`groups.json`).
 
 ## Book text stays out of git
 
@@ -238,7 +247,7 @@ a card fetches one entry's rows by `(book, entry)` in one query.
 | `key` | `<book>:<entry>:<part>[:<n>]`, unique - `ma1:nightcrawler:power:1` |
 | `book` | the registry slug, `scripts/msh/books.json` |
 | `entry` | the entry's slug, as the committed data names it |
-| `part` | `power`, `powers-intro`, `talents`, `contacts`, `running`, `background`, `notes`, `member`, `appearance` (a cross-reference's text) or `prose` |
+| `part` | `power`, `powers-intro`, `equipment`, `talents`, `important-people`, `contacts`, `background`, `notes`, `special`, `running`, `member`, `appearance` (a cross-reference's text) or `prose` |
 | `name` | the power's or member's printed name, when the part has one |
 | `page` | the printed page the piece starts on |
 | `body` | the text, folded to ASCII |
@@ -279,7 +288,7 @@ prints it. Migration `082`, and `104` for `version`.
 | `id` | a UUID the endpoint makes; the page never chooses one |
 | `owner_email` | the Access email that saved it. **Every query is scoped to it**, as MediaVault's are, so a hero someone else owns answers exactly like one that does not exist |
 | `name` | the hero's name, 80 characters at most |
-| `build` | JSON: the generator's seeds and picks, so the hero reopens in the generator exactly as it was made - or, for a Point Buy hero, `{ mode: 'pointbuy', pb }` with what was bought, which reopens it on that tab |
+| `build` | JSON: the generator's seeds and picks, so the hero reopens in the generator exactly as it was made - or, for a Point Buy hero, `{ mode: 'pointbuy', pb }` with what was bought, which reopens it on that tab. A Notable NPC a GM transferred to a player is `{ mode: 'book', book, character, version, block }`, naming the entry it came from; nothing rebuilds it |
 | `snapshot` | JSON: what that built, resolved to names and numbers at save time. **The sheet draws only from this**, so a later correction to a table here cannot quietly change a saved hero |
 | `sheet` | JSON: what the player writes on the sheet - identity lines, background, notes - and the numbers tracked in play (Health and Karma now, Karma pool, Advancement fund) |
 | `version` | a whole number, 0 on a new hero, raised by every write to the row: the owner's save, the GM's change or undo, a transfer. A save that carries a `sheet` must send the version it was read at, and any other is a 409 that writes nothing, so a sheet left open cannot undo what the GM changed. `updated_at` cannot do that: it is one second fine, and the GM's change to a play number does not set it. |
@@ -426,7 +435,7 @@ book, not a slip:
 - **R21** The **Security Limo**, with **Remarkable** Body and Protection.
   Printed "Security Lime" with "Re" in both, which is no rank; the prose calls
   it a limo, and Rm is the one rank abbreviation it can be.
-- **R22** The eight unnamed rows under "(also explosives)" in Other Weapons Cost
+- **R22** The nine unnamed rows under "(also explosives)" in Other Weapons Cost
   are **more Knock-Out Gas, or explosive, filling one area**, at rising
   intensities. They carry on that entry's list with no name of their own (PB
   p.46).
@@ -491,7 +500,7 @@ by roll, and they decide nothing here.
 | `index.html`, `app.js` | the page and its entry module, the only code that touches the DOM; one tab per tool |
 | `campaign/index.html`, `campaign/campaign.js` | Campaigns: create one, add or take out your own heroes, and - for its GM - read every linked hero's sheet, read-only. `?c=<id>` opens one |
 | `gm/index.html`, `gm/gm.js` | GM tools for one campaign you run: the roster (Health, Karma and Karma pool, each - and + by a chosen step, every press logged and undoable), initiative by R25, a FEAT roller, and the GM's notes. `?c=<id>` opens one |
-| `gm/room.html`, `gm/room.js` | the room view: the initiative order and whose turn it is, large, for the screen turned to the table. It makes no request - it reads the list the GM page keeps in the same browser and redraws on each change |
+| `gm/room.html`, `gm/room.js` | the room view: the initiative order and whose turn it is, large, for the screen turned to the table. It makes one request, `table/status`: if a table is open for the campaign it goes to that table's TV view (`apps/table/`, `as=display`). Otherwise it reads the list the GM page keeps in the same browser and redraws on each change |
 | `js/initiative.js` | R25 as a pure function: a round's d100s, the order, and which tie-breaker - Talent, Agility or re-roll - placed each row; which Talents count is derived from `talents.json` |
 | `js/npc.js` | the NPC roller: the generator run with a GM's body type, origin, exact number of Powers (rolled until one has it, extras bought as UPB p.14 allows, refused rather than padded) and highest rank, ending in a hero-shaped snapshot |
 | `js/npc-book.js` | a Notable NPC as a campaign NPC: one version and stat block of `data/npcs.json` to a hero-shaped snapshot with `mode: 'book'` - the printed numbers placed on the ladder by their range, each misprint the book's arithmetic exposes corrected, forms as forms and tiers as a choice; and the list of choices the GM picks from |
@@ -516,6 +525,7 @@ by roll, and they decide nothing here.
 | `data/equipment.json` | the PB weapon, ammunition, missile, grenade and vehicle tables and the vehicle damage list, as printed apart from R20-R23, with column keys written for the app |
 | `data/powers.json` | the 263 Powers: page, range column, one-line summary, and the bonus, optional and nemesis Powers each names - by code where the name is a Power, by name where it is a category or a description |
 | `data/npcs.json` | the Notable NPCs, built by `scripts/msh/npcs.py`: every character, version, stat block, power and member name, and page, with each misprint's printed and corrected value; facts only, never the book's prose |
+| `data/items.json` | the Codex's Items and locations, built by `scripts/msh/extras.py` from MA1, MHSP1 and MA4: every item, vehicle and location with its book and page, a vehicle's printed figures and a location's parts where the book gives them; facts only |
 | `data/npc-power-aliases.json` | sourcebook power names that are a UPB Power under another name, for the Notable NPCs' links; clear equivalents only |
 | `codex/index.html`, `codex/app.js` | the Codex page and its entry module; it links `../styles.css`, this app's one stylesheet |
 | `js/codex.js` | the Codex's sections as descriptors, its search, and reading and writing its address; pure |
@@ -540,6 +550,7 @@ by roll, and they decide nothing here.
 | `/functions/api/marvel-heroes/campaigns/[id]/search.js`, `ask.js` | full-text search over the notes, and Ask, the paid answer from them |
 | `/functions/api/marvel-heroes/campaigns/[id]/npcs.js`, `npcs/[npcId].js`, `npcs/[npcId]/portrait.js`, `npcs/sweep.js` | People: the roster, one dossier and every note mentioning them, its portrait in R2; the sweep answers 501 |
 | `/functions/api/marvel-heroes/campaigns/[id]/entries.js`, `entries/[entryId].js`, `entries/[entryId]/images.js`, `images/[imageId].js`, `handouts.js` | the GM's pages and their pictures (GM only), revealing one, and the revealed ones as handouts |
+| `/functions/api/marvel-heroes/table/*.js`, `_lib/table.js` | The Table's ten routes - `open`, `close`, `status`, `sessions`, `roster`, `access`, `join`, `show`, `clear`, `image` - each one line over the shared handler (`functions/api/_lib/table-room.js`); `_lib/table.js` answers that handler's D1 questions from `DB_MARVEL` |
 | `/scripts/msh-extract.py` | builds the full-text data script into `.cache/msh/` from the PDF |
 | `test/smoke.mjs` | file-wide checks (ASCII, LF, parse), the stylesheet boundary, contrast, and the data: every d100 table covers 01-00 once, the ladder is unbroken, every ruling is logged; the endpoints against a real database - the campaign ones included: the GM's PATCH refuses every field but the four play numbers and every hero outside its campaign, a second open campaign for a hero is refused by the index itself, the NPC roller's ceiling and hiding, and R25's four tie cases; and for the shared views, members only, @mentions, who may change a note, the GM's pages and reveals, every picture under `msh/`, script order and API base, every `mc-` class styled, and escJs |
 
