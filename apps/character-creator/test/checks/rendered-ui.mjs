@@ -342,6 +342,10 @@ export async function run() {
     const tones = src.slice(src.indexOf('const POOL_TONES'), src.indexOf('};', src.indexOf('const POOL_TONES')));
     const pools = src.slice(src.indexOf('const POOLS ='), src.indexOf('];', src.indexOf('const POOLS =')));
     const poolKeys = [...pools.matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
+    // An empty list has no pool without a tone, so the read is pinned by name.
+    const unread = ['hp', 'sdc', 'mdc', 'ppe', 'isp'].filter((k) => !poolKeys.includes(k));
+    check('the five pools the sheet declares are read out of POOLS', unread.length === 0,
+      `not found in sheet.js's POOLS: ${unread.join(', ')}`);
     const missingTone = poolKeys.filter((k) => !new RegExp(`\\b${k}:`).test(tones));
     check('every pool in POOLS has a tone', missingTone.length === 0,
       `no --tone for: ${missingTone.join(', ')}`);
@@ -2863,6 +2867,8 @@ export async function run() {
     // Unescaped like `icon`, so it must be a plain https URL, and the hub
     // must open it in a new tab without handing that tab window.opener.
     const outside = manifest.apps.filter((a) => 'href' in a);
+    check('the manifest holds at least one tile that leaves the site', outside.length > 0,
+      'no app has an href, so the next check judges nothing; if the last outside tile was removed on purpose, remove this check with it');
     check('a tile that leaves the site is an https URL and names no directory',
       outside.every((a) => !a.slug && /^https:\/\/[a-z0-9.-]+\/[^"'<>\s]*$/.test(a.href)),
       outside.map((a) => `${a.name}=${a.slug}|${a.href}`).join(' '));
