@@ -60,7 +60,7 @@ export function run() {
   section('Documented counts');
   {
     const readme = readFileSync(join(appDir, 'README.md'), 'utf8');
-    // Four chapters these checks read moved to docs/ when the README was split.
+    // Chapters these checks read moved to docs/ when the README was split.
     // Each names the FILE it moved to rather than reading README plus docs/ as
     // one corpus: a corpus read keeps passing when the section it was written for
     // disappears, because some other page still happens to contain the word.
@@ -96,9 +96,8 @@ export function run() {
     // The variant override list is a closed set the README spells out. It had
     // already gained `starting_money` and `skill_overrides` without the prose
     // noticing, so the README claimed a variant could do less than it can.
-    // All nine keys are enumerated in one passage under `Classes that come in
-    // stages`, so the file that chapter moved to is the exact place to ask —
-    // `hit_points_base` and `ppe_base` appear nowhere else in the docs.
+    // Every key is enumerated in one passage under `Classes that come in
+    // stages`, so the file that chapter moved to is the exact place to ask.
     const leveling = doc('leveling.md');
     const unlisted = VARIANT_OVERRIDES.filter((k) => !leveling.includes('`' + k + '`'));
     check('docs/leveling.md names every VARIANT_OVERRIDES key',
@@ -352,7 +351,8 @@ export function run() {
     // curl-only by accident rather than by decision, and so exercised by nothing.
     // The routes built dynamically (`import/${mode}/extract`) are why this names
     // one endpoint rather than sweeping them all.
-    // Every page script of the five apps, not just the Creator's: the sheet,
+    // The Creator's own page scripts, and the pages listed by name below that
+    // left it. Not every script of those apps is read. The sheet,
     // the codex, the notes and the dashboard moved out on 2026-09-19 and a
     // readdir of one folder stopped seeing four of them - which would have
     // reported this endpoint as unreachable while sheet.js was still calling it.
@@ -387,18 +387,23 @@ export function run() {
 
     // The set of modules both runtimes load grew twice without the sentence
     // noticing ("three" survived compose.js and psionics.js joining). Recompute it
-    // from the actual imports - direct from functions/**, plus one transitive hop
-    // through those modules' own relative imports - and require each to be named.
-    const fnFiles = walkFns(fnRoot).concat(walkFns(join(fnRoot, '..', '_lib')));
-    const directShared = new Set();
-    for (const f of fnFiles) {
-      for (const m of readFileSync(f, 'utf8').matchAll(/apps\/character-creator\/js\/([a-z-]+\.js)/g)) {
-        directShared.add(m[1]);
+    // from the actual imports: every file the creator's endpoints are made of,
+    // then those modules' own relative imports until nothing new turns up.
+    // Its own walk, not walkFns: that one skips every `_lib` because a file
+    // there is not a route, and two modules that only the creator's `_lib`
+    // imports went unnamed that way.
+    const walkAll = (dir) => readdirSync(dir, { recursive: true })
+      .filter((f) => f.endsWith('.js')).map((f) => join(dir, f));
+    const shared = new Set();
+    for (const f of [...walkAll(fnRoot), ...walkAll(join(fnRoot, '..', '_lib'))]) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"][^'"]*apps\/character-creator\/js\/([a-z0-9-]+\.js)['"]/g)) {
+        shared.add(m[1]);
       }
     }
-    for (const mod of [...directShared]) {
+    // A Set hands its loop what is added during it, so this runs to the end.
+    for (const mod of shared) {
       const src = readFileSync(join(appDir, 'js', mod), 'utf8');
-      for (const m of src.matchAll(/from '\.\/([a-z-]+\.js)'/g)) directShared.add(m[1]);
+      for (const m of src.matchAll(/(?:from|import)\s*\(?\s*['"]\.\/([a-z0-9-]+\.js)['"]/g)) shared.add(m[1]);
     }
     // To the end of the list, not a fixed 400 characters: the fifteenth name
     // pushed the last two past that, and the check then reported two modules
@@ -406,9 +411,14 @@ export function run() {
     const bothAt = readme.indexOf('modules are imported by both');
     const bothEnd = readme.indexOf('server-only today', bothAt);
     const bothSentence = readme.slice(bothAt, bothEnd > bothAt ? bothEnd : bothAt + 400);
-    const unnamed = [...directShared].filter((m) => !bothSentence.includes('`js/' + m + '`'));
+    const unnamed = [...shared].filter((m) => !bothSentence.includes('`js/' + m + '`'));
     check('every module both runtimes load is named in the README',
-      unnamed.length === 0, 'not in the sentence: ' + unnamed.join(', '));
+      bothAt >= 0 && shared.size > 0 && unnamed.length === 0,
+      bothAt < 0 ? 'the sentence itself has changed shape' : 'not in the sentence: ' + unnamed.join(', '));
+    const bothCount = readme.match(/([\w-]+) modules are imported by both/);
+    check('and its count word is the number of them',
+      bothCount && num(bothCount[1]) === shared.size,
+      bothCount ? `README says ${bothCount[1]} (${num(bothCount[1])}), the imports reach ${shared.size}` : 'the sentence itself has changed shape');
 
     // The composition sequence is written down twice - the README's numbered list
     // and compose.js's header comment - and the README's copy sat at three steps
