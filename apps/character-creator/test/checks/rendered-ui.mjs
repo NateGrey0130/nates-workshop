@@ -4081,6 +4081,9 @@ export async function run() {
   {
     const sheet = readFileSync(appPath('sheet.js'), 'utf8').replace(/\r\n/g, '\n');
     const toastSrc = readFileSync(join(appDir, 'js', 'undo-toast.js'), 'utf8');
+    // The page has escHtml from shared/js/ui.js as a global; node is handed it.
+    const { escHtml } = new Function(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8')
+      + '\nreturn { escHtml };')();
     const fn = (head) => {
       const from = sheet.indexOf('\n' + head), to = sheet.indexOf('\n}\n', from);
       return from < 0 || to < 0 ? null : sheet.slice(from, to + 2);
@@ -4116,8 +4119,8 @@ export async function run() {
         addEventListener: (type, h) => { on[type] = h; },
       };
       const g = { addEventListener: (type, h) => { on[type] = h; } };
-      new Function('globalThis', 'document', 'setTimeout', 'clearTimeout', toastSrc)(
-        g, doc, (h) => { timers.set(++nextTimer, h); return nextTimer; }, (t) => { timers.delete(t); });
+      new Function('globalThis', 'document', 'setTimeout', 'clearTimeout', 'escHtml', toastSrc)(
+        g, doc, (h) => { timers.set(++nextTimer, h); return nextTimer; }, (t) => { timers.delete(t); }, escHtml);
       w.toast = () => (box.hidden ? null : box.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
       w.undo = () => on.click({ target: { closest: (sel) => (sel === '[data-undo-now]' && !box.hidden ? {} : null) } });
       // The six seconds running out.

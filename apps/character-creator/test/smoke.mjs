@@ -563,6 +563,76 @@ section('Escaping a value into markup');
   check('and none still patches the double quote by hand',
     !/replace\(\/"\/g, ?'&quot;'\)/.test(consumers),
     'a second escaping pass is back; escHtml does it now');
+
+  // ONE ESCAPER, SITE-WIDE. Every group's browser files are read here, since
+  // this suite runs whatever a change touches. Server code is out of reach on
+  // purpose: a Function cannot load a browser script.
+  //
+  // An escaper body is a .replace() that WRITES &amp; or &lt;, or whose pattern
+  // is a character class holding both & and <, or a textContent round trip.
+  // Each call's own arguments are cut out first, so a call that only READS an
+  // entity (.replace(/&amp;/g, ' ')) passes, whatever is chained after it.
+  const escaperBody = (js) => {
+    const trip = /\.(?:textContent|innerText)\s*=[^;]*;\s*return\s+[\w.]+\.innerHTML/.exec(js);
+    if (trip) return trip[0];
+    const call = /\.replace(?:All)?\(\s*(\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+\/[a-z]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|[\w.]+)\s*,/g;
+    for (let m; (m = call.exec(js));) {
+      // To the paren that closes the call, stepping over quoted strings.
+      let depth = 1, i = call.lastIndex;
+      for (; i < js.length && depth; i++) {
+        const quoted = /^(['"`])(?:\\[\s\S]|(?!\1)[^\\])*\1/.exec(js.slice(i, i + 400));
+        if (quoted) i += quoted[0].length - 1;
+        else if (js[i] === '(') depth++;
+        else if (js[i] === ')') depth--;
+      }
+      const cls = /\[((?:\\.|[^\]\\])*)\]/.exec(m[1])?.[1] ?? '';
+      if (/&(?:amp|lt|#0*38|#0*60|#x26|#x3c);/i.test(js.slice(call.lastIndex, i)) || (cls.includes('&') && cls.includes('<'))) {
+        return js.slice(m.index, i);
+      }
+    }
+    return null;
+  };
+  const shapes = [
+    [true, "String(s).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;' }[c]))"],
+    [true, "s.replace(/[&<>]/g, (c) => MAP[c])"],
+    [true, "s.replace(/&/g, '&amp;').replace(/</g, '&lt;')"],
+    [true, "s.replaceAll('<', '&lt;')"],
+    [true, "d.textContent = s; return d.innerHTML;"],
+    [false, "const esc = (s) => escHtml(s ?? '');"],
+    [false, "t.replace(/&amp;/g, ' ')"],
+    [false, "t.replace(/&quot;/g, '\"').replace(/&lt;/g, '<').replace(/&amp;/g, '&')"],
+    [false, "t.replace(/ /g, '-') + '<h2>Review &amp; save</h2>'"],
+  ];
+  const misread = shapes.filter(([want, js]) => !!escaperBody(js) !== want).map(([, js]) => js);
+  check('the sweep knows an escaper body from an alias, a reader and page text',
+    misread.length === 0, misread.join(' | '));
+
+  const under = (dir, ext) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? (['test', 'vendor'].includes(e.name) ? [] : under(join(dir, e.name), ext))
+      : e.name.endsWith(ext) ? [join(dir, e.name)] : []);
+  const named = (f) => f.slice(repoRoot.length).replace(/\\/g, '/').replace(/^\//, '');
+  const browserFiles = [...under(join(repoRoot, 'apps'), '.js'),
+    ...under(join(repoRoot, 'shared', 'js'), '.js'), join(repoRoot, 'index.html')];
+  const swept = browserFiles.map(named);
+  check('the sweep reads every group, the shared scripts and the hub',
+    ['apps/character-creator/js/', 'apps/marvel-heroes/js/', 'apps/media-vault/', 'apps/filament-forge/', 'shared/js/', 'index.html']
+      .every((p) => swept.some((f) => f.startsWith(p))), swept.length + ' files');
+  const own = browserFiles.filter((f) => named(f) !== 'shared/js/ui.js' && escaperBody(readFileSync(f, 'utf8'))).map(named);
+  check('no browser file but shared/js/ui.js holds an escaper body', own.length === 0,
+    own.join(', ') + ' - call escHtml or escJs from shared/js/ui.js instead');
+
+  // rules.js and undo-toast.js call the shared escHtml, so a page has to load
+  // it ahead of them.
+  const loads = under(join(repoRoot, 'apps'), '.html').flatMap((f) => {
+    const srcs = [...readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+      .matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+    const uiAt = srcs.indexOf('/shared/js/ui.js');
+    return srcs.map((s, at) => ({ s, ok: uiAt !== -1 && uiAt < at, what: named(f) + ' loads ' + s }))
+      .filter(({ s }) => /(?:^|\/)js\/(?:rules|undo-toast)\.js$/.test(s));
+  });
+  const early = loads.filter((l) => !l.ok).map((l) => l.what);
+  check('every page loads /shared/js/ui.js ahead of rules.js and undo-toast.js',
+    loads.length >= 5 && early.length === 0, early.join(', ') || loads.length + ' loads found');
 }
 
 await catalogEditorChecks();
@@ -3321,8 +3391,11 @@ section('Skill percentages');
 section('Alignments');
 {
   const rulesGlobal = {};
-  new Function('globalThis', readFileSync(join(appDir, 'js', 'rules.js'), 'utf8'))
-    .call(rulesGlobal, rulesGlobal);
+  // The page has escHtml from shared/js/ui.js as a global; node is handed it.
+  const { escHtml } = new Function(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8')
+    + '\nreturn { escHtml };')();
+  new Function('globalThis', 'escHtml', readFileSync(join(appDir, 'js', 'rules.js'), 'utf8'))
+    .call(rulesGlobal, rulesGlobal, escHtml);
   const R = rulesGlobal.rules;
 
   check('rules.js exposes the alignment helpers',

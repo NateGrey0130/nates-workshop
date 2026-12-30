@@ -61,9 +61,9 @@
 
   function hideToast() { if (box) box.hidden = true; }
 
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
+  // The shared escaper (shared/js/ui.js), which every page loads ahead of this.
+  // A missing value prints nothing.
+  function esc(s) { return escHtml(s ?? ''); }
 
   async function send(p, keepalive) {
     clearTimeout(p.timer);

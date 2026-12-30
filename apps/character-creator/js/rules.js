@@ -49,12 +49,10 @@
           `<option value="${n}"${n === current ? ' selected' : ''}>${n}</option>`).join('') + '</optgroup>').join('');
   }
 
-  // Local rather than imported: this file is loaded before any page's own
-  // helpers and must not depend on them.
-  function escapeAttr(s) {
-    return String(s).replace(/[&<>"']/g, (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
+  // The shared escaper (shared/js/ui.js), a global because this is a classic
+  // script: every page that loads this file loads that one first. It leaves an
+  // apostrophe alone, so the result goes in a double-quoted attribute.
+  function escapeAttr(s) { return escHtml(s ?? ''); }
 
   // What a character's money is called. Palladium Fantasy counts gold, Rifts
   // counts credits, Nightbane is set on present-day Earth and counts dollars —
