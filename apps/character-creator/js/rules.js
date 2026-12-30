@@ -90,7 +90,7 @@
   // book's own oddity and not a slip here.
   //
   // Land of Origin is the Palladium world's map. The tables are offered in
-  // both systems anyway: a rift opens onto that map, and 97-00 on that very
+  // every system anyway: a rift opens onto that map, and 97-00 on that very
   // table is "other world, dimension or time".
   //
   // Two optional additions, both for a book whose tables do more than this

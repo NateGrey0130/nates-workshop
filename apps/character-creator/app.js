@@ -740,13 +740,13 @@ function goHome() {
 // so the tenth step does not shift its column.
 const stepNum = (i) => `<span class="n">${String(i + 1).padStart(2, "0")}</span>`;
 
-// Nightbane is here so a saved draft or a class carrying it renders with a
-// name rather than blank. It is deliberately ABSENT from renderSystem()'s
-// picker below: S.system feeds the campaign POST, and
-// functions/api/character-creator/campaigns.js allowlists two values against a
-// SQLite CHECK this change does not widen. Offering a third button would give
-// the player a system they cannot create a campaign in.
-// BOOK-INGEST-AUDIT F73.
+// A display name for every game in GAME_SYSTEMS (js/class-keys.js), so a saved
+// draft or a class renders with a name rather than blank. renderSystem()'s
+// picker below offers the same games: S.system feeds the campaign POST, and
+// functions/api/character-creator/campaigns.js accepts GAME_SYSTEMS, which the
+// CHECK on `campaigns.system` (db/schema.sql) admits. A button for a game that
+// endpoint refuses would give the player a system they cannot create a
+// campaign in. BOOK-INGEST-AUDIT F73.
 const SYSTEM_LABEL = { 'palladium-fantasy': 'Palladium Fantasy', rifts: 'Rifts', nightbane: 'Nightbane', 'heroes-unlimited': 'Heroes Unlimited',
   'dead-reign': 'Dead Reign', splicers: 'Splicers', 'beyond-the-supernatural': 'Beyond the Supernatural',
   'ninjas-and-superspies': 'Ninjas & Superspies' };

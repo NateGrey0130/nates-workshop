@@ -20,7 +20,7 @@
 //   bool      stored as INTEGER 0/1, edited as a checkbox
 //   select    one of `options`; `allowOther` keeps an unrecognised stored value
 //             usable instead of silently rewriting it
-//   systems   the skills.systems JSON array — NULL/absent means "both systems"
+//   systems   the skills.systems JSON array — NULL/absent means "every game"
 //   kv        a flat JSON object of arbitrary keys, e.g. gear.stats
 //   bonuses   a class-shaped `bonuses` block, through validateBonuses. Flat
 //             numbers only, unless the field says `flatOnly: false`
@@ -520,10 +520,11 @@ export const CATALOGS = {
         help: 'JSON, the same shape a class or skill uses: {"combat":{"initiative":3,"strike":2}}. '
           + 'A dice expression is allowed here - the Thunder Hammer is {"combat":{"damage":"2d6"}}' },
       { name: 'description', label: 'Description', type: 'longtext' },
-      // `enchantments.system` is bare TEXT (db/schema.sql), so a third value
-      // stores. `gear` and `vehicles` below are NOT widened: their `system`
-      // columns carry a SQLite CHECK naming two values, and offering a third
-      // here would put a value in the editor that the database refuses.
+      // `enchantments.system` is bare TEXT (db/schema.sql), so any value
+      // stores. The `system` columns of `gear` and `vehicles` below carry a
+      // SQLite CHECK naming every game in GAME_SYSTEMS plus `both`, so all
+      // three offer the same list. A game added to GAME_SYSTEMS and not to
+      // those CHECKs would put a value in the editor that the database refuses.
       // BOOK-INGEST-AUDIT F73.
       { name: 'system', label: 'System', type: 'select', options: [...GAME_SYSTEMS, 'both'] },
       { name: 'source_book', label: 'Source book', type: 'text' },

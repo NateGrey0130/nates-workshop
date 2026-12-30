@@ -66,9 +66,10 @@ import {
 // its survey is apps/character-creator/docs/surveys/heroes-unlimited-core.md.
 // Nightbane is a THIRD Palladium game on the same engine, not a Rifts world
 // book, so its classes need a system of their own. Added with the catalog half
-// of BOOK-INGEST-AUDIT F73. `campaigns.system` is a SQLite CHECK and is
-// deliberately NOT widened in the same change, which is why the wizard's own
-// system picker in app.js still offers two: S.system feeds the campaign POST.
+// of BOOK-INGEST-AUDIT F73. GAME_SYSTEMS is the whole list, the later games
+// included. The CHECK on `campaigns.system` (db/schema.sql) and the wizard's
+// own system picker in app.js name the same games: S.system feeds the campaign
+// POST.
 const VALID_SYSTEMS = GAME_SYSTEMS;   // js/class-keys.js
 const VALID_CATEGORIES = ['rcc', 'occ'];
 

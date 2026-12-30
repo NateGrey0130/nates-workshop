@@ -337,11 +337,10 @@ check('systems: nightbane is an accepted value and is not filtered out',
   coerceField(sysField, ['nightbane']).value === '["nightbane"]');
 check('systems: heroes-unlimited is an accepted value and is not filtered out',
   coerceField(sysField, ['heroes-unlimited']).value === '["heroes-unlimited"]');
-// The THREE-of-five split, pinned because it is the thing a later session will
-// "tidy" into consistency. `spells.system`, `psionic_powers.system` and
-// `enchantments.system` are bare TEXT and take a third value; `gear.system` and
-// `vehicles.system` carry a SQLite CHECK naming two, so offering `nightbane`
-// there would put a value in the editor that the database refuses.
+// The catalogs whose `system` column is bare TEXT, so the database takes any
+// value and only the dropdown decides what is offered. `gear.system` and
+// `vehicles.system` carry a SQLite CHECK instead; the block below that reads
+// the schema holds their dropdowns to what those columns admit.
 // BOOK-INGEST-AUDIT F73.
 for (const cat of ['spells', 'psionics', 'enchantments', 'superAbilities']) {
   const f = CATALOGS[cat].fields.find((x) => x.name === 'system');
@@ -401,7 +400,7 @@ for (const cat of ['spells', 'psionics', 'enchantments', 'superAbilities']) {
 }
 
 // codex.js is a classic script and imports nothing, so it keeps its OWN copy of
-// SYSTEM_LABEL. Two copies of three strings is the deliberate trade; this is
+// SYSTEM_LABEL. Two copies of the labels is the deliberate trade; this is
 // what stops them drifting, and codex.js's comment promises this check exists.
 {
   const keysOfLabelMap = (src) => {
@@ -418,7 +417,7 @@ for (const cat of ['spells', 'psionics', 'enchantments', 'superAbilities']) {
   check('and heroes-unlimited is too', (appKeys || []).includes('heroes-unlimited'));
 }
 
-// The wizard picker is deliberately NOT widened: S.system feeds the campaign
+// The wizard picker and the endpoint move together: S.system feeds the campaign
 // POST, which allowlists the systems `campaigns.system` admits. A button here
 // for a system that endpoint refuses would offer a game no campaign can be
 // created in - and the reverse, an endpoint widened without the picker, is the
