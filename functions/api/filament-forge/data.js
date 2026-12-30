@@ -1,11 +1,11 @@
 // /api/filament-forge/data — everything FilamentForge keeps for one user:
 // printer config, generation history, saved presets, custom filaments.
 //
-// GET returns all four; PUT replaces whichever of the four the body carries
-// and leaves the rest alone — MediaVault's whole-library-replace pattern, per
-// collection. The client's in-memory arrays are the source of truth and every
-// save sends the whole collection, which is also what makes the one-time
-// localStorage import free: the first save after migration IS the import.
+// GET returns all four; PUT replaces whichever of the four the body carries,
+// each one whole, and leaves the rest alone (`onRequestPut` below). The
+// client's in-memory arrays are the source of truth and every save sends the
+// whole collection, which is also what makes the one-time localStorage import
+// free: the first save after migration IS the import.
 //
 // Rows round-trip in insertion order (ORDER BY rowid), so the client's
 // newest-first arrays come back exactly as they were sent.
