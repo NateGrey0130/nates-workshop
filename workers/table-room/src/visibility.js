@@ -8,8 +8,9 @@
 //
 // This file imports nothing on purpose. The Pages build compiles everything a
 // function imports with ITS OWN wrangler (SETUP.md, "When the merge does not
-// deploy"), so the room's other modules - which import Marvel's JSON tables -
-// stay out of that build, and only this one crosses over.
+// deploy"). Two of the room's modules cross into that build, this one and
+// showing.js, and neither imports anything, so the rest of the room - marvel.js
+// and the Marvel JSON tables it imports among them - stays out of it.
 //
 // THREE VISIBILITIES
 //   all     Everyone: every screen, the TV included.
