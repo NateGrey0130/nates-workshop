@@ -1,13 +1,13 @@
 // Reading the JSON columns off a character row.
 //
-// `characters` stores seven sections as JSON text rather than ~40 scalar
-// columns. Every endpoint that touches one was doing its own try/catch, with
-// slightly different fallbacks — some `[]`, some `{}`, some leaving the raw
-// string in place on a parse failure. Fourteen copies of the same three lines
-// is how the fallbacks drifted.
+// `characters` stores the sections CHARACTER_JSON_COLUMNS lists (below) as JSON
+// text rather than as scalar columns. Every endpoint that touches one was doing
+// its own try/catch, with slightly different fallbacks — some `[]`, some `{}`,
+// some leaving the raw string in place on a parse failure. Fourteen copies of
+// the same three lines is how the fallbacks drifted.
 //
-// The fallback belongs to the column, not to the caller: `skills`, `powers` and
-// `armor` default to `[]` in the schema, the rest to `{}`. A corrupt column
+// The fallback belongs to the column, not to the caller: the columns in
+// ARRAY_COLUMNS fall back to `[]`, the rest to `{}`. A corrupt column
 // therefore reads as empty rather than as a string, which is what every caller
 // already assumed.
 

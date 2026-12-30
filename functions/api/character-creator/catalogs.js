@@ -211,7 +211,7 @@ export async function onRequestGet({ request, env }) {
   // all - every `d1-apply.mjs` data script goes straight to D1, and no
   // app-level version counter would ever hear about them.
   //
-  // What it does NOT save is database work: the six SELECTs above have
+  // What it does NOT save is database work: the SELECTs above have all
   // already run by the time there is a body to hash. This trades a little CPU
   // for ~30KB of transfer per warm load, which is the right way round on a
   // phone at a table and the wrong way round if this ever gets expensive to

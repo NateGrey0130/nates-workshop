@@ -1,6 +1,8 @@
-// POST /api/character-creator/characters — save a finished level-1 character.
-// Body: { campaign_id, name, class_id, attributes{}, skills[], powers[],
+// POST /api/character-creator/characters — save a finished character, at level 1
+// or at a higher starting level its class's XP table reaches.
+// Body: { campaign_id, name, class_id, level, attributes{}, skills[], powers[],
 //         pools{hp,sdc,mdc,ppe,isp}, items[{item_id|custom_name, qty, equipped, notes}], notes }
+// and the optional fields createCharacter below reads off it.
 // Skill counts, category restrictions and attribute minimums are checked here
 // as well as in the wizard — the wizard's checks are a convenience that avoids a
 // round trip, this is the boundary.

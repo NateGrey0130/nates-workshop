@@ -490,9 +490,9 @@ export async function onRequestPatch({ request, env, params }) {
 // cascade there is nothing to rescue them from: they stay in the log as they
 // were, still naming the character they were written about.
 //
-// The three cleanup deletes - characters.js and _lib/npc-snapshot.js, the
-// move to the NPC library included - stay hard on purpose; they remove a row
-// the same request has just written, or one the library now holds a copy of.
+// The hard deletes that remain stay hard on purpose: each removes a row the
+// same request has just written, or one the NPC library now holds a copy of.
+// `git grep "DELETE FROM characters" -- functions` lists them.
 export async function onRequestDelete({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);
   if (guard.res) return guard.res;
