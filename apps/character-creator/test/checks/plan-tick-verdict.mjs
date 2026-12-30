@@ -20,7 +20,8 @@ const SECTIONS = ['plan-tick.mjs: one verdict per plan, never guessed', 'plan-ti
   'plan-tick.mjs: one shipping lane and four extraction rows across plans, and an UNKNOWN that repeats stops',
   'local-d1-copy.mjs: a worker starts from a whole copy of the local D1',
   'pr-d1-applied.mjs: a pull request\'s D1 files are read from production, never assumed',
-  'pr-merge.mjs: a merge GitHub failed is tried again, and never made twice'];
+  'pr-merge.mjs: a merge GitHub failed is tried again, and never made twice',
+  'the claim verifiers: the driver runs what a worker cannot spawn, and pr-worker.md agrees with itself'];
 
 export function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -737,5 +738,45 @@ export function run() {
       const usage = spawnSync(process.execPath, [join(repoRoot, '.claude', 'scripts', 'pr-merge.mjs'), ...bad], { encoding: 'utf8' });
       check(`the script with arguments [${bad.join(' ')}] exits 2 and calls nothing`, usage.status === 2 && /usage/.test(usage.stderr), `${usage.status} ${usage.stderr}`);
     }
+  }
+
+  section('the claim verifiers: the driver runs what a worker cannot spawn, and pr-worker.md agrees with itself');
+  {
+    // ship-pr hands changed sentences to two verifier agents, and pr-worker has
+    // no Agent tool, so until 2026-12-30 every plan row skipped that step in
+    // silence. Three files now carry one hand-over; each is read here.
+    const read = (...p) => fs.readFileSync(join(repoRoot, '.claude', ...p), 'utf8').replace(/\r\n/g, '\n');
+    const verifiers = ['claim-capability-verifier', 'claim-count-verifier'];
+    const worker = read('agents', 'pr-worker.md');
+    const tools = /^tools: (.*)$/m.exec(worker)?.[1] ?? '';
+    const spawns = tools.split(/,\s*/).some((t) => /^Agent\b/.test(t));
+    check('pr-worker.md, with no Agent tool, names both claim verifiers and the Verify: line its report carries',
+      tools !== '' && (spawns || (verifiers.every((v) => worker.includes(v)) && /`Verify: </.test(worker) && /`Verify: none`/.test(worker))),
+      `tools read: ${tools !== ''}; Agent: ${spawns}; not named: ${[...verifiers, '`Verify: <', '`Verify: none`'].filter((v) => !worker.includes(v)).join(', ') || 'none'}`);
+
+    // SKILL.md and reference/ are one text: a paragraph may move between them.
+    const refDir = join(repoRoot, '.claude', 'skills', 'plan-rows', 'reference');
+    const planRows = [read('skills', 'plan-rows', 'SKILL.md'),
+      ...fs.readdirSync(refDir).filter((f) => f.endsWith('.md')).map((f) => read('skills', 'plan-rows', 'reference', f))].join('\n');
+    const types = [...new Set([...planRows.matchAll(/subagent_type: ([\w-]+)/g)].map((m) => m[1]))];
+    // general-purpose is Claude Code's own agent and has no file here.
+    const noFile = types.filter((t) => t !== 'general-purpose' && !fs.existsSync(join(repoRoot, '.claude', 'agents', `${t}.md`)));
+    check('plan-rows has the driver spawn both claim verifiers off the Verify: line, and every subagent_type it names has an agent file',
+      verifiers.every((v) => types.includes(v)) && /`Verify:/.test(planRows) && !noFile.length,
+      `subagent_type: ${types.join(', ')}; no file: ${noFile.join(', ') || 'none'}; Verify: ${/`Verify:/.test(planRows)}`);
+
+    const bullet = read('skills', 'ship-pr', 'SKILL.md').split(/\n(?= *- \*\*)/).find((b) => b.includes(verifiers[0])) ?? '';
+    check('ship-pr\'s verifier bullet says what a pr-worker does instead of spawning them',
+      bullet.includes(verifiers[1]) && /pr-worker|Verify:/.test(bullet), bullet ? bullet.trim() : 'no bullet names a verifier');
+
+    // drift-check compares the repo's files with the live database. It reads no merge.
+    const flat = worker.replace(/\s+/g, ' ');
+    const merges = flat.split(/(?<=\.\**) (?=[A-Z*`])/).filter((x) => /drift-check\.mjs/.test(x) && /both read a merge|drift-check\.mjs`?[^`]{0,20}reads? (?:a|the) merge/.test(x));
+    check('pr-worker.md does not say drift-check.mjs reads a merge', !merges.length, merges.join(' | '));
+
+    const globbed = [...flat.matchAll(/`[^`]*db\/migrations\/[^`]*\*\.sql`/g)].map((m) => m[0]);
+    const refusal = flat.split(/ (?=- \*\*)/).find((b) => /a glob in the path/.test(b)) ?? '';
+    check('pr-worker.md does not hand over a node command with *.sql in it and refuse every glob in a path',
+      !globbed.length || !refusal || /\*\.sql/.test(refusal), `${globbed.length} globbed commands; the refusal: ${refusal}`);
   }
 }

@@ -74,7 +74,10 @@ second pair of eyes on a run you already did.
    - **touched documentation, class prose or a `note`, or lifted a limitation
      one describes:** sweep the sentences describing the old limit, in the same
      change, and hand them to `claim-capability-verifier` (*the app cannot do
-     X*) and `claim-count-verifier` (a count in prose). `claim-audit` owns the
+     X*) and `claim-count-verifier` (a count in prose). A session with the
+     `Agent` tool hands them over itself. A `pr-worker` has none: it lists the
+     files on its report's `Verify:` line, and the plan driver hands them over
+     before the merge (`plan-rows`). `claim-audit` owns the
      method. Nothing fails if you skip this; it is still required.
    - **touched an endpoint, the schema or a data script:**
      `node apps/character-creator/test/regression.mjs`, which builds a database
