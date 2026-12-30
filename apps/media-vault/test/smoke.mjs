@@ -217,7 +217,7 @@ check('a non-string field becomes an empty string, not the word',
 section('A stored item cannot become markup');
 
 {
-  const names = ['cardHtml', 'listRowHtml', 'detailHtml', 'esc'];
+  const names = ['cardHtml', 'listRowHtml', 'detailHtml'];
   const decl = (name) => {
     const at = appSrc.indexOf('function ' + name + '(');
     if (at < 0) return '';
@@ -228,19 +228,11 @@ section('A stored item cannot become markup');
   check('the card, list row and detail are functions this suite can run',
     missing.length === 0, 'not found: ' + missing.join(', '));
 
-  // app.js's own esc() needs a document. This one escapes what a browser's
-  // textContent-to-innerHTML trip does, & < and > but NOT the quote, so a
-  // return to esc() in an attribute fails below as it would on the page.
-  const ctx = vm.createContext({
-    document: {
-      createElement: () => ({
-        set textContent(v) { this.v = v == null ? '' : String(v); },
-        get innerHTML() { return this.v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
-      }),
-    },
-  });
+  // No document: the shared escapers are string walks, and app.js's esc() is
+  // an alias of one, so all three functions run without a page.
+  const ctx = vm.createContext({});
   vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), ctx);
-  vm.runInContext(names.map(decl).join('\n'), ctx);
+  vm.runInContext((/^const esc = .*$/m.exec(appSrc)?.[0] ?? '') + '\n' + names.map(decl).join('\n'), ctx);
   const render = (it) => ({
     card: ctx.cardHtml(it, 0, true),
     'list row': ctx.listRowHtml(it, 0, { selected: true, selectMode: false, canWrite: true }),
@@ -298,6 +290,29 @@ section('A stored item cannot become markup');
   }
   check('every inline handler passes the id it was given, and runs nothing else',
     ran === ids.length * 6 && wrong.length === 0, `${ran} ran; wrong: ${wrong.join(' | ')}`);
+}
+
+// ---------- 2c. One escaper, the shared one ----------
+// app.js carried its own, a textContent-to-innerHTML trip that left the double
+// quote alone. The name esc() stays; what it does belongs to shared/js/ui.js.
+section('MediaVault escapes with the shared escaper');
+
+{
+  const appCode = stripComments(appSrc);
+  const bodies = [
+    /\.textContent\s*=[^;]*;\s*return\s+\w+\.innerHTML/,
+    /\.replace\([^;]*&amp;/,
+  ].map((re) => re.exec(appCode)?.[0]).filter(Boolean);
+  check('app.js holds no escaper body of its own', bodies.length === 0, 'found: ' + bodies.join(' | '));
+
+  // escHtml leaves the apostrophe alone, so a single-quoted attribute is open.
+  check('app.js puts no esc() in a single-quoted attribute', !appCode.includes("='${esc("));
+
+  const page = readFileSync(join(appDir, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const uiAt = page.indexOf('<script src="/shared/js/ui.js">');
+  const appAt = page.indexOf('<script src="app.js">');
+  check('index.html loads /shared/js/ui.js before app.js', uiAt >= 0 && appAt > uiAt,
+    `ui.js at ${uiAt}, app.js at ${appAt}`);
 }
 
 // ---------- 3. No endpoint can replace a library ----------

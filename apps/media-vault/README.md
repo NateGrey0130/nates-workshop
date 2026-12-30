@@ -394,8 +394,8 @@ and should not share a switch.
 Revoke, and offers only addresses that can actually sign in. When there are none
 left it says so rather than showing a box whose every entry the server would
 refuse. Both lists are built as DOM nodes with `textContent`, never
-interpolated: this file's `esc()` leaves the quote character alone, which is
-right for element content and wrong for an attribute — and every row here
+interpolated: the shared `escHtml` leaves the apostrophe alone, which is right
+for element content and wrong inside an inline handler — and every row here
 carries an email address.
 
 **`source_id` is where the row came from**, so its lookup can be run again

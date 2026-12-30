@@ -158,8 +158,7 @@ function getPageView() {
 //
 // A library can be shared, so a stored item is somebody else's text on this
 // page. Every field goes through shared/js/ui.js: escHtml in markup, and escJs
-// for the id inside an inline handler's quoted string. NOT this file's esc(),
-// which leaves the double quote alone and so lets a value out of an attribute.
+// for the id inside an inline handler's quoted string.
 function cardHtml(item, i, selected) {
   return `
     <div class="media-card${selected ? ' selected' : ''}" id="card-${escHtml(item.id)}" onclick="handleCardClick(event, '${escJs(item.id)}')" style="animation-delay: ${i * 0.03}s">
@@ -311,11 +310,9 @@ function goToPage(p) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function esc(str) {
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
+// The shared escaper, with nothing printed for a missing value: escHtml alone
+// would print the word "undefined".
+const esc = (s) => escHtml(s ?? '');
 
 // ─── FILTER / VIEW / SORT ───
 function setFilter(filter, btn) {
@@ -2205,11 +2202,11 @@ async function migrateLocalIfNeeded() {
 
 // ─── SHARING: WHOSE LIBRARY IS ON SCREEN, AND WHO MAY SEE MINE ───
 // SHARE-AUDIT V3. Everything below renders email addresses, so it builds DOM
-// nodes and sets textContent rather than interpolating into innerHTML. This
-// file's own esc() escapes &, < and > and LEAVES THE QUOTE ALONE, which is
-// right for element content and wrong for an attribute or an inline handler —
-// the o'brien@example.com problem shared/js/ui.js describes. Building nodes
-// sidesteps the question instead of answering it correctly every time.
+// nodes and sets textContent rather than interpolating into innerHTML. The
+// shared escHtml LEAVES THE APOSTROPHE ALONE, which is right for element
+// content and a double-quoted attribute and wrong for an inline handler, where
+// o'brien@example.com needs escJs (shared/js/ui.js). Building nodes sidesteps
+// the question instead of answering it correctly every time.
 
 async function loadShares() {
   try {
