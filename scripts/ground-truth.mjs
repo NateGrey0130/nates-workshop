@@ -209,8 +209,6 @@ class ProbeError extends Error {}
 // Paths are compared as resolved directories, never as strings: git prints
 // C:/..., node C:\..., and a junction gives one directory two spellings.
 const real = (p) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
-const fold = (p) => (process.platform === 'win32' ? real(p).toLowerCase() : real(p));
-const sameDir = (a, b) => fold(a) === fold(b);
 
 // Returns { lines, failed }. `exec` is injectable so the suite can make a
 // probe fail without breaking the machine it runs on.
