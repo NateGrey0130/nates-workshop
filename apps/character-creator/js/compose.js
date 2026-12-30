@@ -1,11 +1,17 @@
 // The one place a character's classes become the thing it is played as.
 //
-// Four steps, and the order matters:
+// Ten steps, and the order matters:
 //
 //   1. apply each class's variant   — a Dragon hatchling is not an adult
-//   2. compose race with occupation — one class-shaped object
-//   3. fold in chosen abilities     — powers the player picked from a list
-//   4. fold in rolled psionics      — a tier the character rolled, not the class
+//   2. land an ability's pool base  — on the half whose option states it
+//   3. compose race with occupation — one class-shaped object
+//   4. fill in the core pools       — hit points and S.D.C. a class leaves out
+//   5. keep the O.C.C. skill cut    — the occupation's penalty, which 3 drops
+//   6. fold in the chosen MOS       — its skills join the O.C.C. skills
+//   7. fold in the chosen totem     — after the MOS, so its +10% sees those
+//   8. fold in chosen abilities     — powers the player picked from a list
+//   9. fold in rolled psionics      — a tier the character rolled, not the class
+//   10. add the skills' bonuses     — last, and only when handed catalog rows
 //
 // Six places used to do this by hand: the class loader, the sheet's endpoint,
 // the stage-change endpoint, the admin audit, and the wizard twice. They agreed

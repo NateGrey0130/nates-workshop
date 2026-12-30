@@ -166,8 +166,8 @@ export function rollAttribute(expr, system = null) {
   const s = String(expr ?? '').trim() || '3d6';
   // An attribute the creature does not have is NULL, and this is the one input
   // for which falling back to 3d6 is wrong rather than merely unhelpful (F5).
-  // Callers must handle it: `app.js` is the only one in the app, and it stores
-  // the null rather than a rolled ten.
+  // Every caller must handle it (grep for `rollAttribute(`) by storing the null
+  // rather than a rolled ten.
   if (isAbsentAttribute(s)) return null;
   // A FIXED value is not rolled and earns no exceptional die: a chassis with a
   // P.S. of 50 has a P.S. of 50. The notation reported is the value itself,
