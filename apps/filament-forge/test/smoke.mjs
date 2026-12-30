@@ -30,7 +30,20 @@ const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(appDir, '..', '..');
 const readme = readFileSync(join(appDir, 'README.md'), 'utf8');
 const appSrc = readFileSync(join(appDir, 'app.js'), 'utf8');
+const indexSrc = readFileSync(join(appDir, 'index.html'), 'utf8');
 const schema = readFileSync(join(repoRoot, 'db', 'schema-tools.sql'), 'utf8');
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// The column names a CREATE TABLE declares, in order, or null without one.
+const tableBody = (src, name) => {
+  const m = src.match(new RegExp('CREATE TABLE IF NOT EXISTS ' + name + ' \\(([\\s\\S]*?)\\n\\);'));
+  if (!m) return null;
+  // Column names only: first word of each line that starts one.
+  return m[1].split('\n')
+    .map((l) => (l.trim().match(/^([a-z_]+)/) || [])[1])
+    .filter((w) => w && w !== 'PRIMARY');
+};
 
 const ascii = (s) => [...s].every((ch) => {
   const c = ch.codePointAt(0);
@@ -106,8 +119,16 @@ check('null and undefined are empty strings, not the word',
     sql.indexOf('DELETE FROM ff_filaments;') < sql.indexOf('DELETE FROM ff_brands;'));
   check('and both come before any insert',
     sql.indexOf('DELETE FROM ff_brands;') < sql.indexOf('INSERT INTO'));
-  check('every filament column the table has is in the insert',
-    FILAMENT_COLUMNS.every((c) => sql.includes(c)));
+  // The table is read from schema-tools.sql and the insert from its own column
+  // list. FILAMENT_COLUMNS builds the insert, so it cannot vouch for it.
+  const inTable = (tableBody(schema, 'ff_filaments') ?? []).sort();
+  const inInsert = (sql.match(/INSERT INTO ff_filaments \(([^)]*)\)/)?.[1] ?? '').split(', ').sort();
+  check('FILAMENT_COLUMNS is every column ff_filaments has but fetched_at',
+    same([...FILAMENT_COLUMNS].sort(), inTable.filter((c) => c !== 'fetched_at')),
+    `table: ${inTable.join(',')}`);
+  check('every filament column the table has is in the insert, and no other',
+    inTable.length > 0 && same(inInsert, inTable),
+    `table: ${inTable.join(',')} insert: ${inInsert.join(',')}`);
   check('the fetched_at stamp rides on both tables',
     (sql.match(/2026-01-01T00:00:00\.000Z/g) || []).length === 2);
   check('the header says the file is generated and uncommittable',
@@ -176,7 +197,6 @@ const caller = (db) => async (handler, { who = 'ann@x.org', host = 'example.com'
     return { status: 'threw', body: { error: String(err) } };
   }
 };
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 section('The D1 stand-in');
 
@@ -342,8 +362,34 @@ check('openfilamentdatabase.org appears nowhere in the app',
   !appSrc.includes('openfilamentdatabase'));
 {
   const external = [...new Set([...appSrc.matchAll(/https?:\/\/([^/'"`]+)/g)].map((m) => m[1]))];
-  check('no external origin appears in the app at all',
+  check('no external origin appears in app.js at all',
     external.length === 0, external.join(', '));
+
+  // index.html credits two sites. A link is followed by a person, so an
+  // <a href> to either is allowed; the same address anywhere else is a load.
+  const credited = ['github.com', 'anthropic.com'];
+  const strayUrls = (html) => {
+    const rest = html.replace(/<a\s[^>]*>/gi, (tag) =>
+      tag.replace(/(\shref=")(https:\/\/[^"]*)(?=")/i, (whole, attr, url) =>
+        (URL.canParse(url) && credited.includes(new URL(url).host) ? attr : whole)));
+    // With a scheme, or without one: src="//host" loads from outside too.
+    return rest.match(/(?:https?:)?\/\/[a-z0-9][^\s"'`<>)]*/gi) ?? [];
+  };
+  check('index.html was read', indexSrc.length > 0);
+  const stray = strayUrls(indexSrc);
+  check('index.html names no external origin but its two credit links',
+    stray.length === 0, stray.join(', '));
+  const missed = [
+    '<script src="https://cdn.example.com/x.js"></script>',
+    '<script src="//cdn.example.com/x.js"></script>',
+    '<a href="https://example.com">x</a>',
+    '<a href="https://github.com.example.com">x</a>',
+    '<script src="https://github.com/x.js"></script>',
+    '<link rel="stylesheet" href="https://anthropic.com/x.css">',
+    "<script>fetch('https://github.com/x')</script>",
+  ].filter((html) => strayUrls(html).length !== 1);
+  check('and a credited site in a src, a <link> or a fetch would be named, as any other site would',
+    missed.length === 0, missed.join(' '));
 }
 {
   // JSZip is vendored, not fetched: the file must exist, the app must load
@@ -382,9 +428,8 @@ check('openfilamentdatabase.org appears nowhere in the app',
   const literal = appSrc.match(/'claude-(?:haiku|sonnet|opus)-[0-9a-z-]+'/)?.[0];
   check('app.js names no model of its own', !literal, literal);
   check('app.js sends CLAUDE_DEFAULT_MODEL', /model: CLAUDE_DEFAULT_MODEL\b/.test(appSrc));
-  const page = readFileSync(join(appDir, 'index.html'), 'utf8');
-  const apiAt = page.indexOf('<script src="/shared/js/api.js">');
-  const appAt = page.indexOf('<script src="app.js">');
+  const apiAt = indexSrc.indexOf('<script src="/shared/js/api.js">');
+  const appAt = indexSrc.indexOf('<script src="app.js">');
   check('index.html loads shared/js/api.js before app.js',
     apiAt !== -1 && appAt !== -1 && apiAt < appAt, `api.js at ${apiAt}, app.js at ${appAt}`);
 }
@@ -524,14 +569,6 @@ section('Schema copies agree');
 
 {
   const migration = readFileSync(join(repoRoot, 'db', 'migrations', 'tools', '039-filament-forge.sql'), 'utf8');
-  const tableBody = (src, name) => {
-    const m = src.match(new RegExp('CREATE TABLE IF NOT EXISTS ' + name + ' \\(([\\s\\S]*?)\\n\\);'));
-    if (!m) return null;
-    // Column names only: first word of each line that starts one.
-    return m[1].split('\n')
-      .map((l) => (l.trim().match(/^([a-z_]+)/) || [])[1])
-      .filter((w) => w && w !== 'PRIMARY');
-  };
   for (const t of schemaTables) {
     const a = tableBody(schema, t);
     const b = tableBody(migration, t);
