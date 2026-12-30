@@ -247,7 +247,7 @@ a:hover { text-decoration: underline; }
 .small, .mc-small { font-size: 13px; }
 .err, .mc-err { color: var(--danger); }
 .ok, .mc-ok { color: var(--success); }
-.warn, .mc-warn { color: var(--warning); font-size: 13px; margin-top: 8px; }
+.warn { color: var(--warning); font-size: 13px; margin-top: 8px; }
 /* A class attribute cap is advisory: the step continues and the save succeeds
    (BOOK-INGEST-AUDIT.md F32). NOT `.warn`, which also sets a 13px size and a
    top margin for block-level warnings and would break an inline 11px note.
@@ -1710,16 +1710,6 @@ body.play-mode .vital .steppers button:active { background: var(--accent-glow); 
 }
 
 /* ─── IMPORT (admin) ─── */
-.notes-banner {
-  border: 1px solid var(--warning);
-  background: rgba(201, 154, 62, 0.08);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 16px;
-}
-.notes-banner h3 { margin-top: 0; color: var(--warning); }
-.notes-banner .body { font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
-
 .mono, textarea.mono {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1790,21 +1780,6 @@ textarea.mono { min-height: 460px; }
 }
 @media (max-width: 820px) { .imp-row { grid-template-columns: 1fr; gap: 4px; } }
 .imp-row.duplicate { background: rgba(201, 154, 62, 0.045); }
-.imp-main { display: flex; flex-direction: column; gap: 2px; }
-.imp-name { font-weight: 600; font-size: 13px; }
-.imp-status { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-.imp-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.imp-actions label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-
-.miss-row {
-  display: flex; align-items: center; gap: 8px;
-  padding: 5px 0; font-size: 13px;
-  border-bottom: 1px solid var(--border);
-}
-.miss-row:last-child { border-bottom: 0; }
-.miss-row .slug { font-family: var(--font-display); font-stretch: 75%; color: var(--text-secondary); font-size: 12px; }
-.badge-live { color: var(--success); font-size: 12px; }
-.badge-file { color: var(--warning); font-size: 12px; }
 
 /* ─── Catalog editor ───
    Rows collapse to a one-line summary and expand in place into a form, so
@@ -2083,22 +2058,6 @@ input.class-boosted { border-bottom-width: 2px; }
 /* The specific rules a failed save broke, under the summary. */
 .err-list { margin: 6px 0 0 18px; font-size: 13px; color: var(--danger); }
 .err-list li { margin: 2px 0; }
-
-/* Structured editors above the markdown. Collapsed by default — the file stays
-   the thing you are editing; these are for the two blocks whose shape is hard
-   to remember. */
-.block-editors {
-  margin: 10px 0; padding: 8px 10px;
-  background: var(--bg-secondary); border-radius: var(--radius);
-}
-.block-editors > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
-.block-editors h4 { margin: 12px 0 2px; font-size: 13px; }
-.block-table { width: 100%; border-collapse: collapse; margin: 4px 0 6px; }
-.block-table th {
-  text-align: left; font-size: 11px; font-weight: 600;
-  color: var(--text-muted); padding: 2px 6px 2px 0;
-}
-.block-table td { padding: 2px 6px 2px 0; vertical-align: middle; }
 
 /* Catalog picker filters. The count is half the point — it says whether to keep
    typing, and whether an empty list means "no match" or "empty catalog". */
@@ -2900,15 +2859,15 @@ button.codex-fold[aria-expanded="true"]::before { content: '\25BE'; }
    thumbnail: a map you cannot read is not a map. Depth is the lit edge this
    stylesheet uses everywhere - --border-strong on the top edge - because
    nothing here casts a shadow. */
-.setting-editor, .mc-editor {
+.mc-editor {
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--border-strong);
 }
 
-.setting-pics, .mc-pics { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.mc-pics { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
 
-.setting-pic, .mc-pic {
+.mc-pic {
   display: grid;
   grid-template-columns: 180px 1fr;
   gap: 12px;
@@ -2920,7 +2879,7 @@ button.codex-fold[aria-expanded="true"]::before { content: '\25BE'; }
   border-radius: var(--radius-lg);
 }
 
-.setting-pic img, .mc-pic img {
+.mc-pic img {
   width: 100%;
   height: auto;
   max-height: 160px;
@@ -2929,13 +2888,13 @@ button.codex-fold[aria-expanded="true"]::before { content: '\25BE'; }
   background: var(--bg-primary);
 }
 
-.setting-pic-meta, .mc-pic-meta { display: grid; gap: 6px; }
+.mc-pic-meta { display: grid; gap: 6px; }
 
 /* One column on a phone: 180px of picture beside a caption field leaves
    neither usable, and this is a page a GM opens on a tablet at the table. */
 @media (max-width: 560px) {
-  .setting-pic, .mc-pic { grid-template-columns: 1fr; }
-  .setting-pic img, .mc-pic img { max-height: 220px; }
+  .mc-pic { grid-template-columns: 1fr; }
+  .mc-pic img { max-height: 220px; }
 }
 
 /* The players' side: what the party has been shown, newest first. Bigger than
@@ -3249,7 +3208,6 @@ body.play-mode .undo-toast { bottom: calc(110px + env(safe-area-inset-bottom)); 
    the end of the file. */
 @media print {
   /* The wizard's and the catalog's controls. */
-  .block-editors { display: none; }
   .pick-filter { display: none; }
   .tag-chips { display: none; }
 
