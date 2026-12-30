@@ -6688,6 +6688,11 @@ console.log('\n' + '[7/7] Checks that only a database can make');
     check('every survey MOS line parses', unparsed.length === 0,
       unparsed.join(', ') + ' - expected <class-id> <packages>[ choose <n>], comma-separated');
     check('and the surveys pin some MOS classes', Object.keys(MOS_PACKAGES).length > 0);
+    // The loop below makes one check per class in MOS_CHOOSE, so an empty map
+    // would make none and stay green. The line above reads the other map. A
+    // floor and not a pin: 47 classes on 2026-12-29.
+    const chosen = Object.keys(MOS_CHOOSE).length;
+    check('and at least 30 of them say how many programs they grant', chosen >= 30, `found ${chosen}`);
   }
   for (const [id, want] of Object.entries(MOS_CHOOSE)) {
     const cls = classes.find((c) => c.id === id);
@@ -8347,6 +8352,7 @@ const POOL_TWINS_READ = {
   const orphans = [];
   const deadNames = [];
   let entries = 0;
+  let narrowed = 0;
   for (const c of classes) {
     const blocks = [c.psionics, ...((c.special_abilities || [])
       .filter((d) => d && typeof d === 'object' && d.psionics).map((d) => d.psionics))];
@@ -8363,6 +8369,7 @@ const POOL_TWINS_READ = {
         // "Object Read (Psychometry)".
         for (const key of ['only', 'except']) {
           for (const n of (entry && typeof entry === 'object' && entry[key]) || []) {
+            narrowed++;
             if (!powerNames.has(String(n).trim().toLowerCase())) {
               deadNames.push(`${c.id}: ${key} "${n}"`);
             }
@@ -8375,6 +8382,8 @@ const POOL_TWINS_READ = {
   check('every categories_allowed entry names a category the catalog has',
     entries > 0 && orphans.length === 0,
     `${orphans.length} of ${entries} resolve to nothing: ${orphans.slice(0, 6).join('; ')}`);
+  // The check after this one passes on an empty list, so count what it judged.
+  check('at least 50 only/except names were reached', narrowed >= 50, `found ${narrowed}`);
   check('and every only/except inside one names a power it has',
     deadNames.length === 0,
     `${deadNames.length} exclude or admit nothing: ${deadNames.slice(0, 6).join('; ')}`);
