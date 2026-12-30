@@ -11,7 +11,7 @@
 import { json, readJson, requireCharacter } from '../../_lib/auth.js';
 import { loadCharacter } from '../../_lib/character-json.js';
 import { listGrants, findSkillRow, skillEntryFor, grantEventStatement,
-         readGrantBody, grantError } from '../../_lib/grants.js';
+         readGrantBody, grantError, unchangedSheet, sheetChanged } from '../../_lib/grants.js';
 import { loadSystemBases, systemForCharacter } from '../../_lib/system-bases.js';
 
 export async function onRequestGet({ request, env, params }) {
@@ -31,7 +31,9 @@ export async function onRequestPost({ request, env, params }) {
   const parsed = readGrantBody(body);
   if (parsed.error) return json({ error: parsed.error }, 400);
 
-  const character = await loadCharacter(env, params.id, ['id', 'level', 'skills', 'attributes']);
+  // `skills_read` is the same column under a name loadCharacter does not decode.
+  const character = await loadCharacter(env, params.id,
+    ['id', 'level', 'skills', 'attributes', 'skills AS skills_read']);
   const skills = Array.isArray(character.skills) ? character.skills : [];
 
   // The character's own GAME may print a different percentage for this skill
@@ -53,24 +55,27 @@ export async function onRequestPost({ request, env, params }) {
 
   // One batch: the row that explains the skill and the skill itself land
   // together or not at all. Apart, a failed UPDATE leaves a grant nothing on
-  // the sheet corresponds to, and nothing would report it.
-  const [inserted] = await env.DB.batch([
+  // the sheet corresponds to, and nothing would report it. Each carries the same
+  // guard, and the UPDATE is last because it is what makes the guard false.
+  const unchanged = unchangedSheet(params.id, character.skills_read);
+  const results = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO character_grants
          (character_id, kind, name, detail, reason, granted_by, granted_at_level)
-       VALUES (?, 'skill', ?, ?, ?, ?, ?)`
+       SELECT ?, 'skill', ?, ?, ?, ?, ? WHERE ${unchanged.sql}`
     ).bind(params.id, entry.name,
       JSON.stringify({ category: entry.category, pct: entry.pct, per_level: entry.per_level }),
-      parsed.reason, email, character.level),
-    env.DB.prepare("UPDATE characters SET skills = ?, updated_at = datetime('now') WHERE id = ?")
-      .bind(JSON.stringify(merged), params.id),
-    grantEventStatement(env, params.id, email, `granted skill: ${entry.name} — ${parsed.reason}`),
+      parsed.reason, email, character.level, ...unchanged.binds),
+    grantEventStatement(env, params.id, email, `granted skill: ${entry.name} — ${parsed.reason}`, unchanged),
+    env.DB.prepare(`UPDATE characters SET skills = ?, updated_at = datetime('now') WHERE id = ? AND ${unchanged.sql}`)
+      .bind(JSON.stringify(merged), params.id, ...unchanged.binds),
   ]);
+  if (!results.every((r) => r.meta?.changes)) return sheetChanged();
 
   return json({
     ok: true,
     grant: {
-      id: inserted?.meta?.last_row_id ?? null,
+      id: results[0].meta.last_row_id ?? null,
       kind: 'skill', name: entry.name, reason: parsed.reason,
       granted_by: email, granted_at_level: character.level,
     },
