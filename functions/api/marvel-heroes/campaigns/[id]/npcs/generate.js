@@ -52,14 +52,19 @@ export async function onRequestPost({ request, env, params }) {
 
   const rolled = rollNpc(data, makeGenerator(data), options);
   if (rolled.error) return json({ error: rolled.error }, 422);
-  const row = await db.prepare(`INSERT INTO msh_npc_sheets (campaign_id, name, build, snapshot, created_by)
+  const statements = [db.prepare(`INSERT INTO msh_npc_sheets (campaign_id, name, build, snapshot, created_by)
     VALUES (?, ?, ?, ?, ?) RETURNING id, name, hidden`)
-    .bind(g.campaign.id, name, JSON.stringify(rolled.build), JSON.stringify(rolled.snapshot), g.email).first();
-  let dossierId = null;
+    .bind(g.campaign.id, name, JSON.stringify(rolled.build), JSON.stringify(rolled.snapshot), g.email)];
+  // One batch, so a dossier that cannot be written takes its sheet with it.
+  // Ids are AUTOINCREMENT and a batch is one transaction, so the campaign's
+  // highest sheet id is the one the statement before has just written.
   if (dossier) {
-    const d = await db.prepare(`INSERT INTO msh_npcs (campaign_id, name, sheet_id, status, created_by)
-      VALUES (?, ?, ?, 'unknown', ?) RETURNING id`).bind(g.campaign.id, name, row.id, g.email).first();
-    dossierId = d.id;
+    statements.push(db.prepare(`INSERT INTO msh_npcs (campaign_id, name, sheet_id, status, created_by)
+      VALUES (?, ?, (SELECT MAX(id) FROM msh_npc_sheets WHERE campaign_id = ?), 'unknown', ?) RETURNING id`)
+      .bind(g.campaign.id, name, g.campaign.id, g.email));
   }
+  const [sheetResult, dossierResult] = await db.batch(statements);
+  const row = sheetResult.results[0];
+  const dossierId = dossierResult ? dossierResult.results[0].id : null;
   return json({ npc: { ...row, snapshot: rolled.snapshot }, dossier_id: dossierId }, 201);
 }

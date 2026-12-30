@@ -745,7 +745,8 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
 
 // A D1 stand-in over node:sqlite for the campaign endpoints: built from the
 // migrations a database has by now (082, 086, 104), with foreign keys on as D1 has
-// them, and a batch that is one transaction as D1's is. `media` is an R2
+// them, and a batch that is one transaction as D1's is and hands back the rows
+// of a statement that says RETURNING. `media` is an R2
 // stand-in that remembers every key written, and `call` runs a route's
 // handler the way Pages would, with the caller's Access email.
 async function marvelStandIn() {
@@ -759,7 +760,11 @@ async function marvelStandIn() {
   const statement = (sql, args) => {
     const st = sqlite.prepare(sql);
     const run = () => ({ meta: { changes: Number(st.run(...args).changes) } });
-    return { first: async () => st.get(...args) ?? null, all: async () => ({ results: st.all(...args) }), run: async () => run(), runNow: run };
+    return { first: async () => st.get(...args) ?? null, all: async () => ({ results: st.all(...args) }), run: async () => run(), runNow: () => {
+      if (!/\bRETURNING\b/i.test(sql)) return { results: [], ...run() };
+      const results = st.all(...args);
+      return { results, meta: { changes: results.length } };
+    } };
   };
   const DB = {
     prepare: (sql) => ({ bind: (...args) => statement(sql, args), ...statement(sql, []) }),
@@ -4303,6 +4308,36 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
   check('and People refuses a second dossier of one name before anything is written',
     (await call(R.book, 'POST', { params: p, body: { character: 'nightcrawler', dossier: true } })).status === 409
     && sqlite.prepare('SELECT count(*) AS n FROM msh_npc_sheets').get().n === 2);
+}
+
+section('An NPC sheet and its dossier are written together or not at all');
+
+{
+  const { sqlite, route, call } = await marvelStandIn();
+  const list = await route('campaigns.js');
+  const p = { id: String((await call(list, 'POST', { body: { name: 'Both or neither' } })).body.campaign.id) };
+  const sheets = (name) => sqlite.prepare('SELECT count(*) AS n FROM msh_npc_sheets WHERE name = ?').get(name).n;
+  for (const [file, body] of [
+    ['generate.js', { name: 'Thug', powers: 3, ceiling: 'good', body: 'normal-human' }],
+    ['from-book.js', { name: 'Kurt', character: 'nightcrawler' }],
+  ]) {
+    const mod = await route(`campaigns/[id]/npcs/${file}`);
+    sqlite.exec("CREATE TRIGGER no_dossier BEFORE INSERT ON msh_npcs BEGIN SELECT RAISE(ABORT, 'no dossier today'); END");
+    let said = '';
+    try { said = String((await call(mod, 'POST', { params: p, body: { ...body, dossier: true } })).status); } catch (e) { said = e.message; }
+    sqlite.exec('DROP TRIGGER no_dossier');
+    check(`${file}: a dossier that cannot be written leaves no sheet behind`,
+      /no dossier today/.test(said) && sheets(body.name) === 0, `${said}; ${sheets(body.name)} sheet(s) of that name`);
+    // An older sheet of the same name is the one a wrong lookup would link.
+    const plain = await call(mod, 'POST', { params: p, body });
+    const both = await call(mod, 'POST', { params: p, body: { ...body, dossier: true } });
+    const d = sqlite.prepare('SELECT name, sheet_id, status, created_by FROM msh_npcs WHERE id = ?').get(both.body.dossier_id ?? -1);
+    check(`${file}: without the failure, a 201 whose dossier is backed by the new sheet and not an older namesake`,
+      plain.status === 201 && plain.body.dossier_id === null && both.status === 201
+      && both.body.npc.id > plain.body.npc.id && both.body.npc.name === body.name && both.body.npc.hidden === 1 && !!both.body.npc.snapshot
+      && d?.sheet_id === both.body.npc.id && d.name === body.name && d.status === 'unknown' && d.created_by === 'gm@x.org',
+      JSON.stringify({ plain: plain.body.npc?.id, both: both.body.npc?.id, d }));
+  }
 }
 
 section('Notes, People and handouts: the shared views on Marvel\'s own tables, members only');
