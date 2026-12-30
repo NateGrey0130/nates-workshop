@@ -11,9 +11,10 @@
 //
 // ONE BATCH, for the reason the claim gives: an item that left the sheet
 // without arriving in the stash is destroyed, and one that arrived without
-// leaving is duplicated. Both statements carry the same guard, one string, so
-// they move the item together or not at all, and two presses at once cannot
-// move it twice. Which quantity the guard asks for depends on the move:
+// leaving is duplicated. The log line is in the batch too, so no move goes
+// unlogged. All three statements carry the same guard, one string, so they land
+// together or not at all, and two presses at once cannot move the item twice.
+// Which quantity the guard asks for depends on the move:
 //   a split  `qty > ?`  the row must still hold more than is leaving, or there
 //                       is nothing to stay behind. Any larger number will do.
 //   a whole  `qty = ?`  the row must still hold exactly what was read. If it
@@ -91,17 +92,24 @@ export async function onRequestPost({ request, env, params }) {
   const whole = want === row.qty;
   const name = row.item_name || row.custom_name || 'an item';
 
-  // Bound as (row.id, params.id, row.ammo_current, want) by both statements.
+  const note = `gave ${want > 1 ? `${want} × ` : ''}${name} to the party stash`;
+
+  // Bound as (row.id, params.id, row.ammo_current, want) by all three statements.
   // The round count is in it so a shot that lands after the read stops the move.
   const guard = `id = ? AND character_id = ? AND removed_at IS NULL AND ammo_current IS ? AND qty ${whole ? '=' : '>'} ?`;
   const results = await env.DB.batch([
     // Copied from the row as it stands at the moment of the write, not from
-    // the read above. It comes first: the second statement changes the row.
+    // the read above. The one that changes the row comes last: after it the
+    // guard no longer matches.
     env.DB.prepare(
       `INSERT INTO campaign_items (campaign_id, gear_slug, custom_name, qty, notes, journal_entry_id, added_by)
        SELECT ?, gear_slug, custom_name, ?, notes, journal_entry_id, ?
          FROM character_items WHERE ${guard}`
     ).bind(character.campaign_id, want, email, row.id, params.id, row.ammo_current, want),
+    env.DB.prepare(
+      `INSERT INTO play_events (character_id, actor_email, kind, payload)
+       SELECT character_id, ?, 'stash', ? FROM character_items WHERE ${guard}`
+    ).bind(email, JSON.stringify({ note }), row.id, params.id, row.ammo_current, want),
     whole
       ? env.DB.prepare(`UPDATE character_items SET removed_at = datetime('now') WHERE ${guard}`)
         .bind(row.id, params.id, row.ammo_current, want)
@@ -111,11 +119,6 @@ export async function onRequestPost({ request, env, params }) {
   if (!results.every((r) => r.meta?.changes)) {
     return json({ error: 'That item changed while you were moving it; nothing was moved' }, 409);
   }
-
-  const note = `gave ${want > 1 ? `${want} × ` : ''}${name} to the party stash`;
-  await env.DB.prepare(
-    'INSERT INTO play_events (character_id, actor_email, kind, payload) VALUES (?, ?, ?, ?)'
-  ).bind(params.id, email, 'stash', JSON.stringify({ note })).run();
 
   return json({ ok: true, moved: want, left: row.qty - want, note });
 }

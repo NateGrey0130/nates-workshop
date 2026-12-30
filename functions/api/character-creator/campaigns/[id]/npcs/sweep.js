@@ -187,27 +187,41 @@ async function accept(request, env, params, guard) {
   const existing = await env.DB.prepare(
     'SELECT id FROM npcs WHERE campaign_id = ? AND name COLLATE NOCASE = ?'
   ).bind(params.id, name).first();
-  const npcId = existing?.id ?? (await env.DB.prepare(
-    `INSERT INTO npcs (campaign_id, name, description, created_by) VALUES (?, ?, ?, ?) RETURNING id`
-  ).bind(params.id, name, trim(b.description), guard.email).first()).id;
 
   const ids = (Array.isArray(b.entry_ids) ? b.entry_ids : []).map(Number).filter(Number.isFinite);
+  let entries = [];
   if (ids.length) {
     // Re-checked against the campaign rather than trusted: the entry ids came
     // back through a client, and a mention pointing at another table's note
     // would leak that note into this dossier.
     // Chunked: D1 binds at most 100 parameters per statement, and this list
     // arrives from a client, so its length is not ours to assume.
-    const results = await selectInChunks(ids, (batch) => env.DB.prepare(
+    entries = await selectInChunks(ids, (batch) => env.DB.prepare(
       `SELECT id FROM journal_entries WHERE campaign_id = ? AND id IN (${batch.map(() => '?').join(', ')})`
     ).bind(params.id, ...batch));
-    if (results.length) {
-      await env.DB.batch(results.map((r) => env.DB.prepare(
-        `INSERT OR IGNORE INTO npc_mentions (npc_id, journal_entry_id, source) VALUES (?, ?, 'ai')`
-      ).bind(npcId, r.id)));
-    }
   }
-  return json({ npc_id: npcId, created: !existing }, existing ? 200 : 201);
+
+  if (existing) {
+    if (entries.length) {
+      await env.DB.batch(entries.map((r) => env.DB.prepare(
+        `INSERT OR IGNORE INTO npc_mentions (npc_id, journal_entry_id, source) VALUES (?, ?, 'ai')`
+      ).bind(existing.id, r.id)));
+    }
+    return json({ npc_id: existing.id, created: false }, 200);
+  }
+
+  // The new dossier's id is not known until the batch has run, so each link
+  // looks it up by name, which is unique in a campaign (idx_npcs_campaign_name).
+  const [made] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO npcs (campaign_id, name, description, created_by) VALUES (?, ?, ?, ?) RETURNING id`
+    ).bind(params.id, name, trim(b.description), guard.email),
+    ...entries.map((r) => env.DB.prepare(
+      `INSERT OR IGNORE INTO npc_mentions (npc_id, journal_entry_id, source)
+       VALUES ((SELECT id FROM npcs WHERE campaign_id = ? AND name COLLATE NOCASE = ?), ?, 'ai')`
+    ).bind(params.id, name, r.id)),
+  ]);
+  return json({ npc_id: made.results[0].id, created: true }, 201);
 }
 
 async function dismiss(request, env, params, guard) {

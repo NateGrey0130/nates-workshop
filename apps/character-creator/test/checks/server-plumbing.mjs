@@ -36,7 +36,8 @@ const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list',
   'One bad class row does not fail the class list',
   'A deleted character is read by nothing', 'A deleted campaign is read by nothing',
   'A transfer is refused before the database is read', 'Client error reporting',
-  'Undo restores only a play pool', 'The NPC library list is paged'];
+  'Undo restores only a play pool', 'Two writes that must land together share one batch',
+  'The NPC library list is paged'];
 
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -1575,6 +1576,96 @@ section('Undo restores only a play pool');
   check('a play pool is still restored', fine.status === 200
     && fine.log.batches[0]?.some((s) => /UPDATE characters SET hp_current = \?, ppe_current = \?/.test(s))
     && fine.body.restored?.character?.hp_current === 9, JSON.stringify({ status: fine.status, body: fine.body }));
+}
+
+// ---------- Two writes that must land together share one batch ----------
+// D1 runs a batch as one transaction and two statements sent one after the
+// other as two, so a failure between them leaves half: an item moved with no
+// log line, a dossier with no links, an NPC in the campaign AND the library.
+// Each route runs in process over db/schema.sql in node:sqlite, twice: once to
+// see which call each write came in, and once with the pair's other write made
+// to fail by a trigger, after which neither may be there.
+section('Two writes that must land together share one batch');
+{
+  const { DatabaseSync } = await import('node:sqlite');
+  const cc = '../../../../functions/api/character-creator/';
+  const stash = await import(cc + 'characters/[id]/items/[itemId]/stash.js');
+  const sweep = await import(cc + 'campaigns/[id]/npcs/sweep.js');
+  const { moveToLibrary } = await import(cc + '_lib/npc-snapshot.js');
+  const schema = readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8');
+
+  // `calls` is one entry per trip to the database: a batch's statements, or
+  // the one statement a run()/first()/all() sent alone.
+  const world = (trigger) => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(schema);
+    db.exec(`INSERT INTO campaigns (id, name, system, gm_email) VALUES (1, 'C', 'rifts', 'dev@localhost');
+      INSERT INTO characters (id, campaign_id, player_email, name, class_id, kind)
+        VALUES (1, 1, 'dev@localhost', 'Alda', 'x', 'npc');
+      INSERT INTO character_items (id, character_id, custom_name, qty) VALUES (1, 1, 'Silver flask', 3);
+      INSERT INTO journal_entries (id, campaign_id, author_email, title, body)
+        VALUES (12, 1, 'dev@localhost', 'One', 'Kevik.'), (13, 1, 'dev@localhost', 'Two', 'Kevik again.');`);
+    if (trigger) db.exec(`CREATE TRIGGER broken BEFORE ${trigger} BEGIN SELECT RAISE(ABORT, 'broken on purpose'); END;`);
+    const calls = [];
+    const exec = (st) => {
+      const q = db.prepare(st.sql);
+      if (!/^\s*SELECT|RETURNING/i.test(st.sql)) return { results: [], meta: { changes: Number(q.run(...st.binds).changes) } };
+      const results = q.all(...st.binds);
+      return { results, meta: { changes: results.length } };
+    };
+    const alone = (st) => { calls.push([st.sql]); return exec(st); };
+    const DB = {
+      prepare(sql) {
+        const st = { sql, binds: [], bind(...b) { st.binds = b; return st; },
+          first: async () => alone(st).results[0] ?? null, all: async () => alone(st), run: async () => alone(st) };
+        return st;
+      },
+      batch: async (sts) => {
+        calls.push(sts.map((st) => st.sql));
+        db.exec('BEGIN');
+        try { const out = sts.map(exec); db.exec('COMMIT'); return out; }
+        catch (e) { db.exec('ROLLBACK'); throw e; }
+      },
+    };
+    const n = (from) => db.prepare(`SELECT count(*) AS n FROM ${from}`).get().n;
+    return { env: { DB }, calls, n };
+  };
+  const post = (body) => new Request('http://localhost/x?accept=1', { method: 'POST', body: JSON.stringify(body) });
+
+  const pairs = [
+    { what: 'a move to the stash and its log line',
+      call: (env) => stash.onRequestPost({ request: post({}), env, params: { id: '1', itemId: '1' } }),
+      first: /INSERT INTO campaign_items/, second: /INSERT INTO play_events/, breaks: 'INSERT ON play_events',
+      state: (n) => [n('campaign_items'), n('character_items WHERE removed_at IS NULL'), n('play_events')],
+      done: [1, 0, 1], untouched: [0, 1, 0] },
+    { what: 'an accepted dossier and its links',
+      call: (env) => sweep.onRequestPost({ request: post({ name: 'Kevik', entry_ids: [12, 13] }), env, params: { id: '1' } }),
+      first: /INSERT INTO npcs/, second: /INTO npc_mentions/, breaks: 'INSERT ON npc_mentions',
+      state: (n) => [n('npcs'), n("npc_mentions WHERE source = 'ai' AND npc_id = (SELECT id FROM npcs WHERE name = 'Kevik')")],
+      done: [1, 2], untouched: [0, 0] },
+    { what: 'an NPC\'s library copy and the delete of its row',
+      call: (env) => moveToLibrary(env, 1, 'dev@localhost', 'generated'),
+      first: /INSERT INTO npc_library/, second: /DELETE FROM characters/, breaks: 'DELETE ON characters',
+      state: (n) => [n('npc_library'), n('characters')],
+      done: [1, 0], untouched: [0, 1] },
+  ];
+  for (const p of pairs) {
+    const good = world(null);
+    let threw = '';
+    try { await p.call(good.env); } catch (e) { threw = e.message; }
+    const both = good.calls.filter((c) => c.some((s) => p.first.test(s)) && c.some((s) => p.second.test(s)));
+    const either = good.calls.filter((c) => c.some((s) => p.first.test(s) || p.second.test(s)));
+    check(`${p.what} arrive in one batch`, both.length === 1 && either.length === 1,
+      threw + JSON.stringify(either));
+    check('and both are written', JSON.stringify(p.state(good.n)) === JSON.stringify(p.done),
+      threw + JSON.stringify(p.state(good.n)));
+
+    const bad = world(p.breaks);
+    threw = '';
+    try { await p.call(bad.env); } catch (e) { threw = e.message; }
+    check('and when one fails, neither is', threw === 'broken on purpose'
+      && JSON.stringify(p.state(bad.n)) === JSON.stringify(p.untouched), `${threw} ${JSON.stringify(p.state(bad.n))}`);
+  }
 }
 
 // ---------- The NPC library list is paged ----------
