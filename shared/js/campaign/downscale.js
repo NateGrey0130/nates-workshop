@@ -31,8 +31,9 @@
   //
   // IT IS THE DEFAULT AND NOT THE RULE. A caller whose largest view is smaller
   // passes its own - `uploadPortrait` passes 512, because an NPC portrait is
-  // painted at 34px and 120px and nowhere else (UI-AUDIT F59). The cap belongs
-  // to the view, and only the caller knows the view.
+  // painted only as a row's thumbnail and at the head of a dossier (UI-AUDIT
+  // F59; `.mc-thumb` and `.mc-portrait` in each game's styles.css have the
+  // sizes). The cap belongs to the view, and only the caller knows the view.
   const MAX_EDGE = 2048;
 
   // GIF IS NEVER RE-ENCODED, and this is the whole reason the type is chosen

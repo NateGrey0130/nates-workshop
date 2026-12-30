@@ -4,7 +4,7 @@
 //
 //   node scripts/group-worktree.mjs <group>                  make it
 //   node scripts/group-worktree.mjs <group> --name <n>        a second tree for the same group
-//   node scripts/group-worktree.mjs <group> --branch <name>   first branch (default <group>-work)
+//   node scripts/group-worktree.mjs <group> --branch <name>   first branch (default <group>-work, or <group>-<n> with --name <n>)
 //   node scripts/group-worktree.mjs <group> --copy-d1         copy the main checkout's local D1
 //   node scripts/group-worktree.mjs <group> --remove [--name <n>]
 //
@@ -21,8 +21,10 @@
 // checkout's book caches, since book work is Palladium's. A book session still
 // wants scripts/book-worktree.mjs, whose branch names the board reads.
 //
-// The local D1 is the whole database either way: there is one D1 today, and
-// every group's tables are in it.
+// The tree's local D1 state covers every group either way, not only <group>.
+// Each group has a database of its own (the d1_databases bindings in
+// wrangler.jsonc): the default build makes each one, and --copy-d1 copies the
+// main checkout's whole .wrangler/state.
 
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';

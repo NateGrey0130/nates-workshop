@@ -4,8 +4,8 @@
 //   node scripts/q.mjs --remote "SELECT count(*) FROM imported_classes"
 //   node scripts/q.mjs --remote --batch checks.sql
 //
-// THE TARGET IS EXPLICIT. Until 2026-09-16 a missing flag meant --remote, the
-// convention every other script here still follows through targetFromArgv() -
+// THE TARGET IS EXPLICIT. Until 2026-09-16 a missing flag meant --remote, as it
+// still does in the scripts that call targetFromArgv() (d1-query-lib.mjs) -
 // and a "local readback" typed without --local read PRODUCTION and reported a
 // freshly applied local change as missing (2026-09-11). Now a missing flag is
 // a usage error, exit 2, before wrangler is spawned.

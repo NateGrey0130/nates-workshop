@@ -10,12 +10,14 @@
 // written and never applied, a data script run locally and forgotten remotely,
 // a class that exists only because someone imported it through the UI.
 //
-// Five comparisons:
+// The comparisons, numbered as the section banners below are:
 //   1. every migration file vs schema_migrations
 //   2. every data script vs data_script_runs
 //   3. every table in schema.sql vs sqlite_master
 //   4. every column in schema.sql vs the live CREATE text
 //   5. every published class vs one a data script can recreate
+//   6. every cited row's name vs the cached text of the book it cites, where
+//      this machine has that cache (advisory: it never counts as drift)
 //
 // Read-only. It writes nothing, so it is safe to point at production.
 //
@@ -225,7 +227,7 @@ console.log(`caches:       ${presentSlugs.length} of ${registeredSlugs.length} r
   + (presentSlugs.length ? ` — ${presentSlugs.join(', ')}` : '')
   + (strays.length ? `; ${strays.length} not in the registry: ${strays.join(', ')}` : ''));
 
-// Four queries, not four per book.
+// One query per table in CITATION_TABLES, not one per table per book.
 //
 // `super_abilities` joins the three on the criterion the NOT-gear comment below
 // already states - "canonical name lists in the book". Revised Heroes Unlimited
@@ -407,8 +409,9 @@ for (const slug of Object.keys(bookRegistry)) {
   // book says "light M.D.C. body armor". 35 of 40 findings were that, and a
   // check that cries wolf 35 times is worse than no check.
   //
-  // The other three tables have canonical name lists in the book - a checklist,
-  // an index, a skill list - so a name absent from the text means something.
+  // The tables in CITATION_TABLES have canonical name lists in the book - a
+  // checklist, an index, a skill list, or the headings over the entries - so a
+  // name absent from the text means something.
   citationChecked += rows.length;
   for (const r of rows.filter((x) => !found(x.name))) {
     const cleared = CLEARED_CITATIONS.find(
