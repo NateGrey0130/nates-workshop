@@ -5194,6 +5194,23 @@ for (const dir of ['', 'codex']) {
   check('the tab bar links to the codex', /<a\b[^>]*href="codex\/"/.test(html));
 }
 
+section('Every help text is tied to the control it explains');
+
+{
+  // Help printed beside a control is not read out when the control has focus
+  // unless the control names it.
+  const helps = [];
+  for (const page of pages) {
+    const html = readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const described = new Set([...html.matchAll(/<(?:input|select|textarea|button)\b[^>]*\saria-describedby="([^"]+)"/g)]
+      .flatMap((m) => m[1].trim().split(/\s+/)));
+    for (const [, id] of html.matchAll(/\sid="([^"]+-help)"/g)) helps.push({ at: `${rel(page)}#${id}`, tied: described.has(id) });
+  }
+  const loose = helps.filter((h) => !h.tied).map((h) => h.at);
+  check(`each of the ${helps.length} ids ending in -help is named by an aria-describedby on a form control of its page`,
+    helps.length > 0 && loose.length === 0, loose.join(', ') || 'no -help id found');
+}
+
 section('The power browser finds Powers by code, name, word and class');
 
 {
