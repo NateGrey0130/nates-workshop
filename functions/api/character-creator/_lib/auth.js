@@ -79,18 +79,26 @@ export function forbidden() {
 // would also tell a player how many NPCs the G.M. has prepared.
 //
 // Every character endpoint reaches this through characterAccess or
-// requireCharacter, so hiding it here hides it from all of them at once. The
-// three that read a character row WITHOUT this function apply the rule
-// themselves: the sheet GET and a stash claim call isHiddenNpc, and the
-// character list (characters.js) states it in SQL, `characters.kind = 'pc' OR
-// campaigns.gm_email = ?`, so a hidden row is never selected or counted.
+// requireCharacter, so hiding it here hides it from all of them at once. A
+// read that can show an NPC WITHOUT this function is one of three kinds:
+//   - It applies the rule itself. The sheet GET, a stash claim and the stash
+//     list (the claimant's name) call isHiddenNpc, and the character list
+//     (characters.js) states it in SQL, `characters.kind = 'pc' OR
+//     campaigns.gm_email = ?`, so a hidden row is never selected or counted.
+//   - Its route answers only that campaign's G.M., from whom no NPC is hidden:
+//     the table's initiative roster, for one.
+//   - It is ADMIN-ONLY and does not apply the rule. The character audit
+//     (admin/audit.js) and a catalog merge (_lib/catalog-merge.js) read every
+//     campaign's rows, NPCs and their names included, behind requireAdmin:
+//     skipping NPCs would leave their sheets unaudited, or naming a catalog
+//     row that is gone, and no player can reach either route.
 //
 // A DELETED CHARACTER (migration 091) is not there to anybody, its owner and
 // the G.M. included: the DELETE route sets `deleted_at` and leaves the row,
 // so a mistaken delete can be put back by SQL, and every read of `characters`
 // skips the row with `deleted_at IS NULL` by hand, as `imported_classes` does.
 // The query below is that skip for every endpoint that comes through here;
-// the three reads named above, and every other read of the table under
+// the reads named above, and every other read of the table under
 // functions/, carry their own (smoke: "A deleted character is read by nothing").
 //
 // A character in a DELETED CAMPAIGN (migration 092) is hidden with it the
