@@ -14,7 +14,7 @@ import { validateCharacter } from '../../../../functions/api/character-creator/_
 import { statements, expressionDepth, D1_MAX_EXPR_DEPTH } from '../../../../scripts/sql-statements.mjs';
 import { CATALOGS, coerceField } from '../../js/catalog-fields.js';
 import { composeClass } from '../../js/compose.js';
-import { validateMos, validateTotem, mosList, mosHeading, categoryLabel, parseClassMarkdown } from '../../js/parser.js';
+import { validateMos, validateTotem, mosList, mosHeading, parseClassMarkdown } from '../../js/parser.js';
 import { freshState, freshBuild } from '../../js/wizard-state.js';
 import { appDir, repoRoot, check, section, appPath, wantSection } from '../harness.mjs';
 

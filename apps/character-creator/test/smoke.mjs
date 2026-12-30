@@ -637,7 +637,7 @@ section('Escaping a value into markup');
 
 await catalogEditorChecks();
 
-import { buildStubStatements, referencedGear, referencedMosSkills, restrictionNames } from '../../../functions/api/character-creator/_lib/catalog.js';
+import { referencedGear, referencedMosSkills, restrictionNames } from '../../../functions/api/character-creator/_lib/catalog.js';
 import { comparePair, descriptionOverlap, mechanicalNumbers }
   from '../../../scripts/same-spell-lib.mjs';
 import { buildProposal, perLevelDiceOf, perLevelRolledDiceOf, perLevelBounds, skillGrantsFor, spellGrantsFor, psionicGrantsFor, xpTableFor,
@@ -651,19 +651,16 @@ import { buildProposal, perLevelDiceOf, perLevelRolledDiceOf, perLevelBounds, sk
 import { powerGrantsFor, remainingPowerGrants, resolvePowerPicks }
   from '../../../functions/api/character-creator/_lib/power-picks.js';
 import { composeSourceBook } from '../../../scripts/source-book-lib.mjs';
-import { match, stem, variants } from '../../../scripts/catalog-match-lib.mjs';
-import { dice, money } from '../../../scripts/ocr-fields-lib.mjs';
 import { dedupeCategories } from '../../../functions/api/character-creator/_lib/skill-picks.js';
 import { relatedAllowance, validateCharacter } from '../../../functions/api/character-creator/_lib/validate-character.js';
 import { abilityPickEffects } from '../../../functions/api/character-creator/_lib/ability-picks.js';
 import { crossCategoryRestrictions, extractClassMarkdown, unmodelledKeys, sheetDrawableKeys,
          undrawnBonusKeys } from '../../../scripts/class-check-lib.mjs';
 import { buildUserPrompt, SYSTEM_PROMPT_CACHE } from '../../../scripts/extraction-prompt.mjs';
-import { statements } from '../../../scripts/sql-statements.mjs';
 import { CATALOGS, coerceField } from '../js/catalog-fields.js';
 import { composeClass } from '../js/compose.js';
 import { evalDice, rollAttribute, rollPoolFormula, rollQuantity, poolFormulaBounds, diceBonusBounds,
-         evalDiceBonus, attributeCeiling, isAttributeExpr, isAbsentAttribute }
+         evalDiceBonus, isAttributeExpr }
   from '../js/dice.js';
 import { LANGUAGE_OTHER, LITERACY_OTHER, isFamilyName, isRepeatableRow,
          otherRowFor, familySkillName } from '../js/language-skills.js';
