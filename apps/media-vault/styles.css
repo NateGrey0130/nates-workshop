@@ -329,7 +329,6 @@ select.toolbar-select:focus { border-color: var(--accent); }
   cursor: pointer;
 }
 .list-header > div:hover { color: var(--text-secondary); }
-.list-header .sort-active { color: var(--accent); }
 
 .list-row {
   display: grid;
@@ -565,13 +564,6 @@ select.toolbar-select:focus { border-color: var(--accent); }
   display: flex;
   gap: 8px;
   flex: 0 0 auto;
-}
-.lookup-hint {
-  font-size: 11px;
-  color: var(--text-muted);
-  font-family: var(--font-display);
-  font-stretch: 75%;
-  margin-top: 8px;
 }
 .lookup-status {
   font-size: 12px;
