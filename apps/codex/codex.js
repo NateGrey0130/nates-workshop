@@ -25,11 +25,11 @@
 // written five times, so each section now declares what it is and the render
 // walks the declaration.
 //
-// A WORD ON THE `cost` SLOT, because it does NOT mean the same thing in all
-// four: for spells it is P.P.E., for psionics I.S.P., for gear a PRICE in
-// credits or gold, and for a vessel a price too. It is the right-hand column of
-// a row, not a currency. A section returns '' when it has nothing to put there
-// - Classes and Super Abilities always do - and Talents put TWO figures in it.
+// A WORD ON THE `cost` SLOT, because it does NOT mean the same thing in
+// every section: for spells it is P.P.E., for psionics I.S.P., for gear and
+// vessels a PRICE, for a skill its percentage. Each entry of SECTIONS says its
+// own. It is the right-hand column of a row, not a currency. A section
+// returns '' when it has nothing to put there - Classes and Super Abilities always do - and Talents put TWO figures in it.
 
 const SECTIONS = [
   {
@@ -84,7 +84,7 @@ const SECTIONS = [
     title: (r) => r.name,
     badge: (r) => (r.printings.length > 1
       ? ` <span class="tag codex-books">${r.printings.length} books</span>` : ''),
-    // Four names are `gear` in one book and `weapon` in another. The line shows
+    // Some names are `gear` in one book and `weapon` in another. The line shows
     // both and the category menu finds the entry under either.
     groups: (r) => [...new Set(r.printings.map((p) => p.category || 'Uncategorised'))],
     meta: (r) => [...new Set(r.printings.map((p) => p.category || 'Uncategorised'))].join(' · '),
@@ -203,7 +203,7 @@ const SECTIONS = [
   // use, which is why it has a table of its own (migration 063). One figure in
   // that column would be the wrong one whichever it was. `ppe` is the activation
   // MINIMUM and 0 means the book prints a schedule instead, so 0 reads as
-  // "varies" and the schedule is in the notes - 22 of the 25 have one.
+  // "varies" and the schedule (`ppe_note`) is in the notes.
   {
     id: 'talents',
     groupNoun: 'tier',
@@ -441,7 +441,7 @@ const rowsFor = (id) => S.rows[id] || [];
 
 // This file is a classic script and imports nothing (see the header), so it
 // cannot reach app.js's map of the same name and keeps its own. Two copies of
-// three strings, deliberately, rather than a module boundary this page does not
+// one map, deliberately, rather than a module boundary this page does not
 // otherwise need — smoke.mjs pins the two against each other so they cannot
 // drift. It replaced a two-arm ternary that printed the raw slug for anything
 // else, which is what a Nightbane row would have shown. BOOK-INGEST-AUDIT F73.
@@ -600,8 +600,8 @@ function printingsTextHtml(g) {
 // `tier` and `form_required` are stored as the lowercase words the schema lists.
 // An unlisted value falls through to the stored word (form) or to nothing
 // (tier) rather than to a guess: `form_required` is free text on purpose,
-// because the book gives four answers across 25 rows and a later one may give a
-// fifth.
+// because the answers in print are not a closed list: some rows state none, and
+// a later book may give one not named here.
 const TALENT_TIER = { common: 'Common', elite: 'Elite' };
 const TALENT_FORM = { morphus: 'Morphus only', facade: 'Facade only', both: 'Either form' };
 const SUPER_TIER = { minor: 'Minor', major: 'Major' };

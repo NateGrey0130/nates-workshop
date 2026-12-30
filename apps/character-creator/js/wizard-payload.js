@@ -1,6 +1,6 @@
 // What the wizard saves of the pools, the powers and a Splicer's Bio-E: the payload builders
-// that read nothing but the wizard's state, the composed class and the four
-// power catalogs it holds.
+// that read nothing but the wizard's state, the composed class and the power
+// catalogs that state holds.
 //
 // Moved out of app.js as they stood - same names, same bodies - so they are
 // importable without a DOM. They still read the wizard's one S rather than

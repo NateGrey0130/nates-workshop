@@ -31,8 +31,8 @@ export function isAbilityChoice(entry) {
     && (entry.choose !== undefined || entry.from !== undefined);
 }
 
-// What a chosen ability may grant. Deliberately three keys, not the variant
-// override set: these are what the Godling's eleven powers actually need, and a
+// What a chosen ability may grant. Deliberately a short list, not the variant
+// override set: it began as what the Godling's eleven powers actually need, and a
 // chosen ability that could restate attribute_dice or starting_money is not an
 // ability, it is a second class wearing one's name.
 //
@@ -405,7 +405,7 @@ export function psionicsTableLeftRolling(cls) {
 // are none, so an ability swapped after the roll otherwise leaves the old
 // numbers standing - BOOK-INGEST-AUDIT.md F67.
 //
-// Three shapes reach a pool: a `bonuses.pools` entry, F62/F64's
+// The shapes that reach a pool are the test below: a `bonuses.pools` entry, F62/F64's
 // `mdc_from_hp_sdc` (hit points and S.D.C. become one M.D.C. maximum), and a
 // `psionics.isp_base`, which applyAbilities merges in and computePools rolls off
 // the composed block - the Gypsy Gifted's four Gifts each state a different one

@@ -1,6 +1,6 @@
-// Three of the wizard's rules, out of app.js so they can be RUN without a DOM:
-// the race's dice bonuses, the starting pools and money, and the skills a
-// character holds at level one.
+// Rules of the wizard's, out of app.js so they can be RUN without a DOM: the
+// race's dice bonuses, the starting pools and money, a Splicer's Bio-E, and
+// the skills a character holds at level one. The exports are the list.
 //
 // Moved as they stood, with the same names. Each takes the wizard's state as
 // its first argument rather than reaching for the one S, and the helpers that

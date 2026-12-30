@@ -483,8 +483,8 @@ function bonusesSummary(v) {
 }
 
 function summaryValue(f, v) {
-  // NULL systems means "both", which is true of nearly every row — printing it
-  // 128 times says nothing. Show it only when the row is actually restricted.
+  // NULL systems means every game — printing that on each such row says
+  // nothing. Show it only when the row is actually restricted.
   if (f.type === 'systems') return Array.isArray(v) && v.length ? v.join(', ') : null;
   if (f.type === 'bool') return v ? 'yes' : null;
   if (f.type === 'bonuses') return bonusesSummary(v);
@@ -530,7 +530,7 @@ function summaryFor(c, r) {
 }
 
 // The collapsed rows line up in columns, and the column widths are MEASURED
-// rather than written down. Five catalogs with different fields cannot share
+// rather than written down. Catalogs with different fields cannot share
 // one set of hand-tuned weights: a template fitted to skills put 99% of its
 // rows on one line and only 69% of spells', because `System: palladium-fantasy`
 // lands in a track sized for `Base %: 30`.
@@ -540,11 +540,11 @@ function summaryFor(c, r) {
 // everything else fits. Measured on the rows CURRENTLY RENDERED, so filtering
 // to one category re-fits to what is on screen.
 //
-// Only where the grid applies. Gear and enchantments key on a slug rather than
-// a name, and that extra column leaves too little for the rest - fitted, they
-// go from 98% single-line to 0% and half again as tall. They keep the flex row
-// and the widened container; the CSS excludes them with :not(:has(.cat-key))
-// and this returns early on the same test so the two cannot disagree.
+// Only where the grid applies. A catalog whose `uniqueField` is a slug rather
+// than its name has an extra column, which leaves too little for the rest -
+// fitted, gear and enchantments go from 98% single-line to 0% and half again as
+// tall. Such catalogs keep the flex row and the widened container; the CSS
+// excludes them with :not(:has(.cat-key)) and this returns early on the same test so the two cannot disagree.
 const COL_PCT = 0.99;
 const COL_GAP = 12;
 
