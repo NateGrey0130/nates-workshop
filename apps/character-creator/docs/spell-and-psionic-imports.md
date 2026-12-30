@@ -87,8 +87,9 @@ agreed on **108 of 108** between each spell's own stat block and the index.
 
 ### A restriction the catalog cannot enforce is stated, not dropped
 
-A spell row carries a name, a level, a cost and a stat block — **no category and
-no tag**. So *"non-dimension related or control based"*, *"Protection or
+A spell row carries a name, a level, a cost, a stat block and a `tradition` (the
+family it belongs to, NULL for a general invocation) — but **nothing that says
+what the spell is about**. So *"non-dimension related or control based"*, *"Protection or
 Summoning"* and *"any Summoning spell"* have nothing to filter on. Classifying
 three hundred spells by reading their names would be exactly the guessing
 [the import rules forbid](known-limitations.md#known-limitations-and-refactor-candidates).
@@ -385,8 +386,9 @@ The first diff of that checklist against the catalog reported **21 missing and
 23 wrong categories**. Both numbers were mostly noise, and applying either
 would have done damage.
 
-**The catalog's category vocabulary is `Healing` / `Physical` / `Sensitive` /
-`Super`. RUE's section heading reads "Super-Psionics".** That one word
+**The catalog's category for these is `Super`, beside `Healing`, `Physical` and
+`Sensitive` (later books added others). RUE's section heading reads
+"Super-Psionics".** That one word
 accounted for **22 of the 23** category "errors". Rewriting them would have
 moved 22 rows to a category value nothing else in the app uses, breaking every
 picker that filters on it. Alias the heading; do not import it.

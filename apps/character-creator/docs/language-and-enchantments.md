@@ -12,9 +12,10 @@ Part of the [character creator](../README.md) documentation.
 in for every language the books never print. A character takes it **once per
 language** — Language: English, Language: Spanish, Language: Orc — each a
 separate skill named for what it is, all advancing on the Other row's numbers
-(50% +5/lvl). No catalog row per language exists or is wanted: the character's
+(50% +5/lvl). A language needs no catalog row of its own: the character's
 denormalized skill rows carry the name and the percentages, which is exactly
-what they were built for.
+what they were built for. Some languages do have one (`Language: Euro`), added
+where a book names the language, a few at numbers of their own.
 
 **"Literacy: Other" is the same row for reading rather than speaking** (30%
 +5/lvl, filed under Communications), and the rule is now stated **per family**

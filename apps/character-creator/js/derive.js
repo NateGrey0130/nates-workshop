@@ -7,9 +7,12 @@
 // Edition p.16, transcribed row by row below. Every number here is a DEFAULT —
 // the sheet stores whatever the player saves, so a GM ruling always wins.
 //
-// Not derived, because they depend on rules this app does not model:
-//   attacks per melee beyond the base 2 (comes from Hand to Hand skill + level)
-//   knockout / critical / death-blow thresholds (hand to hand tables)
+// Attacks per melee start at a base of 2 here. A Hand to Hand skill's
+// `attacks_base` replaces that and its schedule adds to it, both arriving in
+// the `bonuses` passed to `combat`.
+//
+// Not derived: knockout / critical / death-blow thresholds. The Hand to Hand
+// schedules carry them as notes, and the sheet's fields are typed by hand.
 
 (function (global) {
   const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
