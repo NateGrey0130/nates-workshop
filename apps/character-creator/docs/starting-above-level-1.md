@@ -253,8 +253,8 @@ never a power the book names. A banked grant keeps its list in
 **Which is why the spell picker is per grant, not one batched set.** Each level's
 spells are chosen from the levels *that* level allows, the way skill picks are
 already chosen from the categories their grant allows. Batching them would
-quietly let the level-2 pair be filled with level-4 spells. Psionic powers stay
-batched: no book states which level a given power had to be learned at.
+quietly let the level-2 pair be filled with level-4 spells. Psionic powers are
+picked per grant too, as above.
 
 The cap is **enforced, not advised** — an out-of-cap spell is not in the list at
 all. A spell's level is a mechanical rule like a psychic tier, not a table

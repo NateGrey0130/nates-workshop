@@ -156,8 +156,8 @@ rather than a flat "optional" for all. Both exceptions are real and both still
 work - an O.C.C. alone is a human character and shows no race picker at all, and
 a race that grants its own skills stands on its own.
 
-**Which races need one is inferred, not declared.** `needsOccupation(cls)` is
-true for an R.C.C. granting no related and no secondary skills: it offers the
+**Which races need one is inferred, not declared**, except that a race stating
+`takes_occ: false` never needs one. Otherwise `needsOccupation(cls)` is true for an R.C.C. granting no related and no secondary skills: it offers the
 player nothing to *choose*. Fixed skills deliberately do not count - a Chiang-Ku
 has twenty-four of them and still nothing chosen, which is exactly the gap an
 O.C.C. fills. Measured against the published classes, that marks the Demigod
@@ -279,8 +279,9 @@ It exists because `overrides_race` could not reach the Larhold Shaman. That
 O.C.C. is open to every race, so the list on it would have replaced the P.P.E.
 of every race it pairs with, including the ones whose book adds theirs to a
 mage's. The race knows which kind it is; the occupation does not. Nate's
-decision, 2026-09-27. Six races carry it (production, `--remote`, 2026-10-04),
-each on its own book's wording:
+decision, 2026-09-27. These six carried it on 2026-10-04 (production,
+`--remote`), each on its own book's wording; more have joined since, and the
+list regression pins is the current one:
 
 | race | yields | the book |
 |---|---|---|
@@ -458,12 +459,16 @@ on an O.C.C. says the book describes a transformation rather than a trade
 | attribute dice | compared **per attribute**, the higher kept |
 | pool formulas, `starting_money`, `xp_table` | the **occupation's** |
 | fixed skills | the occupation's **alone** - the race's are dropped, not unioned |
+| `magic`, `super_abilities`, `talents` | the occupation's block **alone** when it states one, never merged; otherwise the race's stands |
+| `horror_factor`, `second_form`, `strength`, `ppe_purchases` | the **occupation's** when it states one; otherwise the race's |
+| the race's `keeps_xp_table` and `pairing_counts` | not applied |
 | everything else | unchanged |
 
-**`everything else` INCLUDES MAGIC AND PSIONICS, and that is a decision rather
-than an oversight.** A superseding class does not strip the race's `magic` or
-`psionics` block; a psychic race that becomes a Cosmo-Knight keeps what it was
-born with. Settled 2026-09-15 (`BOOK-INGEST-AUDIT.md` F81) on the book's own
+**A SUPERSEDING CLASS THAT STATES NO MAGIC OR PSIONICS STRIPS NEITHER, and that
+is a decision rather than an oversight.** A psychic race that becomes a
+Cosmo-Knight keeps what it was born with. One that does state `magic`, as the
+`demon-knight` does, replaces the race's block with its own, also on purpose
+(Nate, 2026-12-28); stated `psionics` still merge with the race's. Settled 2026-09-15 (`BOOK-INGEST-AUDIT.md` F81) on the book's own
 wording: Phase World printed 102 names exactly one loss - *"the skills of his
 past life are lost"* - while printed 100 explicitly keeps the higher of the
 race's attributes, so the book says when something survives as well as when it
@@ -471,7 +476,8 @@ does not. 47 published races state a magic or psionics block and carry no
 `occ_restrictions`, so this reaches real pairings rather than a hypothetical
 one; measured `--remote` 2026-09-15.
 
-The Cosmo-Knight is the only class that carries it. Phase World printed 100 says
+The Cosmo-Knight is the class it was built for; `ojahee-borg` and
+`demon-knight` carry it too (`--remote`, 2026-12-30). Phase World printed 100 says
 *"use these die rolls, or the attributes of the character's original race,
 whichever are HIGHER"*, and printed 102 says *"when the character is
 transformed, the skills of his past life are lost and the character is
@@ -643,8 +649,8 @@ carried into a pairing like the race's; before F118 it was dropped.
 
 #### What a race states that the app cannot yet hold
 
-Three things, all recorded as prose and all listed in the affected classes'
-`extraction_notes`:
+Three things were recorded as prose and listed in the affected classes'
+`extraction_notes`. The second has a field now:
 
 - **A race-level per-skill percentage bonus.** *"Add a bonus of +5% to the
   following skills (this is in addition to O.C.C. bonuses): general repair,
@@ -658,8 +664,9 @@ Three things, all recorded as prose and all listed in the affected classes'
   those are `occ_skills` at the catalog base plus the printed bonus.
 - **A horror factor the creature projects.** Six races have one — ogre 10,
   changeling 10, Coyle 11, troll 12, Wolfen 12, troglodyte 13 when enraged.
-  `saves.horror_factor` is the bonus for *resisting* one; there is no field for
-  *having* one. Recorded in `natural_abilities`.
+  `saves.horror_factor` is the bonus for *resisting* one; the class key
+  `horror_factor` is for *having* one (`BOOK-INGEST-AUDIT` F75). These six
+  predate it and still record theirs in `natural_abilities`.
 - **Racial percentile abilities.** Underground Tunneling, Underground
   Architecture, Underground Sense of Direction, Track Blood Scent and Recognize
   Scent of Others all behave exactly like skills — a base percentage rising per
@@ -1064,10 +1071,11 @@ totem: { from: "animal", powers: true }   # the Totem Warrior
 **It is not an MOS and not an ability choice**, and each near miss is the reason.
 An MOS is written inside the class that offers it; the same forty animals written
 into nine classes would be 360 definitions that must stay identical, which is the
-drift `F25` declined to model. A chosen ability grants the three blocks in
-`ABILITY_GRANTS` - `bonuses`, `psionics` and `magic` - and two single values
-folded on their own, F24's `related_skills_count` and F64's `mdc_from_hp_sdc`;
-never skills, and a totem's first grant is skills.
+drift `F25` declined to model. A chosen ability grants the blocks in
+`ABILITY_GRANTS` - `bonuses`, `psionics`, `magic`, `super_abilities` and
+`talents` - and a few values folded on their own, F24's `related_skills_count`
+and F64's `mdc_from_hp_sdc` among them; never skills, and a totem's first grant
+is skills.
 So the animals are rows in `totems`, and the class carries only the key.
 
 `applyTotem()` runs in `composeClass`, straight after the MOS and on the composed

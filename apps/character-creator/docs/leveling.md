@@ -120,20 +120,23 @@ asserts the two numbers stay apart, so the merge cannot happen by accident.
 The lesson generalises: a name that looks like an old spelling of another is
 not evidence that the rows say the same thing. Read both entries first.
 
-**Two W.P.s still have no bonuses**, both with a note but no schedule:
-`W.P. Bolt Action Rifle` ("Hunting and sniping rifles") and `W.P. Heavy`
-("Machineguns, bazookas, LAWS, and mortars"). RUE has entries whose scope
-matches each closely, but after the Revolver, assuming equivalence from a
-matching description is exactly the mistake to avoid twice.
+**The last two W.P.s got their schedules the same careful way**
+(`backfill-last-two-wp.sql`): `W.P. Bolt Action Rifle` ("Hunting and sniping
+rifles") and `W.P. Heavy`, since renamed `W.P. Heavy Military Weapons`. RUE has
+entries whose scope matches each closely, but after the Revolver, assuming
+equivalence from a matching description was the mistake to avoid twice, so their
+numbers come from the older-edition tables instead. The rifle has no burst
+bonus, on purpose.
 
 ---
 
 ### Still missing
 
-The book's table for a character with **no** Hand to Hand training (one attack
-at level 1, a second at 3, a third at 9) is not modelled — `derive.js`
-starts everyone at 2 attacks and takes no level. Only a character with no
-fighting skill at all is affected.
+A table for a character with **no** Hand to Hand training (one attack at level
+1, a second at 3, a third at 9) is modelled only for the games listed in
+`NO_STYLE_SCHEDULE` (`js/hand-to-hand.js`). In every other game `derive.js`
+starts a player character at 2 attacks and takes no level. Only one with
+no fighting skill at all is affected.
 
 ---
 
@@ -346,8 +349,9 @@ special_abilities:
   - { choose: 3, from: ["Super-Tough", "Shape Shifter", ...] }
 ```
 
-**Three grant keys, not the variant override set:** `bonuses`, `psionics`,
-`magic`. That is what the Godling's eleven powers actually need, and an ability
+**A short list of grant keys, not the variant override set:** `ABILITY_GRANTS`
+(`js/abilities.js`) is `bonuses`, `psionics`, `magic`, `super_abilities` and
+`talents`. It began as what the Godling's eleven powers need, and an ability
 that could restate `attribute_dice` or `starting_money` is not an ability, it is
 a second class wearing one's name. **`attribute_dice` has since been let in on
 its own** (`BOOK-INGEST-AUDIT` F120): a table row that prints *"P.B. 2D4"* is the
@@ -607,8 +611,9 @@ says they combine.
 
 Four things follow from pools being rolled once rather than derived per render:
 
-- **It is the only bonus group that takes dice as well as a number.** Combat and
-  save bonuses are always printed flat; a pool bonus is usually a roll.
+- **It takes dice as well as a number**, as every bonus group does. A pool bonus
+  is usually a roll; a combat or save bonus is usually flat, but the Godling's
+  "+1D4 on initiative" is not.
 - **It is rolled with the base and folded into the stored `*_max`.** Nothing is
   re-evaluated later, because a dice bonus read at render time would move the
   character's maximum under them — the same reason `attribute_bonuses` is stored.
