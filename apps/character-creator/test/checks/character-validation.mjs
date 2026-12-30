@@ -168,11 +168,13 @@ check('a skill absent from the catalog falls back to its stored category', (() =
 })());
 check('a duplicated skill is always a violation',
   vio({ skills: legal.skills.concat([rel('Climbing', 'Physical')]) }).includes('duplicate_skill'));
-check('the class fixed skill list is not checked', (() => {
-  // Radio: Basic removed — a class change, not the player's doing.
-  const without = legal.skills.filter((s) => s.name !== 'Radio: Basic');
-  return !vio({ skills: without }).some((r) => r.startsWith('occ_'));
-})());
+{
+  // Radio: Basic removed — a class change, not the player's doing. No violation
+  // of ANY name: a refusal added later would not have to be called `occ_…`.
+  const without = vio({ skills: legal.skills.filter((s) => s.name !== 'Radio: Basic') });
+  check('the class fixed skill list is not checked: a missing one is no violation of any rule',
+    without.length === 0, JSON.stringify(without));
+}
 check('relatedAllowance adds base and grants',
   relatedAllowance(vCls, 1) === 2 && relatedAllowance(vCls, 3) === 3 && relatedAllowance(vCls, 9) === 3);
 
