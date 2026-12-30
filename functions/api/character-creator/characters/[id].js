@@ -11,6 +11,7 @@ import { listGrants } from '../_lib/grants.js';
 import { decodeCharacter, decodeItemEnchantments, decodeVehicleMdc } from '../_lib/character-json.js';
 import { getStored } from '../_lib/class-store.js';
 import { gearJoin } from '../_lib/catalog-redirects.js';
+import { selectInChunks } from '../_lib/sql-chunk.js';
 import { parseClassMarkdown } from '../../../../apps/character-creator/js/parser.js';
 import { composeClass } from '../../../../apps/character-creator/js/compose.js';
 import { loadSkillBonuses } from '../_lib/skill-bonuses.js';
@@ -142,17 +143,17 @@ export async function onRequestGet({ request, env, params }) {
   if (vehicles.length) {
     const slugs = [...new Set(vehicles.map((v) => v.vehicle_slug).filter(Boolean))];
     if (slugs.length) {
-      const qs = slugs.map(() => '?').join(', ');
+      // A slug is in one chunk only, so each vehicle's rows keep their order.
       const [locs, weps] = await Promise.all([
-        env.DB.prepare(
+        selectInChunks(slugs, (batch) => env.DB.prepare(
           `SELECT vehicle_slug, location, mdc, mdc_note FROM vehicle_locations
-           WHERE vehicle_slug IN (${qs}) ORDER BY vehicle_slug, ordinal`
-        ).bind(...slugs).all(),
-        env.DB.prepare(
+           WHERE vehicle_slug IN (${batch.map(() => '?').join(', ')}) ORDER BY vehicle_slug, ordinal`
+        ).bind(...batch)),
+        selectInChunks(slugs, (batch) => env.DB.prepare(
           `SELECT vehicle_slug, ordinal, name, damage, is_mega_damage, range,
                   rate_of_fire, payload, bonus, note FROM vehicle_weapons
-           WHERE vehicle_slug IN (${qs}) ORDER BY vehicle_slug, ordinal`
-        ).bind(...slugs).all(),
+           WHERE vehicle_slug IN (${batch.map(() => '?').join(', ')}) ORDER BY vehicle_slug, ordinal`
+        ).bind(...batch)),
       ]);
       const byslug = (rows) => {
         const m = new Map();
@@ -163,7 +164,7 @@ export async function onRequestGet({ request, env, params }) {
         }
         return m;
       };
-      const L = byslug(locs.results), W = byslug(weps.results);
+      const L = byslug(locs), W = byslug(weps);
       for (const v of vehicles) {
         v.locations = L.get(v.vehicle_slug) || [];
         v.weapons = W.get(v.vehicle_slug) || [];

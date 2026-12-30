@@ -249,11 +249,10 @@ export function bioEProblem(value) {
 async function loadFormRows(env, list) {
   const names = [...new Set(list.map((e) => e.name))];
   if (!names.length) return [];
-  const { results } = await env.DB.prepare(
+  return selectInChunks(names, (batch) => env.DB.prepare(
     `SELECT name, system, exclusive, years, secondary_years, requirements, power_categories, power_picks
-       FROM martial_art_forms WHERE name IN (${names.map(() => '?').join(', ')})`
-  ).bind(...names).all();
-  return results || [];
+       FROM martial_art_forms WHERE name IN (${batch.map(() => '?').join(', ')})`
+  ).bind(...batch));
 }
 
 // The `martial_art_powers` rows the validator judges the level-1 picks by

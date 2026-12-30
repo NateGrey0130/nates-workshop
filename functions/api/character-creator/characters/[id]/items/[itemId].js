@@ -4,6 +4,7 @@
 //        removed_at so inventory history survives (never hard-deletes).
 
 import { json, readJson, tooLong, TEXT_MAX, requireCharacter } from '../../../_lib/auth.js';
+import { selectInChunks } from '../../../_lib/sql-chunk.js';
 
 // requireCharacter's three answers - signed out, no such character, not yours
 // to change - and then this route's own: the row has to be on THIS character.
@@ -37,12 +38,12 @@ async function validateEnchantments(env, row, value) {
   const slugs = [...new Set(value.map((v) => String(v || '').trim()).filter(Boolean))];
   if (!slugs.length) return { slugs: [] };
 
-  const placeholders = slugs.map(() => '?').join(', ');
-  const { results } = await env.DB.prepare(
-    `SELECT slug, name, applies_to, max_per_item FROM enchantments WHERE slug IN (${placeholders})`
-  ).bind(...slugs).all();
+  const results = await selectInChunks(slugs, (batch) => env.DB.prepare(
+    `SELECT slug, name, applies_to, max_per_item FROM enchantments
+      WHERE slug IN (${batch.map(() => '?').join(', ')})`
+  ).bind(...batch));
 
-  const found = new Map((results || []).map((r) => [r.slug, r]));
+  const found = new Map(results.map((r) => [r.slug, r]));
   const missing = slugs.filter((sl) => !found.has(sl));
   if (missing.length) return { error: `No enchantment called ${missing.join(', ')}` };
 

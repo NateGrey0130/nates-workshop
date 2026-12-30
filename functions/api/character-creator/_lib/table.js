@@ -10,6 +10,7 @@ import { getUserEmail } from './auth.js';
 import { playerView } from './city-view.js';
 import { citySvg } from './city-svg.js';
 import { initiativeNumbers } from './combat-numbers.js';
+import { selectInChunks } from './sql-chunk.js';
 
 export const game = 'palladium';
 export const email = getUserEmail;
@@ -89,10 +90,10 @@ const withNumbers = async (env, rows) => {
 // The characters a player may seat, each with `init`.
 export async function seatStats(env, campaignId, chars) {
   if (!chars.length) return chars;
-  const { results } = await env.DB.prepare(
-    `SELECT * FROM characters WHERE campaign_id = ? AND kind = 'pc' AND deleted_at IS NULL AND id IN (${chars.map(() => '?').join(', ')})`
-  ).bind(campaignId, ...chars.map((c) => Number(c.id))).all();
-  const of = await withNumbers(env, results);
+  const rows = await selectInChunks(chars.map((c) => Number(c.id)), (batch) => env.DB.prepare(
+    `SELECT * FROM characters WHERE campaign_id = ? AND kind = 'pc' AND deleted_at IS NULL AND id IN (${batch.map(() => '?').join(', ')})`
+  ).bind(campaignId, ...batch));
+  const of = await withNumbers(env, rows);
   return chars.map((c) => ({ ...c, init: of(c.id) }));
 }
 
