@@ -57,8 +57,9 @@ nates-workshop/
 │   └── table-room/       The Table's live game room. NOT deployed by a merge
 └── functions/api/
     ├── _middleware.js    Access JWT verification on /api/*; no route is exempt
-    ├── _lib/             access.js (the ONE identity read), access-jwt.js, claude-client.js, people.js
+    ├── _lib/             access.js (the ONE identity read), access-jwt.js, claude-client.js, people.js, table-room.js
     ├── claude.js         /api/claude proxy: model allowlist + token cap
+    ├── client-error.js   /api/client-error: one browser error, written to the Functions log
     ├── media-vault/      per-item CRUD, lookup proxy (TMDB key server-side), sharing
     ├── table/            lookup: which game a table code belongs to (behind the wall)
     ├── filament-forge/   catalog (OFD snapshot) + per-user data
@@ -70,7 +71,8 @@ nates-workshop/
 Pages turns `functions/` into routes: `claude.js` is `/api/claude`, and a
 directory is a path segment.
 
-**R2:** one bucket, `nates-workshop-media`, bound as `MEDIA` (NPC portraits).
+**R2:** one bucket, `nates-workshop-media`, bound as `MEDIA` (NPC portraits and
+the pictures on campaign entries, for Palladium and Marvel alike).
 A bucket must exist **before** the deploy that binds it. Every read goes
 through a Function that checks campaign membership: **never enable public
 access on it.** Which credential can reach R2: `docs/cloudflare-credentials.md`.
@@ -93,9 +95,12 @@ the per-migration table. Two things are outside *merge = deploy*: the
 
 After a merge, `ship-pr` steps 8–10 confirm it: the merge commit's `Cloudflare
 Pages` check-run, then a string the change added. `node scripts/deploy-sweep.mjs`
-walks the last twenty first-parent commits and names any that did not ship,
-and `.github/workflows/deploy-alarm.yml` does the same daily and fails its own
-run (that failure email is the alarm). No tags: `git log --first-parent main` and
+walks the last twenty first-parent commits and names any that did not ship.
+`.github/workflows/deploy-alarm.yml` reads the same check-runs daily, over the
+last 26 hours, and fails its own run on a bad one (that failure email is the
+alarm). It judges each commit alone, so a commit with no check-run fails it even
+when a later build carried the content, which the sweep reports as shipped: on
+an alarm, run the sweep. No tags: `git log --first-parent main` and
 Cloudflare's deployment list already say what was live when.
 
 ### A branch push competes with the merge it is about to become
@@ -298,8 +303,8 @@ foreach ($p in 'C--Users-natha-Downloads','C--Users-natha-Projects-nates-apps') 
 ```
 
 A worktree's project slug does not exist until the worktree does, so a session
-in one starts with no memory. The exception is `scripts/book-worktree.mjs`,
-which links it. See the `worktree` skill.
+in one starts with no memory. The exceptions are `scripts/book-worktree.mjs` and
+`scripts/group-worktree.mjs`, which link it. See the `worktree` skill.
 
 **The answer is a pointer at the user level.** A repo `CLAUDE.md` loads only
 inside the repo, so `~/.claude/CLAUDE.md` holds two lines pointing at it: where
@@ -539,9 +544,13 @@ and change the Access application domain to match.
 
 ## Troubleshooting
 
-**The Pages half has no server logs; the browser console is the tool.** Only
-the Worker, `table-room`, has observability enabled.
-So a quiet week means only that nobody hit anything.
+**The Pages half logs two things, in real time only.** A browser error is a
+`client-error` line (`functions/api/client-error.js`) and an unhandled throw in a
+route is an `api-error` line (`functions/api/_middleware.js`). Read them
+in the dashboard's Functions log stream while the error happens
+(`wrangler pages deployment tail` is the same stream, but
+`CLOUDFLARE_API_TOKEN` does not reach Pages); for anything else the browser
+console is the tool. Only the Worker, `table-room`, has observability enabled.
 
 | symptom | cause |
 |---|---|
