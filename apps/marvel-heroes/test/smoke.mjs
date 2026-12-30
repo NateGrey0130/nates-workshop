@@ -4742,10 +4742,11 @@ section('api() throws like the creator\'s, over the shared fetch helper, and eve
     says.join(' | '));
 
   // The callers. Comments are stripped, then every api( call must sit inside a
-  // try block or be a send: closure, whose promise js/transfer.js awaits in one.
-  const callers = ['campaign/campaign.js', 'gm/gm.js', 'js/transfer.js', 'app.js'];
+  // try block, be a send: closure, whose promise js/transfer.js awaits in one,
+  // or be one of heroesApi's four methods, whose own calls are read below.
+  const callers = ['campaign/campaign.js', 'gm/gm.js', 'gm/room.js', 'js/transfer.js', 'app.js'];
   const code = Object.fromEntries(callers.map((f) => [f, readFileSync(join(appDir, f), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
+    .replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
   const inTry = (text, at) => {
     const stack = [];
     for (let i = 0; i < at; i++) {
@@ -4754,19 +4755,52 @@ section('api() throws like the creator\'s, over the shared fetch helper, and eve
     }
     return stack.includes(true);
   };
+  const heroesAt = code['app.js'].indexOf('const heroesApi = {');
+  const heroesEnd = code['app.js'].indexOf('\n};', heroesAt);
   const sites = callers.flatMap((f) => [...code[f].matchAll(/(?<![\w.$])api\(/g)].map((m) => ({
-    f, line: code[f].slice(m.index).split('\n')[0], send: /send: \(to\) => $/.test(code[f].slice(0, m.index)), caught: inTry(code[f], m.index) })));
-  const loose = sites.filter((x) => !x.send && !x.caught);
-  check('every api( call in the four calling files is caught: 22 in a try, 2 as a transfer\'s send',
-    sites.length === 24 && sites.filter((x) => x.send).length === 2 && loose.length === 0,
+    f, line: code[f].slice(m.index).split('\n')[0], send: /send: \(to\) => $/.test(code[f].slice(0, m.index)), caught: inTry(code[f], m.index),
+    hero: f === 'app.js' && m.index > heroesAt && m.index < heroesEnd })));
+  const loose = sites.filter((x) => !x.send && !x.hero && !x.caught);
+  check('every api( call in the five calling files is caught: 23 in a try, 2 as a transfer\'s send, 4 as heroesApi\'s methods',
+    sites.length === 29 && sites.filter((x) => x.send).length === 2 && sites.filter((x) => x.hero).length === 4 && loose.length === 0,
     sites.length + ' calls; not caught: ' + loose.map((x) => x.f + ' ' + x.line).join(' | '));
   const sendAt = code['js/transfer.js'].indexOf('await send(');
   check('the transfer dialog awaits send in a try', sendAt > 0 && inTry(code['js/transfer.js'], sendAt));
-  // app.js still reads { ok, data } off heroesApi, so only its transfer handler is read here.
-  const oldShape = [...callers.slice(0, 3).map((f) => [f, code[f]]),
-    ['app.js', code['app.js'].split("$('#sheet-transfer')")[1]?.split('\n  });')[0] || 'r.ok']]
-    .flatMap(([f, t]) => (t.match(/\b(?:r|d|list)\.(?:ok|data)\b|\berrorOf\((?:r|d|list)\)/g) || []).map((x) => f + ' ' + x));
+  // Above heroesApi, app.js reads js/power-text.js's own { ok, body } answer.
+  const oldShape = callers.map((f) => [f, f === 'app.js' ? code[f].slice(heroesAt) : code[f]])
+    .flatMap(([f, t]) => (t.match(/\b(?:r|d|list)\.(?:ok|data|body)\b|\b(?:errorOf|failure)\((?:r|d|list)\)/g) || []).map((x) => f + ' ' + x));
   check('and none reads the old { ok, status, data } answer', oldShape.length === 0, oldShape.join(', '));
+
+  // The saved-hero calls, run: the declaration is cut out of app.js and given
+  // an api that refuses and a fetch that answers a page with a 200.
+  const heroesDecl = code['app.js'].slice(heroesAt, heroesEnd + 3);
+  const asked = [];
+  const heroes = new Function('api', 'fetch', heroesDecl + '\nreturn heroesApi;')(
+    async (path, opts = {}) => { asked.push([opts.method || 'GET', path, opts.body]); throw { status: 409, detail: { error: 'x' } }; },
+    async () => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }));
+  const outcome = {};
+  for (const [name, arg] of [['list'], ['get', 'a b'], ['save', { name: 'n' }], ['remove', 'a b']]) {
+    outcome[name] = await heroes[name](arg).then((v) => 'resolved ' + JSON.stringify(v), (e) => 'rejected ' + e.status);
+  }
+  check('heroesApi rejects when api() does: list, get, save and remove',
+    Object.values(outcome).every((x) => x === 'rejected 409'), JSON.stringify(outcome));
+  check('and each asks api() for the same request as before',
+    isDeepStrictEqual(asked, [['GET', 'heroes', undefined], ['GET', 'heroes?id=a%20b', undefined],
+      ['POST', 'heroes', { name: 'n' }], ['DELETE', 'heroes?id=a%20b', undefined]]), JSON.stringify(asked));
+  const heroSites = [...code['app.js'].matchAll(/\bheroesApi\.\w+\(/g)];
+  const heroLoose = heroSites.filter((m) => !inTry(code['app.js'], m.index));
+  check('the six saved-hero calls in app.js are each in a try', heroSites.length === 6 && heroLoose.length === 0,
+    heroSites.length + ' calls; not caught: ' + heroLoose.map((m) => m[0]).join(', '));
+  const bareFetch = ['app.js', 'gm/room.js'].flatMap((f) => (code[f].match(/\bfetch\(\s*['"`]\/api\/[^,)]*/g) || []).map((x) => f + ' ' + x));
+  check('app.js and gm/room.js fetch no /api/ path themselves', bareFetch.length === 0, bareFetch.join(', '));
+  const failureLine = code['app.js'].match(/^const failure = [\s\S]*?;$/m)?.[0] || '';
+  const heroSays = [refused, bare, down, page].map((r) => {
+    try { return new Function(failureLine + '\nreturn failure;')()(r.err); } catch (e) { return 'failure threw ' + e.message; }
+  });
+  check('a failed saved-hero call keeps its sentences, and a page in place of data says so',
+    heroSays[0] === 'already in an open campaign' && heroSays[1] === 'The server answered 500.'
+      && heroSays[2] === 'The server could not be reached.' && /^The server sent a page instead of data\./.test(heroSays[3]),
+    heroSays.join(' | '));
 
   const wants = pages.map((f) => [rel(f), [...readFileSync(f, 'utf8').matchAll(/<script\b[^>]*src="([^"]+)"/g)].map((m) => m[1])])
     .filter(([f, srcs]) => srcs.includes('/shared/js/campaign/core.js')
@@ -4775,8 +4809,8 @@ section('api() throws like the creator\'s, over the shared fetch helper, and eve
     const at = srcs.indexOf('/shared/js/fetch-json.js');
     return at < 0 || srcs.some((x, i) => i < at && (x === '/shared/js/campaign/core.js' || !x.startsWith('/')));
   });
-  check('the four pages that call the API load the helper before core.js and their own module',
-    wants.length === 4 && late.length === 0, wants.length + ' pages; without it: ' + late.map(([f]) => f).join(', '));
+  check('the five pages that call the API load the helper before core.js and their own module',
+    wants.length === 5 && late.length === 0, wants.length + ' pages; without it: ' + late.map(([f]) => f).join(', '));
 }
 
 section('The shared campaign views are loaded in order, reach only this app\'s API, and are styled here');
