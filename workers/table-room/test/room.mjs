@@ -990,7 +990,7 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   const upNow = stepped.entries.find((e) => e.id === stepped.turn);
   await say(t.room, t.gm, { type: 'init.set', id: upNow.id, attacks: upNow.attacks + 2, total: 30 });
   const edited = lastInit(t.gm).entries.find((e) => e.id === upNow.id);
-  check('the GM corrects a row\'s attacks and total in place, and the row does not move',
+  check('the GM corrects the top row\'s attacks and total in place, and it stays on top',
     edited.attacks === upNow.attacks + 2 && edited.total === 30
       && lastInit(t.gm).entries.findIndex((e) => e.id === upNow.id) === stepped.entries.findIndex((e) => e.id === upNow.id),
     JSON.stringify(edited));
@@ -1015,11 +1015,27 @@ section('initiative: a Palladium melee runs out by attacks, once per pass');
   check('spent never exceeds attacks', lastInit(t.gm).entries.find((e) => e.id === upNow.id).spent === 0);
   await say(t.room, P.Vex, { type: 'init.set', id: upNow.id, attacks: 9 });
   check('a player cannot edit a row', errorsOn(P.Vex).at(-1) === 'Only the GM changes a row');
-  check('an edit is a change, so Back no longer applies', lastInit(t.gm).canBack === false);
+  check('with no Next since the Back, the edits leave nothing to step back to', lastInit(t.gm).canBack === false);
   // Put the melee back to over, as the checks below expect it.
   await say(t.room, t.gm, { type: 'init.set', id: upNow.id, attacks: upNow.attacks, total: upNow.total, spent: upNow.attacks });
   for (let i = 0; i < 3 && !lastInit(t.gm).over; i++) await say(t.room, t.gm, { type: 'init.next' });
   check('the melee is over again after the corrections', lastInit(t.gm).over === true);
+
+  // The Next that ended it can be undone, until an edit. The same edit gives a
+  // row BELOW the top the highest total: only there would a re-sort show.
+  const beforeEdit = lastInit(t.gm);
+  const mox = beforeEdit.entries.find((e) => e.name === 'Mox');
+  const placeOf = (init) => init.entries.findIndex((e) => e.id === mox.id);
+  await say(t.room, t.gm, { type: 'init.set', id: mox.id, total: 40 });
+  const afterEdit = lastInit(t.gm);
+  check('an edit straight after a Next takes Back away',
+    beforeEdit.canBack === true && afterEdit.canBack === false,
+    JSON.stringify({ before: beforeEdit.canBack, after: afterEdit.canBack }));
+  check('a lower row given the highest total stays where it is',
+    placeOf(beforeEdit) === 2 && placeOf(afterEdit) === 2
+      && afterEdit.entries[2].total === 40 && afterEdit.entries.every((e) => e.total <= 40),
+    afterEdit.entries.map((e) => `${e.name} ${e.total}`).join(', '));
+  await say(t.room, t.gm, { type: 'init.set', id: mox.id, total: mox.total });
 
   // A new melee keeps the order; a latecomer is slotted in by the roll.
   await say(t.room, t.gm, { type: 'init.newRound' });
