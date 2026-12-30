@@ -132,9 +132,12 @@ only copy. A browser that never had data just starts empty.
 `ff_onboarding_done` stays in localStorage on purpose: whether this device has
 seen the intro modal is per-device by nature.
 
-If the server cannot be reached at boot, the session runs on whatever the
-legacy keys still hold (so the import retries next load); if a later save
-fails, the app says so once rather than silently dropping writes.
+Nothing is saved until that GET has been answered. A PUT replaces the whole
+collection, so a save from a page that never got the stored one would wipe it.
+If the load fails, the session runs on whatever the legacy keys still hold (so
+the import retries next load), and the first change says once that nothing will
+be saved until the data loads. If a later save fails, the app says so once
+rather than silently dropping writes.
 
 ## What still leaves the site
 
@@ -178,6 +181,8 @@ prompt as machine limits, nothing more.
 - the three route handlers, called in-process against an in-memory database
   built from `db/schema-tools.sql` (`test/fake-d1.mjs`): who is refused, what a
   save returns to its own email and to another, and which bodies are a 400
+- `app.js` itself, run whole in a page made of stubs: a page whose load failed
+  sends no save
 - this README's claims: the six table names against `db/schema-tools.sql`, the
   migration file, the endpoint files, the history cap against the endpoint's
   constant, the printer count against `app.js`, the localStorage keys, the

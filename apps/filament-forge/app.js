@@ -384,7 +384,20 @@ async function loadJSZip() {
 
 let saveErrorShown = false;
 
+// True once the arrays hold what the server sent. A PUT replaces a whole
+// collection, so saving before then would leave this session's rows as the
+// only ones stored.
+let userDataLoaded = false;
+let notLoadedShown = false;
+
 async function saveData(partial) {
+  if (!userDataLoaded) {
+    if (!notLoadedShown) {
+      notLoadedShown = true;
+      alert('Your saved data has not loaded, so this change was not saved, and nothing will be until it loads. Reload the page to try again.');
+    }
+    return;
+  }
   try {
     const res = await fetch('/api/filament-forge/data', {
       method: 'PUT',
@@ -460,9 +473,11 @@ async function loadUserData() {
       customFilaments = data.customFilaments;
       if (data.config) applyConfig(data.config);
     }
+    userDataLoaded = true;
   } else if (legacy) {
     // Server unreachable: run on the local copy so the session still works,
-    // and leave the keys in place for the import to retry next load.
+    // save nothing, and leave the keys in place for the import to retry next
+    // load.
     history = legacy.history;
     presets = legacy.presets;
     customFilaments = legacy.customFilaments;
