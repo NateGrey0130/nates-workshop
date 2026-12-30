@@ -800,7 +800,7 @@ async function marvelStandIn() {
 section('Campaigns: the GM changes only the play numbers, and a hero plays in one open campaign');
 
 {
-  const { sqlite, env, route, call } = await marvelStandIn();
+  const { sqlite, route, call } = await marvelStandIn();
   const R = {
     list: await route('campaigns.js'),
     one: await route('campaigns/[id].js'),
@@ -4280,7 +4280,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     }
   }
 
-  const { sqlite, env, route, call } = await marvelStandIn();
+  const { sqlite, route, call } = await marvelStandIn();
   const R = { list: await route('campaigns.js'), book: await route('campaigns/[id]/npcs/from-book.js'),
     npcs: await route('campaigns/[id]/npc-sheets.js'), link: await route('campaigns/[id]/heroes.js') };
   const camp = (await call(R.list, 'POST', { body: { name: 'Mutant Menace' } })).body.campaign;
@@ -5826,7 +5826,6 @@ section('The generator builds a legal hero, and the same seeds always build the 
 
   const as = (body, extra = {}) => safe(() => gen.build({ seeds, picks: { body, ...extra } }));
   const d = as('deity');
-  const plain = safe(() => gen.build({ seeds, picks: { body: 'deity', ranks: {} } }));
   check('a Deity: every Primary Ability +2CS, stopping at Monstrous (R18)', PRIMARY.every((k) => {
     const x = d.abilities[k];
     return R[x.rank] === Math.min(R[x.rolled] + 2, R.monstrous);

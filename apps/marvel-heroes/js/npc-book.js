@@ -22,7 +22,6 @@
 import { SNAPSHOT_VERSION } from './sheet.js';
 
 export const NPC_BOOK_DATA = ['npcs', 'ranks'];
-const LETTERS = ['F', 'A', 'S', 'E', 'R', 'I', 'P'];
 const KEYS = ['fighting', 'agility', 'strength', 'endurance', 'reason', 'intuition', 'psyche'];
 const FORMS = /\b(form|phase)\b/i;
 

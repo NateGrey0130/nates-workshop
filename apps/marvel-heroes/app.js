@@ -390,7 +390,7 @@ function initGenerator(gen, data, tabs) {
       <select data-aspect="${i}">${options(gen.types.filter((y) => !y.special), x.id)}</select></label>`;
     let aspects = '';
     if (h.body.special) {
-      const list = h.body.aspects.map((x, i) => {
+      const list = h.body.aspects.map((x) => {
         const m = gen.merged(gen.typeById[x.id], x.variant);
         const name = `${esc(m.type.name)}${m.variant ? ` - ${esc(m.variant.name)}` : ''}`;
         if (h.body.special === 'changeling') return `<li><strong>${name}</strong> ${rollNote(x.roll)}</li>`;
