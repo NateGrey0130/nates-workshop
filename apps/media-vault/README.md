@@ -24,8 +24,9 @@ apps/media-vault/
 ├── app.js                Everything the page does, one plain script
 ├── ISBN-AUDIT.md         Findings menu, taken one at a time — F1–F10, all
 │                         resolved; the lookup and paste-add work came from it
-├── BULK-AUDIT.md         Findings menu — B1–B9, all resolved; the bulk bar,
-│                         the undo window and "Fill blanks" came from it
+├── BULK-AUDIT.md         Findings menu — B1–B10; read each finding's own note
+│                         for its state. The bulk bar, the undo window and
+│                         "Fill blanks" came from it
 └── test/
     └── smoke.mjs         The merge planner, the duplicate scanner, the
                           sanitizer, the ISBN input rules, every handler
@@ -266,11 +267,11 @@ the app names the items that were lost rather than dropping them silently.
 
 ## Data model
 
-Two tables in the site's shared D1 database.
+Two tables in the tools group's own D1 database, bound as `DB_TOOLS`.
 
 | Table | Notes |
 |---|---|
-| `media_items` | One row per item, keyed `(user_email, item_id)`. `user_email` is the Cloudflare Access identity, so a user only ever sees their own rows. Columns: the twelve item fields (`type`, `format`, `title`, `author`, `actors`, `producers`, `genre`, `series`, `location`, `cover`, `notes`, `source_id`) plus `added_at`. |
+| `media_items` | One row per item, keyed `(user_email, item_id)`. `user_email` is the owner's Cloudflare Access identity. A user sees their own rows, and another owner's only through a grant in `media_shares`. Columns: the twelve item fields (`type`, `format`, `title`, `author`, `actors`, `producers`, `genre`, `series`, `location`, `cover`, `notes`, `source_id`) plus `added_at`. |
 | `media_shares` | One row per grant, keyed `(owner_email, viewer_email)`, plus `created_at`. The owner lets the viewer **read** their library. See *Sharing a library* below. |
 
 `media_items` is **not** prefixed, unlike FilamentForge's `ff_` tables. It
@@ -357,7 +358,7 @@ is absent otherwise. Choosing a name loads their library; *My vault* comes back.
 endpoints answer with `can_write` — `items` always `true`, `vault` always
 `false` — and `setCanWrite()` is the one funnel that stores it and puts
 `view-only` on `<body>`. That is the contract
-`apps/character-creator/sheet.js` uses, and it means the rule lives in one
+`apps/character-sheet/sheet.js` uses, and it means the rule lives in one
 place instead of in every control.
 
 **CSS is not the enforcement.** `body.view-only` hides the header's write
@@ -429,8 +430,9 @@ parameters per query.
 
 ## API surface
 
-Every endpoint reads identity from `_lib/common.js` and scopes every statement
-to that email.
+Every endpoint reads identity from `_lib/common.js` and scopes its statements
+to that email, with one exception: `vault` looks for a `media_shares` grant to
+that email, then reads the library of the owner who gave it.
 
 | Endpoint | Method | Notes |
 |---|---|---|
@@ -469,9 +471,10 @@ and has no use that is not a mistake. The smoke test asserts they are missing
 from both the server whitelist and the client's picker, so adding one is a
 deliberate act rather than an oversight.
 
-**Bulk-set text is trimmed; the single-item save is not.** That asymmetry is on
-purpose. Someone editing one row can see the box they typed into; a bulk set
-propagates one value to hundreds of rows, so a trailing space becomes hundreds
+**Bulk-set text is trimmed, and so is a single-item save.** The add/edit form
+trims each text field before it sends the item; the `items` endpoint itself does
+not trim. `bulk-update` does, on the server, because a bulk set
+propagates one value to hundreds of rows: a trailing space would become hundreds
 of rows whose `location` looks identical to `Shelf B` and does not group,
 filter or search with it. A blank value is **allowed** — clearing a field
 across a selection is a real edit — and gets its own confirm sentence
