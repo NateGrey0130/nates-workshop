@@ -79,22 +79,124 @@ section('SQL bind chunking');
 // Every place that builds placeholders from a list must chunk. A new one added
 // without chunking is the same bug again, and it only shows up once someone's
 // data gets big - a level-fifteen caster, a long session note, a full import.
+//
+// Every .js file under the creator's API is read, not a list of files: the
+// list this replaced named five, and five other files broke the rule unread.
+// What passes is judged by where the array was BOUND, not by its name.
 section('No query binds an unbounded list');
 {
-  const files = [
-    '_lib/power-picks.js', '_lib/skill-picks.js',
-    '_lib/mentions.js', '_lib/skill-bonuses.js', 'campaigns/[id]/npcs/sweep.js',
+  const api = join(repoRoot, 'functions', 'api', 'character-creator');
+  // Lists that cannot grow with anybody's data, or that must stay one statement.
+  const BOUNDED = [
+    { file: '_lib/grants.js', name: 'wanted', why: 'one skill name and, for a family name, its Other row: two at most' },
+    { file: 'items.js', name: 'seen', why: 'systemsSeenBy: a system and its fixed ALSO_SEES entry, three at most' },
+    { file: '_lib/pending-claim.js', name: 'rows', why: "one guarded UPDATE over a character's own pending grants; splitting it would change what the guard covers" },
+    { file: '_lib/pending-claim.js', name: 'spentIds', why: 'the subset of those same rows spent to nothing, in the same UPDATE' },
   ];
-  for (const f of files) {
-    const src = readFileSync(join(repoRoot, 'functions', 'api', 'character-creator', f), 'utf8');
-    const usesHelper = /sql-chunk\.js/.test(src);
-    check(f + ' imports the chunking helper', usesHelper);
-    // The giveaway shape: placeholders built straight from the caller's list
-    // rather than from a chunk of it.
-    const unbounded = /(?:names|ids)\.map\(\(\) => '\?'\)/.test(src);
-    check(f + ' builds no placeholder list from an unchunked array', !unbounded,
-      unbounded ? 'found names.map / ids.map building placeholders' : '');
-  }
+
+  // Is `name`, as last bound above this point in its function, a chunk?
+  const isChunk = (src, at, name) => {
+    const above = src.slice(0, at);
+    const scope = above.slice([...above.matchAll(/\n(?:export )?(?:async )?function /g)].at(-1)?.index ?? 0);
+    const last = (re) => [...scope.matchAll(re)].at(-1);
+    const chunked = [
+      last(new RegExp('for \\(const ' + name + ' of chunks\\(', 'g')),
+      last(new RegExp('selectInChunks\\([^;]*?, \\(' + name + '\\) =>', 'g')),
+    ].map((m) => (m ? m.index + m[0].length : -1));
+    // The private loops older than the helper: a slice of a size under the cap.
+    const cut = last(new RegExp('const ' + name + ' = \\w+\\.slice\\(i, i \\+ (\\w+)\\)', 'g'));
+    if (cut) {
+      const size = Number(/^\d+$/.test(cut[1]) ? cut[1]
+        : (src.match(new RegExp('const ' + cut[1] + ' = (\\d+);')) || [])[1]);
+      if (size <= D1_MAX_BINDS) chunked.push(cut.index + cut[0].length);
+    }
+    const bound = last(new RegExp('(?:const|let) ' + name + ' =', 'g'));
+    return Math.max(...chunked) > (bound ? bound.index + bound[0].length - 1 : -1);
+  };
+
+  // The placeholder lists in one file that are neither a chunk nor the columns
+  // of a VALUES list, as { line, name }.
+  const unchunked = (src) => {
+    const found = [];
+    for (const m of src.matchAll(/\.map\(\s*(?:\(\w*\)|\w+)\s*=>\s*(['"\x60])\?\1\s*\)/g)) {
+      const before = src.slice(0, m.index);
+      const name = (before.match(/(?:[\w$.]+|\[[^[\]]*\])$/) || ['(an expression)'])[0];
+      if (/VALUES \((?:\?, )*\$\{$/.test(before.slice(0, before.length - name.length))) continue;
+      // [...batch, ...SOME_CONSTANT] is a chunk with room left for the constant.
+      const parts = name.startsWith('[') ? name.slice(1, -1).split(',').map((p) => p.trim()) : [name];
+      const names = parts.map((p) => p.replace(/^\.\.\./, '')).filter((p) => !/^[A-Z][A-Z_]*$/.test(p));
+      if (names.length && names.every((n) => /^\w+$/.test(n) && isChunk(src, m.index, n))) continue;
+      found.push({ line: before.split('\n').length, name });
+    }
+    return found;
+  };
+
+  const offenders = [], usedBounds = new Set();
+  let lists = 0;
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) { walk(join(dir, e.name), rel + e.name + '/'); continue; }
+      if (!e.name.endsWith('.js')) continue;
+      const src = readFileSync(join(dir, e.name), 'utf8').replace(/\r\n/g, '\n');
+      lists += src.split("=> '?')").length - 1;
+      for (const u of unchunked(src)) {
+        const known = BOUNDED.find((b) => b.file === rel + e.name && b.name === u.name);
+        if (known) usedBounds.add(known);
+        else offenders.push(rel + e.name + ':' + u.line + ' ' + u.name + '.map');
+      }
+    }
+  };
+  walk(api, '');
+  check('the walk found the placeholder lists', lists >= 20, String(lists));
+  check('no file builds a placeholder list from an unchunked array', offenders.length === 0, offenders.join('; '));
+  const stale = BOUNDED.filter((b) => !usedBounds.has(b)).map((b) => b.file + ' ' + b.name);
+  check('every bounded list excused above is still there', stale.length === 0, stale.join('; '));
+
+  // The reader itself, on shapes it must tell apart.
+  const q = ".map(() => '?')";
+  check('the reader flags a bare list, an inline one, and a name reused after its chunk',
+    unchunked('const batch = body.ids;\nf(batch' + q + ')').length === 1
+    && unchunked('f([...new Set(ids)]' + q + ')').length === 1
+    && unchunked('for (const batch of chunks(a)) {}\nconst batch = all;\nf(batch' + q + ')').length === 1
+    && unchunked('const part = ids.slice(i, i + 500);\nf(part' + q + ')').length === 1);
+  check('and passes a chunk however it was handed out',
+    unchunked('for (const c of chunks(a)) f(c' + q + ')').length === 0
+    && unchunked('selectInChunks(a, (c) => f([...c, ...EXTRA_ROWS]' + q + '))').length === 0
+    && unchunked('const part = ids.slice(i, i + 90);\nf(part' + q + ')').length === 0);
+
+  // And two of the routes run, over a database that refuses what D1 refuses.
+  const capped = (answer) => {
+    const binds = [];
+    return { binds, DB: { prepare: (sql) => ({ bind: (...args) => {
+      const run = async () => {
+        binds.push(args.length);
+        if (args.length > D1_MAX_BINDS) throw new Error('D1_ERROR: too many SQL variables');
+        return answer(sql, args);
+      };
+      return { all: async () => ({ results: await run() }), first: async () => (await run())[0] ?? null };
+    } }) } };
+  };
+  const many = Array.from({ length: 101 }, (_, i) => 'rune-' + i);
+  const itemRoute = await import('../../../../functions/api/character-creator/characters/[id]/items/[itemId].js');
+  const itemEnv = capped((sql, args) => {
+    if (/FROM enchantments/.test(sql)) return args.map((slug) => ({ slug, name: slug, applies_to: 'armor', max_per_item: 4 }));
+    if (/FROM character_items/.test(sql)) return [{ id: 1, gear_slug: null }];
+    return [{ id: 1, player_email: 'dev@localhost', gm_email: 'gm@example.com', campaign_id: 1, kind: 'pc' }];
+  });
+  // Every slug resolves, so the answer is the per-item cap counting all 101.
+  const patched = await itemRoute.onRequestPatch({ env: itemEnv, params: { id: '1', itemId: '1' },
+    request: new Request('http://localhost/x', { method: 'PATCH', body: JSON.stringify({ enchantments: many }) }),
+  }).then(async (r) => r.status + ' ' + (await r.json()).error, (e) => 'threw ' + e.message);
+  check('101 enchantments get the item cap as their answer, not a database error',
+    patched === '400 Only 4 armor enchantments fit in one item; 101 given', patched);
+
+  const { seatStats } = await import('../../../../functions/api/character-creator/_lib/table.js');
+  const seatEnv = capped(() => []);
+  const seated = await seatStats(seatEnv, 1, many.map((name, i) => ({ id: i + 1, name })))
+    .catch((e) => 'threw ' + e.message);
+  check('a player with 101 characters is still seated, every one in order',
+    Array.isArray(seated) && seated.length === 101 && seated.every((c, i) => c.id === i + 1 && c.init)
+      && seatEnv.binds.length > 1, Array.isArray(seated) ? seatEnv.binds.join(',') : seated);
 }
 
 // The identity header and the localhost exemption each have one home. A second
