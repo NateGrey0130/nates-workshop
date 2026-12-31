@@ -19,9 +19,10 @@
 // ever reach its own group's database (groups.mjs --check).
 //
 // A classic script, like the rest of the pages' helpers. Load order:
-//   core.js, then any of notes.js, people.js, handouts.js, ledger.js,
-//   setting.js (and downscale.js before people.js or setting.js).
-// present.js needs core.js alone.
+//   /shared/js/fetch-json.js, then core.js, then any of notes.js, people.js,
+//   handouts.js, ledger.js, setting.js (and downscale.js before people.js or
+//   setting.js).
+// present.js needs the first two alone.
 //
 // mcCampaign.init({ base, campaignId, ui, render, reload, showPeople }):
 //   base       - the group's API base, no trailing slash needed
@@ -43,24 +44,14 @@
 'use strict';
 
 (function (global) {
-  // A request bound to one group's API. The same contract as the Palladium
-  // pages' api() (apps/character-creator/js/api.js): the parsed body on
-  // success, and on failure an Error carrying `status` and the whole body as
-  // `detail`, so a caller can read a 409's code or a 422's violations. The
-  // smoke suite holds the two to that same shape.
+  // A request bound to one group's API: fetchJson (/shared/js/fetch-json.js,
+  // whose header is the contract) with this base in front, as the Palladium
+  // pages' api() is (apps/character-creator/js/api.js). A caller can read a
+  // 409's code or a 422's violations off the Error's `detail`, and a sign-in
+  // page answered in place of data throws instead of reading as empty.
   function client(base) {
     const root = String(base).replace(/\/+$/, '') + '/';
-    return async function api(path, opts) {
-      const res = await fetch(root + path, opts);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const err = new Error(data.error || ('API ' + res.status));
-        err.status = res.status;
-        err.detail = data;
-        throw err;
-      }
-      return data;
-    };
+    return (path, opts) => fetchJson(root + path, opts);
   }
 
   const ctx = {
