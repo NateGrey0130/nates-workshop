@@ -869,10 +869,11 @@ export function startingGroups(cls, kind) {
 //   unknown:    true   it has them and states no starting count
 //   groups:     [...]  a real pick, one entry per group
 //
-// A STATED ZERO IS AN ANSWER. Five dragon hatchlings carry `spells_starting: 0`
-// because their books say a hatchling "knows NO spells at first level" and
-// learns them by the usual means from second level. Those read applicable,
-// known, and empty — there is nothing missing from them.
+// A STATED ZERO IS AN ANSWER. Dragon hatchlings - five of them when this was
+// written, 2026-08-26 - carry `spells_starting: 0` because their books say a
+// hatchling "knows NO spells at first level" and learns them by the usual means
+// from second level. Those read applicable, known, and empty — there is nothing
+// missing from them.
 //
 // `granted` is what a class knows OUTRIGHT rather than picks: the Shifter's
 // twenty spells, the Techno-Wizard's twenty-five. Those already reach the
@@ -884,9 +885,10 @@ export function startingGroups(cls, kind) {
 // `misfiled` counts picks written as a LEVEL-1 SCHEDULE ENTRY, which fires
 // nowhere: creation asks `perLevelGrants` from level 1 and it skips every entry
 // at or below `fromLevel` by design, and creation's own reader is this one,
-// which reads the `*_starting` keys. The Wizard states six spells that way — two
-// from spell level one, two from two, one each from three and four — and they
-// are stated where nothing reads them. Counted and reported rather than
+// which reads the `*_starting` keys. The Wizard stated six spells that way —
+// two from spell level one, two from two, one each from three and four — where
+// nothing read them, until db/zzz-wizard-starting-spells.sql re-stated them as
+// `spells_starting_groups`. Counted and reported rather than
 // honoured: honouring them would make a schedule a second way to say a starting
 // pick, and one way is the whole reason the `*_starting` keys exist.
 export function startingPicksFor(cls, kind) {

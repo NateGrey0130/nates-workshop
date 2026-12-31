@@ -311,10 +311,12 @@ export function mergeSuperAbilities(born, trained) {
 // The same fold for magic. BOOK-INGEST-AUDIT.md F14.
 //
 // F10 excluded this saying "no race/O.C.C. pair in the catalog states both".
-// THIRTEEN races and eighteen occupations state `magic` - 234 pairs - and the
-// line this replaces was `out.magic = occ.magic || rcc.magic`, which is worse
-// than the psionics bug it sat beside: psionics at least gave the RACE the tie,
-// while magic handed the occupation the win with no comparison at all.
+// THIRTEEN races and eighteen occupations stated `magic` when this was written
+// (2026-08-31) - 234 pairs. Every pair count in this function is that day's
+// reading; today's is production's to answer (`node scripts/q.mjs --remote`).
+// The line this replaces was `out.magic = occ.magic || rcc.magic`, which is
+// worse than the psionics bug it sat beside: psionics at least gave the RACE
+// the tie, while magic handed the occupation the win with no comparison at all.
 //
 // THE TYPE IS NOT A LADDER, which is the one real difference from psionics.
 // `psionics.type` is minor < major < master and there is a stronger to compute.
@@ -328,22 +330,22 @@ export function mergeMagic(born, trained) {
   if (!trained) return born;
 
   // Spread first, so an unenumerated key survives. The magic blocks in this
-  // catalog use ELEVEN keys - two more than psionics, `spell_lists` and
-  // `spells_starting_groups` appearing once each - which is the argument for
-  // not writing the list out.
+  // catalog used ELEVEN keys on 2026-08-31 - two more than psionics,
+  // `spell_lists` and `spells_starting_groups` appearing once each - which is
+  // the argument for not writing the list out.
   const out = { ...born };
   for (const [k, v] of Object.entries(trained)) if (v !== undefined) out[k] = v;
 
-  // Inventories add up. 28 pairs grant named spells on both sides and 9 of them
-  // overlap, so the dedupe is not decoration.
+  // Inventories add up. On 2026-08-31, 28 pairs granted named spells on both
+  // sides and 9 of them overlapped, so the dedupe is not decoration.
   const spells = unionByName(born.spells, trained.spells);
   if (spells.length) out.spells = spells;
 
   // `spell_levels_allowed` is a set of levels, and the wider one is the answer
   // for the same reason `categories_allowed` is unioned: taking the
-  // occupation's DROPS a level the race allows in 19 of the 28 pairs that state
-  // both - an entrancer who becomes a Warlock would lose levels 2, 3 and 4 its
-  // own page grants.
+  // occupation's DROPPED a level the race allows in 19 of the 28 pairs that
+  // stated both on 2026-08-31 - an entrancer who becomes a Warlock would lose
+  // levels 2, 3 and 4 its own page grants.
   const levels = [...new Set([...(born.spell_levels_allowed || []),
                               ...(trained.spell_levels_allowed || [])])]
     .filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
@@ -357,10 +359,11 @@ export function mergeMagic(born, trained) {
     .map((t) => String(t).trim().toLowerCase()).filter(Boolean))];
   if (traditions.length) out.spell_traditions_allowed = traditions;
 
-  // A count takes the higher, the same reading F10 arrived at: 108 pairs state
-  // `spells_starting` on both sides and the occupation's is LOWER in 35 of
-  // them, so preferring it would cut a royal frilled dragon hatchling from six
-  // starting spells to one for studying as an Elemental Fusionist.
+  // A count takes the higher, the same reading F10 arrived at: on 2026-08-31,
+  // 108 pairs stated `spells_starting` on both sides and the occupation's was
+  // LOWER in 35 of them, so preferring it would cut a royal frilled dragon
+  // hatchling from six starting spells to one for studying as an Elemental
+  // Fusionist.
   for (const k of ['spells_starting', 'spells_per_level']) {
     const a = born[k], b = trained[k];
     if (Number.isFinite(a) && Number.isFinite(b)) out[k] = Math.max(a, b);

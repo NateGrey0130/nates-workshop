@@ -310,9 +310,10 @@ section('Starting picks');
     silent.applicable === true && silent.unknown === true);
   check('and offers nothing rather than guessing', silent.groups.length === 0 && silent.total === 0);
 
-  // A STATED ZERO IS AN ANSWER, not a gap: five dragon hatchlings carry
-  // `spells_starting: 0` because their books say a hatchling "knows NO spells at
-  // first level" and learns them by the usual means from second.
+  // A STATED ZERO IS AN ANSWER, not a gap: dragon hatchlings (five of them on
+  // 2026-08-26) carry `spells_starting: 0` because their books say a hatchling
+  // "knows NO spells at first level" and learns them by the usual means from
+  // second.
   const zero = start({ type: 'spell', spells_starting: 0 });
   check('a stated zero is known, not unknown', zero.applicable === true && zero.unknown === false);
   check('and still offers nothing', zero.total === 0 && zero.groups.length === 0);
@@ -334,9 +335,11 @@ section('Starting picks');
   // PICKS STATED WHERE NOTHING READS THEM. Creation asks perLevelGrants from
   // level 1 and it skips every entry at or below fromLevel by design, and this
   // is creation's own reader - so a level-1 schedule entry fires nowhere at all.
-  // The Wizard states six spells that way. Counted and reported rather than
-  // honoured: honouring them would make a schedule a second way to say a
-  // starting pick, and one way is why the *_starting keys exist.
+  // The Wizard stated six spells that way until
+  // db/zzz-wizard-starting-spells.sql re-stated them as groups. Counted and
+  // reported rather than honoured: honouring them would make a schedule a
+  // second way to say a starting pick, and one way is why the *_starting keys
+  // exist.
   const misfiledMagic = { type: 'spell', spells: ['Zap'], spells_schedule: [
     { level: 1, count: 2, spell_levels: [1] }, { level: 1, count: 1, spell_levels: [3] },
     { level: 2, count: 1 }] };

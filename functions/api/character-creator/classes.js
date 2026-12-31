@@ -35,20 +35,20 @@ export async function onRequestGet({ request, env }) {
 
   const includeRetired = url.searchParams.get('include_retired') === '1';
 
-  // This is the app's heaviest response — ~750KB of parsed class markdown,
-  // fetched whole by the wizard on load (`api('classes')` in the creator's
-  // app.js) and by system elsewhere — and between imports and deploys it never
-  // changes. The validator has two parts. CLASS_LIST_CODE is the code that
-  // builds the body, so a deploy that changes the parser changes the tag. One
-  // aggregate is the rows: publish, edit, retire and restore all stamp
-  // updated_at (and the count catches anything that would not). A warm boot
-  // revalidates to an empty 304 instead of re-downloading the catalog. The
-  // browser does the caching; api() needs no change, because fetch handles
-  // If-None-Match/304 transparently. One validator serves every filter variant
-  // of this URL — a change anywhere conservatively refreshes them all, and
-  // each URL's cache entry keeps its own body. `no-cache` means "store, but
-  // revalidate every time", never "serve stale"; private because the whole
-  // site is.
+  // This is the app's heaviest response — ~750KB of parsed class markdown
+  // when this was written (2026-08-23) and growing with every import, fetched
+  // whole by the wizard on load (`api('classes')` in the creator's app.js) and
+  // by system elsewhere — and between imports and deploys it never changes. The
+  // validator has two parts. CLASS_LIST_CODE is the code that builds the body,
+  // so a deploy that changes the parser changes the tag. One aggregate is the
+  // rows: publish, edit, retire and restore all stamp updated_at (and the count
+  // catches anything that would not). A warm boot revalidates to an empty 304
+  // instead of re-downloading the catalog. The browser does the caching; api()
+  // needs no change, because fetch handles If-None-Match/304 transparently. One
+  // validator serves every filter variant of this URL — a change anywhere
+  // conservatively refreshes them all, and each URL's cache entry keeps its own
+  // body. `no-cache` means "store, but revalidate every time", never "serve
+  // stale"; private because the whole site is.
   const state = await env.DB.prepare(
     "SELECT count(*) AS n, max(updated_at) AS ts FROM imported_classes WHERE status = 'published'"
   ).first().catch(() => null);

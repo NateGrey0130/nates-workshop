@@ -51,12 +51,12 @@ export async function run() {
     check('and it fetches one section at a time, not the whole codex',
       !/api\('codex'\)/.test(js) && /section=' \+ encodeURIComponent/.test(js),
       'codex.js is asking for the whole codex in one request again');
-    // Plan 22 D1. Super abilities are 323 KB gzipped with their text, so the
-    // list travels without it and ONE entry's is fetched when its row opens.
-    // regression.mjs holds the endpoint to that; this holds the page to asking
-    // by name, ENCODED - 16 of the 364 names carry an ampersand (production,
-    // 2026-09-17), and an unencoded one asks for "Generate Fog " and gets a 404
-    // that reads like missing data.
+    // Plan 22 D1. Super abilities were 323 KB gzipped with their text
+    // (production, 2026-09-17), so the list travels without it and ONE entry's
+    // is fetched when its row opens. regression.mjs holds the endpoint to that;
+    // this holds the page to asking by name, ENCODED - 16 of the 364 names
+    // carry an ampersand (production, 2026-09-17), and an unencoded one asks
+    // for "Generate Fog " and gets a 404 that reads like missing data.
     // A link to ONE entry (#spells/<key>): the sheet builds these, so the
     // encoding and the lower-casing are a contract between two files, not a
     // detail of one. 378 spell names carry a colon and some an apostrophe;

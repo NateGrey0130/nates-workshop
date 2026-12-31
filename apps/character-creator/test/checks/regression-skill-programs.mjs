@@ -18,7 +18,8 @@ export async function skillProgramChecks({ check, api, wrangler, cleanErr, state
 // skills they grant are in `skills`, built here by the wizard's own
 // skillsAtLevelOne from the module's grants, so the rows stored are the rows
 // the wizard would send. A fixture class and four fixture programs, removed
-// again below; the catalog has no N&S rows yet.
+// again below: the catalog had no N&S rows when this was written (2026-12-22),
+// and the fixtures keep the check independent of the rows it has since gained.
 {
   const NS = 'ninjas-and-superspies';
   const slots = '[{ kinds: [espionage], count: 2 }, { kinds: any, count: 1, named: [NP Basic Military, NP Linguist] }]';

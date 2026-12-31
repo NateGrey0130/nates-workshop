@@ -2218,8 +2218,9 @@ export function parseClassMarkdown(text) {
   // is overwhelmingly not a scalar: `10+1D4`, `none if pretending to be human`,
   // `8 on foot and 15 on a flying mount`, `10, but only when in sand form`,
   // `NONE, stated outright`. A number-only field would have served almost none
-  // of the 27 classes that print one - including the Nightbane this was filed
-  // for, whose value is "base 6 in the Morphus, none in the human form".
+  // of the 27 classes that printed one on 2026-09-15 - including the Nightbane
+  // this was filed for, whose value is "base 6 in the Morphus, none in the
+  // human form".
   //
   // DISPLAY ONLY. Nothing rolls it and nothing rolls against it, which is the
   // posture F75 asks for; `9+1D4` is printed as written rather than resolved,
@@ -2389,8 +2390,9 @@ export function parseClassMarkdown(text) {
     // REFUSED, NOT IGNORED. A per-level grant would have to be banked, and
     // `pending_power_picks` has columns for a spell level, a tradition, a
     // category and a name list - none for a TIER - so a banked super-ability
-    // grant would come back ungated and spend against all 364 rows. See the note
-    // where superAbilityGrantsFor would have been, in js/leveling.js. Nothing in
+    // grant would come back ungated and spend against the whole catalog (364
+    // rows when this was written, 2026-09-13). See the note where
+    // superAbilityGrantsFor would have been, in js/leveling.js. Nothing in
     // either Heroes Unlimited book asks for this: the core grants every super
     // ability at creation.
     for (const k of ['abilities_per_level', 'abilities_schedule']) {
@@ -2433,7 +2435,7 @@ export function parseClassMarkdown(text) {
     // A block that grants nothing is the silent-storage shape this file exists
     // to catch: it parses, it stores, the sheet grows a heading, and the player
     // is offered nothing. Stated zero is fine and means none, as it does for
-    // the five dragon hatchlings that state `spells_starting: 0`.
+    // the dragon hatchlings that state `spells_starting: 0`.
     const grantsSomething = block.abilities_starting !== undefined
       || (block.abilities_starting_groups || []).length
       || (block.abilities || []).length;

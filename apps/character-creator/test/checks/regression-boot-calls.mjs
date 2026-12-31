@@ -15,9 +15,10 @@ check('and none of them failed to parse',
   !(classes.body.failures || []).length, JSON.stringify(classes.body.failures || []).slice(0, 200));
 
 // The heaviest response in the app, and between imports it never changes — so
-// it carries a validator, and a warm load is an empty 304 rather than ~750KB
-// of markdown again. Node's fetch has no HTTP cache, which is exactly what
-// makes the round-trip testable: the conditional request is ours to send.
+// it carries a validator, and a warm load is an empty 304 rather than every
+// class's markdown again (~750KB when this was written, 2026-08-23). Node's
+// fetch has no HTTP cache, which is exactly what makes the round-trip testable:
+// the conditional request is ours to send.
 {
   const first = await fetch(`${BASE}/classes`);
   const tag = first.headers.get('ETag');
@@ -84,7 +85,7 @@ check('and the forty totems, their JSON decoded',
   // pinning. `resolveCatalog` requires both the config entry AND a `MERGE_REFS`
   // entry, so declaring a catalog does not enlist it in duplicate review;
   // `enchantments` has been in that position since it landed. Get this wrong
-  // and 127 vessels arrive in a review queue nobody asked for. The route must
+  // and every vessel arrives in a review queue nobody asked for. The route must
   // decline by NAME - a 400 - rather than 500 on a missing ref.
   {
     const vessels = await api('GET', '/catalogs/rows?catalog=vehicles');

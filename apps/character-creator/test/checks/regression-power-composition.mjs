@@ -103,8 +103,8 @@ const POOL_TWINS_READ = {
 
 // ---------- magic composition ----------
 // BOOK-INGEST-AUDIT.md F14, the magic half of F10. Thirteen races and eighteen
-// occupations state `magic`; before the merge the occupation won all 234 pairs
-// outright, with no comparison at all.
+// occupations stated `magic` on 2026-08-31; before the merge the occupation won
+// all 234 pairs outright, with no comparison at all.
 {
   const classes = (await api('GET', '/classes?limit=200')).body.classes || [];
   const races = classes.filter((c) => c.category === 'rcc' && c.magic);

@@ -475,8 +475,9 @@ export async function loadPowerCatalog(env, names, system) {
   for (const batch of chunks(names)) {
     const placeholders = batch.map(() => '?').join(', ');
     // NO `description` on the super-ability row, for the reason the block
-    // comment above gives about the other two: the descriptions are 994KB
-    // across 364 rows and the validator needs a name and a tier.
+    // comment above gives about the other two: the descriptions were
+    // 994KB across 364 rows on 2026-09-13 and the validator needs a name and a
+    // tier.
     const [s, p, a, t, m, r, c] = await env.DB.batch([
       env.DB.prepare(
         `SELECT name, level, ppe, ppe_note, system, tradition FROM spells WHERE name COLLATE NOCASE IN (${placeholders})`

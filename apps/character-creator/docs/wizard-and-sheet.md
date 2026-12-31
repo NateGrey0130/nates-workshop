@@ -694,7 +694,7 @@ too and the Powers step says which nothing it is:
 | --- | --- |
 | absent, or `type: "none"` — the Godling, whose magic comes from the O.C.C. picked beside it | nothing at all; the step falls through to "no spellcasting or psionics" |
 | states no starting count — the Druid | *does not record how many spells it starts with*, in the words the Advancement step already uses one level up |
-| `spells_starting: 0` — five dragon hatchlings, whose books say a hatchling *"knows NO spells at first level"* | *none at level 1*, an answer rather than a gap |
+| `spells_starting: 0` — dragon hatchlings (five of them on 2026-08-26), whose books say a hatchling *"knows NO spells at first level"* | *none at level 1*, an answer rather than a gap |
 | names its spells outright in `magic.spells` — the Shifter's twenty, the Techno-Wizard's twenty-five | *N known*, listed with level and P.P.E. |
 
 That last row is a second bug the same size. Granted spells have reached the

@@ -224,12 +224,12 @@ const SECTIONS = [
     hay: (r) => `${r.name} ${r.source_book || ''} ${r.tier || ''}`,
   },
   // Heroes Unlimited super abilities (plan 22), and THE ONE SECTION WHOSE TEXT
-  // DOES NOT ARRIVE WITH ITS LIST. 364 rows with their descriptions are 323 KB
-  // gzipped, more than the first four sections together, so the list comes
-  // without them and `detail` names the request that fetches one when its row
-  // is opened - see loadDetail(). No other section defines `detail`, and
-  // everything that reads a description goes through textOf() and hasText() so
-  // that stays the only difference.
+  // DOES NOT ARRIVE WITH ITS LIST. 364 rows with their descriptions were 323 KB
+  // gzipped on 2026-09-17, more than the first four sections together, so the
+  // list comes without them and `detail` names the request that fetches one
+  // when its row is opened - see loadDetail(). No other section defines
+  // `detail`, and everything that reads a description goes through textOf() and
+  // hasText() so that stays the only difference.
   //
   // No cost: a super ability is a permanent trait and has nothing to pay. Most
   // have no stat block either (41, 30, 22 and 7 rows carry a range, duration,

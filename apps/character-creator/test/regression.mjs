@@ -321,12 +321,13 @@ await portGate();
 
 console.log('[1/7] Building a database from nothing');
 
-// One concatenated file rather than 60 wrangler invocations: each costs seconds,
-// and the point is to prove the SQL composes, not to time the CLI.
-// scripts/build-local-d1.mjs owns what a clean build is (schema, seed, every
-// data script in sorted order, local-only files skipped), so a book worktree's
-// fresh D1 and this one cannot drift apart. The run marker proves at boot that
-// the server reads THIS database.
+// One concatenated file rather than one wrangler invocation per file (60 of
+// them when this was written, 2026-08-19): each costs seconds, and the point is
+// to prove the SQL composes, not to time the CLI. scripts/build-local-d1.mjs
+// owns what a clean build is (schema, seed, every data script in sorted order,
+// local-only files skipped), so a book worktree's fresh D1 and this one cannot
+// drift apart. The run marker proves at boot that the server reads THIS
+// database.
 const bootstrap = join(state, 'bootstrap.sql');
 writeFileSync(bootstrap, bootstrapSql(repoRoot, { extra: [marker.sql] }), 'utf8');
 
