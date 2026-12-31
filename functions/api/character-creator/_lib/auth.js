@@ -2,20 +2,14 @@
 // whole site and injects the verified identity as a request header. No new auth here.
 
 import { getUserEmail, isAdminEmail } from '../../_lib/access.js';
+import { json } from '../../_lib/http.js';
 
-export { getUserEmail };
+export { getUserEmail, json };
 
 export function unauthorized() {
   return new Response(JSON.stringify({ error: 'Not authenticated via Cloudflare Access' }), {
     status: 401,
     headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-export function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json', ...headers },
   });
 }
 

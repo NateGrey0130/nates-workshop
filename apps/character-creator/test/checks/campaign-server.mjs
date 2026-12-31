@@ -4,7 +4,7 @@
 // One subject, lifted out of smoke.mjs on 2026-10-10. `toMatchQuery` and
 // `parseMentions` are used here and nowhere else in the suite.
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { toMatchQuery } from '../../../../functions/api/character-creator/campaigns/[id]/search.js';
 import { parseMentions } from '../../../../functions/api/character-creator/_lib/mentions.js';
@@ -344,9 +344,84 @@ section('Portraits are never public');
     /if \(!npc\) return json\(\{ error: 'NPC not found' \}, 404\);/.test(src));
   check('and the two are not collapsed into one check',
     !/!npc\?\.portrait_key/.test(src));
-  check('an allowlist decides the type, not a blocklist', /const TYPES = \{/.test(src));
-  check('and an unknown type is refused', /415/.test(src));
-  check('uploads are size-bounded', /MAX_BYTES/.test(src) && /413/.test(src));
+
+  // One json() and one upload check, in functions/api/_lib/http.js. Comments are
+  // stripped so that a file may still describe what it no longer holds.
+  {
+    const files = readdirSync(apiDir, { recursive: true }).map(String).filter((f) => f.endsWith('.js'));
+    const own = [];
+    for (const f of files) {
+      const code = readFileSync(join(apiDir, f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+      for (const m of code.matchAll(/\bfunction\s+json\s*\(|\bjson\s*=(?!=)/g)) {
+        // To the end of that definition: its closing brace, or its last `;`.
+        const rest = code.slice(m.index);
+        if (/new Response\(/.test(rest.slice(0, rest.search(/\n\}|;\r?\n(?=\S|\r?\n)/) >>> 0))) own.push(`${f}: a json() of its own`);
+      }
+      if (/\b5\s*\*\s*1024\s*\*\s*1024\b/.test(code)) own.push(`${f}: a 5 MB cap of its own`);
+      if ((code.match(/['"]image\/(jpeg|png|webp|gif)['"]/g) || []).length > 1) own.push(`${f}: an image type list of its own`);
+    }
+    check('no creator route holds its own json(), 5 MB cap or image type list',
+      files.length > 50 && own.length === 0, `${files.length} files read; ${own.join('; ')}`);
+  }
+
+  // Both upload routes run in process, so these hold wherever the check lives.
+  {
+    const { DatabaseSync } = await import('node:sqlite');
+    const sqlite = new DatabaseSync(':memory:');
+    sqlite.exec(readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8'));
+    sqlite.exec(`INSERT INTO campaigns (id, name, system, gm_email) VALUES (1, 'Kingsdale', 'rifts', 'gm@x.org');
+      INSERT INTO npcs (id, campaign_id, name, created_by) VALUES (7, 1, 'Kevik', 'gm@x.org');
+      INSERT INTO campaign_entries (id, campaign_id, title, created_by) VALUES (3, 1, 'The keep', 'gm@x.org');`);
+    const statement = (sql, args) => ({
+      first: async () => sqlite.prepare(sql).get(...args) ?? null,
+      all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+      run: async () => sqlite.prepare(sql).run(...args),
+    });
+    let stored = [];
+    const env = {
+      DB: { prepare: (sql) => ({ bind: (...args) => statement(sql, args), ...statement(sql, []) }) },
+      MEDIA: { put: async (key, bytes) => { stored.push([key, bytes.byteLength]); }, delete: async () => {} },
+    };
+    const send = async (mod, type, size) => {
+      stored = [];
+      const res = await mod.onRequestPost({ env, params: { id: '1', npcId: '7', entryId: '3' },
+        request: new Request('https://example.com/x', { method: 'POST', body: new Uint8Array(size),
+          headers: { 'Content-Type': type, 'Cf-Access-Authenticated-User-Email': 'gm@x.org' } }) });
+      return { status: res.status, error: (await res.json()).error, stored };
+    };
+    const FIVE_MB = 5 * 1024 * 1024;
+    const campaigns = '../../../../functions/api/character-creator/campaigns/[id]/';
+    const portrait = await import(campaigns + 'npcs/[npcId]/portrait.js');
+    const images = await import(campaigns + 'entries/[entryId]/images.js');
+    const says = (r, status, error) => r.status === status && r.error === error && r.stored.length === 0;
+    const allowed = 'Unsupported image type. Send one of: image/jpeg, image/png, image/webp, image/gif';
+
+    for (const [what, mod, noun, ok] of [['a portrait', portrait, 'Portrait', 200], ['a page picture', images, 'An image', 201]]) {
+      const svg = await send(mod, 'image/svg+xml', 10);
+      check(`${what}: an allowlist decides the type, not a blocklist`, says(svg, 415, allowed), JSON.stringify(svg));
+      const unknown = await send(mod, 'text/html', 10);
+      check(`${what}: and an unknown type is refused`, says(unknown, 415, allowed), JSON.stringify(unknown));
+      const empty = await send(mod, 'image/png', 0);
+      check(`${what}: an empty body is refused`, says(empty, 400, 'Empty upload'), JSON.stringify(empty));
+      const over = await send(mod, 'image/png', FIVE_MB + 1);
+      check(`${what}: uploads are size-bounded, and the 413 says "${noun}"`,
+        says(over, 413, `${noun} must be under 5MB`), JSON.stringify(over));
+      const full = await send(mod, 'image/webp; charset=binary', FIVE_MB);
+      check(`${what}: one of exactly 5 MB is stored whole, under its type's extension`,
+        full.status === ok && full.stored.length === 1 && /\.webp$/.test(full.stored[0][0]) && full.stored[0][1] === FIVE_MB,
+        JSON.stringify(full));
+    }
+
+    // The count sits between the type and the body: a full page refuses a
+    // picture without reading it, and still names a wrong type first.
+    const add = sqlite.prepare("INSERT INTO campaign_images (campaign_id, entry_id, r2_key, created_by) VALUES (1, 3, 'k', 'gm@x.org')");
+    while (sqlite.prepare('SELECT count(*) AS n FROM campaign_images').get().n < 20) add.run();
+    const crowded = await send(images, 'image/png', FIVE_MB + 1);
+    check('a full page refuses a picture before its size is looked at',
+      says(crowded, 409, 'A page holds at most 20 pictures'), JSON.stringify(crowded));
+    const wrong = await send(images, 'text/html', 10);
+    check('and answers a wrong type with the 415 first', says(wrong, 415, allowed), JSON.stringify(wrong));
+  }
 
   // Write the row BEFORE deleting the old object: the other order can leave a
   // dossier pointing at nothing, this one can at worst orphan an object.
