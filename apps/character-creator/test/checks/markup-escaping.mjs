@@ -231,10 +231,12 @@ section('Wizard markup escapes what it is handed');
       && /unknownNamed: false/.test(psi), `${psi.length} chars`);
   }
 
-  // The Skills step in five parts (2026-10-10). renderSkills was 425 lines with
-  // four closures inside it - the MOS, the totem, the class's own skills, the
+  // The Skills step split into parts (2026-10-10). renderSkills was 425 lines
+  // with its parts inside it - the MOS, the totem, the class's own skills, the
   // pick lists and the programs each read and wrote the same dozen locals, so
-  // none could be changed without reading all of it.
+  // none could be changed without reading all of it. The loop below pins the
+  // functions for those parts. renderSkills calls others it does not pin, such
+  // as skillsNamedProgramsHtml and skillsPenaltyHtml.
   {
     const body = src.match(/\nfunction renderSkills\(\) \{[\s\S]*?\n\}/)?.[0] || '';
     const lines = body.split(/\r?\n/).length;

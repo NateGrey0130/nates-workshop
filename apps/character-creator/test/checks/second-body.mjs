@@ -160,7 +160,8 @@ section('A Horror Factor the character PROJECTS (F75)');
   })());
 
   // THE SHEET DRAWS IT, and not as a pool: it has no current/max pair, no
-  // stepper and no recovery rate, and POOLS is read by five other sites.
+  // stepper and no recovery rate, and every reader of POOLS in sheet.js would
+  // have to special-case it.
   const sheetSrcHf = readFileSync(appPath('sheet.js'), 'utf8');
   check('the sheet renders the projected factor',
     /C\.cls\?\.horror_factor/.test(sheetSrcHf));
