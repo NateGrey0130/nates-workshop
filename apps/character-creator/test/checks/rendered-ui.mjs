@@ -6291,15 +6291,59 @@ export async function run() {
     }
     // The views' request helper answers a failure the way this app's api()
     // does, so a caller reading err.status or err.detail (a 409's code, a
-    // 422's violations) behaves the same whichever one it was handed. api()
-    // gets its failures from fetchJson, whose own section in
-    // server-plumbing.mjs proves the shape; core.js still builds its own.
+    // 422's violations) behaves the same whichever one it was handed. Both
+    // are binders over fetchJson, whose own section in server-plumbing.mjs
+    // proves the shape.
     const appApi = readFileSync(join(appDir, 'js', 'api.js'), 'utf8');
-    const failure = [/const err = new Error\(data\.error \|\| \('API ' \+ res\.status\)\);/,
-      /err\.status = res\.status;/, /err\.detail = data;/];
     check('and its requests fail the way api() does',
       /\bfetchJson\('\/api\/character-creator\/' \+ path, opts\)/.test(appApi)
-        && failure.every((re) => re.test(code['core.js'])));
+        && /\bfetchJson\(root \+ path, opts\)/.test(code['core.js'])
+        && !/\bfetch\(/.test(code['core.js']));
+
+    // And by what it does: the helper and core.js run as a page loads them,
+    // against a stubbed fetch.
+    const { runInNewContext } = await import('node:vm');
+    const viaClient = async (status, body, type) => {
+      const asked = [];
+      const page = { fetch: async (url) => {
+        asked.push(url);
+        return new Response(body, { status, headers: { 'content-type': type } });
+      } };
+      runInNewContext(readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8'), page);
+      runInNewContext(readFileSync(join(dir, 'core.js'), 'utf8'), page);
+      try { return { asked, value: await page.mcCampaign.client('/api/x/')('y') }; } catch (err) { return { asked, err }; }
+    };
+    const good = await viaClient(200, '{"a":1}', 'application/json');
+    check('client(base) asks under its base and returns the parsed body',
+      good.value?.a === 1 && good.asked.join() === '/api/x/y', good.err?.message || good.asked.join());
+    const signIn = await viaClient(200, '<!doctype html>', 'text/html');
+    check('a page in place of data rejects with notData and no status',
+      signIn.err?.notData === true && signIn.err.status === undefined,
+      signIn.err ? signIn.err.message : 'resolved ' + JSON.stringify(signIn.value));
+    const clash = await viaClient(409, '{"error":"x","code":"y"}', 'application/json');
+    check('and a 409 still carries its status and its code',
+      clash.err?.message === 'x' && clash.err.status === 409 && clash.err.detail?.code === 'y', clash.err?.message);
+
+    // So a page that loads core.js without the helper before it throws on its
+    // first request. Every game's pages, read from disk.
+    const corePages = readdirSync(join(repoRoot, 'apps'), { recursive: true })
+      .map((f) => 'apps/' + String(f).replaceAll('\\', '/'))
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => {
+        const html = readFileSync(join(repoRoot, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+        const srcs = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)]
+          .map((m) => new URL(m[1], 'http://x/' + f).pathname);
+        return { f, core: srcs.indexOf('/shared/js/campaign/core.js'), helper: srcs.indexOf('/shared/js/fetch-json.js') };
+      })
+      .filter((p) => p.core >= 0);
+    // One page of each game must be in the list, so an empty read cannot pass.
+    check('the pages that load core.js are found, in both games',
+      ['apps/campaign/index.html', 'apps/marvel-heroes/campaign/index.html'].every((f) => corePages.some((p) => p.f === f)),
+      corePages.map((p) => p.f).join(', '));
+    for (const p of corePages) {
+      check(`${p.f} loads the fetch helper before core.js`, p.helper >= 0 && p.helper < p.core,
+        p.helper < 0 ? 'no fetch-json.js tag' : 'the tag comes after core.js');
+    }
   }
 
   // ---------- api() is a binder over the shared fetch helper ----------

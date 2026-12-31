@@ -8,6 +8,7 @@
 // that game's table/access says which roles this person may take -> they pick
 // one (or ?as= picked it, for a TV bookmark) -> a WebSocket to table/join.
 //
+// Every request is fetchJson(), from /shared/js/fetch-json.js.
 // escHtml() is from /shared/js/ui.js. Every string from the server is escaped
 // on the way into markup; a roll's text is a player's label and a sheet note.
 //
@@ -54,17 +55,6 @@ const S = {
   closed: false, retry: 0, vis: 'all', ranks: null, rank: 'typical', wake: null,
   init: null, roster: null, upAt: 0, pics: null,
 };
-
-async function getJson(url, opts) {
-  const res = await fetch(url, opts);
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(body.error || `Request failed (${res.status})`);
-    err.status = res.status;
-    throw err;
-  }
-  return body;
-}
 
 function say(text, bad = false) {
   const el = $('status');
@@ -125,9 +115,9 @@ function renderEntry(error = '') {
 async function start(raw) {
   S.code = String(raw || '').trim().toUpperCase();
   try {
-    const found = await getJson(`/api/table/lookup?code=${encodeURIComponent(S.code)}`);
+    const found = await fetchJson(`/api/table/lookup?code=${encodeURIComponent(S.code)}`);
     S.game = found.game;
-    S.access = await getJson(`${GAMES[S.game].base}/table/access?code=${encodeURIComponent(S.code)}`);
+    S.access = await fetchJson(`${GAMES[S.game].base}/table/access?code=${encodeURIComponent(S.code)}`);
   } catch (err) {
     return renderEntry(err.message);
   }
@@ -201,7 +191,7 @@ function connect(role) {
 // or their access may have changed, and a dead code should say so.
 async function reconnect() {
   try {
-    S.access = await getJson(`${GAMES[S.game].base}/table/access?code=${encodeURIComponent(S.code)}`);
+    S.access = await fetchJson(`${GAMES[S.game].base}/table/access?code=${encodeURIComponent(S.code)}`);
   } catch (err) {
     if (err.status === 404 || err.status === 410) { offline(''); return renderClosed(); }
     // Still offline is not the end of trying. This used to print one line and
@@ -455,7 +445,7 @@ function rankOptions() {
 // The Marvel rank ladder, for the FEAT picker: the app's own data file.
 async function loadRanks() {
   try {
-    const data = await getJson('/apps/marvel-heroes/data/ranks.json');
+    const data = await fetchJson('/apps/marvel-heroes/data/ranks.json');
     S.ranks = data.ranks.filter((r) => r.id !== 'shift-0');
     const sel = $('rank');
     if (sel) sel.innerHTML = rankOptions();
@@ -554,11 +544,11 @@ function syncContestOpp() {
 async function loadContestData() {
   try {
     if (!S.actions) {
-      const u = await getJson('/apps/marvel-heroes/data/universal.json');
+      const u = await fetchJson('/apps/marvel-heroes/data/universal.json');
       S.actions = u.actions.filter((a) => !NOT_CALLED.includes(a.id));
     }
     if (S.you.role === 'gm' && !S.roster) {
-      const r = await getJson(`${GAMES[S.game].base}/table/roster?campaign_id=${encodeURIComponent(S.access.campaign.id)}`);
+      const r = await fetchJson(`${GAMES[S.game].base}/table/roster?campaign_id=${encodeURIComponent(S.access.campaign.id)}`);
       S.roster = r.combatants || [];
     }
   } catch (err) {
@@ -862,7 +852,7 @@ function initGmHtml() {
 
 async function loadRoster() {
   try {
-    const r = await getJson(`${GAMES[S.game].base}/table/roster?campaign_id=${encodeURIComponent(S.access.campaign.id)}`);
+    const r = await fetchJson(`${GAMES[S.game].base}/table/roster?campaign_id=${encodeURIComponent(S.access.campaign.id)}`);
     S.roster = r.combatants || [];
   } catch (err) {
     S.roster = [];
@@ -1052,11 +1042,11 @@ async function loadPics() {
   const base = campaignBase();
   try {
     const [entries, cities] = await Promise.all([
-      getJson(`${base}/entries?limit=500`),
-      palladium() ? getJson(`${base}/cities`) : Promise.resolve({ cities: [] }),
+      fetchJson(`${base}/entries?limit=500`),
+      palladium() ? fetchJson(`${base}/cities`) : Promise.resolve({ cities: [] }),
     ]);
     const pages = (entries.entries || []).filter((e) => e.image_count > 0);
-    const full = await Promise.all(pages.map((e) => getJson(`${base}/entries/${encodeURIComponent(e.id)}`)
+    const full = await Promise.all(pages.map((e) => fetchJson(`${base}/entries/${encodeURIComponent(e.id)}`)
       .then((r) => ({ title: e.title, images: r.images || [] }))
       .catch(() => ({ title: e.title, images: [], failed: true }))));
     S.pics = { pages: full, cities: cities.cities || [] };
@@ -1113,7 +1103,7 @@ function paintPics() {
 
 async function picPost(route, body) {
   try {
-    await getJson(`${GAMES[S.game].base}/table/${route}`, {
+    await fetchJson(`${GAMES[S.game].base}/table/${route}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ campaign_id: Number(S.access.campaign.id), ...body }),
@@ -1238,7 +1228,7 @@ async function closeTable() {
   const btn = $('close-table');
   btn.disabled = true;
   try {
-    const r = await getJson(`${GAMES[S.game].base}/table/close`, {
+    const r = await fetchJson(`${GAMES[S.game].base}/table/close`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ campaign_id: S.access.campaign.id }),
     });

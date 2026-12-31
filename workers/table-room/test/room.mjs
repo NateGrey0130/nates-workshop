@@ -866,6 +866,13 @@ section('the table clients: the campaign page panel');
   check('the table page links the RPG suite\'s two stylesheets in order',
     html.indexOf('/shared/styles.css') > -1 && html.indexOf('/shared/styles.css') < html.indexOf('/apps/character-creator/styles.css'));
   const client = readFileSync(join(repoRoot, 'apps', 'table', 'table.js'), 'utf8');
+  // Every request goes through the site's one helper (shared/js/fetch-json.js),
+  // which refuses a sign-in page answered in place of data.
+  const bare = client.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').match(/\bfetch\(/g) || [];
+  check('the table page makes no fetch( call of its own', bare.length === 0 && /\bfetchJson\(/.test(client), `${bare.length} found`);
+  const tags = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]);
+  check('and index.html loads the fetch helper before table.js',
+    tags.includes('/shared/js/fetch-json.js') && tags.indexOf('/shared/js/fetch-json.js') < tags.indexOf('table.js'), tags.join(' '));
   check('the table page asks for a role and never decides who may see a secret roll',
     /table\/join\?code=/.test(client) && !/canSee|visibility === 'secret'/.test(client));
   check('a phone\'s Roll initiative sends no number: the room adds the bonus from D1',
