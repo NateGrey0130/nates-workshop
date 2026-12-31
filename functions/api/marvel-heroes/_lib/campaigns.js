@@ -13,6 +13,7 @@
 // land on msh_heroes itself - through the PATCH, and nowhere else.
 
 import { getUserEmail } from '../../_lib/access.js';
+import { json as sharedJson, readImageUpload } from '../../_lib/http.js';
 import { normalizeEmail } from '../../_lib/people.js';
 import { SHEET_NUMBERS, ID as HERO_ID } from './heroes.js';
 
@@ -29,12 +30,7 @@ export function owner(request) {
   return normalizeEmail(getUserEmail(request)) || null;
 }
 
-export function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-  });
-}
+export const json = (body, status = 200) => sharedJson(body, status, { 'Cache-Control': 'no-store' });
 
 export async function readJson(request) {
   try { return await request.json(); } catch { return undefined; }
@@ -179,21 +175,15 @@ export async function requireMember(request, env, id, { gm = false } = {}) {
   return { ...g, isMember: true };
 }
 
-// Pictures (People portraits, the GM's setting pages): the types allowed, the
-// cap, and the R2 key. Every key starts msh/, which the tables CHECK (086).
-const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
-const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+// Pictures (People portraits, the GM's setting pages): the R2 key. Every key
+// starts msh/, which the tables CHECK (086).
 export const imageKey = (parts, ext) => `msh/${parts.join('/')}/${crypto.randomUUID()}.${ext}`;
 
-// One upload body, checked: -> { bytes, contentType, ext } or { res }.
+// One upload body, checked by the shared types and cap:
+// -> { bytes, contentType, ext } or { res }.
 export async function readImage(request) {
-  const contentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
-  const ext = IMAGE_TYPES[contentType];
-  if (!ext) return { res: json({ error: `Unsupported image type. Send one of: ${Object.keys(IMAGE_TYPES).join(', ')}` }, 415) };
-  const bytes = await request.arrayBuffer();
-  if (!bytes.byteLength) return { res: json({ error: 'Empty upload' }, 400) };
-  if (bytes.byteLength > IMAGE_MAX_BYTES) return { res: json({ error: `An image must be under ${IMAGE_MAX_BYTES / 1024 / 1024}MB` }, 413) };
-  return { bytes, contentType, ext };
+  const img = await readImageUpload(request, 'An image');
+  return img.error ? { res: json({ error: img.error }, img.status) } : img;
 }
 
 // An object from R2 as a response. Private and immutable: every key carries a

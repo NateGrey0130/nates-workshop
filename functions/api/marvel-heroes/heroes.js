@@ -13,15 +13,11 @@
 // a hero someone else owns answers exactly like one that does not exist.
 // Local dev has no Access in front of it, so localhost is dev@localhost.
 
+import { json as sharedJson } from '../_lib/http.js';
 import { owner } from './_lib/campaigns.js';
 import { sanitizeHero, rowToHero, MAX_HEROES, ID } from './_lib/heroes.js';
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-  });
-}
+const json = (body, status = 200) => sharedJson(body, status, { 'Cache-Control': 'no-store' });
 
 export async function onRequestGet({ request, env }) {
   const email = owner(request);

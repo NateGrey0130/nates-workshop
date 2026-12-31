@@ -540,6 +540,65 @@ section('The power-text endpoint reads one row, GET only, and answers a missing 
   check('and nobody signed in is a 401', (await call('MG10', {})).status === 401);
 }
 
+section('One JSON answer and one image check: the shared ones, each route keeping its own Cache-Control');
+
+{
+  // functions/api/_lib/http.js owns both. A route may wrap json() to add its
+  // own header, and must not build the Response, the type list or the cap again.
+  const hits = [];
+  const routes = walk(fnDir).filter((f) => extname(f) === '.js');
+  for (const f of routes) {
+    const src = readFileSync(f, 'utf8');
+    // The whole definition: one line, or down to the closing brace in column 0.
+    const def = src.match(/(?:function json\b|\bjson\s*=(?!=))[^\n]*(?:[};]\n|\n[\s\S]*?\n\})/);
+    if (def && def[0].includes('new Response(')) hits.push(`${rel(f)}: a json() that builds its own Response`);
+    if (/5 \* 1024 \* 1024/.test(src) || /'image\/png'\s*[:,]/.test(src)) hits.push(`${rel(f)}: an image type list or 5 MB cap of its own`);
+  }
+  check(`no Marvel route builds its own json() or image check (${routes.length} files read)`,
+    routes.length > 0 && !hits.length, `${hits.length} hits: ${hits.join('; ')}`);
+
+  const route = async (p) => import(new URL(`../../../functions/api/marvel-heroes/${p}`, import.meta.url));
+  const lib = await route('_lib/campaigns.js');
+  const seen = (res) => `${res.status} ${res.headers.get('Content-Type')} ${res.headers.get('Cache-Control')}`;
+  const ok = lib.json({ a: 1 });
+  check('the campaigns json() answers 200 no-store, and a refusal no-store too',
+    seen(ok) === '200 application/json no-store' && (await ok.text()) === '{"a":1}'
+    && seen(lib.json({}, 403)) === '403 application/json no-store', seen(ok));
+
+  // The other three do not export json(), so the header is read off an answer:
+  // a refusal (nobody signed in) and a hit.
+  const row = { key: 'ma1:x:power:1', part: 'power', name: 'n', page: 1, body: 'b' };
+  const env = { DB_MARVEL: { prepare: () => ({ bind: () => ({ first: async () => row, all: async () => ({ results: [row] }) }) }) } };
+  for (const [name, qs, hitEnv, cache] of [
+    ['heroes', '', { DB_MARVEL: { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }) }) }) } }, 'no-store'],
+    ['book-text', '?book=ma1&entry=x', env, 'private, max-age=3600'],
+    ['power-text', '?code=MG10', env, 'private, max-age=3600'],
+  ]) {
+    const mod = await route(`${name}.js`);
+    const get = async (headers) => seen(await mod.onRequestGet({
+      request: new Request(`https://example.com/api/marvel-heroes/${name}${qs}`, { headers }), env: hitEnv }));
+    const got = [await get({ 'Cf-Access-Authenticated-User-Email': 'a@b.c' }), await get({})];
+    check(`${name} answers a hit and a refusal with ${cache}`,
+      got.join() === [`200 application/json ${cache}`, `401 application/json ${cache}`].join(), got.join(' | '));
+  }
+
+  const upload = (type, size) => lib.readImage(new Request('https://example.com/x',
+    { method: 'POST', headers: { 'Content-Type': type }, body: new Uint8Array(size) }));
+  const refused = async (type, size) => {
+    const { res } = await upload(type, size);
+    return res ? `${seen(res)} ${(await res.json()).error}` : 'accepted';
+  };
+  const said = [await refused('text/html', 3), await refused('image/png', 0), await refused('image/png', 5 * 1024 * 1024 + 1)];
+  check('readImage refuses a wrong type, an empty body and one over 5 MB, in the words it always used',
+    isDeepStrictEqual(said, [
+      '415 application/json no-store Unsupported image type. Send one of: image/jpeg, image/png, image/webp, image/gif',
+      '400 application/json no-store Empty upload',
+      '413 application/json no-store An image must be under 5MB']), said.join(' | '));
+  const img = await upload('image/JPEG; x=1', 5 * 1024 * 1024);
+  check('and takes one of exactly 5 MB, with its type and extension and no refusal',
+    !img.res && img.bytes?.byteLength === 5 * 1024 * 1024 && img.contentType === 'image/jpeg' && img.ext === 'jpg');
+}
+
 section('Saved heroes: every read and write is the owner\'s own, against the real migration');
 
 {

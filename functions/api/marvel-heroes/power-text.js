@@ -13,16 +13,12 @@
 // because the text is TSR's and the endpoint is the only way to read it.
 
 import { getUserEmail } from '../_lib/access.js';
+import { json as sharedJson } from '../_lib/http.js';
 
 // A power code as the roll tables write it (D1, DT22, MCo6), or a bare class code.
 export const CODE = /^(D|DT|EC|EE|F|I|L|MG|MC|MCo|MCr|M|P|PC|S|T)([1-9]\d?)?$/;
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=3600' },
-  });
-}
+const json = (body, status = 200) => sharedJson(body, status, { 'Cache-Control': 'private, max-age=3600' });
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
