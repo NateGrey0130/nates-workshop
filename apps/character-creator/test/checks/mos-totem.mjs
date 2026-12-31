@@ -70,8 +70,10 @@ section('MOS');
     const files = readdirSync(dbDir).filter((f) => f.endsWith('.sql')).sort();
     const read = (f) => readFileSync(join(dbDir, f), 'utf8');
 
-    // Three classes have an MOS, and the two newest got theirs by correction
-    // rather than at import. That some script gives each one an MOS is all a
+    // The three classes docs/race-and-occupation.md counts, not every class with
+    // an MOS (`grep -l "^  mos:" db/*.sql` finds the scripts that write one). The
+    // Merc Soldier and the Robot Pilot got theirs by correction rather than
+    // at import. That some script gives each one an MOS is all a
     // FILE can honestly answer; how many packages each ends up with is a
     // question about the composed class, and lives in regression.mjs, which
     // has a database to ask.

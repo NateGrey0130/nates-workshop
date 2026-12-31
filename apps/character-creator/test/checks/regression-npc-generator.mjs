@@ -222,8 +222,9 @@ export async function npcGeneratorChecks({
     pfPicks > 0 && pfStray.size === 0,
     `${pfPicks} picks, ${pfPastGame} past the game with the pool exhausted; wrong: ${[...pfStray].slice(0, 6).join('; ')}`);
 
-  // A skill with systems NULL is offered to EVERY game. That is right for the
-  // 54 all four games print and the 25-row Language:/Literacy: family, and it
+  // A skill with systems NULL is offered to EVERY game. That is right for a
+  // skill every game prints and for the Language:/Literacy: family (54 and 25
+  // rows when the tags went on, 2026-09-18, with four games in the app), and it
   // is the leak zzzzzzzzzzzzzzzz-tag-skill-systems.sql closed for everything
   // else - so a new skill that arrives untagged fails here rather than quietly
   // reopening it. A new language, or a skill every game really does print,

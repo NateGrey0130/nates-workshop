@@ -451,8 +451,8 @@ section('Starting XP');
   // merged attributes, combat, saves, pools and at_level, and dropped
   // attribute_minimums on the floor. An occupation's requirement vanished the
   // moment a race was composed with it, and the Attributes step stopped saying
-  // a character did not qualify. Only two classes state any - the Juicer's
-  // P.S. 22 and the Crazy's P.S. 19 / P.P. 17 - and both lost them.
+  // a character did not qualify. The Juicer's P.S. 22 and the Crazy's P.S. 19 /
+  // P.P. 17 were both lost that way when this was found (2026-08-23).
   {
     const race = { id: 'r', name: 'R', category: 'rcc', system: 'rifts' };
     const occ = { id: 'o', name: 'O', category: 'occ', system: 'rifts',

@@ -5,8 +5,9 @@
 
 export async function softDeleteChecks({ check, apiAs, wrangler, state, BASE, cls, attrs }) {
 // ── deleting a character marks it deleted (migration 091) ───────────────────
-// The DELETE used to remove the row, and twenty foreign keys cascade from
-// `characters`, so a mistaken delete could not be undone. Now it sets
+// The DELETE used to remove the row, and every table db/schema.sql gives a
+// `REFERENCES characters(id) ON DELETE CASCADE` lost its rows with it, so a
+// mistaken delete could not be undone. Now it sets
 // `deleted_at` and every read skips the row. Two players in one campaign, one
 // deletes their character, and each place a deleted character could come back
 // is asked: the row, its journal, both lists, the sheet, two routes under it,

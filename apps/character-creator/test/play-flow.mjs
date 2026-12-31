@@ -3,7 +3,7 @@
 //   node apps/character-creator/test/play-flow.mjs
 //
 // WHY THIS EXISTS. Every other check on the queue reads sheet.js as TEXT -
-// smoke.mjs's "Changes that could not be sent" section is fifteen regexes. They
+// smoke.mjs's "Changes that could not be sent" section is regexes over it. They
 // prove the code is SHAPED right and cannot prove it BEHAVES right, and the
 // difference is not academic: the two-pool resolution path shipped in #874 with
 // no way to tell a working rebase from a broken one. Six assertions were run by

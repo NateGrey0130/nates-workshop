@@ -303,8 +303,8 @@ export function run() {
     declined.err?.stopReason === 'refusal', String(declined.err || declined.value));
 
   // ── the map (Phase 2) ──
-  // Geometry the eye cannot audit across two hundred cities: every district
-  // owns its share of the outline and no more, every pin sits in its own
+  // Geometry the eye cannot audit across every city the loop below draws:
+  // every district owns its share of the outline and no more, every pin sits in its own
   // district and clear of the others, and the wall only exists where the
   // city has one.
   section('City Creator map');

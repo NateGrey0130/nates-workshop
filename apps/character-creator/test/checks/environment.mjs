@@ -61,8 +61,8 @@ function wrangler(args) {
 // WHAT IT IS FOR, measured rather than imagined. On 2026-09-21 the globally
 // installed wrangler was 4.114.0, which took **11.5 seconds to start** against
 // 4.127.1's 1.2 - the same flags, the same machine, a no-op `--version`. The
-// suite spawns wrangler ~25 times in regression alone, so that version cost
-// roughly 500 seconds per full local gate. Nothing reported it. It surfaced
+// suite spawns wrangler once per `wrangler(` call regression reaches, so that
+// version cost roughly 500 seconds per full local gate. Nothing reported it. It surfaced
 // only because somebody timed a command by hand while looking for something
 // else, and the symptom until then was "the tests feel slow".
 //
@@ -358,10 +358,12 @@ check('no data script carries a CR', hasCr.length === 0,
 // after any number of z's and gives a NUMERIC counter with room left, which is
 // what the z's were standing in for.
 //
-// WHY THAT IS SAFE HERE, checked rather than assumed: all four things that
-// order these files use JavaScript's own `.sort()` — `scripts/rebuild-local.mjs`,
-// `scripts/repo-vs-live.mjs`, `scripts/d1-apply.mjs` (which re-globs a directory
-// itself rather than trusting the shell) and `test/regression.mjs` step [1/7].
+// WHY THAT IS SAFE HERE, checked rather than assumed: every script that orders
+// these files uses JavaScript's own `.sort()` — `scripts/build-local-d1.mjs`
+// (which `test/regression.mjs` step [1/7] builds from), `scripts/rebuild-local.mjs`,
+// `scripts/repo-vs-live.mjs` and `scripts/d1-apply.mjs` (which re-globs a
+// directory itself rather than trusting the shell) among them;
+// `grep -n "sort()" scripts/*.mjs` finds the rest.
 // That is UTF-16 code-unit order and it does not read a locale, so `~` after `z`
 // holds on every machine and in CI. A shell glob WOULD be locale-sensitive; none
 // of these depend on one.
