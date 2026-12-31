@@ -276,28 +276,17 @@ function initBrowser(browser, tables) {
 
 // ---------------------------------------------------------------- saved heroes
 
-// /api/marvel-heroes/heroes. Every call answers { ok, status, body }, so a
-// failure is a sentence on the page rather than an exception.
+// The heroes endpoint, over api() (js/api.js): each call answers the body and
+// throws on a failure, so every caller catches it and shows failure(err).
 const heroesApi = {
-  async call(method, query = '', payload) {
-    try {
-      const res = await fetch(`/api/marvel-heroes/heroes${query}`, {
-        method, credentials: 'same-origin',
-        headers: payload ? { 'Content-Type': 'application/json' } : {},
-        body: payload ? JSON.stringify(payload) : undefined,
-      });
-      const body = await res.json().catch(() => ({}));
-      return { ok: res.ok, status: res.status, body };
-    } catch {
-      return { ok: false, status: 0, body: { error: 'The server could not be reached.' } };
-    }
-  },
-  list() { return this.call('GET'); },
-  get(id) { return this.call('GET', `?id=${encodeURIComponent(id)}`); },
-  save(hero) { return this.call('POST', '', hero); },
-  remove(id) { return this.call('DELETE', `?id=${encodeURIComponent(id)}`); },
+  list() { return api('heroes'); },
+  get(id) { return api(`heroes?id=${encodeURIComponent(id)}`); },
+  save(hero) { return api('heroes', { method: 'POST', body: hero }); },
+  remove(id) { return api(`heroes?id=${encodeURIComponent(id)}`, { method: 'DELETE' }); },
 };
-const failure = (r) => r.body?.error || (r.status ? `The server answered ${r.status}.` : 'The server could not be reached.');
+const failure = (err) => err.detail?.error
+  || (err.status ? `The server answered ${err.status}.`
+    : err.notData ? err.message : 'The server could not be reached.');
 
 // ---------------------------------------------------------------- generator
 
@@ -607,14 +596,15 @@ function initGenerator(gen, data, tabs) {
     const name = saveForm.elements.name.value.trim();
     if (!name) { saveStatus.textContent = 'Give the hero a name first.'; saveForm.elements.name.focus(); return; }
     saveStatus.textContent = 'Saving...';
-    const r = await heroesApi.save({
+    const hero = {
       ...(state.saved && !asNew ? { id: state.saved.id } : {}),
       name,
       build: { seeds: state.seeds, picks: state.picks },
       snapshot: snapshot(built, gen, data, state.picks.contacts || []),
-    });
-    if (!r.ok) { saveStatus.textContent = `Not saved: ${failure(r)}`; return; }
-    state.saved = { id: r.body.id, name };
+    };
+    let saved;
+    try { saved = await heroesApi.save(hero); } catch (err) { saveStatus.textContent = `Not saved: ${failure(err)}`; return; }
+    state.saved = { id: saved.id, name };
     save();
     drawSaved();
     saveStatus.textContent = `Saved ${name}. It is on the My heroes tab.`;
@@ -942,14 +932,15 @@ function initPointBuy(pb, gen, browser, tabs) {
     const name = saveForm.elements.name.value.trim();
     if (!name) { saveStatus.textContent = 'Give the hero a name first.'; saveForm.elements.name.focus(); return; }
     saveStatus.textContent = 'Saving...';
-    const r = await heroesApi.save({
+    const hero = {
       ...(state.saved && !asNew ? { id: state.saved.id } : {}),
       name,
       build: { mode: 'pointbuy', pb: b() },
       snapshot: pb.snapshot(b()),
-    });
-    if (!r.ok) { saveStatus.textContent = `Not saved: ${failure(r)}`; return; }
-    state.saved = { id: r.body.id, name };
+    };
+    let saved;
+    try { saved = await heroesApi.save(hero); } catch (err) { saveStatus.textContent = `Not saved: ${failure(err)}`; return; }
+    state.saved = { id: saved.id, name };
     save();
     drawSaved();
     // Going over, or leaving an ability blank, warns and still saves.
@@ -998,9 +989,8 @@ function initHeroes(generator, pointBuy) {
 
   async function load() {
     status.textContent = 'Loading...';
-    const r = await heroesApi.list();
-    if (!r.ok) { status.textContent = `Your heroes could not be loaded: ${failure(r)}`; return; }
-    const heroes = r.body.heroes;
+    let heroes;
+    try { ({ heroes } = await heroesApi.list()); } catch (err) { status.textContent = `Your heroes could not be loaded: ${failure(err)}`; return; }
     status.textContent = heroes.length ? `${heroes.length} saved.` : 'No heroes saved yet.';
     list.innerHTML = heroes.map((h) => `<li><button type="button" class="hero-item${open?.id === h.id ? ' on' : ''}" data-hero="${esc(h.id)}">
       <strong>${esc(h.name)}</strong> <span class="muted">${esc(tagline(h.snapshot))}</span></button></li>`).join('');
@@ -1009,9 +999,9 @@ function initHeroes(generator, pointBuy) {
   async function show(id) {
     if (dirty && open && open.id !== id && !confirm(`Leave ${open.name}'s sheet without saving it?`)) return;
     sheetStatus.textContent = 'Loading...';
-    const r = await heroesApi.get(id);
-    if (!r.ok) { sheetStatus.textContent = failure(r); return; }
-    open = r.body.hero;
+    let hero;
+    try { ({ hero } = await heroesApi.get(id)); } catch (err) { sheetStatus.textContent = failure(err); return; }
+    open = hero;
     dirty = false;
     sheetEl.innerHTML = renderSheet(open);
     $('#sheet-open-gen').textContent = open.build?.mode === 'pointbuy' ? 'Open in Point Buy' : 'Open in the generator';
@@ -1047,11 +1037,14 @@ function initHeroes(generator, pointBuy) {
     sheetStatus.textContent = 'Saving...';
     const sheet = readSheet();
     button.disabled = true;
-    const r = await heroesApi.save({ id: hero.id, name: hero.name, build: hero.build, snapshot: hero.snapshot, sheet, version: hero.version });
+    let refused = '';
+    try {
+      const saved = await heroesApi.save({ id: hero.id, name: hero.name, build: hero.build, snapshot: hero.snapshot, sheet, version: hero.version });
+      Object.assign(hero, { sheet, version: saved.version });
+    } catch (err) { refused = failure(err); }
     button.disabled = false;
-    if (r.ok) Object.assign(hero, { sheet, version: r.body.version });
     if (open !== hero) return;       // another hero was opened while this one saved
-    if (!r.ok) { sheetStatus.textContent = `Not saved: ${failure(r)}`; return; }
+    if (refused) { sheetStatus.textContent = `Not saved: ${refused}`; return; }
     dirty = false;
     sheetStatus.textContent = 'Saved.';
     load();
@@ -1065,8 +1058,7 @@ function initHeroes(generator, pointBuy) {
   $('#sheet-print').addEventListener('click', () => window.print());
   $('#sheet-delete').addEventListener('click', async () => {
     if (!open || !confirm(`Delete ${open.name}? This cannot be undone.`)) return;
-    const r = await heroesApi.remove(open.id);
-    if (!r.ok) { sheetStatus.textContent = `Not deleted: ${failure(r)}`; return; }
+    try { await heroesApi.remove(open.id); } catch (err) { sheetStatus.textContent = `Not deleted: ${failure(err)}`; return; }
     const gone = open.name;
     generator.forget(open.id);
     pointBuy.forget(open.id);

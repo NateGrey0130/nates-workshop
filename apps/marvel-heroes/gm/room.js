@@ -16,6 +16,8 @@
 // No innerHTML: every name is set as textContent, so there is nothing to
 // escape. ?c=<id> names the campaign.
 
+import { api } from '../js/api.js';
+
 const $ = (id) => document.getElementById(id);
 const id = new URLSearchParams(location.search).get('c');
 const key = `mh-init-${id}`;
@@ -56,8 +58,7 @@ draw();
 // table, leaves this page as it is.
 if (id) {
   try {
-    const res = await fetch(`/api/marvel-heroes/table/status?campaign_id=${encodeURIComponent(id)}`);
-    const t = res.ok ? await res.json() : null;
-    if (t?.open && t.room === 'open') location.replace(`/apps/table/?code=${encodeURIComponent(t.code)}&as=display`);
-  } catch { /* offline: the local list stands */ }
+    const t = await api(`table/status?campaign_id=${encodeURIComponent(id)}`);
+    if (t.open && t.room === 'open') location.replace(`/apps/table/?code=${encodeURIComponent(t.code)}&as=display`);
+  } catch { /* offline, or refused: the local list stands */ }
 }
