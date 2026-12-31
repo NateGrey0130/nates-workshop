@@ -87,7 +87,6 @@ CREATE TABLE IF NOT EXISTS msh_campaigns (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-CREATE INDEX IF NOT EXISTS idx_msh_campaigns_gm ON msh_campaigns (gm_email);
 
 CREATE TABLE IF NOT EXISTS msh_campaign_heroes (
   campaign_id INTEGER NOT NULL REFERENCES msh_campaigns(id) ON DELETE CASCADE,
@@ -99,6 +98,7 @@ CREATE TABLE IF NOT EXISTS msh_campaign_heroes (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_msh_campaign_heroes_one_open
   ON msh_campaign_heroes (hero_id) WHERE campaign_open = 1;
+CREATE INDEX IF NOT EXISTS idx_msh_campaign_heroes_hero ON msh_campaign_heroes (hero_id);
 
 CREATE TRIGGER IF NOT EXISTS msh_campaigns_open_au AFTER UPDATE OF open ON msh_campaigns BEGIN
   UPDATE msh_campaign_heroes SET campaign_open = new.open WHERE campaign_id = new.id;
@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS msh_hero_events (
   at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_msh_hero_events_campaign ON msh_hero_events (campaign_id, id);
+CREATE INDEX IF NOT EXISTS idx_msh_hero_events_hero ON msh_hero_events (hero_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_msh_hero_events_undoes ON msh_hero_events (undoes) WHERE undoes IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS msh_journal_entries (
@@ -132,6 +133,7 @@ CREATE TABLE IF NOT EXISTS msh_journal_entries (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_msh_journal_campaign ON msh_journal_entries (campaign_id);
+CREATE INDEX IF NOT EXISTS idx_msh_journal_hero ON msh_journal_entries (hero_id);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS msh_journal_fts USING fts5(
   title, body,
@@ -187,6 +189,7 @@ CREATE TABLE IF NOT EXISTS msh_npcs (
 CREATE INDEX IF NOT EXISTS idx_msh_npcs_campaign ON msh_npcs (campaign_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_msh_npcs_campaign_name
   ON msh_npcs (campaign_id, name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_msh_npcs_sheet ON msh_npcs (sheet_id);
 
 CREATE TABLE IF NOT EXISTS msh_npc_mentions (
   npc_id INTEGER NOT NULL REFERENCES msh_npcs(id) ON DELETE CASCADE,
@@ -236,6 +239,13 @@ INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '086-msh-campaigns.sql'
 WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'msh_campaign_images')
   AND EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_msh_campaign_heroes_one_open');
+
+-- Migration 105 adds four indexes above and drops idx_msh_campaigns_gm. The
+-- drop is the half this file cannot do to a database that is behind.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '105-msh-child-indexes.sql'
+WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_msh_npcs_sheet')
+  AND NOT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_msh_campaigns_gm');
 
 -- The Table's game sessions for a Marvel campaign (migration 089): Marvel's own
 -- copy of Palladium's table_sessions (088), which describes the columns.
