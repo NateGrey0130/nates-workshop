@@ -16,7 +16,7 @@ import vm from 'node:vm';
 import { section, check, summary } from '../../../shared/test/harness.mjs';
 import {
   ITEM_FIELDS, ITEM_TYPES, ITEM_FORMATS, MAX_ITEMS, MAX_FIELD_LEN, sanitizeItem, rowToItem, UPSERT_SQL,
-  normalizeIsbn, isIsbnShape, looksLikeIsbn, isbnCheckDigitValid,
+  normalizeIsbn, isIsbnShape, looksLikeIsbn, isbnCheckDigitValid, json,
 } from '../../../functions/api/media-vault/_lib/common.js';
 import { mergeKey, planMigration, onRequestPost as migratePost } from '../../../functions/api/media-vault/migrate.js';
 import {
@@ -643,6 +643,30 @@ check('and nothing still calls its path',
     `README should say ${enumerated.length + text.length} + 1 + ${chunk}`);
   check('and it names what is deliberately NOT settable',
     /`title`, `author`, `cover` and `notes` are absent/.test(readme));
+}
+
+section('One JSON answer: the shared one, with no cache header');
+
+{
+  // functions/api/_lib/http.js builds it. A route file may pass it on and must
+  // not build the Response again.
+  const files = readdirSync(apiDir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  // Each whole definition: one line, or down to the closing brace in column 0.
+  const own = (src) => [...src.matchAll(/(?:function json\b|\bjson\s*=(?!=))[^\n]*(?:[};]\r?\n|\n[\s\S]*?\n\})/g)]
+    .filter((m) => m[0].includes('new Response('));
+  const hits = files.flatMap((f) => own(readFileSync(join(apiDir, f), 'utf8')).map(() => f.replace(/\\/g, '/')));
+  check(`no MediaVault route file builds its own json() (${files.length} files read)`,
+    files.length > 0 && hits.length === 0, `${hits.length} hit(s): ${hits.join(', ')}`);
+  check('and one written as an arrow, on one line or several, would be named',
+    own('const json = (b) => new Response(JSON.stringify(b));\n').length === 1
+    && own('export const json = (b) =>\n  new Response(JSON.stringify(b), {\n  status: 200,\n});\n').length === 1);
+
+  const seen = async (res) => [res.status, res.headers.get('Content-Type'), res.headers.get('Cache-Control'), await res.text()];
+  const answers = [await seen(json({ a: 1 })), await seen(json({ error: 'x' }, 403))];
+  check('json() answers 200 or the status given, as application/json, and sets no Cache-Control',
+    JSON.stringify(answers) === JSON.stringify([
+      [200, 'application/json', null, '{"a":1}'], [403, 'application/json', null, '{"error":"x"}']]),
+    JSON.stringify(answers));
 }
 
 // ---------- 4. What the app talks to ----------
