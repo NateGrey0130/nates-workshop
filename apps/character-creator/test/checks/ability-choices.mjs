@@ -89,8 +89,9 @@ section('Ability choice groups count PER GROUP (BOOK-INGEST-AUDIT F98)');
       && (abilityGroupCounts(cls, ['Alpha', 'Gamma', 'Delta'])[1] || 0) === 2);
   }
 
-  // Two groups offering one name is not a shape any class in the catalog has,
-  // and it has a defined answer rather than an undefined one.
+  // Two groups can offer one name - the N&S Demon Hunter's Body Hardening
+  // exercises do (db/add-ns-demon-hunter-class.sql) - and that has a defined
+  // answer rather than an undefined one.
   const dup = parseClassMarkdown(['---', 'id: d', 'name: D', 'system: rifts', 'source_book: b',
     'category: occ', 'hit_points_base: "P.E. + 1D6 per level"', 'sdc_base: "3D6"', 'special_abilities:',
     '  - { choose: 1, from: ["Shared"] }',

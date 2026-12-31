@@ -128,9 +128,9 @@ function check(label, cond, detail = '') {
 // preserves the semantics; omission does not. That is why this is `--upto` and
 // why there is deliberately no way to ask for [7/7] without [5/7].
 //
-//   --upto setup   steps 1-4 only          ~183s
-//   --upto play    steps 1-6, skips [7/7]  ~249s
-//   (no flag)      everything              ~325s
+//   --upto setup   steps 1-4 only          ~183s on 2026-09-21
+//   --upto play    steps 1-6, skips [7/7]  ~249s on 2026-09-21
+//   (no flag)      everything              ~325s on 2026-09-21
 //
 // STEPS 1-4 ALWAYS RUN. They build the database, boot the server and create the
 // campaign and character every later check reads, and they were 183 of this

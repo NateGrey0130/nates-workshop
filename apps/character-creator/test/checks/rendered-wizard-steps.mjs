@@ -21,7 +21,8 @@ export async function run() {
   if (!SECTIONS.some(wantSection)) return;
 
   // ---------- The wizard rail ----------
-  // The stepper is a sticky rail of ten labels with a summary strip under it.
+  // The stepper is a sticky rail, one label per entry of app.js's STEPS, with a
+  // summary strip under it.
   // These pin the parts that go wrong quietly.
   //
   // The first one is the reason this section exists. The redesign brief that
@@ -55,9 +56,10 @@ export async function run() {
     check('it is marked by a dashed rule instead',
       /border-bottom-style: dashed/.test(naRule), '.na has lost its dashed border');
 
-    // Twelve columns since Martial Arts (plan sys-04 row 10b, seen 2026-12-21):
-    // at 15px ADVANCEMENT ran past its column at the wizard's widest, with 2px
-    // between labels MARTIAL ARTS and EQUIPMENT read as one phrase, and a
+    // Seen 2026-12-21, when Martial Arts made it twelve columns (plan sys-04
+    // row 10b; the grid has gained columns since): at 15px ADVANCEMENT ran past
+    // its column at the wizard's widest, with 2px between labels MARTIAL ARTS
+    // and EQUIPMENT read as one phrase, and a
     // wrapped label left every reached step (a <button>, which centres) lower
     // than every unreached one (a <span>). The measurements are in the CSS
     // comment above the phone rail.

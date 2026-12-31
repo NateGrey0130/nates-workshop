@@ -214,11 +214,10 @@ export async function run() {
       /^\.box\[data-col="a"\] > \.box-title \{ color: var\(--text-primary\); \}/m.test(css)
       && /^\.box\[data-col="c"\] > \.box-title \{ color: var\(--text-muted\); \}/m.test(css),
       'the rank is back to being placement only');
-    // Contrast on --bg-secondary, which is what a box title sits on:
-    // --text-primary 14.18, --text-secondary 6.58, --text-muted 5.45. A 10px
-    // 800-weight label is SMALL text and needs 4.5:1, so the quiet end keeps
-    // 21% of headroom. The quiet end is the one to watch if this is ever
-    // pushed further.
+    // Contrast on --bg-secondary, which is what a box title sits on. A 10px
+    // 800-weight label is SMALL text and needs 4.5:1, and --text-muted is the
+    // lowest of the three ranks: 5.43 on 2026-12-31, 21% of headroom. The quiet
+    // end is the one to watch if this is ever pushed further.
     // Computed, from the tokens as this stylesheet declares them: until
     // 2026-10-22 this only checked that the quiet rank was not re-pointed at a
     // louder token, which says nothing about the ratio.

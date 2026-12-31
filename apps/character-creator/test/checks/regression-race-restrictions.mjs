@@ -123,11 +123,14 @@ export async function raceRestrictionChecks({ check, api, campaignId, attrs, ite
     ['human', 'wizard', true],
     // ---- Heroes Unlimited, printed 27 and printed 56 ----------------------
     //
-    // Every Power Category rolls its schooling on the Educational Level table
-    // on printed 27 - except the ALIEN, which rolls there and is then sent to
+    // The Educational Level table on printed 27 gives a Power Category its
+    // schooling - except the ALIEN, which rolls there and is then sent to
     // a five-outcome table of its own on printed 56 that REPLACES it. So the
     // Alien takes one of its own five and none of the eleven, and the other
-    // eight Power Categories take any of the eleven and none of the Alien's.
+    // eight Power Categories restricted here take any of the eleven and none of
+    // the Alien's. The Special Training classes are NOT among them: they carry
+    // no `occ_restrictions`, on purpose, and no pair below covers one
+    // (db/zzzzzz-hu-education-occ-restrictions.sql says why and asserts it).
     //
     // BOTH DIRECTIONS ARE PINNED because a restriction that fails OPEN is the
     // failure mode: `except` naming nothing removes nothing, and an `only`

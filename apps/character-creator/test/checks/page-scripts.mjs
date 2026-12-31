@@ -13,9 +13,9 @@ const SECTIONS = ['Browser scripts parse'];
 
 // `node --check` on each path, several at a time, answered in the order asked.
 // Each file still gets its own process, so one that fails to parse names
-// itself and cannot stop the rest; only the waiting overlaps. The 41 spawns
-// the two sections below make cost about 3.6 s one after another and about
-// 0.7 s this way (measured 2026-10-12). Capped, and awaited before anything
+// itself and cannot stop the rest; only the waiting overlaps. On 2026-10-12,
+// with 41 spawns to make, that cost about 3.6 s one after another and about
+// 0.7 s this way. Capped, and awaited before anything
 // else runs, so none of them is alive when environment.mjs times wrangler's
 // start-up, which fails under CPU load.
 async function nodeCheckAll(paths) {
@@ -73,8 +73,8 @@ section('Browser scripts parse');
   // (measured 2026-10-12, node 24.18.0). About half of these files are
   // modules, so each one is copied to a temp file whose extension says what
   // it is, as the entry-point section above does, and node parses it as that.
-  // Fourteen of the modules never reach their check when they are broken:
-  // this suite imports them, so it dies at link naming the file. A module is a
+  // A module this suite itself imports never reaches its check when it is
+  // broken: the suite dies at link naming the file. A module is a
   // file that states a top-level import or export. A wrong guess cannot go
   // quiet: `import` in a .cjs is a SyntaxError, and a classic script read as
   // a .mjs is still parsed, only more strictly.
