@@ -9085,6 +9085,17 @@ section('The checks modules declare the sections they run');
       stale.length === 0, stale.map((s) => `'${s}'`).join(', '));
     check(`${f} declares no name twice`, new Set(declared).size === declared.length);
   }
+
+  // regression.mjs moves into modules a stage at a time, and its own check
+  // count (the last line a flagless run prints) says no check was lost on the
+  // way. This is the other half: the file does not grow back. The ceiling is
+  // the length the last move reached, rounded up to the next hundred, and it
+  // only ever goes down. A new database check belongs in a
+  // checks/regression-<subject>.mjs, not in the entry file.
+  const REGRESSION_CEILING = 6600;
+  const regressionLines = readFileSync(join(appDir, 'test', 'regression.mjs'), 'utf8').split('\n').length - 1;
+  check(`regression.mjs has at most ${REGRESSION_CEILING} lines`,
+    regressionLines <= REGRESSION_CEILING, `${regressionLines} lines`);
 }
 
 instructionPathChecks();

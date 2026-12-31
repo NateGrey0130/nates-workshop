@@ -186,12 +186,12 @@ check('catalog configs are internally consistent', catalogProblems.length === 0,
   check('and every named exclusion is a real catalog',
     CITATION_EXCLUDED.every((t) => tables.includes(t)), CITATION_EXCLUDED.join(', '));
 
-  // 5. regression.mjs's redirect-check map - the FIFTH list, which F100 did not
+  // 5. regression-gear-rows.mjs's redirect-check map - the FIFTH list, which F100 did not
   // know existed. Keyed by CATALOGS KEY, because catalog_redirects stores the
   // key; so this compares keys rather than tables, and an extra key is as wrong
   // as a missing one (that is how `super_abilities` sat there instead of
   // `superAbilities`, matching no redirect row).
-  const rg = readFileSync(join(appDir, 'test', 'regression.mjs'), 'utf8');
+  const rg = readFileSync(join(appDir, 'test', 'checks', 'regression-gear-rows.mjs'), 'utf8');
   const cStart = rg.indexOf('const CATALOGS = {', rg.indexOf('catalog key -> [table, unique column]'));
   const cBody = rg.slice(cStart, rg.indexOf('\n  };', cStart));
   const rgKeys = [...cBody.matchAll(/^\s*([A-Za-z_]+):\s*\[/gm)].map((m) => m[1]);
