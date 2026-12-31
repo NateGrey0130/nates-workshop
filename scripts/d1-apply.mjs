@@ -28,7 +28,7 @@
 //   expand them for native commands and the same command should work in both
 //   shells. A file whose first-column comment says `-- local-only` is SKIPPED
 //   on BOTH targets: a glob cannot sweep seed-dev.sql into production, and it
-//   cannot strand the 31 files that sort after it in a --local rebuild either.
+//   cannot strand the files that sort after it in a --local rebuild either.
 //
 // - The target is EXPLICIT. No default: an accidental --remote is the costly
 //   direction, so the script refuses to guess.
@@ -134,11 +134,13 @@ if (!files.length) die('no .sql files given (a glob that matched nothing?)');
 // says so.
 //
 // Under --local the point is the opposite - not protecting the database from
-// the file, but protecting the RUN from it. seed-dev.sql sorts 264th of 295 and
+// the file, but protecting the RUN from it. seed-dev.sql sorts well before the
+// end of the directory (for its place in the list, run
+// `ls apps/character-creator/db/*.sql | sort | grep -n seed-dev.sql`) and
 // its inserts are unguarded, so a `--local db/*.sql` glob reaches it, fails on
-// `gear.slug`, and because this script stops at the first failure the 31 files
-// that sort AFTER it never run: untag-cross-system, every zz-, every zzz- and
-// every zzzz-. The last three tiers of corrections - the ones that exist
+// `gear.slug`, and because this script stops at the first failure the files
+// that sort AFTER it never run, among them untag-cross-system, every zz-, every
+// zzz- and every zzzz-. The last three tiers of corrections - the ones that exist
 // BECAUSE filename order is execution order - were unreachable by the one
 // command a person is most likely to type. It fails on the FIRST pass from an
 // empty database, not on a second: by the time it runs, the gear row it inserts

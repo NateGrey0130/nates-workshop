@@ -222,7 +222,7 @@ const wrangler = (args) => spawnSync('npx', ['wrangler', ...args],
 try {
   // Built exactly the way test/regression.mjs builds it: schema, seed, then
   // every data script in sorted order, skipping the local-only ones. One
-  // concatenated file rather than 120 CLI invocations.
+  // concatenated file rather than one CLI invocation per script.
   const parts = [
     readFileSync(join(repoRoot, 'db', 'schema.sql'), 'utf8'),
     readFileSync(join(repoRoot, 'db', 'seed-catalogs.sql'), 'utf8'),
