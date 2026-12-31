@@ -218,6 +218,22 @@ and only one of them is being asked.
 
 - **F8** — 22 `catalog_redirects` rows exist only in production — Taken, 2026-08-28 (PR #387) — the reporting half only. The export is still — full text in `git show c530a474799d9621ce1b9433dfa6ef1721d0b666:apps/character-creator/REBUILD-AUDIT.closed.md` under its own `### F8` heading.
 
+  **Adjusted 2026-12-31 (branch `pal/audit/rebuild-audit-f8-rename-redirects`):**
+  the 22 restored redirects were missing from a rebuild for two causes, and the
+  header of `zzzz-restore-catalog-redirects.sql` gives one. For the twelve whose
+  reason is `rename`, the repo already held the statement, in
+  `rename-skills-to-rue.sql`. Filename order made it insert nothing: each
+  statement selects its target from `skills` by the new name, and on a rebuild
+  all twelve targets first arrive in `restore-skills-missing-from-repo.sql`,
+  which sorts later. The old names are never there to be renamed either. The
+  header's cause was not re-checked for the other ten, whose reason is `merge`.
+  Measured 2026-12-31 by replaying `db/schema.sql`, `db/seed-catalogs.sql` and
+  the sorted `apps/character-creator/db/*.sql` glob, without the `local-only`
+  files, in an in-memory `node:sqlite` database, and looking for each redirect
+  and its target after every file: twelve of twelve traced. The outcome stands,
+  because the `zzzz-` script creates all 22 in the same replay. Documentation
+  only; no script was changed, since an applied one is not edited.
+
 - **F9** — "rebuild from the repo" has never meant "restore production", and nothing says so — Taken, 2026-08-28 (PR #388). Posture held: documentation only. No tooling, — full text in `git show c530a474799d9621ce1b9433dfa6ef1721d0b666:apps/character-creator/REBUILD-AUDIT.closed.md` under its own `### F9` heading.
 
 - **F10** — the fast rebuild harness is worth keeping — Taken, 2026-08-28 (PR #389). Posture held: new tooling, opt-in, no test — full text in `git show c530a474799d9621ce1b9433dfa6ef1721d0b666:apps/character-creator/REBUILD-AUDIT.closed.md` under its own `### F10` heading.
