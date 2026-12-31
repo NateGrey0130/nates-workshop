@@ -57,9 +57,11 @@ const evalLit = (expr) => expr.split('||').map((part) => {
   return m ? String.fromCodePoint(Number(m[1])) : part.slice(1, -1).replace(/''/g, "'");
 }).join('');
 
-// shared/js/ui.js and then app.js, whole, in a page made of stubs. `answer`
-// takes a request's method and gives its { status, body }, or throws for a
-// server that is not there. `stored` is what localStorage holds. DOMContentLoaded
+// shared/js/ui.js, shared/js/fetch-json.js and then app.js, whole, in a page
+// made of stubs. `answer` takes a request's method and gives its { status,
+// body }, or throws for a server that is not there. `type` beside them is the
+// content type when it is not JSON, and an answer with no `body` is one whose
+// JSON does not parse. `stored` is what localStorage holds. DOMContentLoaded
 // never fires, so a check calls what it wants run, and `run` reads the `let`
 // state, which is not on the context object.
 const appPage = ({ answer, stored = {} }) => {
@@ -93,14 +95,18 @@ const appPage = ({ answer, stored = {} }) => {
     fetch: async (url, init = {}) => {
       const method = init.method ?? 'GET';
       calls.push({ url, method, body: init.body ? JSON.parse(init.body) : undefined });
-      const { status, body } = await answer(method);
-      return { ok: status >= 200 && status < 300, status, json: async () => body };
+      const { status, body, type = 'application/json' } = await answer(method);
+      return {
+        ok: status >= 200 && status < 300, status, headers: { get: () => type },
+        json: async () => { if (body === undefined) throw new SyntaxError('Unexpected token'); return body; },
+      };
     },
   });
   vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'ui.js'), 'utf8'), page);
+  vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8'), page);
   vm.runInContext(appSrc, page);
   return {
-    page, alerts, elements, storage,
+    page, alerts, elements, storage, calls,
     puts: () => calls.filter((c) => c.method === 'PUT'),
     run: (code) => vm.runInContext(code, page),
   };
@@ -463,6 +469,92 @@ section('Nothing is saved before a load');
     check('a user with nothing stored can save as well, and is told nothing',
       p.puts().length === 1 && p.alerts.length === 0, sent(p));
   }
+}
+
+section('An answer that is not data');
+
+{
+  // Pages answers an unrouted path with index.html and a 200, and an expired
+  // Access session answers with its sign-in page. Neither is a save or a read.
+  const PAGE = { status: 200, type: 'text/html' };
+  const CUT_SHORT = { status: 200 };
+  const empty = { config: null, history: [], presets: [], customFilaments: [] };
+  const entry = { id: 'h1', filament: { brand: 'B', name: 'Stored', material: 'PLA' }, printer: 'P', nozzle: '0.4', settings: {} };
+  const stored = {
+    ff_config: 'null', ff_history: JSON.stringify([entry]), ff_presets: '[]', ff_custom_filaments: '[]',
+  };
+  const data = (body) => ({ status: 200, body: structuredClone(body) });
+
+  // A page whose load worked, then one save answered with `put`.
+  const saved = async (put) => {
+    const p = appPage({ answer: (method) => (method === 'GET' ? data(empty) : put) });
+    await p.page.loadUserData();
+    return { ...p, value: await p.page.saveData({ presets: [] }) };
+  };
+  {
+    const p = await saved(PAGE);
+    check('a save answered by a page is a failed save, and alerts once',
+      p.value === false && p.alerts.length === 1 && /sent a page instead of data/.test(p.alerts[0]),
+      `returned ${p.value}, alerts: ${JSON.stringify(p.alerts)}`);
+  }
+  {
+    const p = await saved(data({ ok: true }));
+    check('a save answered by data alerts nothing', p.value === true && p.alerts.length === 0, JSON.stringify(p.alerts));
+  }
+  {
+    const p = await saved({ status: 500, body: { error: 'x' } });
+    check('a refused save alerts with the server\'s own words',
+      p.value === false && same(p.alerts,
+        ['Saving to the server failed (x). Changes made this session may not survive a reload.']),
+      JSON.stringify(p.alerts));
+  }
+
+  // The import of the four old keys, which are the only copy until it lands.
+  for (const [label, put, kept] of [
+    ['answered by a page', () => PAGE, true],
+    ['the server refuses', () => ({ status: 500, body: { error: 'x' } }), true],
+    ['that never reached the server', () => { throw new Error('Failed to fetch'); }, true],
+    ['the server stored', () => data({ ok: true }), false],
+  ]) {
+    const p = appPage({ answer: (method) => (method === 'GET' ? data(empty) : put()), stored });
+    await p.page.loadUserData();
+    check(`an import ${label} ${kept ? 'keeps' : 'removes'} the four old keys, and is sent once`,
+      same(p.storage, kept ? stored : {}) && p.puts().length === 1 && p.run('history.length') === 1,
+      `${p.puts().length} PUTs, left: ${Object.keys(p.storage).join(', ')}`);
+  }
+
+  // The helper answers {} for JSON that does not parse, so a read has to look
+  // for its fields before it takes them.
+  for (const [label, answer] of [['by a page', PAGE], ['with JSON cut short', CUT_SHORT]]) {
+    const p = appPage({ answer: () => answer, stored });
+    const err = await p.page.loadUserData().then(() => null, (e) => e);
+    await p.page.saveData({ presets: [] });
+    check(`a data read answered ${label} falls back to the local copy, sends nothing and keeps its keys`,
+      !err && p.run('history.length') === 1 && p.puts().length === 0 && same(p.storage, stored),
+      err ? 'threw ' + err.message : `${p.puts().length} PUTs`);
+
+    const c = appPage({ answer: () => answer });
+    await c.page.loadCatalog();
+    check(`a catalog read answered ${label} says so on the page and leaves the lists as lists`,
+      /unavailable/.test(c.elements.ofdText.textContent)
+      && c.run('Array.isArray(ofdBrands) && Array.isArray(ofdFilaments)'), c.elements.ofdText.textContent);
+  }
+
+  {
+    let gets = 0;
+    const p = appPage({ answer: () => { if (++gets === 1) throw new Error('Failed to fetch'); return data(empty); } });
+    await p.page.loadUserData();
+    check('a read whose connection fails once is tried again', gets === 2 && p.run('userDataLoaded') === true, `${gets} GETs`);
+  }
+
+  const code = appSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+  const bare = code.match(/\bfetch\s*\(/g) ?? [];
+  check('app.js makes no request but through the shared helper',
+    bare.length === 0 && (code.match(/\bfetchJson\(/g) ?? []).length === 4, `${bare.length} bare fetch calls`);
+  const page_ = indexSrc.replace(/<!--[\s\S]*?-->/g, '');
+  const at = ['/shared/js/fetch-json.js', '/shared/js/api.js', 'app.js'].map((src) => page_.indexOf(`<script src="${src}">`));
+  check('index.html loads fetch-json.js, then api.js, then app.js',
+    at[0] !== -1 && at[0] < at[1] && at[1] < at[2], at.join(', '));
 }
 
 section('Saving a preset');
