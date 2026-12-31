@@ -8,11 +8,7 @@
 
 import { validateProxyRequest, proxyPayload, callAnthropic, recordUsage, refuseOverCallLimit } from './_lib/claude-client.js';
 import { getAccessEmail } from './_lib/access.js';
-
-const json = (body, status) => new Response(JSON.stringify(body), {
-  status,
-  headers: { 'Content-Type': 'application/json' },
-});
+import { json } from './_lib/http.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;

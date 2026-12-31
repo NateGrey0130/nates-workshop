@@ -57,7 +57,7 @@ nates-workshop/
 │   └── table-room/       The Table's live game room. NOT deployed by a merge
 └── functions/api/
     ├── _middleware.js    Access JWT verification on /api/*; no route is exempt
-    ├── _lib/             access.js (the ONE identity read), access-jwt.js, claude-client.js, people.js, table-room.js
+    ├── _lib/             access.js (the ONE identity read), access-jwt.js, claude-client.js, http.js, people.js, table-room.js
     ├── claude.js         /api/claude proxy: model allowlist + token cap
     ├── client-error.js   /api/client-error: one browser error, written to the Functions log
     ├── media-vault/      per-item CRUD, lookup proxy (TMDB key server-side), sharing
