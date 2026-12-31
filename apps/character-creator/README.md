@@ -199,6 +199,8 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
     │                         because both rot the next time a module lands.
     │                         Each declares the sections it runs and smoke.mjs
     │                         checks that declaration both ways
+    │                         The regression-*.mjs ones are regression.mjs's
+    │                         last step, and declare no sections
     ├── regression.mjs        End-to-end: builds a throwaway D1, boots the
     │                         worker, drives the real endpoints over HTTP
     ├── dev-server.mjs        Free port, owner of a taken one, and proof the
