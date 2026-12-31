@@ -10,11 +10,8 @@
 // having it ready, not showing it.
 
 import { json, requireCampaign } from '../../../../_lib/auth.js';
+import { imageUploadType, readImageUpload } from '../../../../../_lib/http.js';
 
-const MAX_BYTES = 5 * 1024 * 1024;
-const TYPES = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
-};
 // A page of pictures is a handout, not an album: past this many the list stops
 // being scannable mid-session, and the cap is what stops a phone at the table
 // pulling tens of megabytes. There is no image processing on this runtime, so
@@ -31,11 +28,10 @@ export async function onRequestPost({ request, env, params }) {
   ).bind(params.entryId, params.id).first();
   if (!entry) return json({ error: 'Page not found' }, 404);
 
-  const contentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
-  const ext = TYPES[contentType];
-  if (!ext) {
-    return json({ error: `Unsupported image type. Send one of: ${Object.keys(TYPES).join(', ')}` }, 415);
-  }
+  // The type, then the count, then the body: a full page is refused without
+  // reading up to 5MB first.
+  const type = imageUploadType(request);
+  if (type.error) return json({ error: type.error }, type.status);
 
   const count = await env.DB.prepare(
     'SELECT count(*) AS n FROM campaign_images WHERE entry_id = ?'
@@ -44,11 +40,9 @@ export async function onRequestPost({ request, env, params }) {
     return json({ error: `A page holds at most ${MAX_PER_ENTRY} pictures` }, 409);
   }
 
-  const bytes = await request.arrayBuffer();
-  if (!bytes.byteLength) return json({ error: 'Empty upload' }, 400);
-  if (bytes.byteLength > MAX_BYTES) {
-    return json({ error: `An image must be under ${MAX_BYTES / 1024 / 1024}MB` }, 413);
-  }
+  const upload = await readImageUpload(request, 'An image');
+  if (upload.error) return json({ error: upload.error }, upload.status);
+  const { bytes, contentType, ext } = upload;
 
   // Keyed by campaign and page so the store is browsable and a stray object is
   // traceable, with a uuid so every upload is a new key - which is what lets

@@ -13,11 +13,7 @@
 // exist. See SETUP.md — the bucket must exist before the deploy that binds it.
 
 import { json, requireCampaign, requireMember } from '../../../../_lib/auth.js';
-
-const MAX_BYTES = 5 * 1024 * 1024;
-const TYPES = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
-};
+import { readImageUpload } from '../../../../../_lib/http.js';
 
 export async function onRequestGet({ request, env, params }) {
   const guard = await requireMember(request, env, params.id);
@@ -58,20 +54,9 @@ export async function onRequestPost({ request, env, params }) {
   const npc = await found(env, params);
   if (!npc) return json({ error: 'NPC not found' }, 404);
 
-  const contentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
-  const ext = TYPES[contentType];
-  // An allowlist, not a blocklist: the type decides what is stored AND what is
-  // sent back later, so anything not on this list is something the GET would be
-  // handing a browser without knowing what it is.
-  if (!ext) {
-    return json({ error: `Unsupported image type. Send one of: ${Object.keys(TYPES).join(', ')}` }, 415);
-  }
-
-  const bytes = await request.arrayBuffer();
-  if (!bytes.byteLength) return json({ error: 'Empty upload' }, 400);
-  if (bytes.byteLength > MAX_BYTES) {
-    return json({ error: `Portrait must be under ${MAX_BYTES / 1024 / 1024}MB` }, 413);
-  }
+  const upload = await readImageUpload(request, 'Portrait');
+  if (upload.error) return json({ error: upload.error }, upload.status);
+  const { bytes, contentType, ext } = upload;
 
   // Keyed by campaign and NPC so the store is browsable and a stray object is
   // traceable; the uuid makes every upload a new key, which is what lets the
