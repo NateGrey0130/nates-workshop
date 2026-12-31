@@ -628,9 +628,10 @@ check('and nothing still calls its path',
     && wl.includes('cleanText(set[f])'));
 
   // D1 binds one parameter per field, one for the email, and one per id in the
-  // chunk, against a documented ceiling of 100. This is the arithmetic that
-  // stops a sixth and a seventh field being added without anyone noticing the
-  // chunk size has to come down with them.
+  // chunk, against a documented ceiling of 100. At 90 ids a chunk nine fields
+  // still fit and a tenth does not, so this is the arithmetic that stops a
+  // tenth being added without anyone noticing the chunk size has to come down
+  // with it. A sixth fails sooner, on the field list above and the README below.
   const chunk = Number((wl.match(/i \+= (\d+)/) || [])[1]);
   const worst = enumerated.length + text.length + 1 + chunk;
   check('setting every settable field at once still fits D1’s 100 bound parameters',
