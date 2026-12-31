@@ -15,6 +15,7 @@
 // because the text is TSR's and the endpoint is the only way to read it.
 
 import { getUserEmail } from '../_lib/access.js';
+import { json as sharedJson } from '../_lib/http.js';
 
 // A registry slug (scripts/msh/books.json) and an entry id as npcs.json writes
 // them: lower-case words joined by hyphens, a cross-reference ending -p<page>.
@@ -31,12 +32,7 @@ export const ENTRY = /^[a-z0-9]+(?:-[a-z0-9]+){0,12}$/;
 // Important People follow Talents on every card that prints them.
 export const PART_ORDER = ['powers-intro', 'power', 'equipment', 'talents', 'important-people', 'contacts', 'background', 'notes', 'special', 'running', 'prose', 'member', 'appearance'];
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=3600' },
-  });
-}
+const json = (body, status = 200) => sharedJson(body, status, { 'Cache-Control': 'private, max-age=3600' });
 
 function orderRows(rows) {
   const n = (k) => Number(k.split(':')[3] || 0);
