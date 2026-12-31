@@ -9092,7 +9092,7 @@ section('The checks modules declare the sections they run');
   // the length the last move reached, rounded up to the next hundred, and it
   // only ever goes down. A new database check belongs in a
   // checks/regression-<subject>.mjs, not in the entry file.
-  const REGRESSION_CEILING = 4000;
+  const REGRESSION_CEILING = 700;
   const regressionLines = readFileSync(join(appDir, 'test', 'regression.mjs'), 'utf8').split('\n').length - 1;
   check(`regression.mjs has at most ${REGRESSION_CEILING} lines`,
     regressionLines <= REGRESSION_CEILING, `${regressionLines} lines`);
