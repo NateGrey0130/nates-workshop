@@ -10,8 +10,11 @@
 // touched the other: it needed four bindings from it, all of them harness.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash, createHmac } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { batchStatements, trailingSelects, collapseWhitespace, statements, stripComments } from '../../../../scripts/sql-statements.mjs';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 import { globalWranglerJs, groupDatabases, localD1Args, runWrangler } from '../../../../scripts/d1-query-lib.mjs';
@@ -25,32 +28,68 @@ import { globalWranglerJs, groupDatabases, localD1Args, runWrangler } from '../.
 // only for the person who typed that name, and it reads as their typo. The
 // flagless run catches both directions in every module first (smoke.mjs,
 // 'The checks modules declare the sections they run', since 2026-09-17).
-const SECTIONS = ['D1 schema (local, shared DB)', 'schema.sql self-sufficiency',
+const SECTIONS = ['D1 schema (scratch DB)', 'schema.sql self-sufficiency',
   'Data script conventions', 'SQL statement splitting', 'Documentation claims',
   'Skills stay true', 'Agents stay true', 'Rules stay true', 'Book surveys', 'Migration state',
   'What Pages will compile'];
 
+// Where wrangler keeps the local copy of one D1, under a --persist-to
+// directory. The file name is miniflare's id for a Durable Object of that name,
+// worked out from the database_id in wrangler.jsonc. That is wrangler's own
+// business, so 'D1 schema (scratch DB)' holds this against a database wrangler
+// has just made: the day the naming moves, that check says so.
+function localD1File(persistTo, binding) {
+  const config = readFileSync(join(repoRoot, 'wrangler.jsonc'), 'utf8');
+  // The first match is production's; the preview environment's comes later.
+  const id = config.match(new RegExp(`"binding":\\s*"${binding}",[^}]*?"database_id":\\s*"([^"]+)"`))?.[1] ?? '';
+  const key = createHash('sha256').update('miniflare-D1DatabaseObject').digest();
+  const hmac = (what) => createHmac('sha256', key).update(what).digest().subarray(0, 16);
+  const name = hmac(id);
+  return join(persistTo, 'v3', 'd1', 'miniflare-D1DatabaseObject',
+    Buffer.concat([name, hmac(name)]).toString('hex') + '.sqlite');
+}
+
+// The migrations the developer's local database has recorded, or null when
+// there is no such database: CI, a fresh worktree, or a file nothing has
+// created a table in.
+//
+// OPENED READ-ONLY, and not through wrangler: `wrangler d1 execute` creates the
+// database it does not find, writes to the one it does, and costs a spawn.
+function localMigrations() {
+  const file = localD1File(localD1Args('--local')[1] ?? join(repoRoot, '.wrangler', 'state'), 'DB');
+  if (!existsSync(file)) return null;
+  let db;
+  try {
+    db = new DatabaseSync(file, { readOnly: true });
+    db.exec('PRAGMA busy_timeout = 30000');
+    const tables = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT GLOB '_cf_*' AND name NOT GLOB 'sqlite_*'").get().n;
+    if (tables === 0) return null;
+    return { file, names: db.prepare('SELECT filename FROM schema_migrations ORDER BY filename').all().map((r) => r.filename) };
+  } catch (err) {
+    return { file, names: null, error: String(err.message) };
+  } finally { db?.close(); }
+}
+
 export function run() {
 if (!SECTIONS.some(wantSection)) return;
 // ---------- 2. D1 schema ----------
-// Runs against the shared workshop database (binding DB in the root
-// wrangler.jsonc), so this executes from the repo root, not the app dir.
-section('D1 schema (local, shared DB)');
+// Runs against a database of its own, built from nothing in a temp directory
+// and deleted at the end of the section, the way regression.mjs does it. Until
+// 2026-12-31 this applied the schema to the developer's local database, so a
+// test run changed what the next --local query there read. Every d1 execute
+// call below names the scratch directory; checks/smoke-scratch-db.mjs reads
+// this file to hold it to that. wrangler.jsonc is the root's, so each one
+// executes from the repo root, not the app dir.
+section('D1 schema (scratch DB)');
 
 function wrangler(args) {
   // maxBuffer: a result set here can be large - the schema and citation
   // queries pull whole markdown columns back as JSON, which overruns
   // spawnSync's 1 MB default and truncates the output mid-parse.
   //
-  // localD1Args: every call here is --local against the shared dev database,
-  // which wrangler keeps under the cwd's .wrangler/state. A git worktree has
-  // an empty one, and this whole section failed there until WORKSHOP_LOCAL_D1
-  // could point it at the main checkout's (`fresh-worktree-fails-two-checks`).
-  //
   // runWrangler: the global wrangler.js under node when there is one, which is
   // what `npx wrangler` ends up running anyway, about 3.3 s later on each spawn.
-  const persist = args.includes('--local') ? localD1Args('--local') : [];
-  return runWrangler([...args, ...persist], { timeout: 120000 });
+  return runWrangler(args, { timeout: 120000 });
 }
 
 // ── how long wrangler takes to START, before it does anything ──────────────
@@ -126,23 +165,27 @@ if (process.env.CI === 'true' || process.env.GITHUB_ACTIONS) {
     + 'cleanly and then fails the NEXT check, not this one.');
 }
 
-const apply = wrangler(['d1', 'execute', 'DB', '--local', '--file', 'db/schema.sql']);
+const scratch = mkdtempSync(join(tmpdir(), 'cc-smoke-'));
+let migQuery;
+try {
+const apply = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', scratch, '--file', 'db/schema.sql']);
 check('schema applies cleanly', apply.status === 0, (apply.stderr || apply.stdout || '').slice(-500));
+check('and wrangler keeps it in the file Migration state looks for', existsSync(localD1File(scratch, 'DB')),
+  'localD1File() no longer names the file wrangler makes, so Migration state cannot find the local database');
 
 // SQL goes through a temp file — a quoted --command string doesn't survive the Windows shell.
 const readDb = (stmts) => {
-  const file = join(appDir, 'test', '.smoke-check.sql');
+  const file = join(scratch, 'smoke-check.sql');
   writeFileSync(file, stmts.join('\n') + '\n');
-  const r = wrangler(['d1', 'execute', 'DB', '--local', '--json', '--file', file]);
-  rmSync(file, { force: true });
-  return r;
+  return wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', scratch, '--json', '--file', file]);
 };
 const checkSql = "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('campaigns','characters','journal_entries','level_history','gear','character_items')) AS cc_tables, (SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('imported_classes','skills','spells','psionic_powers')) AS catalog_tables, (SELECT count(*) FROM sqlite_master WHERE type='table' AND name='catalog_redirects') AS redirect_table, (SELECT count(*) FROM sqlite_master WHERE type='table' AND name='character_drafts') AS draft_table, (SELECT count(*) FROM pragma_table_info('spells') WHERE name='system') AS spells_system, (SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('import_sessions','import_staged')) AS stale_import_tables, (SELECT count(*) FROM sqlite_master WHERE type='table' AND name='items') AS stale_items_table, (SELECT sql FROM sqlite_master WHERE name='character_items') AS ci_ddl;";
 const migSql = 'SELECT filename FROM schema_migrations ORDER BY filename;';
 
 // BOTH READ-ONLY QUERIES AGAINST DB, IN ONE SPAWN (since 2026-10-12). This one
 // and 'Migration state' far below each used to start their own wrangler, at
-// about 1.7 s apiece, to read the same database. A --file with two statements
+// about 1.7 s apiece, to read the same database. 'Migration state' reads this
+// answer only where there is no local database. A --file with two statements
 // comes back as two result blocks in order, and each is handed on in the shape
 // its own spawn returned, so nothing below reads differently.
 //
@@ -164,7 +207,7 @@ let blocks = null;
 try { blocks = JSON.parse(both.stdout); } catch { /* falls back below */ }
 const together = both.status === 0 && Array.isArray(blocks) && blocks.length === 2;
 const query = together ? { stdout: JSON.stringify([blocks[0]]) } : readDb([checkSql]);
-const migQuery = together ? { stdout: JSON.stringify([blocks[1]]) } : readDb([migSql]);
+migQuery = together ? { stdout: JSON.stringify([blocks[1]]) } : readDb([migSql]);
 let row = null;
 try { row = JSON.parse(query.stdout)[0].results[0]; } catch { /* fall through to checks */ }
 check('all 6 character-creator tables exist', row?.cc_tables === 6, query.stdout?.slice(-300));
@@ -172,15 +215,12 @@ check('all 6 character-creator tables exist', row?.cc_tables === 6, query.stdout
 // survived the character creator's schema. Since 2026-09-25 it lives in the
 // tools group's own database (groups.json), so the same question is asked
 // there: the tools schema applies to DB_TOOLS, and media_items is in it.
-// Deliberately not "absent from DB": a local database that predates the move
-// still holds the original, and --local accumulates rather than mirrors.
-const toolsApply = wrangler(['d1', 'execute', 'DB_TOOLS', '--local', '--file', 'db/schema-tools.sql']);
+const toolsApply = wrangler(['d1', 'execute', 'DB_TOOLS', '--local', '--persist-to', scratch, '--file', 'db/schema-tools.sql']);
 check('the tools schema applies to its own database', toolsApply.status === 0,
   (toolsApply.stderr || toolsApply.stdout || '').slice(-500));
-const toolsSql = join(appDir, 'test', '.smoke-tools.sql');
+const toolsSql = join(scratch, 'smoke-tools.sql');
 writeFileSync(toolsSql, "SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name = 'media_items';\n");
-const toolsQuery = wrangler(['d1', 'execute', 'DB_TOOLS', '--local', '--json', '--file', toolsSql]);
-rmSync(toolsSql, { force: true });
+const toolsQuery = wrangler(['d1', 'execute', 'DB_TOOLS', '--local', '--persist-to', scratch, '--json', '--file', toolsSql]);
 let toolsRow = null;
 try { toolsRow = JSON.parse(toolsQuery.stdout)[0].results[0]; } catch { /* checked below */ }
 check('and media_items is in it', toolsRow?.n === 1, toolsQuery.stdout?.slice(-300));
@@ -199,7 +239,7 @@ check('the retired importer\'s staging tables are gone',
 // The rename must leave nothing behind. A surviving `items` alongside `gear`
 // means schema.sql created an empty gear table on an un-migrated database.
 check('no stale `items` table remains', row?.stale_items_table === 0,
-  'both items and gear exist — run db/migrations/004-items-to-gear.sql');
+  'both items and gear exist — db/schema.sql creates the old table again');
 
 // SQLite rewrites REFERENCES in dependent tables on rename, but only with
 // legacy_alter_table off. Assert it rather than trusting the default.
@@ -210,12 +250,18 @@ check('character_items foreign key follows the rename',
   'character_items still references items — the foreign key did not follow');
 
 // Re-applying must be a no-op (every statement is IF NOT EXISTS).
-const reapply = wrangler(['d1', 'execute', 'DB', '--local', '--file', 'db/schema.sql']);
+const reapply = wrangler(['d1', 'execute', 'DB', '--local', '--persist-to', scratch, '--file', 'db/schema.sql']);
 check('schema is idempotent (re-apply is clean)', reapply.status === 0, (reapply.stderr || '').slice(-300));
+} finally {
+  // Retries: on Windows workerd can hold a file here for a moment after exit.
+  try { rmSync(scratch, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 }); }
+  catch { /* the check below reports it */ }
+}
+check('the scratch database is deleted afterwards', !existsSync(scratch), scratch);
 
 // ---------- 3. schema.sql is self-sufficient ----------
 // A database built from db/schema.sql ALONE must already be current. Section 4
-// cannot show that: it queries the shared local database, which has had the
+// cannot show that: it reads the developer's local database, which has had the
 // migrations applied to it by hand, so it reports "current" no matter what
 // schema.sql says. That gap shipped — 020 and 021 added `isp_note`/`ppe_note`
 // and neither the column nor its guarded seed line was ever mirrored here, so
@@ -1040,6 +1086,12 @@ section('Book surveys');
 // Every file in db/migrations/ should have a schema_migrations row. A missing
 // one means this database never had that migration applied — the question that
 // used to be answered by guessing at pragma_table_info output.
+//
+// WHICH DATABASE: the developer's local one, read and never written, because
+// what has been done to IT is the question. Where there is none (CI, a fresh
+// worktree) the scratch database of 'D1 schema (scratch DB)' answers instead,
+// which asks only that schema.sql records every migration. The label of the
+// first query below says which it was.
 section('Migration state');
 
 const onDisk = readdirSync(join(repoRoot, 'db', 'migrations'))
@@ -1047,17 +1099,24 @@ const onDisk = readdirSync(join(repoRoot, 'db', 'migrations'))
   .sort();
 check('migration files found on disk', onDisk.length > 0, 'db/migrations/ is empty');
 
-// migQuery was read in 'D1 schema (local, shared DB)' above, in the same spawn
-// as that section's own query. This module runs whole whenever any one of its
+// migQuery was read in 'D1 schema (scratch DB)' above, in the same spawn as
+// that section's own query. This module runs whole whenever any one of its
 // sections is asked for, so a `--section "Migration state"` run has it too.
-let recorded = null;
-try { recorded = JSON.parse(migQuery.stdout)[0].results.map((r) => r.filename); } catch { /* checked below */ }
-check('schema_migrations is queryable', Array.isArray(recorded), migQuery.stdout?.slice(-300));
+const local = localMigrations();
+let recorded = local?.names ?? null;
+if (!local) {
+  try { recorded = JSON.parse(migQuery.stdout)[0].results.map((r) => r.filename); } catch { /* checked below */ }
+}
+const readFrom = local ? 'the local database' : 'the scratch database, there being no local one';
+check(`schema_migrations is queryable (${readFrom})`, Array.isArray(recorded),
+  local ? `${local.file}: ${local.error}` : migQuery.stdout?.slice(-300));
 
 if (Array.isArray(recorded)) {
   const missing = onDisk.filter((f) => !recorded.includes(f));
   check('every migration on disk is recorded as applied', missing.length === 0,
-    'not recorded: ' + missing.join(', ') + ' — apply it, or re-run db/schema.sql if the schema is already current');
+    `not recorded in ${readFrom}: ` + missing.join(', ') + (local
+      ? ' — apply it with scripts/d1-apply.mjs --local, or re-run db/schema.sql there if the schema is already current'
+      : ' — db/schema.sql has no seed line that records it'));
 
   // A row with no matching file means a migration was renamed or deleted after
   // being applied somewhere, which breaks the convention that they are immutable.

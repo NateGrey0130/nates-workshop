@@ -1,11 +1,10 @@
 // Smoke test: (1) the RCC/OCC markdown files parse correctly, (2) the D1 schema
-// migrates cleanly into a local D1 instance, (3) db/schema.sql alone is enough
-// to build a current database, and (4) every migration on disk is recorded as
-// applied to that database.
-//
-// (3) and (4) look alike and are not: (4) asks what the local database has had
-// done to it, (3) asks what a brand-new environment would get. Only (3) sees a
-// migration whose column never made it back into schema.sql.
+// applies cleanly to a scratch database, (3) db/schema.sql alone builds a
+// current one (read as text), and (4) every migration on disk is recorded as
+// applied to the developer's local D1, which is read and never written. With
+// no local D1 (CI, a fresh worktree) (4) reads the scratch one and says so.
+// (3) and (4) differ: (4) asks what the local database has had done to it, (3)
+// what a new environment gets. Only (3) sees a column schema.sql never got.
 // Run from anywhere:  node apps/character-creator/test/smoke.mjs
 //
 // Between edits: `--section <name>` runs only the sections whose names contain
@@ -126,6 +125,7 @@ import { run as planTickChecks } from './checks/plan-tick-verdict.mjs';
 import { run as opsDisplayChecks } from './checks/ops-display.mjs';
 import { run as prLandedChecks } from './checks/pr-landed-verdict.mjs';
 import { run as harnessSkipChecks } from './checks/harness-skips.mjs';
+import { run as smokeScratchDbChecks } from './checks/smoke-scratch-db.mjs';
 import { run as sourcebookChecks } from './checks/sourcebooks-list.mjs';
 import { run as catalogEditorChecks } from './checks/catalog-editor.mjs';
 import { run as catalogDuplicateChecks } from './checks/catalog-duplicates.mjs';
@@ -490,10 +490,10 @@ planTickChecks();
 await opsDisplayChecks();
 prLandedChecks();
 harnessSkipChecks();
+smokeScratchDbChecks();
 sourcebookChecks();
 
-// The environment half lives in its own file; it runs last because it is the
-// slow one - it shells out to wrangler.
+// The environment half runs last: it is slow, because it shells out to wrangler.
 environmentChecks();
 catalogDataChecks();
 
