@@ -89,7 +89,12 @@ import { run as environmentChecks } from './checks/environment.mjs';
 import { run as catalogDataChecks } from './checks/catalog-data.mjs';
 import { run as documentedCountsChecks } from './checks/documented-counts.mjs';
 import { run as bookRegistryChecks } from './checks/book-registry.mjs';
-import { run as renderedUiChecks } from './checks/rendered-ui.mjs';
+import { run as renderedSheetSaveChecks } from './checks/rendered-sheet-saves.mjs';
+import { run as renderedSheetItemChecks } from './checks/rendered-sheet-items.mjs';
+import { run as renderedPoolWriteChecks } from './checks/rendered-pool-writes.mjs';
+import { run as renderedCodexChecks } from './checks/rendered-codex.mjs';
+import { run as renderedSharedViewChecks } from './checks/rendered-shared-views.mjs';
+import { run as renderedDialogChecks } from './checks/rendered-dialogs.mjs';
 import { run as renderedSheetNumberChecks } from './checks/rendered-sheet-numbers.mjs';
 import { run as renderedSheetPoolChecks } from './checks/rendered-sheet-pools.mjs';
 import { run as renderedSheetLayoutChecks } from './checks/rendered-sheet-layout.mjs';
@@ -263,7 +268,12 @@ await renderedGmPageChecks();
 await renderedPrintChecks();
 await renderedPlayModeChecks();
 await renderedPaletteChecks();
-await renderedUiChecks();
+await renderedSheetSaveChecks();
+await renderedSheetItemChecks();
+await renderedPoolWriteChecks();
+await renderedCodexChecks();
+await renderedSharedViewChecks();
+await renderedDialogChecks();
 
 await offlineQueueChecks();
 
@@ -457,7 +467,7 @@ section('The checks modules declare the sections they run');
     smokeLines <= SMOKE_CEILING, `${smokeLines} lines`);
 
   // And the markup checks. A new one belongs in a checks/rendered-<area>.mjs.
-  const RENDERED_CEILING = 4000;
+  const RENDERED_CEILING = 200;
   const renderedLines = readFileSync(join(checksDir, 'rendered-ui.mjs'), 'utf8').split('\n').length - 1;
   check(`rendered-ui.mjs has at most ${RENDERED_CEILING} lines`,
     renderedLines <= RENDERED_CEILING, `${renderedLines} lines`);
