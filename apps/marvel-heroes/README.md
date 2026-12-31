@@ -176,7 +176,8 @@ Citations are to the page number printed on the page.
   `styles.css`. What it does take from `shared/` is the self-hosted font
   files, the icons and these scripts: every page loads
   `shared/js/client-errors.js`, the pages that draw a sheet or a card load
-  `shared/js/ui.js`, and the Campaigns page, the GM page and present mode load
+  `shared/js/ui.js`, the pages that call the API load
+  `shared/js/fetch-json.js`, and the Campaigns page, the GM page and present mode load
   the campaign views in `shared/js/campaign/` (below).
 - **Not in the RPG suite.** It loads no `shared/js/appnav.js` and carries no
   `data-appnav`.
@@ -504,7 +505,7 @@ by roll, and they decide nothing here.
 | `js/initiative.js` | R25 as a pure function: a round's d100s, the order, and which tie-breaker - Talent, Agility or re-roll - placed each row; which Talents count is derived from `talents.json` |
 | `js/npc.js` | the NPC roller: the generator run with a GM's body type, origin, exact number of Powers (rolled until one has it, extras bought as UPB p.14 allows, refused rather than padded) and highest rank, ending in a hero-shaped snapshot |
 | `js/npc-book.js` | a Notable NPC as a campaign NPC: one version and stat block of `data/npcs.json` to a hero-shaped snapshot with `mode: 'book'` - the printed numbers placed on the ladder by their range, each misprint the book's arithmetic exposes corrected, forms as forms and tiers as a choice; and the list of choices the GM picks from |
-| `js/api.js` | the fetch wrapper the Campaign and GM pages share; answers the server's own refusal rather than throwing |
+| `js/api.js` | the request the Campaign and GM pages, the room view and the saved heroes share, over `shared/js/fetch-json.js`: it answers the parsed body and throws on a failure, and `errorOf(err)` is the sentence a page shows, the server's own refusal first |
 | `js/transfer.js` | the Transfer to player dialog the My heroes tab and the GM page share; its picker is filled only from the candidates endpoint |
 | `js/campaign-ui.js`, `js/undo.js` | the ui adapter the shared campaign views take - `esc` (`js/sheet.js`'s, over the shared `escHtml`), the shared `escJs` that carries O'Brien through an inline handler (both from `shared/js/ui.js`, which every page that draws with them loads first), a yes/no question, the page's status line - and "Removed. Undo" in place of "Are you sure?", with the Palladium pages' contract |
 | `gm/present.html`, `gm/present.js` | present mode: one of the GM's pictures on black, for the screen turned to the table. The behaviour is `shared/js/campaign/present.js`; this is the skeleton of ids it fills, and where Escape goes. Showing is not revealing |
@@ -540,7 +541,7 @@ by roll, and they decide nothing here.
 | `/functions/api/marvel-heroes/transfer.js`, `_lib/transfer.js` | GET who a character can go to (the Access allowlist's mirror, minus the caller; empty when unset); POST move one of your own heroes to one of them, notes cleared, campaign links kept |
 | `/functions/api/marvel-heroes/campaigns.js`, `campaigns/[id].js`, `_lib/campaigns.js` | list and create campaigns; read, edit (GM) and delete (GM) one; who may do what, and the checks every write goes through |
 | `/functions/api/marvel-heroes/campaigns/[id]/heroes.js` | link one of your own heroes to an open campaign, or take one out (its owner or the GM) |
-| `/functions/api/marvel-heroes/campaigns/[id]/heroes/[heroId].js` | GET a linked hero's sheet (its GM or owner); PATCH `{ field: delta }` for the four play numbers, GM only, written with its `msh_hero_events` row in one batch |
+| `/functions/api/marvel-heroes/campaigns/[id]/heroes/[heroId].js` | PATCH `{ field: delta }` for the four play numbers, GM only, written with its `msh_hero_events` row in one batch |
 | `/functions/api/marvel-heroes/campaigns/[id]/events.js` | the GM's last 50 changes, and `{ undo: id }`, which writes the reverse as a new event |
 | `/functions/api/marvel-heroes/campaigns/[id]/npcs/generate.js` | POST, GM only: roll an NPC on the server with `js/npc.js`, reading the data files through `env.ASSETS`; writes a hidden `msh_npc_sheets` row, and an `msh_npcs` dossier when asked |
 | `/functions/api/marvel-heroes/campaigns/[id]/npcs/from-book.js` | POST, GM only: add a Notable NPC with `js/npc-book.js`, on the same terms as the roller - a hidden sheet, a dossier when asked, a 400 that says which version or block to choose |

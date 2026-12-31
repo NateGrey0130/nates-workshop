@@ -438,7 +438,11 @@ section('A refusal rolls back and does not queue');
 section('A dropped Damage queues as ONE entry carrying BOTH pools');
 {
   mode = 'drop';
+  // Without this, a press that never reached the transport would pass below.
+  const droppedBefore = dropped;
   await run('await quickDamage();');
+  check('the press sent a request, and it was dropped', dropped > droppedBefore,
+    `${dropped - droppedBefore} requests dropped`);
   const after = evalIn('({hp: C.data.hp_current, sdc: C.data.sdc_current})');
   check('the hit stands on screen', after.hp === 15 && after.sdc === 0, JSON.stringify(after));
   const q = await fakeQueue.all(CHAR);

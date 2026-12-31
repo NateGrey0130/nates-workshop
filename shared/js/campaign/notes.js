@@ -68,7 +68,7 @@
   }
 
   function entryCard(e) {
-    if (S.editing && S.editing.id === e.id) return editCard(e);
+    if (S.editing && S.editing.id === e.id) return editCard();
     return `<div class="mc-inset mc-note">
     <div class="mc-row mc-spread">
       <b>${esc(e.title || '(untitled)')}</b>
@@ -86,7 +86,7 @@
   // A note in place of its card, for fixing a typo or adding what was
   // forgotten. The route has taken PATCH all along (the author their own, the
   // G.M. any, and it refuses the rest); the page only ever offered delete.
-  function editCard(e) {
+  function editCard() {
     const d = S.editing;
     return `<div class="mc-inset mc-note">
     <input type="text" class="mc-input" aria-label="Title" placeholder="Title (optional)" value="${esc(d.title)}"

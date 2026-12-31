@@ -287,7 +287,6 @@ function renderPaginationButtons(totalPages) {
   const container = document.getElementById('paginationPages');
   if (totalPages <= 1) { container.innerHTML = ''; return; }
 
-  const pages = [];
   // Always show first, last, current, and neighbors
   const show = new Set();
   show.add(1);
@@ -2129,19 +2128,21 @@ function setSaveStatus(status) {
   document.getElementById('syncDot').className = 'sync-dot ' + status;
 }
 
+// Every request goes through the shared helper, /shared/js/fetch-json.js, whose
+// header is the contract: a read gives up after 30 seconds and is tried once
+// more if its connection failed, a write is neither timed out nor repeated, a
+// page where data was expected throws, and a refusal throws with its `status`.
+//
+// The helper answers `{}` for a JSON body it cannot parse. No MediaVault read
+// answers an empty object, so on a read that means the answer was cut short. It
+// throws here, or `library = data.items` would lose the library on screen.
 async function apiFetch(url, opts) {
-  const res = await fetch(url, opts);
-  // A PAGE WHERE DATA WAS EXPECTED. Pages answers an unrouted path with the
-  // site's index.html and a 200, and an expired Access session can answer with
-  // its sign-in page. Either one used to come back as null, which apiWrite read
-  // as a save that worked. The character creator's js/api.js has the same guard.
-  if (res.ok && res.status !== 204 && !/json/i.test(res.headers.get('content-type') || '')) {
-    throw new Error('The server sent a page instead of data. You may need to sign in again: reload the page.');
+  const data = await fetchJson(url, opts);
+  const isRead = !(opts && opts.method);
+  if (isRead && !Object.keys(data || {}).length) {
+    throw new Error('The answer from the server was cut short. Please try again.');
   }
-  let body = null;
-  try { body = await res.json(); } catch {}
-  if (!res.ok) throw new Error((body && body.error) || `API error ${res.status}`);
-  return body;
+  return data;
 }
 
 // Wraps a write: drives the status dot, and on failure alerts loudly and
@@ -2152,13 +2153,13 @@ async function apiFetch(url, opts) {
 // server's own row count against the number it asked about. It used to return
 // a bare `true` and the count was discarded at every call site.
 //
-// `body == null ? true` is the compatibility hinge and is not decoration:
-// every existing call site tests `if (!ok) return`, so a 204, or a JSON answer
-// with nothing in it, would otherwise read as a failure and abort a write that
-// had in fact succeeded. No MediaVault route answers either way today. A 200
-// that is NOT JSON never gets this far: apiFetch throws on it, so it is a
-// failed save. While a session is expired the re-fetch below throws as well,
-// and the dot stays red until the page is reloaded.
+// Every call site tests `if (!ok) return`, so a write that worked must never
+// come back falsy. The shared helper answers `{}`, never null, for an empty
+// body such as a 204, and that is already truthy. `body == null ? true` is left
+// for the one answer it passes on as null, a body that is the JSON word
+// `null`. No MediaVault route answers either way today. A 200 that is NOT JSON
+// never gets this far: apiFetch throws on it, so it is a failed save. While a session is
+// expired the re-fetch below throws as well, and the dot stays red until the page is reloaded.
 async function apiWrite(fn) {
   setSaveStatus('syncing');
   try {
@@ -2396,10 +2397,7 @@ async function initApp() {
 }
 
 // ─── VIEW SWITCHING ───
-let currentMainView = 'library';
-
 function switchView(view) {
-  currentMainView = view;
   const isLibrary = view === 'library';
 
   // Leaving the library ends select mode. The bulk bar is fixed-position, so it

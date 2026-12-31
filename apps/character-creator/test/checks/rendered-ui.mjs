@@ -17,6 +17,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { appDir, repoRoot, check, section, wantSection, appPath } from '../harness.mjs';
+import { ownerOf } from '../../../../scripts/groups.mjs';
 import { fixedFormulaValue } from '../../js/dice.js';
 import { parseClassMarkdown, needsOccupation, occAllowedForRace } from '../../js/parser.js';
 import { GAME_SYSTEMS, classSlotLabel, classSlotNote } from '../../js/class-keys.js';
@@ -169,6 +170,7 @@ const SECTIONS = [
   'One header for five apps',
   'Present mode shows without revealing',
   'The campaign views are shared, and style nothing',
+  'api() is a binder over the shared fetch helper',
   'Statted NPCs: one panel, two pages',
   'A creature pick reaches the games this one also sees',
   'Transfer to player: one dialog, for a G.M. on their own character',
@@ -6289,12 +6291,49 @@ export async function run() {
     }
     // The views' request helper answers a failure the way this app's api()
     // does, so a caller reading err.status or err.detail (a 409's code, a
-    // 422's violations) behaves the same whichever one it was handed.
+    // 422's violations) behaves the same whichever one it was handed. api()
+    // gets its failures from fetchJson, whose own section in
+    // server-plumbing.mjs proves the shape; core.js still builds its own.
     const appApi = readFileSync(join(appDir, 'js', 'api.js'), 'utf8');
     const failure = [/const err = new Error\(data\.error \|\| \('API ' \+ res\.status\)\);/,
       /err\.status = res\.status;/, /err\.detail = data;/];
     check('and its requests fail the way api() does',
-      failure.every((re) => re.test(code['core.js']) && re.test(appApi)));
+      /\bfetchJson\('\/api\/character-creator\/' \+ path, opts\)/.test(appApi)
+        && failure.every((re) => re.test(code['core.js'])));
+  }
+
+  // ---------- api() is a binder over the shared fetch helper ----------
+  // js/api.js adds this app's base path to fetchJson (shared/js/fetch-json.js)
+  // and keeps no request code of its own. So a page that loads api.js without
+  // the helper before it throws on its first request, and nothing sooner. The
+  // pages are read from disk: one added tomorrow is held to it too.
+  section('api() is a binder over the shared fetch helper');
+  {
+    const apiCode = readFileSync(join(appDir, 'js', 'api.js'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    check('js/api.js makes no fetch( call of its own', !/\bfetch\(/.test(apiCode),
+      `${(apiCode.match(/\bfetch\(/g) || []).length} found`);
+
+    const { groups } = JSON.parse(readFileSync(join(repoRoot, 'groups.json'), 'utf8'));
+    const pages = readdirSync(join(repoRoot, 'apps'), { recursive: true })
+      .map((f) => 'apps/' + String(f).replaceAll('\\', '/'))
+      .filter((f) => f.endsWith('.html') && ownerOf(f, groups) === 'palladium')
+      .map((f) => {
+        const html = readFileSync(join(repoRoot, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+        // Resolved the way the browser does: the wizard names api.js relatively.
+        const srcs = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)]
+          .map((m) => new URL(m[1], 'http://x/' + f).pathname);
+        return { f, api: srcs.indexOf('/apps/character-creator/js/api.js'),
+          helper: srcs.indexOf('/shared/js/fetch-json.js') };
+      })
+      .filter((p) => p.api >= 0);
+    // The sheet is a page that must be in the list, so an empty read cannot pass.
+    check('the pages that load js/api.js are found', pages.some((p) => p.f === 'apps/character-sheet/index.html'),
+      pages.map((p) => p.f).join(', '));
+    for (const p of pages) {
+      check(`${p.f} loads the fetch helper before js/api.js`, p.helper >= 0 && p.helper < p.api,
+        p.helper < 0 ? 'no fetch-json.js tag' : 'the tag comes after api.js');
+    }
   }
 
   // ---------- Statted NPCs: one panel, two pages ----------

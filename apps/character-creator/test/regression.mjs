@@ -17,7 +17,7 @@
 // is a separate command rather than another section of the smoke test.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync, existsSync,
+import { readFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync,
   openSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -2080,7 +2080,7 @@ DELETE FROM claude_usage WHERE email = '${gm}';`, 'utf8');
     JSON.stringify({ status: grown.status, body: grown.body, stage: adult.class_variant, iq: adult.attributes?.IQ, ppe: adult.ppe_max }));
 
   const grants = `/characters/${id}/grants`;
-  const listed = async () => (await api('GET', grants)).body.grants;
+  const listed = async () => (await api('GET', `/characters/${id}`)).body.grants;
   const swims = async () => ((await read()).skills || []).filter((k) => k.name === 'Swimming' && k.type === 'gm').length;
   const noReason = await api('POST', grants, { kind: 'skill', name: 'Swimming' });
   check('a grant with no reason is refused', noReason.status === 400 && /reason is required/.test(noReason.body.error || ''), noReason);
@@ -2410,7 +2410,11 @@ if (itemId) {
 
   const shelved = await api('POST', '/npc-library', { character_id: npcId });
   const entryId = Number(shelved.body.entry?.id) || 0;
-  const sheetOf = async () => (await api('GET', `/npc-library/${entryId}`)).body.entry?.sheet;
+  // Asked of the database: no route returns an entry's whole sheet.
+  const sheetOf = async () => {
+    const [entry] = q(`SELECT sheet FROM npc_library WHERE id = ${entryId}`);
+    return entry ? JSON.parse(entry.sheet) : undefined;
+  };
   const shelfBefore = await sheetOf();
   check('an NPC holding the losing row is kept in the library',
     shelved.status === 201 && (shelfBefore?.items || []).filter((i) => i.gear_slug === LOSE).length === 1,
@@ -2781,11 +2785,15 @@ if (xp.body.proposal) {
     pair.filter((r) => r.status === 200).length === 1 && pair.some((r) => r.status === 409 || r.status === 400),
     JSON.stringify(pair.map((r) => r.status)));
   const history = await api('GET', `/characters/${charId}`);
-  const banked = (await api('GET', `/characters/${charId}/picks`)).body;
+  const bankOf = async () => {
+    const { pending_picks, pending_picks_total } = (await api('GET', `/characters/${charId}`)).body;
+    return { pending_picks, pending_picks_total };
+  };
+  const banked = await bankOf();
   const twice = await api('POST', `/characters/${charId}/level-confirm`, { to_level: target, picks: [] });
   check('a repeat of a level-up already taken is refused', twice.status === 400, twice.status);
   check('and banks nothing more',
-    JSON.stringify((await api('GET', `/characters/${charId}/picks`)).body) === JSON.stringify(banked)
+    Array.isArray(banked.pending_picks) && JSON.stringify(await bankOf()) === JSON.stringify(banked)
       && history.status === 200, 'pending picks moved');
 
   // Two awards at once are both kept: the delta is added in the statement.
@@ -2804,8 +2812,8 @@ if (xp.body.proposal) {
     levelled.body.level_up_ready === false, levelled.body.level_up_ready);
 }
 
-const picks = await api('GET', `/characters/${charId}/picks`);
-check('pending skill picks are listed', picks.status === 200 && Array.isArray(picks.body.pending), picks.body);
+const picks = await api('GET', `/characters/${charId}`);
+check('pending skill picks are listed', picks.status === 200 && Array.isArray(picks.body.pending_picks), picks.body.pending_picks);
 // ── Talent purchases are paid for out of the P.P.E. base (BOOK-INGEST-AUDIT F101) ──
 //
 // Printed 106 lets a Nightbane BUY two Talents at level one and at every level
@@ -2833,7 +2841,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   });
   check('a character whose class may buy Talents is created', nb.status === 201, JSON.stringify(nb.body).slice(0, 300));
   const nbId = nb.body.id;
-  const pendingOf = async () => (await api('GET', `/characters/${nbId}/power-picks`)).body.pending || [];
+  const pendingOf = async () => (await api('GET', `/characters/${nbId}`)).body.pending_powers || [];
   const bought = (rows) => rows.filter((g) => g.kind === 'talent_purchase');
 
   const atCreate = bought(await pendingOf());
@@ -2961,7 +2969,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const made = await make('F116 Levelled', ['F116 Iron Hand']);
   check('a character holding its level-1 pick is created', made.status === 201, JSON.stringify(made.body).slice(0, 300));
   const pid = made.body.id;
-  const pendingOf = async () => (await api('GET', `/characters/${pid}/power-picks`)).body.pending || [];
+  const pendingOf = async () => (await api('GET', `/characters/${pid}`)).body.pending_powers || [];
   check('and nothing is banked at level one', (await pendingOf()).length === 0);
 
   const xp = await api('POST', `/characters/${pid}/xp`, { total: 2500 });
@@ -3013,7 +3021,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   const high = await make('F116 Starts At Two', ['F116 Iron Hand'], 2);
   check('a character created at level two is created', high.status === 201, JSON.stringify(high.body).slice(0, 250));
   const highPending = high.status === 201
-    ? ((await api('GET', `/characters/${high.body.id}/power-picks`)).body.pending || []) : [];
+    ? ((await api('GET', `/characters/${high.body.id}`)).body.pending_powers || []) : [];
   check('and is owed the level-two picks it skipped, banked once',
     JSON.stringify(highPending.map((g) => [g.kind, g.granted_at_level, g.slot, g.count])) === '[["ability",2,0,1],["ability",2,1,1]]',
     JSON.stringify(highPending));
@@ -3064,7 +3072,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   check('and allows the two, which choose alone would have refused', made.status === 201,
     JSON.stringify(made.body).slice(0, 300));
   const pid = made.body.id;
-  const pendingOf = async () => (await api('GET', `/characters/${pid}/power-picks`)).body.pending || [];
+  const pendingOf = async () => (await api('GET', `/characters/${pid}`)).body.pending_powers || [];
   check('nothing is banked at level one', (await pendingOf()).length === 0);
 
   const xp = await api('POST', `/characters/${pid}/xp`, { total: 2500 });
@@ -3325,7 +3333,7 @@ check('pending skill picks are listed', picks.status === 200 && Array.isArray(pi
   // sheet. At level 3 Fixture Ch'uan grants one more from Atemi and Chi Mastery and
   // the class one from Zenjoriki only; Jujitsu grants none.
   const ppId = picked.body?.id;
-  const maPending = async () => (await api('GET', `/characters/${ppId}/power-picks`)).body?.pending || [];
+  const maPending = async () => (await api('GET', `/characters/${ppId}`)).body?.pending_powers || [];
   await api('POST', `/characters/${ppId}/xp`, { total: 10000 });
   const maInDialog = await api('POST', `/characters/${ppId}/level-confirm`, { to_level: 3, pools: {}, picks: [],
     power_picks: [{ kind: 'martial_art_power', name: 'Fixture Jab', granted_at_level: 3, slot: 0 }] });
@@ -4265,9 +4273,9 @@ if (globalThis.__h2hId) {
     // on a second Hand to Hand, which is exactly how a live Juicer came to hold
     // Expert and Commando side by side with both schedules summed. The pick
     // must REPLACE the Expert, and say that it did.
-    const bank = await api('GET', `/characters/${id}/picks`);
-    if ((bank.body.total || 0) > 0) {
-      if (bank.body.total >= 2) {
+    const bank = await api('GET', `/characters/${id}`);
+    if ((bank.body.pending_picks_total || 0) > 0) {
+      if (bank.body.pending_picks_total >= 2) {
         const both = await api('POST', `/characters/${id}/picks`, { picks: [
           { name: 'Hand to Hand: Martial Arts', override: true },
           { name: 'Hand to Hand: Commando', override: true },
@@ -4347,8 +4355,8 @@ if (globalThis.__h2hId) {
     const gain = await api('POST', `/characters/${id}/xp`, { total: 100000 });
     const target = gain.body?.proposal?.to_level ?? null;
     if (target) await api('POST', `/characters/${id}/level-confirm`, { to_level: target, picks: [] });
-    const bank = await api('GET', `/characters/${id}/picks`);
-    const total = bank.body.total || 0;
+    const bank = await api('GET', `/characters/${id}`);
+    const total = bank.body.pending_picks_total || 0;
     if (total >= 2) {
       const barred = await api('POST', `/characters/${id}/picks`, { picks: [{ name: 'Hand to Hand: Commando' }] });
       check('a style the class does not offer is refused', barred.status === 422
@@ -4984,10 +4992,10 @@ check('and none of them with ?mine=1',
   const sheetAs = await stranger('GET', `/characters/${npcId}`);
   check('a stranger reading the NPC\'s sheet gets 404, exactly as for a missing id',
     sheetAs.status === 404 && sheetAs.body.error === missing.body.error, sheetAs);
-  const grantsAs = await stranger('GET', `/characters/${npcId}/grants`);
+  const grantsAs = await stranger('POST', `/characters/${npcId}/grants`, { kind: 'skill', name: 'Swimming', reason: 'probe' });
   check('and every route under it answers the same - its grants',
     grantsAs.status === 404, grantsAs.status);
-  const picksAs = await stranger('GET', `/characters/${npcId}/picks`);
+  const picksAs = await stranger('POST', `/characters/${npcId}/picks`, { picks: [{ name: 'Swimming' }] });
   check('its pending picks', picksAs.status === 404, picksAs.status);
   const eventsAs = await stranger('GET', `/characters/${npcId}/events`);
   check('its play log', eventsAs.status === 404, eventsAs.status);
@@ -5463,6 +5471,7 @@ check('and none of them with ?mine=1',
 // to_library leaves nothing in the campaign.
 {
   const lib = (method, path, body, who = null) => (who ? apiAs(who, method, path, body) : api(method, path, body));
+  const listedEntry = async (id) => (await lib('GET', '/npc-library')).body.entries.find((e) => e.id === id);
   const rolled = await api('POST', `/campaigns/${campaignId}/npcs/generate`, { class_id: cls.id, level: 2, name: 'Library Candidate' });
   const npcId = rolled.body.npcs?.[0]?.id;
   await api('POST', `/characters/${npcId}/items`, { custom_name: 'Lucky Coin', qty: 1 });
@@ -5484,13 +5493,12 @@ check('and none of them with ?mine=1',
   const theirs = await lib('GET', '/npc-library', null, stranger);
   check('nobody else\'s list shows it', !(theirs.body.entries || []).some((e) => e.id === entryId));
   // One at a time and DELETE last: with the owner check removed, a stranger's
-  // DELETE really deleted the entry, and run in parallel it raced the other two.
+  // DELETE really deleted the entry, and run in parallel it raced the other.
   const probes = [];
-  probes.push(await lib('GET', `/npc-library/${entryId}`, null, stranger));
   probes.push(await lib('PATCH', `/npc-library/${entryId}`, { name: 'Mine now' }, stranger));
   probes.push(await lib('DELETE', `/npc-library/${entryId}`, null, stranger));
-  check('and to anyone else it does not exist - read, rename and delete are all 404',
-    probes.every((p) => p.status === 404), probes.map((p) => p.status).join(', '));
+  check('and to anyone else it does not exist - rename and delete are both 404',
+    probes.length === 2 && probes.every((p) => p.status === 404), probes.map((p) => p.status).join(', '));
   const otherCamp = (await apiAs(otherGm, 'POST', '/campaigns', { name: 'Other Table', system: 'rifts' })).body.campaign;
   const stolen = await lib('POST', `/npc-library/${entryId}/pull`, { campaign_id: otherCamp.id }, otherGm);
   check('another G.M. cannot pull it into their own campaign', stolen.status === 404, stolen.status);
@@ -5513,11 +5521,14 @@ check('and none of them with ?mine=1',
   await lib('PATCH', `/npc-library/${entryId}`, { name: 'Renamed In Library' });
   await api('PATCH', `/characters/${copyId}`, { notes: 'changed at the table' });
   const copyAfter = (await api('GET', `/characters/${copyId}`)).body.character;
-  const entryAfter = (await lib('GET', `/npc-library/${entryId}`)).body.entry;
+  const entryAfter = await listedEntry(entryId);
+  // The list carries no sheet, so the entry's own notes are read off a second copy.
+  const again = await lib('POST', `/npc-library/${entryId}/pull`, { campaign_id: campaignId });
+  const againNotes = (await api('GET', `/characters/${again.body.character?.id}`)).body.character?.notes || '';
   check('and the two never touch again: a rename in the library, a note on the copy',
-    copyAfter.name === src.name && entryAfter.name === 'Renamed In Library'
-      && entryAfter.sheet.character.notes !== 'changed at the table',
-    JSON.stringify({ copy: copyAfter.name, entry: entryAfter.name }));
+    copyAfter.name === src.name && copyAfter.notes === 'changed at the table' && entryAfter?.name === 'Renamed In Library'
+      && again.status === 201 && /Pulled from your NPC library/.test(againNotes) && !againNotes.includes('changed at the table'),
+    JSON.stringify({ copy: copyAfter.name, entry: entryAfter?.name, again: again.status, againNotes }));
 
   // The game has to match, unless the G.M. says so.
   const pfCamp = (await api('POST', '/campaigns', { name: 'Library PF Table', system: 'palladium-fantasy' })).body.campaign;
@@ -5548,15 +5559,16 @@ check('and none of them with ?mine=1',
   const longName = await lib('PATCH', `/npc-library/${entryId}`, { name: 'x'.repeat(TEXT_MAX.title + 1) });
   const longNotes = await lib('PATCH', `/npc-library/${entryId}`, { notes: 'x'.repeat(TEXT_MAX.note + 1) });
   const okNotes = await lib('PATCH', `/npc-library/${entryId}`, { notes: 'Met in the Docks.' });
-  const capped = (await lib('GET', `/npc-library/${entryId}`)).body.entry;
+  const capped = await listedEntry(entryId);
   check('a library name or note past its limit is refused with 413, and a normal note is kept',
     longName.status === 413 && longNotes.status === 413 && okNotes.status === 200
       && capped?.name === 'Renamed In Library' && capped?.notes === 'Met in the Docks.',
     JSON.stringify({ name: longName.status, notes: longNotes.status, ok: okNotes.status, back: capped?.name }));
   const gone = await lib('DELETE', `/npc-library/${entryId}`);
-  const after404 = await lib('GET', `/npc-library/${entryId}`);
+  const afterDelete = await lib('GET', '/npc-library');
   check('its owner can delete it, and copies already pulled stay',
-    gone.status === 200 && after404.status === 404 && (await api('GET', `/characters/${copyId}`)).status === 200);
+    gone.status === 200 && afterDelete.status === 200 && !afterDelete.body.entries.some((e) => e.id === entryId)
+      && (await api('GET', `/characters/${copyId}`)).status === 200);
 }
 
 // ── A G.M. transfers a character to a player (_lib/transfer.js) ─────────────
@@ -5677,10 +5689,11 @@ check('and none of them with ?mine=1',
     given.status === 201 && givenRow?.kind === 'pc' && givenRow.player_email === fresh && givenRow.campaign_id === table.id
       && line.test(givenRow.notes || '') && freshMine2.some((c) => c.id === givenId),
     JSON.stringify({ given: given.body, row: givenRow && { kind: givenRow.kind, notes: givenRow.notes } }));
-  const entryGone = await api('GET', `/npc-library/${entryId}`);
+  const libraryNow = await apiAs(gm, 'GET', '/npc-library');
+  const stillListed = (libraryNow.body.entries || []).some((e) => e.id === entryId);
   const twice = await give({ to_email: fresh, campaign_id: table.id });
   check('and the entry is gone from the library - a move, so a second transfer finds nothing',
-    entryGone.status === 404 && twice.status === 404, [entryGone.status, twice.status].join(', '));
+    libraryNow.status === 200 && !stillListed && twice.status === 404, JSON.stringify({ list: libraryNow.status, stillListed, twice: twice.status }));
 }
 
 // ── The City Creator's saved cities (migration 080, cities) ─────────────────
@@ -6469,9 +6482,6 @@ if (runs('data')) {
 console.log('\n' + '[7/7] Checks that only a database can make');
 {
   const readme = readFileSync(join(appDir, 'README.md'), 'utf8');
-
-  const { parseClassMarkdown } = await import(
-    pathToFileURL(join(appDir, 'js', 'parser.js')).href);
 
   const listed = await api('GET', '/classes');
   const classes = (listed.body.classes || []);

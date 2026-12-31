@@ -49,8 +49,9 @@ node apps/filament-forge/test/smoke.mjs
 
 The shared framework rules apply: the app is registered in
 `apps/manifest.json`, loads `/shared/styles.css` then its own, and uses
-`/shared/js/ui.js` (modals, copy feedback) and `/shared/js/api.js`
-(`claudeRequest`).
+`/shared/js/ui.js` (modals, copy feedback), `/shared/js/fetch-json.js`
+(`fetchJson`, which every request for the catalog or the user's data goes
+through) and `/shared/js/api.js` (`claudeRequest`).
 
 ## Data model
 

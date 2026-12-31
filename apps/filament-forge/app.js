@@ -4,7 +4,6 @@ let ofdFilaments = [];
 let selectedFilament = null;
 let currentIntent = 'quality';
 let modelData = null;
-let apiKey = ''; // handled by server-side proxy
 
 // ─── PRINTER SPECS DATABASE ───
 const PRINTER_SPECS = {
@@ -53,9 +52,9 @@ async function loadCatalog() {
   const dot = document.getElementById('ofdDot');
   const txt = document.getElementById('ofdText');
   try {
-    const res = await fetch('/api/filament-forge/catalog');
-    if (!res.ok) throw new Error(`Catalog fetch failed (${res.status})`);
-    const data = await res.json();
+    const data = await fetchJson('/api/filament-forge/catalog');
+    // fetchJson answers {} for JSON it cannot parse.
+    if (!data.brands || !data.filaments) throw new Error('The catalog was cut short');
 
     ofdBrands = data.brands;
     ofdFilaments = data.filaments;
@@ -274,8 +273,6 @@ async function parse3MF(file) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xml, 'application/xml');
 
-  // Namespace handling
-  const ns = doc.documentElement.namespaceURI || '';
   const vertices = doc.querySelectorAll('vertex') || [];
   const triangles = doc.querySelectorAll('triangle') || [];
 
@@ -400,15 +397,11 @@ async function saveData(partial) {
     return false;
   }
   try {
-    const res = await fetch('/api/filament-forge/data', {
+    await fetchJson('/api/filament-forge/data', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(partial),
     });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.error || `HTTP ${res.status}`);
-    }
     return true;
   } catch (err) {
     console.error('Save failed:', err);
@@ -435,9 +428,11 @@ function readLegacyLocal() {
 async function loadUserData() {
   let data = null;
   try {
-    const res = await fetch('/api/filament-forge/data');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    data = await res.json();
+    const answer = await fetchJson('/api/filament-forge/data');
+    // fetchJson answers {} for JSON it cannot parse. That is a failed load, not
+    // an empty library, so it falls to the local copy below.
+    if (!answer.history || !answer.presets || !answer.customFilaments) throw new Error('The answer was cut short');
+    data = answer;
   } catch (err) {
     console.error('Load error:', err);
   }
@@ -448,10 +443,11 @@ async function loadUserData() {
     if (serverEmpty && legacy) {
       // One-time import of what this browser held before the server side
       // existed. The old keys are removed only after the PUT succeeds —
-      // until then localStorage is still the only copy.
+      // until then localStorage is still the only copy. A page sent in
+      // answer is not a success: fetchJson throws on it.
       let imported = false;
       try {
-        const res = await fetch('/api/filament-forge/data', {
+        await fetchJson('/api/filament-forge/data', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -461,7 +457,7 @@ async function loadUserData() {
             customFilaments: legacy.customFilaments,
           }),
         });
-        imported = res.ok;
+        imported = true;
       } catch {}
       history = legacy.history;
       presets = legacy.presets;

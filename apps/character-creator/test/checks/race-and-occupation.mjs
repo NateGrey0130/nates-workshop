@@ -15,7 +15,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { relatedAllowance, validateCharacter } from '../../../../functions/api/character-creator/_lib/validate-character.js';
-import { money } from '../../../../scripts/ocr-fields-lib.mjs';
 import { combineClasses, needsOccupation, pairedSkillCounts, parseClassMarkdown, relatedFloorStatus } from '../../js/parser.js';
 import { appDir, repoRoot, check, section, wantSection } from '../harness.mjs';
 

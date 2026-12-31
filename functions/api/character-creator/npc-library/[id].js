@@ -1,4 +1,3 @@
-// GET    /api/character-creator/npc-library/:id  - one entry, its whole sheet
 // PATCH  /api/character-creator/npc-library/:id  {name?, notes?}
 // DELETE /api/character-creator/npc-library/:id
 //
@@ -18,15 +17,6 @@ async function own(request, env, id) {
   const row = await env.DB.prepare('SELECT * FROM npc_library WHERE id = ?').bind(id).first();
   if (!row || row.owner_email !== email) return { res: json({ error: 'Not found' }, 404) };
   return { email, row };
-}
-
-export async function onRequestGet({ request, env, params }) {
-  const g = await own(request, env, params.id);
-  if (g.res) return g.res;
-  const { owner_email: _o, sheet, ...rest } = g.row;
-  let parsed = null;
-  try { parsed = JSON.parse(sheet); } catch { /* shown as missing */ }
-  return json({ entry: { ...rest, sheet: parsed } });
 }
 
 export async function onRequestPatch({ request, env, params }) {

@@ -148,8 +148,9 @@ apps/character-creator/js/    THE ENGINE, shared by all five and by the API
 │                             the Workers runtime needs it too)
 ├── js/compose.js             The ONE place a character's classes become the
 │                             thing it is played as (ES module)
-├── js/api.js                 The one HTTP helper for all six pages, and
-│                             errorDetails() (classic script)
+├── js/api.js                 api(), the shared fetch helper bound to this
+│                             app's base path, and errorDetails() (classic
+│                             script; /shared/js/fetch-json.js loads before it)
 │   (also loaded by every page: /shared/js/ui.js, for escHtml — see below)
 ├── js/picker.js              Catalog picker filtering — matching, the filter
 │                             input, and caret restore (classic script, same
@@ -277,9 +278,10 @@ exposure (see the `Object.assign(window, …)` block at the bottom of `app.js`).
 
 `js/derive.js`, `js/picker.js`, `js/traditions.js` and `js/api.js` are deliberately *classic*
 scripts rather than modules, so the plain-script pages can use them without
-converting the whole file. `js/api.js` is loaded by all six pages and defines
-`api()` and `errorDetails()`; there used to be five copies of `api()` in three
-variants, which is a nuisance while they agree and a bug when they do not — the
+converting the whole file. `js/api.js` is loaded by every page that calls
+this app's API, after `/shared/js/fetch-json.js`. It defines `api()`, which is
+that helper with the base path in front, and `errorDetails()`. There used to be
+five copies of `api()` in three variants, which is a nuisance while they agree and a bug when they do not — the
 wizard and the sheet learned to carry a failed response's `violations` through
 to the reader while the catalog editor and importer kept throwing that half
 away, so the same 422 explained itself on one page and said
@@ -672,7 +674,7 @@ writes are gated (see [Permissions](#permissions)).
 | `campaigns/[id]/search` | GET | FTS5 search over the campaign's notes (`?q=`, `?author=`, `?since=`). Free and instant — this is what runs as you type |
 | `campaigns/[id]/ask` | POST | `{question}` → a written answer over the notes, stash and ledger, citing the entries it used. One model call per press; see [Search is free, asking costs a call](docs/campaign-and-play.md#search-is-free-asking-costs-a-call) |
 | `campaigns/[id]/items` | GET / POST | The party stash (`?include_removed=1` for history); add a catalog or freeform item |
-| `campaigns/[id]/items/[itemId]` | PATCH / DELETE / POST | qty/notes; soft remove; **POST claims it onto a character's sheet in one batch** — or `qty` of a stack, leaving the rest and a history row for the part taken |
+| `campaigns/[id]/items/[itemId]` | PATCH / DELETE / POST | qty/notes, which no page offers; soft remove; **POST claims it onto a character's sheet in one batch** — or `qty` of a stack, leaving the rest and a history row for the part taken |
 | `campaigns/[id]/currency` | GET / POST | Balances and the ledger behind them; append a signed entry |
 | `journal/[entryId]` | PATCH / DELETE | Edit or delete one entry — the author, or the GM. A body edit **reconciles its `@mentions`** |
 | `campaigns/[id]/npcs` | GET / POST | The dossier roster (`?status=`, `?faction=`, `?q=`), with a mention count; create one by hand |
@@ -691,7 +693,7 @@ writes are gated (see [Permissions](#permissions)).
 | `campaigns/[id]/npcs/from-notable` | POST | **G.M. only.** `{ slug, name? }` - copy a `notable_npcs` row into this campaign as a `kind = 'npc'` character: the book's attributes, pools, combat numbers and skills as printed, class_id `notable:<slug>`, and its attacks and prose in the sheet's notes. **Not** through `createCharacter()`: a book NPC has no class to validate against, and composing one over the book's totals would count its bonuses twice. One-way - the copy is the table's |
 | `campaigns/[id]/npcs/from-creature` | POST | **G.M. only.** `{ slug, count? (1-12), name? }` - roll `count` individuals of a `creatures` row into this campaign, each separately: its attribute and pool formulas rolled through `js/creature-roll.js`, class_id `creature:<slug>`, `kind = 'npc'`, and its attacks and prose in the sheet's notes. **Refuses** 422 naming the field when a formula is outside the grammar, and writes nothing - never a substitute number. Not through `createCharacter()`, for from-notable's reason. |
 | `npc-library` | GET / POST | The caller's NPC library (migration 079), **theirs alone**: GET lists their entries as summaries (name, game, source, class, level - no sheet), paged by `limit`/`offset` (200 a page, 500 at most) with `total` and a `next_offset` that is null on the last page; POST `{ character_id }` keeps a snapshot of a statted NPC from a campaign they run (a player's character is a 400). The three rollers take `to_library: true` to roll straight in: the roll runs its usual path, is snapshotted, and leaves nothing in the campaign |
-| `npc-library/[id]` | GET / PATCH / DELETE | One entry with its whole sheet; PATCH renames it or sets the G.M.'s note on it; DELETE leaves copies already pulled. **Owner only - a 404, not a 403, to anyone else**, another G.M. included |
+| `npc-library/[id]` | PATCH / DELETE | One entry; PATCH renames it or sets the G.M.'s note on it; DELETE leaves copies already pulled. **Owner only - a 404, not a 403, to anyone else**, another G.M. included |
 | `npc-library/[id]/pull` | POST | `{ campaign_id, force? }` - an INDEPENDENT copy in a campaign the caller runs (`requireCampaign` G.M.): a new `kind = 'npc'` row with the entry's picks, grants, items and vehicles, its notes ending with where it came from. A different game is a **409 `system_mismatch`** until `force` |
 | `npc-library/[id]/transfer` | POST | `{ to_email, campaign_id, force? }` - **G.M. only, a MOVE**: the entry becomes `to_email`'s `kind = 'pc'` character in a campaign the caller runs, and leaves the library. Same guards and **409 `system_mismatch`** as `pull`; `to_email` must be on `MV_SHARE_CANDIDATES` (a **403 `not_a_candidate`** otherwise, checked first). The notes, and its gear's and vehicles' notes, do not travel: the notes are one line saying where it came from |
 | `campaigns/[id]/cities` | GET / POST | The City Creator's saved cities in a campaign (migration 080). GET: the G.M. lists every one, anyone else only those whose map is shown - summaries only, never a city's contents. POST `{ city }` (**G.M. only**) saves one as generated |
@@ -710,12 +712,12 @@ writes are gated (see [Permissions](#permissions)).
 | `characters/[id]/vehicles` | POST | Give this character a vessel (catalog slug or freeform). Migration 052. No quantity and no equipped flag — the wrong questions about a robot |
 | `characters/[id]/vehicles/[vehicleId]` | PATCH / DELETE | Nickname, notes, and **M.D.C. by location**; soft remove. M.D.C. is sent ONE location at a time with the number it replaces, `{location, mdc: {from, to, absent}}`, and answers 409 with both sides when that location no longer holds `from`: the whole object was stored as sent until 2026-10-12, so two browsers on one vessel put each other's locations back. `to: null` puts a location back to undamaged. The location is checked against THAT vessel's own `vehicle_locations` rows and one naming no location is refused, because stored unchecked it renders as a damaged part that does not exist. A freeform vessel joins to no catalog row and so takes damage anywhere — the same concession a freeform item gets for enchantments. Values may go NEGATIVE: Palladium blows straight through zero, and clamping would quietly disagree with the table |
 | `characters/[id]/xp` | POST | `{delta}` or `{total}`; returns a proposed level-up diff |
-| `characters/[id]/power-picks` | GET / POST | Spell and psionic grants banked at a level-up, and spending them. Each carries the spell-level cap the granting level came with, so a re-import between banking and spending cannot change what was granted |
+| `characters/[id]/power-picks` | POST | Spends spell and psionic grants banked at a level-up; `characters/[id]` lists them as `pending_powers`. Each carries the spell-level cap the granting level came with, so a re-import between banking and spending cannot change what was granted |
 | `characters/[id]/ppe-burn` | POST | `{ name }` - burn a held spell's `ppe_permanent` out of the character's P.P.E. base. The SERVER rolls the catalog's dice, because `ppe_base_spent` is not player-editable, adds the result to it and clamps current P.P.E.; the request names only the spell. No play event and no undo: the book calls the burn permanent. `BOOK-INGEST-AUDIT.md` F101 |
 | `characters/[id]/variant` | POST | Owner/GM. `{to_variant}` proposes a change of stage; add `confirm: true` with the accepted attributes and pools to apply it |
 | `characters/[id]/level-confirm` | POST | Apply a confirmed diff, write `level_history`. `picks` spends granted skill picks; unspent ones are banked. A Splicer's constructs roll each crossed level's Bio-E here and bank it, nothing spent. Validated |
-| `characters/[id]/picks` | GET / POST | Owner/GM to spend. Unspent skill picks; POST applies some. Validated |
-| `characters/[id]/grants` | GET / POST | What a table handed this character outside its class schedule, and adding one. Owner **or** G.M., deliberately — the G.M. says the grant out loud and the player types it in. `{kind, name, reason}`; `reason` is required. Only `kind: 'skill'` is live. A granted skill lands in `characters.skills` as `type: 'gm'`, which every class-allowance and category check ignores by construction |
+| `characters/[id]/picks` | POST | Owner/GM. Spends unspent skill picks, which `characters/[id]` lists as `pending_picks`. Validated |
+| `characters/[id]/grants` | POST | Hands this character something outside its class schedule; `characters/[id]` lists what it has as `grants`. Owner **or** G.M., deliberately — the G.M. says the grant out loud and the player types it in. `{kind, name, reason}`; `reason` is required. Only `kind: 'skill'` is live. A granted skill lands in `characters.skills` as `type: 'gm'`, which every class-allowance and category check ignores by construction |
 | `characters/[id]/grants/[grantId]` | DELETE | Take a grant back. Owner or G.M., and logged to `play_events`. The row goes for good — a grant is current state, not a ledger |
 | `characters/[id]/events` | GET / POST | Play events. GET lists recent (`?since=`, `?limit=`); POST applies a play action and records it in one batch — `{kind, note, changes}` with absolute from/to values. Rolls carry no changes and are pure records. `private: true` on a roll marks one the player sent To the GM at [The Table](../table/README.md): GET then shows it to the owner and the G.M. only, filtered in the SQL so `?limit=` still counts what the reader can see. Opt into `guard: true` and each pool's `from` becomes a condition on the UPDATE, so a replayed change refuses with a 409 carrying both sides rather than overwriting someone — see [A change that could not be sent waits in a queue](docs/campaign-and-play.md#a-change-that-could-not-be-sent-waits-in-a-queue) |
 | `characters/[id]/events/undo` | POST | Owner/GM. Reverses the **latest** not-undone event that carries changes and stamps `undone_at` — "take back the last thing", never a history editor. A stored event naming a character field outside the events route's pools is a **409** and writes nothing |

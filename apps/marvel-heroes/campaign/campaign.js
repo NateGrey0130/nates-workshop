@@ -66,9 +66,11 @@ function setParam(id) {
 }
 
 async function loadList() {
-  const r = await api('campaigns');
-  if (!r.ok) { $('#load-error').hidden = false; $('#load-error').textContent = errorOf(r); return; }
-  S.campaigns = r.data.campaigns;
+  try { S.campaigns = (await api('campaigns')).campaigns; } catch (err) {
+    $('#load-error').hidden = false;
+    $('#load-error').textContent = errorOf(err);
+    return;
+  }
   drawList();
 }
 
@@ -85,8 +87,7 @@ function drawList() {
 
 async function myHeroes() {
   if (S.myHeroes) return S.myHeroes;
-  const r = await api('heroes');
-  S.myHeroes = r.ok ? r.data.heroes : [];
+  try { S.myHeroes = (await api('heroes')).heroes; } catch { S.myHeroes = []; }
   return S.myHeroes;
 }
 
@@ -95,10 +96,12 @@ async function open(id) {
   setParam(id);
   drawList();
   $('#cd-sheet-wrap').hidden = true;
-  const r = await api(`campaigns/${id}`);
-  if (!r.ok) { $('#camp-detail').hidden = true; $('#camp-status').textContent = errorOf(r); return; }
-  S.detail = r.data;
-  const { campaign: c, is_gm: gm, heroes } = r.data;
+  try { S.detail = await api(`campaigns/${id}`); } catch (err) {
+    $('#camp-detail').hidden = true;
+    $('#camp-status').textContent = errorOf(err);
+    return;
+  }
+  const { campaign: c, is_gm: gm, heroes } = S.detail;
   $('#camp-detail').hidden = false;
   $('#cd-caption').textContent = c.open ? 'Running' : 'Closed';
   $('#cd-name').textContent = c.name;
@@ -165,8 +168,10 @@ function wire() {
     if (s) { showSheet(s.dataset.hero); return; }
     const l = e.target.closest('[data-leave]');
     if (!l) return;
-    const r = await api(`campaigns/${S.current}/heroes?hero_id=${encodeURIComponent(l.dataset.leave)}`, { method: 'DELETE' });
-    $('#cd-status').textContent = r.ok ? 'Taken out.' : errorOf(r);
+    try {
+      await api(`campaigns/${S.current}/heroes?hero_id=${encodeURIComponent(l.dataset.leave)}`, { method: 'DELETE' });
+      $('#cd-status').textContent = 'Taken out.';
+    } catch (err) { $('#cd-status').textContent = errorOf(err); }
     await loadList();
     await open(S.current);
   });
@@ -174,24 +179,30 @@ function wire() {
     e.preventDefault();
     const heroId = $('#cd-join-hero').value;
     if (!heroId) return;
-    const r = await api(`campaigns/${S.current}/heroes`, { method: 'POST', body: { hero_id: heroId } });
-    $('#cd-status').textContent = r.ok ? `${r.data.hero.name} joined.` : errorOf(r);
+    let refused = '';
+    try {
+      const { hero } = await api(`campaigns/${S.current}/heroes`, { method: 'POST', body: { hero_id: heroId } });
+      $('#cd-status').textContent = `${hero.name} joined.`;
+    } catch (err) {
+      refused = errorOf(err);
+      $('#cd-status').textContent = refused;
+    }
     await loadList();
     await open(S.current);
-    if (!r.ok) $('#cd-status').textContent = errorOf(r);
+    if (refused) $('#cd-status').textContent = refused;
   });
   $('#cd-open').addEventListener('click', async () => {
     const c = S.detail.campaign;
-    const r = await api(`campaigns/${c.id}`, { method: 'PATCH', body: { open: !c.open } });
+    let said = c.open ? 'Closed. Its heroes are free to join another campaign.' : 'Reopened.';
+    try { await api(`campaigns/${c.id}`, { method: 'PATCH', body: { open: !c.open } }); } catch (err) { said = errorOf(err); }
     await loadList();
     await open(c.id);
-    $('#cd-status').textContent = r.ok ? (c.open ? 'Closed. Its heroes are free to join another campaign.' : 'Reopened.') : errorOf(r);
+    $('#cd-status').textContent = said;
   });
   $('#cd-delete').addEventListener('click', async () => {
     const c = S.detail.campaign;
     if (!confirm(`Delete ${c.name}? Its notes and GM log go with it. The heroes are the players' own and are not touched.`)) return;
-    const r = await api(`campaigns/${c.id}`, { method: 'DELETE' });
-    if (!r.ok) { $('#cd-status').textContent = errorOf(r); return; }
+    try { await api(`campaigns/${c.id}`, { method: 'DELETE' }); } catch (err) { $('#cd-status').textContent = errorOf(err); return; }
     S.current = null;
     setParam(null);
     $('#camp-detail').hidden = true;
@@ -200,12 +211,14 @@ function wire() {
   $('#camp-new').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const r = await api('campaigns', { method: 'POST', body: { name: f.get('name'), description: f.get('description') } });
-    $('#camp-new-status').textContent = r.ok ? 'Created.' : errorOf(r);
-    if (!r.ok) return;
+    let made;
+    try {
+      made = await api('campaigns', { method: 'POST', body: { name: f.get('name'), description: f.get('description') } });
+    } catch (err) { $('#camp-new-status').textContent = errorOf(err); return; }
+    $('#camp-new-status').textContent = 'Created.';
     e.target.reset();
     await loadList();
-    await open(r.data.campaign.id);
+    await open(made.campaign.id);
   });
 }
 

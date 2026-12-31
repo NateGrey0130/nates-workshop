@@ -1,12 +1,12 @@
-// GET  /api/character-creator/characters/:id/power-picks — unspent spell,
+// POST /api/character-creator/characters/:id/power-picks — spend unspent spell,
 //      psionic, Talent, class-ability and Martial Art Power grants.
-// POST /api/character-creator/characters/:id/power-picks — spend some.
 //      Body: { picks: [{ kind, name, granted_at_level }] }
 //
 // The other half of the level-up power picker, mirroring `picks.js` for skills:
 // a grant skipped at level-up waits here until the player comes back to it.
 // Without this endpoint the banking is a dead end, which is the same silent
-// loss as not banking at all, just deferred.
+// loss as not banking at all, just deferred. What is waiting is
+// `pending_powers` on GET characters/:id.
 //
 // The cap travels with the grant rather than being recomputed from the class.
 // A Ley Line Walker's level-4 pair stays capped at spell level 4 even if the
@@ -20,17 +20,6 @@ import { loadCharacterClass } from '../../_lib/class-loader.js';
 import { validateCharacter, loadSkillCategories } from '../../_lib/validate-character.js';
 import { abilityPickEffects } from '../../_lib/ability-picks.js';
 import { pendingGuard, claimStatement, batchApplied, STALE_PICKS } from '../../_lib/pending-claim.js';
-
-export async function onRequestGet({ request, env, params }) {
-  const guard = await requireCharacter(request, env, params.id, { write: false });
-  if (guard.res) return guard.res;
-  const pending = await listPendingPowers(env, params.id);
-  return json({
-    pending,
-    total: pending.reduce((n, g) => n + g.count, 0),
-    can_write: guard.access.canWrite,
-  });
-}
 
 export async function onRequestPost({ request, env, params }) {
   const guard = await requireCharacter(request, env, params.id);

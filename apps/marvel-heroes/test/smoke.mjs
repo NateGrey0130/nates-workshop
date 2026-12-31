@@ -800,7 +800,7 @@ async function marvelStandIn() {
 section('Campaigns: the GM changes only the play numbers, and a hero plays in one open campaign');
 
 {
-  const { sqlite, env, route, call } = await marvelStandIn();
+  const { sqlite, route, call } = await marvelStandIn();
   const R = {
     list: await route('campaigns.js'),
     one: await route('campaigns/[id].js'),
@@ -858,6 +858,11 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
     && JSON.parse(heroRow('hero-bob-0002').sheet).health === undefined);
   check('the other campaign\'s GM cannot reach this campaign\'s hero', (await call(R.hero, 'PATCH', { who: 'gm2@x.org', params: { id: p2.id, heroId: 'hero-ann-0001' }, body: { health: -5 } })).status === 404);
   check('a player cannot use it, even on their own hero', (await call(R.hero, 'PATCH', { who: 'ann@x.org', params: hp, body: { health: 5 } })).status === 403);
+
+  // A sheet is read through the campaign (R.one) or by its owner (R.heroes); no
+  // page reads one here.
+  check('the one-hero route answers PATCH and has no GET',
+    R.hero.onRequestGet === undefined && typeof R.hero.onRequestPatch === 'function', Object.keys(R.hero).join());
 
   const hit = await call(R.hero, 'PATCH', { params: hp, body: { health: -10, karma_pool: 7 } });
   const after = JSON.parse(heroRow('hero-ann-0001').sheet);
@@ -951,14 +956,13 @@ section('Campaigns: the GM changes only the play numbers, and a hero plays in on
       campaigns.length === 2 && !/gm_email|@x\.org/.test(JSON.stringify(campaigns))
       && c.is_gm === (who === 'gm@x.org') && c.hero_count === 1 && c.my_heroes.length === (who === 'ann@x.org' ? 1 : 0), JSON.stringify(campaigns));
   }
-  // One linked hero read whole: by the GM and by its owner, and by nobody else.
-  const readHero = async (who, id = 'hero-ann-0001') => call(R.hero, 'GET', { who, params: { id: p1.id, heroId: id } });
-  const [gmHero, annHero, bobHero, notLinked] = [await readHero('gm@x.org'), await readHero('ann@x.org'), await readHero('bob@x.org'), await readHero('gm@x.org', 'hero-bob-0002')];
+  // A linked hero is read whole through the campaign: by the GM and by its owner.
+  // That a non-member gets no sheet is checked above, on outView.
+  const [gmRead, annRead] = [await call(R.one, 'GET', { params: p1 }), await call(R.one, 'GET', { who: 'ann@x.org', params: p1 })];
   check('the GM and the owner each read a linked hero whole: its snapshot and its sheet',
-    [gmHero, annHero].every((r) => r.status === 200 && r.body.hero.id === 'hero-ann-0001' && r.body.hero.snapshot?.health === 80
-      && r.body.hero.sheet?.karma_pool === 7 && r.body.hero.sheet.notes === 'mine'), JSON.stringify([gmHero, annHero]));
-  check('anyone else gets a 404 and no hero, and so does the GM for a hero that is not linked',
-    [bobHero, notLinked].every((r) => r.status === 404 && !('hero' in r.body)), JSON.stringify([bobHero, notLinked]));
+    [gmRead, annRead].every((r) => r.status === 200 && r.body.heroes.length === 1 && r.body.heroes[0].id === 'hero-ann-0001'
+      && r.body.heroes[0].snapshot?.health === 80 && r.body.heroes[0].sheet?.karma_pool === 7 && r.body.heroes[0].sheet.notes === 'mine'),
+    JSON.stringify([gmRead, annRead]));
 
   // The statted NPC's own row: its GM renames, hides and deletes it, and the
   // GM of another campaign, who passes the GM check on their own, cannot.
@@ -4280,7 +4284,7 @@ section('An NPC from the book: the printed numbers, misprints corrected, as a hi
     }
   }
 
-  const { sqlite, env, route, call } = await marvelStandIn();
+  const { sqlite, route, call } = await marvelStandIn();
   const R = { list: await route('campaigns.js'), book: await route('campaigns/[id]/npcs/from-book.js'),
     npcs: await route('campaigns/[id]/npc-sheets.js'), link: await route('campaigns/[id]/heroes.js') };
   const camp = (await call(R.list, 'POST', { body: { name: 'Mutant Menace' } })).body.campaign;
@@ -4700,6 +4704,115 @@ section('Notes, People and handouts: the shared views on Marvel\'s own tables, m
   }
 }
 
+section('api() throws like the creator\'s, over the shared fetch helper, and every caller catches it');
+
+{
+  // The helper is a classic script that sets one global, as a page loads it.
+  (0, eval)(readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8'));
+  const { api, errorOf } = await import('../js/api.js');
+  const realFetch = globalThis.fetch;
+  const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  // What a call does when the server answers so: { value } or { err }.
+  const run = async (answer, ...args) => {
+    const seen = [];
+    globalThis.fetch = async (url, init) => { seen.push({ url, init }); return answer(); };
+    try { return { value: await api(...args), seen }; } catch (err) { return { err, seen }; } finally { globalThis.fetch = realFetch; }
+  };
+  const told = (r) => (r.err ? 'threw ' + r.err.message : 'resolved ' + JSON.stringify(r.value));
+
+  const refused = await run(() => json(409, { error: 'already in an open campaign' }), 'campaigns');
+  check('a 409 rejects, with its status and the whole body as detail',
+    refused.err?.status === 409 && refused.err.detail?.error === 'already in an open campaign', told(refused));
+  const page = await run(() => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }), 'campaigns');
+  check('a page where data was expected rejects with notData', page.err?.notData === true && page.err.status === undefined, told(page));
+  const good = await run(() => json(200, { campaigns: [] }), 'campaigns');
+  check('a success resolves to the body itself', isDeepStrictEqual(good.value, { campaigns: [] }), told(good));
+  const sent = await run(() => json(200, {}), 'transfer', { method: 'POST', body: { hero_id: 'h' } });
+  check('a body is still sent as JSON to this app\'s API',
+    sent.seen.length === 1 && sent.seen[0].url === '/api/marvel-heroes/transfer' && sent.seen[0].init.method === 'POST'
+      && sent.seen[0].init.body === '{"hero_id":"h"}' && sent.seen[0].init.headers['Content-Type'] === 'application/json',
+    JSON.stringify(sent.seen));
+
+  const bare = await run(() => json(500, {}), 'campaigns');
+  const down = await run(() => { throw new TypeError('Failed to fetch'); }, 'campaigns');
+  const says = [refused, bare, down, page].map((r) => { try { return errorOf(r.err); } catch (e) { return 'errorOf threw ' + e.message; } });
+  check('errorOf says the server\'s own refusal, else the status, else that the server was not reached, else the helper\'s sentence',
+    says[0] === 'already in an open campaign' && says[1] === 'The server answered 500'
+      && says[2] === 'Could not reach the server: Failed to fetch' && /^The server sent a page instead of data\./.test(says[3]),
+    says.join(' | '));
+
+  // The callers. Comments are stripped, then every api( call must sit inside a
+  // try block, be a send: closure, whose promise js/transfer.js awaits in one,
+  // or be one of heroesApi's four methods, whose own calls are read below.
+  const callers = ['campaign/campaign.js', 'gm/gm.js', 'gm/room.js', 'js/transfer.js', 'app.js'];
+  const code = Object.fromEntries(callers.map((f) => [f, readFileSync(join(appDir, f), 'utf8')
+    .replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
+  const inTry = (text, at) => {
+    const stack = [];
+    for (let i = 0; i < at; i++) {
+      if (text[i] === '{') stack.push(/\btry\s*$/.test(text.slice(Math.max(0, i - 8), i)));
+      else if (text[i] === '}') stack.pop();
+    }
+    return stack.includes(true);
+  };
+  const heroesAt = code['app.js'].indexOf('const heroesApi = {');
+  const heroesEnd = code['app.js'].indexOf('\n};', heroesAt);
+  const sites = callers.flatMap((f) => [...code[f].matchAll(/(?<![\w.$])api\(/g)].map((m) => ({
+    f, line: code[f].slice(m.index).split('\n')[0], send: /send: \(to\) => $/.test(code[f].slice(0, m.index)), caught: inTry(code[f], m.index),
+    hero: f === 'app.js' && m.index > heroesAt && m.index < heroesEnd })));
+  const loose = sites.filter((x) => !x.send && !x.hero && !x.caught);
+  check('every api( call in the five calling files is caught: 23 in a try, 2 as a transfer\'s send, 4 as heroesApi\'s methods',
+    sites.length === 29 && sites.filter((x) => x.send).length === 2 && sites.filter((x) => x.hero).length === 4 && loose.length === 0,
+    sites.length + ' calls; not caught: ' + loose.map((x) => x.f + ' ' + x.line).join(' | '));
+  const sendAt = code['js/transfer.js'].indexOf('await send(');
+  check('the transfer dialog awaits send in a try', sendAt > 0 && inTry(code['js/transfer.js'], sendAt));
+  // Above heroesApi, app.js reads js/power-text.js's own { ok, body } answer.
+  const oldShape = callers.map((f) => [f, f === 'app.js' ? code[f].slice(heroesAt) : code[f]])
+    .flatMap(([f, t]) => (t.match(/\b(?:r|d|list)\.(?:ok|data|body)\b|\b(?:errorOf|failure)\((?:r|d|list)\)/g) || []).map((x) => f + ' ' + x));
+  check('and none reads the old { ok, status, data } answer', oldShape.length === 0, oldShape.join(', '));
+
+  // The saved-hero calls, run: the declaration is cut out of app.js and given
+  // an api that refuses and a fetch that answers a page with a 200.
+  const heroesDecl = code['app.js'].slice(heroesAt, heroesEnd + 3);
+  const asked = [];
+  const heroes = new Function('api', 'fetch', heroesDecl + '\nreturn heroesApi;')(
+    async (path, opts = {}) => { asked.push([opts.method || 'GET', path, opts.body]); throw { status: 409, detail: { error: 'x' } }; },
+    async () => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }));
+  const outcome = {};
+  for (const [name, arg] of [['list'], ['get', 'a b'], ['save', { name: 'n' }], ['remove', 'a b']]) {
+    outcome[name] = await heroes[name](arg).then((v) => 'resolved ' + JSON.stringify(v), (e) => 'rejected ' + e.status);
+  }
+  check('heroesApi rejects when api() does: list, get, save and remove',
+    Object.values(outcome).every((x) => x === 'rejected 409'), JSON.stringify(outcome));
+  check('and each asks api() for the same request as before',
+    isDeepStrictEqual(asked, [['GET', 'heroes', undefined], ['GET', 'heroes?id=a%20b', undefined],
+      ['POST', 'heroes', { name: 'n' }], ['DELETE', 'heroes?id=a%20b', undefined]]), JSON.stringify(asked));
+  const heroSites = [...code['app.js'].matchAll(/\bheroesApi\.\w+\(/g)];
+  const heroLoose = heroSites.filter((m) => !inTry(code['app.js'], m.index));
+  check('the six saved-hero calls in app.js are each in a try', heroSites.length === 6 && heroLoose.length === 0,
+    heroSites.length + ' calls; not caught: ' + heroLoose.map((m) => m[0]).join(', '));
+  const bareFetch = ['app.js', 'gm/room.js'].flatMap((f) => (code[f].match(/\bfetch\(\s*['"`]\/api\/[^,)]*/g) || []).map((x) => f + ' ' + x));
+  check('app.js and gm/room.js fetch no /api/ path themselves', bareFetch.length === 0, bareFetch.join(', '));
+  const failureLine = code['app.js'].match(/^const failure = [\s\S]*?;$/m)?.[0] || '';
+  const heroSays = [refused, bare, down, page].map((r) => {
+    try { return new Function(failureLine + '\nreturn failure;')()(r.err); } catch (e) { return 'failure threw ' + e.message; }
+  });
+  check('a failed saved-hero call keeps its sentences, and a page in place of data says so',
+    heroSays[0] === 'already in an open campaign' && heroSays[1] === 'The server answered 500.'
+      && heroSays[2] === 'The server could not be reached.' && /^The server sent a page instead of data\./.test(heroSays[3]),
+    heroSays.join(' | '));
+
+  const wants = pages.map((f) => [rel(f), [...readFileSync(f, 'utf8').matchAll(/<script\b[^>]*src="([^"]+)"/g)].map((m) => m[1])])
+    .filter(([f, srcs]) => srcs.includes('/shared/js/campaign/core.js')
+      || srcs.some((x) => callers.includes(rel(join(repoRoot, dirname(f), x)).replace('apps/marvel-heroes/', ''))));
+  const late = wants.filter(([, srcs]) => {
+    const at = srcs.indexOf('/shared/js/fetch-json.js');
+    return at < 0 || srcs.some((x, i) => i < at && (x === '/shared/js/campaign/core.js' || !x.startsWith('/')));
+  });
+  check('the five pages that call the API load the helper before core.js and their own module',
+    wants.length === 5 && late.length === 0, wants.length + ' pages; without it: ' + late.map(([f]) => f).join(', '));
+}
+
 section('The shared campaign views are loaded in order, reach only this app\'s API, and are styled here');
 
 {
@@ -4712,9 +4825,9 @@ section('The shared campaign views are loaded in order, reach only this app\'s A
     check(`${page} loads core.js, then ${mods.join(', ')}, before its own module`,
       at('core') >= 0 && mods.every((m) => at(m) > at('core')) && srcs.findIndex((s) => !s.startsWith('/shared/')) > Math.max(...mods.map(at)),
       srcs.join(' '));
-    // The other shared scripts allowed are the site-wide error reporter and the escapers.
+    // The other shared scripts allowed are the site-wide error reporter, the escapers and the fetch helper.
     check(`${page} loads no other app's script`, srcs.every((s) => s.startsWith('/shared/js/campaign/')
-      || s === '/shared/js/client-errors.js' || s === '/shared/js/ui.js' || !s.startsWith('/')), srcs.join(' '));
+      || ['/shared/js/client-errors.js', '/shared/js/ui.js', '/shared/js/fetch-json.js'].includes(s) || !s.startsWith('/')), srcs.join(' '));
   }
   const pageScripts = ['campaign/campaign.js', 'gm/gm.js', 'gm/present.js'].map((f) => readFileSync(join(appDir, f), 'utf8'));
   // GM tools is where a Marvel GM runs a session, so The Table's panel is drawn
@@ -5826,7 +5939,6 @@ section('The generator builds a legal hero, and the same seeds always build the 
 
   const as = (body, extra = {}) => safe(() => gen.build({ seeds, picks: { body, ...extra } }));
   const d = as('deity');
-  const plain = safe(() => gen.build({ seeds, picks: { body: 'deity', ranks: {} } }));
   check('a Deity: every Primary Ability +2CS, stopping at Monstrous (R18)', PRIMARY.every((k) => {
     const x = d.abilities[k];
     return R[x.rank] === Math.min(R[x.rolled] + 2, R.monstrous);
