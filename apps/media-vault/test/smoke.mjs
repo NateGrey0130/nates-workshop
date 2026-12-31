@@ -1800,6 +1800,31 @@ const refusedVault = (r) => r.status === 403 && same(Object.keys(r.body), ['erro
   check('but not one the owner already shares with', held.status === 200 && full.grants().length === 50, brief(held));
 }
 
+section('Rows added at one moment keep the order they were added in');
+
+{
+  // A CSV import gives all its rows one added_at. The ids sort differently from
+  // the order the rows went in, so a read that sorts by added_at alone shows it.
+  const IMPORTED = ['z', 'm', 'a', 'q'];
+  const world = shareWorld({ shares: [['tie@x.org', VIEWER_STORED]] });
+  const add = world.sqlite.prepare(
+    'INSERT INTO media_items (user_email, item_id, type, title, added_at) VALUES (?, ?, ?, ?, ?)');
+  // One title, so the four are one group. The survivor is picked by id (a).
+  IMPORTED.forEach((id) => add.run('tie@x.org', id, 'movie', 'Dune', 5));
+  add.run('tie@x.org', 'zz-earlier', 'movie', 'Alien', 4);
+  const expected = ['zz-earlier', ...IMPORTED];
+
+  const own = await world.call(itemsGet, { who: 'tie@x.org' });
+  check('GET items sorts by added_at, then by the order added',
+    same(own.body.items?.map((i) => i.id), expected), brief(own.body.items?.map((i) => i.id)));
+  const lent = await world.readAs(VIEWER, 'tie@x.org');
+  check('GET vault does the same',
+    same(lent.body.items?.map((i) => i.id), expected), brief(lent.body.items?.map((i) => i.id)));
+  const scan = await world.call(duplicatesGet, { who: 'tie@x.org' });
+  check('GET duplicates lists a group’s losing rows in that order',
+    same(scan.body.groups?.map((g) => g.loserIds), [['z', 'm', 'q']]), brief(scan));
+}
+
 section('The migration handler, called in-process');
 
 {

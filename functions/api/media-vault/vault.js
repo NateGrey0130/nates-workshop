@@ -56,7 +56,7 @@ export async function onRequestGet(context) {
     if (!grant) return json({ error: 'That library is not shared with you' }, 403);
 
     const { results } = await db
-      .prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at')
+      .prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at, rowid')
       .bind(owner)
       .all();
     // can_write is the SERVER's answer to a question the client would otherwise
