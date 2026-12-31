@@ -59,12 +59,12 @@ jobs:
       # terminal to answer, so the prompt becomes a hang or a failure.
       NPM_CONFIG_YES: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The merge commit and the base it merges into, for --affected below.
           fetch-depth: 2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           # Matches the version this repo is developed on. No cache key: there
           # is no lockfile to key on.
