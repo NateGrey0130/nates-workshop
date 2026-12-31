@@ -333,6 +333,31 @@ section('The catalog handler');
     broken.status === 500 && /^DB error: /.test(broken.body.error), JSON.stringify(broken));
 }
 
+{
+  // The snapshot date is in the filament rows already, so it costs no statement
+  // of its own. The newest row is neither first nor last.
+  const { db, sqlite } = fakeD1();
+  sqlite.exec(`INSERT INTO ff_brands (id, name, fetched_at) VALUES
+    ('b1', 'Alpha', '2026-01-01'), ('b2', 'Zeta', '2026-01-01')`);
+  sqlite.exec(`INSERT INTO ff_filaments (id, brand_id, name, fetched_at) VALUES
+    ('f1', 'b1', 'One', '2026-01-01'), ('f2', 'b1', 'Two', '2026-02-02'), ('f3', 'b2', 'Three', '2026-01-01')`);
+  const prepared = [];
+  const call = caller({ prepare: (sql) => { prepared.push(sql); return db.prepare(sql); } });
+
+  const ok = await call(catalogGet, { who: null, host: 'localhost' });
+  check('GET catalog prepares two statements, and neither asks for a MAX(',
+    prepared.length === 2 && !prepared.some((sql) => /MAX\(/i.test(sql)), prepared.join(' | '));
+  check('and fetchedAt is the greatest among the rows, each of which keeps its own',
+    ok.body.fetchedAt === '2026-02-02' && ok.body.brands?.length === 2
+    && same(ok.body.filaments?.map((f) => [f.id, f.fetched_at]),
+      [['f1', '2026-01-01'], ['f2', '2026-02-02'], ['f3', '2026-01-01']]), JSON.stringify(ok.body));
+
+  sqlite.exec('DELETE FROM ff_filaments');
+  const empty = await call(catalogGet);
+  check('and with no filaments fetchedAt is null',
+    empty.status === 200 && empty.body.fetchedAt === null && same(empty.body.filaments, []), JSON.stringify(empty));
+}
+
 section('The data handlers');
 
 {
