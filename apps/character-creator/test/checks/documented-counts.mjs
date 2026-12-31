@@ -105,9 +105,12 @@ export function run() {
 
     // The migration table had listed 001-009 while 017 was on disk — and the same
     // page discussed 011 and 012 further down, so it was provably stale in place.
+    // The one table covers all three databases, so the group folders
+    // (db/migrations/marvel/, db/migrations/tools/) are read with it.
     const migDir = join(appDir, '..', '..', 'db', 'migrations');
     const operations = doc('operations.md');
-    const undocumented = readdirSync(migDir)
+    const undocumented = readdirSync(migDir, { withFileTypes: true })
+      .flatMap((e) => (e.isDirectory() ? readdirSync(join(migDir, e.name)) : [e.name]))
       .filter((f) => f.endsWith('.sql'))
       .filter((f) => !operations.includes('`' + f + '`'));
     check('every migration has a row in the docs/operations.md table',
