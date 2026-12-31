@@ -285,8 +285,9 @@ section('Wizard steps');
   check('and its key is ST.BIO_E', /replace\(\/\[ -\]\/g, '_'\)/.test(src) && /ST\.BIO_E\b/.test(src));
 
   // Each version is ONE insertion and the migrations chain, so a version-1
-  // draft runs through both. Off by one here resumes every in-flight draft
-  // onto the wrong screen, which is the whole reason this is pinned.
+  // draft runs through every one of STEP_MIGRATIONS. Off by one here resumes
+  // every in-flight draft onto the wrong screen, which is the whole reason this
+  // is pinned.
   const migrations = eval(src.match(/const STEP_MIGRATIONS = (\[[\s\S]*?\n\];)/)?.[1]
     ?.replace(/\/\/[^\n]*/g, '').replace(/;$/, '') || 'null');
   check('the migration chain is found',
