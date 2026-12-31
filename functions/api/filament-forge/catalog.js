@@ -16,13 +16,14 @@ export async function onRequestGet(context) {
   if (!email) return json({ error: 'Not authenticated' }, 401);
   try {
     const db = context.env.DB_TOOLS;
-    const [brands, filaments, meta] = await Promise.all([
+    const [brands, filaments] = await Promise.all([
       db.prepare('SELECT id, name FROM ff_brands ORDER BY name').all(),
       db.prepare('SELECT * FROM ff_filaments').all(),
-      db.prepare('SELECT MAX(fetched_at) AS fetched_at FROM ff_filaments').all(),
     ]);
+    // The snapshot date is on every row just read: the greatest, compared as text.
+    const newest = filaments.results.reduce((max, f) => (f.fetched_at > max ? f.fetched_at : max), '');
     return json({
-      fetchedAt: meta.results[0]?.fetched_at || null,
+      fetchedAt: newest || null,
       brands: brands.results,
       filaments: filaments.results,
     });
