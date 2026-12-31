@@ -91,8 +91,10 @@ this tree.** Two shapes cost rows 3, 4 and 5 a retry each on 2026-11-05:
   `$(...)`, a pipe or `;` has been refused too (`pr-landed.mjs` exists for
   that); filter output with a node script written with `Write`.
 - **`node` with a computed program or argument.** `for a in …; do node
-  apps/$a/test/smoke.mjs`, `node $S/x.mjs`, a glob in the path: refused
-  because what it runs "cannot be shown not to be git". Each suite and each
+  apps/$a/test/smoke.mjs`, `node $S/x.mjs`: refused
+  because what it runs "cannot be shown not to be git". A glob is not refused:
+  the three `db/migrations/*.sql` checks above run as written, and so did a
+  globbed program path (2026-12-30). Each suite and each
   script is its own call with its path spelled out in full. No shell state
   survives between calls anyway, so a variable set for a later call is lost.
 
@@ -182,7 +184,9 @@ none of the 19 plain ones. Long output is saved to a file the result names:
 read that in a second call. Put the `restore point` line it prints in your
 report. A refused or failed apply is `STOPPED`. **Green, with any D1 applied,
 ends the row as `READY`, at once.** Do not run `pr-landed.mjs --wait` or
-`drift-check.mjs` after it: both read a merge that has not happened.
+`drift-check.mjs` after it: the first waits for a merge that has not happened,
+and the second, which compares the repo's files with the live database, is the
+driver's to run once `main` holds the row.
 
 A red required check is `STOPPED` unless your own diff caused it, in which case
 fix it, push and run the watch again.
@@ -210,6 +214,15 @@ writing nothing).
 - **`READY`**: the watch ended green and the pull request is open with nothing
   else owed but the merge. The driver merges it, and the driver writes the
   state file.
+  Your report carries one line the driver hands to the claim verifiers:
+  `Verify: <each file of the diff whose documentation, class prose or note
+  sentences changed, as repo paths split by '; '>`, or `Verify: none`. You have
+  no `Agent` tool, so you do not spawn `claim-capability-verifier` or
+  `claim-count-verifier`, and you do not do their pass yourself and call it
+  theirs: that line is your whole part of `ship-pr`'s hand-over.
+  A brief with `From the verifiers:` lines is a row sent back once: fix each
+  sentence, or say in the pull request why it stands and name it in your
+  report, then report `READY` again.
 - **`PUSHED`**: an extraction row (its brief ends at a pushed branch and no
   pull request) whose branch is pushed. Its brief says what it appends to the
   shipping row's brief; the state file names the shipping row on `NEXT:`.
@@ -277,7 +290,7 @@ without the report: a return with no outcome line leaves the driver nothing
 to go by.
 
 At most fifteen lines: the outcome line, the row, the pull request and branch,
-what was dropped, every choice you took with the option not taken, and any step here that was wrong or that you had
+what was dropped, the `Verify:` line of a `READY` row, every choice you took with the option not taken, and any step here that was wrong or that you had
 no tool for. **That line is how this file gets corrected**, so do not
 route around a broken step quietly. **Then one more line, always the last:**
 `Peak context: <n>k (hook)` when the run-cap hook's warning fired, with the

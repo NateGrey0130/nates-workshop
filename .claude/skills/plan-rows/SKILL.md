@@ -331,7 +331,7 @@ one or one with no recommendation, and go by that verdict. A report that begins 
 it, because the classifier refused that write on three of five rows on
 2026-10-14 (Nate's ruling that day; the option he did not take was leaving
 the worker to try). Its report carries the lines instead, and the driver
-writes them.
+writes them, once *The claim verifiers before the merge* below has run.
 
 **A second reader before the shipping row.** The required checks cannot tell
 whether a number is the book's, and the shipping row writes production. So
@@ -359,6 +359,37 @@ failed or came back unfinished is appended as `From row <id>: not read a second
 time: <folios>` and named in the closing message. `Reconcile: none` skips it. A
 `PUSHED` report with no `Reconcile:` line is a line in the closing message, and
 the row is done all the same.
+
+**The claim verifiers before the merge.** A worker has no `Agent` tool, so it
+cannot hand the sentences it changed to the two verifiers `ship-pr` asks for.
+After a `READY` return whose `Verify:` line is not `none`, and before the four
+merge steps below, spawn both, one `Agent` call each in ONE message, in the
+foreground. The head commit is
+`gh pr view <n> --json headRefOid --repo NateGrey0130/nates-workshop`:
+
+```
+Agent  subagent_type: claim-capability-verifier   run_in_background: false
+Agent  subagent_type: claim-count-verifier   run_in_background: false
+prompt, the same for both:
+  Pull request: #<n>, head <commit> (read a file with git show <commit>:<path>)
+  Files: <the files on the Verify line>
+  The sentences this pull request's diff added or changed in these files;
+  report only a disagreement, with file, line and what the code or catalog
+  holds.
+```
+
+No disagreement: merge. **A disagreement: do not merge, and do not judge it.**
+Append each to the row's own brief as
+`From the verifiers: <file>:<line> says <x>; <what they found>`, then
+`From row <id>: resume <branch> at <commit>`, then the line `Verified once.`
+Free the branch as for a split below and spawn the row's worker again: the open
+pull request is its to finish. It fixes the sentence, or says in the pull
+request why it stands, and reports `READY`. A row whose brief already carries
+`Verified once.` (grep for that line; do not open the brief) is merged without a
+second pass, and what its worker left standing is named in the closing message.
+**None of this is a stop**: a verifier that failed or came back unfinished, a
+`READY` report with no `Verify:` line, and a `MERGE-FIRST` row, which has no
+report, are each one line in the closing message, and the row is merged.
 
 **A `READY` row and a `MERGE-FIRST` row are the rows the driver merges, and
 nothing else.** No word from Nate is needed in the session:
