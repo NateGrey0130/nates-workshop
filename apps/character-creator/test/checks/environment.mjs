@@ -394,10 +394,11 @@ check('no data script carries a CR', hasCr.length === 0,
 
 // ── the z- tier is a unary counter, and this is its ceiling ─────────────────
 // A data script that must run after everything else takes a `z` prefix, and one
-// that must run after THAT takes another. `docs/operations.md` documents the
-// tiers a row each and they reach SEVENTEEN z's. The mechanism works; what it
-// does not have is an end, and every new last-running script costs one more `z`
-// plus one more row of that table.
+// that must run after THAT takes another.
+// `apps/character-creator/docs/operations.md` documents the tiers a row each and
+// they reach SEVENTEEN z's. The mechanism works; what it does not have is an
+// end, and every new last-running script costs one more `z` plus one more row
+// of that table.
 //
 // So the counter stops here. Anything that needs to sort after every `z` tier
 // takes `~NNN-` instead: `~` is U+007E and `z` is U+007A, so a `~` prefix sorts
@@ -418,7 +419,7 @@ const overDeep = dataScripts.filter((f) => zDepth(f) > 17);
 check('no data script carries an eighteenth z', overDeep.length === 0,
   overDeep.join(', ') + ' — the z- counter stops at seventeen. A file that has to '
   + 'sort after every z tier takes `~NNN-` instead; see the last row of the '
-  + 'ordering table in docs/operations.md');
+  + 'ordering table in apps/character-creator/docs/operations.md');
 
 // `~` (0x7E) sorts after `z` (0x7A) in the code-unit order `.sort()` uses, so a
 // `~NNN-` file sorts after every z- tier. That is a property of the character

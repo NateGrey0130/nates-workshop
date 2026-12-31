@@ -21,9 +21,9 @@
 // ── ONE DESCRIPTOR PER SECTION, RATHER THAN A BRANCH PER FUNCTION ──
 //
 // This page used to serve two catalogs and branched on `S.tab` inside five
-// separate functions. Four sections through that shape is the same if/else
-// written five times, so each section now declares what it is and the render
-// walks the declaration.
+// separate functions. Every added section would have been one more arm in each
+// of them, so each section now declares what it is and the render walks the
+// declaration.
 //
 // A WORD ON THE `cost` SLOT, because it does NOT mean the same thing in
 // every section: for spells it is P.P.E., for psionics I.S.P., for gear and

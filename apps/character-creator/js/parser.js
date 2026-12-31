@@ -388,9 +388,6 @@ export function applyOccSkillPenalty(rows, penalty, exemptNames = null) {
   });
 }
 
-// An override restates a number on a skill the class already grants. Naming
-// anything else is an error rather than a silent no-op: it is either a typo or
-// an attempt to add a skill, and both should be said out loud.
 // One skill-entry shape, validated in one place. An entry is either a fixed
 // skill ({name, base, per_level}) or a choice group ({choose, from|categories}).
 // occ_skills uses it and so does every MOS option, because a book that says
@@ -708,6 +705,9 @@ export function validateTotem(t, errors, warnings) {
   }
 }
 
+// An override restates a number on a skill the class already grants. Naming
+// anything else is an error rather than a silent no-op: it is either a typo or
+// an attempt to add a skill, and both should be said out loud.
 function validateSkillOverrides(v, granted, errors) {
   if (v.skill_overrides === undefined) return;
   if (!Array.isArray(v.skill_overrides)) {
@@ -829,10 +829,10 @@ const BONUS_ATTRS = ATTRIBUTES;
 // rather than beside the five.
 export const POOL_BONUS_KEYS = [...POOL_KEYS, 'chi'];
 
-// The three groups a bonus can land in. `combat` and `saves` deliberately do
-// not enumerate their keys: both are open sets that derive.js grows, and a
-// bonus to a key it has not heard of is better surfaced as a warning than
-// rejected outright.
+// The groups validateBonusGroup reads; `pools` is a bonus group too, with its
+// own validator. `combat` and `saves` deliberately do not enumerate their
+// keys: both are open sets that derive.js grows, so a key nothing knows passes
+// here with neither an error nor a warning.
 const BONUS_GROUPS = ['attributes', 'combat', 'saves'];
 
 // A dice expression, for a bonus a book states as a roll rather than a fixed
@@ -1211,8 +1211,9 @@ function validateSecondForm(sf, errors, warnings) {
 // CHOOSE. Fixed skills do not count - a Chiang-Ku has twenty-four of them and
 // still nothing chosen, which is exactly the case the O.C.C. is meant to fill.
 //
-// Inference is safe here only because the answer is a warning and never a
-// refusal. A wrong guess costs a dismissible note, not a blocked save.
+// A wrong guess never blocks a save: validate-character.js answers it with a
+// warning. The NPC generator does refuse on it (npcs/generate.js returns the
+// `needs_occupation` gap) until the G.M. names an occupation.
 //
 // A class that says it takes none (`takes_occ: false`, BTS's Arcanist) never
 // needs one, whatever its skills say.
@@ -1244,8 +1245,10 @@ export function isGearChoice(entry) {
 // ---------- scalar helpers ----------
 
 // Strips a trailing YAML comment. Per the YAML rule, `#` only starts a comment
-// at the start of a line or after whitespace — so prose like "Note #7" and
-// "don't" survive intact. Sourcebook text is full of both.
+// at the start of a line or after whitespace. So an unquoted `Note #7` is cut
+// to `Note`, and a value holding a spaced `#` has to be quoted. `Note#7` is
+// kept. Any quote mark opens a quoted run, the apostrophe in "don't" included,
+// and a `#` inside one is kept.
 function stripComment(line) {
   let inQuote = null;
   for (let i = 0; i < line.length; i++) {
@@ -1599,13 +1602,6 @@ function parseBodySections(body) {
   return sections;
 }
 
-/**
- * Parse one RCC/OCC markdown file.
- * Returns { ok, data, errors, warnings }. `data` is null only if the file has no
- * valid frontmatter block at all; otherwise it holds whatever parsed, plus:
- *   data.lore, data.gm_notes  — from ## Lore / ## GM Notes body sections
- *   data.sections             — all body sections keyed by lowercased heading
- */
 // The book's own five groupings of Palladium O.C.C.s, taken from the contents
 // page and the section each class is printed in: Clergy, Men of Arms, Optional
 // O.C.C.s (96), the Ways of Magic (100) and Psychic Character Classes (156).
@@ -1699,10 +1695,10 @@ export function raceAllowedForOcc(occ, race) {
   };
 }
 
-// Every entry a restriction names must resolve to something. A class id with no
-// class - or a group outside the five - silently allows whatever it meant to
-// forbid, which is the same failure an `only` naming a skill with no catalog row
-// causes and is why that one is a hard error too.
+// A `group:` name must be one of OCC_GROUPS. A class id is checked for its SHAPE
+// only: the parser cannot see the catalog, so an id with no class passes here
+// and matches nothing - an `except` naming one silently allows what it meant to
+// forbid.
 function validateOccRestrictions(block, errors) {
   if (block === undefined || block === null) return;
   if (typeof block !== 'object' || Array.isArray(block)) {
@@ -1720,8 +1716,7 @@ function validateOccRestrictions(block, errors) {
   }
   const list = hasOnly ? block.only : block.except;
   if (!list.length) {
-    errors.push(`occ_restrictions.${hasOnly ? 'only' : 'except'} is empty and would ` +
-      `${hasOnly ? 'forbid everything' : 'forbid nothing'}`);
+    errors.push(`occ_restrictions.${hasOnly ? 'only' : 'except'} is empty and would forbid nothing`);
   }
   for (const n of list) {
     if (typeof n !== 'string' || !n.trim()) {
@@ -1760,8 +1755,7 @@ function validateRaceRestrictions(block, errors) {
   }
   const list = hasOnly ? block.only : block.except;
   if (!list.length) {
-    errors.push(`race_restrictions.${hasOnly ? 'only' : 'except'} is empty and would ` +
-      `${hasOnly ? 'forbid everything' : 'forbid nothing'}`);
+    errors.push(`race_restrictions.${hasOnly ? 'only' : 'except'} is empty and would forbid nothing`);
   }
   for (const n of list) {
     if (typeof n !== 'string' || !n.trim()) {
@@ -1788,8 +1782,8 @@ function validateRaceRestrictions(block, errors) {
 //   secondary_from     `any`, or names, for the Secondary. Only with forms: 2.
 //   agent_only         true or false, as the class's page states it.
 //   extra_power_picks  level -> a count, or { count, categories }: Martial Art
-//                      Power picks the class adds at that level. Read by later
-//                      rows of plan sys-04; the shape is refused here.
+//                      Power picks the class adds at that level. Read by
+//                      js/martial-forms.js; a wrong shape is refused here.
 //   form_level         null, a whole number, or a formula on `level`
 //                      (`level - 2`, `level / 2`); combine.js formLevelFrom.
 //
@@ -1942,6 +1936,14 @@ function validateBioEPools(pools, errors) {
   }
 }
 
+/**
+ * Parse one RCC/OCC markdown file.
+ * Returns { ok, data, errors, warnings }. `data` is null if the file has no
+ * frontmatter block or the block does not parse; otherwise it holds whatever
+ * parsed, plus:
+ *   data.lore, data.gm_notes  — from ## Lore / ## GM Notes body sections
+ *   data.sections             — all body sections keyed by lowercased heading
+ */
 export function parseClassMarkdown(text) {
   const errors = [];
   const warnings = [];
@@ -2291,10 +2293,9 @@ export function parseClassMarkdown(text) {
   // to say that - `powers_from` is a positive list that REPLACES the category
   // gate rather than narrowing it.
   //
-  // NOTE THAT THERE IS NO OTHER PSIONICS VALIDATION, which F16 assumed there
-  // was. Nothing in this file checked that block before, so this validates the
-  // one key whose grammar just widened rather than inventing a validator for
-  // the whole thing.
+  // THIS LOOP IS THE PSIONICS VALIDATION, and it is not a whole-block one: it
+  // checks the keys it names, each added when its grammar needed it, and a key
+  // it does not name draws no error or warning here.
   for (const [where, block] of psionicBlocks(data)) {
     validateCategories(`${where}.categories_allowed`, block.categories_allowed, errors);
     // THE CLASS'S OWN SAVE VS PSIONICS (BTS p.45): js/derive.js. An error,
@@ -2550,7 +2551,7 @@ export function parseClassMarkdown(text) {
       if (typeof related.count !== 'number') errors.push('skills.occ_related_skills.count must be a number');
       validateCategories('skills.occ_related_skills.categories', related.categories, errors);
       // Optional staged picks: [{ level, count }] granted beyond the starting
-      // count. Stored for future use — the leveling flow does not act on it yet.
+      // count. js/leveling.js grants them as the character reaches each level.
       for (const step of related.schedule || []) {
         if (!step || typeof step.level !== 'number' || typeof step.count !== 'number') {
           errors.push('occ_related_skills.schedule entries need numeric level and count');
