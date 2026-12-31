@@ -744,7 +744,7 @@ section('Saved heroes: every read and write is the owner\'s own, against the rea
 }
 
 // A D1 stand-in over node:sqlite for the campaign endpoints: built from the
-// migrations a database has by now (082, 086, 104), with foreign keys on as D1 has
+// migrations a database has by now (082, 086, 104, 105), with foreign keys on as D1 has
 // them, and a batch that is one transaction as D1's is and hands back the rows
 // of a statement that says RETURNING. `media` is an R2
 // stand-in that remembers every key written, and `call` runs a route's
@@ -754,7 +754,7 @@ async function marvelStandIn() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
   sqlite.exec('CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY, applied_at TEXT)');
-  for (const f of ['082-msh-heroes.sql', '086-msh-campaigns.sql', '104-msh-heroes-version.sql']) {
+  for (const f of ['082-msh-heroes.sql', '086-msh-campaigns.sql', '104-msh-heroes-version.sql', '105-msh-child-indexes.sql']) {
     sqlite.exec(readFileSync(join(repoRoot, 'db', 'migrations', 'marvel', f), 'utf8'));
   }
   const statement = (sql, args) => {
@@ -795,6 +795,28 @@ async function marvelStandIn() {
     return { status: res.status, body: isJson ? await res.json() : new Uint8Array(await res.arrayBuffer()) };
   };
   return { sqlite, DB, env, media, route, call };
+}
+
+section('A parent\'s delete finds its child rows by an index, in both ways the database is built');
+
+{
+  // Built from the schema file alone (a new database) and from the migrations
+  // (one that was brought forward), because the two are written by hand.
+  const { DatabaseSync } = await import('node:sqlite');
+  const fresh = new DatabaseSync(':memory:');
+  fresh.exec(readFileSync(join(repoRoot, 'db', 'schema-marvel.sql'), 'utf8'));
+  const migrated = (await marvelStandIn()).sqlite;
+  for (const [built, db] of [['schema-marvel.sql', fresh], ['the migrations', migrated]]) {
+    for (const [table, column] of [['msh_campaign_heroes', 'hero_id'], ['msh_hero_events', 'hero_id'],
+      ['msh_journal_entries', 'hero_id'], ['msh_npcs', 'sheet_id']]) {
+      const plan = db.prepare(`EXPLAIN QUERY PLAN SELECT 1 FROM ${table} WHERE ${column} = ?`).all().map((r) => r.detail).join(' | ');
+      check(`${built}: ${table}.${column} is searched by an index, not scanned`,
+        /\bSEARCH\b.*\bINDEX\b/.test(plan) && !/\bSCAN\b/.test(plan), plan);
+    }
+    const names = db.prepare('PRAGMA index_list(msh_campaigns)').all().map((r) => r.name);
+    check(`${built}: msh_campaigns has no index on gm_email, which no query searches by`,
+      !names.includes('idx_msh_campaigns_gm'), names.join(', '));
+  }
 }
 
 section('Campaigns: the GM changes only the play numbers, and a hero plays in one open campaign');
