@@ -42,13 +42,14 @@ block) on six shapes:
   (since 2026-11-07, after #2141); a copy left there fires the hook twice. One
   refusal per call is the expected shape.
 - **It fails closed** on an envelope it cannot parse. A wrong path in a
-  registration fails as `sh` exit 127, which is reported, not blocking;
-  `hook-registration.mjs` is the local check for that.
+  registration fails as `sh` exit 127, and that blocks every Bash call: since
+  2026-11-06 the entry carries `"onFailure": "block"`, which makes any exit but
+  0 a block. `hook-registration.mjs` is the local check for both.
 - **The hook covers six shapes, not the traps.** Everything below still applies.
 
-**Line endings: read `.gitattributes`; do not summarise it.** The repo is CRLF
-except what it pins: `*.sql`, `.github/workflows/*.yml` and `.claude/hooks/*.sh`
-are LF, and the vendored FilamentForge libraries and woff2 fonts are `-text`.
+**Line endings: read `.gitattributes`; do not summarise it.** A checkout here
+is CRLF except what that file pins, some paths to LF and some to their exact
+bytes. For the file in hand, ask git: `git check-attr text eol -- <file>`.
 
 ## Editing a file in place
 
@@ -62,8 +63,12 @@ are LF, and the vendored FilamentForge libraries and woff2 fonts are `-text`.
   node -e "const s=require('fs').readFileSync(p,'latin1');const lf=(s.match(/\n/g)||[]).length,crlf=(s.match(/\r\n/g)||[]).length;console.log(crlf,lf-crlf)"
   ```
 
-  `git diff --numstat` showing the whole file changed is the other tell. To
-  repair: `s.replace(/\r\n/g,'\n').replace(/\n/g,'\r\n')`.
+  `git diff --numstat` showing the whole file changed is the other tell.
+  **Before a repair, run `git check-attr text eol -- <file>`**; the wrong
+  rewrite breaks a pinned file:
+  - `eol: lf`: `s.replace(/\r\n/g,'\n')`.
+  - `text: unset`: rewrite nothing; the file is byte-exact, so restore it from git.
+  - both `unspecified`: `s.replace(/\r\n/g,'\n').replace(/\n/g,'\r\n')`.
 - **`latin1` preserves CRLF and silently truncates anything you add above
   U+00FF**: an em-dash becomes the invisible control byte U+0014. **Use
   `'utf8'` whenever the replacement contains non-ASCII**; it round-trips CRLF

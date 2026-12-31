@@ -76,7 +76,8 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { repoRoot, check, section, wantSection } from '../harness.mjs';
 
-const SECTIONS = ['Session budget hooks', 'Skill gate hook', 'Bash guard hook registration'];
+const SECTIONS = ['Session budget hooks', 'Skill gate hook', 'windows-shell against the files it describes',
+  'Bash guard hook registration'];
 
 // ── the session-budget hooks ─────────────────────────────────────────────────
 //
@@ -424,6 +425,46 @@ function skillGateChecks() {
     JSON.stringify(bashHooks));
 }
 
+// ── what windows-shell says about the guard and about line endings ───────────
+//
+// Until 2026-12-31 the skill said a guard that cannot start blocks nothing,
+// seven weeks after the registration began to block on it; listed the LF pins
+// without the two Marvel ones; and gave one line-ending repair, which turns any
+// file CRLF, the LF-pinned ones included. Each check reads its truth from the
+// file that owns it: .claude/settings.json, then .gitattributes. They read
+// wording, so a pin described in prose without its pattern is not seen.
+function windowsShellChecks() {
+  section('windows-shell against the files it describes');
+
+  const read = (...p) => readFileSync(join(repoRoot, ...p), 'utf8').replace(/\r\n/g, '\n');
+  const skill = read('.claude', 'skills', 'windows-shell', 'SKILL.md');
+  // A paragraph or one list item, its line breaks folded to spaces.
+  const blocks = skill.split(/\n\s*\n|\n(?=- )/).map((b) => b.replace(/\s+/g, ' ').trim());
+
+  const hooks = projectHooks();
+  if (hooks === null) return;
+  const guardBlocks = hookObjects(hooks, 'PreToolUse', 'Bash')
+    .some((h) => h.command.includes(SCRIPT) && h.onFailure === 'block');
+  const denies = blocks.filter((b) => /\b127\b[^.]*\b(?:not|never|nothing)\b[^.]*\bblock|\b127\b[^.]*\bblocks nothing\b/.test(b));
+  check('windows-shell does not say exit 127 is not blocking while the guard is registered to block on it',
+    !guardBlocks || denies.length === 0, denies.join(' | '));
+
+  const pins = read('.gitattributes').split('\n')
+    .filter((l) => !l.startsWith('#') && /\seol=lf\b/.test(l))
+    .map((l) => l.trim().split(/\s+/)[0]);
+  const endings = blocks.find((b) => b.startsWith('**Line endings:')) ?? '';
+  const missing = pins.filter((p) => !endings.includes(`\`${p}\``));
+  check('its line-endings paragraph names every eol=lf pattern in .gitattributes, or none of them',
+    pins.length > 0 && endings !== '' && (missing.length === 0 || missing.length === pins.length),
+    endings === '' ? 'no paragraph opens "**Line endings:"'
+      : `${pins.length} patterns pinned; not named: ${missing.join(', ')}`);
+
+  const crlfRewrite = String.raw`.replace(/\n/g,'\r\n')`;
+  const unguarded = blocks.filter((b) => b.includes(crlfRewrite) && !/check-attr|eol=lf/.test(b));
+  check('and it never offers the CRLF rewrite without check-attr or eol=lf beside it',
+    unguarded.length === 0, unguarded.join(' | '));
+}
+
 // The script every registration here is expected to run. Matched on basename so
 // the check does not care which path spelling the registration uses.
 const SCRIPT = 'guard-bash.sh';
@@ -445,6 +486,7 @@ export function run() {
 
   if (wantSection('Session budget hooks')) sessionBudgetChecks();
   if (wantSection('Skill gate hook')) skillGateChecks();
+  if (wantSection('windows-shell against the files it describes')) windowsShellChecks();
   if (!wantSection('Bash guard hook registration')) return;
 
   section('Bash guard hook registration');
