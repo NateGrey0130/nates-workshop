@@ -50,6 +50,7 @@
 
 import { filterFeed } from '../../../workers/table-room/src/visibility.js';
 import { imageRef } from '../../../workers/table-room/src/showing.js';
+import { json as sharedJson } from './http.js';
 
 // No O, 0, I or 1 - read aloud across a room, those are the ones misheard.
 export const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -64,11 +65,9 @@ function newCode() {
   return [...bytes].map((b) => ALPHABET[b % ALPHABET.length]).join('');
 }
 
+// Every table answer is live state, so none of them may be cached.
 export function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-  });
+  return sharedJson(body, status, { 'Cache-Control': 'no-store' });
 }
 
 const notWired = () => json({ error: 'The Table is not wired up on this deployment.' }, 503);

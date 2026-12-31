@@ -38,7 +38,7 @@ const SECTIONS = ['SQL bind chunking', 'No query binds an unbounded list',
   'A transfer is refused before the database is read', 'Client error reporting',
   'Undo restores only a play pool', 'Two writes that must land together share one batch',
   'The NPC library list is paged', 'Four routes answer writes only',
-  'One browser fetch helper'];
+  'One browser fetch helper', 'One json() and one image upload check'];
 
 export async function run() {
   if (!SECTIONS.some(wantSection)) return;
@@ -1145,6 +1145,102 @@ check('a negative or zero limit falls back to the default',
   pageOf('?limit=-1').limit === 200 && pageOf('?limit=0').limit === 200);
 check('a non-numeric limit falls back to the default', pageOf('?limit=abc').limit === 200);
 check('a negative offset floors at zero', pageOf('?offset=-5').offset === 0);
+
+// ---------- One json() and one image upload check ----------
+// Nine functions named json each built their own Response, and three routes
+// each carried the same upload check. functions/api/_lib/http.js holds the one
+// of each. It is RUN here; then the shared server files are read so that none
+// grows a private json again. Every caller keeps the Cache-Control it sent.
+section('One json() and one image upload check');
+{
+  const apiDir = join(repoRoot, 'functions', 'api');
+  let http = {};
+  let loadError = '';
+  try { http = await import('../../../../functions/api/_lib/http.js'); } catch (e) { loadError = e.message; }
+  check('functions/api/_lib/http.js exports json and readImageUpload',
+    typeof http.json === 'function' && typeof http.readImageUpload === 'function', loadError);
+
+  if (typeof http.json === 'function') {
+    const plain = http.json({ a: 1 });
+    check('json(body) is a 200 with the body, a JSON type and no Cache-Control',
+      plain.status === 200 && plain.headers.get('Content-Type') === 'application/json'
+      && plain.headers.get('Cache-Control') === null && await plain.text() === '{"a":1}');
+    const cached = http.json({ error: 'x' }, 404, { 'Cache-Control': 'private, max-age=3600' });
+    check('json(body, status, headers) sends the status and the header it was given',
+      cached.status === 404 && cached.headers.get('Content-Type') === 'application/json'
+      && cached.headers.get('Cache-Control') === 'private, max-age=3600');
+  }
+
+  if (typeof http.readImageUpload === 'function') {
+    const MB = 1024 * 1024;
+    const upload = (type, bytes) => new Request('https://x/upload', {
+      method: 'POST', headers: type ? { 'Content-Type': type } : {}, body: new Uint8Array(bytes) });
+    const same = (got, want) => JSON.stringify(got) === JSON.stringify(want);
+    const unsupported = { error: 'Unsupported image type. Send one of: image/jpeg, image/png, image/webp, image/gif', status: 415 };
+    const svg = await http.readImageUpload(upload('image/svg+xml', 3), 'An image');
+    check('an unknown type is a 415 naming the four allowed', same(svg, unsupported), JSON.stringify(svg));
+    check('and so is an upload with no type', same(await http.readImageUpload(upload('', 3), 'An image'), unsupported));
+    const typed = http.imageUploadType(upload('image/webp', 0));
+    check('the type can be asked alone, before the body is read',
+      same(typed, { contentType: 'image/webp', ext: 'webp' }) && same(http.imageUploadType(upload('text/html', 3)), unsupported));
+    const empty = await http.readImageUpload(upload('image/png', 0), 'An image');
+    check('an empty upload is a 400', same(empty, { error: 'Empty upload', status: 400 }), JSON.stringify(empty));
+    const big = await http.readImageUpload(upload('image/png', 5 * MB + 1), 'Portrait');
+    check('one byte over 5MB is a 413 that uses the caller\'s noun',
+      same(big, { error: 'Portrait must be under 5MB', status: 413 }), JSON.stringify(big));
+    const edge = await http.readImageUpload(upload('image/gif', 5 * MB), 'An image');
+    check('exactly 5MB is accepted', !edge.error && edge.bytes?.byteLength === 5 * MB);
+    const png = await http.readImageUpload(upload('Image/PNG; charset=binary', 3), 'An image');
+    check('a good png gives its bytes, content type and ext',
+      !png.error && png.bytes?.byteLength === 3 && png.contentType === 'image/png' && png.ext === 'png');
+  }
+
+  // A definition runs from its own line to the first line that closes it at
+  // the same indent; one that ends on its own line is that line alone.
+  const buildsOwnJson = (src) => {
+    const lines = src.split(/\r?\n/);
+    return lines.some((line, i) => {
+      const def = line.match(/^(\s*)(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|const|let|var)\s+json\b/);
+      if (!def) return false;
+      let end = i;
+      if (!/[;}]\s*$/.test(line)) {
+        const close = new RegExp('^' + def[1] + '[})]');
+        end = lines.findIndex((l, n) => n > i && close.test(l));
+        if (end === -1) end = lines.length - 1;
+      }
+      return /new Response\(/.test(lines.slice(i, end + 1).join('\n'));
+    });
+  };
+  check('the reader sees a function, an arrow and a one-line json, and not a wrapper',
+    buildsOwnJson('export function json(b) {\n  return new Response(b, {\n    status: 1,\n  });\n}')
+    && buildsOwnJson('const json = (b, status) => new Response(b, {\n  status,\n});')
+    && buildsOwnJson('const json = (b) => new Response(b);')
+    && !buildsOwnJson('export const json = (b) => sharedJson(b);\nconst other = () => new Response(1);'));
+
+  const shared = ['claude.js'];
+  for (const dir of ['_lib', 'table']) {
+    for (const f of readdirSync(join(apiDir, dir), { recursive: true })) {
+      if (String(f).endsWith('.js')) shared.push(posix.join(dir, String(f).replaceAll('\\', '/')));
+    }
+  }
+  check('the sweep reads the files it is about',
+    ['claude.js', '_lib/table-room.js', 'table/lookup.js'].every((f) => shared.includes(f)), shared.join(', '));
+  const own = shared.filter((f) => f !== '_lib/http.js'
+    && buildsOwnJson(readFileSync(join(apiDir, f), 'utf8')));
+  check('no shared server file builds its own json Response', own.length === 0, own.join(', '));
+
+  const room = await import('../../../../functions/api/_lib/table-room.js');
+  const answer = room.json({ ok: true });
+  check('the table routes still answer 200 JSON with no-store',
+    answer.status === 200 && answer.headers.get('Content-Type') === 'application/json'
+    && answer.headers.get('Cache-Control') === 'no-store' && room.json({}, 410).status === 410);
+  const claude = await import('../../../../functions/api/claude.js');
+  const noKey = await claude.onRequestPost({ env: {}, request: new Request('https://x/api/claude', { method: 'POST', body: '{}' }) });
+  check('the Claude proxy still answers its own errors as JSON with no Cache-Control',
+    noKey.status === 500 && noKey.headers.get('Content-Type') === 'application/json'
+    && noKey.headers.get('Cache-Control') === null
+    && await noKey.text() === '{"error":"API key not configured on server"}');
+}
 
 // ---------- One revalidating answer, one member guard ----------
 // Three things every route did for itself until 2026-10-10. Four catalog
