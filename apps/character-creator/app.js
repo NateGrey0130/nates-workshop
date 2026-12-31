@@ -333,7 +333,7 @@ function moneyTablesHtml() {
         title="Roll ${esc(t.label)} again" onclick="rerollMoneyTable('${key}')">🎲</button></td></tr>`;
   }).join('');
   return `<h3>Starting money</h3>
-    <table id="money-tables">${rows}</table>
+    <table>${rows}</table>
     <p class="small">${esc(rules.currencyLabel(S.system))} in hand: <b>${esc(S.bio.money ?? '0')}</b>
       <span class="muted">— cash only; property counts once it is sold. You can change it on Details.</span></p>`;
 }
@@ -1517,7 +1517,7 @@ function raceBriefing() {
     : c.psionics?.type ? `${c.psionics.type}${c.psionics.powers_starting ? ` · ${c.psionics.powers_starting} to choose` : ''}`
     : 'none stated';
 
-  return `<div class="panel-inset" id="race-briefing">
+  return `<div class="panel-inset">
     <h3>What ${esc(c.name)} grants</h3>
     ${dice ? `<p class="small"><b>Attribute dice</b> ${dice}</p>`
       : `<p class="small muted">No racial attribute dice — every attribute rolls 3d6.</p>`}
@@ -1589,7 +1589,7 @@ function startingLevelPicker() {
   const level = Math.min(S.level, cap);
   const opts = Array.from({ length: cap }, (_, i) => i + 1)
     .map((n) => `<option value="${n}"${n === level ? ' selected' : ''}>Level ${n}</option>`).join('');
-  return `<div class="panel-inset" id="starting-level">
+  return `<div class="panel-inset">
     <h3>Starting level</h3>
     <p class="muted small">Most characters start at 1. Starting higher is for joining a party
       already under way — every level in between is worked through on its own step, so the
@@ -1943,7 +1943,7 @@ function occPicker() {
   const occNeed = abilityOccOptions(S.rcc, S.abilities);
   if (occNeed) {
     const chosen = S.occ ? S.classes.find((c) => c.id === S.occ) : null;
-    return `<div class="panel-inset" id="occ-picker">
+    return `<div class="panel-inset">
     <h3>${esc(occNeed.name)} <span class="muted small">&mdash; pick the practitioner</span></h3>
     <p class="muted small">Taking <b>${esc(occNeed.name)}</b> means having one of these
       occupations composed into the character &mdash; its magic, its abilities and its
@@ -2043,7 +2043,7 @@ function sdcBackgroundPicker() {
   // The class already says more than the ordinary roll, so no answer moves it.
   const fixed = sdcForBackground(rule, null, S.cls?.sdc_base) !== rule.base
     && !rule.options.some(([id]) => id === held);
-  return `<div class="panel-inset" id="sdc-background">
+  return `<div class="panel-inset">
     <h3><label for="sdc-background-pick">Occupation or background</label></h3>
     <p class="muted small">A ${esc(rule.options.map(([, l]) => l.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1'))}
       occupation or background rolls ${esc(rule.raised)} for S.D.C.; any other rolls ${esc(rule.base)}.</p>
@@ -2079,7 +2079,7 @@ let occRoll = null;
 function occRoller() {
   if (!rules.occupationRollTable(S.system)) return '';
   const last = occRoll?.race === S.rcc?.id ? occRoll : null;
-  return `<p class="small" id="occ-roller"><button class="btn btn-sm" onclick="rollOcc()">🎲 Roll d100</button>
+  return `<p class="small"><button class="btn btn-sm" onclick="rollOcc()">🎲 Roll d100</button>
       ${last ? ` Rolled <b>${last.roll}</b>: ${esc(last.name)}${last.why ? `. <span class="warn">Not taken: ${esc(last.why)}</span>` : ''}`
     : ' <span class="muted">or choose below.</span>'}</p>`;
 }
@@ -2823,7 +2823,7 @@ function renderMorphus() {
       changed since it was built: ${esc(st.problems[0])}. Start over to build it again.</div>`;
   } else if (st.awaiting != null) {
     const waiting = st.steps[st.awaiting];
-    current = `<div class="panel-inset" id="morphus-next">
+    current = `<div class="panel-inset">
       <h3>Choose for ${esc(waiting.row.name)} ${pageRef(waiting.row)}</h3>
       <p class="muted small">The book leaves this to the player, and nothing more is rolled or picked until it is answered.</p>
       ${subChoiceSelect(waiting, 'morphus-sub-now')}
@@ -2837,7 +2837,7 @@ function renderMorphus() {
     const why = [...new Map(excluded.map((e) => [e.says, e])).values()].map((e) =>
       `<li>${excluded.filter((x) => x.says === e.says).map((x) => `${esc(x.row.name)} <span class="muted">${band(x.row)}</span>`).join(', ')}
         &mdash; ${esc(e.says)} <span class="muted">(printed ${esc(e.page)})</span></li>`).join('');
-    current = `<div class="panel-inset" id="morphus-next">
+    current = `<div class="panel-inset">
       <h3>Next: the ${esc(item.table)} Table ${intro ? pageRef(intro) : ''}</h3>
       <p class="muted small">${originRow ? `For <b>${esc(originRow.name)}</b>${originRow.kind === 'combination' ? ` (roll ${item.slot + 1})` : ''}.` : 'Every Morphus starts here.'}
         ${item.optional ? 'This roll is optional.' : ''}
@@ -2989,7 +2989,7 @@ function skillPickBlock(grants) {
       <span class="muted">from ${esc(where)}</span></p>${slots}`;
   }).join('');
 
-  return `<div class="panel-inset" id="level-skill-picks">
+  return `<div class="panel-inset">
     <h3>Skill picks <span class="muted small">— ${spent} of ${total} chosen</span></h3>
     <p class="muted small">Anything left blank is banked and waits on the character sheet.</p>
     ${psiClass().skills?.hand_to_hand ? `<p class="muted small">A Hand to Hand style this class
@@ -3338,7 +3338,7 @@ function minimumShortfalls() {
 function shortfallPanel(short) {
   if (!S.occ || !short.length) return '';
   const occName = S.classes.find((c) => c.id === S.occ)?.name || 'this occupation';
-  return `<div class="panel-inset" id="minimum-shortfall">
+  return `<div class="panel-inset">
     <h3>Below ${esc(occName)}'s minimum</h3>
     <p class="muted small">Your race and your occupation both set minimums and the stricter of
       each applies, so this is the first step that could know. Re-roll the attribute that fell
@@ -4745,7 +4745,7 @@ function cyberAccountHtml() {
   const unit = esc(rules.currencyLabel(S.cls?.system ?? S.system).toLowerCase());
   const n = (v) => v.toLocaleString('en-US');
   return `<h3>Cybernetics account</h3>
-    <p class="small" id="cyber-account"><b>${n(st.left)}</b> of ${n(st.account)} ${unit} left · ${esc(cyberCountLine(st))}</p>
+    <p class="small"><b>${n(st.left)}</b> of ${n(st.account)} ${unit} left · ${esc(cyberCountLine(st))}</p>
     <p class="muted small">It buys cybernetics from the catalog below and nothing else. Whatever is left when the
       character is saved is lost; it is not added to your money.</p>`;
 }
@@ -4941,7 +4941,7 @@ function martialPowersHtml() {
     ${granted.length ? `<p class="small">Granted with the category: ${granted.map((g) =>
       `<b>${esc(g.row.name)}</b> <span class="muted">(${esc(g.form)})</span>`).join(', ')}.</p>` : ''}
     ${buckets.map(grid).join('')}
-    <p class="small warn" id="martial-power-note" role="status">${esc(martialPowerNote)}</p>`;
+    <p class="small warn" role="status">${esc(martialPowerNote)}</p>`;
 }
 
 // Review's power lines for one held form: the granted and picked powers
@@ -5057,7 +5057,7 @@ function renderMartialArts() {
     ${rows.length && ma.forms === 2 ? (exclusiveHeld
       ? '<p class="small attr-note">The Primary form is exclusive: it allows no second form.</p>'
       : roleBlock('secondary')) : ''}
-    <p class="small warn" id="martial-note" role="status">${esc(martialNote)}</p>
+    <p class="small warn" role="status">${esc(martialNote)}</p>
     ${years ? `<p class="small">Years of study: <b>${years}</b>, added to the character's age when it is saved.</p>` : ''}
     ${martialPowersHtml()}
   </div>
@@ -5244,7 +5244,7 @@ function renderBioE() {
     <p class="muted">Each construct is built with the Bio-E it rolled. Spend it on
       enhancements now; what is left is banked for the levels ahead.</p>
     ${!S.bioECatalog.length ? '<p class="warn">No Bio-E enhancement is in the catalog yet, so there is nothing to buy here.</p>' : ''}
-    <p class="small warn" id="bio-e-note" role="status">${esc(bioENote)}</p>
+    <p class="small warn" role="status">${esc(bioENote)}</p>
     ${entries.map(bioEConstructHtml).join('')}
   </div>
   <div class="nav"><button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
@@ -6099,7 +6099,7 @@ function renderPurchases() {
     <h2>Purchases <span class="muted small">— ${esc(S.cls.name)}</span></h2>
     <p class="muted">This class may spend part of its permanent P.P.E. now, once. What is not spent
       stays in the base.</p>
-    <p id="ppe-totals" role="status">P.P.E. rolled <b>${state.total}</b>, must stay <b>${state.keep}</b>,
+    <p role="status">P.P.E. rolled <b>${state.total}</b>, must stay <b>${state.keep}</b>,
       spent <b>${state.spent}</b>, left to spend <b>${Math.max(0, state.left)}</b>.
       Permanent base: <b>${state.total - state.spent}</b>.</p>
     ${S.ppePurchases.length ? `<h3>Bought</h3><table class="ppe-items ppe-bought">${S.ppePurchases.map((p, i) => `<tr>

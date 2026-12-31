@@ -3476,7 +3476,7 @@ function render() {
         <textarea id="j-body" placeholder="What happened this session…"></textarea>
         <div class="rowline"><button class="btn btn-sm" onclick="addJournal()">Add entry</button></div>
       </div>` : ''}
-      <div id="journal-list">${journalHtml}</div>
+      <div>${journalHtml}</div>
       ${journalMore}`,
       '<span class="muted" style="font-size:9px">NEWEST FIRST</span>')}
   </div>
