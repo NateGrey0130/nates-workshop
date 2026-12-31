@@ -827,7 +827,7 @@ function initBarHtml(I) {
 
 function initGmHtml() {
   const pal = palladium();
-  return `<details class="init-add" id="init-add-box">
+  return `<details class="init-add">
     <summary>Add to initiative</summary>
     <form id="init-roster" class="table-dice-form">
       <div class="table-field">
