@@ -48,7 +48,6 @@ CREATE TABLE IF NOT EXISTS ff_filaments (
   slicer_settings       TEXT NOT NULL DEFAULT '',
   fetched_at            TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_ff_filaments_brand ON ff_filaments (brand_id);
 
 -- The printer dropdowns: one row per user, replaced on every change.
 CREATE TABLE IF NOT EXISTS ff_config (
@@ -137,8 +136,6 @@ CREATE TABLE IF NOT EXISTS media_items (
   PRIMARY KEY (user_email, item_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_media_items_user ON media_items (user_email);
-
 -- This MediaVault user lets that one READ their library. The pair is the key,
 -- so granting twice is idempotent and revoking is a DELETE of one known row.
 -- NO token: the viewer passes Cloudflare Access to reach the site at all, so
@@ -163,3 +160,10 @@ WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'media
 INSERT OR IGNORE INTO schema_migrations (filename)
 SELECT '040-media-vault-source-id.sql'
 WHERE EXISTS (SELECT 1 FROM pragma_table_info('media_items') WHERE name = 'source_id');
+
+-- Migration 106 drops two indexes this file no longer creates. It cannot drop
+-- them from a database that is behind, so the guard asks that both are gone.
+INSERT OR IGNORE INTO schema_migrations (filename)
+SELECT '106-drop-two-unused-indexes.sql'
+WHERE NOT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'index'
+  AND name IN ('idx_ff_filaments_brand', 'idx_media_items_user'));

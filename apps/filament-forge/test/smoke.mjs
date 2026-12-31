@@ -995,8 +995,37 @@ section('Schema copies agree');
       a && b && JSON.stringify(a) === JSON.stringify(b),
       `schema: ${a ? a.join(',') : 'MISSING'} migration: ${b ? b.join(',') : 'MISSING'}`);
   }
-  check('the filament brand index exists in both',
-    schema.includes('idx_ff_filaments_brand') && migration.includes('idx_ff_filaments_brand'));
+
+  // Two indexes no query needed: nothing searches ff_filaments by brand_id, and
+  // the primary key of media_items already starts with user_email.
+  const DROPPED = { ff_filaments: 'idx_ff_filaments_brand', media_items: 'idx_media_items_user' };
+  const dropFile = join(repoRoot, 'db', 'migrations', 'tools', '106-drop-two-unused-indexes.sql');
+  const drop = existsSync(dropFile) ? readFileSync(dropFile, 'utf8') : '';
+  check('migration 039 creates the filament brand index, 106 drops it and the schema file has none',
+    /CREATE INDEX IF NOT EXISTS idx_ff_filaments_brand\b/.test(migration)
+    && /^DROP INDEX IF EXISTS idx_ff_filaments_brand;/m.test(drop)
+    && !/CREATE INDEX[^;]*idx_ff_filaments_brand\b/.test(schema));
+
+  // A new database is the schema file alone. One brought forward held both
+  // indexes until 106 ran.
+  const fresh = fakeD1().sqlite;
+  const forward = fakeD1().sqlite;
+  forward.exec(`CREATE INDEX IF NOT EXISTS idx_ff_filaments_brand ON ff_filaments (brand_id);
+    CREATE INDEX IF NOT EXISTS idx_media_items_user ON media_items (user_email);`);
+  const indexes = (db, table) => db.prepare(`PRAGMA index_list('${table}')`).all().map((r) => r.name);
+  check('the stand-in for an existing database holds both indexes before 106',
+    Object.entries(DROPPED).every(([table, name]) => indexes(forward, table).includes(name)));
+  forward.exec(drop);
+  for (const [built, db] of [['a new database', fresh], ['a database after 106', forward]]) {
+    for (const [table, name] of Object.entries(DROPPED)) {
+      const names = indexes(db, table);
+      check(`${built}: ${table} has no ${name}`, names.length > 0 && !names.includes(name), names.join(', '));
+    }
+    const plan = db.prepare('EXPLAIN QUERY PLAN SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at')
+      .all().map((r) => r.detail).join(' | ');
+    check(`${built}: a library is searched by its owner, not scanned`,
+      /\bSEARCH\b/.test(plan) && !/\bSCAN\b/.test(plan), plan);
+  }
 }
 
 process.exit(summary() === 0 ? 0 : 1);
