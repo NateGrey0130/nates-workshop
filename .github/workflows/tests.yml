@@ -63,13 +63,13 @@ jobs:
       # answers it once for the whole job.
       NPM_CONFIG_YES: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # Two commits: the pull request's merge commit and its first parent,
           # the base it merges into. `groups.mjs --affected` diffs the pair.
           fetch-depth: 2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           # Matches the version this repo is developed on. No cache key: there
           # is no lockfile to key on.
@@ -159,13 +159,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The check diffs this branch against origin/main and judges only the
           # lines it ADDS, so the shallow default clone is not enough.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
 

@@ -31,7 +31,7 @@ import { globalWranglerJs, groupDatabases, localD1Args, runWrangler } from '../.
 const SECTIONS = ['D1 schema (scratch DB)', 'schema.sql self-sufficiency',
   'Data script conventions', 'SQL statement splitting', 'Documentation claims',
   'Skills stay true', 'Agents stay true', 'Rules stay true', 'Book surveys', 'Migration state',
-  'What Pages will compile'];
+  'What Pages will compile', 'Workflow actions are pinned'];
 
 // Where wrangler keeps the local copy of one D1, under a --persist-to
 // directory. The file name is miniflare's id for a Durable Object of that name,
@@ -1204,5 +1204,32 @@ section('What Pages will compile');
   check('and none of it reaches into scripts/', fromScripts.length === 0,
     fromScripts.map(relB).join(', ') + ' - scripts/ is Node-only; move what the '
       + 'routes need into functions/ or apps/character-creator/js/');
+}
+
+// ---------- 10. What a workflow run executes ----------
+// A tag such as `@v4` can be moved by whoever owns the action, so the code a
+// run executes could change with no commit here. A full commit hash cannot
+// move. The comment after it says which release the hash is, for a reader.
+// A local action (`uses: ./...`) is this repo's own code at this commit, so it
+// is exempt.
+section('Workflow actions are pinned');
+{
+  const wfDir = join(repoRoot, '.github', 'workflows');
+  const uses = [];
+  for (const f of readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n)).sort()) {
+    readFileSync(join(wfDir, f), 'utf8').split(/\r?\n/).forEach((line, i) => {
+      const m = line.match(/^[^#]*\buses:\s*(.*)$/);
+      if (m) uses.push({ at: `${f}:${i + 1}`, value: m[1].trim() });
+    });
+  }
+  // Without this, a moved directory or a broken pattern would pass on nothing.
+  check('the workflows were read and use at least one action', uses.length > 0,
+    'no `uses:` line found under .github/workflows');
+  const loose = uses.filter((u) => !/^\.\//.test(u.value)
+    && !/^[^@\s]+@[0-9a-f]{40}\s+#\s*v\d/.test(u.value));
+  check('every action is a full commit hash with its tag in a comment (local ./ actions exempt)',
+    loose.length === 0,
+    loose.map((u) => `${u.at} ${u.value}`).join('; ')
+      + ' - write `owner/action@<40 hex> # v4.x.y`; `git ls-remote <repo> "refs/tags/v4*"` prints the hash');
 }
 }
