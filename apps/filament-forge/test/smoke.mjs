@@ -1021,7 +1021,7 @@ section('Schema copies agree');
       const names = indexes(db, table);
       check(`${built}: ${table} has no ${name}`, names.length > 0 && !names.includes(name), names.join(', '));
     }
-    const plan = db.prepare('EXPLAIN QUERY PLAN SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at')
+    const plan = db.prepare('EXPLAIN QUERY PLAN SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at, rowid')
       .all().map((r) => r.detail).join(' | ');
     check(`${built}: a library is searched by its owner, not scanned`,
       /\bSEARCH\b/.test(plan) && !/\bSCAN\b/.test(plan), plan);

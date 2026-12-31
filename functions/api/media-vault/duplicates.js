@@ -23,7 +23,7 @@ export async function onRequestGet(context) {
     // the library shows them and the survivor is not merely the first row the
     // database felt like returning. dupSurvivor sorts explicitly regardless.
     const { results } = await context.env.DB_TOOLS
-      .prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at')
+      .prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at, rowid')
       .bind(email)
       .all();
     return json(planDedupe(results.map(rowToItem)));

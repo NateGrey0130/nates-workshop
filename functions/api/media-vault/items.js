@@ -12,8 +12,11 @@ export async function onRequestGet(context) {
   const email = getUserEmail(context.request);
   if (!email) return json({ error: 'Not authenticated' }, 401);
   try {
+    // An import gives all its rows one added_at, so rowid breaks the tie: those
+    // rows come back in the order they were added. vault.js and duplicates.js
+    // sort the same way.
     const { results } = await context.env.DB_TOOLS
-      .prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at')
+      .prepare('SELECT * FROM media_items WHERE user_email = ? ORDER BY added_at, rowid')
       .bind(email)
       .all();
     // Always true - this is the caller's own library. Sent anyway so the client
