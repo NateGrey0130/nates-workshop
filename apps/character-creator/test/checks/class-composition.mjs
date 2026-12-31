@@ -20,9 +20,10 @@ export function run() {
 section('Magic composition');
 {
   // BOOK-INGEST-AUDIT.md F14. F10 excluded magic saying no race/O.C.C. pair
-  // states both. Thirteen races and eighteen occupations do - 234 pairs - and
-  // the line was worse than the psionics bug beside it: psionics at least gave
-  // the RACE the tie, magic handed the occupation the win with no comparison.
+  // states both. Thirteen races and eighteen occupations did on 2026-08-31 -
+  // 234 pairs - and the line was worse than the psionics bug beside it:
+  // psionics at least gave the RACE the tie, magic handed the occupation the
+  // win with no comparison.
   const mk = (cat, magic) => parseClassMarkdown(
     `---\nid: t-${cat}\nname: T\nsystem: rifts\nsource_book: B\ncategory: ${cat}\nmagic:\n${magic}\n---\n\n## Lore\n\nx\n`).data;
 

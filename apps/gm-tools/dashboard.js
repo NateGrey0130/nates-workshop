@@ -61,9 +61,10 @@ async function load() {
       api('characters?campaign_id=' + campaignId),
       C.notes.load(),
       // The names projection: this page only ever turns a class_id into a
-      // label, and the full list is ~750KB of parsed markdown. Retired classes
-      // are included by the projection itself, so a character on one keeps
-      // its label.
+      // label, and the full list is every class's parsed markdown (~750KB on
+      // 2026-08-23, and it grows with every import). Retired classes are
+      // included by the projection itself, so a character on one keeps its
+      // label.
       api('classes?names=1'),
       // The Table's panel: open, the code, close, saved sessions. Here as
       // well as on the Campaign page because a campaign clicked in the list

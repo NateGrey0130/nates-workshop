@@ -98,7 +98,8 @@ console.log(`target:       ${target}\n`);
 
 // ── coverage ────────────────────────────────────────────────────────────────
 // The class's source_book lives in its markdown frontmatter, not in a column,
-// so it is sliced out in SQL rather than pulling 109 whole documents back.
+// so it is sliced out in SQL rather than pulling every whole document back (109
+// of them when this was written, 2026-08-27).
 const FRONTMATTER = "trim(replace(substr(markdown, instr(markdown, 'source_book:') + 12, "
   + "instr(substr(markdown, instr(markdown, 'source_book:') + 12), char(10)) - 1), char(13), ''))";
 

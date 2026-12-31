@@ -174,10 +174,11 @@ function bookCounts(rows) {
 }
 
 // A class's lore, trimmed to a reading excerpt (UI-AUDIT F48). The whole class
-// markdown is ~750KB parsed and the codex wants none of the mechanics - a
-// player browsing classes wants what the thing IS, and the sheet and wizard
-// already carry everything else. Markdown emphasis is stripped because the
-// codex prints text, and a paragraph boundary is preferred to a mid-word cut.
+// markdown was ~750KB parsed on 2026-08-23 and the codex wants none of the
+// mechanics - a player browsing classes wants what the thing IS, and the sheet
+// and wizard already carry everything else. Markdown emphasis is stripped
+// because the codex prints text, and a paragraph boundary is preferred to a
+// mid-word cut.
 function loreExcerpt(text, max = 700) {
   if (!text) return null;
   const plain = String(text).replace(/[*_#>`]/g, '').replace(/\s+/g, ' ').trim();
@@ -284,13 +285,14 @@ const SECTIONS = {
   },
 
   // Every vessel's name and class, and nothing else. ~10 KB against the 106.8 KB
-  // the full `vehicles` section costs.
+  // the full `vehicles` section cost when this was written (2026-09-09).
   //
   // This is what a PICKER needs, and it is the same split `/items` already makes
   // for gear: the catalog's names for choosing from, the stat block only where
   // something renders one. The sheet's "add a vessel" control fetches this; it
-  // has no use for 1,238 location rows and 635 weapon systems to put 127 names
-  // in a dropdown, and on a phone at a table that difference is the feature.
+  // has no use for the location rows and weapon systems (1,238 and 635 that
+  // day) to put names (127 that day) in a dropdown, and on a phone at a table
+  // that difference is the feature.
   'vehicles-index': async (env) => ({
     'vehicles-index': withBook((await env.DB.prepare(
       `SELECT slug, name, vehicle_class, system, source_book

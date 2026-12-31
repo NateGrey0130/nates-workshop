@@ -39,12 +39,13 @@
 //     the other "10 minutes per level". Same duration, two spellings.
 //
 // The description is NOT compared exactly, and not ignored either. Two
-// paraphrases of two printings are never byte-identical - across the six linked
-// pairs the longer description runs 1.12 to 2.03 times the shorter - so an
+// paraphrases of two printings are never byte-identical - across the six
+// pairs linked when this was written (2026-09-08) the longer description ran
+// 1.12 to 2.03 times the shorter - so an
 // exact check fails immediately and no check at all misses the gutting this is
 // meant to catch. A floor on shared vocabulary and on the length ratio is the
-// honest middle: the six linked pairs share 0.53 to 0.69 of their words, so a
-// floor of 0.35 passes all six with room and still catches a description
+// honest middle: those six pairs shared 0.53 to 0.69 of their words, so a
+// floor of 0.35 passed all six with room and still catches a description
 // replaced, emptied, or overwritten with a different spell's text.
 
 const WORDS = {
@@ -80,8 +81,8 @@ export function descriptionOverlap(a, b) {
 // Not exported: nothing outside this file has a use for them, and an export
 // nothing imports is a promise to a caller that does not exist.
 const COMPARED_FIELDS = ['range', 'duration', 'saving_throw', 'area_of_effect'];
-const MIN_DESCRIPTION_OVERLAP = 0.35;   // the six linked pairs score 0.53 to 0.69
-const MAX_LENGTH_RATIO = 3;             // and run 1.12 to 2.03 times each other
+const MIN_DESCRIPTION_OVERLAP = 0.35;   // the six pairs linked on 2026-09-08 scored 0.53 to 0.69
+const MAX_LENGTH_RATIO = 3;             // and ran 1.12 to 2.03 times each other
 
 /**
  * `retelling` against the `established` row it names. Returns the problems
@@ -113,11 +114,11 @@ export function comparePair(retelling, established) {
   // NOT a problem, and this was nearly written as one. F26 is titled "one
   // spell, two traditions, TWO COSTS", so the first version of this check
   // required a linked pair to differ on level or ppe - and two of the six
-  // linked pairs failed it immediately. `Sense Direction Underwater` is level 1
-  // for 4 P.P.E. in both books and `Speak Underwater` is level 4 for 10 in
-  // both; the finding's own table shows those two matching, so its title
+  // pairs then linked failed it immediately. `Sense Direction Underwater` is
+  // level 1 for 4 P.P.E. in both books and `Speak Underwater` is level 4 for 10
+  // in both; the finding's own table shows those two matching, so its title
   // generalises from the seven of its nine that do differ. The link asserts
   // THE SAME SPELL. A price difference is the common case, never the
-  // requirement, and four of the six linked pairs have one.
+  // requirement, and four of those six pairs have one.
   return problems;
 }

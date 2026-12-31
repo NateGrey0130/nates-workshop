@@ -4920,9 +4920,10 @@ function toggleVessel(vid) {
 }
 
 // The picker's list, fetched once and only when somebody opens the control.
-// `vehicles-index` is name and class only - about 10 KB, against 106.8 KB for
-// the section carrying every location and weapon system. Putting 127 names in a
-// dropdown does not need 1,238 location rows.
+// `vehicles-index` is name and class only - about 10 KB when this was written
+// (2026-09-09), against 106.8 KB for the section carrying every location and
+// weapon system. Putting names in a dropdown (127 that day) does not need the
+// location rows (1,238 that day).
 async function loadVesselCatalog() {
   if (C.vesselCatalog) return C.vesselCatalog;
   try {
@@ -5681,7 +5682,8 @@ if (!id) {
 // Only the caller's own, as that list has been since UI-AUDIT F39 - a friend's
 // sheet is one link away through the campaign they share. The class NAMES come
 // from the projection dashboard.js uses for the same reason: this page turns a
-// class_id into a label and the full list is ~750KB of parsed markdown.
+// class_id into a label and the full list is every class's parsed markdown
+// (~750KB on 2026-08-23, and it grows with every import).
 async function roster() {
   document.title = 'Your characters — Nate\'s Workshop';
   // The page says what it is. This file's header is written for a sheet -

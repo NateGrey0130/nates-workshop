@@ -405,7 +405,8 @@ valid choices rather than showing fewer rows. Those are bounded by book content;
 the others grow with play.
 
 Unbounded is not un-cached. `/classes` — the heaviest of the three, ~750KB of
-parsed markdown — sends an `ETag` built from one aggregate over
+parsed markdown when this was written (2026-08-23) and growing with every class
+imported — sends an `ETag` built from one aggregate over
 `imported_classes` (publish, edit, retire and restore all stamp `updated_at`),
 so between imports a warm boot revalidates to an empty 304 and the browser
 serves its own copy. The GM dashboard does not even revalidate the full list

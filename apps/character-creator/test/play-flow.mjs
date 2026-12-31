@@ -156,9 +156,10 @@ await portGate();
 
 console.log('[1/4] Building a database from nothing');
 
-// schema + catalogs only. The data scripts are 500-odd files that add classes
-// and gear this harness never reads; seed-catalogs carries the one published
-// class the sheet GET needs to resolve.
+// schema + catalogs only. The data scripts (500-odd files when this was
+// written, 2026-09-09, and more with every import) add classes and gear this
+// harness never reads; seed-catalogs carries the one published class the sheet
+// GET needs to resolve.
 //
 // The fixture is shaped for the case under test: no mdc_max, so damage
 // cascades, and sdc_current BELOW the amount, so one press spills into H.P. and

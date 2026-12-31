@@ -5264,9 +5264,10 @@ function renderEquipment() {
      <td><button class="btn btn-sm btn-ghost" aria-label="${label}" title="${label}"
        onclick="rmEquip(${i})">✕</button></td></tr>`;
   }).join('');
-  // Filtered rather than dumped: the gear catalog is 74 rows and grows with
-  // every book imported, and picking one item out of a native dropdown that
-  // long means scrolling past everything you did not want.
+  // Filtered rather than dumped: the gear catalog was 74 rows when this was
+  // written (2026-08-15) and grows with every book imported, and picking one
+  // item out of a native dropdown even that long means scrolling past
+  // everything you did not want.
   const offered = gearOnOffer();
   const account = cyberAccountHtml();
   const gearMatches = Picker.filter(offered, S.gearFilter);

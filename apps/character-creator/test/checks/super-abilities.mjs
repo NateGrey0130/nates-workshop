@@ -55,8 +55,9 @@ section('Super abilities');
 
   // REFUSED RATHER THAN STORED. `pending_power_picks` has columns for a spell
   // level, a tradition, a category and a name list - none for a tier - so a
-  // banked per-level grant would come back ungated and spend against all 364
-  // rows. Nothing in either book asks for one.
+  // banked per-level grant would come back ungated and spend against the
+  // whole catalog (364 rows when this was written, 2026-09-13). Nothing in
+  // either book asks for one.
   check('a per-level grant is refused, not silently stored',
     !sup('  abilities_per_level: 1\n').ok);
   check('and so is a schedule',
@@ -252,8 +253,9 @@ section('Super abilities');
       'catalogs.js'), 'utf8');
     return /FROM super_abilities/.test(src) && /superAbilities: supers\.results/.test(src);
   })());
-  // 994KB of description across 364 rows would be forty times the rest of the
-  // payload, on every wizard boot and every sheet load.
+  // The descriptions (994KB across 364 rows when this was written, 2026-09-13)
+  // would have been forty times the rest of the payload, on every wizard boot
+  // and every sheet load.
   check('and does NOT send the descriptions with it', (() => {
     const src = readFileSync(join(appDir, '..', '..', 'functions', 'api', 'character-creator',
       'catalogs.js'), 'utf8');

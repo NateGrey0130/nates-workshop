@@ -89,7 +89,8 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 
 // UI-AUDIT F48: the codex reads skills and classes as well. Classes travel as a
 // SUMMARY - the check that no row carries its markdown is the one that keeps
-// ~750KB of class text out of a page meant for reading.
+// the whole of the class text (~750KB when this was written, 2026-09-10) out of
+// a page meant for reading.
 {
   const cxIndex = await api('GET', '/codex?section=index');
   check('the codex counts skills and classes',
@@ -138,10 +139,10 @@ check('a hit on armour the character does not have is refused', noArmor.status =
 }
 
 // docs/plans/22 D1: super abilities are the one section that is LIST-THEN-DETAIL,
-// because with their text they are 323 KB gzipped. The check that matters most
-// is the absence one - a `description` key on any list row means the whole
-// catalog's text is travelling on tab open again, and nothing else would notice:
-// the page would simply work, slowly, on a phone.
+// because with their text they were 323 KB gzipped (production, 2026-09-17).
+// The check that matters most is the absence one - a `description` key on any
+// list row means the whole catalog's text is travelling on tab open again, and
+// nothing else would notice: the page would simply work, slowly, on a phone.
 {
   const cxIndex = await api('GET', '/codex?section=index');
   const cxSupers = await api('GET', '/codex?section=super-abilities');
