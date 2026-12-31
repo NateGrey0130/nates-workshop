@@ -33,11 +33,10 @@
 # posture is that a write to production costs a deliberate keystroke, so CI does
 # not get a credential that could perform one.
 #
-# `regression.mjs` IS DELIBERATELY NOT HERE. It boots `wrangler pages dev` and
-# tears the server down along a platform-specific path, so it is the piece most
-# likely to be red for reasons that are not about the repo. It is the most
-# valuable check for a fresh environment and it should be added - as its own
-# finding, once this file has a track record.
+# `regression.mjs` RUNS IN regression.yml, NOT HERE. That is its own workflow
+# with its own job, `regression`, and it is required too. The file is separate
+# so that the two run concurrently and a pull request waits for the slower one
+# rather than for both. regression.yml's header has the timings.
 
 name: tests
 
