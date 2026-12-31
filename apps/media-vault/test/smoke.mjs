@@ -1067,8 +1067,9 @@ check('and it survives a missing value rather than throwing',
   check('apiWrite hands the response body back instead of a bare true',
     /const body = await fn\(\);/.test(declOf('apiWrite'))
     && /return body == null \? true : body;/.test(declOf('apiWrite')));
-  // The compatibility hinge. Without it a 204, or a JSON answer with no body,
-  // reads as a failure at every call site, aborting a write that worked.
+  // The compatibility hinge: every call site reads a falsy answer as a failed
+  // write. The shared helper answers {} for an empty body, which is truthy, and
+  // this holds for a JSON `null` as well.
   check('and a success can never come back falsy, whatever the endpoint answers',
     !declOf('apiWrite').includes('return body;'));
   // These RUN the two wrappers, because the bug was in what they did with an
@@ -1076,13 +1077,20 @@ check('and it survives a missing value rather than throwing',
   // index.html for an unrouted path) came back as null, which apiWrite reads as
   // a save that worked.
   {
-    const wrappers = (answer) => {
+    // The shared helper is run in the same context, because the page loads it
+    // and apiFetch only hands over to it. `fetchStub` is that context's fetch.
+    const wrappersOver = (fetchStub) => {
       const seen = { status: [], alerts: [] };
-      const made = new Function('fetch', 'setSaveStatus', 'alert', 'currentLibraryUrl', 'renderLibrary',
-        `let library = [];\nasync ${declOf('apiFetch')}\nasync ${declOf('apiWrite')}\nreturn { apiFetch, apiWrite };`)(
-        async () => answer, (s) => seen.status.push(s), (m) => seen.alerts.push(m), () => '/items', () => {});
-      return { ...made, seen };
+      const ctx = vm.createContext({
+        fetch: fetchStub, AbortController, setTimeout, clearTimeout,
+        setSaveStatus: (s) => seen.status.push(s), alert: (m) => seen.alerts.push(m),
+        currentLibraryUrl: () => '/items', renderLibrary: () => {},
+      });
+      vm.runInContext(readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8'), ctx);
+      vm.runInContext(`let library = [];\nasync ${declOf('apiFetch')}\nasync ${declOf('apiWrite')}`, ctx);
+      return { apiFetch: ctx.apiFetch, apiWrite: ctx.apiWrite, seen };
     };
+    const wrappers = (answer) => wrappersOver(async () => answer);
     const answerOf = (status, type, json) => ({
       ok: status >= 200 && status < 300, status,
       headers: { get: (h) => (h.toLowerCase() === 'content-type' ? type : null) }, json,
@@ -1106,6 +1114,49 @@ check('and it survives a missing value rather than throwing',
     check('so a write answered with a page is a failed save, and the dot says error',
       wrote.value === false && w.seen.status.at(-1) === 'error' && w.seen.alerts.length === 1,
       'returned ' + JSON.stringify(wrote.value) + ', status ' + w.seen.status.join(' > '));
+
+    // What the shared helper adds: a read whose connection failed is tried once
+    // more, a write never is, and a refusal carries its status.
+    const failsOnce = (then) => {
+      const stub = async () => { stub.calls += 1; if (stub.calls === 1) throw new TypeError('Failed to fetch'); return then; };
+      stub.calls = 0;
+      return stub;
+    };
+    const items = answerOf(200, 'application/json', async () => ({ items: [] }));
+    const readStub = failsOnce(items);
+    const reread = await settle(wrappersOver(readStub).apiFetch('/api/media-vault/items'));
+    check('a library read whose connection fails once is tried again and resolves',
+      Array.isArray(reread.value?.items) && readStub.calls === 2,
+      `${readStub.calls} call(s), ${reread.err ? 'rejected: ' + reread.err.message : JSON.stringify(reread.value)}`);
+    const writeStub = failsOnce(items);
+    const rewrite = await settle(wrappersOver(writeStub).apiFetch('/api/media-vault/items', { method: 'POST' }));
+    check('and a write whose connection fails is not sent twice',
+      !!rewrite.err && writeStub.calls === 1, `${writeStub.calls} call(s)`);
+    const conflict = await settle(wrappers(answerOf(409, 'application/json', async () => ({ error: 'x' }))).apiFetch('/x'));
+    check('a refusal carries its status beside its message',
+      conflict.err?.message === 'x' && conflict.err?.status === 409,
+      `message ${conflict.err?.message}, status ${conflict.err?.status}`);
+    const empty = wrappers(answerOf(204, null, async () => { throw new SyntaxError('x'); }));
+    check('a write answered with no body at all is still a save',
+      !!(await empty.apiWrite(() => empty.apiFetch('/x', { method: 'DELETE' }))) && empty.seen.status.at(-1) === 'synced',
+      empty.seen.status.join(' > '));
+
+    // The helper answers {} for a body it cannot parse. Every read here takes a
+    // named field off the answer, so {} would put `undefined` in `library`.
+    const cutShort = answerOf(200, 'application/json', async () => { throw new SyntaxError('x'); });
+    const partial = await settle(wrappers(cutShort).apiFetch('/api/media-vault/items'));
+    check('a read whose JSON was cut short throws rather than answering an empty object',
+      /cut short/.test(partial.err?.message || ''),
+      partial.err ? partial.err.message : 'returned ' + JSON.stringify(partial.value));
+
+    const binder = stripComments(declOf('apiFetch'));
+    check('apiFetch holds no fetch of its own',
+      /\bfetchJson\(url, opts\)/.test(binder) && !/\bfetch\(/.test(binder), binder);
+    const page_ = readFileSync(join(appDir, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const helperAt = page_.indexOf('src="/shared/js/fetch-json.js"');
+    const appAt = page_.indexOf('src="app.js"');
+    check('index.html loads /shared/js/fetch-json.js before app.js', helperAt >= 0 && appAt > helperAt,
+      `fetch-json.js at ${helperAt}, app.js at ${appAt}`);
   }
   check('the two endpoints that measure their own work are both compared against',
     declOf('bulkSet').includes('agreesWithServer(res, ids.length)')
