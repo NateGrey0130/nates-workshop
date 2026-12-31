@@ -18,18 +18,18 @@ const CLAUDE_STOP_FAILURES = {
   tool_use: 'Claude asked for a tool instead of answering. Try again.',
 };
 
-async function postClaude(payload) {
-  const res = await fetch('/api/claude', {
+function claudePost(payload) {
+  return {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const msg = err.error?.message || (typeof err.error === 'string' ? err.error : '') || `API error ${res.status}`;
-    throw new Error(msg);
-  }
-  return res;
+  };
+}
+
+// The sentence for an HTTP error. `error` is a string when the proxy refused
+// the call, and Anthropic's own error object when Anthropic did.
+function claudeHttpError(body, status) {
+  return new Error(body?.error?.message || (typeof body?.error === 'string' ? body.error : '') || `API error ${status}`);
 }
 
 function finishedClaudeReply(data) {
@@ -44,18 +44,31 @@ function finishedClaudeReply(data) {
 // and so is a model other than CLAUDE_DEFAULT_MODEL or a message that is not text.
 // Throws an Error whose message can be shown to a person: on an HTTP error, and
 // on a reply that was cut off or refused, when `stopReason` says which.
+// The request is fetchJson's, so a page loads /shared/js/fetch-json.js before
+// this file.
 async function claudeRequest(payload) {
-  const res = await postClaude(payload);
-  return finishedClaudeReply(await res.json());
+  let data;
+  try {
+    data = await fetchJson('/api/claude', claudePost(payload));
+  } catch (err) {
+    // No status: a page in place of data, or a connection that failed.
+    if (err.status === undefined) throw err;
+    throw claudeHttpError(err.detail, err.status);
+  }
+  // fetchJson answers {} for JSON it cannot parse. That is not a reply.
+  if (!data.content) throw new Error('Claude\'s reply could not be read. Try again.');
+  return finishedClaudeReply(data);
 }
 
 // claudeRequest for an answer that may take longer than one buffered call is
 // allowed: the same payload, the same message back, the same throws. The answer
 // is streamed to here and handed over whole. One that stops part-way throws,
 // and is never returned as half a message.
+// Its own fetch, because fetchJson hands over a parsed body and never a stream.
 // Events: https://platform.claude.com/docs/en/build-with-claude/streaming#event-types
 async function claudeRequestStream(payload) {
-  const res = await postClaude({ ...payload, stream: true });
+  const res = await fetch('/api/claude', claudePost({ ...payload, stream: true }));
+  if (!res.ok) throw claudeHttpError(await res.json().catch(() => ({})), res.status);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let message = null;

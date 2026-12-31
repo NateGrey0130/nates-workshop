@@ -649,8 +649,11 @@ section('The browser Claude proxy forwards only the fields it checked');
       return callAnthropic(base, env, { sleep: async () => {} });
     };
     const browserSrc = readFileSync(join(repoRoot, 'shared', 'js', 'api.js'), 'utf8');
+    const fetchHelper = readFileSync(join(repoRoot, 'shared', 'js', 'fetch-json.js'), 'utf8');
     const viaBrowser = async (text) => {
-      const ask = runInNewContext(`${browserSrc}\n;claudeRequest`, { fetch: answer(text) });
+      const ctx = { fetch: async () => new Response(text, { headers: { 'Content-Type': 'application/json' } }) };
+      runInNewContext(fetchHelper, ctx);
+      const ask = runInNewContext(`${browserSrc}\n;claudeRequest`, ctx);
       try { return { value: await ask(base) }; } catch (err) { return { err }; }
     };
 
@@ -1940,6 +1943,81 @@ section('One browser fetch helper');
   await mine.go('/api/x', { signal: own.signal });
   check('a GET with a signal of its own keeps it and gets no timer',
     mine.calls[0]?.opts?.signal === own.signal && mine.timers.length === 0);
+
+  // claudeRequest (shared/js/api.js) goes through the helper and keeps its own
+  // failure sentences: the proxy passes Anthropic's error OBJECT through, which
+  // the helper alone would show as "[object Object]".
+  const claudeSrc = readFileSync(join(repoRoot, 'shared', 'js', 'api.js'), 'utf8');
+  const askClaude = async (respond) => {
+    const asked = [];
+    const ctx = { fetch: async (url, opts) => { asked.push({ url, opts }); return respond(url, opts); } };
+    runInNewContext(helperSrc, ctx);
+    const ask = runInNewContext(`${claudeSrc}\n;claudeRequest`, ctx);
+    try { return { value: await ask({ max_tokens: 5 }), asked }; } catch (err) { return { err, asked }; }
+  };
+  // The answer an expired Access session gives: a sign-in page, with a 200.
+  const signIn = await askClaude(() => ({ ok: true, status: 200, headers: new Headers({ 'content-type': 'text/html' }),
+    json: async () => { throw new SyntaxError("Unexpected token '<'"); } }));
+  check('claudeRequest rejects a 200 page with notData, not with the parser\'s error',
+    signIn.err?.notData === true, signIn.err ? String(signIn.err) : 'it resolved');
+  for (const [label, respond, want] of [
+    ['a 500 with Anthropic\'s error object', answer(500, '{"error":{"message":"Overloaded"}}'), 'Overloaded'],
+    ['a 400 with the proxy\'s error string', answer(400, '{"error":"Unknown key"}'), 'Unknown key'],
+    ['a 502 with no JSON body', answer(502, '<h1>Bad gateway</h1>', 'text/html'), 'API error 502'],
+    ['a connection that fails', drop, 'Failed to fetch']]) {
+    const { err, asked } = await askClaude(respond);
+    check(`claudeRequest rejects ${label} with \`${want}\`, after one call`,
+      err?.message === want && asked.length === 1, `${err ? err.message : 'it resolved'}, ${asked.length} calls`);
+  }
+  const cut = await askClaude(answer(200, '{"content":[{"te'));
+  check('claudeRequest rejects a 200 JSON answer that does not parse, never resolving to an empty object',
+    !!cut.err, JSON.stringify(cut.value));
+  const said = await askClaude(answer(200, '{"content":[{"type":"text","text":"hi"}],"stop_reason":"end_turn"}'));
+  check('and resolves to the body of one that does, from one JSON POST to /api/claude',
+    said.value?.content?.[0]?.text === 'hi' && said.asked.length === 1 && said.asked[0].url === '/api/claude'
+      && said.asked[0].opts.method === 'POST' && said.asked[0].opts.headers['Content-Type'] === 'application/json'
+      && said.asked[0].opts.body === '{"max_tokens":5}', String(said.err || JSON.stringify(said.asked)));
+
+  // The sweep: no browser file asks our own API with a bare fetch. Read from
+  // disk, so a new app is in it without being listed. The number is how many
+  // bare calls an exempt file may hold.
+  const exempt = {
+    'shared/js/fetch-json.js': 0, // the helper itself, whose URL is an argument
+    'shared/js/client-errors.js': 1, // the error reporter must not depend on the helper it would report
+    // claudeRequestStream reads the body as it arrives, and the helper hands
+    // over parsed JSON only. The check after the sweep holds it to that function.
+    'shared/js/api.js': 1,
+  };
+  const browserFiles = [];
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) { if (e.name !== 'test' && e.name !== 'node_modules') walk(join(dir, e.name), `${rel}${e.name}/`); continue; }
+      if (/\.(js|html)$/.test(e.name)) browserFiles.push({ path: rel + e.name, src: readFileSync(join(dir, e.name), 'utf8') });
+    }
+  };
+  walk(join(repoRoot, 'apps'), 'apps/');
+  walk(join(repoRoot, 'shared'), 'shared/');
+  // A comment opens at a line's start or after a space, so a `//` in a URL and
+  // a `/*` in a MIME type are not one.
+  const uncomment = (src) => src.replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\*[\s\S]*?\*\//g, '$1')
+    .replace(/(^|\s)\/\/.*$/gm, '$1');
+  const apiFetch = /\bfetch\(\s*['"`]\/api\//g;
+  const bareCalls = browserFiles.map((f) => ({ path: f.path, n: (uncomment(f.src).match(apiFetch) || []).length }))
+    .filter((f) => f.n > (exempt[f.path] ?? 0)).map((f) => `${f.path} (${f.n})`);
+  check('no browser file but the exempt ones calls fetch on /api/ itself',
+    browserFiles.length > 50 && bareCalls.length === 0, bareCalls.join(', ') || `${browserFiles.length} files`);
+  const claudeCode = uncomment(claudeSrc);
+  const streamAt = claudeCode.indexOf('async function claudeRequestStream(');
+  const claudeFetches = [...claudeCode.matchAll(apiFetch)].map((m) => m.index);
+  check('and the one in shared/js/api.js is the streamed call\'s',
+    streamAt >= 0 && claudeFetches.length === 1 && claudeFetches[0] > streamAt, `stream at ${streamAt}, fetch at ${claudeFetches}`);
+  const loaders = browserFiles.filter((f) => f.path.endsWith('.html')).map((f) => {
+    const srcs = [...uncomment(f.src).matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+    return { path: f.path, api: srcs.indexOf('/shared/js/api.js'), helper: srcs.indexOf('/shared/js/fetch-json.js') };
+  }).filter((p) => p.api >= 0);
+  const unhelped = loaders.filter((p) => p.helper < 0 || p.helper > p.api).map((p) => p.path);
+  check('every page that loads /shared/js/api.js loads fetch-json.js before it',
+    loaders.length >= 3 && unhelped.length === 0, unhelped.join(', ') || `${loaders.length} pages`);
 }
 
 // ---------- A page's own errors reach the server, and not too many ----------
