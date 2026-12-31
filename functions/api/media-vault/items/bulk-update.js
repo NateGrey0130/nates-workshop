@@ -27,10 +27,11 @@ const SETTABLE = {
 // D1 allows 100 bound parameters per query, and the batch below binds
 // `...values, email, ...chunk`: one per field being set, one for the email, and
 // 90 ids. With every field above set at once that is 5 + 1 + 90 = 96. The
-// headroom is four more fields, not unlimited — the smoke test does this
-// arithmetic against the chunk size it reads out of this file, so adding a
-// sixth and a seventh field fails the suite rather than failing in production
-// against a query D1 refuses.
+// headroom is four more fields, not unlimited: nine fields bind exactly 100 and
+// a tenth binds 101. The smoke test does this arithmetic against the chunk size
+// it reads out of this file, so a tenth field fails that check rather than
+// failing in production against a query D1 refuses. Any new field fails the
+// suite sooner, on the checks that pin this list and the README's sum.
 //
 // The chunk size stays a literal in the loop, matching bulk.js and
 // bulk-delete.js, because it is pinned to the README by a check that reads all
