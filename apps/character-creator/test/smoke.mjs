@@ -90,6 +90,16 @@ import { run as catalogDataChecks } from './checks/catalog-data.mjs';
 import { run as documentedCountsChecks } from './checks/documented-counts.mjs';
 import { run as bookRegistryChecks } from './checks/book-registry.mjs';
 import { run as renderedUiChecks } from './checks/rendered-ui.mjs';
+import { run as renderedSheetNumberChecks } from './checks/rendered-sheet-numbers.mjs';
+import { run as renderedSheetPoolChecks } from './checks/rendered-sheet-pools.mjs';
+import { run as renderedSheetLayoutChecks } from './checks/rendered-sheet-layout.mjs';
+import { run as renderedSheetPickerChecks } from './checks/rendered-sheet-pickers.mjs';
+import { run as renderedWizardStepChecks } from './checks/rendered-wizard-steps.mjs';
+import { run as renderedWizardContentChecks } from './checks/rendered-wizard-content.mjs';
+import { run as renderedGmPageChecks } from './checks/rendered-gm-pages.mjs';
+import { run as renderedPrintChecks } from './checks/rendered-print.mjs';
+import { run as renderedPlayModeChecks } from './checks/rendered-play-mode.mjs';
+import { run as renderedPaletteChecks } from './checks/rendered-palette.mjs';
 import { run as classCheckToolChecks } from './checks/class-check-tool.mjs';
 import { run as classTagChecks } from './checks/class-tag-vocabulary.mjs';
 import { run as catalogMatchingChecks } from './checks/catalog-matching.mjs';
@@ -243,6 +253,16 @@ levelPickKeyChecks();
 
 await serverPlumbingChecks();
 
+await renderedSheetNumberChecks();
+await renderedSheetPoolChecks();
+await renderedSheetLayoutChecks();
+await renderedSheetPickerChecks();
+await renderedWizardStepChecks();
+await renderedWizardContentChecks();
+await renderedGmPageChecks();
+await renderedPrintChecks();
+await renderedPlayModeChecks();
+await renderedPaletteChecks();
 await renderedUiChecks();
 
 await offlineQueueChecks();
@@ -435,6 +455,12 @@ section('The checks modules declare the sections they run');
   const smokeLines = readFileSync(join(appDir, 'test', 'smoke.mjs'), 'utf8').split('\n').length - 1;
   check(`smoke.mjs has at most ${SMOKE_CEILING} lines`,
     smokeLines <= SMOKE_CEILING, `${smokeLines} lines`);
+
+  // And the markup checks. A new one belongs in a checks/rendered-<area>.mjs.
+  const RENDERED_CEILING = 4000;
+  const renderedLines = readFileSync(join(checksDir, 'rendered-ui.mjs'), 'utf8').split('\n').length - 1;
+  check(`rendered-ui.mjs has at most ${RENDERED_CEILING} lines`,
+    renderedLines <= RENDERED_CEILING, `${renderedLines} lines`);
 }
 
 instructionPathChecks();
