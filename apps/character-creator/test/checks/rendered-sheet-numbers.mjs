@@ -1,5 +1,6 @@
 // The numbers the character sheet derives: Perception, a row for every value
-// derive.combat() produces, and a typed override drawn as text.
+// derive.combat() produces, a typed override drawn as text, and the cap on a
+// skill roll.
 //
 // Lifted out of rendered-ui.mjs whole on 2026-12-31.
 
@@ -13,6 +14,7 @@ const SECTIONS = [
   'Perception',
   'The sheet shows every derived combat row',
   'A typed override is drawn as text',
+  'A skill roll stops at 98',
 ];
 
 export async function run() {
@@ -143,5 +145,54 @@ export async function run() {
       !marked.includes('<img') && marked.includes('&lt;img src=x onerror=alert(1)&gt;'), label(marked));
     check('and the three buttons beside it take a number whatever was typed',
       (marked.match(/(nextAttack|newRound|resetMelee)\(0\)/g) || []).length === 3, marked);
+  }
+
+  // ---------- A skill roll stops at 98 ----------
+  // p.22: "there is always a margin for error". js/leveling.js caps a skill at
+  // SKILL_PCT_CAP wherever one is built or levelled, and the roll did not: a
+  // stored 120%, or a 90% skill with the G.M.'s +20, passed on a roll of 99.
+  // Nate's ruling, 2026-10-11: the roll is capped at 98.
+  //
+  // RUN, not matched: the sheet's own rollSkill with the die chosen.
+  section('A skill roll stops at 98');
+  {
+    const sheet = readFileSync(appPath('sheet.js'), 'utf8').replace(/\r\n/g, '\n');
+    const from = sheet.indexOf('\nconst SKILL_PCT_CAP = ');
+    const fn = sheet.indexOf('\nfunction rollSkill(name, pct) {', from);
+    const to = sheet.indexOf('\n}\n', fn);
+    const src = from < 0 || fn < 0 || to < 0 ? null : sheet.slice(from, to + 2);
+    check('the sheet has rollSkill, with its cap stated just above it', !!src && fn - from < 1200,
+      'const SKILL_PCT_CAP and function rollSkill are not where this looks for them');
+    if (src) {
+      const leveling = readFileSync(appPath('js/leveling.js'), 'utf8');
+      const stated = /^export const SKILL_PCT_CAP = (\d+);/m.exec(leveling);
+      const mine = /^const SKILL_PCT_CAP = (\d+);/m.exec(src.trimStart());
+      check('the sheet\'s cap is the one js/leveling.js states', !!stated && !!mine && stated[1] === mine[1] && stated[1] === '98',
+        JSON.stringify({ leveling: stated?.[1], sheet: mine?.[1] }));
+
+      // One roll: the die face chosen, the modifier waiting, what was recorded.
+      const rollOnce = (pct, die, mod = 0) => {
+        let seen = null;
+        new Function('Math', 'takeRollMod', 'recordRoll', src + '; return rollSkill;')(
+          { random: () => (die - 0.5) / 100, floor: Math.floor, min: Math.min, max: Math.max },
+          () => mod, (kind, name, r) => { seen = { kind, name, ...r }; })('Climbing', pct);
+        return seen;
+      };
+      const cases = [
+        // pct, die, mod, target, ok
+        [60, 60, 0, 60, true], [60, 61, 0, 60, false],
+        [98, 98, 0, 98, true], [98, 99, 0, 98, false],
+        [120, 98, 0, 98, true], [120, 99, 0, 98, false], [120, 100, 0, 98, false],
+        [90, 99, 20, 98, false], [90, 98, 20, 98, true],
+        [120, 78, -20, 78, true], [120, 79, -20, 78, false],
+        [50, 30, -20, 30, true], [50, 31, -20, 30, false],
+      ];
+      for (const [pct, die, mod, target, ok] of cases) {
+        const r = rollOnce(pct, die, mod);
+        check(`a ${pct}% skill${mod ? ` at ${mod > 0 ? '+' : ''}${mod}%` : ''} rolling ${die} ${ok ? 'passes' : 'fails'} against ${target}`,
+          !!r && r.kind === 'skill' && r.die === 100 && r.roll === die && r.target === target && r.ok === ok,
+          JSON.stringify(r));
+      }
+    }
   }
 }
