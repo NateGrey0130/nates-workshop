@@ -287,32 +287,10 @@ begins `READY` leaves `state.md` still naming the worker's own row (why:
 `reference/driving.md`). Its report carries the lines instead, and the driver
 writes them, once *The claim verifiers before the merge* below has run.
 
-**A second reader before the shipping row.** The required checks cannot tell
-whether a number is the book's, and the shipping row writes production. So
-after a `PUSHED` return, **still under that plan's extraction lock**, so that
-nobody ships the draft unread, spawn `book-reconcile` once per slice on the
-report's `Reconcile:` line, up to four at once in one message, in the
-foreground:
-
-```
-Agent  subagent_type: book-reconcile   run_in_background: false
-prompt:
-  Slice: <printed folios, at most 15 pages>
-  Book: <slug>, cache <absolute path to .cache/books/<slug>>
-  Rows: git show <commit>:<path>, for each file on the Reconcile line
-  Report only a value that contradicts the page, with the printed folio and
-  both readings. No style, naming or completeness remarks.
-```
-
-Append each disagreement to the shipping row's brief as
-`From row <id>: second reader, printed <folio>: <row> has <x>, the page reads
-<y>`. The shipping worker opens that page and fixes the row, or says in the
-pull request why the row is right: a disagreement is a question, not a
-verdict. Do not judge one yourself. **None of this is a stop**: a slice that
-failed or came back unfinished is appended as `From row <id>: not read a second
-time: <folios>` and named in the closing message. `Reconcile: none` skips it. A
-`PUSHED` report with no `Reconcile:` line is a line in the closing message, and
-the row is done all the same.
+**A second reader before the shipping row.** After a `PUSHED` return, **still
+under that plan's extraction lock**, spawn `book-reconcile` on the slices of the
+report's `Reconcile:` line. Before you do, read the section of this name in
+`reference/driving.md` and do what it says. **None of this is a stop.**
 
 **The claim verifiers before the merge.** A worker has no `Agent` tool, so it
 cannot hand the sentences it changed to the two verifiers `ship-pr` asks for.
@@ -401,17 +379,8 @@ goes on.
    behind). **Only the tree holding this row's branch**: the others may have
    another lane's worker in them now. Its closing-message line is `worktree <path>: removed`, or
    `refused: <the call and its message>`, or `failed: <what it printed>`.
-6. **Refresh the Plan Board**, https://claude.ai/artifact/RNdwDDxNnP9A7m9F5tNyfF.
-   `node .claude/scripts/plan-board.mjs --export <a scratchpad dir>` writes
-   `reading.json`, `plans.json` and `rows.json` there. Upload each with the
-   Artifact tool (`url` that link, `asset: true`, `file_path`), one call per
-   file. Then, with `ArtifactData`, `get` the docs `reading`, `plans` and
-   `rows` in collection `datasets` for their versions, and send one `batch` of
-   three `update` writes, each with `if_version`, setting `source.url` to the
-   file's new blob url and `updated.at` to now. The page itself is never
-   republished. Load each tool with `ToolSearch`. Its closing-message line is
-   `board: refreshed`, or `refused: <the call>`, or
-   `no tool: <the name ToolSearch did not find>`, or `failed: <what it printed>`.
+6. **Refresh the Plan Board**: read the section of this name in
+   `reference/driving.md` and do what it says.
 
 Then replace `state.md` whole, with the `NEXT:` line from the report first and
 the row as `MERGED` by the driver, and go to step 5 of *One tick*. A refusal is not a
@@ -422,37 +391,9 @@ a data script that fails is a closing-message line.
 
 **The `DONE` clean-up**, run by the tick that writes `DONE` and by any later
 tick that reads `DONE` on a plan still armed (step 1), before the closing
-message. Five things, in order, none of them a stop either:
-
-1. read the plan's `armed` file for the time it was armed (it holds
-   `armed <ISO time>`), then `node .claude/scripts/plan-tick.mjs --disarm <plan>`
-   at once, so no later tick reads this plan at all, then
-   `node .claude/scripts/plan-tick.mjs --release <plan> --owner <id>`. A tick
-   that only read `DONE` claimed nothing (`DONE` cannot be claimed): if a
-   `driver.lock` is left, it is the dead driver's, and its `owner` field is
-   the id to pass. A refused release is one line;
-2. step 6 once more, so the board shows the plan finished;
-3. the `worktree` skill's reparse-point scan over every worktree the plan's
-   rows left, removing each as in step 5. A tree is this plan's only when it
-   holds a branch a brief of this plan names, or is detached at a commit on one
-   (`git branch -r --contains <commit>`). **Leave every other tree, and one you
-   cannot place, and name it**: another lane may be working in it;
-4. **archive this plan's finished driver sessions**:
-   `mcp__scheduled-tasks__list_task_runs` on `plan-driver`, and
-   `mcp__ccd_session_mgmt__archive_session` for each run since the armed time
-   whose status is `succeeded` and whose last activity is over 30 minutes
-   old, never the run doing it. A run that is `running`, `needs_input` or
-   `not_connected` may be another lane's driver: leave it. Load both with
-   `ToolSearch`;
-5. **if no plan is still armed** (a bare `plan-tick.mjs` prints
-   `plan-tick: no plan is armed`), leave the `plan-driver` task disabled:
-   `mcp__scheduled-tasks__update_scheduled_task` on `plan-driver` with it
-   disabled, loaded with `ToolSearch`. The next plan's arming enables it
-   (*Starting the driver*). A refused or missing call is one line, never a
-   stop: the task then fires on nothing armed and ends in one line.
-
-Each has its line in the closing message, as worked, refused or no tool; for
-step 4, the runs archived and the runs left with the reason.
+message. Five things, in order, none of them a stop, from `--disarm <plan>` to
+the `plan-driver` task disabled if no plan is still armed: read *The DONE
+clean-up* in `reference/driving.md` and do all five.
 
 **A capped row with only the CI wait left is the driver's to finish, not a
 split.** That is a `STOPPED` report from the worker's cap that says its pull
@@ -466,43 +407,18 @@ at the Bash tool's ten-minute timeout, once. **Before that merge**, run
 green, so this one had not. A red check, or a report that names any other work
 left, goes to the split below.
 
-**A green row whose D1 is not applied is applied by the driver.** Load
-`ship-pr`, go to the row's worktree with the pull request's head commit checked
-out (or make one: `git worktree add --detach <path> <head commit>`), and apply
-the files `pr-d1-applied.mjs` named, in its order, with
-`node scripts/d1-apply.mjs --remote <files>` and no flag that skips a guard.
-Then run `pr-d1-applied.mjs <n>` again: exit 0 goes to the merge, anything else
-is stop 3. Never apply twice.
+**A green row whose D1 is not applied is applied by the driver**, never twice:
+read the section of this name in `reference/driving.md` and do what it says. If
+`pr-d1-applied.mjs <n>` still does not exit 0 after it, that is stop 3.
 
 **A row that outgrew its brief is split by an agent, not by the driver.** Two
 reports mean that: a `STOPPED` that stopped at the worker's cap with work
 pushed (it names a branch and a commit) and more than the CI wait above left,
-and one that says the row is larger
-than its brief describes. Neither is a stop, and neither is a reason to open
-the brief. The driver spawns one agent, in the foreground:
-
-```
-Agent  subagent_type: general-purpose   run_in_background: false
-prompt:
-  Load the `plan-rows` skill. Split one row of a plan into rows a worker can finish.
-  State file: <absolute path to state.md>
-  Row brief:  <absolute path to rows\<id>.md>
-  Report:     <the worker's report, pasted whole>
-  Return only the new row ids in run order, and the first one's branch and commit to resume from.
-```
-
-That agent does the planning: it reads the brief and the pushed work, checks
-each claim it carries forward against the code that day, writes the new briefs
-(`9a`, `9b`, … under *What a brief carries*; the first resumes the pushed branch
-and commit, the last takes the old row's `Next row:`, the old brief stays), and
-returns the ids and the resume point and nothing else. An extraction row splits
-into extraction rows, each with both marks. The driver then replaces `state.md`
-whole with a `NEXT:` line naming the first new row, and goes to step 5. Nate is
-not asked (his ruling: `reference/driving.md`). The split is told to him in the
-closing message. One thing is the driver's before that spawn: a capped worker's
-worktree still has the branch checked out, so remove it through the `worktree`
-skill and delete the local branch, or the resuming worker's `checkout -b` finds
-the name taken.
+and one that says the row is larger than its brief describes. Neither is a stop,
+and neither is a reason to open the brief: read the section of this name in
+`reference/driving.md` and spawn the agent it gives. Before that spawn, **free
+the branch**: a stopped worker's worktree still has it checked out, so remove
+that worktree through the `worktree` skill and delete the local branch.
 
 **The stops.** The driver stops only at these seven, and at nothing else
 (Nate's rulings: `reference/driving.md`):
