@@ -43,6 +43,12 @@ script writes the page-addressed cache and manifest everything else reads.
 Thousands of characters a page means a text layer (no OCR, no model call, no
 cost); zeros mean a scan.
 
+**If the probe prints `ILLEGIBLE TEXT LAYER`, or the cache step (§0b) says
+`REFUSING to cache an illegible text layer`, add `--force-ocr` to the §0b
+command.** The layer is long but its font encoding is broken on every page, so
+rendering a page or two does not rescue it. The price is time, not money:
+Tesseract reads the whole book, where a text layer caches in seconds.
+
 A text layer's damage is typesetting, not misreading: missing spaces, a mis-set
 character, a kept hyphen, a heading welded to a paragraph. It is fixed by
 knowing what the value should look like, and by the book's other authority

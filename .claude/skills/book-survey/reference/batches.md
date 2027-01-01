@@ -37,6 +37,15 @@ on another's branch with `git status` looking clean.
    start the session **in that tree**. It builds its own local D1 (or
    `--copy-d1`), points at the shared OCR cache and links memory; `--remove`
    takes it down (`worktree` skill). Treat `--local` as scratch.
+   **The slug must already be in `scripts/books.json` on `main`**: the tree is
+   cut from `origin/main`, and the script reads the registry of the checkout you
+   run it from. Without the entry it makes nothing, exits 1 and prints
+   `"<slug>" is not in scripts/books.json - register the book first`. For a
+   brand-new book, do §0b (cache, registry entry, survey file, registry module)
+   in a Palladium tree first:
+   `node scripts/group-worktree.mjs palladium --name <slug> --branch pal/data/<slug>-register`.
+   Once that PR has merged, make the book's tree from a checkout that has the
+   merge.
 3. **Name branches `pal/data/<slug>-...`** (`CLAUDE.md` → *Naming*). The board
    and `book-worktree.mjs` find a book's work by the `<slug>-` prefix after the
    `<group>/<type>/` part.
