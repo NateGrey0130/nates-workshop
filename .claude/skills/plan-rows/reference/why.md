@@ -1,7 +1,8 @@
 # Why plan-rows' rules exist
 
-`SKILL.md` states the rules and keeps every ruling of Nate's with its date and
-the option he did not take; this holds the measurements and incidents behind
+`SKILL.md` states the rules. Each ruling of Nate's, with its date and the option
+he did not take, is there or in `planning.md` and `driving.md` beside this file;
+this holds the measurements and incidents behind
 them, moved out so that the record is not loaded every time a driver re-reads
 the skill. Each section below is named for the one it came from, and the text
 is moved unchanged, except where a sentence was split (the Sonnet yardstick
