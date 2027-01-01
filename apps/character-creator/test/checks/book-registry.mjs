@@ -242,6 +242,43 @@ export function run() {
       projectDirName('C:\\Users\\natha\\Projects\\nates-apps') + ' / '
         + projectDirName('C:\\Users\\natha\\Projects\\nates-apps\\.claude\\worktrees\\elastic-boyd-06e35b'));
 
+    // THE TWO BOOK AGENTS AND THE SPLITS. Both convert a folio to a cache page
+    // from what their own file says, so a count or a closed list of the books
+    // that change offset goes false with the next one registered, and tells an
+    // agent sent to that book that it has a single offset. The slugs are read
+    // from the registry. Whitespace is collapsed first: these files wrap.
+    {
+      const split = Object.keys(registry).filter((s) => registry[s].page_offset_exceptions?.length);
+      const zeroSplit = split.filter((s) => registry[s].page_offset === 0);
+      check('the registry still holds a split book, and one whose page_offset is 0, for the agent checks to be about',
+        split.length > 0 && zeroSplit.length > 0, `split: ${split.join(', ')}; of those at 0: ${zeroSplit.join(', ')}`);
+      const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+      const countOf = (w) => (/^\d+$/.test(w) ? Number(w) : COUNT_WORDS.indexOf(w.toLowerCase()));
+      for (const agent of ['book-extract-worker', 'book-reconcile']) {
+        const paragraphs = readFileSync(join(repoRoot, '.claude', 'agents', `${agent}.md`), 'utf8')
+          .split(/\r?\n\s*\r?\n/).map((p) => p.replace(/\s+/g, ' '));
+        const wrongCounts = paragraphs
+          .flatMap((p) => [...p.matchAll(new RegExp(`\\b(\\d+|${COUNT_WORDS.join('|')}) books? changes? offset`, 'gi'))])
+          .filter((m) => countOf(m[1]) !== split.length).map((m) => m[0]);
+        check(`${agent}.md states no wrong count of the books that change offset`,
+          wrongCounts.length === 0, `"${wrongCounts.join('", "')}", and scripts/books.json has ${split.length}`);
+
+        const closedLists = paragraphs.filter((p) => p.includes('page_offset_exceptions'))
+          .map((p) => ({ p, named: split.filter((s) => p.includes(`\`${s}\``)) }))
+          .filter(({ p, named }) => named.length > 0 && named.length < split.length
+            && !/\b(examples?|such as|e\.g\.)/i.test(p));
+        check(`${agent}.md names every book with page_offset_exceptions, or marks the ones it names as examples`,
+          closedLists.length === 0, closedLists.map(({ named }) => `names only ${named.join(', ')} of ${split.join(', ')}`).join('; '));
+
+        const zeroSentences = paragraphs.flatMap((p) => p.split(/(?<=[.!?]\**) /))
+          .filter((s) => /\bzero offset\b/i.test(s));
+        const unqualified = zeroSentences.filter((s) => !s.includes('page_offset_exceptions'));
+        check(`${agent}.md says a zero offset is final only for a book with no page_offset_exceptions`,
+          zeroSentences.length > 0 && (zeroSplit.length === 0 || unqualified.length === 0),
+          zeroSentences.length ? `false for ${zeroSplit.join(', ')}: ${unqualified.join(' | ')}` : 'no sentence about a zero offset was found');
+      }
+    }
+
     // A NOTE MAY NOT MAKE A STANDING CLAIM ABOUT LIVE DATA. Six notes ended
     // "Nothing in production cites this book yet" and FOUR of the six were false
     // when measured on 2026-09-09 - underseas by 87 gear rows, 74 spells, 50

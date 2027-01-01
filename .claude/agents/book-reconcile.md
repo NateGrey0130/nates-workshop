@@ -56,14 +56,17 @@ cache page = printed folio + page_offset
 of those rather than deriving it.** They are not equal authorities: only
 the registry carries the exception list below, a `manifest.json` has no key for
 one, and where the two disagree the registry wins (`INGESTION-AUDIT` F4). **A
-zero offset means the cache page IS the printed folio** - there is no offset
-left to hunt, so a mismatch has nowhere else to hide.
+zero offset means the cache page IS the printed folio only when the book's
+entry has no `page_offset_exceptions`** - then there is no offset left to hunt,
+so a mismatch has nowhere else to hide.
 
-**Two books change offset partway through.** `pf` and `underseas` carry a
-`page_offset_exceptions` list — `[{ printed_through, offset }]`, first match
+**Some books change offset partway through, so read the book's own entry in
+`scripts/books.json` for `page_offset_exceptions` before you convert**, whatever
+its `page_offset` says. The list is `[{ printed_through, offset }]`, first match
 wins, everything past the last entry falling through to `page_offset`. A single
-number sends every lookup on one side of the split to the wrong page, and
-`underseas` splits in the middle of the book.
+number sends every lookup on one side of the split to the wrong page. `pf` and
+`underseas` are examples and not the whole list; `underseas` splits in the
+middle of the book.
 
 **The folio printed on the page is the free check and it settles everything.**
 Read it before citing a page. If it disagrees with what the registry predicts,
