@@ -185,6 +185,12 @@ export function run() {
     check('plan-rows names every verdict plan-tick-lib can print, and passes --owner to --heartbeat and --release',
       verdicts.length >= 10 && !unnamed.length && /--heartbeat <plan> --owner <id>/.test(skill) && /--release <plan> --owner <id>/.test(skill),
       `${verdicts.length} verdicts read; not named: ${unnamed.join(', ') || 'none'}`);
+    // After a compaction only about the first 5,000 tokens of a skill come back,
+    // and the driver's half is this file's last, so its explanation belongs in
+    // reference/. The file was 659 lines when this limit was set (2027-01-01).
+    const skillLines = skill.replace(/\r?\n$/, '').split('\n').length;
+    check('plan-rows\' SKILL.md has at most 500 lines: explanation goes to its reference/ files',
+      skillLines <= 500, `${skillLines} lines`);
     // The budget line a driver is told to end on is the one session-budget.mjs
     // prints for a driver's own calls. Until 2027-01-01 the skill named the
     // post-merge line, which pr-merge.mjs never triggers, and not the heartbeat
