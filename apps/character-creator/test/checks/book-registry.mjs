@@ -690,6 +690,25 @@ export function run() {
     check('naming --force-ocr, which is both the remedy and the escape hatch',
       /Re-run with --force-ocr/.test(ocr));
 
+    // The reader who meets the refusal is following book-survey, so the skill
+    // names every flag the script says to re-run with. The flags are read out
+    // of the script's printed lines: a renamed flag fails here, not in a book.
+    const rerunFlags = [...new Set([...ocr.matchAll(/re-run with (--[a-z][a-z-]*)/gi)].map((m) => m[1]))];
+    const unnamed = rerunFlags.filter((f) => !new RegExp(`${f}(?![a-z-])`).test(survey));
+    check('book-survey names every flag ocr-book.py tells the reader to re-run with',
+      rerunFlags.length > 0 && unnamed.length === 0,
+      rerunFlags.length ? `not in SKILL.md: ${unnamed.join(', ')}` : 'no "re-run with --flag" line found in scripts/ocr-book.py');
+
+    // book-worktree.mjs refuses a slug the registry does not hold, so the step
+    // that runs it has to say where the slug comes from first. A step is a
+    // numbered item and its indented lines, up to the next item or heading.
+    const batches = readFileSync(join(repoRoot, '.claude', 'skills', 'book-survey', 'reference', 'batches.md'), 'utf8');
+    const treeSteps = batches.split(/\r?\n(?=\d+\. |#|\*\*)/)
+      .filter((s) => /^\d+\. /.test(s) && s.includes('book-worktree.mjs <slug>'));
+    check('the batches.md step that makes a book its tree says the slug must be in scripts/books.json',
+      treeSteps.length > 0 && treeSteps.every((s) => s.includes('scripts/books.json')),
+      treeSteps.length ? 'that step does not name scripts/books.json' : 'no numbered step runs book-worktree.mjs <slug>');
+
     // A discarded return value would have made that refusal report success.
     check('and the refusal reaches the exit code',
       /sys\.exit\(main\(\) or 0\)/.test(ocr));
