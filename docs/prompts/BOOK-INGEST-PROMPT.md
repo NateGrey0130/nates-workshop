@@ -87,10 +87,12 @@ Sessions still start in `Downloads`, which is why the two
 > `--force` is required and will say what it destroys. The book has a text
 > layer, so the rebuild itself takes seconds. Then:
 >
-> 1. Re-read all 15 Juicer Uprising classes with
+> 1. Re-read every class that cites Juicer Uprising with
 >    `node scripts/class-check.mjs --field-sources <one class .md or .sql>`
->    against the corrected cache, plus the 4 skills and 41 gear rows. It takes
->    one class file per call, so run it once per class.
+>    against the corrected cache. It takes one class file per call, so run it
+>    once per class. Re-read the skill and gear rows that cite the book too. The
+>    `**Rows citing this book:**` line of
+>    `apps/character-creator/docs/surveys/ju.md` says how many of each there are.
 > 2. Pay particular attention to `starting_money` on the Gambler and the Juicer
 >    Wannabe — both shipped wrong once (`2d6x100`, fixed in PR #280), and a
 >    page-break miss and a column-weld look identical from the outside. No test
@@ -99,7 +101,7 @@ Sessions still start in `Downloads`, which is why the two
 >    it as its own PR, separate from the `books.json` registration PR. Any
 >    disagreement you cannot resolve from the pages goes in the audit menu.
 >
-> Report the before/after: how many of the 15 classes now trace cleanly, and
+> Report the before/after: how many of those classes now trace cleanly, and
 > what changed.
 >
 > ### Then create two files at the repo root, both committed in one PR with the
