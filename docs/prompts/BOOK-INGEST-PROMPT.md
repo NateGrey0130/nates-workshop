@@ -6,9 +6,10 @@ then **C** when every book is cached and imported.
 Books are handed over by dropping the PDFs in `C:\Users\natha\Projects\workshop\books` and
 naming the exact filenames in prompt A.
 
-*(PDF paths corrected 2026-09-27: the books moved from `Downloads` to
-`C:\Users\natha\Projects\workshop\books` on 2026-09-02, `MACHINE-AUDIT.md` M7, and
-`scripts/books.json` records that folder as every book's `source_pdf_dir`.
+*(PDF paths corrected 2026-09-27: the books named below moved from `Downloads` to
+`C:\Users\natha\Projects\workshop\books` on 2026-09-02, `MACHINE-AUDIT.md` M7.
+Not all PDFs are in one folder: `scripts/books.json` records each book's own
+`source_pdf_dir`, so read a registered book's folder there.
 Sessions still start in `Downloads`, which is why the two
 "does not auto-load from Downloads" lines below are unchanged.)*
 
@@ -68,9 +69,9 @@ Sessions still start in `Downloads`, which is why the two
 >    rendering a page and reading its printed folio — do not assume zero and do
 >    not assume it is constant. Remember `read-columns.py` is 1-based and a
 >    pymupdf probe is 0-based.
-> 5. Run `node scripts/class-check.mjs --field-sources` (or the smoke test) far
->    enough to confirm the new cache resolves and no offset region is
->    unresolvable.
+> 5. Run `node scripts/class-check.mjs --field-sources <one class .md or .sql>`
+>    on a class that cites the book (or the smoke test) far enough to confirm
+>    the new cache resolves and no offset region is unresolvable.
 >
 > ### Also in this session — rebuild the `ju` cache
 >
@@ -86,9 +87,12 @@ Sessions still start in `Downloads`, which is why the two
 > `--force` is required and will say what it destroys. The book has a text
 > layer, so the rebuild itself takes seconds. Then:
 >
-> 1. Re-read all 15 Juicer Uprising classes with
->    `node scripts/class-check.mjs --field-sources` against the corrected
->    cache, plus the 4 skills and 41 gear rows.
+> 1. Re-read every class that cites Juicer Uprising with
+>    `node scripts/class-check.mjs --field-sources <one class .md or .sql>`
+>    against the corrected cache. It takes one class file per call, so run it
+>    once per class. Re-read the skill and gear rows that cite the book too. The
+>    `**Rows citing this book:**` line of
+>    `apps/character-creator/docs/surveys/ju.md` says how many of each there are.
 > 2. Pay particular attention to `starting_money` on the Gambler and the Juicer
 >    Wannabe — both shipped wrong once (`2d6x100`, fixed in PR #280), and a
 >    page-break miss and a column-weld look identical from the outside. No test
@@ -97,7 +101,7 @@ Sessions still start in `Downloads`, which is why the two
 >    it as its own PR, separate from the `books.json` registration PR. Any
 >    disagreement you cannot resolve from the pages goes in the audit menu.
 >
-> Report the before/after: how many of the 15 classes now trace cleanly, and
+> Report the before/after: how many of those classes now trace cleanly, and
 > what changed.
 >
 > ### Then create two files at the repo root, both committed in one PR with the

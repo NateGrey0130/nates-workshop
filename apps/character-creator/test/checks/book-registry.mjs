@@ -279,6 +279,33 @@ export function run() {
       }
     }
 
+    // THE PROMPTS ARE PASTED AND RUN AS WRITTEN. class-check takes exactly one
+    // class file and exits 1 without it, so a prompt's command has to carry one
+    // or a <placeholder> for one. And the registry records a PDF folder PER
+    // BOOK: while those differ, a prompt that gives one folder as all of them
+    // sends a session to the wrong place for the rest.
+    {
+      const promptDir = join(repoRoot, 'docs', 'prompts');
+      const prompts = readdirSync(promptDir).filter((f) => f.endsWith('.md'))
+        .map((f) => ({ f, text: readFileSync(join(promptDir, f), 'utf8') }));
+      // From the script's name to the end of its code span, or of its line.
+      const commands = prompts.flatMap(({ f, text }) => text.split(/\r?\n/).flatMap((line, i) =>
+        [...line.matchAll(/node scripts\/class-check\.mjs([^`]*)/g)]
+          .filter((m) => m[1].includes('--field-sources'))
+          .map((m) => ({ at: `${f}:${i + 1}`, args: m[1].replace(/--(?:book|offset)\s+(?:<[^>]*>|\S+)/g, '') }))));
+      const fileless = commands.filter(({ args }) => !/<[^>]+>|[^\s<>]+\.(?:md|sql)(?=\s|$)/.test(args));
+      check('every class-check --field-sources command in docs/prompts/ names the class file it needs',
+        commands.length > 0 && fileless.length === 0,
+        commands.length ? `no file argument: ${fileless.map((c) => c.at).join(', ')}` : 'no such command was found');
+
+      const pdfDirs = new Set(Object.values(registry).map((b) => b.source_pdf_dir).filter(Boolean));
+      const oneFolder = prompts.filter(({ text }) =>
+        /\b(?:every|all)(?: the)? books?['’]s?\s+`?source_pdf_dir/i.test(text.replace(/\s*\r?\n(?:>\s?)*\s*/g, ' ')));
+      check('no prompt gives one folder as every book\'s source_pdf_dir while the registry records several',
+        pdfDirs.size <= 1 || oneFolder.length === 0,
+        `${oneFolder.map((p) => p.f).join(', ')}; scripts/books.json records ${pdfDirs.size} folders`);
+    }
+
     // A NOTE MAY NOT MAKE A STANDING CLAIM ABOUT LIVE DATA. Six notes ended
     // "Nothing in production cites this book yet" and FOUR of the six were false
     // when measured on 2026-09-09 - underseas by 87 gear rows, 74 spells, 50
