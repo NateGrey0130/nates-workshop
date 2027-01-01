@@ -1,17 +1,21 @@
 # What plan-rows says about driving, beyond what SKILL.md holds
 
-Moved out of the driving half of `SKILL.md` on 2027-01-01, each passage whole
-and in the words it had there. First come five procedures a tick runs, then the
+Moved out of the driving half of `SKILL.md` on 2027-01-01, in the words it had
+there. First come five procedures a tick runs, each whole, then the
 explanation, dated incidents and rulings of Nate's, under the step or paragraph
-each came from. `SKILL.md` keeps every other step and every stop and verdict, so
-a passage below may open with a sentence that still stands there. "Below" and
+each came from. `SKILL.md` keeps every other step and every stop and verdict.
+So a passage after the five may repeat a sentence that still stands there, or be
+only part of one, starting or ending where `SKILL.md` has the rest. "Below" and
 "above" are places in `SKILL.md`. The measurements are in `reference/why.md`.
 
 ## Procedures a tick runs from here
 
 `SKILL.md` gives when each of these five runs and whether it can stop the
-chain, and sends the driver here for how. Each is whole, so follow it as if it
-stood there: a numbered step it names outside its own list is `SKILL.md`'s.
+chain, and sends the driver here for how. Follow each as if it stood there. The
+step numbers they name are `SKILL.md`'s: "step 1" and "goes to step 5" are steps
+of *One tick*, and "step 6 once more" and "as in step 5" are the two steps that
+follow the merge. One is not: "for step 4", in the clean-up's last sentence, is
+the clean-up's own fourth thing.
 
 ### A second reader before the shipping row
 
@@ -128,7 +132,9 @@ and commit, the last takes the old row's `Next row:`, the old brief stays), and
 returns the ids and the resume point and nothing else. An extraction row splits
 into extraction rows, each with both marks. The driver then replaces `state.md`
 whole with a `NEXT:` line naming the first new row, and goes to step 5. Nate is
-not asked (his ruling: `reference/driving.md`). The split is told to him in the
+not asked (his ruling, 2026-10-15: a row that stops at the cap with its
+work pushed is resumed without asking him; the option he did not take was a stop
+at every cap). The split is told to him in the
 closing message. One thing is the driver's before that spawn: a capped worker's
 worktree still has the branch checked out, so remove it through the `worktree`
 skill and delete the local branch, or the resuming worker's `checkout -b` finds
@@ -239,12 +245,6 @@ What this saves is measured in `reference/why.md`.
 ## Driving the chain, a green row whose D1 is not applied
 
 The worker died or was capped between green and its apply.
-
-## Driving the chain, a row that outgrew its brief
-
-Nate is not asked (his ruling, 2026-10-15: a row that stops at the cap with its
-work pushed is resumed without asking him; the option he did not take was a stop
-at every cap).
 
 ## Driving the chain, the stops
 

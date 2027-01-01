@@ -391,9 +391,9 @@ a data script that fails is a closing-message line.
 
 **The `DONE` clean-up**, run by the tick that writes `DONE` and by any later
 tick that reads `DONE` on a plan still armed (step 1), before the closing
-message. Five things, in order, none of them a stop, from `--disarm <plan>` to
-the `plan-driver` task disabled if no plan is still armed: read *The DONE
-clean-up* in `reference/driving.md` and do all five.
+message. Five things, in order, none of them a stop, the first with
+`--disarm <plan>` in it, the last the `plan-driver` task disabled if no plan is
+still armed: read *The DONE clean-up* in `reference/driving.md` and do all five.
 
 **A capped row with only the CI wait left is the driver's to finish, not a
 split.** That is a `STOPPED` report from the worker's cap that says its pull

@@ -1,11 +1,13 @@
 # What plan-rows says about planning, beyond the steps
 
 The explanation, dated incidents and rulings of Nate's moved out of the planning
-half of `SKILL.md` on 2027-01-01, each passage whole and in the words it had
-there, under the step or paragraph it came from. `SKILL.md` keeps every step,
-stop, verdict and command, so a passage below may open with a sentence that
-still stands there. "Below" and "above" are places in `SKILL.md`. The
-measurements are in `reference/why.md`.
+half of `SKILL.md` on 2027-01-01, in the words it had there, under the step or
+paragraph it came from. `SKILL.md` keeps every numbered step, and a passage
+below may repeat a sentence that still stands there. Two instructions are only
+here, and `SKILL.md` sends the planner to them: how an extraction worker ends its
+run (6), and how to look up a Marvel survey or one still in review (7). "Below"
+and "above" are places in `SKILL.md`. The measurements are in
+`reference/why.md`.
 
 ## The opening
 
@@ -37,6 +39,7 @@ also frees its local branch: confirm `git ls-remote --heads origin <branch>`
 shows the commit it names, then `git branch -D <branch>`, so the shipping row's
 `checkout -b` does not find the name taken.
 
+The two marks an extraction brief carries, its title and its `End:` line:
 `plan-tick.mjs` reads them (`laneOf`) to run the row beside other plans. With
 either one missing, the row waits for the shipping lane, which is slow and safe.
 

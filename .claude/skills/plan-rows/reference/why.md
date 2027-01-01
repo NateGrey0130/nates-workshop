@@ -1,8 +1,11 @@
 # Why plan-rows' rules exist
 
 `SKILL.md` states the rules. Each ruling of Nate's, with its date and the option
-he did not take, is there or in `planning.md` and `driving.md` beside this file;
-this holds the measurements and incidents behind
+he did not take, is there or in `planning.md` and `driving.md` beside this file.
+Two choices taken on the recommendation are only here, each with the option not
+taken: the five stops (*nothing is asked*), and a failed clean-up or board
+refresh not being a stop (*clean-up and the board*).
+This file holds the measurements and incidents behind
 them, moved out so that the record is not loaded every time a driver re-reads
 the skill. Each section below is named for the one it came from, and the text
 is moved unchanged, except where a sentence was split (the Sonnet yardstick
