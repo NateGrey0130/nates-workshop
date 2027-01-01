@@ -1,5 +1,9 @@
 # <Book title> — survey
 
+**Status:** `cached` — <a short note>. (<YYYY-MM-DD>)
+
+**Rows citing this book:** none
+
 <!--
 TEMPLATE. Copy to apps/character-creator/docs/surveys/<slug>.md and fill in.
 Delete this comment and every angle-bracket placeholder as you go.
