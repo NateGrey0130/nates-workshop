@@ -358,6 +358,23 @@ export async function raceRestrictionChecks({ check, api, campaignId, attrs, ite
   check('and every one of them is closed to a Juicer',
     wronglyAllowed.length === 0, wronglyAllowed.map((r) => r.id).join(', '));
 
+  // Rifts Dimension Book 5: The Anvil Galaxy p.36 names the Psi-Slayer and the
+  // Mind Bleeder among the Faustian's occupations. Both are otherwise closed to
+  // every race, so the whole list of races each admits is compared: a bar that
+  // went missing would let the Faustian in too, and every other race with it.
+  for (const id of ['psi-slayer', 'mind-bleeder']) {
+    const takers = classes.filter((c) => c.category === 'rcc'
+      && raceAllowedForOcc(byId[id], c).allowed).map((c) => c.id);
+    check(`the Faustian is the one race the ${id} is open to`,
+      takers.join() === 'faustian' && occAllowedForRace(byId.faustian, byId[id]).allowed
+        && raceAllowedForOcc(byId[id], null).allowed, takers.slice(0, 10).join(', '));
+    const made = await api('POST', '/characters', {
+      campaign_id: campaignId, name: `Faustian ${id}`, class_id: 'faustian',
+      occ_class_id: id, attributes: attrs, abilities: [],
+    });
+    check(`and the server creates a Faustian ${id}`, [200, 201].includes(made.status), made.body);
+  }
+
   // An O.C.C. with no race_restrictions must be unaffected in both directions.
   check('an occupation that bars nothing takes any race',
     raceAllowedForOcc(byId['ley-line-walker'], byId['dragon-hatchling']).allowed);

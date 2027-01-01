@@ -205,6 +205,7 @@ a class, the gene-splicing procedure, and the world-building rules (139-160).
 | 2026-12-02 | `pal/data/anvil-galaxy-rulings` | the five rulings recorded; Ultrovian corrected to a class. No D1 change. |
 | 2026-12-02 | `pal/data/anvil-galaxy-ccw-golgan-zebuloid` | 15 classes (CCW 8, Golgan Republik 5, Zebuloid 2) and the Lurgess armor (`vehicles` 1). Two `skills` rows the classes name, Space: Contacts and Ship to Ship Combat, cited to China 2 pp.11-12 and counted in `china-2.md` (skills 39). Applied `--remote` first, skills and armor before the classes. `~409` then gave the Golgan Administrator the standard light-armor choice, as the repo rebuilds it. |
 | 2026-12-02 | `pal/data/anvil-galaxy-uww-naruni-altess` | 9 classes (UWW 4, Naruni 2, Gene-Tech Monster-X, Altess and Altess Noble). Applied `--remote` first. |
+| 2027-01-01 | `pal/data/anvil-galaxy-faustian-occ-pairings` | no new rows: `psi-slayer` and `mind-bleeder` (both Psyscape) list `faustian` beside `none`, per p.36. Applied `--remote` before the merge. |
 
 ### What remains
 
@@ -223,7 +224,7 @@ this book yet, as no row cites it. The global backlog, none of it this book's:
 
 All 24 classes and the Lurgess armor are in.
 
-Left for a follow-up: pp.36-37 let a Faustian be a Psi-Slayer or a Mind
-Bleeder, but those two rows allow no race, so the pairing cannot be picked.
+A Faustian may be a Psi-Slayer or a Mind Bleeder (p.36): `~933` lists
+`faustian` on those two rows, which had allowed no race.
 Space Depressurization Training and Space: Drive Repair, named by classes
 here, have no `skills` row and are left off.
