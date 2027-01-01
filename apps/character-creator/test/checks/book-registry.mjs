@@ -13,6 +13,7 @@ import { repoRoot, check, section, wantSection } from '../harness.mjs';
 import { bookSpellings, bookTitles, cacheCoverage, loadBookRegistry, loadNotBooks, ocrCacheDir } from '../../../../scripts/books-lib.mjs';
 import { detectPageOffset, detectPageOffsetRegions, isNotABook, normalizeBookTitle,
   offsetForPrintedPage, registryBookSlug, resolveBookSlug } from '../../../../scripts/class-check-lib.mjs';
+import { parseRowsLine } from '../../../../scripts/book-rows-lib.mjs';
 import { bookLookup, citedBookSlug } from '../../js/book-title.js';
 import { BOOKS, NOT_BOOKS } from '../../js/book-registry.js';
 import { stale as registryModuleStale } from '../../../../scripts/book-registry-module.mjs';
@@ -185,12 +186,17 @@ export function run() {
       const surveyDir = join(repoRoot, 'apps', 'character-creator', 'docs', 'surveys');
       const surveys = readdirSync(surveyDir).filter((f) => f.endsWith('.md') && f !== 'README.md')
         .map((f) => f.replace(/\.md$/, ''));
+      // null when the text states exactly one status in the vocabulary, else why
+      // not. One function, so the template below is held to the surveys' rule.
+      const statusProblem = (text) => {
+        const lines = [...text.matchAll(/^\*\*Status:\*\* `([a-z-]+)`/gm)];
+        if (lines.length !== 1) return `${lines.length} status lines`;
+        return STATUSES.includes(lines[0][1]) ? null : `"${lines[0][1]}" is not a status`;
+      };
       const bad = [];
       for (const slug of surveys) {
-        const text = readFileSync(join(surveyDir, `${slug}.md`), 'utf8');
-        const lines = [...text.matchAll(/^\*\*Status:\*\* `([a-z-]+)`/gm)];
-        if (lines.length !== 1) bad.push(`${slug}: ${lines.length} status lines`);
-        else if (!STATUSES.includes(lines[0][1])) bad.push(`${slug}: "${lines[0][1]}" is not a status`);
+        const why = statusProblem(readFileSync(join(surveyDir, `${slug}.md`), 'utf8'));
+        if (why) bad.push(`${slug}: ${why}`);
       }
       check('every survey states exactly one status, in the README\'s vocabulary',
         surveys.length > 0 && bad.length === 0, bad.join('; '));
@@ -200,6 +206,24 @@ export function run() {
       const unsurveyed = Object.keys(registry).filter((s) => !surveys.includes(s) && !NO_SURVEY[s]);
       check('every registered book has a survey, so it has a status',
         unsurveyed.length === 0, `${unsurveyed.join(', ')} - write docs/surveys/<slug>.md with a **Status:** \`cached\` line`);
+
+      // A survey starts as a copy of the book-survey template, so the template
+      // carries both pinned lines, and the step that registers a book asks for
+      // the survey file the check above demands. regression.mjs reads the rows
+      // line through the same parseRowsLine.
+      const skillDir = join(repoRoot, '.claude', 'skills', 'book-survey');
+      const template = readFileSync(join(skillDir, 'reference', 'SURVEY.md'), 'utf8');
+      const templateWhy = statusProblem(template);
+      check('the survey template states exactly one status, by the rule the surveys are held to',
+        templateWhy === null, templateWhy || '');
+      check('the survey template has a rows line that regression can parse',
+        parseRowsLine(template) !== null, 'no **Rows citing this book:** line, or one parseRowsLine refuses');
+      const registering = readFileSync(join(skillDir, 'SKILL.md'), 'utf8').split(/\r?\n\s*\r?\n/)
+        .filter((p) => /add\s+the\s+book\s+to\s+`scripts\/books\.json`/i.test(p));
+      check('the book-survey step that registers a book also names its survey file',
+        registering.length > 0 && registering.every((p) => p.includes('docs/surveys/')),
+        registering.length ? 'that paragraph does not name docs/surveys/' : 'no paragraph says to add the book to `scripts/books.json`');
+
       const queue = readFileSync(join(repoRoot, 'BOOK-INGEST-QUEUE.md'), 'utf8');
       check('BOOK-INGEST-QUEUE.md tables carry no status column',
         !/^\|[^\n]*\|\s*status\s*\|\s*$/im.test(queue),

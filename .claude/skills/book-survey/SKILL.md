@@ -82,7 +82,10 @@ python scripts/ocr-book.py "path/to/Book.pdf" --slug rue
 book.** `class-check --field-sources` and `drift-check` read the page cache
 under `.cache/books/<slug>/txt/`; without it a row cannot be traced to its page.
 Then add the book to `scripts/books.json`, sorted by slug (smoke checks the
-order). Then run `node scripts/book-registry-module.mjs` and commit the
+order), and in the same commit its survey file,
+`apps/character-creator/docs/surveys/<slug>.md`, copied from
+`.claude/skills/book-survey/reference/SURVEY.md` with its `cached` status line
+filled in: smoke fails a registered book that has no survey. Then run `node scripts/book-registry-module.mjs` and commit the
 `apps/character-creator/js/book-registry.js` it writes in the same PR, as after
 any later change to a title, an alias or `not_books`: the Codex route reads
 that generated copy, and smoke fails a stale one. The cache is gitignored: it
