@@ -65,8 +65,12 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
 ## Permissions
 
 - **Repo allowlist** (`.claude/settings.json`) allows commands that report
-  or query, and two writes: `gh pr merge` and
-  `node scripts/d1-apply.mjs --remote *`. Push, commit, checkout and
+  or query, two writes (`gh pr merge` and
+  `node scripts/d1-apply.mjs --remote *`), and the plan tick's own commands:
+  `node .claude/scripts/plan-tick.mjs`, `node .claude/scripts/plan-tick.mjs *`,
+  `node .claude/scripts/pr-landed.mjs *`, `git pull --ff-only origin main`
+  (all 2026-11-21) and `node .claude/scripts/pr-merge.mjs *` (2026-12-11),
+  which makes the `gh pr merge` call for the driver. Push, commit, checkout and
   `wrangler d1 execute` are absent so that each one costs a deliberate
   keystroke. The merge was added 2026-10-18 on Nate's word so that a
   plan driver (the `plan-rows` skill) merges a green row without his word
@@ -77,8 +81,10 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
   shares its call with anything. The apply was added 2026-12-23, also on
   Nate's word: the classifier refused workers' production applies, each
   refusal is a stop, and that night eleven pull requests waited on one while
-  all 15 armed plans stood blocked. What still stands in front of an apply is `skill-gate.mjs`
-  (`ship-pr` or `schema-change` loaded first) and the script's own guards:
+  all 15 armed plans stood blocked. What still stands in front of an apply is
+  `skill-gate.mjs` (`ship-pr` or `schema-change` loaded first) in a main
+  session only, since it exempts every subagent and a plan's worker is one,
+  and, for both, the script's own guards:
   the green gate (the pull request's required checks passed), the number
   check, the ASCII and CR checks and the read-back replay. That rule is a
   prefix match too, so it cannot exclude `--skip-preflight`, `--allow-number`
@@ -93,6 +99,7 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
   directory (tested). Keep it read-only.
 - **Ruleset** `22209348` on `main`: no direct push, 0 required reviews,
   required checks `smoke`/`menus`/`regression`, strict off, no bypass actors.
-- **Hook** `guard-bash.sh` is registered in both the repo and the user
-  settings. Each copy guards only its own tree, which is why both stay
-  (`SKILL-AUDIT` F60).
+- **Hook** `guard-bash.sh`, like every hook of this repo, is registered once,
+  in the repo's `.claude/settings.json`, and runs from the tree the session is
+  in. The user-level `C:\Users\natha\.claude\settings.json` has carried none
+  since 2026-11-07.
