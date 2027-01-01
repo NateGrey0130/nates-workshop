@@ -13,6 +13,7 @@ import { check, repoRoot, section, wantSection } from '../harness.mjs';
 import { CLAIMABLE, FALLBACK_MS, MAX_EXTRACTIONS, MERGE_TICKS, STALE_MS, UNKNOWN_TICKS, assignLanes, attemptsOf, beatLock, claimLock,
   countMergeFirst, countUnknown, decide, laneOf, lockText, lostLane, parseLock, readyNumber, releaseLock, requiredChecks, sessionRefusal,
   takeOrder, verdictLine } from '../../../../.claude/scripts/plan-tick-lib.mjs';
+import { warningFor } from '../../../../.claude/hooks/session-budget.mjs';
 import { ATTEMPTS, WAITS_MS, attemptVerdict, finalLine, isTransient } from '../../../../.claude/scripts/pr-merge-lib.mjs';
 import { d1FilesByDb, parseCheck, verdict as d1Verdict } from '../../../../.claude/scripts/pr-d1-lib.mjs';
 
@@ -184,6 +185,31 @@ export function run() {
     check('plan-rows names every verdict plan-tick-lib can print, and passes --owner to --heartbeat and --release',
       verdicts.length >= 10 && !unnamed.length && /--heartbeat <plan> --owner <id>/.test(skill) && /--release <plan> --owner <id>/.test(skill),
       `${verdicts.length} verdicts read; not named: ${unnamed.join(', ') || 'none'}`);
+    // The budget line a driver is told to end on is the one session-budget.mjs
+    // prints for a driver's own calls. Until 2027-01-01 the skill named the
+    // post-merge line, which pr-merge.mjs never triggers, and not the heartbeat
+    // one. Both lines are printed by the hook itself here, over a 160k transcript.
+    const flat = (s) => s.replace(/\s+/g, ' ');
+    const budgetDir = fs.mkdtempSync(join(tmpdir(), 'budget-line-'));
+    try {
+      const transcript = join(budgetDir, 't.jsonl');
+      fs.writeFileSync(transcript, JSON.stringify({ type: 'assistant', timestamp: new Date().toISOString(), message: { usage: { input_tokens: 160_000 } } }) + '\n');
+      const lineFor = (command) => warningFor({ hook_event_name: 'PostToolUse', tool_input: { command }, transcript_path: transcript });
+      const beatLine = (lineFor('node .claude/scripts/plan-tick.mjs --heartbeat p --owner ab') ?? '').split('. ')[0].replace('160k', '…');
+      const mergePhrase = /a PR just merged/.exec(lineFor('gh pr merge 12') ?? '')?.[0];
+      const driverMerge = lineFor('node .claude/scripts/pr-merge.mjs 12');
+      check('plan-rows quotes the budget line a heartbeat prints, and offers the post-merge line only if pr-merge.mjs prints it',
+        /end the tick$/.test(beatLine) && flat(skill).includes(beatLine) && Boolean(mergePhrase) && (driverMerge !== null || !flat(skill).includes(mergePhrase)),
+        `heartbeat line "${beatLine}" quoted: ${flat(skill).includes(beatLine)}; pr-merge.mjs prints: ${driverMerge}; post-merge line offered: ${flat(skill).includes(mergePhrase)}`);
+    } finally { fs.rmSync(budgetDir, { recursive: true, force: true }); }
+    // docs/cloudflare-credentials.md holds the rationale for the allow list, since
+    // settings.json takes no comments, so each of the tick's own rules is named there.
+    const allow = JSON.parse(fs.readFileSync(join(repoRoot, '.claude', 'settings.json'), 'utf8')).permissions.allow;
+    const tickRules = allow.filter((a) => /^Bash\((?:node \.claude\/scripts\/|git pull)/.test(a)).map((a) => a.slice('Bash('.length, -1));
+    const credentials = flat(fs.readFileSync(join(repoRoot, 'docs', 'cloudflare-credentials.md'), 'utf8'));
+    const unlisted = tickRules.filter((r) => !credentials.includes(`\`${r}\``));
+    check('cloudflare-credentials.md names every allow rule the plan tick runs under',
+      tickRules.length > 0 && !unlisted.length, `${tickRules.length} rules read; not named: ${unlisted.join(', ') || 'none'}`);
     check('plan-rows runs the DONE clean-up on a still-armed plan, ending with the plan-driver task disabled',
       /--disarm <plan>/.test(skill) && /disable[sd]? the `plan-driver` task|`plan-driver` task disabled/i.test(skill));
     // /go arms a plan and resumes one by the same words. Until 2026-11-22 its
@@ -200,6 +226,12 @@ export function run() {
     check('/go enables the plan-driver task when it arms, and skips --arm on a plan whose armed file exists',
       /--arm <plan>/.test(goArm) && /`mcp__scheduled-tasks__update_scheduled_task` on `plan-driver` with it\s+enabled/.test(goArm)
         && /file named `armed`/.test(goArm) && /never a stop/.test(goArm));
+    const planning = /^## Before a brief is written\r?\n([^]*?)^## /m.exec(skill)?.[1] ?? '';
+    const planSteps = [...planning.matchAll(/^\d+\. /gm)].length;
+    const stepWord = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][planSteps];
+    const goWord = /\*Before a brief is written\*\*\*, all\s+(\w+)\s+steps/.exec(go)?.[1];
+    check('/go counts the steps of plan-rows\' *Before a brief is written* as that section numbers them',
+      planSteps > 0 && goWord === stepWord, `${planSteps} steps (${stepWord}); /go says "${goWord}"`);
     // One closed stop list, and one stop shape. Until 2026-11-22 the skill
     // listed five stops while STOP was written as a BLOCKED line in another
     // section, taught `BLOCKED: <one sentence>` beside the three-clause rule,

@@ -47,7 +47,7 @@ file owns the interview, the routing, the stop in step 4, and resume.
      Marvel book) and the rows come out of the survey, each book row already
      two rows (`plan-rows` → *Before a brief is written* 6).
    - **Anything else** is a goal in his words: plan it directly.
-3. **Plan by `plan-rows` → *Before a brief is written***, all six steps,
+3. **Plan by `plan-rows` → *Before a brief is written***, all seven steps,
    against the interview's answers. A choice the interview settled is a
    ruling on its brief, dated, with the option he did not take; any other
    open choice is taken on the recommendation by its step 2. Write no brief

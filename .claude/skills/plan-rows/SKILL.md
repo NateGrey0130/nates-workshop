@@ -637,15 +637,16 @@ The driver does not form a recommendation of its own, since it has read
 neither the brief nor the code.
 
 **The driver's own budget line ends the tick, and nothing is handed off.**
-It arrives as the UserPromptSubmit line (`session-budget: context is …,
-past 200k`), or as the post-merge line (`session-budget: a PR just merged
-and this session holds …`) once the figure it prints is 150k or more. Then
+It arrives after a `--heartbeat` call (`session-budget: this session holds …;
+end the tick.`), from 150k (`WARN_AT` in `.claude/hooks/session-budget.mjs`),
+or as the UserPromptSubmit line (`session-budget: context is …, past 200k`),
+which comes only with a prompt. Then
 the driver finishes the row or rows in hand, replaces `state.md` whole, runs
 `--release <plan> --owner <id>` for each plan held, writes its closing message and ends. It starts no
 session: the next tick picks the plan up, and needs no word from Nate,
-since the allow rule above is what lets it merge. The post-merge line fires
-from 150k (`WARN_AT` in `.claude/hooks/session-budget.mjs`), so below that a
-merge prints nothing; continue to the 200k line. Why it is not 100k is in
+since the allow rule above is what lets it merge. `pr-merge.mjs` prints no
+budget line at any size, so a quiet merge says nothing about the budget: the
+next heartbeat does. Why the figure is not 100k is in
 `reference/why.md`.
 
 The closing message carries each row's outcome and pull request, every row
