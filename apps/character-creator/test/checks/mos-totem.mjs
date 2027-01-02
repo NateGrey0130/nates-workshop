@@ -185,12 +185,13 @@ section('MOS');
     // .claude/rules/class-data-scripts.md is what a session reads before it
     // names a file here. A bare `sort` follows the shell's locale, and
     // en_US.UTF-8 puts `~931-a.sql` BEFORE `fix-x.sql`, where a rebuild's own
-    // .sort() puts it last. Asked of every `sort` in the rule's fences, so a
-    // second, bare one cannot hide behind a correct first. The `>` header is
-    // dropped: it describes this check, so it would satisfy it by itself.
+    // .sort() puts it last. Asked of every `sort` in the rule's ``` fences,
+    // whatever their language tag or indent, so a second, bare one cannot hide
+    // behind a correct first. The `>` header is dropped for the tier check: it
+    // names the tier, so it would satisfy that one by itself.
     const rule = readFileSync(join(repoRoot, '.claude', 'rules', 'class-data-scripts.md'), 'utf8')
       .replace(/\r/g, '').replace(/^>.*$/gm, '');
-    const fences = [...rule.matchAll(/^```bash\n([\s\S]*?)^```/gm)].map((m) => m[1]).join('');
+    const fences = [...rule.matchAll(/^[ \t]*```[^\n]*\n([\s\S]*?)^[ \t]*```/gm)].map((m) => m[1]).join('');
     const sorts = fences.match(/(?:LC_ALL=\S+[ ]+)?\bsort\b/g) || [];
     check('the data-script rule sorts names the way a rebuild does',
       sorts.length > 0 && sorts.every((s) => /^LC_ALL=C +sort$/.test(s)),
