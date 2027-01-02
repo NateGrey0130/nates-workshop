@@ -89,10 +89,24 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
   check, the ASCII and CR checks and the read-back replay. That rule is a
   prefix match too, so it cannot exclude `--skip-preflight`, `--allow-number`
   or `--allow-unchecked`; `CLAUDE.md` forbids all three without Nate's word,
-  and nothing enforces it. Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
+  and `guard-bash.sh` rule 3 refuses any of them beside `--remote` in a Bash
+  call, asked for or not, so Nate runs such an apply himself in a terminal.
+  Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
   The `gh api` entry is pinned to `commits/`,
   because a wildcard cannot exclude `-X DELETE`. `settings.json` rejects
   comment keys, so this rationale lives here.
+- **Nate's rulings behind those rules**, with the options he did not take. The
+  rules themselves are in `CLAUDE.md` → *Permissions and the hook are
+  deliberate*.
+  - `gh pr merge` (Nate, 2026-10-18): the option he did not take was typing the
+    word once per driver session.
+  - `node scripts/d1-apply.mjs --remote *` (Nate, 2026-12-23): eleven pull
+    requests waited on refused applies while all 15 armed plans stood blocked;
+    the option he did not take was clearing the refusals by hand twice a day.
+  - The tick's own commands (Nate, 2026-11-21): every `plan-driver` run
+    recorded permissionMode default and stalled about 49 minutes on its first
+    Bash call; the options he did not take were fixing the task's mode alone,
+    and adding `git worktree remove` / `git branch -D` rules.
 - **Working-directory allowlist**
   (`C:\Users\natha\Projects\workshop\.claude\settings.local.json`) governs
   sessions started there. It is **alone**: neither list reaches the other
@@ -102,4 +116,4 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
 - **Hook** `guard-bash.sh`, like every hook of this repo, is registered once,
   in the repo's `.claude/settings.json`, and runs from the tree the session is
   in. The user-level `C:\Users\natha\.claude\settings.json` has carried none
-  since 2026-11-07.
+  since 2026-11-07, after #2141.
