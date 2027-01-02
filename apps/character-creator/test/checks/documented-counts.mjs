@@ -1,19 +1,22 @@
 // What this repo says about itself, checked against what it is.
 //
 // Counts in prose, the scripts file map, the data-script and migration tables,
-// the skill list in CLAUDE.md, the file-size table in docs/known-limitations.md
-// and the paragraph under it. Every one of these was prose once, and every one
-// went stale - which is why they are assertions now rather than sentences.
+// the skill list and the shared-path bullet in CLAUDE.md, the file-size table in
+// docs/known-limitations.md and the paragraph under it. Every one of these was
+// prose once, and every one went stale - which is why they are assertions now
+// rather than sentences.
 //
 // Split out of smoke.mjs unchanged. Node loads this natively, so a check file
 // costs nothing at runtime: the no-build-step rule that keeps the PAGE scripts
 // whole does not reach a script only Node ever runs.
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { appDir, repoRoot, check, section, wantSection, appPath } from '../harness.mjs';
 import { CHARACTER_JSON_COLUMNS } from '../../../../functions/api/character-creator/_lib/character-json.js';
 import { VARIANT_OVERRIDES, parseClassMarkdown } from '../../js/parser.js';
+import { ownerOf } from '../../../../scripts/groups.mjs';
 
 // Declared so a --section run can skip the module without reading it.
 const SECTIONS = ['Documented counts'];
@@ -582,6 +585,25 @@ export function run() {
       word === undefined
         ? `${skills.length} skills, and NUMBER_WORDS in this file stops at ${NUMBER_WORDS.length} - extend it`
         : `there are ${skills.length}, so CLAUDE.md should say "${word} skills"`);
+
+    // CLAUDE.md's bullet on shared paths, held to groups.json. It said every
+    // root file is shared while CLAUDE.md itself and the audit menus are not,
+    // so it disagreed with its own Naming section.
+    const groups = JSON.parse(readFileSync(join(repoRoot, 'groups.json'), 'utf8')).groups;
+    const rootFiles = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' })
+      .split('\n').filter((f) => f && !f.includes('/'));
+    const sharedBullet = (claudeMd.replace(/\r\n/g, '\n')
+      .match(/^- A \*\*shared\*\* path[^\n]*(?:\n {2}[^\n]*)*/m)?.[0] ?? '').replace(/\s+/g, ' ');
+    const namedRoot = [...sharedBullet.matchAll(/`([^`/\s]+\.[a-z]+)`/g)].map((m) => m[1]);
+    const notShared = namedRoot.filter((f) => !rootFiles.includes(f) || ownerOf(f, groups) !== 'shared');
+    check('every root file the shared bullet in CLAUDE.md names is shared in groups.json',
+      namedRoot.length > 0 && notShared.length === 0,
+      namedRoot.length ? notShared.map((f) => `${f}: ${rootFiles.includes(f) ? ownerOf(f, groups) : 'not a tracked root file'}`).join(', ')
+        : 'no "- A **shared** path" bullet naming a root file in backticks, so nothing was compared');
+    const otherOwned = rootFiles.filter((f) => ownerOf(f, groups) !== 'shared');
+    check('and it does not claim every root file while another owner has one',
+      sharedBullet !== '' && !(otherOwned.length && /\b(?:every|all)(?: the)? root files?\b/i.test(sharedBullet)),
+      `${otherOwned.length} of ${rootFiles.length} root files are not shared: ${otherOwned.join(', ')}`);
 
     // A skill's reference/ must not FORK repo code. book-survey shipped its own
     // copy of read-columns.py and the two diverged completely - the copy was an

@@ -25,9 +25,11 @@ path and D1 table.
   `worktree` skill.
 - A **shared** path runs every group's suites. They include `shared/`,
   `functions/api/_lib/` and the middleware, `apps/manifest.json`, The Table,
-  the workflows, every root file (`SETUP.md`, `README.md`, `wrangler.jsonc`)
-  and the scripts every group runs; `groups.json` has the whole list. Change a
-  shared path in its own PR, never inside a group's work.
+  the workflows, the scripts every group runs, and each root file that
+  `groups.json` gives no other owner (`SETUP.md`, `README.md` and
+  `wrangler.jsonc` are shared; this file and the audit menus are not).
+  `groups.json` has the whole list. Change a shared path in its own PR, never
+  inside a group's work.
 - Each group has its own D1: `DB` (`db/schema.sql`), `DB_MARVEL`
   (`db/schema-marvel.sql`) and `DB_TOOLS` (`db/schema-tools.sql`). Server code
   reaches only its own binding.
@@ -130,11 +132,8 @@ ones, or say in the PR body that you did not.
 
 `.claude/settings.json` allows reporting commands and two writes. The first is
 `gh pr merge`, so that a plan driver merges a green row without a word typed in
-its session (Nate, 2026-10-18; the option he did not take was typing the word once per
-driver session). The second is `node scripts/d1-apply.mjs --remote *`, so that a
-plan's worker applies its own row (Nate, 2026-12-23: eleven pull requests
-waited on refused applies while all 15 armed plans stood blocked; the option he did not take was clearing the
-refusals by hand twice a day). It is allowed in that spelling only, and never
+its session (Nate, 2026-10-18). The second is `node scripts/d1-apply.mjs --remote *`, so that a
+plan's worker applies its own row (Nate, 2026-12-23). It is allowed in that spelling only, and never
 with `--skip-preflight`, `--allow-number` or `--allow-unchecked` unless Nate asks. `gh pr create`,
 `git push/commit/checkout` and `wrangler d1 execute` are absent **on purpose**.
 Do not add them, and do not widen the `gh api` or `d1-apply.mjs` entries. The allowed
@@ -145,18 +144,14 @@ driver is a run of the scheduled task `plan-driver`: nothing is asked after
 Nate's "go", and it stops only at the seven stops `plan-rows` lists. Work that
 is not a plan row is still merged by Nate. The tick's own commands are allowed
 too: `node .claude/scripts/plan-tick.mjs`, `node .claude/scripts/pr-landed.mjs *`
-and `git pull --ff-only origin main` (Nate, 2026-11-21: every `plan-driver` run
-recorded permissionMode default and stalled about 49 minutes on its first Bash
-call; the options he did not take were fixing the task's mode alone, and adding
-`git worktree remove` / `git branch -D` rules).
-`node .claude/scripts/pr-merge.mjs *` joined them on 2026-12-11: it is the
+and `git pull --ff-only origin main` (Nate, 2026-11-21).
+`node .claude/scripts/pr-merge.mjs *` joined them: it is the
 driver's merge call, `gh pr merge` with a read-back and a retry when GitHub's
 side fails it.
 `.claude/hooks/guard-bash.sh` refuses six command shapes. Every hook is
 registered once, in the repo's `.claude/settings.json` as
 `$CLAUDE_PROJECT_DIR/.claude/hooks/<script>`; the user-level
-`C:\Users\natha\.claude\settings.json` carries none of them (since 2026-11-07,
-after #2141), so each fires once per call in a repo or worktree session and
-not at all outside one. A refusal appears as
+`C:\Users\natha\.claude\settings.json` carries none of them, so each fires
+once per call in a repo or worktree session and not at all outside one. A refusal appears as
 `PreToolUse:Bash hook error: … guard-bash: <reason>`. Rationale:
 `docs/cloudflare-credentials.md` → *Permissions*.
