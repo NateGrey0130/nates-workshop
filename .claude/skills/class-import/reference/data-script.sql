@@ -20,10 +20,12 @@
 
 -- Stub rows for anything the class references that the catalog lacks.
 -- Paste the block scripts/class-check.mjs prints; do not hand-write these.
--- The "STUB" marker is load-bearing: it is how the gear importer later
--- recognises a row as still needing stats.
-INSERT OR IGNORE INTO gear (slug, name, system, description, source_book)
-VALUES ('<slug>', '<Name>', 'rifts', 'STUB ' || char(8212) || ' created by class import, needs stats', '<Source Book>');
+-- The "STUB" marker is load-bearing: source-coverage.mjs and
+-- insert-conflicts.mjs find a gear row that still needs stats by it.
+-- category is 'gear' on every gear stub: left out, the row is NULL in
+-- production and 'gear' in a rebuild. Correct it when the stats go in.
+INSERT OR IGNORE INTO gear (slug, name, system, category, description, source_book)
+VALUES ('<slug>', '<Name>', 'rifts', 'gear', 'STUB ' || char(8212) || ' created by class import, needs stats', '<Source Book>');
 
 
 -- The class itself. INSERT ... WHERE NOT EXISTS rather than INSERT OR IGNORE,

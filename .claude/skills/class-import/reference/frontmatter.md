@@ -44,8 +44,12 @@ reports it as `UNMODELLED`, from a hand-maintained list that has itself been
 wrong twice.
 
 The parser is a small hand-written YAML subset, not a full YAML implementation.
-Inline maps and lists (`{ a: 1 }`, `[1, 2]`) work; anchors, multi-line scalars
-(`|`, `>`) and tags do not.
+Inline maps and lists (`{ a: 1 }`, `[1, 2]`) work, and **each must close on the
+line it opens on**, however long: one that runs on to the next line is a parse
+ERROR. Long text may be a block under its key: `key: |` keeps the line breaks,
+`key: >` folds them to spaces, and a body line that starts with `#` is dropped
+as a comment. Anchors and tags are not read: `&x` and `!!str` stay in the value
+as text.
 
 ## Required
 
@@ -290,6 +294,7 @@ skills:
       - "Physical"
       - { name: "Medical", except: ["M.D. in Cybernetics"], bonus: 10 }
       - { name: "Espionage", only: ["Escape Artist"] }
+      - "Rogue"
       - { name: "Technical", bonus: 10 }   # "Technical: Any (+10%)"
     schedule: [{ level: 3, count: 1 }]     # extra picks at later levels
     minimums:                              # a FLOOR per category, out of `count`
@@ -453,8 +458,7 @@ martial_arts: { forms: 2, from: any, secondary_from: [Karate, Kung Fu], extra_po
 equipment_starting:
   - { item_id: "back-pack", qty: 1 }        # slug from the gear catalog
   - { item_id: "wooden-arrows", qty: "2d6" } # fixed entries may roll
-  - { choose: 1, label: "energy pistol", qty: 1,
-      from: ["ng-33-northern-gun-laser-pistol", "wilk-s-320-laser-pistol"] }
+  - { choose: 1, label: "energy pistol", qty: 1, from: ["ng-33-northern-gun-laser-pistol", "wilk-s-320-laser-pistol"] }
 ```
 
 Every slug — including every option inside a `from` — needs a gear row. A
@@ -931,8 +935,7 @@ and grants nothing.
 since BOOK-INGEST-AUDIT.md F119 and F120:
 
 ```yaml
-  - { name: "Strain (76-82): African Lion", description: "...", horror_factor: 10,
-      bonuses: { attributes: { PS: "2d6", IQ: "-1d4" } } }
+  - { name: "Strain (76-82): African Lion", description: "...", horror_factor: 10, bonuses: { attributes: { PS: "2d6", IQ: "-1d4" } } }
   - { name: "Head (01-05): Wild Boar", description: "...", horror_factor_bonus: 2 }
   - { name: "Appearance (21-40): Webbed Hands and Feet", description: "...", attribute_dice: { PB: "3d4" } }
 ```
