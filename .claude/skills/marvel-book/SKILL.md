@@ -17,8 +17,9 @@ by its tests. Do not read them for method either - their rules (cite to a
 catalog, Rows lines per table) are not this pipeline's. `groups.json` gives
 `scripts/msh/` to the marvel group; a Marvel book PR is `msh/...`.
 
-Three books are done, and each survey is a worked example. Read the one whose
-layout is nearest before starting another:
+Thirty books are done. The three surveys below are one worked example per
+layout, for three of the registry's layouts (`.claude/rules/marvel-pipeline.md`
+names them all). Read the one whose layout is nearest before starting another:
 - `apps/marvel-heroes/docs/surveys/ma1.md`: a sourcebook of numbered grids,
   a printed Contents and index, read by `scripts/msh/roster.py`
 - `apps/marvel-heroes/docs/surveys/mhsp1.md`: a boxed module (three booklets,
