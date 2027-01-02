@@ -38,11 +38,12 @@ file is stale.**
 ## The list comes from the tree, and the tree is wrong in both directions
 
 ```bash
-find . -name '*AUDIT*.md' -not -path './.cache/*' -not -path './node_modules/*'
+find . -name '*AUDIT*.md' -not -path './.cache/*' -not -path './node_modules/*' -not -path './.claude/worktrees/*'
 ```
 
-Measured 2026-09-22, that returns **41 paths**, and the count is not the point —
-the two errors are:
+`.claude/worktrees/` holds other sessions' checkouts, so a path there is a copy
+of a menu already listed. Measured 2027-01-01, the command returns **22 paths**,
+and the count is not the point — the two errors are:
 
 - **It misses one.** `SETUP-v2-CHANGES.md` is a menu by every property except
   its filename. Add it by hand.
