@@ -11,7 +11,9 @@ paths:
 > file). Nothing pins the repo paths its body names: it is a path-scoped rule,
 > not a skill, so the skill path scan does not read it.
 >
-> **The prose is pinned by nothing** — read an undated claim here as true on
+> **One phrase of the prose is pinned**: `documented-counts.mjs`, in the same
+> directory, needs "drops every column added since" under *Writing the
+> migration*. Nothing pins the rest — read an undated claim here as true on
 > the day it was written.
 
 These bind anyone editing `db/`. They were moved unchanged out of the
