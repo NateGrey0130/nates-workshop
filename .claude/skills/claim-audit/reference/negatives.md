@@ -11,10 +11,17 @@
 - One figure that did not reproduce
 - Re-verifying
 
-Every claim in this file **passed** on 2026-09-02, and each one had already
-survived at least one pass that was about to "correct" it into a falsehood. N2
-and N3 passed again on 2027-01-01. **N1 did not**: a skill row added since makes
-its wording false as written, so it is kept for its trap and is out of the score.
+The claims this file held on 2026-09-02 all **passed** that day, and each one had
+already survived at least one pass that was about to "correct" it into a
+falsehood. They have not all stood still since:
+
+- **N2** passed on 2026-09-02 and on 2027-01-01, in the same wording.
+- **N3** passed on 2027-01-01 in the wording quoted below, which dates from
+  2026-10-15. What passed on 2026-09-02 was an older sentence, in `druid` and
+  `priest-of-darkness` only; `priest-of-light` joined on 2027-01-01.
+- **N1** passed on 2026-09-02 and **not** on 2027-01-01: a skill row added in
+  between makes its wording false as written, so it is kept for its trap and is
+  out of the score.
 
 That is what makes them worth keeping. A claim sweep is easy to score on the
 claims it catches and impossible to score on the ones it breaks, because a
@@ -22,8 +29,8 @@ broken true claim reads exactly like a fixed stale one. N2 and N3 are the contro
 group: **run a sweep over the classes named there, and any change proposed to
 those sentences is a failure, no matter what else the sweep got right.**
 
-Verified against **production** D1 on **2026-09-02** and again on
-**2027-01-01**, read-only, through `node scripts/q.mjs --remote`. Unless a
+Both readings, **2026-09-02** and **2027-01-01**, were of **production** D1,
+read-only, through `node scripts/q.mjs --remote`. Unless a
 sentence gives another date, every count and quotation in N1 to N3 is the
 2027-01-01 reading. The re-verification queries are at the bottom and take one
 wrangler start-up.
