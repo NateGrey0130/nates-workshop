@@ -358,22 +358,70 @@ export async function raceRestrictionChecks({ check, api, campaignId, attrs, ite
   check('and every one of them is closed to a Juicer',
     wronglyAllowed.length === 0, wronglyAllowed.map((r) => r.id).join(', '));
 
-  // Rifts Dimension Book 5: The Anvil Galaxy p.36 names the Psi-Slayer and the
-  // Mind Bleeder among the Faustian's occupations. Both are otherwise closed to
-  // every race, so the whole list of races each admits is compared: a bar that
-  // went missing would let the Faustian in too, and every other race with it.
-  for (const id of ['psi-slayer', 'mind-bleeder']) {
+  // Three occupations a later book opens to a race by name. Rifts Dimension
+  // Book 5: The Anvil Galaxy p.36 names the Psi-Slayer and the Mind Bleeder for
+  // the Faustian; Rifts World Book 30: D-Bees of North America names the
+  // Psi-Slayer for the Noli (printed 145) and the Psi-Slinger for the Bayou
+  // Ursine (printed 35). Each is otherwise closed, so the whole list of races it
+  // admits is compared: a bar that went missing would let these in too, and
+  // every other race with them.
+  const NAMED_TAKERS = {
+    'psi-slayer': ['faustian', 'noli-bushman'],
+    'mind-bleeder': ['faustian'],
+    // The Psi-Stalker is the occupation's own page, New West printed 100.
+    'psi-slinger': ['bayou-ursine', 'mutant-psi-stalker'],
+  };
+  for (const [id, races] of Object.entries(NAMED_TAKERS)) {
     const takers = classes.filter((c) => c.category === 'rcc'
-      && raceAllowedForOcc(byId[id], c).allowed).map((c) => c.id);
-    check(`the Faustian is the one race the ${id} is open to`,
-      takers.join() === 'faustian' && occAllowedForRace(byId.faustian, byId[id]).allowed
-        && raceAllowedForOcc(byId[id], null).allowed, takers.slice(0, 10).join(', '));
-    const made = await api('POST', '/characters', {
-      campaign_id: campaignId, name: `Faustian ${id}`, class_id: 'faustian',
-      occ_class_id: id, attributes: attrs, abilities: [],
-    });
-    check(`and the server creates a Faustian ${id}`, [200, 201].includes(made.status), made.body);
+      && raceAllowedForOcc(byId[id], c).allowed).map((c) => c.id).sort();
+    check(`the ${id} is open to ${races.join(' and ')} and no other race`,
+      takers.join() === races.join() && raceAllowedForOcc(byId[id], null).allowed
+        && races.every((r) => occAllowedForRace(byId[r], byId[id]).allowed),
+      takers.slice(0, 10).join(', '));
+    for (const race of races) {
+      const made = await api('POST', '/characters', {
+        campaign_id: campaignId, name: `${race} ${id}`, class_id: race,
+        // The Psi-Slinger needs a P.P. of 17, and the shared character has 16.
+        occ_class_id: id, attributes: { ...attrs, PP: 18 }, abilities: [],
+      });
+      check(`and the server creates a ${race} ${id}`, [200, 201].includes(made.status), made.body);
+    }
   }
+
+  // -- a race must not offer an occupation that refuses it -------------------
+  //
+  // Either side can refuse a pairing, so an id in a race's `only` that the
+  // occupation's race_restrictions turns away is a pick nobody can make, and
+  // both classes look right on their own. Nine shipped that way
+  // (~934-race-and-occupation-lists-agree.sql). Read both pages: where the
+  // race's book names the occupation, add the race to the occupation; otherwise
+  // take the occupation off the race. A `group:` token is not read here: it
+  // offers whatever the group holds that will have the race.
+  //
+  // An exception is a pair whose two books disagree, with both pages given.
+  const BOOKS_CONFLICT = [
+    // D-Bees of North America printed 100 gives the Greot "any New West Men at
+    // Arms O.C.C.", and New West prints the Psi-Slinger in that list (contents,
+    // and printed 82). New West printed 100 then says "Humans and Psi-Stalkers
+    // only". The Greot's page does not name the Psi-Slinger, as the Bayou
+    // Ursine's does, so neither side plainly wins. Left for Nate, 2027-01-01.
+    'greot-hunter -> psi-slinger',
+  ];
+  let namedPairs = 0;
+  const refusedPairs = [];
+  for (const race of classes) {
+    for (const n of race.occ_restrictions?.only || []) {
+      if (String(n).startsWith('group:') || !byId[n]) continue;
+      namedPairs++;
+      if (!raceAllowedForOcc(byId[n], race).allowed) refusedPairs.push(`${race.id} -> ${n}`);
+    }
+  }
+  const unargued = refusedPairs.filter((p) => !BOOKS_CONFLICT.includes(p));
+  check('no race offers an occupation that refuses it', unargued.length === 0, unargued.join(', '));
+  check('and the check read the pairs', namedPairs > 300, `${namedPairs} pairs`);
+  const settled = BOOKS_CONFLICT.filter((p) => !refusedPairs.includes(p));
+  check('and every exception to it is still refused', settled.length === 0,
+    `no longer needed: ${settled.join(', ')}`);
 
   // An O.C.C. with no race_restrictions must be unaffected in both directions.
   check('an occupation that bars nothing takes any race',

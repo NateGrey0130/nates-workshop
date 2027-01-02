@@ -197,7 +197,8 @@ prefix. Batch 1's shared decisions hold, with these additions:
   and which names have no row (a plain Ranger, Hunter-Woodsman, Professional
   Thief, Freelance Spy, Smuggler, villager, any Temporal Magic O.C.C.).
   Judgement calls the reconcile pass named and that stand as written: the
-  Bearman's "Grunt (equivalent)" is the Coalition Grunt plus the Merc Soldier,
+  Bearman's "Grunt (equivalent)" is the Merc Soldier (the Coalition Grunt came
+  off in `~934`: RUE p.233 admits humans and Psi-Stalkers only),
   the Kankoran's "likely never an Operator or Power Armor pilot" is a bar, and
   the Vrill adds the Mystic (its psionics line) and the Healing Shaman (a
   "healer type").
@@ -238,7 +239,8 @@ Fantasy giant could later arrive. `rifts-cyclops` is unrelated to
   "basic Man at Arms ... simple ones like Raider, Bandit, Vagabond" is an `only`
   of eleven low-tech fighters and drifters; the Minotaur's "any Men of Arms ...
   or any Adventurer or Scholar except Cyber-Doc" is `group:men-of-arms` plus the
-  thirty `optional` O.C.C.s other than `cyber-doc`. Each note says so.
+  thirty `optional` O.C.C.s other than `cyber-doc`, less the Atlantean Nomad
+  and the two ISS Specters since `~934`. Each note says so.
 - Breath attacks (Algor, Nimro) are prose, not `combat.attacks`, because the
   extra attack can only be a breath.
 
@@ -350,6 +352,7 @@ Elemental Spell list's descriptions, which the book defers to the Book of Magic
 | 2026-10-04 | `pal/data/retro-a13-category-bonuses` | **Related-skill category bonuses that lived only in a note now apply** (`~122`, `~123`): 1 of this book's classes (`rifts-gosai-assassin`). `categoryBonus` reads an entry's `bonus` key and nothing else, so a bonus written only in the entry's note reached no character. A plain one gains the key; a bonus for part of a category gains a second entry naming those skills (`BOOK-INGEST-AUDIT` F109's shape). Taken from each class's own stored note; no page was reopened. No row count moves. Applied `--remote` before the merge. |
 | 2026-10-05 | `pal/data/retro-c2-roll-tables` | **The Rifts Gigante Insanity Table is a pick** (`~161`, close-out package C2): nine bands on printed 92, rolled once; the Hyper-Aggressive row's +1 initiative, which the page prints without a condition, is applied. Read off a render and checked by `book-reconcile`. No rows added. Applied `--remote` before the merge. |
 | 2026-10-05 | `pal/data/retro-c2-roll-tables` | **The Rifts Gigante mutation table is rolled four times** (`~162`, close-out package C2; `BOOK-INGEST-AUDIT` F120): the `choose: 4` group of 21 options becomes `rolls: 4` with every option named for its band (printed 91-92), and the additional leg's +1D4x10 Spd, printed without a condition, is stored. The page says nothing about a repeated result. Checked by `book-reconcile`. No rows added. Applied `--remote` before the merge. |
+| 2027-01-01 | `pal/data/rifts-race-occ-pairings-agree` | **Three races stop offering occupations that refuse them** (`~934`): `rifts-bearman` and `rifts-quillback` offer the Merc Soldier for Grunt and not `coalition-grunt` (RUE p.233, humans and Psi-Stalkers only), and `rifts-minotaur` loses `atlantean-nomad`, `iss-specter` and `iss-intel-specter`, none of them named on p.93. No rows added. Applied `--remote` before the merge. |
 
 ### What remains
 
