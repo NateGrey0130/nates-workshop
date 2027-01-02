@@ -636,7 +636,7 @@ def read_line_grid(stream, i, sentence=False, mends=()):
                  'printed_code': codes[n] if codes[n] is not None else 'N/A', 'rest': ''} for n, c in enumerate(canon)]
         return rows, health, karma, end
     if texts and all(re.search(r'\d', t) for t in texts[0].split()):
-        # a mark OCR hangs on a number ('�50', Charon's P) is not a digit
+        # a mark OCR hangs on a number (before the 50, Charon's P) is not a digit
         numbers = [roster.fix_digits(re.sub(r'[^0-9OolI]', '', t)) for t in texts.pop(0).split()]
     spill = [t for x in texts[1:] for t in x.split() if re.fullmatch(r'\d{4}', t)]
     codes = line_codes(texts[0], spill, 'code_marks' in mends) if texts else []

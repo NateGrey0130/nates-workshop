@@ -83,6 +83,32 @@ for (const f of jsons) {
 }
 
 // ---------------------------------------------------------------------------
+section('The book pipeline is ASCII, and its rule names every layout the registry uses');
+
+{
+  // .claude/rules/marvel-pipeline.md says both. The sweep above covers the app
+  // and its endpoints, not scripts/msh/.
+  const mshDir = join(repoRoot, 'scripts', 'msh');
+  const pipeline = walk(mshDir).filter((f) => ['.py', '.mjs', '.json'].includes(extname(f)));
+  check('the sweep found the pipeline files it should (roster.py, gridbooks.py, books.json)',
+    ['roster.py', 'gridbooks.py', 'books.json'].every((f) => pipeline.includes(join(mshDir, f))),
+    pipeline.map(rel).join(', '));
+  for (const f of pipeline) {
+    const buf = readFileSync(f);
+    const nonAscii = buf.findIndex((b) => b > 0x7e || (b < 0x20 && b !== 0x0a && b !== 0x09 && b !== 0x0d));
+    check(`${rel(f)} is ASCII`, nonAscii === -1, nonAscii === -1 ? '' : `byte ${nonAscii} is 0x${buf[nonAscii].toString(16)}`);
+  }
+
+  const books = JSON.parse(readFileSync(join(mshDir, 'books.json'), 'utf8')).books;
+  const layouts = [...new Set(Object.values(books).map((b) => b.layout).filter(Boolean))];
+  const rule = readFileSync(join(repoRoot, '.claude', 'rules', 'marvel-pipeline.md'), 'utf8');
+  check('the registry names at least one layout', layouts.length > 0);
+  for (const l of layouts) {
+    check(`.claude/rules/marvel-pipeline.md names the layout \`${l}\``, rule.includes(`\`${l}\``));
+  }
+}
+
+// ---------------------------------------------------------------------------
 section('Pages load only this app\'s own stylesheet and scripts');
 
 for (const f of pages) {
