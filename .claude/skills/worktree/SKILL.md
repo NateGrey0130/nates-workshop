@@ -41,11 +41,28 @@ routine it belongs to.
 node scripts/group-worktree.mjs <palladium|marvel|tools>
 ```
 
-It makes `../nates-apps-groups/<group>` on a `<group>-work` branch, with the same
-local D1, env and memory as a book's tree (`scripts/worktree-lib.mjs` does
-both). `--name <n>` makes a second tree for one group; `--remove` has the same
-refusals. `groups.json` says which group a path is in, and `CLAUDE.md` →
-*Three groups* says why sessions on different groups want separate trees.
+It makes `../nates-apps-groups/<group>` on a `<group>-work` branch, with its own
+local D1 and the memory link, as a book's tree has (`setUpTree` in
+`scripts/worktree-lib.mjs` does both). `--name <n>` makes a second tree for one
+group; `--remove` has the same refusals. `groups.json` says which group a path
+is in, and `CLAUDE.md` → *Three groups* says why sessions on different groups
+want separate trees.
+
+**The cache variable is not the same for every group.** `main` in
+`scripts/group-worktree.mjs` passes `WORKSHOP_OCR_CACHE` for `palladium` only,
+and `setUpTree` adds `WORKSHOP_LOCAL_D1` for every group. So:
+
+| tree | variables the script writes | set by hand |
+|---|---|---|
+| palladium | `WORKSHOP_OCR_CACHE`, `WORKSHOP_LOCAL_D1` | nothing |
+| marvel | `WORKSHOP_LOCAL_D1` | `WORKSHOP_MSH_CACHE`, before any `scripts/msh/` cache step |
+| tools | `WORKSHOP_LOCAL_D1` | nothing |
+
+Point `WORKSHOP_MSH_CACHE` at the main checkout's `.cache/msh`: add it to `env`
+in the tree's `.claude/settings.local.json` before the session starts, or set it
+on the command. Unset, `CACHE` in `scripts/msh/ocr-book.py` falls back to
+`.cache/msh` inside the tree, which starts with no book in it and goes when the
+tree is removed (`.claude/rules/marvel-pipeline.md` → *The cache from a worktree*).
 
 Anything else:
 
@@ -68,16 +85,23 @@ Then give it the two things it does not inherit:
   re-rooted both to itself and found nothing — the smoke suite's D1 sections
   failed and a survey would have re-OCR'd a book that was already cached.
   `SETUP.md` → *Worktrees, and the two stores that live under the repo root* has
-  the table of what reads each. Point them at the main checkout.
+  the table of what reads each. Point them at the main checkout. A Marvel book needs
+  `WORKSHOP_MSH_CACHE` as well, as above.
 - **its own dev port.** `apps/character-creator/test/dev-server.mjs` picks a free
   one per run, but a dev server you start by hand does not. See `verify-ui` → *Serve on YOUR port*
   and the port section of `test-suite`: a fixed port let one worktree's `workerd`
   answer another's poll with a `200`, and that run reported the wrong tree's
   catalog counts as a regression.
 
-**A dev server started in a worktree serves that worktree's `.wrangler/state`,
-which is empty**, unless you start it by hand with `--persist-to`. The two
-variables do not reach it.
+**A dev server started in a worktree serves that worktree's `.wrangler/state`**,
+unless you start it by hand with `--persist-to`. The two variables do not reach
+it. What is in there depends on how the tree was made:
+
+| tree | its local D1 |
+|---|---|
+| a plain `git worktree add` | none: `.wrangler/` is gitignored, so the server finds no tables |
+| `book-worktree.mjs` or `group-worktree.mjs` | all three groups' databases. Palladium's has its catalog rows; Marvel's and tools' have their tables and no app rows (`scripts/build-local-d1.mjs`, which `setUpTree` runs) |
+| either script with `--copy-d1` | a copy of the main checkout's, rows included, for every group (`setUpTree`) |
 
 ## Checking whether another session is already in a tree
 
