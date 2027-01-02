@@ -25,12 +25,13 @@ three things the template cannot do for you.
 **1. Add the manifest entry.** `apps/manifest.json` is what the hub reads at
 runtime, and it is **the source of what an app is** — the root `README.md` says
 so and deliberately does not repeat the descriptions. An entry is `slug`,
-`name`, `group`, `icon`, `description`, `status`.
+`name`, `group`, `icon`, `description`, `status`, and `href` in place of a
+slug for a site outside this repo.
 
 - `group` is an `id` from the manifest's top-level `groups` list, which is the
   hub's sections in order. The template's example says `other`; a Palladium or
   Marvel app needs its own. One that names no declared group still renders, in
-  the last section, and `rendered-ui.mjs` fails on it.
+  the last section, and `rendered-palette.mjs` fails on it.
 - **`groups.json` must own the new directories, in the matching group** — the
   app's `apps/<slug>/`, its `functions/api/<slug>/`, and any table it creates.
   The manifest's `other` is `tools` there. `node scripts/groups.mjs --check`
@@ -38,28 +39,39 @@ so and deliberately does not repeat the descriptions. An entry is `slug`,
   and CI decides which suites a change runs from that owner (`CLAUDE.md` →
   *Three groups*).
 
-- `status` of `live` **and** a slug makes the card a link. Anything else renders
-  as a non-link card, which is how the `slug: null` "More Coming Soon" tile
-  works.
+- `status` of `live` **and** a slug or an `href` makes the card a link. An
+  `href` card (Surf the Stream, `slug: null`) opens in a new tab. Anything else
+  renders as a non-link card, which is how the "More Coming Soon" tile, with
+  neither, works.
 - **`icon` is the one field the renderer does not escape**, and that is
   deliberate: it holds inline SVG, so escaping it would print markup as text on
-  every card. `name`, `description` and `status` stay escaped because they are
-  the fields a person types. Both halves are asserted in
-  `apps/character-creator/test/checks/rendered-ui.mjs`, so a well-meant "fix"
-  fails rather than shipping. **Do not add an emoji glyph** — a check requires
+  every card. `name`, `description`, `status` and `href` stay escaped because
+  they are the fields a person types.
+  `apps/character-creator/test/checks/rendered-palette.mjs` asserts that `icon`
+  is not escaped and that `name`, `description` and `href` are, so a well-meant
+  "fix" to one of those fails rather than shipping. No check covers `status`:
+  keep its `esc()` yourself. **Do not add an emoji glyph** — a check requires
   every icon to start with `<svg`.
 
 **2. Decide which visual system it is in**, which is decided entirely by which
 stylesheets the page links. `shared/styles.css` alone gives Ley Verdigris;
 `shared/styles.css` then `apps/character-creator/styles.css` gives Board &
-Tissue, because the second file redeclares every token. `verify-ui` and
+Tissue, because the second file redeclares every colour token. `verify-ui` and
 `DESIGN.md` have the rule and the trap in it.
 
 **3. Decide whether it joins the RPG suite.** If it does, it loads
 `shared/js/appnav.js` and marks itself with `data-appnav` — the switcher and the
-context chip, shared by the five RPG pages so that a character or campaign
-carried in the URL survives moving between them. `rendered-ui.mjs` checks each of
-the five has its own page carrying that attribute and a live tile with an icon.
+context chip, shared by the six RPG apps so that a character or campaign
+carried in the URL survives moving between them: the Creator, the Sheet, the
+Codex (two pages), Campaign, GM Tools and the City Creator, seven pages on
+2027-01-02. Count them again with:
+
+```bash
+git grep -l 'data-appnav' -- 'apps/*.html' ':!*/test/*'
+```
+
+`rendered-shared-views.mjs` checks each of the six has its own page carrying
+that attribute and a live tile with an icon.
 A standalone app (FilamentForge, MediaVault) links neither.
 
 ## Access
@@ -84,8 +96,8 @@ shape is worth copying because the expensive parts were not the obvious ones.
   pages are redirects that pass `location.search` and `location.hash` through,
   because `?id=` is the character — a bookmark, a link in someone's notes, or a
   sheet URL sent to a player still resolves there. A `<meta refresh>` cannot do
-  this; it holds one URL fixed at write time. `rendered-ui.mjs` checks the stubs
-  keep the query string.
+  this; it holds one URL fixed at write time. `rendered-shared-views.mjs` checks
+  the stubs keep the query string.
 - **Do navigation first.** The switcher shipped pointing at the old URLs, so the
   boundaries were judged before anything was paid for, and the split changed
   hrefs and nothing else.
