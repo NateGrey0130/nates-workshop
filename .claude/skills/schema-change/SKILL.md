@@ -25,9 +25,13 @@ A group whose tables have moved uses `db/schema-<group>.sql` and
 `db/migrations/<group>/` instead — Marvel does, as `db/schema-marvel.sql` and
 `db/migrations/marvel/`, and tools does, as `db/schema-tools.sql` and
 `db/migrations/tools/` — and is applied with `d1-apply.mjs --db <group>`
-(`--db marvel`, `--db tools`). The same rules hold in each: the
-smoke checks run once per group and name the group when it is not Palladium,
-and `groups.mjs --check` fails a table created in the wrong group's file.
+(`--db marvel`, `--db tools`). The same rules hold in each, and the
+checks reach them unevenly. The smoke checks on `schema.sql` (places 2 and 3
+below) run once per group and name the group when it is not Palladium; the one
+on place 4 reads every group's migrations together; the two on place 5 read
+`db/schema.sql` alone. `node scripts/groups.mjs --check` fails a table no group
+lists in `groups.json`, and one a `db/schema-<group>.sql` creates that belongs
+to another group.
 
 **The five places** a column lands, **the four more** a whole TABLE needs, the hand-written catalog ledgers, **writing the migration** and **the guarded seed line** are all in `.claude/rules/d1-schema.md`, not in this file. That file loads by itself only when a file under `db/` is read. **Read it now if it is not in context**, before you plan the change or list where it lands.
 
