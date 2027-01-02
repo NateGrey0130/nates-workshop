@@ -24,9 +24,9 @@ Palladium Sourcebooks page. Count them again with:
 git grep -l '<link.*character-creator/styles.css' -- 'apps/*.html' ':!*/test/*'
 ```
 
-The Creator and the first five of those also pull modules out of its `js/`; The
-Table and Sourcebooks take the stylesheet alone.
-`apps/character-creator/js/api.js` is loaded by all six;
+The Table and Sourcebooks take the stylesheet alone. The other seven pages, the
+Sheet to GM Tools, also pull modules out of the Creator's `js/`.
+`apps/character-creator/js/api.js` is loaded by those seven and the Creator;
 `apps/character-creator/js/derive.js`,
 `apps/character-creator/js/picker.js` and
 `apps/character-creator/js/campaign-list.js` by two or three each.
@@ -41,9 +41,10 @@ grep -rl 'js/derive.js' index.html apps/*/index.html apps/*/*.html
 ```
 
 **Two spellings, one file.** The Creator links its own stylesheet relatively —
-`styles.css` — and every other page links it absolutely, so the command above
-leaves the Creator out and reads like a complete answer. Add the Creator to
-whatever it prints.
+`styles.css` — and every other page links it absolutely, so the `git grep` for
+`character-creator/styles.css` at the top of this section leaves the Creator
+out and reads like a complete answer. Add the Creator to what that one prints.
+The `js/derive.js` command does print it.
 
 **The old URLs are still live, and they are stubs.**
 `apps/character-creator/sheet.html`, `apps/character-creator/campaign.html`,
@@ -63,8 +64,8 @@ but two: Marvel Heroes, with the Marvel Sourcebooks page, and The Button
 git grep -L '<link.*shared/styles.css' -- 'apps/*/index.html'
 ```
 
-`apps/character-creator/styles.css` redeclares every one of those tokens in a
-`:root` of its own, and that is the entire mechanism by which the pages that
+`apps/character-creator/styles.css` redeclares those tokens, all but the timing
+token `--transition`, in a `:root` of its own, and that is the entire mechanism by which the pages that
 link it are Board & Tissue instead — nothing but load order separates the two systems.
 **So a colour changed in `shared/styles.css` reaches FilamentForge and
 MediaVault, which redeclare none of them, and not the Board & Tissue pages.**

@@ -46,15 +46,17 @@ slug for a site outside this repo.
 - **`icon` is the one field the renderer does not escape**, and that is
   deliberate: it holds inline SVG, so escaping it would print markup as text on
   every card. `name`, `description`, `status` and `href` stay escaped because
-  they are the fields a person types. Both halves are asserted in
-  `apps/character-creator/test/checks/rendered-palette.mjs`, so a well-meant "fix"
-  fails rather than shipping. **Do not add an emoji glyph** — a check requires
+  they are the fields a person types.
+  `apps/character-creator/test/checks/rendered-palette.mjs` asserts that `icon`
+  is not escaped and that `name`, `description` and `href` are, so a well-meant
+  "fix" to one of those fails rather than shipping. No check covers `status`:
+  keep its `esc()` yourself. **Do not add an emoji glyph** — a check requires
   every icon to start with `<svg`.
 
 **2. Decide which visual system it is in**, which is decided entirely by which
 stylesheets the page links. `shared/styles.css` alone gives Ley Verdigris;
 `shared/styles.css` then `apps/character-creator/styles.css` gives Board &
-Tissue, because the second file redeclares every token. `verify-ui` and
+Tissue, because the second file redeclares every colour token. `verify-ui` and
 `DESIGN.md` have the rule and the trap in it.
 
 **3. Decide whether it joins the RPG suite.** If it does, it loads
