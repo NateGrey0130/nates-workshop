@@ -27,12 +27,13 @@ the parser's output, not the parser.
 | `apps/filament-forge/test/smoke.mjs` | that app's README, its snapshot SQL, its sanitizers | **`smoke`** |
 | `apps/media-vault/test/smoke.mjs` | the localStorage merge planner, and that no endpoint can replace a library | **`smoke`** |
 | `apps/marvel-heroes/test/smoke.mjs` | the Marvel app's rules: its roll tables cover every roll, the NPC blocks add up, its endpoints read only the owner's rows, and no book prose is in a tracked file | **`smoke`** |
+| `workers/table-room/test/room.mjs` | The Table's room Worker, run in Node against stand-in sockets and storage: a GM-only roll never reaches a player or the TV | **`smoke`** |
 | `scripts/menu-check.mjs` | every new claim about another file says where it was read | **`menus`** |
 | `apps/character-creator/test/regression.mjs` | real HTTP against real endpoints, on a D1 built from nothing | **`regression`** |
-| `apps/character-creator/test/play-flow.mjs` | the play loop in a browser | reporting only |
+| `apps/character-creator/test/play-flow.mjs` | play mode's queue: the real `sheet.js` run in a `node:vm` context against a stub DOM and a real dev server on a scratch D1. No browser, so nothing about layout or reach | reporting only |
 | `apps/character-creator/test/ui-shots.mjs` | that seven pages load in a real headless Chrome at desktop and phone size without a console error, a sideways scroll or sticky chrome over half the screen; keeps a PNG of each | not run by CI; a report, exit 0 unless `--strict` |
 
-The four smoke suites run as steps of one job, `smoke` (`.github/workflows/tests.yml`).
+The four smoke suites and the table-room test run as five steps of one job, `smoke` (`.github/workflows/tests.yml`).
 
 The three bold names are required status checks on `main`; why a workflow's job id must not be renamed is in `.claude/rules/workflows.md`. That file loads by itself only when a workflow file is read, so read it before renaming a job or adding a workflow.
 
@@ -41,7 +42,8 @@ first asks `node scripts/groups.mjs --affected HEAD^1 HEAD` which groups the
 change touches (`groups.json`). The character creator's smoke suite and the
 menu check always run, because they pin every skill, agent, menu and tile.
 `regression` and `play-flow` run for Palladium or shared changes. The tools and
-Marvel suites run for their own group or a shared change. A skipped step still
+Marvel suites run for their own group or a shared change, and the table-room
+test for a Palladium, Marvel or shared change. A skipped step still
 leaves the job green, so **a new suite belongs to a group**: gate its step the
 same way, or it runs everywhere, which is the safe mistake.
 
