@@ -13,11 +13,20 @@ rule below is a case where the numbers said one thing and the render said
 another. The **Verify** step of `ship-pr` → *The loop* says *"changed anything visible: drive it in a
 browser"*; this is how, here.
 
-## What you changed probably belongs to five apps
+## What you changed probably belongs to several apps
 
-`apps/character-creator/` is a **library as well as an app**. Five pages link its stylesheet and pull modules out of its `js/`:
-the Creator, the Sheet, the Codex, Campaign and GM Tools.
-`apps/character-creator/js/api.js` is loaded by all five;
+`apps/character-creator/` is a **library as well as an app**. On 2027-01-02
+nine pages outside it link its stylesheet: the Sheet, Campaign, the City
+Creator, the Codex (two pages), GM Tools (two pages), The Table and the
+Palladium Sourcebooks page. Count them again with:
+
+```bash
+git grep -l '<link.*character-creator/styles.css' -- 'apps/*.html' ':!*/test/*'
+```
+
+The Creator and the first five of those also pull modules out of its `js/`; The
+Table and Sourcebooks take the stylesheet alone.
+`apps/character-creator/js/api.js` is loaded by all six;
 `apps/character-creator/js/derive.js`,
 `apps/character-creator/js/picker.js` and
 `apps/character-creator/js/campaign-list.js` by two or three each.
@@ -32,9 +41,9 @@ grep -rl 'js/derive.js' index.html apps/*/index.html apps/*/*.html
 ```
 
 **Two spellings, one file.** The Creator links its own stylesheet relatively —
-`styles.css` — and the other four link it absolutely, so a grep for
-`/apps/character-creator/styles.css` finds four of the five and reads like a
-complete answer. Grep the basename.
+`styles.css` — and every other page links it absolutely, so the command above
+leaves the Creator out and reads like a complete answer. Add the Creator to
+whatever it prints.
 
 **The old URLs are still live, and they are stubs.**
 `apps/character-creator/sheet.html`, `apps/character-creator/campaign.html`,
@@ -46,12 +55,21 @@ check you are not standing on one of them.
 
 ## Which stylesheet you edit decides how many apps you retone
 
-`shared/styles.css` holds the Ley Verdigris tokens and is loaded by every app.
+`shared/styles.css` holds the Ley Verdigris tokens and is loaded by every app
+but two: Marvel Heroes, with the Marvel Sourcebooks page, and The Button
+(2027-01-02). This prints the index pages that do not link it:
+
+```bash
+git grep -L '<link.*shared/styles.css' -- 'apps/*/index.html'
+```
+
 `apps/character-creator/styles.css` redeclares every one of those tokens in a
-`:root` of its own, and that is the entire mechanism by which the RPG five are
-Board & Tissue instead — nothing but load order separates the two systems.
-**So retoning `shared/styles.css` retones all of them**, which is what the first
-draft of Board & Tissue did.
+`:root` of its own, and that is the entire mechanism by which the pages that
+link it are Board & Tissue instead — nothing but load order separates the two systems.
+**So a colour changed in `shared/styles.css` reaches FilamentForge and
+MediaVault, which redeclare none of them, and not the Board & Tissue pages.**
+The first draft of Board & Tissue was written there, before that `:root`
+existed, and would have retoned all of them.
 
 The hub is a third case that neither rule covers. `index.html` loads neither
 stylesheet and carries its own copy of the palette under its own token names, so
