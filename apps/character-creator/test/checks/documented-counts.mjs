@@ -586,6 +586,17 @@ export function run() {
         ? `${skills.length} skills, and NUMBER_WORDS in this file stops at ${NUMBER_WORDS.length} - extend it`
         : `there are ${skills.length}, so CLAUDE.md should say "${word} skills"`);
 
+    // The marvel-book skill said three books were done while the registry held
+    // thirty. Its count is held to the registry, which every new book joins.
+    const marvelSkill = readFileSync(join(skillsDir, 'marvel-book', 'SKILL.md'), 'utf8');
+    const booksDone = marvelSkill.match(/([\w-]+)\s+books\s+are\s+done\b/i);
+    const registered = Object.keys(
+      JSON.parse(readFileSync(join(repoRoot, 'scripts', 'msh', 'books.json'), 'utf8')).books).length;
+    check('the marvel-book skill counts the books scripts/msh/books.json registers',
+      booksDone !== null && num(booksDone[1]) === registered,
+      booksDone ? `SKILL.md says ${booksDone[1]} (${num(booksDone[1])}), the registry has ${registered}`
+        : 'no "<count> books are done" sentence, so nothing was compared');
+
     // CLAUDE.md's bullet on shared paths, held to groups.json. It said every
     // root file is shared while CLAUDE.md itself and the audit menus are not,
     // so it disagreed with its own Naming section.
