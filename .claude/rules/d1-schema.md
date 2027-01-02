@@ -7,7 +7,7 @@ paths:
 
 > **What pins this file:** every absolute path it names, by
 > `apps/character-creator/test/checks/instruction-paths.mjs`; its `paths:`
-> globs, by `environment.mjs` (*Rules stay true*: each matches a tracked
+> globs, by `environment.mjs` beside it (*Rules stay true*: each matches a tracked
 > file). Nothing pins the repo paths its body names: it is a path-scoped rule,
 > not a skill, so the skill path scan does not read it.
 >
@@ -22,8 +22,8 @@ which smoke check names a skipped step.
 Every path below is written for Palladium (`db/schema.sql`,
 `db/migrations/`). Marvel and tools have a D1 of their own
 (`db/schema-marvel.sql` with `db/migrations/marvel/`, `db/schema-tools.sql`
-with `db/migrations/tools/`), applied with `d1-apply.mjs --db <group>`; the
-same rules hold in each.
+with `db/migrations/tools/`), applied with `scripts/d1-apply.mjs --db <group>`;
+the same rules hold in each. Every path is from the repo root.
 
 ## The five places
 
@@ -32,8 +32,8 @@ same rules hold in each.
 | 1 | `db/migrations/NNN-kebab.sql` | the `ALTER`, ending by recording itself |
 | 2 | `db/schema.sql` `CREATE` | the same column, inline |
 | 3 | `db/schema.sql` seeding block | a **guarded** row for the migration |
-| 4 | `docs/operations.md` migration table | one row describing what it adds |
-| 5 | `README.md` data model | the column, or a whole row + the table count, for a new table |
+| 4 | `apps/character-creator/docs/operations.md` migration table, the one table for all three databases | one row describing what it adds |
+| 5 | `apps/character-creator/README.md` *Data model* | the column, or a whole row + the table count, for a new table |
 
 Steps 1 and 2 are not alternatives. **The migration brings an existing database
 forward; the `CREATE` is what a brand-new one gets.** Both, every time.
@@ -46,16 +46,24 @@ either:
 
 | # | Where | What |
 |---|---|---|
-| 6 | `js/catalog-fields.js` | its fields, **if it is a catalog.** This one is worth the trouble: the editor UI, the write endpoints and the importers all build themselves from that config, so a catalog declared there arrives with all three |
+| 6 | `apps/character-creator/js/catalog-fields.js` | its fields, **if it is a catalog.** This one is worth the trouble: the editor UI, the write endpoints and the importers all build themselves from that config, so a catalog declared there arrives with all three |
 | 7 | `functions/api/character-creator/catalogs.js` | one more `SELECT`, if the wizard needs it at boot |
-| 8 | `_lib/character-json.js` | the right EMPTY value, if it adds a JSON column to `characters` — `[]` and `{}` are not interchangeable and `null` is neither |
-| 9 | the README data-model **table count** | the sentence opening the *Data model* section that says how many tables the shared database has, spelled as a word rather than a numeral. It is parsed back out of the prose and compared against `schema.sql`; a new table moves it, and the smoke test fails until it does. Find it with `node scripts/readme-section.mjs "Data model"`, and let the test tell you the current value — quoting one here is how this row was wrong for seven tables |
+| 8 | `functions/api/character-creator/_lib/character-json.js` | the right EMPTY value, if it adds a JSON column to `characters` — `[]` and `{}` are not interchangeable and `null` is neither |
+| 9 | the `apps/character-creator/README.md` data-model **table count** | the sentence opening the *Data model* section that says how many tables the shared database has, spelled as a word rather than a numeral. It is parsed back out of the prose and compared against `schema.sql`; a new table moves it, and the smoke test fails until it does. Find it with `node scripts/readme-section.mjs "Data model"`, and let the test tell you the current value — quoting one here is how this row was wrong for seven tables |
 
 Step 9 is the one that catches the others: `and it matches schema.sql` fires the
 moment the count is stale, which is usually the moment the table lands.
 
+**List the new table in `groups.json` too**, under its group's `tables`. It is
+not a tenth place to remember, because `node scripts/groups.mjs --check` fails
+while a schema file creates a table that no group lists. CI runs it on every pull
+request and the smoke suite does not, so run it before you push. It also fails a
+table that a `db/schema-<group>.sql` creates and `groups.json` gives to another
+group. It does **not** fail a Marvel or tools table created only in
+`db/schema.sql`: that one is yours to get right.
+
 **And a new CATALOG is named by hand in the ledgers too.** Declaring it in
-`js/catalog-fields.js` (step 6) builds the editor and the endpoints, and reaches
+`catalog-fields.js` (step 6) builds the editor and the endpoints, and reaches
 none of these, which keep their own literal lists on purpose - they disagree
 about scope, so they are not derived:
 
@@ -64,23 +72,26 @@ about scope, so they are not derived:
 | `scripts/source-coverage.mjs` | the group list, **twice** - live side and build side - and the two must match or every run prints a phantom delta the size of a table |
 | `scripts/repo-vs-live.mjs` | `TABLES` - a triple naming the table's identity column, read from `schema.sql` rather than assumed |
 | `scripts/drift-check.mjs` | `CITATION_TABLES` - only if the catalog's names are the book's own headings; gear-like catalogs are deliberately left out |
-| `apps/character-creator/test/regression.mjs` | the redirect map - keyed by the **CATALOGS key**, not the table name, because that is what `catalog_redirects` stores |
+| `apps/character-creator/test/checks/regression-gear-rows.mjs` | `CATALOGS`, the redirect map - keyed by the **CATALOGS key**, not the table name, because that is what `catalog_redirects` stores |
 
-**You do not have to remember these.** The smoke check *"every catalog is in
-every hand-written catalog list"* reads all of them as text and fails, naming the
-list and the catalog, the moment one is missed. It exists because this was
+**You do not have to remember these.** A block of smoke checks in
+`apps/character-creator/test/checks/catalog-editor.mjs`, under the comment *EVERY
+CATALOG IS IN EVERY HAND-WRITTEN CATALOG LIST*, reads all of them as text. Each
+list has a check of its own (*"repo-vs-live compares every catalog"*), which fails
+and names the catalog the moment one is missed. They exist because this was
 remembered by hand for the ninth catalog after being forgotten for three before
 it - `BOOK-INGEST-AUDIT` F28, F85 and F100. A deliberate exclusion from
-`CITATION_TABLES` has to be NAMED in that check, with its reason, or it reads as
-an omission.
+`CITATION_TABLES` has to be NAMED in that block's `CITATION_EXCLUDED`, with its
+reason, or it reads as an omission.
 
 **This row used to quote the number, and the number went stale.** It said
 twenty-six while the README said thirty-three and `schema.sql` had 33 — in the
 file whose job is to tell you to update that count. The README was fine the
 whole time, because a check reads it back out of the prose; nothing read this.
 There is now a companion check — *"and no skill quotes a table count that
-disagrees with it"* — so a value quoted in any skill has to be right. The
-cheaper habit is not to quote one.
+disagrees with it"* — so that sentence quoted in any skill has to be right. It
+reads `.claude/skills/` and not this file, so a count quoted here is still
+read by nothing. Do not quote one.
 
 ## Writing the migration
 
