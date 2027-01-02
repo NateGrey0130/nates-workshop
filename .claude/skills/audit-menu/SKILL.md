@@ -173,10 +173,16 @@ is used by most of them, and `D`, `N` and `R` by more than one each. So
 `git log --grep='F18'` cannot tell you which `F18`. Re-walk the prefixes with:
 
 ```bash
-for f in $(find . -name '*AUDIT*.md' -not -path './.cache/*' -not -path './docs/*') ./SETUP-v2-CHANGES.md; do
-  grep -oE '^#{2,3} `?[A-Z][0-9]+' "$f" | sed -E 's/^#+ `?//; s/[0-9]+//' | sort -u
+for f in $(find . -name '*AUDIT*.md' -not -path './.cache/*' -not -path './.claude/worktrees/*' -not -path './docs/*') ./SETUP-v2-CHANGES.md; do
+  grep -oE '^(#{2,3} |- \*\*)`?[A-Z][0-9]+`?(\*\*)? (—|-) ' "$f" | sed -E 's/^(#+ |- \*\*)`?//; s/[0-9].*//' | sort -u
 done | sort | uniq -c
 ```
+
+It reads closed findings too, because a menu whose findings are all closed
+keeps only their stubs (`- **V1** — …`) and has no finding heading left. The
+number beside a prefix is how many menus use it. **A prefix is free only when
+neither this loop nor the prefix column of `reference/heading-shapes.md` has
+it**: the loop knows two line shapes, and the table can lack a menu.
 
 **Name the menu wherever a finding number is written outside its own file**:
 
@@ -261,8 +267,11 @@ A `###` scan does not see those. **Read; do not pin shape with a check.**
 Get the list from the tree, then read each file's own headings:
 
 ```bash
-find . -name '*AUDIT*.md' -not -path './.cache/*' -not -path './node_modules/*'
+find . -name '*AUDIT*.md' -not -path './.cache/*' -not -path './node_modules/*' -not -path './.claude/worktrees/*'
 ```
+
+`.claude/worktrees/` is left out because it holds other checkouts of this repo:
+a path there is a second copy of a menu already listed.
 
 That command is wrong in both directions, and neither is a bug in it: it
 misses `SETUP-v2-CHANGES.md`, and anything it returns under `docs/prompts/` is

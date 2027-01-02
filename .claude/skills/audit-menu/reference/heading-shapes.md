@@ -10,7 +10,7 @@ is the row you will forget: **add it in the PR that creates the file.**
 
 | file | prefix | level | shape |
 |---|---|---|---|
-| `BOOK-INGEST-AUDIT.md` | `F` | `###` | em dash on `F1`–`F4`, hyphen from `F5` on |
+| `BOOK-INGEST-AUDIT.md` | `F` | `###` | mixed, read 2027-01-01: em dash on `F1`–`F4`, `F26` and `F104`–`F115`, hyphen on the rest; a severity word on `F42` and from `F52` on: `### F104 — low — …`, `### F116 - low - …` |
 | `DOCS-AUDIT-2.md` | `D` | `###` | severity word: `### D1 — medium — …` |
 | `MACHINE-AUDIT.md` | `M` | `###` | severity word: `### M1 — high — …` |
 | `META-AUDIT.md` | `A` | `###` | severity word: `### A1 — medium — …`, **not in severity order** — it runs in its brief's order |
@@ -29,6 +29,6 @@ is the row you will forget: **add it in the PR that creates the file.**
 | `apps/media-vault/BULK-AUDIT.md` | `B` | `##` | `## B1 — …` |
 | `apps/media-vault/ISBN-AUDIT.md` | `F` | `##` | `## F1 — …` |
 | `HEALTH-AUDIT.md` | `F` | `###` | severity word, capitalised: `### F1 — Critical — …` |
-| `SKILL-AUDIT.md` | `F`, `N` | `###` | `### F1 — …`, no severity word, and **every `###` is a finding** (`F38`, 2026-09-04). That file's own header names its sections. |
-| `SHIP-PR-AUDIT.md` | `F` | `###` | `### F1 — …`, no severity word |
+| `SKILL-AUDIT.md` | `F`, `N` | `###` | `### F1 — …`, no severity word up to `F57` or on the `N`s; a severity word from `F58` on: `### F58 — medium — …` (read 2027-01-01). **Every `###` is a finding** (`F38`, 2026-09-04). That file's own header names its sections. |
+| `SHIP-PR-AUDIT.md` | `F` | `###` | `### F1 — …`, no severity word up to `F14`; a severity word from `F15` on: `### F15 — low — …` (read 2027-01-01) |
 | `SETUP-v2-CHANGES.md` | **none** | `###` | `### 1. …` — bare numbers under `## Changes`, and the one menu whose filename does not say `AUDIT` |

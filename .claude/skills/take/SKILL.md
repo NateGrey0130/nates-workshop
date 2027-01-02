@@ -44,8 +44,13 @@ The grep and the agent were wasted. One step, read the answer, then the next.
 ## 1. Locate the finding, and read the menu's header first
 
 ```bash
-find . -name '<MENU>.md' -not -path './node_modules/*'
+find . -path '*/<MENU>.md' -not -path './node_modules/*' -not -path './.claude/worktrees/*'
 ```
+
+It prints one path. `-path`, not `-name`, because a menu may be given with its
+directory (`apps/media-vault/SHARE-AUDIT`) and `-name` never matches a slash.
+`.claude/worktrees/` holds other sessions' checkouts, so a hit there is a copy
+of the same menu. If it prints nothing, the menu name is wrong: say so.
 
 Read the menu's **status header** before the finding - it is the status and
 names that menu's own trap. Then find the finding's heading and read
@@ -71,7 +76,7 @@ menu in the repo for each of them, plus the memory directory, which no grep of
 the repo reaches:
 
 ```bash
-grep -n -i '<subject word>' $(find . -name '*AUDIT*.md' -not -path './node_modules/*' -not -path './.cache/*' -not -path './docs/*') ./SETUP-v2-CHANGES.md
+grep -n -i '<subject word>' $(find . -name '*AUDIT*.md' -not -path './node_modules/*' -not -path './.cache/*' -not -path './.claude/worktrees/*' -not -path './docs/*') ./SETUP-v2-CHANGES.md
 grep -rn -i '<subject word>' ~/.claude/projects/*/memory/
 ```
 
