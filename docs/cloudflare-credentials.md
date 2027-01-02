@@ -89,7 +89,9 @@ than one place: see `SETUP.md` → *Access*. Never enable public access on the
   check, the ASCII and CR checks and the read-back replay. That rule is a
   prefix match too, so it cannot exclude `--skip-preflight`, `--allow-number`
   or `--allow-unchecked`; `CLAUDE.md` forbids all three without Nate's word,
-  and nothing enforces it. Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
+  and `guard-bash.sh` rule 3 refuses any of them beside `--remote` in a Bash
+  call, asked for or not, so Nate runs such an apply himself in a terminal.
+  Recovery is D1 Time Travel (`ship-pr` → *The ordering rule*).
   The `gh api` entry is pinned to `commits/`,
   because a wildcard cannot exclude `-X DELETE`. `settings.json` rejects
   comment keys, so this rationale lives here.
