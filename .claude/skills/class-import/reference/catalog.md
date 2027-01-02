@@ -66,21 +66,29 @@ attribute it applied to — the catalog was right.
 ## Stubs
 
 A **gear** row created by a class import carries the exact marker
-`STUB — created by class import, needs stats` in its `description`, which is how
-the gear importer later recognises it as unfilled. A **skill, spell or psionic**
-stub carries no marker, only `source = 'import'` and zeros, and a finished import
-carries that `source` too: `source-coverage.mjs` tells them apart by what is
-still empty. `class-check` generates the SQL for all four, including the
-`char(8212)` splice. Filling a stub is an `UPDATE` in place, so the id never
-changes and inventory rows keep resolving.
+`STUB — created by class import, needs stats` in its `description`. Two scripts
+find an unfilled gear row by it: `source-coverage.mjs` counts them, and
+`insert-conflicts.mjs` reports a stub that beat a full row. Filling the row
+means replacing that text.
+
+A **skill, spell or psionic** stub carries no marker, only `source = 'import'`
+and zeros, and a finished import carries that `source` too. For a skill,
+`source-coverage.mjs` also asks that `bonuses` and `note` are empty, which tells
+the two apart. For a spell (level 0 and 0 P.P.E.) and a psionic power (0 I.S.P.)
+it looks at the numbers alone, so **its `spell stubs` and `psionic stubs` lines
+count finished rows too**: read the `description` before calling one a stub.
+
+`class-check` generates the SQL for all four, including the `char(8212)` splice.
+Filling a stub is an `UPDATE` in place, so the id never changes and inventory
+rows keep resolving.
 
 Non-percentile rows are **not** stubs. W.P.s, Hand to Hand, Boxing, Wrestling
 and Robot Combat legitimately carry `base 0, per_level 0`.
 
 **A spell or psionic power with no `description` is a stub too, even when every
 number is filled in.** The row carries its name, its cost and its level or
-category, so it reads as finished in every report here — and the codex, the
-page that exists to render that column, draws it blank.
+category, so none of the tests above finds it — and the codex, the page that
+exists to render that column, draws it blank.
 
 The test is **the text alone**: not the level, not the cost, and not who
 created the row. `psionic_powers` has no `level` column at all, and a blank
