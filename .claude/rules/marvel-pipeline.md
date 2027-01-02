@@ -11,9 +11,12 @@ paths:
 > globs, by `environment.mjs` (*Rules stay true*: each matches a tracked
 > file). Nothing pins the repo paths its body names: it is a path-scoped rule,
 > not a skill, so the skill path scan does not read it.
+> `apps/marvel-heroes/test/smoke.mjs` checks that this file names every
+> `layout` in the registry, and that the `.py`, `.mjs` and `.json` files in `scripts/msh/`
+> are ASCII.
 >
-> **The prose is pinned by nothing** - read an undated claim here as true on
-> the day it was written.
+> **The rest of the prose is pinned by nothing** - read an undated claim here
+> as true on the day it was written.
 
 These bind anyone editing `scripts/msh/` or `apps/marvel-heroes/`. They were
 moved unchanged out of the `marvel-book` skill (2026-11-06), which still owns
@@ -45,7 +48,9 @@ Since 2026-09-28 the chain is multi-book. What that means for a new one:
   the book's own title.
 - **A book laid out differently gets a reader of its own**, chosen by the
   registry's `layout`: absent is MA1's (`roster.py`), `roster-booklet` is
-  MHSP1's (`booklet.py`), `grid-booklets` is ME1's (`gridbooks.py`). The
+  MHSP1's (`booklet.py`), `roster-book` is MHSP2's (`rosterbook.py`),
+  `grid-booklets` is ME1's (`gridbooks.py`), `code-grids` is MA4's
+  (`codegrids.py`), `cover-panels` is MH1's (`coverpanels.py`). The
   reader returns the same `roster.json` entries, and `npcs.py` and
   `extras.py` gate what is new behind the same field. Do not bend MA1's path
   to fit another book: its header height, column cut and number grid are
