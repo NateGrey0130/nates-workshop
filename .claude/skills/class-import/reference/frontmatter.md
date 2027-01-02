@@ -727,8 +727,8 @@ special_abilities:
 **`supersedes_race: true` says the character stops being what it was**
 (BOOK-INGEST-AUDIT.md F11). Composition is race-primary by default - a dragon
 that studies an O.C.C. is still a dragon - and this flag inverts it for the
-handful of entries whose book describes a transformation. The Cosmo-Knight is
-the only class in the catalog that carries it:
+handful of entries whose book describes a transformation: the Cosmo-Knight
+(whose page is quoted below), the Demon Knight and the Ojahee 'Borg, for example:
 
 - pools (`hit_points_base`, `sdc_base`, `mdc_base`, `ppe_base`),
   `starting_money` and `xp_table` become the OCCUPATION's;
@@ -736,7 +736,11 @@ the only class in the catalog that carries it:
   past life are lost and the character is reborn"*;
 - `attribute_dice` are compared PER ATTRIBUTE and the higher kept, because that
   is the one thing the Cosmo-Knight's page carves out: *"use these die rolls, or
-  the attributes of the character's original race, whichever are HIGHER"*.
+  the attributes of the character's original race, whichever are HIGHER"*;
+- `magic`, when the occupation states it, is the OCCUPATION's block alone, as
+  the Demon Knight's is: the race's spells and counts are dropped, not merged
+  in, and that is deliberate. An occupation that states no `magic` leaves the
+  race's block standing.
 
 **Do not reach for it because a class prints its own dice.** Almost every O.C.C.
 does, and the race is meant to win. The test is whether the book says the
