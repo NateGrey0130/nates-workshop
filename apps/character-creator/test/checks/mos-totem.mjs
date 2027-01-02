@@ -180,6 +180,26 @@ section('MOS');
       !keysOnLiteralId('UPDATE gear SET name = '
         + '(SELECT c.custom_name FROM character_items c WHERE gear.id = c.item_id);'));
 
+    // ── THE RULE TEACHES THE SORT A REBUILD USES ──
+    //
+    // .claude/rules/class-data-scripts.md is what a session reads before it
+    // names a file here. A bare `sort` follows the shell's locale, and
+    // en_US.UTF-8 puts `~931-a.sql` BEFORE `fix-x.sql`, where a rebuild's own
+    // .sort() puts it last. Asked of every `sort` in the rule's fences, so a
+    // second, bare one cannot hide behind a correct first. The `>` header is
+    // dropped: it describes this check, so it would satisfy it by itself.
+    const rule = readFileSync(join(repoRoot, '.claude', 'rules', 'class-data-scripts.md'), 'utf8')
+      .replace(/\r/g, '').replace(/^>.*$/gm, '');
+    const fences = [...rule.matchAll(/^```bash\n([\s\S]*?)^```/gm)].map((m) => m[1]).join('');
+    const sorts = fences.match(/(?:LC_ALL=\S+[ ]+)?\bsort\b/g) || [];
+    check('the data-script rule sorts names the way a rebuild does',
+      sorts.length > 0 && sorts.every((s) => /^LC_ALL=C +sort$/.test(s)),
+      `its fenced commands run: ${sorts.join(' | ') || 'no sort at all'}; each must be LC_ALL=C sort`);
+    const tilde = files.filter((f) => f.startsWith('~')).length;
+    check('and names the ~NNN- tier while a data script uses it',
+      tilde === 0 || rule.includes('`~NNN-`'),
+      `${tilde} files in db/ start with ~ and the rule never says \`~NNN-\``);
+
     // D1 refuses an expression tree deeper than 100, and only when a statement
     // reaches it. BOOK-INGEST-AUDIT F59's first script wrote a 70-line block as
     // 'a' || char(10) || 'b' || ... and failed at apply time. d1-apply's

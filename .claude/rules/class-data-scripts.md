@@ -11,8 +11,10 @@ paths:
 > file). Nothing pins the repo paths its body names: it is a path-scoped rule,
 > not a skill, so the skill path scan does not read it.
 >
-> **The prose is pinned by nothing** - read an undated claim here as true on
-> the day it was written.
+> `mos-totem.mjs` beside them pins two things in the body: that the sort command
+> says `LC_ALL=C sort`, and that the `~NNN-` tier is named. **The rest of the
+> prose is pinned by nothing** - read an undated claim here as true on the day
+> it was written.
 
 These bind anyone writing under `apps/character-creator/db/`. They were moved
 unchanged out of the `class-import` skill (2026-11-06), which still owns the
@@ -86,12 +88,18 @@ those two write `INSERT OR IGNORE`.
 before the file it corrects is silently undone:
 
 ```bash
-(ls apps/character-creator/db/*.sql | sed 's|.*/||'; echo "my-new-name.sql")   | sort | grep -n -B1 -A1 my-new-name
+(ls apps/character-creator/db/*.sql | sed 's|.*/||'; echo "my-new-name.sql")   | LC_ALL=C sort | grep -n -B1 -A1 my-new-name
 ```
 
-Never reason from a prefix convention: `z`-tiers have escalated past `zzzzz-`,
-and `-` (0x2D) sorts before `.` (0x2E), so `fix-x-y.sql` sorts before
-`fix-x.sql`. Run the command and read where the name lands.
+Keep the `LC_ALL=C`: a rebuild sorts by character code, and a bare `sort`
+follows the shell's locale, which can put a `~` name first instead of last.
+
+**A correction that must run after everything else is named `~NNN-`**: `~`
+sorts after every `z`, and smoke refuses an eighteenth `z`. `NNN` is one more
+than the highest on `origin/main`, claimed at merge (`CLAUDE.md` → *Naming*).
+Never reason from any other prefix: `-` (0x2D) sorts before `.` (0x2E), so
+`fix-x-y.sql` sorts before `fix-x.sql`. Run the command and read where the name
+lands.
 
 The markdown lives in D1, so a fix edits it with `replace()`:
 
@@ -103,7 +111,19 @@ UPDATE imported_classes SET markdown = replace(markdown, '"Old Name"', '"New Nam
 Checking the original `.sql` afterwards still reports the pre-fix state: **the
 `.sql` reports what it creates; the database is the current truth.**
 
-**Key a CATALOG write on `name`, or `slug` for gear, never a literal `id`.**
+**Key a CATALOG write on the table's unique key, never a literal `id`.**
 Catalog ids are autoincrement insertion order, which differs per environment,
-so `WHERE id = 283` hits the wrong row with no error. `test/smoke.mjs` refuses a
-literal one. Classes are keyed on `class_id`, a stable slug.
+so `WHERE id = 283` hits the wrong row with no error. The `UNIQUE` constraints
+in `db/schema.sql` say which column is the key:
+
+| key | catalog tables |
+|---|---|
+| `name` | `skills`, `spells`, `psionic_powers`, `super_abilities`, `talents`, `martial_art_powers` |
+| `slug` | `gear`, `enchantments`, `vehicles`, `totems`, `bio_e_items`, `notable_npcs`, `creatures` |
+| `name` and `system` together | `martial_art_forms`, `named_skill_programs` |
+| `key` | `morphus_characteristics` |
+
+In the last three rows `name` alone is not unique, so a write keyed on it can
+hit more than one row. `test/smoke.mjs` refuses a literal `id` on `skills`,
+`spells`, `psionic_powers`, `gear` and `enchantments` only; on the other tables
+nothing stops you. Classes are keyed on `class_id`, a stable slug.
