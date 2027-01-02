@@ -106,6 +106,7 @@ import { run as renderedPlayModeChecks } from './checks/rendered-play-mode.mjs';
 import { run as renderedPaletteChecks } from './checks/rendered-palette.mjs';
 import { run as classCheckToolChecks } from './checks/class-check-tool.mjs';
 import { run as classTagChecks } from './checks/class-tag-vocabulary.mjs';
+import { run as classImportExampleChecks } from './checks/class-import-examples.mjs';
 import { run as catalogMatchingChecks } from './checks/catalog-matching.mjs';
 import { run as instructionPathChecks } from './checks/instruction-paths.mjs';
 import { run as hookRegistrationChecks } from './checks/hook-registration.mjs';
@@ -344,10 +345,8 @@ citationSweepChecks();
 
 // The four Nightbane second-body sections used to be written out here. They
 // live in checks/second-body.mjs now and are CALLED here rather than at the
-// bottom with the other modules, so the suite still announces its 164 sections
-// in the order it always did - which is what makes "2737 checks in 164
-// sections" before and after a comparison of the same thing rather than of two
-// differently-ordered runs.
+// bottom with the other modules, so the suite still announces its sections in
+// the order it always did and two runs can be compared line by line.
 secondBodyChecks();
 
 psionicCategoryChecks();
@@ -383,6 +382,7 @@ documentedCountsChecks();
 
 classCheckToolChecks();
 classTagChecks();
+classImportExampleChecks();
 
 bookRegistryChecks();
 

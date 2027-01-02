@@ -65,17 +65,20 @@ attribute it applied to — the catalog was right.
 
 ## Stubs
 
-A row created by a class import carries the exact marker
-`STUB — created by class import, needs stats`, which is how the gear importer
-later recognises it as unfilled. `class-check` generates the SQL, including the
+A **gear** row created by a class import carries the exact marker
+`STUB — created by class import, needs stats` in its `description`, which is how
+the gear importer later recognises it as unfilled. A **skill, spell or psionic**
+stub carries no marker, only `source = 'import'` and zeros, and a finished import
+carries that `source` too: `source-coverage.mjs` tells them apart by what is
+still empty. `class-check` generates the SQL for all four, including the
 `char(8212)` splice. Filling a stub is an `UPDATE` in place, so the id never
 changes and inventory rows keep resolving.
 
 Non-percentile rows are **not** stubs. W.P.s, Hand to Hand, Boxing, Wrestling
 and Robot Combat legitimately carry `base 0, per_level 0`.
 
-**A spell or psionic power with no `description` is a stub too, and it is the
-one with no marker.** The row carries its name, its cost and its level or
+**A spell or psionic power with no `description` is a stub too, even when every
+number is filled in.** The row carries its name, its cost and its level or
 category, so it reads as finished in every report here — and the codex, the
 page that exists to render that column, draws it blank.
 
